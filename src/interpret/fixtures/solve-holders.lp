@@ -258,6 +258,8 @@ holds(view(azozo,neg(owuro(z(azozo))))) :- holds(view(azozo,if(c("t:0.12"),o("t:
 fired("t:0.12",view(azozo,neg(owuro(z(azozo))))) :- holds(view(azozo,if(c("t:0.12"),o("t:0.12")))), fits(P,o("t:0.12")), holds(view(azozo,neg(P))), on("t:0.12").
 used("t:0.12",view(azozo,neg(owuro(z(azozo)))),view(azozo,if(c("t:0.12"),o("t:0.12")))) :- holds(view(azozo,if(c("t:0.12"),o("t:0.12")))), fits(P,o("t:0.12")), holds(view(azozo,neg(P))), on("t:0.12").
 used("t:0.12",view(azozo,neg(owuro(z(azozo)))),view(azozo,neg(P))) :- holds(view(azozo,if(c("t:0.12"),o("t:0.12")))), fits(P,o("t:0.12")), holds(view(azozo,neg(P))), on("t:0.12").
+mark("t:0.12",closed(bl)) :- on("t:0.12").
+fired("t:0.12",mark("t:0.12",closed(bl))) :- on("t:0.12").
 % t:0.13
 on("t:0.13").
 via("t:0.13",clues) :- on("t:0.13").

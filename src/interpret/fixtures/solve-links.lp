@@ -333,6 +333,8 @@ clash(always(P)) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(
 fired("t:21.1",always(P)) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
 used("t:21.1",always(P),always(P)) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
 used("t:21.1",always(P),never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+mark("t:21.1",closed(bl)) :- on("t:21.1").
+fired("t:21.1",mark("t:21.1",closed(bl))) :- on("t:21.1").
 % t:21.2
 on("t:21.2").
 holds(ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.2").
@@ -367,14 +369,20 @@ fired("t:21.8",ehohe(z(alazu))) :- on("t:21.8").
 on("t:21.9").
 holds(ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:21.9").
 fired("t:21.9",ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:21.9").
+mark("t:21.9",closed(d)) :- on("t:21.9").
+fired("t:21.9",mark("t:21.9",closed(d))) :- on("t:21.9").
 % t:21.10
 on("t:21.10").
-holds(ezuyo(z(azozo),d(cl(ehohe)),b(alazu))) :- on("t:21.10").
-fired("t:21.10",ezuyo(z(azozo),d(cl(ehohe)),b(alazu))) :- on("t:21.10").
+holds(ezuyo(z(azozo),d(cl(u,ehohe)),b(alazu))) :- on("t:21.10").
+fired("t:21.10",ezuyo(z(azozo),d(cl(u,ehohe)),b(alazu))) :- on("t:21.10").
+mark("t:21.10",closed(d)) :- on("t:21.10").
+fired("t:21.10",mark("t:21.10",closed(d))) :- on("t:21.10").
 % t:21.11
 on("t:21.11").
-holds(alo(z(alazu),d(cl(ehohe)))) :- on("t:21.11").
-fired("t:21.11",alo(z(alazu),d(cl(ehohe)))) :- on("t:21.11").
+holds(alo(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
+fired("t:21.11",alo(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
+mark("t:21.11",closed(d)) :- on("t:21.11").
+fired("t:21.11",mark("t:21.11",closed(d))) :- on("t:21.11").
 % t:21.12
 holds(eruvo(z(alazu))) :- on("t:21.12").
 fired("t:21.12",eruvo(z(alazu))) :- on("t:21.12").
@@ -509,6 +517,8 @@ fired("t:26.12",ehohe(z(alazu))) :- on("t:26.12").
 on("t:26.13").
 holds(vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:26.13").
 fired("t:26.13",vuorn(z(azozo),d(cl(ehohe(z(alazu)))))) :- on("t:26.13").
+mark("t:26.13",closed(d)) :- on("t:26.13").
+fired("t:26.13",mark("t:26.13",closed(d))) :- on("t:26.13").
 % t:26.14
 on("t:26.14").
 holds(view(notional("t:26.14"),owuro(z(azozo)))) :- on("t:26.14").
@@ -634,7 +644,7 @@ fits(aruyo(z(azozo)),aruyo(z(azozo),d(nm("t:21.6",d)),w(dt("hookJob:extraNoun","
 fits(aruyo(z(azozo)),aruyo(z(azozo),d(nm("t:26.1",d)))).
 fits(aruyo(z(azozo)),aruyo(z(azozo),d(nm("t:26.5",d1)))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))).
-fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(ehohe)),b(alazu))).
+fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(u,ehohe)),b(alazu))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(nm("t:26.1",d)))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(nm("t:26.5",d1)))).
 fits(alo(z(azozo)),alo(z(azozo),d(nm("t:26.1",d)))).

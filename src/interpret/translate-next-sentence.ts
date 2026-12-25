@@ -12,6 +12,7 @@ import { rowOf } from "./classes.js";
 import { framePath, readingTree } from "./match.js";
 import { allReadings } from "./read.js";
 import { commitment, standingOf } from "./standing.js";
+import { contentKind } from "./steps.js";
 import { replaceTerm } from "./translate-helpers.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 
@@ -44,7 +45,7 @@ function filled(claim: Claim, link: Link, next: Reading): Claim | undefined {
   const at = places.find((t): t is Extract<Term, { kind: "pronoun" }> => t?.kind === "pronoun" && t.word === word);
   if (!at) return undefined;
   const named = link.values?.["ending"] === ENDING.standInNamed ? link.values["series"] : undefined;
-  return replaceTerm(claim, at, { kind: "clause", reading: next, ...(named ? { named } : {}), ...(at.details?.length ? { details: at.details } : {}) });
+  return replaceTerm(claim, at, { kind: "clause", reading: next, ...(named ? { named } : contentKind(word)), ...(at.details?.length ? { details: at.details } : {}) });
 }
 
 /**
@@ -110,7 +111,7 @@ export function fillStandIns(readings: Reading[]): { stoodFor: StoodFor; restore
       // A filled hinge's own stand-in link names the sentence too (`fillFrame`).
       if (!next || (link.kind === "standIn" && stoodFor.get(next.id)?.link.kind === "grounds")) continue;
       if (link.kind === "grounds") {
-        const clause = clauses.get(next.id) ?? { kind: "clause", reading: next };
+        const clause = clauses.get(next.id) ?? { kind: "clause", reading: next, ...contentKind(link.words[0]!) };
         undo.push(fillFrame(reading, link, clause));
         clauses.set(next.id, clause);
         stoodFor.set(next.id, { link, host: reading.id, in: host?.in ?? own, claimed: claimed.get(link)! && (host?.claimed ?? true) });

@@ -159,6 +159,8 @@ used("t:0.10",say(rules,v,close,open,concrete,owuro(z(azozo))),P) :- fits(c("t:0
 holds(neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,close,open,concrete,P))), on("t:0.10").
 fired("t:0.10",neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,close,open,concrete,P))), on("t:0.10").
 used("t:0.10",neg(ezuyo(z(alazu))),neg(say(rules,v,close,open,concrete,P))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,close,open,concrete,P))), on("t:0.10").
+mark("t:0.10",closed(bl)) :- on("t:0.10").
+fired("t:0.10",mark("t:0.10",closed(bl))) :- on("t:0.10").
 % t:0.11
 on("t:0.11").
 holds(ezuyo(z(alazu))) :- on("t:0.11").

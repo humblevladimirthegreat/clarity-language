@@ -24,6 +24,17 @@ export type ListTerm = Extract<Term, { kind: "list" }>;
 
 type PronounTerm = Extract<Term, { kind: "pronoun" }>;
 
+/**
+ * The kind of content a stand-in or a speech-act verb brings, by its vowel, on the clause term it makes
+ * (stand-in-vowels.md#stand-in): an instruction (`dorl`), a question (`derl`) or something to avoid (`durl`). A
+ * statement's (`darl`) has none, as a sentence said with no stand-in has.
+ */
+export function contentKind({ family }: LexWord): { content?: Series } {
+  if (family.kind !== "joinMarker") return {};
+  const { series } = family;
+  return series === SERIES.rankMore || series === SERIES.orExactlyOne || series === SERIES.not ? { content: series } : {};
+}
+
 /** A word for a person of the turn: *I*, *you* or *we*. */
 export type PersonTerm = Extract<Term, { kind: "speaker" | "listener" | "we" }>;
 

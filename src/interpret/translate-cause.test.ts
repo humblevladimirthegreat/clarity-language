@@ -31,7 +31,10 @@ describe("translate: rows 84 and 85, CAUSE (cause.md#mechanism, cause.md#make)",
       const c = own(cause);
       assert.deepEqual(c.left, [], cause);
       assert.deepEqual(c.rules, own(plain).rules, cause);
-      assert.deepEqual([c.marks, own(plain).marks], [["mechanism"], []], cause);
+      // A pinned stand-in's closing (`closed(bl)`) is the hinge's, not CAUSE's.
+      const closings = own(plain).marks;
+      assert.deepEqual(closings.filter((m) => !m.startsWith("closed(")), [], cause);
+      assert.deepEqual(new Set(c.marks), new Set(["mechanism", ...closings]), cause);
     }
     assert.equal(await ask(["zazozon vowurol thewom thahum blerulal."], "zazozon vowurol."), "yes");
     assert.equal(await ask(["zalazun vezuyol thewom thohem blarl zazozon vezuyol.", "zazozon vezuyol."], "zalazun vezuyol."), "yes");

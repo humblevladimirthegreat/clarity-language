@@ -150,6 +150,8 @@ holds(neg(owuro(z(azozo)))) :- holds(if(c("t:0.8"),o("t:0.8"))), fits(P,o("t:0.8
 fired("t:0.8",neg(owuro(z(azozo)))) :- holds(if(c("t:0.8"),o("t:0.8"))), fits(P,o("t:0.8")), holds(neg(P)), on("t:0.8").
 used("t:0.8",neg(owuro(z(azozo))),if(c("t:0.8"),o("t:0.8"))) :- holds(if(c("t:0.8"),o("t:0.8"))), fits(P,o("t:0.8")), holds(neg(P)), on("t:0.8").
 used("t:0.8",neg(owuro(z(azozo))),neg(P)) :- holds(if(c("t:0.8"),o("t:0.8"))), fits(P,o("t:0.8")), holds(neg(P)), on("t:0.8").
+mark("t:0.8",closed(bl)) :- on("t:0.8").
+fired("t:0.8",mark("t:0.8",closed(bl))) :- on("t:0.8").
 % t:0.9
 on("t:0.9").
 holds(owuro(z(azozo))) :- on("t:0.9").
@@ -158,6 +160,8 @@ holds(ezuve(z(alazu))) :- on("t:0.9").
 fired("t:0.9",ezuve(z(alazu))) :- on("t:0.9").
 holds(cause(ezuve(z(alazu)),owuro(z(azozo)))) :- on("t:0.9").
 fired("t:0.9",cause(ezuve(z(alazu)),owuro(z(azozo)))) :- on("t:0.9").
+mark("t:0.9",closed(bl)) :- on("t:0.9").
+fired("t:0.9",mark("t:0.9",closed(bl))) :- on("t:0.9").
 
 % Fits, from match().
 fits(c("t:0.8"),owuro(z(azozo))).

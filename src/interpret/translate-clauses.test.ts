@@ -20,10 +20,10 @@ const program = (...texts: string[]) => translate(logOf(...texts), { lexicon: ta
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
 
 describe("translate: a reported question (fill-ask-roles.md#blank-in-dependent)", () => {
-  it("a blank under `derl` stays open in the content: `cl(owuro(z(blank)))`", async () => {
+  it("a blank under `derl` stays open in the content: `cl(e,owuro(z(blank)))`", async () => {
     const t = program("zazozon vanam derl zar vowurol.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(ana\(z\(azozo\),d\(cl\(owuro\(z\(blank\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(ana\(z\(azozo\),d\(cl\(e,owuro\(z\(blank\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(["zazozon vanam derl zar vowurol."], "zazozon vanam derl zar vowurol."), "yes");
   });
 });

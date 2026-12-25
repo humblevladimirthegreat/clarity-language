@@ -5,14 +5,14 @@
  * `cause(Event, Result)` are all claimed, row 10's terms with the event as the cause. A degree word on the event says
  * only that it led there by being *so much*, so it adds nothing to the link. Row 90 (dependents.md#so-that): `thovam`,
  * *so that*, your own aim for the event; the event and the marker `aim(Event, Outcome)` are claimed, and "it does not
- * claim the outcome happened". Row 91 (dependents.md#hinges): `hezem`, *whereas*, "two facts side by side, no
+ * claim the outcome happened"; after `blurl`, *so that … not*, the marker holds `neg(Outcome)`. Row 91 (dependents.md#hinges): `hezem`, *whereas*, "two facts side by side, no
  * expectation": both are claimed, with no marker. The hinge beside any other frame, a denial, an *or* list, a `bl-`
  * name as the result (any `bl-` word on rows 90 and 91), or a second clause with frames of its own has no row.
  */
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
-import { condition, nounCondition, pool } from "./translate-conditions.js";
+import { condition, heldOff, nounCondition, pool } from "./translate-conditions.js";
 import type { Translator } from "./translate.js";
 
 /** What each of these hinges claims of its second clause, by key and gloss. */
@@ -53,6 +53,6 @@ export function soResult(tr: Translator, reading: Reading, frames: Frames, heads
   tr.rule(ctx, h.text, []);
   if (side !== "aim") tr.rule(ctx, resultText, []);
   if (side === "result") tr.rule(ctx, `cause(${h.text},${resultText})`, []);
-  if (side === "aim") tr.rule(ctx, `aim(${h.text},${resultText})`, []);
+  if (side === "aim") tr.rule(ctx, `aim(${h.text},${heldOff(frame) ? `neg(${resultText})` : resultText})`, []);
   return true;
 }

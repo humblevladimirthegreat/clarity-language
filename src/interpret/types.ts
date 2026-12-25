@@ -3,7 +3,7 @@
  * reads; no consumer adds its own fields.
  */
 import type { FrameFamily, PairKind } from "../parse/scope.js";
-import type { AnaphorBind, AnswerRecord, Clause, LexWord, NumberStem, SharedRecord, Pos } from "../parse/types.js";
+import type { AnaphorBind, AnswerRecord, Clause, LexWord, NumberStem, Series, SharedRecord, Pos } from "../parse/types.js";
 
 export type { FrameFamily, PairKind };
 
@@ -287,9 +287,11 @@ export type Term =
   /**
    * A content clause. `named` is the series' job of the `-rn` noun that names its kind of speech act (`darn` `and`,
    * `daorn` `inOrder`: stand-in-roles.md#speech-act-verbs), absent after `darl` and after an `-rn` verb. Its `details` are the
-   * words on its stand-in word, as on a noun's (dependents.md#dependent-clauses: `darl gamahum`).
+   * words on its stand-in word, as on a noun's (dependents.md#dependent-clauses: `darl gamahum`). `content` is the job of
+   * the stand-in's vowel when it brings no statement but an instruction, a question or something to avoid
+   * (stand-in-vowels.md#stand-in), a speech-act verb's too (`contentKind`, steps.ts).
    */
-  | { kind: "clause"; reading: Reading; named?: string; details?: Detail[] }
+  | { kind: "clause"; reading: Reading; named?: string; content?: Series; details?: Detail[] }
   /**
    * A cite span: its words are readings with their own act word and frames; words that are no sentence are its
    * `fragment` instead, and its `readings` are empty.

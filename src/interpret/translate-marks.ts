@@ -20,6 +20,7 @@
  */
 import { frontText, HOSTED } from "../forms/leaf-front.js";
 import { hookVowelsText } from "../forms/hook-members.js";
+import { memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
@@ -73,6 +74,23 @@ export const closedMark = (place: string): string => `closed(${place})`;
 export const isClosing = (mark: string): boolean => mark.startsWith("closed(");
 
 /**
+ * The places of the stand-ins that say their sentence is the whole content (`darl`, and `darth`, which stands for all of
+ * what was said), as one on `-rm` does not (stand-in-vowels.md#stand-in): each closes its content. A stand-in inside
+ * another's content has both their letters (`dd`).
+ */
+function wholeContents(tr: Translator, reading: Reading, outer = "", seen: readonly Reading[] = []): string[] {
+  if (seen.includes(reading)) return [];
+  return reading.links.flatMap((l) => {
+    const content = l.to && (l.kind === "standIn" || l.kind === "standInBack") ? (tr.visited.find((v) => v.id === l.to) ?? tr.byId.get(l.to)) : undefined;
+    if (!content) return [];
+    const word = l.words[0]!;
+    const place = outer + (word.bl ? frontText(HOSTED) : memberText("form.roleLetter", word.pos!));
+    const whole = l.kind === "standInBack" || l.values?.["ending"] === ENDING.standInLocked;
+    return [...(whole ? [place] : []), ...wholeContents(tr, content, place, [...seen, reading])];
+  });
+}
+
+/**
  * What a list's join says beside the claims of its items: `phrase` for a set phrase said as one (`-n`,
  * set-joins.md#named-phrase-n), and `rest` for the free choice `ue` offers outside the items it denies (*anything
  * but*, rank-joins.md#invert-u-stacks).
@@ -122,7 +140,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     return anchor ? [`with(${tr.term(anchor, frontText(HOSTED), { ...ctx, reading: v, asserted: false })})`] : [];
   }));
   return [
-    ...(ctx.deny ? [] : leftOpen(tr, reading)).map(closedMark),
+    ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
     ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
     // *Not at X* leaves open where they are, and *somewhere else* does not.
     elsewhere(reading.claim) && "elsewhere",

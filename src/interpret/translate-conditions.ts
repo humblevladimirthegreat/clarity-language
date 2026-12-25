@@ -37,6 +37,9 @@ export function condition(tr: Translator, reading: Reading, frame: Frame): Readi
   return predicate ? { ...cond, claim: predicate } : cond;
 }
 
+/** Whether a hinge's sentence is one that must not hold: after `blurl`, *unless* and *so that … not* (stand-in-vowels.md#stand-in). */
+export const heldOff = (frame: Frame): boolean => frame.hosted?.kind === "clause" && frame.hosted.content === SERIES.not;
+
 /** An outcome of a hinge or of *because*, one of the reading's heads: its text, its claim and its sign. */
 type Outcome = { text: string; claim: Claim; sign: 1 | -1 };
 
@@ -273,7 +276,7 @@ function hingeCondition(tr: Translator, reading: Reading, frame: Frame, heads: O
   // R3-5: MAY inside the condition: the hinge rows' `in: "condition"` pairs.
   const mayCond = condFrames.length === 1 && conditionRule(readingFrames(reading), frame, readingFrames(cond!), condFrames[0]!) === "rules" ? condFrames[0] : undefined;
   // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`). MAY inside such a condition has no row.
-  const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === SERIES.not);
+  const unless = heldOff(frame);
   if (unless && mayCond) return undefined;
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
   if (claimTerms(heads[0]!.claim, false).some(isOrList)) return undefined;

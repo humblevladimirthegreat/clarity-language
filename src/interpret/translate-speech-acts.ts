@@ -27,7 +27,7 @@
  * row 64's. So does a sentence after the verb with a frame other than a standalone stance join, or with a list other
  * than its verb's denial and the join between its clauses.
  */
-import { isMemberJob } from "../forms/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { verbContent } from "./match.js";
 import { pool } from "./translate-conditions.js";
@@ -36,6 +36,7 @@ import { joinedSentence, sentenceGroup, verbDenial } from "./translate-links.js"
 import { clauseAbility } from "./translate-ability.js";
 import { type Ctx, type Why, wrapText } from "./translate-types.js";
 import type { Translator } from "./translate.js";
+import type { Series } from "../parse/types.js";
 import type { Claim, Frame, Reading } from "./types.js";
 
 /**
@@ -59,6 +60,9 @@ export type SentenceTerm = { text: string; sign: 1 | -1; claim?: Claim };
 
 /** The term as the sentence says it, and as its denial does. */
 export const saidTerm = (t: SentenceTerm, sign: 1 | -1 = 1): string => (t.sign * sign < 0 ? `neg(${t.text})` : t.text);
+
+/** A sentence's term as a stand-in's content (stand-in-vowels.md#stand-in): `cl(T)` a statement, and `cl(V, T)` another kind, `V` the stand-in's vowel (`o`, `e`, `u`). */
+export const contentText = (text: string, { content }: { content?: Series }): string => `cl(${content ? `${memberText("parser.JOIN_SERIES", content)},` : ""}${text})`;
 
 /**
  * Row 64: the own term of `content`, a sentence that is a term of the reading `ctx` writes (the head comment lists

@@ -25,7 +25,7 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
+import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
@@ -57,7 +57,7 @@ import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
-import { NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
+import { contentText, NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
 import { detailKind, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -394,7 +394,7 @@ export class Translator {
         const content = back?.to ? this.byId.get(back.to) : undefined;
         if (back && content && content !== ctx.reading) {
           this.use(back);
-          return `cl(${saidTerm(sentenceTerm(this, content, ctx, place))})`;
+          return contentText(saidTerm(sentenceTerm(this, content, ctx, place)), contentKind(back.words[0]!));
         }
         return `pro(${ctx.id},${str(t.word.raw)})`;
       }
@@ -422,7 +422,7 @@ export class Translator {
         if (described) throw new NoRow({ construction: described.construction, key: described.key, reason: "noRow" });
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
         reportedQuestion(this, t.reading, ctx);
-        const content = `cl(${saidTerm(sentenceTerm(this, t.reading, ctx))})`;
+        const content = contentText(saidTerm(sentenceTerm(this, t.reading, ctx)), t);
         // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
         // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series' code (`a`, `ao`).
         return t.named ? `sa(${memberText("parser.JOIN_SERIES", memberJob("parser.JOIN_SERIES", t.named))},${content})` : content;
@@ -582,7 +582,7 @@ export class Translator {
     // Row 64 (stand-in-roles.md#speech-act-verbs): the sentence after a speech-act verb is its object, written as a
     // stand-in's dependent is; with a `/d/` of its own the clause has no row (`unrowed`).
     const content = verbContent(claim);
-    const role = (r: ClaimRole): Term | undefined => claim.roles[r] ?? (r === ROLE.object && content ? { kind: "clause", reading: content.content![0]! } : undefined);
+    const role = (r: ClaimRole): Term | undefined => claim.roles[r] ?? (r === ROLE.object && content ? { kind: "clause", reading: content.content![0]!, ...contentKind(content.words[0]!) } : undefined);
     const roles = CLAIM_ROLES.filter((r) => role(r)).map((r) => `${memberText("form.roleLetter", r)}(${this.term(role(r)!, memberText("form.roleLetter", r), ctx)})`);
     const kinds = claim.predicate.map((p, i) => this.kind(p, predicatePlace(claim, i), ctx));
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];

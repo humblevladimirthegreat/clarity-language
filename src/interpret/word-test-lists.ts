@@ -27,8 +27,6 @@ const STATEMENT_ACT: Slot = { roles: ["act"], set: "parser.JOIN_SERIES", root: "
 const LIST_ROLES = ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "joiner"] as const satisfies Slot["roles"];
 /** A list's join of these series, on these endings. */
 const list = (series: readonly string[], ...endings: NonNullable<Slot["endings"]>): Slot => ({ roles: [...LIST_ROLES], set: "parser.JOIN_SERIES", roots: [...series], endings });
-/** A stand-in's vowel says what the next sentence is, and its ending how much of the content that is. */
-const STAND_IN: Slot = { roles: ["subject", "object", "extraNoun"], set: "parser.JOIN_SERIES" };
 /** The hooks before a clause that add to the one before it or say it another way, and take nothing back. */
 const KEEPS_BOTH: Slot = { kind: "hook", job: ["discourse"], vowels: ["open", "back", "openBack", "openFront"] };
 const IFF = members("overlay.clauseHinge", "iff", "iffEnough", "iffNeeded");
@@ -82,16 +80,5 @@ export const HARMLESS_WORDS: readonly HarmlessWord[] = [
   { slot: { roles: ["adjective"], set: "parser.JOIN_SERIES", root: "and", endings: ["concrete"] }, change: "removal", why: "adjectives in a row each describe the noun, joined or not", quotes: [{ anchor: "clause.md#adjectives-ɡ", quote: "A noun can have several adjectives after it, and each one describes that noun." }] },
 ];
 
-/** The marks of one line of the known wrong answers, for each change its fault leaves unnoticed. */
-const known = (statement: string, ...covers: Omit<KnownWord, "statement">[]): KnownWord[] => covers.map((one) => ({ statement, ...one }));
-
-/** A swap either way between two slots. */
-const between = (one: Slot, other: Slot): Omit<KnownWord, "statement">[] => [{ slot: one, change: "swap", to: other }, { slot: other, change: "swap", to: one }];
-
-/** The known wrong answers the word test meets, each by the statement that shows it. */
-export const KNOWN_WORDS: readonly KnownWord[] = [
-  // ── A stand-in ──
-  ...known("zazozon vowurol thovam blarl zalazun vehohel.", among({ bl: true, set: "parser.JOIN_SERIES", endings: ["standInLocked"] })),
-  ...known("gagugom zerl zalazun vezuyol.", among({ ...STAND_IN, endings: ["standInLocked"] }), among({ ...STAND_IN, endings: ["standInOpen"] })),
-  ...known("zazozon vezuyol darm zalazun vehohel.", ...between({ ...STAND_IN, endings: ["standInLocked"] }, { ...STAND_IN, endings: ["standInOpen"] })),
-];
+/** The known wrong answers the word test meets, each by the statement that shows it; none now. */
+export const KNOWN_WORDS: readonly KnownWord[] = [];

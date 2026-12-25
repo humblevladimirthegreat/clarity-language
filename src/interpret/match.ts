@@ -21,7 +21,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
@@ -568,6 +568,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
     case "clause": {
       // An `-rn` noun's clause fits only a clause the same word names (`daorn` a confirmation, never `duorn` or `darl`).
       if (target.kind !== "clause" || query.named !== target.named) return false;
+      // *Said that Lee sits*, *told Lee to sit* and *asked whether Lee sits* are three contents (stand-in-vowels.md#stand-in).
+      if (query.content !== target.content) return false;
       // A denial inside the sentence is the sentence's own polarity (solver row 64), which no reader of the match
       // takes from the path: a sentence never fits one that denies it (`deniedMember`), as *said that Lee
       // paid* is not *said that Lee didn't pay*.
@@ -725,7 +727,7 @@ function contentOnD(claim: Claim): Claim {
   const content = verbContent(claim);
   const verb = claim.verb;
   if (!content || verb?.kind !== "thing") return claim;
-  return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, object: { kind: "clause", reading: content.content![0]! } } };
+  return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, object: { kind: "clause", reading: content.content![0]!, ...contentKind(verb.head) } } };
 }
 
 /**

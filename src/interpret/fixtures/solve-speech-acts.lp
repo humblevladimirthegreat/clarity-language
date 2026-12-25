@@ -119,5 +119,5 @@ holds(varn(d(cl(ozuye(z(azozo)))))) :- on("t:0.4").
 fired("t:0.4",varn(d(cl(ozuye(z(azozo)))))) :- on("t:0.4").
 % t:0.5
 on("t:0.5").
-holds(vorn(z(sp("a")),d(cl(uduru(z(alazu)))))) :- on("t:0.5").
-fired("t:0.5",vorn(z(sp("a")),d(cl(uduru(z(alazu)))))) :- on("t:0.5").
+holds(vorn(z(sp("a")),d(cl(o,uduru(z(alazu)))))) :- on("t:0.5").
+fired("t:0.5",vorn(z(sp("a")),d(cl(o,uduru(z(alazu)))))) :- on("t:0.5").

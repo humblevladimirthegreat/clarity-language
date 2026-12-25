@@ -201,7 +201,7 @@ describe("translate: encoding", () => {
     assert.match(t.program, /^holds\(varn\(z\(azozo\),d\(cl\(ehohe\(z\(alazu\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(ehohe\(/m, "the content is not claimed");
     assert.match(program("zalazun vehohel.", "zazozon varn darth.").program, /^holds\(varn\(z\(azozo\),d\(cl\(ehohe\(z\(alazu\)\)\)\)\)\) :- on\("t:0\.1"\)\.$/m);
-    assert.match(program("zazozon balazun vorn zahelan vehohel.").program, /^holds\(vorn\(z\(azozo\),d\(cl\(ehohe\(z\(ahela\)\)\)\),b\(alazu\)\)\) :- /m);
+    assert.match(program("zazozon balazun vorn zahelan vehohel.").program, /^holds\(vorn\(z\(azozo\),d\(cl\(o,ehohe\(z\(ahela\)\)\)\),b\(alazu\)\)\) :- /m);
     // The sentence starts right after the verb, with or without a `/z/`.
     const paid = program("zazozon varn varal balazun.");
     assert.deepEqual(paid.left, []);

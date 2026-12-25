@@ -15,7 +15,7 @@
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
-import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
+import { condition, heldOff, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -85,7 +85,7 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   }
   if (!named) pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
   pool(tr, reading, h.text, h.claim, h.sign);
-  const marker = `although(${condText},${h.text})`;
+  const marker = `although(${heldOff(frame) ? `neg(${condText})` : condText},${h.text})`;
   if (frames.may && !may) {
     // MAY earlier than `thezem` covers the event, the obstacle and the marker, one choice together, as R4b-5's MAY
     // earlier than *because* does.

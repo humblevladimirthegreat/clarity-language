@@ -12,7 +12,7 @@
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
-import { throughAntecedent, type ListTerm } from "./steps.js";
+import { contentKind, throughAntecedent, type ListTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
@@ -172,7 +172,7 @@ export function pooled(tr: Translator, claim: Claim, reading: Reading): Claim {
     const t = roles[r];
     const back = t?.kind === "pronoun" ? reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to) : undefined;
     const content = back?.to ? tr.byId.get(back.to) : undefined;
-    if (content && content !== reading) roles[r] = { kind: "clause", reading: content };
+    if (back && content && content !== reading) roles[r] = { kind: "clause", reading: content, ...contentKind(back.words[0]!) };
   }
   const changed = resumed.length > 0 || CLAIM_ROLES.some((r) => roles[r] !== claim.roles[r]);
   return changed ? { ...claim, roles, details: [...claim.details, ...resumed] } : claim;
