@@ -198,6 +198,8 @@ used("t:0.6",neg(owuro(z(alazu))),P1) :- fits(i("t:0.6",1),P1), holds(P1), on("t
 holds(neg(owuro(z(azozo)))) :- fits(i("t:0.6",2),P2), holds(P2), on("t:0.6").
 fired("t:0.6",neg(owuro(z(azozo)))) :- fits(i("t:0.6",2),P2), holds(P2), on("t:0.6").
 used("t:0.6",neg(owuro(z(azozo))),P2) :- fits(i("t:0.6",2),P2), holds(P2), on("t:0.6").
+holds(neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, on("t:0.6").
+fired("t:0.6",neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, on("t:0.6").
 % t:0.7
 on("t:0.7").
 { holds(isa(ahela,ogoze)) } :- on("t:0.7").
@@ -306,12 +308,26 @@ used("t:0.15",view(azozo,neg(ayebe(z(alazu),d(ogoze)))),view(azozo,P1)) :- fits(
 holds(view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
 fired("t:0.15",view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
 used("t:0.15",view(azozo,neg(ayebe(z(alazu),d(odoze)))),view(azozo,P2)) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
+holds(view(azozo,only(ayebe(z(alazu),d(ls("t:0.15",d)))))) :- on("t:0.15").
+fired("t:0.15",view(azozo,only(ayebe(z(alazu),d(ls("t:0.15",d)))))) :- on("t:0.15").
 % t:0.16
 on("t:0.16").
 via("t:0.16",clues) :- on("t:0.16").
 fired("t:0.16",via("t:0.16",clues)) :- on("t:0.16").
 holds(view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- on("t:0.16").
 fired("t:0.16",view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- on("t:0.16").
+holds(neg(ezuve(z(azozo)))) :- on("t:0.0").
+fired("t:0.0",neg(ezuve(z(azozo)))) :- on("t:0.0").
+holds(neg(ayebe(z(azozo)))) :- on("t:0.0").
+fired("t:0.0",neg(ayebe(z(azozo)))) :- on("t:0.0").
+holds(neg(elseact(z(azozo)))) :- on("t:0.0").
+fired("t:0.0",neg(elseact(z(azozo)))) :- on("t:0.0").
+holds(neg(ezuve(z(azozo)))) :- on("t:0.1").
+fired("t:0.1",neg(ezuve(z(azozo)))) :- on("t:0.1").
+holds(neg(ayebe(z(azozo)))) :- on("t:0.1").
+fired("t:0.1",neg(ayebe(z(azozo)))) :- on("t:0.1").
+holds(neg(elseact(z(azozo)))) :- on("t:0.1").
+fired("t:0.1",neg(elseact(z(azozo)))) :- on("t:0.1").
 
 % Fits, from match().
 fits(i("t:0.0",1),owuro(z(azozo))).
@@ -342,3 +358,11 @@ fits(i("t:0.15",1),ayebe(z(alazu),d(odoze))).
 fits(ayebe(z(alazu),d(odoze)),i("t:0.15",1)).
 fits(i("t:0.15",2),ayebe(z(alazu),d(ogoze))).
 fits(ayebe(z(alazu),d(ogoze)),i("t:0.15",2)).
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(azozo).
+named(alazu).
+named(ahela).

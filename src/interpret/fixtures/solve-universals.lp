@@ -122,23 +122,20 @@ fired("t:0.3",ezuve(z(X))) :- holds(isa(X,ogoze)), X!=azozo, on("t:0.3").
 used("t:0.3",ezuve(z(X)),isa(X,ogoze)) :- holds(isa(X,ogoze)), X!=azozo, on("t:0.3").
 % t:0.4
 on("t:0.4").
-holds(owuro(z(X))) :- holds(isa(X,K)), X!=ahela, on("t:0.4").
-fired("t:0.4",owuro(z(X))) :- holds(isa(X,K)), X!=ahela, on("t:0.4").
-used("t:0.4",owuro(z(X)),isa(X,K)) :- holds(isa(X,K)), X!=ahela, on("t:0.4").
+holds(owuro(z(X))) :- any(X), X!=ahela, on("t:0.4").
+fired("t:0.4",owuro(z(X))) :- any(X), X!=ahela, on("t:0.4").
 % t:0.5
 on("t:0.5").
-holds(ehohe(z(X))) :- holds(isa(X,K)), on("t:0.5").
-fired("t:0.5",ehohe(z(X))) :- holds(isa(X,K)), on("t:0.5").
-used("t:0.5",ehohe(z(X)),isa(X,K)) :- holds(isa(X,K)), on("t:0.5").
+holds(ehohe(z(X))) :- any(X), on("t:0.5").
+fired("t:0.5",ehohe(z(X))) :- any(X), on("t:0.5").
 % t:0.6
 on("t:0.6").
 holds(isa(lit("src/b.ts"),avona)) :- on("t:0.6").
 fired("t:0.6",isa(lit("src/b.ts"),avona)) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
-holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
-fired("t:0.7",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
-used("t:0.7",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
+holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), X!=lit("src/a.ts"), on("t:0.7").
+fired("t:0.7",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), X!=lit("src/a.ts"), on("t:0.7").
 % t:0.8
 on("t:0.8").
 holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
@@ -146,16 +143,14 @@ fired("t:0.8",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(is
 used("t:0.8",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X))),isa(X,avona)) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
 % t:0.9
 on("t:0.9").
-holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), on("t:0.9").
-fired("t:0.9",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), on("t:0.9").
-used("t:0.9",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), on("t:0.9").
+holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), on("t:0.9").
+fired("t:0.9",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), on("t:0.9").
 % t:0.10
 on("t:0.10").
 holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))) :- on("t:0.10").
 fired("t:0.10",say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))) :- on("t:0.10").
-holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
-fired("t:0.10",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
-used("t:0.10",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
+holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), X!=lit("src/a.ts"), on("t:0.10").
+fired("t:0.10",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), X!=lit("src/a.ts"), on("t:0.10").
 % t:0.11
 on("t:0.11").
 holds(ana(z(sp("a")),d(ahela))) :- on("t:0.11").
@@ -190,3 +185,14 @@ fired("t:0.17",say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(set(d,ovon
 holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
 fired("t:0.17",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
 used("t:0.17",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X))),ovona(z(lit("src")),d(X))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(azozo).
+named(alazu).
+named(ahela).
+named(lit("src/b.ts")).
+named(lit("src/a.ts")).
+named(lit("src")).

@@ -114,6 +114,8 @@ holds(owuro(z(ls("t:0.3",z)))) :- on("t:0.3").
 fired("t:0.3",owuro(z(ls("t:0.3",z)))) :- on("t:0.3").
 holds(owuro(z(X))) :- member(ls("t:0.3",z),X,G), on("t:0.3").
 fired("t:0.3",owuro(z(X))) :- member(ls("t:0.3",z),X,G), on("t:0.3").
+holds(neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, on("t:0.3").
+fired("t:0.3",neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, on("t:0.3").
 % t:0.4
 on("t:0.4").
 holds(isa(nm("t:0.4",d),odoze)) :- on("t:0.4").
@@ -166,3 +168,12 @@ fits(ehohe(z(alazu)),o("t:0.8")).
 % Members, from claimMemberLists().
 member(ls("t:0.3",z),azozo,1).
 member(ls("t:0.3",z),alazu,2).
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(azozo).
+named(alazu).
+any(nm("t:0.4",d)).
+any(nm("t:0.5",d)).

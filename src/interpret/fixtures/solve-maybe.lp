@@ -264,6 +264,8 @@ holds(may(owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
 fired("t:0.17",may(owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
 holds(owuro(z(X))) :- member(ls("t:0.17",z),X,G), maybe("t:0.17"), on("t:0.17").
 fired("t:0.17",owuro(z(X))) :- member(ls("t:0.17",z),X,G), maybe("t:0.17"), on("t:0.17").
+holds(neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, maybe("t:0.17"), on("t:0.17").
+fired("t:0.17",neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, maybe("t:0.17"), on("t:0.17").
 % t:0.18
 on("t:0.18").
 { maybe("t:0.18") } :- on("t:0.18").
@@ -445,6 +447,16 @@ via("t:0.41",clues) :- on("t:0.41").
 fired("t:0.41",via("t:0.41",clues)) :- on("t:0.41").
 holds(view(azozo,may(ezuve(z(alazu))))) :- on("t:0.41").
 fired("t:0.41",view(azozo,may(ezuve(z(alazu))))) :- on("t:0.41").
+holds(neg(uduru(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(uduru(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(ehohe(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(ehohe(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(ezuve(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(ezuve(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(abuvu(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(abuvu(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(elseact(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(elseact(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
 
 % Fits, from match().
 fits(c("t:0.6"),owuro(z(azozo))).
@@ -479,8 +491,17 @@ fits(c("t:0.34"),ezuve(z(alazu))).
 fits(ezuve(z(alazu)),c("t:0.34")).
 fits(o("t:0.34"),owuro(z(azozo))).
 fits(owuro(z(azozo)),o("t:0.34")).
+fits(abuvu(z(azozo)),abuvu(z(azozo),d(alazu))).
 fits(onlyif(may(c("t:0.31")),o("t:0.31")),iff(may(c("t:0.32")),o("t:0.32"))).
 
 % Members, from claimMemberLists().
 member(ls("t:0.17",z),azozo,1).
 member(ls("t:0.17",z),alazu,2).
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(alazu).
+named(azozo).
+named(ahela).

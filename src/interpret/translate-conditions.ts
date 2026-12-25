@@ -13,6 +13,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { conditionItems, itemRules, itemSlot, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
+import { closedLists } from "./translate-closed.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/types.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -666,6 +667,7 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
   const { series } = list.values;
   if (!orRow(list)) return { construction: `join.${series}`, key: `joinSeries:${series}`, reason: "noRow" };
   orBounds(tr, list, listItems(tr, reading, claim, list, ctx), ctx);
+  closedLists(tr, reading, claim, ctx, claim.verb === list ? list : undefined);
   return true;
 }
 

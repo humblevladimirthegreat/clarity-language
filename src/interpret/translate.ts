@@ -49,6 +49,7 @@ import { soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityDetail, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAbility, predicateAbility, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
+import { type ClosedVerb, closedVerbs, everyone } from "./translate-closed.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
@@ -143,7 +144,7 @@ export type SetVariable = { list: Term; kind: string | undefined; leftovers: rea
  * (`too`). `matched` is the claim a question is matched against where a list's member stands in `claim` by its
  * substitution (`Translator.members`).
  */
-export type UniversalTemplate = { ctx: Ctx; list: Term; kind?: string | undefined; claim: Claim; matched?: Claim; sign: 1 | -1; leftovers?: readonly string[] | undefined; too?: SetVariable | undefined };
+export type UniversalTemplate = { ctx: Ctx; list: Term; kind?: string | undefined; claim: Claim; matched?: Claim; sign: 1 | -1; leftovers?: readonly string[] | undefined; too?: SetVariable | undefined; /** Only the ones a name tells apart (translate-closed.ts). */ named?: true };
 /** The set beside a member list (row 11): its premises, first in each member's rule, and what its templates take. */
 export type BesideSet = Pick<UniversalTemplate, "list" | "kind" | "leftovers" | "too" | "sign"> & { body: readonly Literal[] };
 /** Row 14's zone, as `zoneOf` reads it. */
@@ -173,6 +174,9 @@ export class Translator {
   readonly consts = new Map<Term, string>();
   /** Individuals a closed or open universal may stand for: named things, first-mention nouns and literals. */
   readonly individuals = new Map<string, Term>();
+  /** Each verb a claim is written with, by its functor, and the closed verb lists that deny the others. */
+  readonly verbs = new Map<string, Term>();
+  readonly closedVerbs: ClosedVerb[] = [];
   /** The reading and id each noun written as its kind with details was first written in ({@link described}). */
   readonly homes = new Map<Term, Pick<Ctx, "reading" | "id">>();
   /** O-2: the readings a withdrawing hook took back, whose `on(Id)` facts finish() drops. */
@@ -569,7 +573,11 @@ export class Translator {
     if (claim.verb) {
       const verb = ctx.subst.get(claim.verb)?.text ?? (throughAntecedent(claim.verb).kind === "thing" ? thingKind(this, throughAntecedent(claim.verb) as Extract<Term, { kind: "thing" }>) : undefined);
       // Row 60: a prefixed verb is `act(px(B, K), ..)`, its kind no functor.
-      if (verb && /^[a-z][a-z0-9_]*$/.test(verb)) functor = verb;
+      if (verb && /^[a-z][a-z0-9_]*$/.test(verb)) {
+        functor = verb;
+        const own = ctx.subst.get(claim.verb)?.term ?? throughAntecedent(claim.verb);
+        if (own.kind === "thing" && !this.verbs.has(verb)) this.verbs.set(verb, own);
+      }
       else args.unshift(verb ?? this.term(claim.verb, memberText("form.roleLetter", ROLE.verb), { ...ctx, asserted: false }));
       if (functor === "be") functor = "act";
     }
@@ -1399,6 +1407,7 @@ export class Translator {
 
   finish(): string {
     templateClaims(this);
+    closedVerbs(this);
     everyHingeMembers(this);
     const fits = fitLines(this);
     const heads = headLines(this);
@@ -1418,6 +1427,7 @@ export class Translator {
       ...section("Fits, from match().", [...new Set(fits)]),
       ...section("Members, from claimMemberLists().", [...this.facts]),
       ...section("Pairs of a hinge over two sets, from everyHingeMembers().", [...this.pairs.keys()].map((id) => `pair(${id}).`)),
+      ...section("Everyone: who the log names, and `else` for whoever it does not.", everyone(this)),
       ...section("Compound and prefix heads, from compoundHeads() and prefixHeads().", [...new Set(heads)]),
       ...section("Number order, from compareValues().", numbers),
       ...section("Closed world.", candidates),

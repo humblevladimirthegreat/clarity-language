@@ -141,7 +141,7 @@ export function lit(h: { text: string; sign: number }): string {
 }
 
 /** The premise each universal set's row states, which the caller's body writes in its place. */
-const SET_PREMISE: Readonly<Record<UniversalSet["row"], string>> = { 8: "holds(isa(X, K))", 88: "holds(isa(X, K))", 89: "holds(C[X])", 92: "holds(B[X])" };
+const SET_PREMISE: Readonly<Record<UniversalSet["row"], string>> = { 8: "holds(isa(X, K))", 88: "any(X)", 89: "holds(C[X])", 92: "holds(B[X])" };
 
 /**
  * The row a head's rule is read from: a closed universal's member (its set's row, the premise and exceptions the

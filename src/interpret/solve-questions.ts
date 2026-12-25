@@ -258,6 +258,8 @@ function orListHits(model: Model, p: Ready, key: string, wrap: Wrap | undefined)
     return true;
   };
   const by = new Set<string>();
+  const one = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${key},`)).map(([, s]) => claimHits(model, p, s, wrap));
+  const settled = settledList(itemShapes(rules, key), one);
   for (const held of listKeys(p.translation.slots.keys())) {
     const id = keyReading(held);
     if (id === p.qid || !model.atoms.has(`on(${JSON.stringify(id)})`)) continue;
@@ -273,10 +275,30 @@ function orListHits(model: Model, p: Ready, key: string, wrap: Wrap | undefined)
     return sign < 0 ? flipped(h) : h;
   });
   for (const h of any) if (isHeld(h)) h.switches.forEach((s) => switches.add(s));
-  return { yes: [...groups, ...any.flatMap((h) => h.yes)], by: [...by, ...any.flatMap((h) => h.by)], no: [], switches: [...switches] };
+  return { yes: [...groups, ...any.flatMap((h) => h.yes), ...settled], by: [...by, ...any.flatMap((h) => h.by)], no: [], switches: [...switches] };
 }
 
 /** Row 62's group term, `grp(Key, K)`; a holder's *and company* is `grp(H)`. */
+/**
+ * What holds a *pick one* list, or its denial, item by item: one item held and every other denied for *exactly one*, all
+ * but one denied for *at most one*; two held, or none, for *not exactly one*, and two for *not at most one*
+ * (set-joins.md#and-or-and-denying-a-whole-list). Empty when the items settle nothing, or for an *and/or* list.
+ */
+function settledList(shapes: readonly string[], items: readonly Hits[]): string[] {
+  const held = items.filter(isHeld).flatMap((h) => h.yes);
+  const denials = items.filter((h) => !isHeld(h) && h.no.length).flatMap((h) => h.no);
+  const denied = items.filter((h) => !isHeld(h) && h.no.length).length;
+  const count = items.filter(isHeld).length;
+  const not = shapes.filter((s) => s.startsWith("clash(notone(*))"));
+  if (not.length) {
+    if (count > 1) return held;
+    // *Not at most one* clashes with no item held too, so none held does not hold it.
+    return denied === items.length && not.every((s) => /fits\(i\(\*,\d+\),P\d+\)/.test(s)) ? denials : [];
+  }
+  if (!shapes.some((s) => s.startsWith("holds :- ") && /fits\(i\(\*,\d+\),P\d+\)/.test(s)) || denied < items.length - 1) return [];
+  return count === 1 && denied === items.length - 1 ? [...held, ...denials] : shapes.some((s) => s.startsWith("clash(noneof(*))")) ? [] : denials;
+}
+
 const isGroup = (term: string): boolean => term.startsWith("grp(") && splitAtom(term).args.length === 2;
 
 type ItemList = readonly [key: string, rules: readonly string[]];
@@ -512,7 +534,9 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   if (at.brought.has(rule)) return [];
   const qid = JSON.stringify(p.qid);
   const always = p.ownMay ? /^always\((.*)\) :- (.*)$/.exec(rule) : null;
-  const said = always ? [rule, `always(may(${always[1]})) :- ${always[2]}`] : [rule];
+  // *Everyone walks* says that every person does: the same rule over everyone (row 88) holds one over a kind (row 8).
+  const everyone = rule.replace(/^(holds\(.*\)) :- holds\(isa\(X,[^ ]*\)\),/, "$1 :- any(X),");
+  const said = [rule, ...(everyone === rule ? [] : [everyone]), ...(always ? [`always(may(${always[1]})) :- ${always[2]}`] : [])];
   const states = (id: string): boolean => said.some((r) => statesRule(id, r));
   const statesRule = (id: string, asked: string): boolean => {
     const name = JSON.stringify(id);
@@ -521,7 +545,23 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
     return at.lines.has(line) || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
   };
   const by = p.translation.readings.filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
-  return [{ yes: [], by, no: [], switches: [] }];
+  return [by.length ? { yes: [], by, no: [], switches: [] } : everyoneHits(model, p, rule, at.wrap)];
+}
+
+/**
+ * A rule of the goal over everyone (row 88) or everyone else (a closed list, translate-closed.ts): held when its claim
+ * is held of each one the program knows, `else` among them, who stands for whoever the log does not name.
+ */
+function everyoneHits(model: Model, p: Ready, rule: string, wrap: Wrap | undefined): Hits {
+  const none: Hits = { yes: [], by: [], no: [], switches: [] };
+  const [head, body] = rule.split(" :- ") as [string, string];
+  const over = /^(any|named)\(X\)/.exec(body)?.[1];
+  const rest = splitAtom(`b(${body.slice(0, -1)})`).args.slice(1).map((a) => a.trim()).filter((a) => !a.startsWith("on("));
+  if (!over || !head.startsWith("holds(") || !rest.every((a) => a.startsWith("X!="))) return none;
+  const except = new Set(rest.map((a) => a.slice("X!=".length)));
+  const of = (x: string): string => head.slice("holds(".length, -1).replace(/\bX\b/g, () => x);
+  const each = [...model.atoms].flatMap((a) => (a.startsWith(`${over}(`) ? [a.slice(over.length + 1, -1)] : [])).filter((x) => !except.has(x)).map((x) => atomHits(model, p, of(x), wrap));
+  return each.length && each.every(isHeld) ? { yes: each.flatMap((h) => h.yes), by: each.flatMap((h) => h.by), no: [], switches: each.flatMap((h) => h.switches) } : none;
 }
 
 /**
@@ -615,6 +655,20 @@ function fillQuestion(question: Reading | Claim): Answer | undefined {
 }
 
 /**
+ * *Yes* to a *not both* question whose items clash with the log when they are all said, though no one of them is denied
+ * in every world: after *one of the two*, *not both* follows (set-joins.md#and-or-and-denying-a-whole-list).
+ */
+async function bothRuledOut(p: Ready, free: boolean): Promise<Grounds | { why: string } | undefined> {
+  const goal = p.goal;
+  if (!p.qid || !goal || goal.atoms.length || goal.rules.length !== 1 || !NOT_ALL.test(goal.rules[0]!) || p.translation.wraps.get(p.qid)) return undefined;
+  const on = `on(${JSON.stringify(p.qid)})`;
+  const items = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${JSON.stringify(p.qid)},`)).map(([, s]) => s.text);
+  if (!items.every((t): t is string => t !== undefined)) return undefined;
+  const said = items.flatMap((t) => [`holds(${t}) :- ${on}.`, `fired(${JSON.stringify(p.qid)},${t}) :- ${on}.`]);
+  return ruledOut({ ...p, translation: { ...p.translation, program: [p.program, ...said].join("\n") } }, free);
+}
+
+/**
  * Does the question follow from the log? *yes* when every part of its goal holds in every world (cautious
  * consequences; the clash-free worlds when there are any, R3-4), *no* when a part is ruled out there or the goal
  * clashes with the log ({@link ruledOut}), *unknown* otherwise. `prepared` is what {@link prepare} gives for the same
@@ -646,6 +700,9 @@ export async function follows(log: Pick<Log, "readings">, question: Reading | Cl
   if (out && "why" in out) return refused(out.why, p.translation.left);
   if (h.held) return out ? answer("both", h, p, { model, start: h.yes }, out) : answer("yes", h, p, { model, start: h.yes });
   if (out) return answer("no", NONE, p, out);
+  const both = await bothRuledOut(p, free);
+  if (both && "why" in both) return refused(both.why, p.translation.left);
+  if (both) return answer("yes", NONE, p, both);
   return { verdict: "unknown", because: [], switches: [], left: p.translation.left };
 }
 

@@ -1,5 +1,6 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
 import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, throughAntecedent, universalInstance, universalSet, verbPlaceList } from "./steps.js";
+import { closedLists } from "./translate-closed.js";
 import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
@@ -98,7 +99,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
   const sign = none ? -1 : 1;
   if (denied.denial && (none || denied.whole)) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
-  // Row 88: with no kind, the kind is any kind the log puts a thing in, the local variable `K`.
+  // Only row 88 has no kind, and its premise names none.
   const k = instance ? thingKind(tr, instance) : "K";
   if (instance) tr.kinds.set(name(instance.root), instance);
   const second = frames.universalToo ? secondSet(tr, claim, frames, frames.universalToo, ctx, denied, !ranged || ranged.row === 8 || ranged.row === 88) : undefined;
@@ -113,7 +114,9 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
   const premise = setPremise(tr, ranged, k, list, ctx);
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
-  body.push({ atom: `holds(${isa})`, premise: isa });
+  // Row 88: with no kind the set is everyone, named or not (`everyone`).
+  if (ranged?.row === 88) body.push({ atom: "any(X)" });
+  else body.push({ atom: `holds(${isa})`, premise: isa });
   for (const d of owned) body.push({ atom: `detail(X,${d})` });
   for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
   const own = [...body];
@@ -204,11 +207,13 @@ function writeSet(tr: Translator, list: Term, kind: LexWord | undefined, set: Un
   if (list.bound && set?.row === 92) tr.wrote.add(list.bound);
 }
 
-/** The premises of a second set: its kind's `isa(Y, K)`, with no kind any kind (`L`, a variable of its own), and its exceptions. */
+/** The premises of a second set: its kind's `isa(Y, K)`, with no kind anyone (`any(Y)`), and its exceptions. */
 function setLiterals(tr: Translator, reading: Reading, ctx: Ctx, set: SetVariable): Literal[] {
-  const isa = `isa(Y,${set.kind ?? "L"})`;
+  const except = [...set.leftovers, ...excepted(tr, reading.id, set.list)].map((m) => ({ atom: `Y!=${m}` }));
+  if (!set.kind) return [{ atom: "any(Y)" }, ...except];
+  const isa = `isa(Y,${set.kind})`;
   const premise = ctx.wrap?.kind === "say" ? isa : tr.w(ctx, isa);
-  return [{ atom: `holds(${premise})`, premise }, ...[...set.leftovers, ...excepted(tr, reading.id, set.list)].map((m) => ({ atom: `Y!=${m}` }))];
+  return [{ atom: `holds(${premise})`, premise }, ...except];
 }
 
 /**
@@ -429,8 +434,14 @@ export function memberRules(tr: Translator, reading: Reading, claim: Claim, fram
   const lists = ranked?.acts ? new Map<Term, object | undefined>([[ranked.acts, undefined]]) : undefined;
   // R4d-9: after a verb join, row 11 on each verb's claim; R4d-10's paired verbs wrote their member rules already.
   if (ranked?.verbs) {
-    if (!ranked.paired) for (const h of ranked.heads) tr.members(reading, h.claim, ctx);
-  } else if (!denial && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) tr.members(reading, claim, verbPlaceList(claim) ? { ...ctx, choice: false, gate: `holds(${tr.w(ctx, ctx.own ?? tr.claim(claim, ctx))})` } : ctx, lists);
+    if (!ranked.paired) for (const h of ranked.heads) {
+      tr.members(reading, h.claim, ctx);
+      closedLists(tr, reading, h.claim, ctx, h === ranked.heads[0] ? claim.verb : undefined);
+    }
+  } else if (!denial && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) {
+    tr.members(reading, claim, verbPlaceList(claim) ? { ...ctx, choice: false, gate: `holds(${tr.w(ctx, ctx.own ?? tr.claim(claim, ctx))})` } : ctx, lists);
+    if (!ranked) closedLists(tr, reading, claim, ctx);
+  }
 }
 
 /**

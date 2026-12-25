@@ -135,12 +135,16 @@ detail(nm("t:0.6",z2),dt("slot:adj","gamayam")) :- on("t:0.6").
 fired("t:0.6",detail(nm("t:0.6",z2),dt("slot:adj","gamayam"))) :- on("t:0.6").
 holds(owuro(z(X))) :- member(ls("t:0.6",z),X,G), on("t:0.6").
 fired("t:0.6",owuro(z(X))) :- member(ls("t:0.6",z),X,G), on("t:0.6").
+holds(only(owuro(z(ls("t:0.6",z))))) :- on("t:0.6").
+fired("t:0.6",only(owuro(z(ls("t:0.6",z))))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
 holds(isa(ls("t:0.7",z),amaya)) :- on("t:0.7").
 fired("t:0.7",isa(ls("t:0.7",z),amaya)) :- on("t:0.7").
 holds(isa(X,amaya)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
 fired("t:0.7",isa(X,amaya)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
+holds(neg(isa(X,amaya))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
+fired("t:0.7",neg(isa(X,amaya))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
 % t:0.8
 on("t:0.8").
 { holds(owuro(z(azozo))) } :- on("t:0.8").
@@ -181,3 +185,13 @@ member(ls("t:0.6",z),nm("t:0.6",z1),1).
 member(ls("t:0.6",z),nm("t:0.6",z2),2).
 member(ls("t:0.7",z),azozo,1).
 member(ls("t:0.7",z),alazu,2).
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(ahela).
+any(nm("t:0.6",z1)).
+any(nm("t:0.6",z2)).
+named(azozo).
+named(alazu).

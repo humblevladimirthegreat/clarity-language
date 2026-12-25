@@ -1,5 +1,6 @@
 // The facts `Translator.finish` writes after the readings (src/interpret/translate.ts): the `fits` lines of match(),
 // the conditional pairs, the universal templates and hinge members they read, and the `head` and number order lines.
+import { elseTerm } from "./translate-closed.js";
 import { match } from "./match.js";
 import { compoundHeads } from "./steps.js";
 import { itemSlot } from "./translate-condition-items.js";
@@ -30,8 +31,10 @@ export function templateClaims(tr: Translator): void {
       continue;
     }
     const except = [...excepted(tr, t.ctx.reading.id, t.list), ...(t.leftovers ?? [])];
-    for (const [text, term] of tr.individuals) {
-      if (except.includes(text)) continue;
+    // A set of a kind, a role or a place is the log's; *everyone* and *nobody else* reach whoever it does not name.
+    const all = t.named || !t.kind ? [...tr.individuals, ...elseTerm(tr)] : tr.individuals;
+    for (const [text, term] of all) {
+      if (except.includes(text) || (t.named && /^(nm|kind)\(/.test(text))) continue;
       const subst: Subst = new Map(t.ctx.subst);
       subst.set(t.list, { text, term });
       poolClaim(tr, t.ctx.reading, tr.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(t.matched ?? t.claim, t.list, term), t.sign);
