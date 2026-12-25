@@ -16,7 +16,7 @@ import {
 import { rewriteSourceLiterals, sourceLiterals } from "./source.js";
 import { retieCore, rewriteParsedWord } from "./rebuild.js";
 import { parseWord } from "../forms/word.js";
-import { followProse } from "./follow.js";
+import { followPairs, followProse } from "./follow.js";
 import { lineIndex, lineNumberAt, peelChunk } from "./tokens.js";
 import { retieTables as bridgeTables } from "./tables.js";
 import { verifyRetiedSpans } from "./verify.js";
@@ -670,5 +670,12 @@ describe("followProse", () => {
       cases.map(([input, pairs]) => followProse(input, pairs).text),
       cases.map(([, , expected]) => expected),
     );
+  });
+});
+
+describe("followPairs", () => {
+  it("names a compound by the word with no role letter, where the two glosses do not pair name by name", () => {
+    const pairs = followPairs([{ from: "zohuxaluden", to: "zazozon", index: 0 }], loadDefaultTables());
+    assert.deepEqual([...pairs.names], [["Ohuxaluden", "Azozon"]]);
   });
 });

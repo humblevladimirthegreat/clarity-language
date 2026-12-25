@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { lintWordBankMarkdown } from "../lint/word-bank-docs.js";
+import { drillContext, tradedTables } from "./drill.js";
 import type { FormsMap } from "./map.js";
-import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, respellWords } from "./retie.js";
+import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, respellSourceForms, respellWords } from "./retie.js";
 
 // The concrete and abstract endings trade places: `l` ↔ `m`.
 const MAP: FormsMap = {
@@ -23,6 +25,24 @@ const MAP: FormsMap = {
   ],
 };
 const CTX = formsRetieContext(MAP, new Set(["the"]));
+
+// `concrete` and `named` of the word endings trade places: `l` ↔ `n`.
+const ENDINGS: FormsMap = {
+  rev: "HEAD",
+  commit: "0".repeat(40),
+  sets: [
+    {
+      set: "parser.WORD_ENDING_CONSTRUCTIONS",
+      madeOf: { kind: "slot", slot: "ending" },
+      moved: [
+        { job: "concrete", from: "l", to: "n" },
+        { job: "named", from: "n", to: "l" },
+      ],
+      added: [],
+      removed: [],
+    },
+  ],
+};
 
 const PAGE = [
   "# The ending `-l`{data-form=parser.ENDINGS.concrete} {#ending}",
@@ -140,23 +160,6 @@ describe("respellWords", () => {
 });
 
 describe("respellMarkdownForms on a trade of concrete and named", () => {
-  // `concrete` and `named` of the word endings trade places: `l` ↔ `n`.
-  const ENDINGS: FormsMap = {
-    rev: "HEAD",
-    commit: "0".repeat(40),
-    sets: [
-      {
-        set: "parser.WORD_ENDING_CONSTRUCTIONS",
-        madeOf: { kind: "slot", slot: "ending" },
-        moved: [
-          { job: "concrete", from: "l", to: "n" },
-          { job: "named", from: "n", to: "l" },
-        ],
-        added: [],
-        removed: [],
-      },
-    ],
-  };
   const ctx = formsRetieContext(ENDINGS, new Set(["run", "story", "cloud", "ceiling", "id", "hal", "bea"]));
 
   it("respells a hook compound at its cited ending and its hook's", () => {
@@ -213,6 +216,36 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     const page = "**`ragel`** is *three*, `ragel.` `rodol` `rabadol` (🔊 `zre'ebal`) `zrevebu'al` `rar`, and `run` and `+eN` are none.";
     const result = respellMarkdownForms(page, ctx);
     assert.equal(result.text, "**`ragen`** is *three*, `ragen.` `rodon` `rabadon` (🔊 `zre'eban`) `zrevebu'an` `rar`, and `run` and `+eN` are none.");
+  });
+});
+
+describe("a name's English under a trade of concrete and named", () => {
+  const ctx = formsRetieContext(ENDINGS, new Set());
+  const moves = (page: string, under = ctx) => nameMoves(respellMarkdownForms(page, under).changes, under);
+
+  it("moves each name a respelled word spells, a compound name whole, and neither the language's name nor an English word", () => {
+    assert.deepEqual(
+      [...moves("`zazozon vowurol.` `dalazunx` `zohuxaluden` `zageben` `zeven` `zodozel` `zaloxolowonx`")],
+      [["Azozon", "Azozol"], ["Alazun", "Alazul"], ["Ohuxaluden", "Ohuxaludel"], ["Aloxolowon", "Aloxolowol"]],
+    );
+    assert.deepEqual(moves("`zazozon vowurol.`", formsRetieContext(MAP, new Set())), new Map());
+  });
+
+  it("moves it in prose, a gloss and a string's English, and leaves a foreign payload", () => {
+    const names = moves("`zazozon vowurol.`");
+    const page = "Azozon's two Azozons.\n\n> z-Azozon | v-walk\n>\n> \"Azozon walks.\"\n\n<!-- Agent summary: *Azozon* and `z@<Azozon>`. -->\n";
+    assert.equal(respellEnglishNames(page, names).text, "Azozol's two Azozols.\n\n> z-Azozol | v-walk\n>\n> \"Azozol walks.\"\n\n<!-- Agent summary: *Azozol* and `z@<Azozon>`. -->\n");
+    const source = 'const a = ["Azozon walks to z@<Azozon>.", "Say `zazozon` for *Azozon*."];\n';
+    assert.equal(respellSourceForms(source, "x.ts", ctx, names).text, 'const a = ["Azozol walks to z@<Azozon>.", "Say `zazozol` for *Azozol*."];\n');
+  });
+
+  it("leaves a word bank its check accepts under the trade", () => {
+    const page = ["### Practice {#practice}", "", "**Review:**", "", "| English | Ageben |", "|---------|--------|", "| *Azozon* | `azozon` |", "| *dog* | `odozel` |", "", "#### English → Ageben {#drill}", ""].join("\n");
+    const words = respellMarkdownForms(page, ctx).text;
+    const cycle = new Map([["l", "n"], ["n", "l"]]);
+    const tables = tradedTables("parser.WORD_ENDING_CONSTRUCTIONS", cycle, drillContext([{ kind: "accept", text: "zazozon vowurol.", row: "x", file: "x" }]));
+    assert.deepEqual(lintWordBankMarkdown(words, tables).map((finding) => finding.english), ["Azozon"]);
+    assert.deepEqual(lintWordBankMarkdown(respellEnglishNames(words, moves(page)).text, tables), []);
   });
 });
 

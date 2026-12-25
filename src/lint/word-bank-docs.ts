@@ -18,7 +18,7 @@ import { practiceRanges } from "./practice-sections.js";
 import { normalizeEnglish } from "../lexicon-published-lint.js";
 import { bankRows, practiceBank, findRootsTable, decodeEntities, isForeignPayload, foreignPayload, drillStartOf, vocabUses, bankRoots } from "./word-bank-tables.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { memberText } from "../forms/set-jobs.js";
+import { memberSpelling } from "../forms/set-jobs.js";
 
 export type WordBankFinding = {
   line: number;
@@ -72,7 +72,7 @@ function checkPair(
 
   let morph;
   try {
-    morph = parseWord(surface);
+    morph = parseWord(surface, tables.wordParser);
   } catch (error) {
     if (error instanceof WordParseError) {
       return {
@@ -174,11 +174,12 @@ function allowedSenses(
     }
   }
 
+  // An overlay's sense form as the tables' inventory spells it, as its rows are.
   const senseForm =
     morph.family.kind === "content" && morph.family.roots.length === 1 && ending
-      ? morph.family.roots[0]! + memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)
+      ? morph.family.roots[0]! + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)
       : morph.family.kind === "joinMarker" && ending
-        ? morph.family.series + memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)
+        ? morph.family.series + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)
         : null;
 
   for (const row of tables.overlays.values()) {

@@ -14,15 +14,18 @@
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { classifyAgebenSpan, LINT_MARKER_RE } from "../lint/ageben-docs.js";
 import { fillSelf } from "../learner-name.js";
+import { NOT_NAMES } from "../lint/stale-names.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import { followNames, followProse } from "../retie/follow.js";
 import { decodeHtmlCode, decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, SOURCE_IDENTIFIERS, sourceLiterals, vueLiterals } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
 import { tagParts } from "./form-tag.js";
 import { fragmentLetters, hasNativeLetters, isBareRoot, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
 import { mapInventory, type FormsMap } from "./map.js";
 import { UnspelledWord } from "./parts.js";
-import { respellTextWord, sourceParser, textWords, type Inventory } from "./respell.js";
+import { respellTextWord, sourceParser, stemOf, textWords, type Inventory } from "./respell.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** How a line of the dry run weighs: `blocking` stops `--write`, `warning` and `review` are read after it. */
 export type FormsRetieLevel = "blocking" | "warning" | "review";
@@ -306,12 +309,44 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
   return { text, changes, lines };
 }
 
+const capitalized = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+/**
+ * The English names the respelled words move, old to new (`zazozon` → `zazozol` gives `Azozon` → `Azozol`): a name's
+ * English is the name as spelled, on every page, so it moves with the word. Empty unless the map moves the `named`
+ * ending. The language's own name and an English word spelled like a name stay (`NOT_NAMES`, lint/stale-names.ts).
+ */
+export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieContext): Map<string, string> {
+  const names = new Map<string, string>();
+  const named = ctx.moved.get(`parser.WORD_ENDING_CONSTRUCTIONS.${ENDING.named}`);
+  if (!named) return names;
+  for (const word of new Set(changes.map((change) => change.from))) {
+    const parsed = tryParseWord(word, ctx.source);
+    if (!parsed || (parsed.ending !== ENDING.named && parsed.ending !== ENDING.nameInstance)) continue;
+    const { family } = parsed;
+    let stem: string | undefined;
+    if (family.kind === "content" && family.roots.length === 1) stem = family.roots[0];
+    // A compound name is one name in English, spelled as the word with no role letter (`zohuxaluden` → *Ohuxaluden*).
+    else if (family.kind === "x" && family.xFamily === "compound") stem = stemOf(word, ctx.source);
+    if (stem === undefined || NOT_NAMES.has(capitalized(stem + named.from))) continue;
+    names.set(capitalized(stem + named.from), capitalized(stem + named.to));
+  }
+  return names;
+}
+
+/** A page's English with each name in `names` moved: its prose, translations, word banks, morph lines, glosses and agent summaries. */
+export function respellEnglishNames(page: string, names: ReadonlyMap<string, string>): { text: string; changes: number } {
+  const { text, changes } = followProse(page, { names: new Map(names), words: new Map() });
+  return { text, changes: changes.length };
+}
+
 /**
  * A source file's literals respelled: a literal `rewritableClass` admits (a sentence, phrase or template with no
  * English word, or in a test one word with a role letter) by its words, and Markdown in a string as a page; an overlay
  * construction id (`overlay.soThat.adverb`) names a job and stays. Row witnesses under `src/grammar/` are literals too.
+ * Each name in `names` moves in a literal's English and glosses, as it does on the page a row quotes.
  */
-export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext): FormsRetieResult {
+export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string> = new Map()): FormsRetieResult {
   const isTest = /\.test\.[mc]?ts$/.test(fileName);
   const changes: FormsRetieChange[] = [];
   const lines: FormsRetieLine[] = [];
@@ -341,6 +376,9 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
         lines.push({ level: "review", index: literal.index, text: value, detail: `literal not read as Ageben (one word, or English in it); not respelled (${probe.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
       }
     }
+    const followed = isMarkdown(value) ? followProse(value, { names: new Map(names), words: new Map() }) : followNames(value, names);
+    value = followed.text;
+    local.push(...followed.changes);
     if (local.length === 0) continue;
     const body = encodeValue(decoded, value);
     if (body === null) {

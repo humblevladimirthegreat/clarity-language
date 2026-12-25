@@ -22,7 +22,7 @@ const { formsMap, readSpellingInventory, spellingInventory } = await import("./m
 const { partIndex } = await import("./drill-sets.js");
 const { FORM_TABLES } = await import("./tables.js");
 const { builtWordParser } = await import("./word-grammar.js");
-const { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, respellWords } = await import("./retie.js");
+const { formsRetieContext, mapProblems, nameMoves, respellMarkdownForms, respellSourceForms, respellWords } = await import("./retie.js");
 const { respellCompoundsCsv } = await import("./retie-data.js");
 const { tryParseWord } = await import("../parse/try-parse.js");
 const { readData } = await import("../repo-paths.js");
@@ -63,6 +63,11 @@ describe("the closed-form retie of a trade committed to the tree", () => {
       }
     });
   }
+
+  it("moves a name's English with the word that spells it, a name instance too", () => {
+    const { changes } = respellMarkdownForms("`dazozoln` `zahelan` `zwuzel`", ctx);
+    assert.deepEqual([...nameMoves(changes, ctx)], [["Azozon", "Azozol"], ["Ahelan", "Ahelal"]]);
+  });
 
   it("respells a hook compound's row by its parts, the stem as the parts join", () => {
     const text = readData("lexicon-compounds.csv");

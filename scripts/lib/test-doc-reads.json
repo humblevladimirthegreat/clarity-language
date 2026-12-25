@@ -5938,7 +5938,7 @@
     "tracked": true
   },
   "src/forms/retie-committed.test.ts": {
-    "hash": "6dd85ef924bc",
+    "hash": "415a7d8d1fa7",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -5963,12 +5963,13 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "0ddba374924c",
+    "hash": "3f5d5688b143",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -10747,7 +10748,7 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "ad83105c0ee8",
+    "hash": "acdeed086c44",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

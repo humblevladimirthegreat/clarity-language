@@ -4,6 +4,7 @@
  * (`d["odoga"]` → *“odoga”*, `d-CITE["odoga"]`). Only prose is touched;
  * code was already retied.
  */
+import { stemOf } from "../forms/respell.js";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING } from "../grammar/jobs.generated.js";
@@ -84,8 +85,8 @@ function plainName(word: string): string[] {
   }
   // An x-compound name is one name in English, spelled as the word without its role letter (`zohuxaluden` → *Ohuxaluden*).
   if (parsed.family.kind === "x" && parsed.family.xFamily === "compound") {
-    const stem = word.slice(parsed.pos?.length ?? 0);
-    return /^[a-z]+$/.test(stem) ? [stem.charAt(0).toUpperCase() + stem.slice(1)] : [];
+    const stem = `${stemOf(word)!}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`;
+    return [stem.charAt(0).toUpperCase() + stem.slice(1)];
   }
   return [];
 }
@@ -191,6 +192,18 @@ function markdownFence(block: string, base: number, pairs: FollowPairs, changes:
 function englishCode(span: string, base: number, pairs: FollowPairs, changes: RetieChange[]): string | undefined {
   if (!/^`"[^"`\n]*"`$/.test(span)) return undefined;
   return `\`${followText(span.slice(1, -1), base + 1, pairs, changes)}\``;
+}
+
+/** Every name in a text that is no page (a string in code: a gloss, an English line) rewritten; an opaque payload (`<…>`) is foreign text and stays. */
+export function followNames(text: string, names: ReadonlyMap<string, string>): { text: string; changes: RetieChange[] } {
+  const changes: RetieChange[] = [];
+  let out = "";
+  let at = 0;
+  for (const payload of text.matchAll(/<[^<>\n]*>/g)) {
+    out += replaceNames(text.slice(at, payload.index), names, at, changes) + payload[0];
+    at = payload.index + payload[0].length;
+  }
+  return { text: out + replaceNames(text.slice(at), names, at, changes), changes };
 }
 
 /**
