@@ -3,8 +3,10 @@
 import { assertNever, invariant } from "../assert.js";
 import type { Act, Gap, Truth, When, Who } from "./truth.js";
 
-/** How many people, acts and times a world has: a pattern names at most two people and two acts, so one of each is always unnamed. */
-export const SIZE = { person: 3, act: 3, time: 2 } as const;
+/** How many people and acts a statement and its question may name between them. */
+export const NAMED = { person: 3, act: 3 } as const;
+/** How many people, acts and times a world has: one person and one act more than the two sentences may name, so one of each is always unnamed. */
+export const SIZE = { person: NAMED.person + 1, act: NAMED.act + 1, time: 2 } as const;
 /** The time `{T}` names. The plain time is this one or the other, in turn. */
 export const NAMED_TIME = 0;
 

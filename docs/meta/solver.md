@@ -44,7 +44,7 @@ The build runs the word test as its `word test` job (`npm run word-test`), since
 ## The truth check
 <a id="truth-check"></a>
 
-The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answers the solver gives without saying so. It works the right answer out another way, by counting small worlds, and compares. A **small world** has three people, three acts, two times and one kind of person, and says who does which act when, and who is of the kind. One of the two times is the one a plain sentence is about, and a kind may have no member. All the worlds can be listed, so the right answer to a question is a count over the worlds where the statement is true:
+The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answers the solver gives without saying so. It works the right answer out another way, by counting small worlds, and compares. A **small world** has four people, four acts, two times and one kind of person, and says who does which act when, and who is of the kind. One of the two times is the one a plain sentence is about, and a kind may have no member. All the worlds can be listed, so the right answer to a question is a count over the worlds where the statement is true:
 
 | The question is | Right answer |
 |---|---|
@@ -53,7 +53,7 @@ The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answ
 | true in some | `unknown` |
 | asked where there are none | `clash` |
 
-A pattern names at most two people and two acts, so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the one call that asks it (`src/truth-check/ask.ts`), and a test holds that.
+A statement and its question name at most three people and three acts between them (`NAMED` in `src/truth-check/world.ts`), so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the one call that asks it (`src/truth-check/ask.ts`), and a test holds that.
 
 ### Writing a `truth`
 <a id="truth-rules"></a>

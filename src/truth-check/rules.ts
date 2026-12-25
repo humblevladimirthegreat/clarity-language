@@ -2,7 +2,7 @@
 // question asks about, and what is wrong with a rule as written (`npm run grammar-rows -- --check`).
 import type { GrammarFile } from "../grammar/types.js";
 import { GAPS, VARS, type Gap, type Truth, type TruthRule } from "./truth.js";
-import { SIZE, rightAnswer, type Seats } from "./world.js";
+import { NAMED, rightAnswer, type Seats } from "./world.js";
 
 /** A rule, and the grammar file and row that hold it. */
 export type FiledRule = { file: string; row: string; rule: TruthRule };
@@ -36,8 +36,8 @@ const wordFor = (gap: Gap, seats: Seats): string => {
 export const fillPattern = (says: string, seats: Seats): string => gapsOf(says).reduce((text, gap) => text.replaceAll(`{${gap}}`, wordFor(gap, seats)), says);
 
 /** The words of a person and an act by seat, for printing a world. */
-export const personWord = (seat: number): string => PEOPLE[seat]!;
-export const actWord = (seat: number): string => ACTS[seat]!;
+export const personWord = (seat: number): string => PEOPLE[seat] ?? "someone else";
+export const actWord = (seat: number): string => ACTS[seat] ?? "another act";
 export const KIND_WORD = KIND;
 export const TIME_WORD = TIME;
 
@@ -102,5 +102,5 @@ export function questionSeats(question: string, statement: string): Seats[] {
     ).map((row) => Object.fromEntries(asked.filter((gap) => gaps.includes(gap)).map((gap, i) => [gap, row[i]!])));
   };
   const fixed: Seats = { ...(asked.includes("T") ? { T: 0 } : {}), ...(asked.includes("K") ? { K: 0 } : {}) };
-  return pick(GAPS.person, SIZE.person).flatMap((people) => pick(GAPS.act, SIZE.act).map((acts) => ({ ...people, ...acts, ...fixed })));
+  return pick(GAPS.person, NAMED.person).flatMap((people) => pick(GAPS.act, NAMED.act).map((acts) => ({ ...people, ...acts, ...fixed })));
 }
