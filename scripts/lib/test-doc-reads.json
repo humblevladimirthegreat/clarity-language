@@ -8199,7 +8199,7 @@
     "tracked": true
   },
   "src/interpret/match-ranges.test.ts": {
-    "hash": "c54c7278cf3d",
+    "hash": "42e7aaa282ba",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -40,6 +40,7 @@ describe("match: a number that says more than itself", () => {
 
   it("`oel`, `uol` and `ual` say the same from either end (ranges.md#ranges)", async () => {
     for (const hook of ["oel", "oem", "uol", "ual"]) await check(`zazozon ${hook} zahelan vowurol.`, { [`zahelan ${hook} zazozon vowurol.`]: "yes" });
+    await check("zrazal oel zrawal vezuvel.", { "zrawal oel zrazal vezuvel.": "yes" });
     await check("zazozon al blurahal g_3 oel g_5 vowurol.", { "zazozon al blurahal g_5 oel g_3 vowurol.": "yes" });
     await check("zodozel gragel oel grazal vowurol.", { "zodozel grazal oel gragel vowurol.": "yes" });
   });

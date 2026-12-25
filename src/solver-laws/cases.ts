@@ -81,7 +81,7 @@ export function namesCases(statements: readonly Statement[], tables: ClassifyTab
 /** Whether a statement points at nothing outside it, forward or back: no word of it resumes what it does not hold, and a plain sentence after it, or before it, reads as it does alone. */
 function standsAlone({ text, reading, words }: Statement, tables: ClassifyTables): boolean {
   if (reading.links.some(({ kind, to }) => kind === "anaphor" && !to)) return false;
-  // *Does what Azozon does* (`vazozor`) resumes an act by its doer, and has no link.
+  // *Does the same with Azozon* (`vazozor`, resume-sense.md#resuming-in-a-different-role) resumes an act by a name in it, and has no link.
   const resumes = words.some((found, i) => found.word.ending === ENDING.resume && found.word.pos === ROLE.verb && !words.slice(0, i).some((before) => rootsOf(before).some((root) => rootsOf(found).includes(root))));
   return !resumes && readAsAlone(text, PLAIN, tables) && readAsAlone(PLAIN, text, tables);
 }
@@ -149,7 +149,10 @@ export function sentencesOf(text: string): string[] {
 /** The questions about a text that may be several sentences: each sentence that claims something, asked, and the short ones about all of it. */
 function questionsOfText(from: string, text: string, tables: ClassifyTables): string[] {
   const read = sentencesOf(text).flatMap((sentence) => statementOf(from, sentence, tables) ?? []);
-  return read.length ? [...read.map((one) => questionOf(one.text, one.reading, tables)), ...shortQuestions([...new Set(read.flatMap(({ names }) => names))], [...new Set(read.flatMap(({ acts }) => acts))])] : [];
+  if (!read.length) return [];
+  // A sentence that a hook opens reads only after the one before it, so its people and acts come from the whole text.
+  const said = [...read, ...[statementOf(from, text, tables) ?? []].flat()];
+  return [...read.map((one) => questionOf(one.text, one.reading, tables)), ...shortQuestions([...new Set(said.flatMap(({ names }) => names))], [...new Set(said.flatMap(({ acts }) => acts))])];
 }
 
 /** *Same* and *differ*: the pairs of texts the grammar rows hold under those names (`files` expanded), each once, where both claim something. */

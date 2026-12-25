@@ -19,7 +19,7 @@ import type { Ending } from "../parse/types.js";
 import { senseParts } from "../forms/word-codes.js";
 import { vowelOfParts } from "../forms/vowel-parts.js";
 import { isSequenceLinker } from "../parse/linkers.js";
-import { isEvenRange, termNumber, wordValue } from "./value.js";
+import { infinity, isEvenRange, termNumber, wordValue } from "./value.js";
 
 
 /** Each object the pass made, so a normal object passes through. */
@@ -288,10 +288,10 @@ function rewriteClaim(claim: Claim): void {
   claim.predicate = [];
 }
 
-/** What orders the two ends of a range: a number's value, or a noun's root. Any other end stays where it is said. */
+/** What orders the two ends of a range: a number's value, a ray's open end (`zrawal`) included, or a noun's root. Any other end stays where it is said. */
 function endKey(end: Term): string | undefined {
   const number = termNumber(end);
-  const value = number && wordValue(number);
+  const value = number && (wordValue(number) ?? infinity(number));
   if (value) return JSON.stringify(value);
   return end.kind === "thing" && !number ? end.root : undefined;
 }
