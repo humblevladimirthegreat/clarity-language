@@ -54,6 +54,7 @@ describe("guard-wait-loop", () => {
     const wait: string | undefined = /`(until [^`]+)`/.exec(REASON)?.[1];
     assert.ok(wait, REASON);
     assert.ok(!isSelfMatchingWait(wait), wait);
+    assert.match(REASON, /A subagent other than a phase owner waits in calls of at most 170 s/);
     const dir = mkdtempSync(join(tmpdir(), "wait-loop-"));
     try {
       for (const last of ["[exited with code 0]", "[exited with code 1]", "[killed]"]) {

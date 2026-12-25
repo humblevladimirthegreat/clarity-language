@@ -13,7 +13,7 @@ import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 import { importChain, readImportGraph } from "../lib/test-imports.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, summaryNotes, warningsFor, WARNINGS } from "./procedure-at-edit.mjs";
+import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, decide, missingScriptNotes, runNames, sectionsFor, stateFile, summaryNotes, warningsFor, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -337,6 +337,24 @@ describe("procedure-at-edit", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
     assert.match(warning.text, /A phase owner runs it once, after its last cluster and before the full `verify`/);
     assert.match(warning.text, /run one earlier only when the next cluster builds on the engine change being right/);
+  });
+
+  it("gives a subagent other than a phase owner an engine-diff timeout inside its prompt cache", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "engine-diff-leaf-"));
+    const lib = async () => ({ loadMetaPages: () => [] });
+    const run = () => ({ ok: true, out: repoRoot });
+    try {
+      const text = async (agent: object): Promise<string> => {
+        const input = { tool_name: "Bash", tool_input: { command: "npm run engine-diff -- --diff" }, cwd: repoRoot, session_id: "s", ...agent };
+        return (await decide(input, dir, "context", lib, run)).hookSpecificOutput.additionalContext;
+      };
+      const leaf = await text({ agent_id: "a", agent_type: "worker" });
+      assert.match(leaf, /Bash timeout 175000 ms\).*`timeout 170 npm run engine-diff -- --wait`/);
+      assert.doesNotMatch(leaf, /600000/);
+      for (const owner of [{}, { agent_id: "b", agent_type: "phase-owner" }]) assert.match(await text(owner), /Bash timeout 600000 ms/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("warns a page-readers run to chain the quick checks in front of the scoped verify", () => {

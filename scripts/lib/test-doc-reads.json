@@ -682,7 +682,7 @@
     "tracked": true
   },
   "scripts/hooks/guard-wait-loop.test.ts": {
-    "hash": "d6494146ce7e",
+    "hash": "53bf98e56b1d",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -812,7 +812,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "6b2520528970",
+    "hash": "a18fe87cd8bf",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",

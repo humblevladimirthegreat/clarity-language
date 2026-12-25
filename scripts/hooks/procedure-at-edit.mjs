@@ -119,9 +119,22 @@ function scriptThenCheck(command) {
   });
 }
 
+/** The `engine-diff` warning's text, `timeout` being the Bash timeout it names and `wait` how to wait for a run that moved to the background. */
+const engineDiffText = (timeout, wait) =>
+  "engine-diff: `npm run engine-diff -- --diff` needs no save first: it finds the record of its base commit (in a unit worktree its fork; " +
+  "the checkout's record, the parent checkout's, or the clone's store) or computes it once, and its last line names the base and where its " +
+  "record came from. Run `--save` only before a second engine edit, so the next diff shows that edit alone. For the check, run " +
+  `\`npm run verify -- --changed\`, then \`npm run engine-diff -- --diff\` in the foreground in its own call (Bash timeout ${timeout}), ` +
+  `never in the background with a wait loop; when the call moves to the background, run ${wait}. ` +
+  "A phase owner runs it once, after its last cluster and before the full `verify`, " +
+  "since it compares the whole story with the fork; run one earlier only when the next cluster builds on the engine change being right. " +
+  "When you also want `npm run sweep -- --diff`, start it first, in its own call with " +
+  "`run_in_background`, since it takes about 4 minutes and no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground.";
+
 /**
  * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
- * an `npm run` script the call runs, or `command`, a Bash call's whole command; any may be absent), and its text.
+ * an `npm run` script the call runs, or `command`, a Bash call's whole command; any may be absent), and its text
+ * (`leafText`, when it has one, for a subagent other than a phase owner).
  */
 export const WARNINGS = [
   {
@@ -432,16 +445,9 @@ export const WARNINGS = [
   {
     id: "engine-diff",
     runs: (name) => name === "engine-diff",
-    text:
-      "engine-diff: `npm run engine-diff -- --diff` needs no save first: it finds the record of its base commit (in a unit worktree its fork; " +
-      "the checkout's record, the parent checkout's, or the clone's store) or computes it once, and its last line names the base and where its " +
-      "record came from. Run `--save` only before a second engine edit, so the next diff shows that edit alone. For the check, run " +
-      "`npm run verify -- --changed`, then `npm run engine-diff -- --diff` in the foreground in its own call (Bash timeout 600000 ms, since a " +
-      "base it computes adds a few minutes), never in the background with a wait loop; when the call moves to the background, run " +
-      "`npm run engine-diff -- --wait` in the foreground. A phase owner runs it once, after its last cluster and before the full `verify`, " +
-      "since it compares the whole story with the fork; run one earlier only when the next cluster builds on the engine change being right. " +
-      "When you also want `npm run sweep -- --diff`, start it first, in its own call with " +
-      "`run_in_background`, since it takes about 4 minutes and no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground.",
+    text: engineDiffText("600000 ms, since a base it computes adds a few minutes", "`npm run engine-diff -- --wait` in the foreground"),
+    // A longer turn outlives a leaf's 5-minute prompt cache.
+    leafText: engineDiffText("175000 ms", "`timeout 170 npm run engine-diff -- --wait`, again until it prints the run's line"),
   },
 ];
 
@@ -706,14 +712,17 @@ export function sectionsFor(lib, call, delivered, budget = Infinity) {
   return { lines, keys };
 }
 
-/** The warnings due for `call`, whose Bash command is `command` (none for an edit), that `delivered` does not hold, with their keys. */
-export function warningsFor(call, delivered, command) {
+/**
+ * The warnings due for `call`, whose Bash command is `command` (none for an edit), that `delivered` does not hold, with
+ * their keys; `leaf` when a subagent other than a phase owner makes the call.
+ */
+export function warningsFor(call, delivered, command, leaf = false) {
   const due = WARNINGS.filter(
     (w) =>
       !delivered.has(`warning:${w.id}`) &&
       ((w.applies && call.edits.some(w.applies)) || (w.runs && call.runs.some(w.runs)) || (typeof command === "string" && w.command?.(command))),
   );
-  return { lines: due.map((w) => w.text), keys: due.map((w) => `warning:${w.id}`) };
+  return { lines: due.map((w) => (leaf && w.leafText) || w.text), keys: due.map((w) => `warning:${w.id}`) };
 }
 
 /** The script names of the package.json at `root`, or null when it has none. */
@@ -834,7 +843,8 @@ export async function decide(input, dir, mode, lib = loadLib, run = git) {
   if (!call) return null;
   const file = stateFile(dir, input);
   const delivered = given(file);
-  const warnings = warningsFor(call, delivered, input.tool_input?.command);
+  const leaf = Boolean(input.agent_id) && input.agent_type !== "phase-owner";
+  const warnings = warningsFor(call, delivered, input.tool_input?.command, leaf);
   // Not once per session: each call to a missing script fails, each hand edit of a summary is undone, and neither holds a call in block mode.
   const notes = [...missingScriptNotes(call.runs, packageScripts(call.root)), ...summaryNotes(call, input)];
   // The cap less what goes beside the sections: the notes, the warnings and the sections' header.
