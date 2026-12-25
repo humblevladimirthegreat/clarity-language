@@ -1,6 +1,6 @@
 /**
  * What a root shares with the closed forms' letters, as the gloss index asks it (gloss-inverse.ts): a root is letters,
- * so whether it begins or ends like a closed form is read here, inside the boundary (grammar-tables.md#code-table), and
+ * so whether it begins or ends like a closed form is read here, inside the boundary (form-tables.md#code-table), and
  * the index gets an answer, never a form. Uses no Node API, since the site bundles the glosser.
  */
 import { invariant } from "../assert.js";

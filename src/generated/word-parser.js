@@ -20,7 +20,7 @@
   // A field stated `unset`: present in the analysis with no value (a stand-in's `plural`).
   const shapeUnset = Symbol("unset");
 
-  // The analysis a generated shape rule gives (src/forms/word-shape-rules.ts, grammar-tables.md#shape-terms): its fields
+  // The analysis a generated shape rule gives (src/forms/word-shape-rules.ts, shape-rows.md#shape-terms): its fields
   // in order, each keyed by its path, an object made for a path's head where it first stands, and a field whose value is
   // missing (undefined, null) or false dropped; an unset field stays, undefined.
   function shapeFields(fields) {

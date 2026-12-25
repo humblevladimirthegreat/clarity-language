@@ -1,5 +1,5 @@
 /**
- * Whether a text ends in a word ending, asked by the ending's job (grammar-tables.md#by-id): code that holds a word's
+ * Whether a text ends in a word ending, asked by the ending's job (form-tables.md#by-id): code that holds a word's
  * letters and no parse of them (a flashcard form, an English helper row, a compound's join letter) names the ending it
  * looks for, never its letter. Every letter is the tree's own (`memberText`), but where a caller gives the inventory its
  * text is spelled in. Uses no Node API, since the site bundles

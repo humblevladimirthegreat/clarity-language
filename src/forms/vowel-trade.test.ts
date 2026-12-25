@@ -1,6 +1,6 @@
 // test-process: own
 /**
- * A trade of the vowel series committed to the tree (grammar-tables.md#code-table): three pairs of `form.vowelSeries`
+ * A trade of the vowel series committed to the tree (form-tables.md#code-table): three pairs of `form.vowelSeries`
  * trade spellings (`a` and `e`, `o` and `ue`, `u` and `ae`) in the form table itself, before anything reads it, so the
  * default inventory is the traded one, as after a committed trade, and the word parser is built from it, as
  * `npm run generate:word` would write it. Every reading, construction id and gloss stays as it was: a seam vowel is its

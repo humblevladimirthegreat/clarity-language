@@ -1,6 +1,6 @@
 // test-process: own
 /**
- * A trade of the join series committed to the tree (grammar-tables.md#code-table): three pairs of `parser.JOIN_SERIES`
+ * A trade of the join series committed to the tree (form-tables.md#code-table): three pairs of `parser.JOIN_SERIES`
  * trade spellings (`a` and `e`, `o` and `uo`, `ua` and `ue`), each member the parts of the other in the form table
  * itself, before anything reads it: the default inventory is the traded one, as after a committed trade, and the word
  * parser is built from it, as `npm run generate:word` would write it. The series sets that name it by `same`

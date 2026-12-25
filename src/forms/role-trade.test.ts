@@ -1,6 +1,6 @@
 // test-process: own
 /**
- * A trade of two role letters committed to the tree (grammar-tables.md#code-table): `subject` and `object` of
+ * A trade of two role letters committed to the tree (form-tables.md#code-table): `subject` and `object` of
  * `form.roleLetter` trade spellings in the form table itself, and in the role column of the lexicon that a retie
  * respells with it, before anything reads them, so the default inventory is the traded one, as after a committed trade,
  * and the word parser is built from it, as `npm run generate:word` would write it. Every reading, row key and

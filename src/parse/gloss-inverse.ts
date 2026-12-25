@@ -12,7 +12,7 @@
  * The index builds every form as a sequence of codes, each with its part (`BuiltWord`, built.ts), and glosses it under
  * the code tables (`codeTables`, code-respell.ts), which give it the gloss the tables give its spelling; it holds the
  * sequences, and one step writes a leaf's candidates as the tables' inventory spells them (`spellBuilt`, gloss-leaf.ts),
- * so no builder here spells a part (grammar-tables.md#forms-drill).
+ * so no builder here spells a part (forms-drill.md#forms-drill).
  */
 
 import { CLOSED } from "../closed-roots.js";

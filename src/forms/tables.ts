@@ -1,6 +1,6 @@
 /**
  * Form tables: the list of the tables under `src/grammar/forms/`, and the resolver that turns a table's members into
- * spellings ([grammar tables § Inventories](../../docs/meta/grammar-tables.md#inventories)). A member that names
+ * spellings ([grammar tables § Inventories](../../docs/meta/form-tables.md#inventories)). A member that names
  * another set's member (`same`) takes its spelling, from another table or from a data file through
  * `src/grammar/data-forms.generated.ts`, or with `part` the root and the ending of the closed word that names. A member
  * made of parts (`parts`) is spelled by joining them. The site bundles the parser, which reads these, so this module uses

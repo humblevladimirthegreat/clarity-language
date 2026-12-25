@@ -1,4 +1,4 @@
-// The shape rows' checks (grammar-tables.md#shape-rows): the rows check (check-shape-rows.ts) on fixtures and on the
+// The shape rows' checks (shape-rows.md#shape-rows): the rows check (check-shape-rows.ts) on fixtures and on the
 // rows, and the rows laid over the grammar of src/forms/word.peggy generated from them: the strings drawn from the rows
 // (src/parse/shape-draw.ts) reach every row, and each string drawn from a row that the rows lay in their priorities'
 // order parses with the row's rule as the start rule. A rule of the rows that the grammar writes inline (`PlainRoot`,

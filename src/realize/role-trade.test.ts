@@ -1,6 +1,6 @@
 // test-process: own
 /**
- * The realizer under a trade of role letters committed to the tree (grammar-tables.md#code-table): `subject` and
+ * The realizer under a trade of role letters committed to the tree (form-tables.md#code-table): `subject` and
  * `object`, and `extraNoun` and `adjective`, trade spellings in the form table of `form.roleLetter`, and in the role
  * column of the lexicon that a retie respells with it, before anything reads them. Each text below is a doc example
  * spelled as the trade spells it, and its readings realize to it again, so no writer names a leaf's front by a letter:

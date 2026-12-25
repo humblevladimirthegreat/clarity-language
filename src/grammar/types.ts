@@ -621,7 +621,7 @@ export type TemplateItem =
 /** Where a word may stand, and how many of a kind a position holds. */
 export type SlotTemplate = { scope: TemplateScope; positions: TemplateItem[] };
 
-// ---- the shape terms (grammar-tables.md#shape-terms) ----
+// ---- the shape terms (shape-rows.md#shape-terms) ----
 
 /** A glyph class a `letters` part may name in place of a set: `digit`, the digits `0` to `9`. */
 export type GlyphClass = "digit";
@@ -737,7 +737,7 @@ export type ShapeValue =
 export type WordShape = { parts: ShapePart[]; fields?: Record<string, ShapeValue>; inherit?: string[]; value?: ShapeValue; rewrite?: string[]; priority?: number };
 
 /**
- * One shape row of the word grammar (grammar-tables.md#shape-rows): one alternative of a structural rule of
+ * One shape row of the word grammar (shape-rows.md#shape-rows): one alternative of a structural rule of
  * `src/forms/word.peggy`, in the shape terms, as its generator will write it. The rows of a rule stand together in
  * the rule's order, which their priorities state where two of them overlap (the higher first); a `shape` part names
  * the rule, so any one of its rows. Every word the top-level rows give takes its text as `raw`, which no row states.

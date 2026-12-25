@@ -1,6 +1,6 @@
 /**
  * The field checks of a number body and of a rejection row's `wordShape` (check.ts runs them per row). A
- * `wordShape` is the word shape, in the shape terms (grammar-tables.md#shape-terms), that the failed-word pass lays
+ * `wordShape` is the word shape, in the shape terms (shape-rows.md#shape-terms), that the failed-word pass lays
  * over a word the word grammar or the lexicon rejects: each atom has exactly one kind, each set and job a part names
  * exists, each `glyph` part names a spelling, each `body` part passes {@link checkBody}, each `joined` atom joins only
  * sets, letter classes and glyphs, each `shape` part names a shape that is given, each named function (a check, a `fn`

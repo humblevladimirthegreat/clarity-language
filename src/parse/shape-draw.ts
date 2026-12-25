@@ -1,4 +1,4 @@
-// Strings drawn from the word grammar's shape rows (grammar-tables.md#shape-rows), for the rows' checks: a random walk
+// Strings drawn from the word grammar's shape rows (shape-rows.md#shape-rows), for the rows' checks: a random walk
 // of a row's parts with a fixed seed, so a run draws the same strings. A set gives one of its members, a letter class
 // one of its letters, a glyph part one of its glyphs, a `shape` part naming a rule one of its rows (walked in turn), and
 // one naming a rule that stays hand-written one of its named function's `samples`; an optional part is read or left,

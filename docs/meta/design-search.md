@@ -23,7 +23,7 @@ A design's cost is a list of terms, compared in a fixed order and never summed. 
 |-------|------|--------------|
 | 1 | **Exceptions** | each line of [grammar exceptions](grammar-exceptions.md) but the solver pairs, which are the solver's own rules and no exception a learner is taught; each trait key where a member row's `traits` differ from its family's; each unpredicted cell: a member of a set row that is written out by hand under its member id, or that the row gives its own `reads.toByMember`; each member that **departs** from a paradigm of its family ([dimensions](#dimensions)), counted against the base's paradigms, so a candidate is never paid for a pattern it breaks with fewer exceptions |
 | 2 | **Rules** | each construction row as written whose status is `allowed` or `unruled`, so a set row that writes out a paradigm counts once; each word rule; each predicate function an allowed row names. A reservation row teaches no rule |
-| 3 | **Inventory** | each closed word (a `closed.*` member); each member of every other inventory set ([inventories](grammar-tables.md#inventories): the `overlay.*` sets and the form tables but the `form.*` parts) whose spelling the letter cheat sheets (vowels, consonants) do not already teach |
+| 3 | **Inventory** | each closed word (a `closed.*` member); each member of every other inventory set ([inventories](form-tables.md#inventories): the `overlay.*` sets and the form tables but the `form.*` parts) whose spelling the letter cheat sheets (vowels, consonants) do not already teach |
 | 4 | **Speaker cost** | the syllables of each member's spelling (one per vowel letter, one per syllabic `l`), times its rate ([frequency](#frequency)) |
 | — | Listener cost (reported) | pairs of members of one set whose spellings are one letter apart (`th` is one letter), each pair weighed by the sum of its two members' rates |
 | — | Singability (reported) | consonant clusters in the members' spellings |
@@ -62,7 +62,7 @@ A candidate is compared with its base term by term, in order, and the first rank
 
 `trade` respells inventory members by set and job; `rows` removes written rows by id and adds rows to a grammar file. The candidate is counted by the same function as its base, and a set, job, row or file that does not exist fails the run.
 
-A trade moves what the engines move (`inventoryMovedBy`, `src/forms/moved-inventory.ts`): every member of any set that takes its spelling from the same place as a traded one, and every member, closed word and overlay sense made of a moved part ([the forms drill](grammar-tables.md#forms-drill)). So the swap above moves eight sets, the act words, the bare restrictors, the list verbs and the join relations among them, and each of them counts. Two traded sets that name one member move it once, and a trade that spells it two ways fails the run.
+A trade moves what the engines move (`inventoryMovedBy`, `src/forms/moved-inventory.ts`): every member of any set that takes its spelling from the same place as a traded one, and every member, closed word and overlay sense made of a moved part ([the forms drill](forms-drill.md#forms-drill)). So the swap above moves eight sets, the act words, the bare restrictors, the list verbs and the join relations among them, and each of them counts. Two traded sets that name one member move it once, and a trade that spells it two ways fails the run.
 
 ## Frequency
 <a id="frequency"></a>
@@ -84,7 +84,7 @@ Frequency is a model's estimate, held in `data/job-frequency.csv`, one row per k
 ## The form space
 <a id="form-space"></a>
 
-The search reads a generated model of the closed forms, never the parser's code. The model comes from three things only: the design's [searched sets](#cost) ([inventories](grammar-tables.md#inventories)), the reservation rows (status `open` or `closed`), and the base parser's verdict on each spelling. `scripts/lib/design-search/form-space.ts` builds it family by family (`familySpace`).
+The search reads a generated model of the closed forms, never the parser's code. The model comes from three things only: the design's [searched sets](#cost) ([inventories](form-tables.md#inventories)), the reservation rows (status `open` or `closed`), and the base parser's verdict on each spelling. `scripts/lib/design-search/form-space.ts` builds it family by family (`familySpace`).
 
 - **A cell** is one spelling of one set in one position. A family's sets are the sets its rows name anywhere: a slot, a partner, a count, a template position or an exception.
 - **The exponents.** A spelling splits into its **letter** (the consonants before its first vowel), its **ending** (the consonants after its last) and its **vowels** (what lies between, an inside consonant included, as in an overlay's `uge`). A set whose members are not spelled with letters (the written number markers) has no cells.

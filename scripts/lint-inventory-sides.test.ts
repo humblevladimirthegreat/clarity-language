@@ -128,7 +128,7 @@ describe("lint-inventory-sides: the report", () => {
   it("prints a line per finding and exits 1, or says all is well", () => {
     assert.deepEqual(inventorySidesOutput([]).code, 0);
     const { lines, code } = inventorySidesOutput([{ file: "src/a.ts", line: 3, rule: "cast", message: "a cast" }]);
-    assert.deepEqual([lines, code], [["src/a.ts:3: cast: a cast", "1 finding (docs/meta/grammar-tables.md#code-table)"], 1]);
+    assert.deepEqual([lines, code], [["src/a.ts:3: cast: a cast", "1 finding (docs/meta/form-tables.md#code-table)"], 1]);
   });
 });
 

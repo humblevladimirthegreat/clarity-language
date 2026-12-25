@@ -1,5 +1,5 @@
 /**
- * The word grammar's shape rules, generated from the shape rows (docs/meta/grammar-tables.md#shape-rows): every rule
+ * The word grammar's shape rules, generated from the shape rows (docs/meta/shape-rows.md#shape-rows): every rule
  * with rows is written from them, each row as the alternative it mirrors, part for part, with each
  * predicate where the row states it, so peggy tries the same terminals at the same places as the hand-written rule did
  * and a rejection keeps its message. A set part is written as its members' alternatives in the inventory, longest first,

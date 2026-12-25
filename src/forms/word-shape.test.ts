@@ -132,7 +132,7 @@ describe("wordShapeMatches", () => {
   });
 });
 
-describe("the shape rows of the word grammar (grammar-tables.md#shape-rows)", () => {
+describe("the shape rows of the word grammar (shape-rows.md#shape-rows)", () => {
   const rows = shapeRowsGrammar.wordShapes;
   const names = new Set([...shapeRules(rows).keys()]);
 

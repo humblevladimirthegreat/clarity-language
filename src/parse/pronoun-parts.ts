@@ -1,5 +1,5 @@
 /**
- * The root, ending and plural `-x` of a pronoun of `closed.pronoun`, by its job (grammar-tables.md#code-table): the parse
+ * The root, ending and plural `-x` of a pronoun of `closed.pronoun`, by its job (form-tables.md#code-table): the parse
  * of the spelling its data file gives (`uwen`, `awanx`; `memberStemParts`). A trade in memory moves a pronoun's spelling and
  * never its parts, and a pronoun the data file gives another's spelling has that pronoun's parts. A reader that tests a
  * word's root asks which pronoun's root it is (`pronounRoot("speaker")`), so it follows the data file too. Uses no Node

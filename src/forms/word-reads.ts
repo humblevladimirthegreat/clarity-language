@@ -1,5 +1,5 @@
 /**
- * What a word's letters say, for the engines' interior, which reads none (grammar-tables.md#code-table): the job of a
+ * What a word's letters say, for the engines' interior, which reads none (form-tables.md#code-table): the job of a
  * word as written in a set, the key of its overlay row, its pronoun, its whole stem, and a word's text cut or compared.
  * Each takes a parsed word and the inventory its text is spelled in, where one is needed, and gives a job, a word's
  * parts, or text no set is asked for. Uses no Node API, since the site bundles the parser.

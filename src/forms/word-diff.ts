@@ -1,4 +1,4 @@
-// The differential test of two word grammars (grammar-tables.md#word-grammar): both compiled in memory, run side by
+// The differential test of two word grammars (form-tables.md#word-grammar): both compiled in memory, run side by
 // side over every string of the word alphabet up to a length, every string of its letters up to a longer one, and the
 // strings drawn from each alternative of either grammar's rules (grammar-walk.ts), for the start rule and every probe
 // rule. Each string needs the same analysis (as `JSON.stringify` writes it) or the same rejection: the failure's

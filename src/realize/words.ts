@@ -7,7 +7,7 @@
  * Each form is built as a sequence of codes, each with its part (`BuiltWord`, src/forms/built.ts), the codes the
  * reader reads a word as, and glossed under the code tables (`codeTables`, code-respell.ts): the gloss is the one the
  * tables give the word as their inventory spells it, and the line is spelled from the glosses
- * (grammar-tables.md#forms-drill).
+ * (forms-drill.md#forms-drill).
  */
 import { built, builtText, endingPart, frontParts, codePart, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, textParts, vowelPart } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";

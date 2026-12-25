@@ -19,18 +19,21 @@
       "write-prose": 5650,
       "write-tables": 3300
     },
+    "docs/meta/procedures/backlog-store.md": {
+      "(core)": 100,
+      "change-store": 1850,
+      "repair-store": 2250
+    },
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
-      "add-follow-up": 700,
-      "ask-next": 1950,
-      "audit-story": 3250,
-      "close-epic": 950,
-      "mark-done": 500,
-      "plan-story": 3250,
-      "refine": 5500,
-      "set-priority": 1100,
-      "turn-down": 550,
-      "write-story": 3800
+      "add-follow-up": 1050,
+      "ask-next": 2700,
+      "audit-story": 4850,
+      "mark-done": 550,
+      "plan-story": 4850,
+      "set-priority": 1600,
+      "turn-down": 800,
+      "write-story": 6350
     },
     "docs/meta/procedures/cheat-sheets.md": {
       "(core)": 100,
@@ -47,19 +50,22 @@
       "watch-and-land": 1850
     },
     "docs/meta/procedures/conducting.md": {
-      "(core)": 750,
-      "apply-user-decision": 2250,
-      "audited-epic": 3550,
-      "commit": 1750,
-      "hand-off": 2150,
-      "in-session": 1650,
-      "land-story": 1700,
-      "log-decision": 2000,
-      "own-phase": 4800,
-      "rebase": 1650,
-      "resume": 2300,
-      "run-leaf": 4150,
-      "settle-decision": 4100
+      "(core)": 850,
+      "commit": 1900,
+      "hand-off": 3850,
+      "in-session": 3250,
+      "land-story": 3150,
+      "own-phase": 8300,
+      "rebase": 2000,
+      "resume": 3450,
+      "run-leaf": 5500
+    },
+    "docs/meta/procedures/decisions.md": {
+      "(core)": 100,
+      "apply-user-decision": 1500,
+      "audited-epic": 3800,
+      "log-decision": 2050,
+      "settle-decision": 4150
     },
     "docs/meta/procedures/drill-generation.md": {
       "(core)": 400,
@@ -83,6 +89,10 @@
       "revisit-decision": 1100,
       "score-helper": 2100,
       "suggest": 400
+    },
+    "docs/meta/procedures/final-phase.md": {
+      "(core)": 100,
+      "cap-cut": 1450
     },
     "docs/meta/procedures/fresh-reader.md": {
       "(core)": 100,
@@ -145,6 +155,12 @@
       "rewrite-examples": 700,
       "search-examples": 450,
       "translate": 300
+    },
+    "docs/meta/procedures/refinement.md": {
+      "(core)": 100,
+      "close-epic": 950,
+      "refine": 2000,
+      "review": 700
     },
     "docs/meta/procedures/restructure-sittings.md": {
       "(core)": 150,

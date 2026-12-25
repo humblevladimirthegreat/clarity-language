@@ -1,5 +1,5 @@
 /**
- * The members a hook word is, one per `hook` set of the code table its spelling is in, by job (grammar-tables.md#code-table).
+ * The members a hook word is, one per `hook` set of the code table its spelling is in, by job (form-tables.md#code-table).
  * A hook spelling can be a member of several sets (`al` is the *add* discourse hook and the *in* extra-noun hook), and
  * a trade of one set alone respells only that set's member, so a hook word holds each set's member apart and a reader
  * asks for the set its position reads. Its code, its text and its members by spelling are the lookups of set-jobs.ts over

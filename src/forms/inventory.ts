@@ -1,6 +1,6 @@
 /**
  * The spelling inventory the engines run on, and the lookups that name a closed form by its set and job
- * ([grammar tables § Inventories](../../docs/meta/grammar-tables.md#inventories)): the form of a set's job, the job of
+ * ([grammar tables § Inventories](../../docs/meta/form-tables.md#inventories)): the form of a set's job, the job of
  * a set's form, and a set's members by job, each throwing on a miss. Engine code asks these for a form and holds no
  * spelling of its own. An inventory rides on the classify tables (`ClassifyTables.inventory`), so each engine runs on
  * the one it is given; the default inventory is built when first asked, never at import. The site bundles the parser,

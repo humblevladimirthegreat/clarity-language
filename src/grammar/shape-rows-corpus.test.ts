@@ -1,4 +1,4 @@
-// The shape rows (grammar-tables.md#shape-rows) laid over the words of the hand-written grammar of src/forms/word.peggy:
+// The shape rows (shape-rows.md#shape-rows) laid over the words of the hand-written grammar of src/forms/word.peggy:
 // each string of the corpus that the default word parser reads as a word, in peggy's library mode, is matched by a row
 // of its family, the first of the families whose probe (`probe_<family>`) reads it. The corpus is every string of 3 or
 // fewer symbols (the 18 letters, `th` one, the digits and the word grammar's glyphs), every string of 4 letters, and

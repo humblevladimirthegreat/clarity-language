@@ -1,5 +1,5 @@
 /**
- * The word grammar of another inventory, generated in the process (docs/meta/grammar-tables.md#word-grammar): the
+ * The word grammar of another inventory, generated in the process (docs/meta/form-tables.md#word-grammar): the
  * template `src/forms/word.peggy` with its generated blocks written from the inventory, compiled by `peggy` in memory,
  * with no file written. `peggy` is a development dependency, so only tools and tests reach this module, never a browser
  * entry (`src/browser-entries.test.ts`); the site keeps the generated default parser.

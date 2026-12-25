@@ -156,7 +156,7 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // The lookups of a closed form by its set and job in the tables' inventory, never the default inventory itself.
   "src/forms/inventory.ts": { names: ["codeOfJob", "formOfJob", "formsOfJobs", "jobOfCodeIn", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
   // A word's text and the default spelling of its job: the realizer builds each word in codes and never spells a part
-  // of it (`spellCode`, `frontSpelling`), since the glosser writes the line (grammar-tables.md#forms-drill).
+  // of it (`spellCode`, `frontSpelling`), since the glosser writes the line (forms-drill.md#forms-drill).
   // The two types of a form: the realizer starts no spelling (`asSpelling`) and makes no code.
   // The parts a built word is a sequence of: the realizer hands the word to a gloss lookup and never joins its codes.
   "src/forms/built.ts": { names: ["built", "builtText", "endingPart", "frontParts", "memberParts", "part", "codePart", "textParts", "vowelPart", "TH_SEAM", "W_SEAM", "X_SEAM"], typeNames: ["BuiltPart", "BuiltWord"] },
@@ -175,15 +175,15 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },
   "src/grammar/expand.ts": { names: ["expandFiles"] },
   "src/grammar/types.ts": { typeOnly: true },
-  // A role, an ending and a join series named by its job (grammar-tables.md#code-table).
+  // A role, an ending and a join series named by its job (form-tables.md#code-table).
   "src/grammar/jobs.generated.ts": { names: ["ROLE", "ENDING", "SERIES", "VOWEL"] },
   // The job types of a role, an ending and a series, and no parse-tree type.
   "src/parse/types.ts": { names: [], typeNames: ["Ending", "Pos", "Series"] },
-  // Any set's member by its job: its code for a word built in codes, and its letters as text (grammar-tables.md#code-table).
+  // Any set's member by its job: its code for a word built in codes, and its letters as text (form-tables.md#code-table).
   "src/forms/set-jobs.ts": { names: ["firstMemberText", "isMemberJob", "memberCode", "memberJob", "memberOfCode", "memberText", "membersOfText"], typeNames: ["MemberJob"] },
-  // A hook named by its column and ending, and a hook table read by them, never by a hook's letters (grammar-tables.md#code-table).
+  // A hook named by its column and ending, and a hook table read by them, never by a hook's letters (form-tables.md#code-table).
   "src/forms/hook-members.ts": { names: ["HOOK_MEMBER_SETS", "hookColumnOfText", "hookParts", "spanJobOfColumn"], typeNames: ["HookLabels"] },
-  // A gloss leaf's front named by its job, written and read by these lookups, never by letters (grammar-tables.md#code-table).
+  // A gloss leaf's front named by its job, written and read by these lookups, never by letters (form-tables.md#code-table).
   "src/forms/leaf-front.ts": {
     names: ["frontText", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
     typeNames: ["LeafFront"],

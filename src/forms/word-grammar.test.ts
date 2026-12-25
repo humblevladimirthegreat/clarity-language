@@ -1,5 +1,5 @@
 /**
- * The word grammar of another inventory, generated in memory (docs/meta/grammar-tables.md#word-grammar): an inventory
+ * The word grammar of another inventory, generated in memory (docs/meta/form-tables.md#word-grammar): an inventory
  * that spells words as the default does keeps the generated parser, one that spells a part otherwise gets its own,
  * which reads its spelling as the default's code, and the tables refuse such an inventory with no parser.
  */

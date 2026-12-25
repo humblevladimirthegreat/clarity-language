@@ -1,6 +1,6 @@
 // A word shape laid over a string: which reservation rows' shapes a string the word grammar or the lexicon rejects has
-// (after-the-tables.md#words), and which shape rows of the word grammar (grammar-tables.md#shape-rows) lay over a
-// string. The shape's parts, in the shape terms (grammar-tables.md#shape-terms), are read off the raw letters,
+// (after-the-tables.md#words), and which shape rows of the word grammar (shape-rows.md#shape-rows) lay over a
+// string. The shape's parts, in the shape terms (shape-rows.md#shape-terms), are read off the raw letters,
 // backtracking over the whole word, with no word grammar: `set` a member of a set, `letters` one letter of a class,
 // `glyph` a listed spelling, `shape` another shape (a rule of the shape rows is any one of its rows, and a rule that
 // stays hand-written reads where its named function says), `root` a content root, `body` a number body the part's

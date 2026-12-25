@@ -1,5 +1,5 @@
 /**
- * The boundary under a trade of every set (docs/meta/grammar-tables.md#boundary-test): each spelling set of the grammar
+ * The boundary under a trade of every set (docs/meta/form-tables.md#boundary-test): each spelling set of the grammar
  * trades its members' spellings as the forms drill trades them (`tradedTables`), and under that inventory every member
  * of every set reads to its code, every code spells its member, and no code equals a spelling. Then each word of a
  * sample that spells every member, and that reaches every rule of the word grammar, is written by the boundary's one

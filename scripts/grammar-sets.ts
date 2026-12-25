@@ -36,7 +36,7 @@
  * It also writes `src/grammar/ids.generated.ts`: the union `RejectionId` and the list `REJECTION_IDS` of the rejection
  * ids the row registry gives (`REJECTIONS`, src/grammar/registry.ts: one per row with a `message`), sorted by code
  * point.
- * And it writes the generated blocks of the word grammar, `src/forms/word.peggy` (docs/meta/grammar-tables.md#word-grammar):
+ * And it writes the generated blocks of the word grammar, `src/forms/word.peggy` (docs/meta/form-tables.md#word-grammar):
  * each rule or preamble table that lists spellings, written from the default inventory's form tables
  * (`fillWordGrammar`, src/forms/word-blocks.ts); the text outside the blocks is kept as it is.
  *
