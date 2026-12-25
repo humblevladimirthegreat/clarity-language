@@ -4166,7 +4166,7 @@
     "tracked": true
   },
   "scripts/lib/truth-check-run.test.ts": {
-    "hash": "19f18c5de703",
+    "hash": "039659cf8f98",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

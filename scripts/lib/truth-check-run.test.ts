@@ -9,7 +9,7 @@ import type { FiledRule } from "../../src/truth-check/rules.js";
 import { pairsOf } from "../../src/truth-check/pairs.js";
 import type { Truth } from "../../src/truth-check/truth.js";
 import { rowsKey } from "./claims-run.ts";
-import { runPairs, runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
+import { addKept, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
 import { answerShare, inShares, type Said } from "./truth-check-shard.ts";
 
 const rule = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite: { anchor: "clause.md#x", quote: "A." }, says, truth } });
@@ -59,6 +59,21 @@ test("a changed rule runs only the pairs it is in", async () => {
   assert.equal((await pairs([PLAIN, { ...NOT, rule: { ...NOT.rule, truth: AP } }, third], first.answers)).asked, 0);
   // A refused sentence is counted by its rejection and never asked.
   assert.equal((await pairs([rule("{A} zul {P}.", { not: AP }), NOT], {})).refused.get("refused"), 2);
+});
+
+test("a list of sentences picks their pairs, names a line that is none, and adds its answers to what is kept", async () => {
+  const pairs = pairsOf([PLAIN, NOT], new Set());
+  const [first, second] = pairs.sentences;
+  const picked = pairsSaying(pairs, `${second!.said}\n\n  ${first!.said}  \nno pair.\n`);
+  assert.deepEqual(picked.pairs.sentences, [first, second]);
+  assert.deepEqual(picked.unknown, ["no pair."]);
+  const said = new Set<string>();
+  const ran = await runPairs(picked.pairs, () => undefined, async (text) => (said.add(text), { verdict: "unknown", left: [] }), "s", {});
+  assert.deepEqual([...said], [first!.said, second!.said]);
+  const [key] = Object.keys(ran.answers);
+  const old = { verdict: "yes", left: [] } as const;
+  const kept = addKept({ other: { q: { ...old, left: [] } }, [key!]: { q: { ...old, left: [] } } }, ran.answers);
+  assert.deepEqual(kept, { other: { q: old }, ...ran.answers, [key!]: { q: old, ...ran.answers[key!] } });
 });
 
 test("two shares give the result of one process, and ask only what is not kept", async () => {

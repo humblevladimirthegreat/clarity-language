@@ -31,6 +31,12 @@ export type Kept = Record<string, Record<string, Reply>>;
 
 export type TruthRun = { asked: number; kept: number; differences: Found[]; gaps: Found[]; answers: Kept };
 
+/** The kept answers `before` with those of `answers` added, statement by statement. */
+export function addKept(before: Kept, answers: Kept): Kept {
+  const merged = Object.entries(answers).map(([key, replies]) => [key, { ...before[key], ...replies }]);
+  return { ...before, ...Object.fromEntries(merged) };
+}
+
 /** Asks the solver where no answer is kept under the statement's key, and counts both. */
 function keeping(ask: Ask, solver: string, before: Kept) {
   const out = { asked: 0, kept: 0, answers: {} as Kept };
@@ -63,6 +69,13 @@ export type PairRun = PairAnswers & {
   refused: Map<string, number>;
   said: number;
 };
+
+/** The pairs whose sentence `list` names, one a line, and the lines that are no pair's sentence. */
+export function pairsSaying(pairs: Pairs, list: string): { pairs: Pairs; unknown: string[] } {
+  const wanted = new Set(list.split("\n").map((line) => line.trim()).filter(Boolean));
+  const sentences = pairs.sentences.filter(({ said }) => wanted.delete(said));
+  return { pairs: { ...pairs, sentences }, unknown: [...wanted] };
+}
 
 /** Asks the questions after every pair the parser accepts, the solver only where no answer is kept. */
 export async function runPairs(pairs: Pairs, parse: (text: string) => string | undefined, ask: Ask, solver: string, before: Kept): Promise<PairRun> {

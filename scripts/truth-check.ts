@@ -17,8 +17,9 @@ import { KNOWN, againstKnown } from "../src/truth-check/known.js";
 import { pairText, type PairFound } from "../src/truth-check/pair-check.js";
 import { pairsOf, rowsInTextOrder } from "../src/truth-check/pairs.js";
 import { truthRules } from "../src/truth-check/rules.js";
+import { readRequired } from "../src/fs-required.js";
 import { readJson, writeJson } from "./lib/test-cache.ts";
-import { runPairs, runTruthCheck, solverKey, type Kept } from "./lib/truth-check-run.ts";
+import { addKept, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./lib/truth-check-run.ts";
 import { forkShare, inShares } from "./lib/truth-check-shard.ts";
 
 /** Where the solver's answers are kept. */
@@ -40,6 +41,7 @@ const cli = defineCli({
   flags: {
     "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
     rows: { type: "string", value: "ID", gathers: true, help: "only the questions that say or ask a rule of these grammar rows, and no pairs; the marks of known.ts are not checked" },
+    sentences: { type: "string", value: "FILE", path: true, help: "only the pairs whose sentence FILE lists, one a line, and no rule alone; the marks of known.ts are not checked" },
     jobs: { type: "string", value: "N", default: "1", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many processes ask the solver; the log and the kept answers are the same" },
   },
 });
@@ -55,7 +57,13 @@ async function main(): Promise<number> {
   const rows = flags.rows ?? [];
   const unknown = rows.filter((id) => !rules.some(({ row }) => row === id));
   if (unknown.length) return cli.refuse(`no truth rule is on ${unknown.join(", ")}`);
-  const pairs = rows.length ? { tried: 0, sentences: [], regrouped: 0, noTruth: 0 } : pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
+  if (rows.length && flags.sentences) return cli.refuse("--rows asks no pairs, so it does not go with --sentences");
+  const allPairs = rows.length ? { tried: 0, sentences: [], regrouped: 0, noTruth: 0 } : pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
+  const listed = flags.sentences ? pairsSaying(allPairs, readRequired(flags.sentences)) : undefined;
+  if (listed?.unknown.length) return cli.refuse(`no pair says ${listed.unknown.map((said) => `\`${said}\``).join(", ")}`);
+  if (listed && !listed.pairs.sentences.length) return cli.refuse(`${flags.sentences} lists no sentence`);
+  const pairs = listed?.pairs ?? allPairs;
+  const some = rows.length > 0 || listed !== undefined;
   const outcome = parserOutcome(tables);
   // `inShares` goes through the pairs twice, so each text is parsed once and kept.
   const refusals = new Map<string, string | undefined>();
@@ -66,15 +74,15 @@ async function main(): Promise<number> {
     }
     return refusals.get(text);
   };
-  const run = async (by: Ask) => ({ truth: await runTruthCheck(rules, by, solver, before, rows), paired: await runPairs(pairs, parse, by, solver, before) });
+  const run = async (by: Ask) => ({ truth: await runTruthCheck(listed ? [] : rules, by, solver, before, rows), paired: await runPairs(pairs, parse, by, solver, before) });
   const jobs = Number(flags.jobs);
   const { truth, paired } = await (jobs > 1 ? inShares(run, jobs, forkShare) : run(ask));
   const { asked, kept, differences, gaps, answers } = truth;
-  // A run of a few rows adds to what is kept, a full one replaces it.
-  const older = Object.keys(before).filter((key) => rows.length && answers[key]).map((key) => [key, { ...before[key], ...answers[key] }]);
-  writeJson(file, rows.length ? { ...before, ...answers, ...Object.fromEntries(older) } : { ...answers, ...paired.answers });
+  const all = { ...answers, ...paired.answers };
+  // A run of a few rows or sentences adds to what is kept, a full one replaces it.
+  writeJson(file, some ? addKept(before, all) : all);
   const { fresh, stale: marks } = againstKnown(differences, KNOWN);
-  const stale = rows.length ? [] : marks;
+  const stale = some ? [] : marks;
   const known = differences.filter((found) => !fresh.includes(found));
   const log = tmpPath("logs", ...LOG);
   mkdirSync(dirname(log), { recursive: true });
