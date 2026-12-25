@@ -1,11 +1,11 @@
 {
-  "anaphor:content": 3,
+  "anaphor:content": 0,
 
   "anaphor:landmark": 0,
 
   "anaphor:number": 0,
 
-  "anaphor:pointer": 2,
+  "anaphor:pointer": 1,
 
   "anaphor:tag": 0,
 
@@ -15,7 +15,7 @@
 
   "carry:channel": 0,
 
-  "claim": 4,
+  "claim": 5,
 
   "edge:force": 28,
 
@@ -25,11 +25,11 @@
 
   "hookJob:clause": 0,
 
-  "hookJob:extraNoun": 5,
+  "hookJob:extraNoun": 6,
 
   "hookJob:genitive": 0,
 
-  "hookJob:resume": 0,
+  "hookJob:resume": 6,
 
   "hookJob:span": 0,
 
@@ -63,7 +63,7 @@
 
   "joinSeries:not:standalone": 2,
 
-  "joinSeries:everythingBut": 4,
+  "joinSeries:everythingBut": 1,
 
   "joinSeries:rankLess": 1,
 
@@ -75,7 +75,7 @@
 
   "lexReading:sake": 7,
 
-  "lexReading:standIn": 5,
+  "lexReading:standIn": 4,
 
   "lexReading:standInBack": 1,
 
@@ -93,7 +93,7 @@
 
   "overlay:clause_hinge:*:while": 1,
 
-  "overlay:clause_hinge:stance": 7,
+  "overlay:clause_hinge:stance": 6,
 
   "overlay:evidential:stance": 10,
 
@@ -129,7 +129,7 @@
 
   "shared:equative": 0,
 
-  "shared:kind": 4,
+  "shared:kind": 1,
 
   "shared:ordinary": 51,
 
@@ -141,17 +141,17 @@
 
   "slot:listener": 3,
 
-  "slot:newMember": 22,
+  "slot:newMember": 25,
 
   "slot:speaker": 2,
 
-  "slot:tag": 2,
+  "slot:tag": 0,
 
   "slot:stance": 4,
 
   "unit:adverb": 4,
 
-  "unit:linker": 0,
+  "unit:linker": 1,
 
   "unit:writingSpan": 0,
 
