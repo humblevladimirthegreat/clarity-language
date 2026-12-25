@@ -98,6 +98,7 @@ export function warning(context, limit) {
   return (
     `Your context is at ${Math.round(context / 1000)}k tokens, past the context threshold of ${Math.round(limit / 1000)}k. ` +
     "Hand off at a cluster boundary: finish the cluster you are in, run its tests, commit, rewrite the handoff, and stop. " +
+    "This cluster is the phase's last, so skip `verify -- --changed` and go to the full `verify`, unless an `engine-diff` or a drill runs first. " +
     "Open no file of another cluster."
   );
 }

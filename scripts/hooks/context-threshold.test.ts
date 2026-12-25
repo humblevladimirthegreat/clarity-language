@@ -93,7 +93,7 @@ describe("context-threshold", () => {
       assert.match(due(input(), owner, dir, context), /context is at 1k tokens, past the context threshold of 1k\. Hand off at a cluster boundary/);
       tokens = 5000;
       assert.equal(due(input(), owner, dir, context), null);
-      assert.match(due(input({ session_id: "s2" }), owner, dir, context), /Hand off/);
+      assert.match(due(input({ session_id: "s2" }), owner, dir, context), /Hand off.*skip `verify -- --changed` and go to the full `verify`, unless/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
