@@ -186302,5 +186302,354 @@
       "id": "forms-trade-old-words",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-25T13:13:24.099Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T13:13:24.083Z",
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "taken-up"
+    },
+    "seq": 9410,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:13:29.359Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9411,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:13:29.405Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "run-started"
+    },
+    "seq": 9412,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:14:04.373Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.99
+      },
+      "finished": "1",
+      "id": "solver-truth-rest",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "cells": {
+          "opus/session": 4.99
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.99
+      }
+    },
+    "seq": 9413,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:14:09.331Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-rest",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 9414,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:46:52.219Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "phase-started"
+    },
+    "seq": 9415,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:46:53.974Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.55
+      },
+      "finished": "1",
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "cells": {
+          "opus/session": 2.55
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.55
+      }
+    },
+    "seq": 9416,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:46:54.213Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "finishing"
+    },
+    "seq": 9417,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:46:54.263Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T13:46:54.239Z",
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "step-begun",
+      "main": "d3dd86656c4556aa5d9678b21cae270c6103b6ec",
+      "step": "retro",
+      "tip": "1f9c763e21c6177f76b4f15da41f60dbf2295d20"
+    },
+    "seq": 9418,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:50:46.959Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "cells": {
+          "opus/session": 1.46
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.46
+      }
+    },
+    "seq": 9419,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:50:46.993Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T13:50:46.979Z",
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "step-begun",
+      "main": "d3dd86656c4556aa5d9678b21cae270c6103b6ec",
+      "step": "rebase",
+      "tip": "acdc832a7e92f031b761b7af0d812cd52444cb69"
+    },
+    "seq": 9420,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:50:47.130Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T13:50:47.117Z",
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "step-begun",
+      "main": "d3dd86656c4556aa5d9678b21cae270c6103b6ec",
+      "step": "merge",
+      "tip": "8ec574df5d11c18281f0ef0c4b694e826f3afe3c"
+    },
+    "seq": 9421,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:50:47.305Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T13:50:47.292Z",
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "step-begun",
+      "main": "73902c616eb2a668837b53baf9bcbf3df9981150",
+      "step": "fold",
+      "tip": "8ec574df5d11c18281f0ef0c4b694e826f3afe3c"
+    },
+    "seq": 9422,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:50:47.772Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T13:50:47.759Z",
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "step-begun",
+      "main": "73902c616eb2a668837b53baf9bcbf3df9981150",
+      "step": "cleanup",
+      "tip": "8ec574df5d11c18281f0ef0c4b694e826f3afe3c"
+    },
+    "seq": 9423,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:50:48.110Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 11,
+        "lines": {
+          "backlog": {
+            "added": 132,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 37,
+            "moved": 1,
+            "removed": 21
+          },
+          "test": {
+            "added": 66,
+            "moved": 0,
+            "removed": 33
+          }
+        },
+        "lines_added": 235,
+        "lines_modified": 46,
+        "lines_removed": 54
+      },
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "done"
+    },
+    "seq": 9424,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
   }
 ]
