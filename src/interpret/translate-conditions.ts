@@ -119,6 +119,11 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
   return { text, inner };
 }
 
+/** What the closed lists of a *because*'s condition, claimed as a statement is, shut out (joins.md#join-endings). */
+function closedCondition(tr: Translator, { cond, condFrames }: BecauseParts, ctx: Ctx): void {
+  if (cond && !condFrames.length) closedLists(tr, cond, cond.claim, { ...ctx, reading: cond, asserted: false }, cond.claim.verb);
+}
+
 /** The marker `-l` or `-r` adds to a *because*'s link: `fault(C, O)`, `share(C, O)`, or none. */
 function causeMarker(gloss: BecauseParts["gloss"], c: string, o: string): string | undefined {
   return gloss === "because.fault" ? `fault(${c},${o})` : gloss === "because.share" ? `share(${c},${o})` : undefined;
@@ -155,6 +160,8 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
   } else {
     pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
     tr.rule(ctx, condText, []);
+    closedCondition(tr, parts, ctx);
+    closedLists(tr, reading, h.claim, ctx, h.claim.verb === list ? list : undefined);
   }
   for (const it of its) {
     const [c, o] = orCond ? [it.text, out] : [condText, it.text];
@@ -167,13 +174,14 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
 }
 
 /** R4b-6 (D11): the hinge over MAY, a world cause of a possible outcome: the outcome is a choice, `may(O)`, and the link `cause(C, may(O))`. */
-function becausePossible(tr: Translator, gloss: BecauseParts["gloss"], condText: string, out: string, ctx: Ctx): void {
+function becausePossible(tr: Translator, parts: BecauseParts, condText: string, out: string, ctx: Ctx): void {
   const may = `may(${out})`;
   tr.rule(ctx, condText, []);
+  closedCondition(tr, parts, ctx);
   tr.rule({ ...ctx, choice: true }, out, []);
   tr.rule(ctx, may, []);
   tr.rule(ctx, `cause(${condText},${may})`, []);
-  const m = causeMarker(gloss, condText, may);
+  const m = causeMarker(parts.gloss, condText, may);
   if (m) tr.rule(ctx, m, []);
 }
 
@@ -181,8 +189,9 @@ function becausePossible(tr: Translator, gloss: BecauseParts["gloss"], condText:
  * R2-1 rows 5 to 8, R2-10 (because-and-iff.md#choosing-a-hinge, fault.md#fault, verb-and-stance-joins.md#stance-joins):
  * *because* claims its outcome, its condition, and the link `cause(C, O)`; `-l` adds `fault(C, O)` and `-r`
  * `share(C, O)`. *Not because* (`thul` on the hinge) claims the outcome and denies the link, leaving the condition
- * unstated. *Only because* (`thebem` over `thahum`) adds row 6 on the same condition. On a closed universal each rule
- * takes row 8's body, as a hinge does.
+ * unstated. *Only because* (`thebem` over `thahum`) adds row 6 on the same condition. On a closed universal the
+ * outcome and the link take row 8's body, as a hinge's rules do. A closed list in either clause shuts others out as in a
+ * statement (`closedLists`).
  *
  * R4b-2: inside a holder's view each term is wrapped. R4b-4 (D2): a condition with its own frame is its own term
  * (`becauseCondition`). R4b-5 (D3): MAY right before the hinge gates only the link and its marker, and claims
@@ -211,7 +220,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   if (!named) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, 1);
   if (!body.length) pool(tr, reading, h.text, h.claim, h.sign);
   if (mayOver === "outcome") {
-    becausePossible(tr, gloss, condText, out, ctx);
+    becausePossible(tr, parts, condText, out, ctx);
     return true;
   }
   if (parts.often) {
@@ -230,15 +239,17 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   const atoms: string[] = [out];
   tr.rule(ctx, w(out), body);
   if (!denied && !named) {
-    tr.rule(ctx, w(condText), body);
+    // On a universal the condition names no member, so it holds whether or not the set has one.
+    tr.rule(ctx, w(condText), []);
     atoms.push(condText);
+    closedCondition(tr, parts, ctx);
     // Row 98: a list's claim is each member's, a closed list's too, as in a statement.
     const items = cond && !parts.condFrames.length ? conditionItems(tr, cond, true) : undefined;
     if (items) useItems(tr, cond!, items);
     for (const c of items?.claims ?? []) {
       const text = tr.claim(c, { ...ctx, reading: cond!, asserted: false });
-      tr.rule(ctx, w(text), body);
-      if (!body.length) pool(tr, cond!, text, c, 1);
+      tr.rule(ctx, w(text), []);
+      pool(tr, cond!, text, c, 1);
       atoms.push(text);
     }
   }

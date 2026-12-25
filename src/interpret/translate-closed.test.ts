@@ -53,6 +53,22 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check(["zebayolx gradol vowurol."], { "zazozon zal vowurol.": "no", "zazozon zalazun zal vowurol.": "unknown", "zazozon zalazun zel vowurol.": "no" });
   });
 
+  it("in each clause of a *because*, which claims both (because-and-iff.md#choosing-a-hinge)", async () => {
+    await check(["zazozon vowurol thahum blarl zalazun zal vozuyel."], { "zazozon vozuyel.": "no", "zalazun vozuyel.": "yes", "zalazun vowurol.": "unknown" });
+    await check(["zazozon zalazun zael vowurol thahum blarl zahelan vozuyel."], { "zalon vowurol.": "no", "zazozon vowurol.": "unknown", "zahelan vowurol.": "no" });
+    await check(["zazozon vowurol. zalazun vozuyel vezuvel vel thahum blarth."], { "zalazun vowurol.": "no", "zalazun vozuyel.": "unknown" });
+    await check(["zazozon vowurol thahum blarl zalazun zam vozuyel."], { "zazozon vozuyel.": "unknown" });
+    // MAY over the whole, and *not because*, claim no condition.
+    await check(["thomam zazozon vowurol thahum blarl zalazun zal vozuyel."], { "zazozon vozuyel.": "unknown" });
+    await check(["zazozon vowurol thahum thul blarl zalazun zal vozuyel."], { "zazozon vozuyel.": "unknown" });
+  });
+
+  it("the reason of a *because* about a kind holds with no member said (because-and-iff.md#choosing-a-hinge)", async () => {
+    await check(["zul gebayol vowurol thahum blarl zazozon vozuyel."], { "zazozon vozuyel.": "yes", "zazozon vowurol.": "unknown" });
+    await check(["zual gebayol vowurol thahum blarl zazozon vozuyel."], { "zazozon vozuyel.": "yes", "zazozon vowurol.": "unknown" });
+    await check(["zual gebayol vowurol thohem blarl zazozon vozuyel."], { "zazozon vozuyel.": "unknown" });
+  });
+
   it("only among the named, since a dog may be anyone, and then the closing is still asked", async () => {
     await check(["zodozel zogozel zal vowurol."], { "zazozon vowurol.": "unknown", "zodozel zogozel zal vowurol.": "yes" });
     await check(["zodozel zogozel zam vowurol."], { "zodozel zogozel zal vowurol.": "unknown" });
