@@ -45,7 +45,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the content is not in this word, it was said earlier. Common noun: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 1a855da9ed1d | prose 277b2b79491d | confirmed by agent 2026-12-21, prose unchanged
+stamp: #resume-r | rows f599c0ec6c94 | prose 277b2b79491d | confirmed by agent 2026-12-25, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.resume | word | allowed
   slot: -r
@@ -59,7 +59,7 @@ row resolve.content.bound | binding | allowed
   reads: link | key anaphor:content
   prefer: realizer pronounLeaf
   solve: fn recastActionOf | holds(involving(T, E)) :- holds(T), on(Id).
-  solve: fn recastUnderwayOf | holds(sameevent(T, E)) :- holds(T), on(Id).
+  solve: fn recastUnderwayOf | [event] holds(sameevent(T, E)) :- holds(T), on(Id). [act] holds(M) :- holds(T), on(Id).
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, proper-names.md#multipart-names, resume-sense.md#resume-sense, resume-sense.md#resume-sense, collectives.md#reciprocal
   accept: zazozon vowurol. zazozor vehohel.
   teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zazozon dodozel vayebel. zodozer veruvol. ; zazozon debahehal vayebel. zalazun debahehar vayebel. ; zazozon welazem gugowul. zalazun welazer gerulol. ; zazozon welazem gelazem. zalazun welazer gugowul. ; zalazun vowurol thohem blerulal. zazozon vowurol thoher. ; zazozon vehohel. zalazun vazozor. ; zagayul vehohel. zazozon vezuyol bagayur. ; zalazun vowurol. zazozon vowuror. ; zazozon dogozel vayebel. zazozon dodozel vayeber. ; zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel. ; zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel. ; zalazun vowurol. zazozon dowuror vayebel. ; zalazun vowurol. zalazur dodozel vayebel howuror. ; zazozon gugowul. zalazun dugowur vayebel. ; zazozon zalazun zal dazozor vayebel.
@@ -87,7 +87,7 @@ row resolve.role.bound | binding | allowed
   teach: zazozon vehohel. zwuzehoher vowurol. ; zalazun voguyol. zazozon dwudoguyor vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 41825d0d5494 | prose 277b2b79491d | confirmed by agent 2026-12-21, prose unchanged
+stamp: #resume-r | rows 41825d0d5494 | prose 277b2b79491d | confirmed by agent 2026-12-25, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row resolve.role.unbound | binding | allowed
   slot: -r
@@ -405,7 +405,7 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a`{d
 ### Whoever it was (`u`{data-form=form.vowelSeries.close}) {#whoever-it-was}
 <!-- Agent summary: pointer vowel `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.vowelSeries.front} rule turned around: `e`{data-form=form.vowelSeries.front} skips a sentence with nobody in that part, `u`{data-form=form.vowelSeries.close} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whoever-it-was | rows 06aec3034e5c | prose 5ee829e7a899 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #whoever-it-was | rows 4903eed47112 | prose 5ee829e7a899 | confirmed by agent 2026-12-25, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.close | word | allowed
