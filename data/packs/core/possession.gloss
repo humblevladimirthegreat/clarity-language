@@ -4,6 +4,10 @@
 [z-everything | g-animal] | v-hold | [th-if | bl-that-clause] | z-←animal | v-carry
 = Every animal holds something if it carries something.
 
+@ carry.holds-load
+[[z-everything | g-animal] | z-tag.A] | [d-everything | d-tag.O] | v-hold | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-carry
+= Every animal holds what it carries.
+
 @ box.held
 [d-everything | g-box] | v-hold | [th-if | bl-that-clause] | d-←box | v-carry
 = Every box is held if someone carries it.
@@ -11,3 +15,7 @@
 @ find.knows
 [z-everything | g-animal] | v-knowledge | [th-if | bl-that-clause] | z-←animal | v-find
 = Every animal knows something if it finds something.
+
+@ find.knows-found
+[[z-everything | g-animal] | z-tag.A] | [d-everything | d-tag.O] | v-knowledge | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-find
+= Every animal knows what it finds.

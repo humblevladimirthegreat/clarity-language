@@ -8839,7 +8839,7 @@
     "tracked": true
   },
   "src/knowledge/core-pack.test.ts": {
-    "hash": "8e54426c528c",
+    "hash": "66c58bd17f62",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

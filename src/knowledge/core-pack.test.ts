@@ -27,17 +27,32 @@ describe("the core pack", () => {
     assert.deepEqual(translate(core.log, { lexicon: tables }).left, []);
   });
 
-  it("says that whoever is given a thing holds that thing", async () => {
-    const facts = ["z-{lion} | g-animal", "z-{bear} | g-animal", "z-{hibiscus} | g-animal", "z-{kite} | g-book", "z-{lion} | d-{kite} | b-{bear} | v-give"];
+  /** The answer of the core pack beside an episode of the given facts, asked in morph gloss. */
+  const answering = (facts: string[]): ((gloss: string) => Promise<string>) => {
     const episode = loadPack({ "pack.json": JSON.stringify({ name: "episode", layer: "domain", roots: [], closed: false }), "seen.gloss": facts.map((gloss, i) => `@ seen.${i}\n${gloss}\n`).join("\n") }, tables);
     const { log } = joinPacks([core, episode], tables);
-    const answer = async (gloss: string): Promise<string> => {
+    return async (gloss) => {
       const spelled = spellGloss(gloss, tables);
       assert.ok("text" in spelled, gloss);
       return (await follows(log, readText(spelled.text, tables)[0]!, { lexicon: tables })).verdict;
     };
+  };
+  const KINDS = ["z-{lion} | g-animal", "z-{bear} | g-animal", "z-{hibiscus} | g-animal", "z-{kite} | g-book"];
+
+  it("says that whoever is given a thing holds that thing", async () => {
+    const answer = answering([...KINDS, "z-{lion} | d-{kite} | b-{bear} | v-give"]);
     assert.equal(await answer("z-{bear} | d-{kite} | v-hold"), "yes");
     assert.equal(await answer("z-{hibiscus} | d-{kite} | v-hold"), "unknown");
+  });
+
+  it("says that whoever carries a thing holds that thing, and whoever finds one knows that one", async () => {
+    const answer = answering([...KINDS, "z-{lion} | d-{kite} | v-carry", "z-{bear} | d-{kite} | v-find"]);
+    assert.equal(await answer("z-{lion} | d-{kite} | v-hold"), "yes");
+    assert.equal(await answer("z-{bear} | d-{kite} | v-knowledge"), "yes");
+    assert.equal(await answer("z-{hibiscus} | d-{kite} | v-hold"), "unknown");
+    assert.equal(await answer("z-{hibiscus} | d-{kite} | v-knowledge"), "unknown");
+    // Whatever the thing is, one that is in no kind too, its carrier holds something.
+    assert.equal(await answering([...KINDS, "z-{lion} | d-{hibiscus} | v-carry"])("z-{lion} | v-hold"), "yes");
   });
 
   it("has a rule for each root it declares", () => {
