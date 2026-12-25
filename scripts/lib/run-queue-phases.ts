@@ -780,7 +780,7 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: RunCheckout): Promis
 }
 
 /**
- * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/backlog.md, *Finished
+ * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/refinement.md, *Finished
  * epics*), as the changes the story's last commit on its run branch carries: its file deleted (`closeFinishedEpic`),
  * with a line for the runner's log. The epic is
  * read in the run worktree `cwd`, which holds the stories the run wrote (a carryover), and must be finished in the
