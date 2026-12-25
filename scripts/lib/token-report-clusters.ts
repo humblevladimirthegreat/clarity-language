@@ -10,7 +10,7 @@ import { isWrite } from "../hooks/count-calls.mjs";
 import { CLUSTER_FACTOR, tokensOf } from "./cluster-size.ts";
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
-import { bashSimpleCommands, oneLine, repoPath } from "./ledger-probe.ts";
+import { bashCommands, repoPath } from "./ledger-probe.ts";
 import { PLANS_ROOT } from "./plan-paths.ts";
 import { callReads, shareable } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
@@ -74,22 +74,21 @@ function endsStart(c: ToolCallRow, commits: readonly Commit[]): boolean {
   return cmd !== null && (COMMIT.test(cmd) || OUTLINE_CLUSTER.test(cmd) || madeDuring(c, commits).length > 0);
 }
 
-/** A `>` or `>>` redirect to a file (not to `&N` or under `/dev/`), as `isWrite` matches it: its target. */
-const REDIRECT_TARGET = /(?:^|[\s;|&(])>>?\s*(?!&|\/dev\/)(["']?)([^\s;|&()"'<>]+)\1/g;
+/** The redirect operators that write their target. */
+const WRITES_TARGET = new Set([">", ">>", ">|", "&>", "&>>"]);
 /** The path literal of a Python `open(…, "w")` or `open(…, "a")`. */
 const PYTHON_OPEN = /\bopen\(\s*(["'])([^"'\n]+)\1\s*,\s*["'][wa]/g;
 
-/** The files a Bash command writes, as written: each `sed -i` file operand, each redirect's target, and each path literal a Python `open(…, "w")` names. */
+/** The files a Bash command writes, as written: each `sed -i` file operand, each redirect's target (not under `/dev/`), and each path literal a Python `open(…, "w")` names. */
 function bashWritePaths(command: string): string[] {
-  const line = oneLine(command);
   const paths: string[] = [];
-  for (const words of bashSimpleCommands(line)) {
-    const [head, ...args] = words;
+  for (const { words, redirects } of bashCommands(command)) {
+    for (const { op, target } of redirects) if (target && WRITES_TARGET.has(op) && !target.text.startsWith("/dev/")) paths.push(target.text);
+    const [head, ...args] = words.map((w) => w.text);
     if (head !== "sed" || !args.some((a) => /^-[A-Za-z]*i/.test(a))) continue;
     const operands = args.filter((a) => !a.startsWith("-"));
     paths.push(...(args.includes("-e") ? operands.slice(args.filter((a) => a === "-e").length) : operands.slice(1)));
   }
-  for (const m of line.matchAll(REDIRECT_TARGET)) paths.push(m[2]!);
   for (const m of command.matchAll(PYTHON_OPEN)) paths.push(m[2]!);
   return paths.filter(Boolean);
 }

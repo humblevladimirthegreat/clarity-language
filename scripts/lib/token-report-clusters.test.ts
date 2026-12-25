@@ -88,6 +88,8 @@ describe("cluster growth", () => {
     // A redirect into a repo file counts, and so does a write whose file the command does not name.
     const redirect = sessionGrowth(owner([commit(9000, "story: preflight handoff"), bash(10000, "echo x > scripts/a.ts"), commit(11000, "story: late"), commit(20000, "story C1: c")]), textAt, ROOT);
     assert.deepEqual([redirect.edges?.start.calls, redirect.spans[0]!.read], [1, 1000]);
+    const quoted = sessionGrowth(owner([commit(9000, "story: preflight handoff"), bash(10000, "grep 'x > scripts/a.ts' f > tmp/out"), commit(11000, "story: late"), commit(20000, "story C1: c")]), textAt, ROOT);
+    assert.deepEqual([quoted.edges?.start.calls, quoted.spans[0]!.read], [3, 0], "a `>` in quotes writes nothing");
     const unnamed = sessionGrowth(owner([commit(9000, "story: preflight handoff"), bash(10000, `python3 - <<'EOF'\nopen(name, "w")\nEOF`), commit(11000, "story: late"), commit(20000, "story C1: c")]), textAt, ROOT);
     assert.equal(unnamed.edges?.start.calls, 1);
   });

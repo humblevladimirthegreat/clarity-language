@@ -5,7 +5,7 @@
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
-import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
+import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { PLANS_ACTIVE_DIR } from "./plan-paths.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 import { k } from "./token-report-sections.ts";
@@ -63,7 +63,7 @@ export function callReads(call: ToolCallRow, mainRoot: string): FileRead[] {
   }
   if (call.name !== "Bash" || typeof call.input.command !== "string") return [];
   const out: FileRead[] = [];
-  for (const words of bashSimpleCommands(oneLine(call.input.command))) {
+  for (const words of bashSimpleCommands(call.input.command)) {
     const head = words[0] ?? "";
     if (PRINTERS.has(head)) {
       const n = head === "head" ? headLines(words) : 0;
@@ -138,8 +138,8 @@ export function closureLines(phases: readonly ClosurePhase[], mainRoot: string):
   return out;
 }
 
-/** Whether a read path is a repo file whose content a second reader gets again: not outside the repo, not under `tmp/`. */
-export const shareable = (path: string): boolean => !path.startsWith("/") && !path.startsWith("tmp/") && !path.startsWith("../");
+/** Whether a read path is a repo file whose content a second reader gets again: not outside the repo, not under `tmp/`, not named by a variable or a substitution, which another call may set to another file. */
+export const shareable = (path: string): boolean => !/[$`]/.test(path) && !path.startsWith("/") && !path.startsWith("tmp/") && !path.startsWith("../");
 
 /**
  * One file a subagent read that its phase already had: the session, the path, who read it first (`owner`, or the id

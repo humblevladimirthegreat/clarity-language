@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/token-report-closure.ts";
-import { callReadPaths, callReads, closureLines, closureRows, type ClosurePhase, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
+import { callReadPaths, callReads, closureLines, closureRows, type ClosurePhase, shareable, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 
 const ROOT = "/repo";
@@ -15,6 +15,10 @@ const transcript = (...calls: ToolCallRow[]) => ({ toolCalls: calls }) as Analys
 const phase = (label: string, closed: string[], ...calls: ToolCallRow[]): ClosurePhase => ({ label, closed, analyses: [transcript(...calls)] });
 
 describe("file closure", () => {
+  it("shares a repo file named outright, and none under tmp, outside the repo or behind a variable", () => {
+    assert.deepEqual(["scripts/a.ts", "tmp/a.md", "/etc/a", "../a", "$f", "docs/`ls`"].map(shareable), [true, false, false, false, false, false]);
+  });
+
   it("reads the files a call read, repo-relative, with the lines it took: a Read's offset and limit, cat, a sed -n line script, a head; whole otherwise", () => {
     const reads = (input: ToolCallRow["input"], name = "Bash", error?: true) => callReads(call(name, input, 10, error), ROOT);
     assert.deepEqual(reads({ file_path: `${ROOT}/.claude/worktrees/story/scripts/a.ts` }, "Read"), [{ path: "scripts/a.ts" }]);
