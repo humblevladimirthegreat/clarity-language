@@ -15,14 +15,7 @@ export type Known = {
   line: { said: string; asked: string };
 };
 
-export const KNOWN: readonly Known[] = [
-  {
-    says: "{A} {P} huvum.",
-    where: "said",
-    wrong: [{ count: "no", solver: "unknown", cases: 81 }, { count: "yes", solver: "unknown", cases: 7 }],
-    line: { said: "zazozon vowurol huvum.", asked: "zazozon vowurol." },
-  },
-];
+export const KNOWN: readonly Known[] = [];
 
 /** Whether a mark covers a difference. */
 export function covers(mark: Known, { statement, question, right, reply }: Found): boolean {

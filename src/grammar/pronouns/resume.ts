@@ -81,7 +81,7 @@ export const grammar = {
             keys: "`anaphor:content`, a `/ɡ/` resume whose antecedent is a verb",
             anchors: "`resume-sense.md#resuming-in-a-different-role`",
             program:
-              "T stays the event root on `/ɡ/`, `isa(X, K)` (predication.md#in-progress), and `holds(sameevent(T, E)) :- holds(T), on(Id).`, E the resumed verb's own plain claim term (`zalazun vowurol. zazozon gowuror.`: `sameevent(isa(azozo,owuro),owuro(z(alazu)))`). Left: a resumed reading with no plain claim term, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+              "T stays the event root on `/ɡ/`, `isa(X, K)` (predication.md#in-progress), and `holds(sameevent(T, E)) :- holds(T), on(Id).`, E the resumed verb's own plain claim term (`zalazun vowurol. zazozon gowuror.`: `sameevent(isa(azozo,owuro),owuro(z(alazu)))`). `holds(M) :- holds(T), on(Id).` beside it, `M` the act with this clause's doer (`owuro(z(azozo))`): who is in the middle of it does it, unless a word grades the `/ɡ/` word. Left: a resumed reading with no plain claim term, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
           },
         },
       ],

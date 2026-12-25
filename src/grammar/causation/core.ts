@@ -220,7 +220,7 @@ export const grammar = {
           title: "Iff",
           keys: "as row 5 (`thewum`)",
           anchors: "`causation.md#only-if`",
-          program: "`holds(iff(c(Id), o(Id))) :- on(Id).` and the rules of rows 5 and 6 with `holds(iff(c(Id), o(Id)))` in their body",
+          program: "`holds(iff(c(Id), o(Id))) :- on(Id).` and the rules of rows 5 and 6 with `holds(iff(c(Id), o(Id)))` in their body; a definition (*a person is a K if and only if they do P*, K a kind the lexicon files under *person*) writes row 8's rule for K too",
         },
       },
       truth: [
