@@ -28,6 +28,8 @@ import { corpus, isPhrase, lazyEntry, readTurn, readTurnParsed, TurnRejected, ty
 import { tripEntry, type Trip } from "./round-trip.js";
 import { memoByCache, type KeptRejection, type TripCache } from "./trip-cache.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
+import { HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
+import { type JobSet, type MemberJob, memberJobs, memberOfText, membersOfText } from "../forms/set-jobs.js";
 import { endingPattern, SENSE_FORM_ENDINGS } from "../forms/word-endings.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 
@@ -71,9 +73,41 @@ function slotValues(text: string, tables: ClassifyTables): [string, string][] {
   return out;
 }
 
+/** The set whose members a field's values spell; a hook (`form`) is read by its parts, its column before its ending. */
+const FIELD_SETS = {
+  series: "parser.JOIN_SERIES",
+  marker: "form.numberMarker",
+  scope: "form.vowelSeries",
+  answer: "form.vowelSeries",
+  stance: "form.vowelSeries",
+  pointer: "form.vowelSeries",
+  locus: "form.vowelSeries",
+} as const satisfies Record<Exclude<MapField, "form">, JobSet>;
+
+/** A member's place in its set. */
+const placeIn = <S extends JobSet>(set: S, job: MemberJob<S>): number => memberJobs(set).indexOf(job);
+
+/** Where a field's value stands among the field's others, by the jobs of the members it spells. */
+function memberPlace(field: MapField, value: string): readonly [number, number] {
+  if (field !== "form") return [placeIn(FIELD_SETS[field], memberOfText(FIELD_SETS[field], value)), 0];
+  const { column, ending } = hookParts(membersOfText(HOOK_MEMBER_SETS, value));
+  return [placeIn("form.vowelSeries", column), placeIn("parser.WORD_ENDING_CONSTRUCTIONS", ending)];
+}
+
 /**
- * The slot domains: for each (field, family kind), the values it takes over the placed words of `texts`, sorted. With a
- * trip cache, a text's values it holds are not parsed again.
+ * A field's values in the order of the members they spell. The cap keeps an example's first few candidates, so an order
+ * by letters would keep other changes once a trade moves a spelling (`al→aon` past the cap, its traded `an→aol` within it).
+ */
+function inMemberOrder(field: MapField, values: Iterable<string>): string[] {
+  return [...values]
+    .map((value) => ({ value, place: memberPlace(field, value) }))
+    .sort((a, b) => a.place[0] - b.place[0] || a.place[1] - b.place[1])
+    .map(({ value }) => value);
+}
+
+/**
+ * The slot domains: for each (field, family kind), the values it takes over the placed words of `texts`, in the order of
+ * their members ({@link inMemberOrder}). With a trip cache, a text's values it holds are not parsed again.
  */
 export function slotDomains(texts: readonly string[], tables: ClassifyTables, cache?: TripCache): Map<string, string[]> {
   const sets = new Map<string, Set<string>>();
@@ -81,7 +115,7 @@ export function slotDomains(texts: readonly string[], tables: ClassifyTables, ca
     const values = cache ? cache.slots.get(text, () => slotValues(text, tables)) : slotValues(text, tables);
     for (const [key, value] of values) (sets.get(key) ?? sets.set(key, new Set()).get(key)!).add(value);
   }
-  return new Map([...sets].map(([key, set]) => [key, [...set].sort()]));
+  return new Map([...sets].map(([key, set]) => [key, inMemberOrder(key.split("|", 1)[0] as MapField, set)]));
 }
 
 /** One candidate text: the example with one word's slot changed. */

@@ -75,7 +75,7 @@ The family edits no shared file, unless it adds a body position.
 
 The variant corpus (`src/round-trip/variants.ts`) tests the realizer on texts the docs do not hold. It holds two kinds of variant, each kept only when it parses and reads as one turn, deduped by gloss with the original's:
 
-- **Slot variants.** Each doc example is changed one letter slot at a time, to every other value the corpus holds for that slot, up to `VARIANT_CAP` per example.
+- **Slot variants.** Each doc example is changed one letter slot at a time, to every other value the corpus holds for that slot, up to `VARIANT_CAP` per example. The values are taken in the order of the members they spell, never by their letters, so a respelled member leaves the cap keeping the same changes.
 - **Context variants.** Each statement example is also tried in four contexts, up to `CONTEXT_CAP` per example: as a yes/no question, denied, as the sentence after the speech-act verb `varn` ([stand-in-roles.md#speech-act-verbs](../grammar/advanced/stand-in-roles.md#speech-act-verbs)), and with the first item of a `bl-` list moved to just before the join word that closes it. A phrase, a text of more than one sentence, or a reading that is not a statement gets none. A context variant's source ends in its context in brackets (`(question)`, `(denied)`, `(varn)`, `(<item> later)`).
 
 A context candidate the parser rejects counts in no ratchet. `npm run round-trip -- --variants --rejected` lists the rejected ones for triage: a count per rejection id, then those whose rejection has no id, each a failure of its own; the full list goes to `tmp/logs/round-trip-variants-rejected.txt`.

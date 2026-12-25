@@ -28,6 +28,12 @@ describe("variant corpus", () => {
     assert.deepEqual(series.map(([, values]) => values), [["a", "ua"]]);
   });
 
+  it("orders a slot's values by the members they spell, a hook by its column and then its ending", () => {
+    const hooks = ["ael", "al", "am", "aon", "el"].map((hook) => `zazozon vowurol ${hook} blezahol.`);
+    const found = slotDomains([...hooks, "zazozon vowurol ar."], tables);
+    assert.deepEqual(found.get("form|hook"), ["al", "am", "ar", "el", "aon", "ael"]);
+  });
+
   it("changes one word's slot to each other value in its domain, marking the change in the source", () => {
     const variants = exampleVariants(entryOf("zexual blohahal vezuvel."), domains, tables);
     assert.deepEqual(
