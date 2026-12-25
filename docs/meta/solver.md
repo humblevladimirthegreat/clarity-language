@@ -114,7 +114,7 @@ holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 
 `T[X]` is a universal's template with its member as `X`: Clingo cannot substitute into a stored term, so the template is emitted per reading as a rule over `X`.
 
-**A hinge over two sets** (row 22: *A holds O if A carries O*, for every A and O) gets slots only for the pairs that a claim of the log names in the condition or the outcome (`everyHingeMembers`, `src/interpret/translate-hinge-members.ts`). Slots for every pair of individuals would grow with the square of the log.
+**A hinge over two sets** (row 22: *A holds O if A carries O*, for every A and O) gets slots only for the pairs that a claim of the log names in the condition or the outcome (`everyHingeMembers`, `src/interpret/translate-hinge-members.ts`). Slots for every pair of individuals would grow with the square of the log. A condition over an *and* list (row 98) is met item by item, so a pair of tags there (*if A and O walk*) is met by one claim of each member, and a claim that names one member builds its pairs with every member of the other set.
 
 The rows are the `solve` and `table` fields of the [grammar rows](grammar-tables.md), and `npm run solve-rows` prints them.
 

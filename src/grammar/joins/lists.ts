@@ -67,6 +67,15 @@ export const grammar = {
             program: "Per verb V_k of a `val` list on a plain claim, `holds(V_k(z(..), d(..), …)) :- on(Id).` with the clause's roles and each shared unit (`zazozon vowurol veruvol val.`); an open `vam` list claims each listed verb, as row 11 claims each listed member of an open `zam` list (`zazozon vowurol veruvol vam.`). A verb's own object stays its own, a first mention there written as `nm(Id, Rk)`, its role and the verb's place, so two verbs' first mentions are two individuals (`zazozon dabedal vugudol daledel vozedal val.`: `nm(Id, d1)`, `nm(Id, d2)`), and a shared object is row 27's `verbShared` link (`zazozon vugudol vozedal val dabedal.`). A member list in a role takes row 11 per verb. The verb list is an accounting part (`list joinSeries:and`), so a verb list no row reads is left",
           },
         },
+        { fn: "itemRules",
+          table: {
+            row: 98,
+            title: "An open list in a hinge's condition: each member's claim, all of them held",
+            keys: "`joinSeries:and` in the condition of `overlay:clause_hinge:stance`, steps `claimMemberLists`",
+            anchors: "`joins.md#and-lists-a`, `causation.md#if`, `tag-pronouns.md#tag-pairs`",
+            program: "The condition's own term C stays the claim over the list, and item K, the condition with member K in the list's place, has the slot `i(c(Id), K)` (`zahelan vehohel thohem blarl zazozon zalazun zam vowurol.`). With `T` the hinge's conditional, `holds(C) :- holds(T), fits(i(c(Id), 1), P1), holds(P1), fits(i(c(Id), 2), P2), holds(P2), on(Id).`, and one item denied denies it, `holds(neg(C)) :- holds(T), fits(N1, i(c(Id), 1)), holds(neg(N1)), on(Id).`, so rows 5 to 7 read C as any condition. A rule of theirs that gives C gives each item, and one that denies C denies an item whose others are held. Over a hinge's sets (row 22) the list's term is the members' own, `ls(Id, z, X, Y)`, the slots are `i(c(Id, X, Y), K)`, and each item is a side of its own for the pairs a claim names, so a pair of tags (`zwaor`) is met by two claims. Two conditionals (R4e-2) compare their conditions item by item, in any order. *Because* claims each item beside its condition, a closed list's too, but not under its denial (`thahum thul`) or beside a frame of the condition's own. A closed list (`zal`) in any other condition, MAY over the list, a SHARED word that is no verbless condition's adjective, and a member a hook leaves out leave the list whole, and dropped",
+          },
+        },
       ],
       truth: [
         { says: "{A} {B} zal {P}.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "joins.md#join-endings", quote: "`zazozon zalazun zal` is Azozon and Alazun, and nobody else." } },

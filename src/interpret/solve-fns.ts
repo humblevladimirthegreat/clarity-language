@@ -8,6 +8,7 @@ import { Translator } from "./translate.js";
 import { although } from "./translate-although.js";
 import { causeOf } from "./translate-cause.js";
 import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
+import { itemRules } from "./translate-condition-items.js";
 import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { dropAsides } from "./translate-aside.js";
 import { prefixedKind } from "./translate-numeric.js";
@@ -60,6 +61,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   groundsOf,
   hinge,
   hits,
+  itemRules,
   marginRows,
   softWeRows,
   memberClaimsOf,

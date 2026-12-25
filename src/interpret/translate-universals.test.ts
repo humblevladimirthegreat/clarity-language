@@ -307,9 +307,8 @@ describe("translate: a hinge over bound tags and over two sets (row 22, universa
     assert.equal(await ask([...ban, "zerulal vuzuvem."], asked), "yes");
   });
 
-  it("leaves a pair of tags, a resume of the kind both sets share, a set with leftovers and MAY over the hinge with no row", () => {
+  it("leaves a resume of the kind both sets share, a set with leftovers and MAY over the hinge with no row", () => {
     const sees = "zual gogozel zwal dual gogozel dwol vayebel thohem blarl";
-    assert.deepEqual(left(`${sees} zwaor vowurol.`), ["noRow overlay:clause_hinge:stance"]);
     assert.deepEqual(left("zual gogozel dual gogozel vayebel thohem blarl zogozer guzemel."), ["noRow overlay:clause_hinge:stance"]);
     assert.deepEqual(left("zazozon zual zwal dual dwol vohurol thohem blarl zwar dwor velobal."), ["noRow joinSeries:everythingBut"]);
     assert.deepEqual(left(`thomam ${sees} zwar guzemel.`), ["noRow joinSeries:everythingBut"]);
