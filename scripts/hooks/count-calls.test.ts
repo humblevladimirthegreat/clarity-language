@@ -224,6 +224,9 @@ describe("count-calls: long-turn nudge", () => {
     for (const command of ["bash tmp/scratch/bench.sh", "for i in 1 2 3; do npm run round-trip; done", "npm run a && npm run b", "npm run a & npm run b", "npm run a 'open"]) assert.ok(!isSingleCheck([bash(command)]), command);
     assert.ok(!isSingleCheck([bash("npm test"), bash("npm run build")]));
     assert.ok(!isSingleCheck([]));
+    const timed = (timeout: number) => [{ type: "tool_use", name: "Bash", input: { command: "npm run verify -- --changed", timeout } }];
+    assert.ok(isSingleCheck(timed(175_000)) && isSingleCheck(timed(CACHE_MS)));
+    assert.ok(!isSingleCheck(timed(600_000)), "a timeout past the cache is the agent's own choice");
   });
 
   it("fires once per agent from 5 minutes on, logged as long-turn, and never for a single check or another agent type", () => {
@@ -243,6 +246,7 @@ describe("count-calls: long-turn nudge", () => {
       assert.equal(nudgeFor(s2, {}, dirs, START + CACHE_MS - 1), null);
       assert.equal(nudgeFor(s2, {}, dirs, START + 6.5 * 60_000), longTurnText(6.5 * 60_000));
       assert.match(longTurnText(6.5 * 60_000), /^This turn ran 6 minutes, past your 5-minute prompt cache/);
+      assert.match(longTurnText(6.5 * 60_000), /a Bash timeout of 175000 ms.*calls of at most 170 s/);
       assert.equal(nudgeFor(s2, {}, dirs, START + 2 * CACHE_MS), null, "once per agent");
       assert.equal(longTurnDue(agent("w1", "worker", [call("m1", START, "npm run verify -- --changed")]), dirs.longTurn, START + 2 * CACHE_MS), null);
       assert.equal(longTurnDue(agent("p1", "phase-owner", [call("m1", START, "bash bench.sh")]), dirs.longTurn, START + 2 * CACHE_MS), null);

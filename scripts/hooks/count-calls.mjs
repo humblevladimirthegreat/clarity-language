@@ -60,7 +60,8 @@ export function longTurnText(ms) {
   return (
     `This turn ran ${Math.floor(ms / 60_000)} minutes, past your 5-minute prompt cache, so your next call writes your whole context again. ` +
     "Bash calls in one message run one after another: keep the runs of one message under about 4 minutes in all, " +
-    "and split a benchmark loop over several turns."
+    "and split a benchmark loop over several turns. Give a long check a Bash timeout of 175000 ms, whatever your prompt says, " +
+    "so that it moves to the background, and wait for its result line in calls of at most 170 s."
   );
 }
 
@@ -286,10 +287,13 @@ export function latestTurn(tail) {
   return turn && { at: turn.at, calls: turn.calls };
 }
 
-/** Whether a turn's calls are one wait the agent cannot split: a single Bash call that runs one `npm run` or `npm test`, after any `cd`. */
+/**
+ * Whether a turn's calls are one wait the agent cannot split: a single Bash call that runs one `npm run` or `npm test`,
+ * after any `cd`. A call whose `timeout` is past CACHE_MS is none: a shorter one would have moved it to the background.
+ */
 export function isSingleCheck(calls) {
   const command = calls.length === 1 && calls[0].name === "Bash" ? calls[0].input?.command : null;
-  if (typeof command !== "string") return false;
+  if (typeof command !== "string" || calls[0].input.timeout > CACHE_MS) return false;
   const { commands, error } = readCommand(command);
   const statements = commands.filter((c) => c.op !== "|" && commandCall(c)?.name !== "cd");
   return error === null && statements.length === 1 && npmRun(statements[0]) !== null;
