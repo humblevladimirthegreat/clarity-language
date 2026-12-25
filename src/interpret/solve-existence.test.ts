@@ -31,6 +31,20 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
     assert.equal((await follows(said([]), q(asked), base)).verdict, "unknown");
   });
 
+  it("the question's own noun answers nothing: everyone walks, and there may be no dog", async () => {
+    for (const text of ["zual vowurol.", "zual godozel vowurol."]) {
+      for (const question of [asked, "yel zodozelx gradol vuzuvem."]) assert.equal((await follows(said([text]), q(question), base)).verdict, "unknown", `${text} ${question}`);
+    }
+  });
+
+  it("with a number, how many there are is not how many do something (numbers.md#counts)", async () => {
+    const verdict = async (text: string, question: string) => (await follows(said([text]), q(question), base)).verdict;
+    assert.equal(await verdict("zodozelx gradol vowurol.", "zodozelx gradol vuzuvem."), "unknown");
+    assert.equal(await verdict("zodozelx gradol vowurol.", asked), "yes");
+    assert.equal(await verdict("zodozelx gradol vuzuvem.", "zodozelx gradol vuzuvem."), "yes");
+    assert.equal(await verdict("zodozelx gragel vuzuvem.", "zodozelx gradol vuzuvem."), "unknown");
+  });
+
   it("the no K fence denies it, as row 9's none(Id)", async () => {
     const a = await follows(said(["zul godozel vuzuvem."]), q(asked), base);
     assert.deepEqual([a.verdict, a.because], ["no", ["t:0.0"]]);

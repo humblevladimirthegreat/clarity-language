@@ -427,7 +427,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "zayam {P}.", truth: { does: "P", who: "S" }, cite: { anchor: "collectives.md#addressing-several-people", quote: "It's a claim about you and a guess about the listener: you do walk, and whether they walk too stays open." } },
+        { says: "zayam {P}.", truth: { does: "P", who: "S" }, cite: { anchor: "collectives.md#addressing-several-people", quote: "It's a claim about you and a guess about the listener: you do walk, and whether they walk too stays open." }, asks: { truth: { all: [{ does: "P", who: "S" }, { count: "X", of: "people", is: { atLeast: 2 }, holds: { does: "P", who: "X" } }] }, cite: { anchor: "collectives.md#addressing-several-people", quote: "*Shall we*, which includes the listener, is still `aya`, and soft **`zayam`** hedges whether you really share the act." } } },
       ],
       status: "allowed",
       cite: [

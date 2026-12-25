@@ -1,5 +1,5 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
@@ -285,9 +285,31 @@ const PERSONS: ReadonlySet<Term["kind"]> = new Set(["speaker", "listener", "we"]
  * the member, the event the set's whole term names.
  */
 function domainClaim(tr: Translator, domain: UniversalSetOf<89>, list: Term | undefined, ctx: Ctx): string {
-  const verb: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, details: [] };
-  const roles: Claim["roles"] = { ...(domain.party ? { subject: domain.party } : {}), ...(list ? { [domain.part]: list } : {}) };
-  return tr.claim({ verb, roles, predicate: [], details: [] }, { ...ctx, asserted: false });
+  return tr.claim(eventClaim(domain, list), { ...ctx, asserted: false });
+}
+
+/** The claim that `who` has their part in a role compound's event; with no `who`, the event alone. */
+function eventClaim(event: NonNullable<ReturnType<typeof roleEvent>>, who: Term | undefined, details: Detail[] = []): Claim {
+  const verb: Term = { kind: "thing", head: event.word, root: event.root, named: false, details: [] };
+  const roles: Claim["roles"] = { ...(event.party ? { subject: event.party } : {}), ...(who ? { [event.part]: who } : {}) };
+  return { verb, roles, predicate: [], details };
+}
+
+/**
+ * Row 89's label rule where the label itself is claimed (`zalazun gwuzowurol.`): it "says only that they do it"
+ * (roles.md#saying-someone-does-it), so its act holds where the label does, `holds(C) :- holds(L)`. `said` is the claim's
+ * text and `one` the claim the act is matched as, its subject a member's own term where `ctx` puts the member in the list's place.
+ */
+export function labelAct(tr: Translator, reading: Reading, claim: Claim, said: string, ctx: Ctx, one: Claim = claim): void {
+  const [label] = claim.predicate;
+  const who = claim.roles.subject;
+  if (claim.verb || claim.predicate.length !== 1 || label?.kind !== "thing" || !who || !one.roles.subject || ctx.wrap || reading.id === tr.options.asked) return;
+  const event = label.details.length === 1 && !label.frames?.length ? roleEvent(label.details[0]!) : undefined;
+  // With a party the word says who knows them, sees them (`gwedanam blazozon`), which the set's own rule reads.
+  if (!event || event.party) return;
+  const act = tr.claim(eventClaim(event, who, claim.details), { ...ctx, asserted: false });
+  tr.fromRow({ ...ctx, choice: false, gate: undefined }, 89, { when: "label", values: { "C[X]": act, "L[X]": said } });
+  poolClaim(tr, reading, act, eventClaim(event, one.roles.subject, one.details), 1);
 }
 
 /**

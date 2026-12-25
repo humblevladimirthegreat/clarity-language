@@ -35,6 +35,12 @@ describe("translate: soft *we* (row 95, collectives.md#addressing-several-people
     assert.deepEqual((await clashes(logOf("yazozon zayam vowurol.", "zuwen vowurol vul."), { lexicon: tables })).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
   });
 
+  it("asked, is so where everyone does it, and not where I do not", async () => {
+    for (const [said, right] of [["zual vowurol.", "yes"], ["zal vowurol.", "no"], ["zuwen vowurol vul.", "no"], ["zazozon zal vowurol.", "no"], ["zuwen vowurol.", "unknown"], ["zayam vowurol.", "unknown"]] as const) assert.equal(await ask(said, "zayam vowurol."), right, said);
+    assert.equal(await ask("zayam vowurol.", "zazozon zal vowurol."), "no");
+    assert.equal(await ask("zayam vowurol.", "zahelan zal vowurol."), "unknown");
+  });
+
   it("asks about both in a question, and is left where the hedge has no row", async () => {
     assert.equal(await ask("yazozon zayan vowurol.", "yel zayam vowurol."), "yes");
     for (const text of ["zayam vowurol hual.", "zazozon vezuyol darl zayam vowurol.", "zayam vowurol xel zazozon veruvol."]) {

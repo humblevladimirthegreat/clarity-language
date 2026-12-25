@@ -3,6 +3,7 @@
 import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
 import { normalize } from "./normalize.js";
+import { allReadings } from "./read.js";
 import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
 import { marked, statedBy } from "./solve-marks.js";
 import { sameSaid } from "./translate-answers.js";
@@ -97,6 +98,8 @@ export type Prepared =
       goal?: Goal | undefined;
       /** The goal atoms that are the question's own witness too (an existence question): on, and never their own answer. */
       self?: Set<string> | undefined;
+      /** The readings that say how many of something there are (`vuzuvem`), for a question that asks it ({@link asksHowMany}). */
+      howMany?: ReadonlySet<string> | undefined;
       /** The question had a MAY of its own ({@link questionMay}), and runs without it as `couldBe`. */
       ownMay: boolean;
       /** The rules and facts of the log and the question together, the question's own lines on. */
@@ -170,8 +173,18 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
   }
   const ctx: Context = { translation: { ...translation, left }, options, question: qReading?.id, open: openReadings(program) };
   const asked = qReading && positive(existenceClaim(qReading) ?? qReading.claim);
-  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, goal, self, ownMay: !!question && mayQuestion(question), lines: programLines(translation.program), ctx };
+  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, goal, self, howMany: asked && self?.size && asksHowMany(asked.claim) ? new Set(allReadings(readings).filter(existenceClaim).map((r) => r.id)) : undefined, ownMay: !!question && mayQuestion(question), lines: programLines(translation.program), ctx };
 }
+
+/**
+ * Whether an existence question gives a plain number (*are there two police?*): it asks how many there are in all
+ * (numbers.md#counts: "Keep `vuzuvem` when the English is about how many there are"), which *two police walk* does not
+ * say, since there the number is what the sentence says about the set.
+ */
+const asksHowMany = (claim: Claim): boolean => {
+  const z = claim.roles.subject;
+  return z?.kind === "thing" && z.details.some((d) => !detailRange(d) && !!detailNumber(d) && wordValue(detailNumber(d)!)?.kind === "scalar");
+};
 
 const refused = (why: string, left: LeftOut[]): Answer => ({ verdict: "refused", because: [], switches: [], left, english: why });
 
@@ -399,6 +412,9 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
   const no: string[] = [];
   const switches = new Set<SolveSwitch>();
   const askedSite = p.translation.site(asked.reading);
+  // F4a (predication.md#existence): *is there a K?* is not answered by what is held of its own witness, whom *everyone walks*
+  // takes in too: a K someone else brought in answers it.
+  const witness = `nm(${JSON.stringify(p.qid)},`;
   // A term no statement wrote (a universal's, of a member the question names) stands for the question's own claim: with a
   // part of it dropped (docs/meta/solver.md#dropped-parts), the term holding says less than the question asks.
   const lacks = p.translation.left.some((l) => l.reading === p.qid && l.reason === "dropped");
@@ -410,12 +426,13 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
     const denial = wrap && outer !== undefined ? negOf(outer) : undefined;
     const inside = denial === undefined ? undefined : unwrapText(sayOf(wrap) ?? wrap!, denial);
     const atom = wrap ? (unwrapText(wrap, held) ?? (inside === undefined ? undefined : `neg(${inside})`)) : held;
-    if (atom === undefined || p.self?.has(atom)) continue;
+    if (atom === undefined || (p.self?.size && atom.includes(witness))) continue;
     const inner = negOf(atom);
     const source = p.translation.terms.get(inner ?? atom);
     // fallback: only an atom some reading states has a claim to fit; the rules' own atoms (`if`, `cause`, `may`, `against`,
     // a witness's `isa`) have none, and a claim is never asked of them.
     if (!source || (lacks && !inner && source.reading === p.qid)) continue;
+    if (!inner && p.howMany && !p.howMany.has(source.reading)) continue;
     // A denial rules the question out when the question says at least the denied claim.
     const stated = p.translation.site(source.reading);
     const fit = inner

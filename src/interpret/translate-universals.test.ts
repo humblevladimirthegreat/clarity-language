@@ -3,6 +3,7 @@ import { before, describe, it } from "node:test";
 
 import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
+import { clashes } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -209,6 +210,17 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
     assert.equal(await ask(said, "zahelan vowurol."), "unknown");
     assert.equal(await ask(["zual gwedanam blazozon vowurol.", "zalazun gwedanam blahelan."], "zalazun vowurol."), "unknown");
     assert.equal(await ask(["zual gwuzowurol vozuyel.", "zalazun gwuzowurol."], "zalazun vozuyel."), "yes");
+  });
+
+  it("the label alone says the act, and no more (roles.md#saying-someone-does-it)", async () => {
+    for (const [said, asked, right] of [
+      ["zalazun gwuzowurol.", "zalazun vowurol.", "yes"],
+      ["zalazun gwuzowurol.", "zahelan vowurol.", "unknown"],
+      ["zalazun gwudayebel.", "zalazun vayebel.", "unknown"],
+      // A practiced role is not one act.
+      ["zalazun gwozowurol.", "zalazun vowurol.", "unknown"],
+    ] as const) assert.equal(await ask([said], asked), right, `${said} ? ${asked}`);
+    assert.equal((await clashes(logOf("zalazun gwuzowurol.", "zalazun vowurol vul."), { lexicon: tables })).clashes.length, 1);
   });
 
   it("is held by the same claim of everyone, and never the other way", async () => {

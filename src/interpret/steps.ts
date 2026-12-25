@@ -313,7 +313,18 @@ function universalDomain(target: Term): UniversalSetOf<89> | undefined {
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   const shared = target.sharedDetails ?? [];
   const compound = shared[0];
-  if (shared.length !== 1 || !compound || compound.values["role"] !== "kind" || compound.values["built"] !== "role") return undefined;
+  if (shared.length !== 1 || !compound || compound.values["role"] !== "kind") return undefined;
+  const event = roleEvent(compound);
+  return event && { row: 89, ...event, label: compound, leftovers: target.members };
+}
+
+/**
+ * The event a role compound on `/ɡ/` puts someone in, and their part in it: *someone who walks* (`gwuzowurol`, reach `u`,
+ * part `z` or `d`), or *known to Azozon* (`gwedanam blazozon`, reach `e`, part `d`, the `bl-` word the event's doer).
+ * Undefined for any other compound or reach.
+ */
+export function roleEvent(compound: Detail): Pick<UniversalSetOf<89>, "word" | "root" | "part" | "party"> | undefined {
+  if (compound.values["built"] !== "role") return undefined;
   if (compound.words.length !== 1 || compound.details?.length || compound.frames?.length) return undefined;
   const word = compound.words[0]!;
   const family = word.family;
@@ -321,8 +332,8 @@ function universalDomain(target: Term): UniversalSetOf<89> | undefined {
   const { reach, part, root, ending } = compound.values;
   if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
-  if (reach === VOWEL.front && part === ROLE.object && party) return { row: 89, word, root, part, party, label: compound, leftovers: target.members };
-  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { row: 89, word, root, part, party: undefined, label: compound, leftovers: target.members };
+  if (reach === VOWEL.front && part === ROLE.object && party) return { word, root, part, party };
+  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { word, root, part, party: undefined };
   return undefined;
 }
 

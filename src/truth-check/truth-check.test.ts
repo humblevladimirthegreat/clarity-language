@@ -167,6 +167,13 @@ test("the solver agrees with a true rule, and a rule wrong on purpose is printed
   assert.deepEqual(wrong.gaps, []);
 });
 
+test("the speaker is none of the people a pattern names, and a compound's kind is stated", async () => {
+  const ask = askSolver(tables);
+  assert.equal((await ask("zazozon zal vowurol.", "zuwen vowurol.")).verdict, "no");
+  assert.equal((await ask("zazozon vowurol.", "zuwen vowurol.")).verdict, "unknown");
+  assert.equal((await ask("zazozon gragexebayol.", "zazozon gebayol.")).verdict, "yes");
+});
+
 test("the checker is built from nothing of the solver but its two calls", () => {
   const read = (path: string) => readFileSync(join(REPO_ROOT, path), "utf8");
   const reach = (entries: string[]) => [...scanGraph(entries, (path) => scanImports(read(path)), (path) => existsSync(join(REPO_ROOT, path))).keys()];

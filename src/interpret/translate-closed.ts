@@ -8,13 +8,13 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import { name, placeOf, replaceTerm } from "./translate-helpers.js";
 import type { Ctx, Literal, Subst } from "./translate-types.js";
 import type { Translator } from "./translate.js";
-import type { Claim, Reading, Term } from "./types.js";
+import type { Claim, Reading, ReadingId, Term } from "./types.js";
 
 /**
  * Whoever the log does not name: *everyone* claims the act of it and *nobody else* denies it, so an answer about every
  * person needs one of the two, and the two clash. There is always someone the log does not name.
  */
-const ELSE = "else";
+export const ELSE = "else";
 /** The functor of an act the log does not name, as {@link ELSE} is a person it does not name. */
 const ELSE_ACT = "elseact";
 
@@ -35,7 +35,19 @@ export function elseTerm(tr: Translator): [string, Term][] {
 export const namesElse = (text: string): boolean => /\b(else|elseact)\b/.test(text.replace(/"(?:[^"\\]|\\.)*"/g, ""));
 
 /** Whether a constant is one the log names, so that it is no other than a second one named: a first mention, or someone left unnamed, may be anyone. */
-export const isNamed = (tr: Translator, text: string): boolean => tr.individuals.has(text) && !/^(nm|kind|ls|filled)\(/.test(text);
+export const isNamed = (tr: Translator, text: string): boolean => tr.individuals.has(text) && !/^(nm|kind|ls|filled|sp|we)\(|^(speaker|we)$/.test(text);
+
+/**
+ * *I* or *we* of the turn of `from`, written as `text`, counted among the people of the log: *everyone walks* says that I
+ * do, and *nobody walks* that we don't. A turn person of a question that names no asker is no one the log names.
+ */
+export function turnPerson(tr: Translator, term: Term, from: ReadingId, text: string): string {
+  if (text === term.kind && tr.options.asker === undefined) return text;
+  if (!tr.individuals.has(text)) tr.individuals.set(text, term);
+  // The person stays the turn's own where a claim of another turn is written of them (`Translator.site`).
+  if (!tr.people.has(term)) tr.people.set(term, from);
+  return text;
+}
 
 const closes = (t: Term | undefined): t is ListTerm => t?.kind === "list" && t.values["ending"] === ENDING.concrete && t.members.length > 0 && t.parts.length === 1 && !t.bound && ([SERIES.and, SERIES.orExactlyOne, SERIES.andOr] as unknown[]).includes(t.values["series"]);
 
