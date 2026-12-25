@@ -92,6 +92,12 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
    **Class:** autonomous, Code shape. **Confidence:** high.
    **Pick:** (a). A reader that changes nothing else can be proved by the present tests alone. This story's owner adds it to the `after` of `agent-guards`, unless that story has landed first.
+4. **What the replay may change.** The Done item on the replay lets a verdict become a pass only for a word in quoted text or a heredoc's body, and a denial only where an open item asks. The old readers misread more than that: a redirect taken for a branch or a pid (`git merge run/a 2>&1`), an array's word taken for a command, a command after `do` or `else` or behind `timeout` never seen.
+   - (a) Take each change that the hook's own written rule gives once the command is read right, and name it with its cause. The hooks that only advise or count name their changes by cause and count, since they run to thousands.
+   - (b) Keep the old answer wherever the misreading was of another kind, by rules that copy it.
+
+   **Class:** blocking, Weaker checks. **Confidence:** high.
+   **Pick:** (a), settled by the phase owner of phase 2. Each hook's header says what it denies and what it passes, and every change follows it; (b) would write the old readers' faults into the rules the story frees of them.
 
 ## Open decisions
 
