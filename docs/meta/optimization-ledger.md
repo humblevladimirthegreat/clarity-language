@@ -13340,3 +13340,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /takes? \d+ (?:to \d+ )?s\b/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-207 Warn when a check runs on past a dropped exit code
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `d2f2eafc9`, `tips-from_claims-match-sentences.md` #5
+- **Cause:** in `claims-match-sentences` P1 (call 57) joined `npm test … | tail` to a scoped check with `;`, so the check ran 231 s to report a test that had failed in 60 s; P3 (calls 72 and 73) ran `grammar-rows -- --check … > LOG 2>&1; tail -8 LOG`, which hid a stale quote, and the full `verify` failed on it after 5.7 minutes. `phase-owner.md` and the `grammar-row-edit` warning already say to join these with `&&` (high confidence on the cause)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `check-then-verify` warning, once per context, on `npm test` or `grammar-rows -- … --check` followed by `;`, or by a pipe and then more commands), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7.5 critical-path minutes and 45k weighted tokens per run whose owners run on past a failed check
+- **Watch:** sessions that follow `npm test` or `grammar-rows -- --check` with `;` or a pipe: whether their later checks are joined with `&&` and redirected, and whether a long check still runs after a short one failed
+- **Harm:** the warning on calls whose later commands only read the log or the git status and start no check, or a worker that chains two long checks on its advice and is refused
+- **Probe:** `phase-owner: bash /npm test -- (?:[^;&\n]|>&)*;[^\n]*npm run (?:-s )?verify/` or `phase-owner: bash /grammar-rows -- [^;&|]*--check[^;&|]*(?:2>&1)?;/`
+- **Status:** trial
+- **Runs:**
