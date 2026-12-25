@@ -10,6 +10,11 @@ export const FACTS = {
   at: { of: ["who"], says: "the person is at the place the sentence names" },
   together: { of: ["claim"], says: "the claim holds of its people as one unit" },
   then: { of: ["from", "claim"], says: "the claim comes after the one it goes from" },
+  asKnown: { of: ["claim"], says: "it is so as far as the speaker knows, exceptions left open" },
+  knownTo: { of: ["who", "to"], says: "the person is known to the other" },
+  including: { of: ["who"], says: "the person has something with them that the sentence leaves unstated" },
+  with: { of: ["claim"], says: "someone or something is in the claim beside its people, left unstated" },
+  like: { of: ["who", "to"], says: "the person resembles the other" },
 
   // Links between claims (src/grammar/causation/, src/grammar/dependents/hinges.ts, src/grammar/speech/)
   reason: { of: ["from", "claim"], says: "the one claim is why the other holds" },

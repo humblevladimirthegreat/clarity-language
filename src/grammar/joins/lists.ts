@@ -86,6 +86,7 @@ export const grammar = {
         { says: "{A} {P} val.", line: 43, truth: { all: [{ does: "P", who: "A" }, { every: "Y", of: "acts", but: ["P"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "joins.md#standalone-phrase", quote: "Closed `-l` says that item is the whole list, and open `-m` leaves room for others:" } },
         { says: "{A} zam {P}.", line: 11, truth: { does: "P", who: "A" }, cite: { anchor: "joins.md#standalone-phrase", quote: "Closed `-l` says that item is the whole list, and open `-m` leaves room for others:" } },
         { says: "zal {P}.", line: 11, truth: { every: "X", of: "people", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "joins.md#standalone-phrase", quote: "`zal` alone adds nothing: *nothing*." } },
+        { says: "zuwen {P} thohem blarl {A} {B} zam {Q}.", line: 98, truth: { if: { all: [{ does: "Q", who: "A" }, { does: "Q", who: "B" }] }, then: { does: "P", who: "S" } }, cite: { anchor: "joins.md#and-lists-a", quote: "Open `-m` means there may be others, and the translations show that as *(and possibly more)*:" } },
       ],
       status: "allowed",
       cite: [
@@ -213,6 +214,10 @@ export const grammar = {
         { says: "{A} {B} zal zul {P}.", line: 4, truth: { not: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it." } },
         { says: "{A} {P} {Q} vel vul.", line: 4, truth: { not: { oneOf: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When their own `val` or `vel` closes them first, `vul` denies what that inner list says:" } },
         { says: "zual {K} zul {P}.", line: 4, truth: { any: "X", of: "K", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "universals-domains.md#not-every", quote: "The last two come to the same thing: if not every cat sleeps, some cat stays awake." } },
+        { says: "{A} {P} thul.", line: 16, truth: { does: "P", who: "A" }, cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "The claim itself is untouched." } },
+        { says: "{A} {P} thanam thohem thul blarl {B} {Q}.", line: 18, truth: { not: { if: { does: "Q", who: "B" }, then: { does: "P", who: "A" } } }, cite: { anchor: "say-reasons.md#arguments", quote: "`thohem` there leaves only the link, `thewum` makes the link run both ways, and `thohem thul` says the link fails." } },
+        { says: "{A} zul {B:d} dul {P}.", line: 26, truth: { not: { does: "P", who: "A", to: "B" } }, cite: { anchor: "joins.md#negation-u", quote: "With two `u` lists in one clause, you deny every pairing: no item from one list goes with any item from the other." } },
+        { says: "{A} {B} zul duwen dul {P}.", line: 26, truth: { all: [{ not: { does: "P", who: "A", to: "S" } }, { not: { does: "P", who: "B", to: "S" } }] }, cite: { anchor: "joins.md#negation-u", quote: "With two `u` lists in one clause, you deny every pairing: no item from one list goes with any item from the other." } },
       ],
       status: "allowed",
       cite: [

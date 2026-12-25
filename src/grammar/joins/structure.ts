@@ -28,6 +28,9 @@ export const grammar = {
           program: "Row 11 paired by index, the verb as the second list: per verb k, `holds(V_k(z(X), …)) :- member(ls(Id, z), X, k), on(Id).` and no list-term claim (`zazozon zalazun zal vowurol veruvol wubam val.`); the pool keeps each verb's claim on its member. An adjective list is row 11's paired `isa(X, K_k)` (`zazozon zalazun zal gelazem gamezem wubam gal.`). An exception skips its member, as row 42",
         },
       },
+      truth: [
+        { says: "{A} {B} zam {P} {Q} wubam vam.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }] }, cite: { anchor: "list-structure.md#respectively", quote: "A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#respectively", quote: "put **`wubam`** right before the join word of one of the two lists" },
@@ -277,6 +280,11 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {B} zam {K}.", line: 27, truth: { all: [{ isA: "K", who: "A" }, { isA: "K", who: "B" }] }, cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them." } },
+        { says: "{A} {P} {Q} vam {B:d}.", line: 27, truth: { all: [{ does: "P", who: "A", to: "B" }, { does: "Q", who: "A", to: "B" }] }, cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "You write it once after the join instead of on each item." } },
+        { says: "{A} {B} zam gewem.", line: 28, truth: { all: [{ fact: "like", who: "A", to: "B" }, { fact: "like", who: "B", to: "A" }] }, cite: { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them." },
@@ -324,6 +332,10 @@ export const grammar = {
             program: "`holds(place(S, A, N)) :- on(Id).` (`zahelan zol wrogel gelazem.`), N the ordinal (`rk(3)`). One member holds one place per scale, and a place below the top denies the top: `clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.` and `holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).`, so *is Ahelan the biggest?* answers *no* and row 23 clashes with it. No `more(..)` against a named member, since the set it ranks in is unstated. With a verb, or under `zuol`, it stays left",
           },
         },
+      ],
+      truth: [
+        { says: "{A} zol gamahum.", line: 23, truth: { every: "X", of: "people", but: ["A"], holds: { more: "A", than: "X" } }, cite: { anchor: "comparatives.md#superlatives-zol-one-name", quote: "That person ranks highest on the quality, in whatever group you have in mind." } },
+        { says: "{A} zol wrodol gamahum.", line: 32, truth: { count: "X", of: "people", is: { exactly: 1 }, holds: { more: "X", than: "A" } }, cite: { anchor: "comparative-arity.md#place-on-a-scale", quote: "A name holds only one place on a scale: if Azozon is the second biggest, Azozon is neither the biggest nor the third biggest." } },
       ],
       status: "allowed",
       cite: [{ anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." }, { anchor: "comparatives.md#superlatives-zol-one-name", quote: "With an adjective after the join, the sentence says who ranks highest on that quality:" }, { anchor: "rank-joins.md#rank-single-standalone", quote: "A SHARED scale right after the join makes a rank of one a superlative, and a last place of one *least*:" }, { anchor: "rank-joins.md#rank-joins", quote: "*more / most* and *less / least* use `o` / `uo` plus the same shared adjective ([comparatives](/comparatives))." }, { anchor: "comparative-arity.md#full-comparative-arity", quote: "The pattern is the names, then a rank join, then the shared adjective that names the scale." }, { anchor: "comparative-arity.md#amount-scale", quote: "Another digitless number after a rank join names the scale of its own kind: `grol` (*some rank*) ranks by placing, `grul` (*some negative amount*) by a negative amount, and `grel` (*some code*) by code." }],
@@ -506,6 +518,9 @@ export const grammar = {
           program: "`holds(tie(S, A, B, E)) :- on(Id).` for each ordered pair A ≠ B, E `l` or `m`, so three or more are tied pairwise; no `isa(X, K)` for any member. The unpicked marker before `zoem` (`knowing.md#when-unsure`) gives the bare `zoem` tie, E `m`, which D21 `sameRank` matches against a `zoem` question as it does a bare `zoem`. Closed only: `clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).` With a verb, each member's act holds (row 11) and the tie is on the `/h/` scale. A closed tie of two with a factor (`comparative-arity.md#factor`, R4c decision 4) is `ratio(S, A, B, V)`, no tie and no clash; `hrudol` (*half as*) is the same ratio the other way round. `ratio` answers a question only with the same scale and ending, and the same factor and order or the inverse factor with the members swapped (*half as big* the other way round): `match()` compares a list's SHARED words and its ending (D21) and lets a ratio fit its inverse",
         },
       },
+      truth: [
+        { says: "{A} {B} zoel gamahum.", truth: { all: [{ not: { more: "A", than: "B" } }, { not: { more: "B", than: "A" } }] }, cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "With *as challenging as*, you don't rank anyone higher: you say two people have the quality to the same degree." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#rank-joins", quote: "use a tie: a rank join with two vowels, `o` then `e` (**`zoel`**, or open **`zoem`**)" },

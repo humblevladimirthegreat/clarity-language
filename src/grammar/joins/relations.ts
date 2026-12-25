@@ -30,6 +30,9 @@ export const grammar = {
       compare: "bySpelling",
       prefer: { realize: "joinRelationWord" },
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
+      truth: [
+        { says: "{A} gan {P}.", truth: { all: [{ does: "P", who: "A" }, { fact: "including", who: "A" }] }, cite: { anchor: "join-relations.md#join-relations", quote: "After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated:" } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
@@ -84,6 +87,9 @@ export const grammar = {
       compare: "bySpelling",
       prefer: { preferSlot: "detailsBefore" },
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
+      truth: [
+        { says: "{A} {P} han.", truth: { all: [{ does: "P", who: "A" }, { fact: "with", claim: { does: "P", who: "A" } }] }, cite: { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is *Azozon walks with someone or something left unstated*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "join-relations.md#join-relations", quote: "The pair goes wherever an adverb goes, with the `bl-` word right after `han`" },

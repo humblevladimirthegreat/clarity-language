@@ -497,6 +497,10 @@ export const grammar = {
           program: "`holds(T[X]) :- holds(B[X]), on(Id).`, `B[X]` the verbless claim *X is HOOK LANDMARK* as a plain claim writes it (`zexual blohahal vezuvel.`: `be(z(X),w(dt(\"hookJob:extraNoun\",\"el\",ohaha,w)))`). A point-back hook (`zerxual vezuvel.`) takes the landmark its `anaphor:landmark` link binds, the latest one in play, and its relation on `-l` (`er` → `el`). The head is denied as row 8's is. Only on a plain claim, its list in a `/z/`, `/d/` or `/b/` role, with no items before the join and no SHARED kind after the landmark",
         },
       },
+      truth: [
+        { says: "zexual blohahal {P}.", truth: { every: "X", of: "people", holds: { some: [{ not: { fact: "at", who: "X" } }, { does: "P", who: "X" }] } }, cite: { anchor: "hooked-joins.md#hooked-joins", quote: "The hook says which members count: the ones that stand in that relation to the landmark." } },
+        { says: "{A} el blohahal. zexual blohahar {P}.", truth: { all: [{ fact: "at", who: "A" }, { every: "X", of: "people", holds: { some: [{ not: { fact: "at", who: "X" } }, { does: "P", who: "X" }] } }] }, cite: { anchor: "hooked-joins.md#hooked-joins", quote: "The hook says which members count: the ones that stand in that relation to the landmark." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
