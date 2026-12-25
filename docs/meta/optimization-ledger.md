@@ -13921,7 +13921,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `record-git` on named modules after changing a git call: whether they run `record-git -- --all --check` before the scoped check, and whether a scoped or full verify still fails on a stale recording
 - **Harm:** a full check (about 2.5 min) run for a new scene in one module, or one that repeats with no git call changed since
 - **Probe:** `phase-owner: bash /record-git -- /`
-- **Status:** trial
+- **Status:** superseded by OPT-219
 - **Runs:**
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
@@ -14199,3 +14199,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another agent that dumped the summaries of three or more pages to find a few sections
 - **Runs:**
   - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
+
+### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `eb1a7f486`, `tips-from_hygiene-split-conducting-backlog-tables.md` #2
+- **Cause:** refines OPT-202, whose warning says to run `record-git -- --all --check` but not to read its result first; in `hygiene-split-conducting-backlog-tables` P1 the warning fired at call 39, then the owner sent the check (call 47, piped to `tail`, which hid its exit code) and the full `verify` (call 48) in one message, so the `verify` ran 5.3 minutes on a stale recording of `backlog-refine` until the memory guard stopped it (medium confidence that it would have failed on the recording)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `runner-git` warning also says to read the check's result before a full `verify`, or to chain the two with `&&` and no pipe, never as two calls of one message)
+- **Expected:** about 5.3 critical-path minutes and 30k weighted tokens per run whose full `verify` would start on a stale recording, beside OPT-202's saving
+- **Watch:** phase owners that run `record-git -- --all --check` before a full `verify`: whether they read its result first or chain the two with `&&` and no pipe, and whether a scoped or full `verify` still runs on a stale recording
+- **Harm:** a full check (about 2.5 min) run for a new scene in one module, or one that repeats with no git call changed since
+- **Probe:** `phase-owner: bash /record-git -- --all --check/`
+- **Status:** trial
+- **Runs:**
