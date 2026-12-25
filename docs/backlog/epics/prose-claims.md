@@ -80,7 +80,7 @@ A row's quote is one or more whole sentences of its section, as a claim's is (`q
 ## Time
 <a id="time"></a>
 
-The 332 claims of the trial take 31 to 35 s alone, and 62 s inside a build whose slowest job took 125 s. The 75 that the solver answers take 48 s in one test file. At the trial's two claims a sentence, this epic adds about 1,100 more, so with nothing kept both would take four to five times as long.
+The 332 claims of the trial take 31 to 35 s alone, and 62 s inside a build whose slowest job took 125 s. The 75 that the solver answers take 48 s in one test file. `claims-match-sentences` left 506 claims on whole groups: about 40 s alone with nothing kept and 25 to 30 s with every pass kept, since most of the time goes to finding each fill's words and their kinds, which a pass does not save (`claimInputs`, `src/grammar/claims.ts`). At the trial's two claims a sentence, this epic adds about 1,100 more, so with nothing kept both would take four to five times as long.
 
 - **An edit that changes no claim runs none,** as now.
 - **The solver's claims keep their passes too,** by claim, as the parser's do. A changed claim then runs alone, and a change to a grammar file's prose runs no claim.
@@ -136,6 +136,18 @@ How the trial's 163 sentences came out, where a sentence with several kinds coun
 | `untestable`: a part no tool can check | 24 | 24 |
 
 Only 5 have nothing but an `untestable` claim. A reason for one can be wrong too: one of 25 said that the solver could not answer a question that it does answer.
+
+### By `claims-match-sentences`
+
+That story wrote the trial's claims anew, each on the whole group its sentence speaks of. Five more sentences turned out false, all in the wording, and all are fixed. No new claim is `pending`, and the three above still are.
+
+| Page | The sentence said | What was wrong | Now |
+|---|---|---|---|
+| [One bearer of a name](../../grammar/intermediate/proper-names.md#name-instance--ln) | an `-ln` word calls *like any `/y/` word on `-n`* | `yan` and `yaen` end in `n` and are no words | *like any name on `/y/`* |
+| [Counts](../../grammar/beginner/numbers.md#counts) | a count after a noun is what the sentence says, *as any `/ɡ/` word after a noun is* | `gorel` is no sentence without its `bl-` word, nor `gal` without a list | *as any adjective after a noun is* |
+| [Stacked markers](../../grammar/advanced/stacked-markers.md#stacked-markers) | an error bound grades the number after it, *as any `/w/` word grades the word after it* | a restrictor, a join relation and an as-of word on `/w/` grade nothing | *as any degree word grades the word after it* |
+| [Which family is this?](../../grammar/intermediate/compound-families.md#which-family-is-this) | *after any other root*, a second root says whose facing is meant | only a direction root takes one | *after a direction root* |
+| [A word for the whole list](../../grammar/intermediate/list-structure.md#a-word-for-the-whole-list) | a hook and its noun can belong to *one item the same way* as an adjective, just after an example with the adjective on the first item | a hook on any item but the last is refused (`listHookNotLast`), as the page says further down | *to the last item alone in the same way* |
 
 ## Open decisions
 <a id="open-decisions"></a>
