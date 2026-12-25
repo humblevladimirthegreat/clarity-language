@@ -8588,6 +8588,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-next-sentence.test.ts": {
+    "hash": "92095e475a45",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-numeric.test.ts": {
     "hash": "4e3ae751a6d0",
     "reads": [

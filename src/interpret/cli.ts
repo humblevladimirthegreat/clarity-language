@@ -22,6 +22,7 @@ import { impliedDenial } from "./read-clauses.js";
 import { cannotSayDraft, clashReply, fillAnswerReply, firstReply, giveUpReply, noDraft, whyReply, yesDraft, type Reply } from "./reply.js";
 import { clashes, fill, giveUp, stands, type Answer, type Clash, type FillAnswer, type GiveUpResult, type Semantics, type SolveOptions, type StandsResult } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
+import { wholeQuestion } from "./translate-next-sentence.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import { askView, nameKey, view, type ViewMatch } from "./view.js";
@@ -493,7 +494,7 @@ async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
   const query = flags.question!.trim();
   let question: Reading | undefined;
   try {
-    question = readQuestion(log, query, tables)[0];
+    question = wholeQuestion(readQuestion(log, query, tables));
   } catch (error) {
     console.error(`query: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
     process.exit(1);

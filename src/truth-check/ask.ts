@@ -1,6 +1,7 @@
 // The truth check's one call to the solver (docs/meta/solver.md#truth-check). No other file of the check imports it.
 import { buildLog, readQuestion, type Log } from "../interpret/log.js";
 import { follows } from "../interpret/solve-questions.js";
+import { wholeQuestion } from "../interpret/translate-next-sentence.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { Ask, Verdict } from "./compare.js";
 
@@ -13,7 +14,7 @@ export function askSolver(tables: ClassifyTables): Ask {
   return async (said, asked) => {
     if (last?.said !== said) last = { said, log: buildLog([{ speaker: "speaker", at: 0, text: said }], tables) };
     const { log } = last;
-    const { verdict, left } = await follows(log, readQuestion(log, asked, tables)[0]!, { lexicon: tables, asker: "speaker" });
+    const { verdict, left } = await follows(log, wholeQuestion(readQuestion(log, asked, tables))!, { lexicon: tables, asker: "speaker" });
     return { verdict: VERDICTS[verdict], left: left.map((l) => `${l.key ?? l.construction}: ${l.reason}`) };
   };
 }

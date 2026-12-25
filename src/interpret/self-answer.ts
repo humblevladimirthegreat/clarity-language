@@ -12,6 +12,7 @@ import { blankSites } from "./host.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";
 import { follows } from "./solve-questions.js";
+import { wholeQuestion } from "./translate-next-sentence.js";
 import { leftWhole } from "./translate-types.js";
 import type { Reading, Term } from "./types.js";
 
@@ -125,7 +126,7 @@ async function ask(turn: string, question: string, want: SolveVerdict, tables: C
   if (log.rejected.length || !log.readings.length) return undefined;
   let read: Reading | undefined;
   try {
-    read = readQuestion(log, question, tables)[0];
+    read = wholeQuestion(readQuestion(log, question, tables));
     // fallback: a question the parser rejects is reported, as a miss with verdict `error`
   } catch (error) {
     if (!isParseRejection(error)) throw error;
