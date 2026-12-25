@@ -285,7 +285,7 @@ export type LexWord = MorphWord & {
   /** Unlisted stem that splits into published `left + join + right` (display only). */
   potentialCompounds?: {
     left: string;
-    join: "l" | "m" | "n" | "r";
+    join: string;
     right: string;
     gloss: string;
   }[];

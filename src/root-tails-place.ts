@@ -12,12 +12,12 @@ import { isExtraNounHook } from "./forms/hook-compounds.ts";
 import { PHONEME_MAP } from "./pronunciation-map.ts";
 import { holderClash, KIND_LETTERS, SHAPE_VOWELS, SIZE_VOWELS, type Kind, type Shape, type Size } from "./root-tails.ts";
 import { asSpelling } from "./forms/spelling.js";
+import { isPlainEnding } from "./forms/word-endings.js";
 
 const V = "aeou";
 const C = "bdghylmnrvwz";
 const RADIX = [4, 12, 4, 12, 4] as const;
 const FORMS = 4 * 12 * 4 * 12 * 4;
-const JOINS = new Set(["l", "m", "n", "r"]);
 
 /**
  * A middle vowel that isn't the row's size vowel. It outweighs everything but the hard checks, so a root
@@ -208,8 +208,8 @@ export function placeTailRoots(input: TailPlaceInput): TailPlacement {
   /** A nine-letter stem that reads both 3 + join + 5 and 5 + join + 3 with current roots. */
   const splitsTwice = (stem: string | null) =>
     !!stem && stem.length === 9 &&
-    shortRoots.has(stem.slice(0, 3)) && JOINS.has(stem[3]!) && isLong(stem.slice(4)) &&
-    isLong(stem.slice(0, 5)) && JOINS.has(stem[5]!) && shortRoots.has(stem.slice(6));
+    shortRoots.has(stem.slice(0, 3)) && isPlainEnding(stem[3]!) && isLong(stem.slice(4)) &&
+    isLong(stem.slice(0, 5)) && isPlainEnding(stem[5]!) && shortRoots.has(stem.slice(6));
 
   const setCode = (i: number, code: number) => {
     if (codes[i]! >= 0 && occupant[codes[i]!] === i) occupant[codes[i]!] = -1;

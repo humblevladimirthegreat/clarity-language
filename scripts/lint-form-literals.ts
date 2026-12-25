@@ -6,6 +6,9 @@
 // (`npm run forms -- --drill`) inside it. Read: the TypeScript and JavaScript files under the engine folders, outside the
 // inventories, generated files and tests. A literal whose line carries `// form: <reason>` (an IPA table, a message that
 // quotes a form) is not a finding; a `// form:` marker with no reason is one.
+// A regular expression that lists the letters of word endings (`/[lr]$/`, `(?:ln|l)`) tests an ending by its letter. Such a
+// list is a finding in every file of `src/` and `scripts/`, the engine folders or not, tests aside, with the same marker:
+// a class or a group of two or more, in a literal or in the text given to `RegExp`.
 // The word grammar (`src/forms/word.peggy`, docs/meta/grammar-tables.md#word-grammar) is read as a grammar: a literal or
 // class of its rules that holds a letter, outside a generated block, is a finding unless its line carries
 // `// form: <reason>`, and so is a generated block that differs from what `npm run grammar-sets -- --write` writes.
@@ -16,7 +19,7 @@ import peggy from "peggy";
 import ts from "typescript";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { defaultFormInventory, type FormInventory } from "../src/forms/inventory.ts";
+import { defaultFormInventory, type FormInventory, membersByJob } from "../src/forms/inventory.ts";
 import { blockSpans, fillWordGrammar } from "../src/forms/word-blocks.ts";
 
 /** The folders of engine code: the spelling boundary, the parser, the reader and solver, the realizer and the round trip. */
@@ -29,6 +32,8 @@ export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/real
  * `lint inventory sides` is the check outside the spelling boundary, and the drill (`npm run forms -- --drill`) inside it.
  */
 export const MIN_LENGTH = 3;
+/** The folders read for a list of ending letters: all code, since a flashcard or an English helper row reads endings too. */
+export const ENDING_DIRS = ["src", "scripts"];
 const MARKER = /\/\/\s*form:(.*)$/;
 /** The word grammar, which the lint reads as a grammar rather than as code. */
 export const WORD_GRAMMAR = "src/forms/word.peggy";
@@ -36,8 +41,8 @@ export const WORD_GRAMMAR = "src/forms/word.peggy";
 const cli = defineCli({
   summary:
     "Fails on a string literal in engine code (src/parse, src/interpret, src/realize, src/round-trip) that equals a\n" +
-    "member of a spelling set, outside the inventories, generated files and tests, unless its line carries\n" +
-    "`// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
+    "member of a spelling set, outside the inventories, generated files and tests, and on a regular expression under\n" +
+    "src or scripts that lists word endings by their letters (`/[lr]$/`), unless its line carries `// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
   flags: {
     "min-length": {
       type: "string",
@@ -51,7 +56,7 @@ const cli = defineCli({
   exits: { 0: "no finding, or --counts", 1: "a finding; each is listed on stdout", 2: "a bad argument" },
 });
 
-export type Finding = { file: string; line: number; value: string; sets: string[]; marker?: "bare" | "letter" | "stale" };
+export type Finding = { file: string; line: number; value: string; sets: string[]; marker?: "bare" | "letter" | "stale" | "endings" };
 
 /** Every member of every set of `inventory`, with the sets (as `set.job`) that spell it. */
 export function spellingMembers(inventory: FormInventory): Map<string, string[]> {
@@ -110,6 +115,50 @@ export function fileFindings(file: string, text: string, members: ReadonlyMap<st
   visit(sf);
   for (const line of bare) out.push({ file, line: line + 1, value: "", sets: [], marker: "bare" });
   return out.sort((a, b) => a.line - b.line);
+}
+
+/** The word endings' spellings and the plural's, which may stand after one. */
+export function endingSpellings(inventory: FormInventory): { endings: Set<string>; plural: Set<string> } {
+  const of = (set: string) => new Set<string>(Object.values(membersByJob(inventory, set)));
+  return { endings: of("parser.WORD_ENDING_CONSTRUCTIONS"), plural: of("form.pluralMark") };
+}
+
+/** The class or group of a regular expression's source that lists two or more endings, and nothing else but the plural; undefined when it has none. */
+export function endingList(source: string, { endings, plural }: ReturnType<typeof endingSpellings>): string | undefined {
+  const lists = (items: readonly string[]) => items.every((item) => endings.has(item) || plural.has(item)) && new Set(items.filter((item) => endings.has(item))).size > 1;
+  for (const m of source.matchAll(/(?<!\\)\[\^?([a-z]+)\]|(?<!\\)\((?:\?(?::|<?[=!]|<\w+>))?([a-z]+(?:\|[a-z]+)+)\)/g)) {
+    if (lists(m[1] === undefined ? m[2]!.split("|") : [...m[1]])) return m[0];
+  }
+  return undefined;
+}
+
+/** The regular expressions of one source file, in a literal or in the text given to `RegExp`, that list the letters of word endings. */
+export function endingFindings(file: string, text: string, spellings: ReturnType<typeof endingSpellings>): Finding[] {
+  if (endingList(text, spellings) === undefined) return [];
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const lines = text.split("\n");
+  const out: Finding[] = [];
+  const check = (node: ts.Node, source: string): void => {
+    const value = endingList(source, spellings);
+    const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
+    if (value !== undefined && !MARKER.exec(lines[line]!)?.[1]!.trim()) out.push({ file, line: line + 1, value, sets: [], marker: "endings" });
+  };
+  const visit = (node: ts.Node, inRegExp: boolean): void => {
+    if (ts.isRegularExpressionLiteral(node)) check(node, node.text);
+    else if (inRegExp && (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node))) check(node, node.text);
+    const isRegExp = (ts.isNewExpression(node) || ts.isCallExpression(node)) && ts.isIdentifier(node.expression) && node.expression.text === "RegExp";
+    ts.forEachChild(node, (child) => visit(child, inRegExp || isRegExp));
+  };
+  visit(sf, false);
+  return out;
+}
+
+/** Every such finding under `root`'s `dirs`. */
+export function endingLists(root: string, inventory: FormInventory = defaultFormInventory(), dirs: readonly string[] = ENDING_DIRS): Finding[] {
+  const spellings = endingSpellings(inventory);
+  return dirs.flatMap((dir) =>
+    [...sourceFiles(resolve(root, dir))].flatMap((path) => endingFindings(relative(root, path).split(sep).join("/"), readFileSync(path, "utf8"), spellings)),
+  );
 }
 
 /** A peggy expression node that matches letters as written: a literal, or a class. */
@@ -182,6 +231,8 @@ export function report(findings: readonly Finding[]): string[] {
       ? `${f.file}:${f.line}: form-literal: a \`// form:\` marker with no reason; say why the line spells a form`
       : f.marker === "letter"
       ? `${f.file}:${f.line}: form-literal: a letter written outside a generated block (\`${f.value}\`); name the generated rule of its form table (src/forms/word-blocks.ts), or mark the line \`// form: <reason>\``
+      : f.marker === "endings"
+      ? `${f.file}:${f.line}: form-literal: \`${f.value}\` lists word endings by their letters; name them by job (\`endsOn\`, \`endingPattern\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
       : f.marker === "stale"
       ? `${f.file}:${f.line}: form-literal: the generated block ${f.value} is stale; Fix: npm run grammar-sets -- --write`
       : `${f.file}:${f.line}: form-literal: "${f.value}" spells ${f.sets.slice(0, 3).join(", ")}${f.sets.length > 3 ? ` and ${f.sets.length - 3} more` : ""}; name it by its set and job (src/forms/inventory.ts)`,
@@ -217,7 +268,7 @@ function main(): void {
     return;
   }
   const minLength = flags["min-length"] === undefined ? MIN_LENGTH : Number(flags["min-length"]);
-  const { lines, code } = formLiteralsOutput(formLiterals(root, members, minLength));
+  const { lines, code } = formLiteralsOutput([...formLiterals(root, members, minLength), ...endingLists(root)]);
   for (const line of lines) console.log(line);
   process.exitCode = code;
 }

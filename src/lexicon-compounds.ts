@@ -8,7 +8,10 @@ import { defaultFormInventory } from "./forms/inventory.js";
 import { isExtraNounHook } from "./forms/hook-compounds.js";
 import { isAgebenRootShape } from "./root-shape.js";
 import { KIND_LETTERS, NO_SUFFIX_KINDS, SHAPE_VOWELS, type Kind, type Shape } from "./root-tails.js";
+import { memberText } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
+import { isPlainEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 
 export const COMPOUND_HEADERS = [
   "stem",
@@ -21,7 +24,8 @@ export const COMPOUND_HEADERS = [
   "core",
 ] as const;
 
-export type CompoundJoin = "l" | "m" | "n" | "r";
+/** The letter of the plain ending that joins a compound's members (`isPlainEnding`, forms/word-endings.ts). */
+export type CompoundJoin = string;
 
 /** A tail-suffix row has no join: `left + suffix`. */
 export type CompoundRowJoin = CompoundJoin | "";
@@ -122,8 +126,6 @@ export function serializeCompoundCsv(rows: CompoundRow[]): string {
   return `${lines.join("\n")}\n`;
 }
 
-const JOIN_LETTERS = new Set<string>(["l", "m", "n", "r"]);
-
 /**
  * Tail-suffix heads: a kind consonant plus a job vowel (src/root-tails.ts). No `l` / `m` (the
  * hook-compound clash) or `r` (counting wants a specific head).
@@ -156,14 +158,14 @@ export function potentialCompoundSplits(
   const splits: CompoundSplit[] = [];
   for (let i = 1; i < stem.length - 1; i++) {
     const join = stem[i]!;
-    if (!JOIN_LETTERS.has(join)) continue;
+    if (!isPlainEnding(join)) continue;
     const left = stem.slice(0, i);
     const right = stem.slice(i + 1);
     if (!isCompoundMemberRoot(left) || !isRoot(left)) continue;
     // default inventory: the compound list spells its hooks as the tree does
     if (!isExtraNounHook(asSpelling(right), defaultFormInventory()) && (!isCompoundMemberRoot(right) || !isRoot(right))) continue;
     if (isShortPair(left, right)) continue;
-    splits.push({ left, join: join as CompoundJoin, right });
+    splits.push({ left, join, right });
   }
   return splits;
 }
@@ -194,12 +196,12 @@ export function factorizationsForStem(
   const hits: Array<{ left: string; join: CompoundJoin; right: string }> = [];
   for (let i = 1; i < stem.length - 1; i++) {
     const join = stem[i]!;
-    if (!JOIN_LETTERS.has(join)) continue;
+    if (!isPlainEnding(join)) continue;
     const left = stem.slice(0, i);
     const right = stem.slice(i + 1);
     if (!publishedRoots.has(left) || !publishedRoots.has(right)) continue;
     if (!isCompoundMemberRoot(left) || !isCompoundMemberRoot(right)) continue;
-    hits.push({ left, join: join as CompoundJoin, right });
+    hits.push({ left, join, right });
   }
   return hits;
 }
@@ -236,7 +238,7 @@ export function validateCompoundRows(
     seenStems.add(stem);
 
     const suffix = !join && isTailSuffix(right);
-    if (!JOIN_LETTERS.has(join) && !suffix) {
+    if (!isPlainEnding(join) && !suffix) {
       errors.push({ row: rowNum, stem, reason: `join must be l, m, n, or r (got ${join || "(empty)"})` });
     }
 
@@ -263,11 +265,12 @@ export function validateCompoundRows(
         errors.push({ row: rowNum, stem, reason: `a tail suffix takes a five-letter left root (got ${left})` });
       }
     } else if (hookRight) {
-      if (join !== "l" && join !== "m") {
+      const leftJoins: string[] = [ENDING.concrete, ENDING.abstract].map((ending) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending));
+      if (!leftJoins.includes(join)) {
         errors.push({
           row: rowNum,
           stem,
-          reason: `hook compound join must be l or m (got ${join})`,
+          reason: `hook compound join must be ${leftJoins.join(" or ")} (got ${join})`,
         });
       }
     } else {

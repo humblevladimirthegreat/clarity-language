@@ -2,7 +2,7 @@
   "sets": {
     "closed.discourseHook": {
       "verdict": "row-driven",
-      "texts": 587,
+      "texts": 594,
       "differ": 0,
       "madeOf": "words 16/16, shared with closed.pointBackHook, parser.HOOK_EXTRA_NOUN, parser.HOOK_IN_CLAUSE",
       "held": [
@@ -13,7 +13,7 @@
     },
     "closed.linker": {
       "verdict": "row-driven",
-      "texts": 74,
+      "texts": 81,
       "differ": 0,
       "madeOf": "words 8/9",
       "held": []
@@ -27,14 +27,14 @@
     },
     "closed.polar": {
       "verdict": "row-driven",
-      "texts": 166,
+      "texts": 167,
       "differ": 0,
       "madeOf": "words 18/19",
       "held": []
     },
     "closed.pronoun": {
       "verdict": "row-driven",
-      "texts": 575,
+      "texts": 582,
       "differ": 0,
       "madeOf": "senses 9/9",
       "held": []
@@ -48,21 +48,21 @@
     },
     "closed.turn": {
       "verdict": "row-driven",
-      "texts": 687,
+      "texts": 699,
       "differ": 0,
       "madeOf": "words 4/4",
       "held": []
     },
     "form.roleLetter": {
       "verdict": "row-driven",
-      "texts": 8395,
+      "texts": 8540,
       "differ": 0,
       "madeOf": "slot pos 10/10, shared with parser.WORD_FAMILY_CONSTRUCTIONS",
       "held": []
     },
     "form.vowelSeries": {
       "verdict": "row-driven",
-      "texts": 5716,
+      "texts": 5803,
       "differ": 0,
       "madeOf": "slot seamVowel 10/10",
       "held": []
@@ -90,7 +90,7 @@
     },
     "overlay.clauseHinge": {
       "verdict": "row-driven",
-      "texts": 648,
+      "texts": 651,
       "differ": 0,
       "madeOf": "senses 22/24, shared with parser.LINKER_ENGLISH",
       "held": []
@@ -104,7 +104,7 @@
     },
     "overlay.evidential": {
       "verdict": "row-driven",
-      "texts": 1126,
+      "texts": 1128,
       "differ": 0,
       "madeOf": "senses 21/21",
       "held": []
@@ -139,7 +139,7 @@
     },
     "overlay.likeness": {
       "verdict": "row-driven",
-      "texts": 104,
+      "texts": 111,
       "differ": 0,
       "madeOf": "senses 2/2",
       "held": []
@@ -160,7 +160,7 @@
     },
     "overlay.may": {
       "verdict": "row-driven",
-      "texts": 150,
+      "texts": 152,
       "differ": 0,
       "madeOf": "senses 3/3",
       "held": []
@@ -202,14 +202,14 @@
     },
     "overlay.phasal": {
       "verdict": "row-driven",
-      "texts": 84,
+      "texts": 86,
       "differ": 0,
       "madeOf": "senses 12/12",
       "held": []
     },
     "overlay.plan": {
       "verdict": "row-driven",
-      "texts": 133,
+      "texts": 134,
       "differ": 0,
       "madeOf": "senses 3/3",
       "held": []
@@ -265,7 +265,7 @@
     },
     "parser.DEGREE_WORDS": {
       "verdict": "row-driven",
-      "texts": 117,
+      "texts": 122,
       "differ": 0,
       "madeOf": "words 6/6",
       "held": []
@@ -300,14 +300,14 @@
     },
     "parser.HOOK_EXTRA_NOUN": {
       "verdict": "row-driven",
-      "texts": 954,
+      "texts": 962,
       "differ": 0,
       "madeOf": "words 40/40, shared with closed.discourseHook, closed.pointBackHook, parser.HOOK_IN_CLAUSE",
       "held": []
     },
     "parser.HOOK_IN_CLAUSE": {
       "verdict": "row-driven",
-      "texts": 540,
+      "texts": 547,
       "differ": 0,
       "madeOf": "words 12/12, shared with closed.discourseHook, parser.HOOK_EXTRA_NOUN",
       "held": []
@@ -321,7 +321,7 @@
     },
     "parser.JOIN_JOB_STANDALONE": {
       "verdict": "row-driven",
-      "texts": 2448,
+      "texts": 2480,
       "differ": 0,
       "madeOf": "slot series 5/5, shared with parser.JOIN_SERIES, parser.STAND_IN_CONSTRUCTIONS",
       "held": []
@@ -335,14 +335,14 @@
     },
     "parser.JOIN_SERIES": {
       "verdict": "row-driven",
-      "texts": 3130,
+      "texts": 3163,
       "differ": 0,
       "madeOf": "slot series 10/10, shared with parser.JOIN_JOB_STANDALONE, parser.STAND_IN_CONSTRUCTIONS",
       "held": []
     },
     "parser.LINKER_ENGLISH": {
       "verdict": "row-driven",
-      "texts": 74,
+      "texts": 81,
       "differ": 0,
       "madeOf": "senses 9/9, shared with overlay.clauseHinge",
       "held": []
@@ -412,7 +412,7 @@
     },
     "parser.SPAN_ENDPOINT_KIND": {
       "verdict": "row-driven",
-      "texts": 1140,
+      "texts": 1178,
       "differ": 0,
       "madeOf": "slot marker 13/13",
       "held": [
@@ -433,7 +433,7 @@
     },
     "parser.STAND_IN_CONSTRUCTIONS": {
       "verdict": "row-driven",
-      "texts": 2555,
+      "texts": 2587,
       "differ": 0,
       "madeOf": "slot series 4/4, shared with parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES",
       "held": []
@@ -447,7 +447,7 @@
     },
     "parser.WORD_ENDING_CONSTRUCTIONS": {
       "verdict": "row-driven",
-      "texts": 8431,
+      "texts": 8577,
       "differ": 0,
       "madeOf": "slot ending 9/9",
       "held": [

@@ -36,6 +36,12 @@ const { readData } = await import("../repo-paths.js");
 const { visitResult } = await import("../parse/ast-walk.js");
 const { buildGlossIndex, glossToAgeben } = await import("../parse/gloss-inverse.js");
 const { nameLabel } = await import("./name-labels.js");
+const { asSpelling } = await import("./spelling.js");
+const { slotDomains } = await import("../round-trip/variants.js");
+const { coveredByEndingNote } = await import("../flashcards.js");
+const { keywordStem } = await import("../claritish-keywords.js");
+const { holderHost } = await import("../english-helper/detectors.js");
+const { looksLikeFullSpelledWord } = await import("../lint/ageben-words.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
@@ -154,6 +160,18 @@ describe("a trade of -l and -n committed to the tree", () => {
   it("labels a name with the traded ending, a house-cast name too", () => {
     assert.equal(nameLabel("onure", inventory), "Onurel");
     assert.equal(nameLabel("azozo", inventory), "Azozol");
+  });
+
+  it("keeps the round trip's hook variants in the order of their members, so the cap keeps the same ones", () => {
+    const domains = slotDomains(["al", "am", "an", "aon"].map((hook) => `zazozol vowuron ${hook} blezahon.`), tables);
+    assert.deepEqual(domains.get("form|hook"), ["an", "am", "al", "aon"]);
+  });
+
+  it("finds the ending of a form with no parse by its job: a flashcard's, a keyword's, a holder's host, a name instance", () => {
+    assert.deepEqual(["ugen", "uger", "ugem", "ugel"].map((senseForm) => coveredByEndingNote({ kind: "evidential", senseForm: asSpelling(senseForm) })), [true, true, false, false]);
+    assert.deepEqual(["hwuvan", "hwuval"].map(keywordStem), ["uv", "hwuval"]);
+    assert.deepEqual(["theyonazozol", "theyolazozol"].map(holderHost), ["theyon", undefined]);
+    assert.deepEqual(["dazozonl", "dazozoln"].map(looksLikeFullSpelledWord), [true, false]);
   });
 
   // Each name label the glosser writes, read back to its words: a house-cast name, a name instance (**-ln**, spelled `nl` as its parts trade),

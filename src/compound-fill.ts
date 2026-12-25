@@ -5,9 +5,10 @@
  */
 import {
   validateCompoundRows,
-  type CompoundJoin,
   type CompoundRow,
 } from "./lexicon-compounds.js";
+import { memberText } from "./forms/set-jobs.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import type { ClosedWordRow } from "./closed-words.js";
 import { posEnglishLemmaList, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
 
@@ -152,9 +153,12 @@ export type DraftResult = {
   warnings: string[];
 };
 
+/** Whether a join letter is the abstract ending's, which reads the left root's abstract sense. */
+const isAbstractJoin = (join: string): boolean => join === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
+
 /** The house mnemonic opening for a draft: `<left sense> specifying <head>`. */
 export function mnemonicPrefix(left: PublishedRow, join: string, head: PublishedRow): string {
-  const leftSense = join === "m" ? left.abstract : left.concrete;
+  const leftSense = isAbstractJoin(join) ? left.abstract : left.concrete;
   return `${leftSense} specifying ${head.concrete}`;
 }
 
@@ -177,8 +181,8 @@ export function draftCompounds(drafts: readonly DraftRow[], lexicon: Lexicon): D
     result.leftRow = left.row;
     result.headRow = head.row;
 
-    if (join === "m" && !left.row.abstract.trim()) {
-      errors.push(`join -m reads the left root's abstract, but ${describeRow(left.row)} has none`);
+    if (isAbstractJoin(join) && !left.row.abstract.trim()) {
+      errors.push(`join -${join} reads the left root's abstract, but ${describeRow(left.row)} has none`);
     }
     if (GENERIC_HEAD_SEEDS.has(head.row.emoji)) {
       warnings.push(`generic head ${describeRow(head.row)}: check that no narrower root covers it`);
@@ -201,7 +205,7 @@ export function draftCompounds(drafts: readonly DraftRow[], lexicon: Lexicon): D
     result.compound = {
       stem: `${left.row.root}${join}${head.row.root}`,
       left: left.row.root,
-      join: join as CompoundJoin,
+      join,
       right: head.row.root,
       concrete: english,
       abstract,

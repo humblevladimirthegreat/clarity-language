@@ -17,6 +17,7 @@ import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";
 import { defaultFormInventory } from "./inventory.js";
 import { asSpelling } from "./spelling.js";
+import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
 export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign"> | "seamVowel";
@@ -392,7 +393,7 @@ function spellHolder(raw: string, prefix: string, to: Inventory): string | undef
   const hosts = to.hosts ?? to.senses;
   for (let k = raw.length - 1; k > prefix.length; k--) {
     const host = raw.slice(0, k);
-    if (!/[lmr]$/.test(host) || !/^[aeou]/.test(raw.slice(k))) continue;
+    if (!endsOn(host, SENSE_FORM_ENDINGS) || !/^[aeou]/.test(raw.slice(k))) continue;
     const sense = hosts.get(host);
     const next = sense !== undefined ? prefix + sense : undefined;
     if (next === undefined || next === host) continue;
@@ -416,7 +417,7 @@ function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string
     if (seam >= 0) anchors.push(parts.slice(seam + 1).map((part) => part.letters).join(""));
   } else if (prefix === "th") {
     for (let k = raw.length - 1; k > prefix.length; k--) {
-      if (/[lmr]$/.test(raw.slice(0, k)) && /^[aeou]/.test(raw.slice(k))) anchors.push(raw.slice(k));
+      if (endsOn(raw.slice(0, k), SENSE_FORM_ENDINGS) && /^[aeou]/.test(raw.slice(k))) anchors.push(raw.slice(k));
     }
   }
   for (const anchor of anchors) {

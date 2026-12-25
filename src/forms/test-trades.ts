@@ -29,7 +29,7 @@ export async function commitPartTrade({ vowels = {}, series = {}, endings = {} }
     const forms = byJob as unknown as Record<string, string>;
     const stems = HOOK_SETS.has(set) ? vowels : series;
     for (const [job, form] of Object.entries(forms)) {
-      const parts = /^(.*[aeou])([lmnr])(x?)$/.exec(form);
+      const parts = /^(.*[aeou])([lmnr])(x?)$/.exec(form); // form: a test trades the letters the tree starts with, before any table is read
       if (!parts) throw new Error(`${set}.${job}: ${form} is no stem and ending`);
       const [, front, bare] = /^(th|[bdghvwxyz])?([aeou]+)$/.exec(parts[1]!) ?? [];
       const stem = bare === undefined ? parts[1]! : `${front ?? ""}${stems[bare] ?? bare}`;

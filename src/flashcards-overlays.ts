@@ -4,6 +4,9 @@
 import { anchorCheckpoint, coveredByEndingNote, noteGuid, type AnchorCheckpoint, type FlashcardInputs, type OverlayNote } from "./flashcards.js";
 import { overlayExamples, overlayRowKey, overlaySlot, type OverlayExample } from "./flashcards-examples.js";
 import { letterTablesFor, wordLetterHtml } from "./flashcards-letters.js";
+import { memberText } from "./forms/set-jobs.js";
+import { endsOn } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import type { OverlayRow } from "./lexicon-search.js";
 import { visitResult } from "./parse/ast-walk.js";
 import type { ClassifyTables } from "./parse/classify.js";
@@ -92,8 +95,8 @@ export function slotTaughtByMForm(
   overlays: readonly Pick<OverlayRow, "senseForm" | "pos" | "kind">[],
   taughtGlosses: ReadonlySet<string>,
 ): boolean {
-  if (!/[lr]$/.test(row.senseForm) || !taughtGlosses.has(row.gloss)) return false;
-  const m = `${row.senseForm.slice(0, -1)}m`;
+  if (!endsOn(row.senseForm, [ENDING.concrete, ENDING.resume]) || !taughtGlosses.has(row.gloss)) return false;
+  const m = `${row.senseForm.slice(0, -1)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract)}`;
   return overlays.some((r) => r.senseForm === m && r.kind === row.kind && r.pos === row.pos);
 }
 

@@ -6,6 +6,7 @@
  */
 import { parseCsv } from "./csv.js";
 import { buildClaritishPack, endingVariants, type ClaritishLessonPage } from "./flashcards-claritish.js";
+import { endingPattern, SENSE_FORM_ENDINGS } from "./forms/word-endings.js";
 import { cells, spans, swapEnding, tables, type Table } from "./lint/cheat-sheet-tables.js";
 import { readData } from "./repo-paths.js";
 
@@ -41,7 +42,7 @@ export const keywordCell = (row: Pick<ClaritishKeyword, "keyword" | "scene">): s
  * vowel + ending (`hwuvam`, `hwuvum` → `uv`). A sake (no frame, or no `-l` / `-m` / `-r` ending) is its whole self.
  */
 export function keywordStem(form: string): string {
-  const m = /^(?:th|hw|h)([a-z]+)[aeiou][lmr]$/.exec(form);
+  const m = new RegExp(`^(?:th|hw|h)([a-z]+)[aeiou]${endingPattern(SENSE_FORM_ENDINGS)}$`).exec(form);
   return m ? m[1]! : form;
 }
 

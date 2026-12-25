@@ -159,7 +159,9 @@ export function wordTrade(text: string, to: Inventory): Map<string, string> {
  * trade's spelling of the `named` ending (`z-Azozon` → `z-Azozol`, `[Onurel | Alazun]` inside a span's gloss too).
  * A morph gloss (a parse's value, and what follows ` = ` in a realized one) holds English labels, and forms only in
  * those names and in a span's payload, quoted as written (`d-CITE["d<count>"]`): its `on` in `on.it` is the hook
- * `ael`'s label, not the hook `on`, so only its names and payloads are respelled.
+ * `ael`'s label, not the hook `on`, so only its names and payloads are respelled. A denial with no join word of its
+ * own prints as `list (vul)(…)` (`impliedDenial`, src/interpret/read-clauses.ts), a label in the default spelling
+ * whatever the tables, so it stays as it is though the text holds a `vul` too.
  */
 export function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
   const named = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
@@ -169,7 +171,7 @@ export function forward(value: string, text: string, trade: ReadonlyMap<string, 
   const letters = "[a-z]+(?:'[a-z]+)*";
   const marked = [...words.keys()].filter((word) => !new RegExp(`^${letters}$`).test(word)).sort((a, b) => b.length - a.length);
   const escaped = marked.map((word) => `(?<![a-z])${word.replace(/[.*+?^${}()|[\]\\#-]/g, "\\$&")}(?![a-z0-9])`);
-  const runs = new RegExp([...escaped, letters].join("|"), "g");
+  const runs = new RegExp(["(?<=\\blist )\\([a-z]+\\)(?=\\()", ...escaped, letters].join("|"), "g");
   const respellWords = (part: string) => part.replace(runs, (run) => words.get(run) ?? run);
   const respell = (part: string) => respellNameLabels(respellWords(part), named, tradedNamed);
   const forms = realized ? realized[0] : value.startsWith("accept ") ? "" : value;

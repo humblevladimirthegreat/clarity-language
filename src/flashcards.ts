@@ -12,6 +12,8 @@ import { parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
 import { overlayExamples, type OverlayExample } from "./flashcards-examples.js";
 import { endingNotes } from "./flashcards-endings.js";
+import { endsOn } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { compoundLetters, escapeHtml, inlineHtml, letterTablesFor, lettersHtml, rootLetters, wordLetterHtml } from "./flashcards-letters.js";
 import { soundNameNotes } from "./flashcards-names.js";
 import { overlaySlotNotes, overlayWordNotes } from "./flashcards-overlays.js";
@@ -309,7 +311,7 @@ export const LEXICAL_ENDING_FORMS: ReadonlySet<string> = new Set(["elol", "elor"
  * taught by the kind's ending note, unless its ending is lexical ({@link LEXICAL_ENDING_FORMS}). Such rows need no example.
  */
 export function coveredByEndingNote(row: Pick<OverlayRow, "kind" | "senseForm">): boolean {
-  return SCALE_ENDING_KINDS.has(row.kind) && /[lr]$/.test(row.senseForm) && !LEXICAL_ENDING_FORMS.has(row.senseForm);
+  return SCALE_ENDING_KINDS.has(row.kind) && endsOn(row.senseForm, [ENDING.concrete, ENDING.resume]) && !LEXICAL_ENDING_FORMS.has(row.senseForm);
 }
 
 /** Inputs from data/ and docs/grammar/: `pages` is the reading order with titles, reviews last in each group. */

@@ -33,7 +33,7 @@ export const PLACE_CLOSE = "n";
  * seven letters ending in `n` + a vowel.
  */
 export function isPlaceRootShape(root: string): boolean {
-  if (!/^[aeou]([bdgvzmnhwylr]+[aeou])+$/.test(root) || /[lm]r/.test(root)) return false;
+  if (!/^[aeou]([bdgvzmnhwylr]+[aeou])+$/.test(root) || /[lm]r/.test(root)) return false; // form: a root's own letters, which no trade of the endings moves
   return /[^aeou]{2}/.test(root) || (root.length >= PLACE_MIN_LETTERS && root.at(-2) === PLACE_CLOSE);
 }
 

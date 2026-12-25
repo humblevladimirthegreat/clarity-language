@@ -34,6 +34,7 @@ import type { Ending, ParseResult, Pos, Series } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
 import { codeOfText, codeSets, distinctlySpelled, hookedJoinHookCodes, overlayCode } from "../forms/word-codes.js";
 import { parseHookCompoundCite } from "../forms/hook-compounds.js";
+import { endsOn } from "../forms/word-endings.js";
 import { HOOK_MEMBER_SETS, hookMemberOfParts } from "../forms/hook-members.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "../forms/gloss-assemble.js";
@@ -323,7 +324,7 @@ function closedNamedRoots(tables: ClassifyTables): Set<string> {
   return new Set(
     [...indexedRoots(tables)].filter(
       (root) =>
-        closed.has(root) || tables.sakeGloss.has(root) || root === tables.hostlessAbilityRoot || namesClosedForm(root) || /[lmn]$/.test(root),
+        closed.has(root) || tables.sakeGloss.has(root) || root === tables.hostlessAbilityRoot || namesClosedForm(root) || endsOn(root, ROOT_ENDINGS),
     ),
   );
 }
@@ -767,7 +768,7 @@ function listedHookCompounds(codes: ClassifyTables): ListedHookCompounds {
     const out = new Map<Code, Map<string, BuiltWord>>();
     for (const root of indexedRoots(codes)) {
       // default inventory: the dictionary writes its stems so
-      const cite = /[lmn]$/.test(root) ? parseHookCompoundCite(root, defaultFormInventory()) : null;
+      const cite = endsOn(root, ROOT_ENDINGS) ? parseHookCompoundCite(root, defaultFormInventory()) : null;
       if (!cite) continue;
       const ending = memberCode("parser.WORD_ENDING_CONSTRUCTIONS", memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", root.slice(-1)));
       const stems = out.get(ending) ?? new Map<string, BuiltWord>();
@@ -793,7 +794,7 @@ export function stemOn(stem: BuiltWord, ending: BuiltPart, tables: ClassifyTable
  */
 export function indexRootForms(index: GlossIndex, root: string, tables: ClassifyTables): void {
   const codes = codeTables(tables);
-  const hooked = /[lmn]$/.test(root);
+  const hooked = endsOn(root, ROOT_ENDINGS);
   const stem = hooked ? root.slice(0, -1) : root;
   for (const ending of hooked ? [memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", root.slice(-1))] : membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS")) {
     for (const front of [...LEAF_FRONTS, undefined]) {
