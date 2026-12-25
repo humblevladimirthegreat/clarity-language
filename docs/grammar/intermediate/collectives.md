@@ -32,7 +32,7 @@ Sections named by data:
 - #verbs-v: 1 construction home, 18 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #adjectives-g: 1 construction home, 1 interpreter class, 20 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 11 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 11 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #vocatives-y: 1 construction home, 1 rejection, 10 grammar row cites (src/grammar/)
 - #where-x-sits: 12 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
