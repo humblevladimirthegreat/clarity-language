@@ -13637,7 +13637,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** subagents the `long-turn` hook fired for: whether their later turns stay under 5 minutes, and how many calls after the fire still write the whole context again
 - **Harm:** a fire on a wait the agent could not split, or an agent that cuts a measurement short or polls in many small turns that cost more than the rewrite
 - **Probe:** `hook long-turn`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-221
 - **Runs:**
   - round-trip-keep-turn-parses 2026-12-24: not exercised, probe matched nothing
   - summaries-templates 2026-12-24: not exercised, probe matched nothing
@@ -14531,3 +14531,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-trade-page-spans 2026-12-25: not exercised, no Done item names `verify -- --changed`; the last clusters (C2 and C3) went straight to the full `verify`
+
+### OPT-221 Give a leaf's long check the timeout that moves it to the background
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `c17905102`, `tips-from_solver-truth-rest.md` #1
+- **Cause:** leaves' turns ran past their 5-minute prompt cache: the briefs of `solver-truth-rest` P3 and P5 gave `verify -- --changed` a Bash timeout of 600000 ms, so the call blocked for 5.8, 7.0 and 6.0 minutes and the next call wrote the whole context again (264k to 306k each); `worker.md` said a call always moves after 180 s, and the `long-turn` nudge of OPT-184, which this replaces, named no timeout and stayed silent on a single check (high confidence on the cause, medium on the saving)
+- **Change:** `.claude/agents/worker.md` (a call moves when its timeout passes, whatever the prompt names), `docs/meta/procedures/conducting.md` (a brief names 175000 ms, never 600000), `scripts/hooks/count-calls.mjs` (the nudge names the timeout and the wait, and fires on a single check whose timeout is past the cache), `scripts/hooks/count-calls.test.ts`, `scripts/lib/meta-docs-content.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** up to about 2.0M weighted tokens and 6 critical-path minutes per run with as many long leaf checks, shared with OPT-222
+- **Watch:** briefs that name a leaf's checks: whether they give 175000 ms; leaves that run `verify -- --changed`: whether a call still blocks past 5 minutes, and how many calls write the whole context again after a `long-turn` fire
+- **Harm:** a leaf that polls a moved check in many small turns that cost more than one rewrite, loses its result, or starts it a second time
+- **Probe:** `hook long-turn` or `worker: bash /verify -- --changed/`
+- **Status:** trial
+- **Runs:**
