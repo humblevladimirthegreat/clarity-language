@@ -20,7 +20,7 @@ Sections named by data:
 - #never-quiet: 2 grammar row cites (src/grammar/)
 - #voice-and-certainty: 7 grammar row cites (src/grammar/)
 - #speech-edges: 12 grammar row cites (src/grammar/)
-- #audible-start: 4 grammar row cites (src/grammar/)
+- #audible-start: 5 grammar row cites (src/grammar/)
 - #one-note: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- singability.md
 -->

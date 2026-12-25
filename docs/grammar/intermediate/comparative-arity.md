@@ -21,9 +21,9 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #full-comparative-arity: 17 grammar row cites (src/grammar/)
-- #place-on-a-scale: 1 rejection, 12 grammar row cites (src/grammar/)
+- #place-on-a-scale: 1 rejection, 13 grammar row cites (src/grammar/)
 - #manner-scale: 1 rejection, 9 grammar row cites (src/grammar/)
-- #amount-scale: 1 construction home, 12 grammar row cites (src/grammar/)
+- #amount-scale: 1 construction home, 13 grammar row cites (src/grammar/)
 - #frequency-scale: 1 construction home, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #time-scale: 1 construction home, 4 grammar row cites (src/grammar/)
 - #covarying: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)

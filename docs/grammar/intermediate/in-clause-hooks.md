@@ -33,7 +33,7 @@ Sections named by data:
 - #in-clause: 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #parallel-chains: 6 grammar row cites (src/grammar/)
 - #hook-w: 2 construction homes, 21 grammar row cites (src/grammar/)
-- #hook-resume: 10 construction homes, 2 rejections, 10 closed words, 1 interpreter class, 8 discourse slot cells, 53 grammar row cites (src/grammar/)
+- #hook-resume: 10 construction homes, 2 rejections, 10 closed words, 1 interpreter class, 8 discourse slot cells, 54 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- in-clause-hooks.md
 -->
 

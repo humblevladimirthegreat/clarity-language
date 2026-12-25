@@ -15,8 +15,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
-- #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 20 grammar row cites (src/grammar/)
-- #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 20 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 22 grammar row cites (src/grammar/)
+- #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 21 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
 -->

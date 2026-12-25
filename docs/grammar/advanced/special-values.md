@@ -24,7 +24,7 @@ Sections named by data:
 - #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
 - #special-values: 1 construction home, 2 rejections, 27 grammar row cites (src/grammar/)
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
-- #special-number-as-verb-and-adverb: 13 grammar row cites (src/grammar/)
+- #special-number-as-verb-and-adverb: 16 grammar row cites (src/grammar/)
 - #special-number-as-interjection: 7 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 20 grammar row cites (src/grammar/)

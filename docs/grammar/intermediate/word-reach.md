@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
 - #reach-sizes: 25 grammar row cites (src/grammar/)
-- #earlier-covers-later: 23 grammar row cites (src/grammar/)
+- #earlier-covers-later: 24 grammar row cites (src/grammar/)
 - #layer: 6 grammar row cites (src/grammar/)
 - #boxes: 16 grammar row cites (src/grammar/)
 - #whose-it-is: 10 grammar row cites (src/grammar/)
