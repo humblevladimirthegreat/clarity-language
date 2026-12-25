@@ -13111,3 +13111,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /build-job-reads -- --write/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-204 Name the fast solver tests at an interpreter edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `801651045`, `tips-from_solver-interpreter-follow-ups-2026-12-24-2.md` #2
+- **Cause:** in `solver-interpreter-follow-ups-2026-12-24-2` scoped checks of 197 to 377 s and a full `verify` failed on tests that take seconds alone (`translate-speech-acts.test.ts`, `solve-fns.test.ts`, `read-clauses.test.ts`, `truth-check.test.ts`), since the owners ran only a few test files by name first: about 11 critical-path minutes and 150k weighted tokens, C7's rerun after its lint failures included
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a once-per-session `interpret-tests` warning on an edit of a non-test `.ts` file under `src/interpret/` or `src/truth-check/`: the translator, reader and `solve-fns` tests to run before the first scoped check, `TABLE_ROWS`, `SOLVE_FNS`, and the one solver import `src/truth-check/` may have), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** up to about 7 critical-path minutes per run whose scoped checks would fail on these tests, and part of the 150k weighted tokens
+- **Watch:** owners and workers that edit `src/interpret/` or `src/truth-check/`: whether they run the named tests before a cluster's first scoped check, and whether a scoped check or full `verify` still fails on one of them
+- **Harm:** the named tests run after every small edit, or in place of the scoped check
+- **Probe:** `phase-owner: edit src/interpret/*.ts` or `worker: edit src/interpret/*.ts` or `phase-owner: edit src/truth-check/*.ts`
+- **Status:** trial
+- **Runs:**
