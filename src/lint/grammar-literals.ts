@@ -12,7 +12,7 @@
 // teaching.ts and mark-teaching.ts (teaching witnesses: where one stands, and the bulk mark), add-verdicts.ts (the bulk
 // writer of verdicts), summary-text.ts (the agent summary sentences the files own),
 // root-text.ts (the summary sentences on a root's shape, over the tail and place-name rules), own-summaries.ts (the coverage report of the summaries), taught-rejections.ts
-// (where each rejection is taught, for the Fix it rule), claims.ts and claim-words.ts (what runs the claims, and the words they try; each directly under src/grammar/), *.generated.ts and tests.
+// (where each rejection is taught, for the Fix it rule), claims.ts, claim-words.ts, claim-checks.ts, claim-reading.ts and claim-stamps.ts (what runs the claims, the words they try, what keeps them as wide as their sentences, their plain English, and who compared them; each directly under src/grammar/), *.generated.ts and tests.
 // A family folder (`src/grammar/hooks/`) is in scope, every file in it.
 import { existsSync, statSync } from "node:fs";
 import { isAbsolute, join, posix, relative, sep } from "node:path";
@@ -24,7 +24,7 @@ import { REPO_ROOT } from "../repo-paths.js";
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
 
 /** Files directly under src/grammar/ that may hold code. */
-const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-shape-rows.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "summary-text.ts", "summary-homes.ts", "root-text.ts", "summary-templates.ts", "own-summaries.ts", "taught-rejections.ts", "claims.ts", "claim-words.ts"]);
+const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-shape-rows.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "summary-text.ts", "summary-homes.ts", "root-text.ts", "summary-templates.ts", "own-summaries.ts", "taught-rejections.ts", "claims.ts", "claim-words.ts", "claim-checks.ts", "claim-reading.ts", "claim-stamps.ts"]);
 
 const TABLES = "src/grammar";
 const TABLES_DIR = join(REPO_ROOT, TABLES);

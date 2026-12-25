@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, namedRoots } from "./claim-words.js";
-import { parserOutcome, runProblem, sentenceProblems, tryClaim, type TriedClaim } from "./claims.js";
+import { groupPhrases, sentenceProblems } from "./claim-checks.js";
+import { parserOutcome, runProblem, tryClaim, type ClaimRun, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
 
@@ -31,50 +32,107 @@ test("the claim types refuse what no claim can mean", () => {
     { cite: cite("A."), works: "zazozon … vowurol.", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyTwo"] }] },
     // @ts-expect-error no such rejection id
     { cite: cite("A."), refused: "zazozon … vowurol.", by: "noSuchRejection", fill: [{ roles: ["adjective"] }] },
+    // @ts-expect-error no such group
+    { cite: cite("A."), works: "… vowurol.", fill: [{ group: "nouns", as: "subject" }] },
+    // @ts-expect-error the group's words don't stand there
+    { cite: cite("A."), works: "… vowurol.", fill: [{ group: "verb", as: "subject" }] },
+    // @ts-expect-error a limit is a slot
+    { cite: cite("A."), works: "… vowurol.", fill: [{ group: "noun", as: "subject", only: [{ said: "on `-n`", endings: ["name"] }] }] },
+    // @ts-expect-error a rule left out is a rejection id
+    { cite: cite("A."), works: "… vowurol.", fill: [{ group: "noun", as: "subject" }], leftOut: ["noSuchRule"] },
   ];
-  assert.equal(good.length + bad.length, 9);
+  assert.equal(good.length + bad.length, 13);
 });
 
-test("a claim holds, or names the words that break it", () => {
-  const topic = (fill: TriedClaim["fill"]): TriedClaim => ({ cite: cite("A topic word takes the same hooks as any noun."), worksIn: "zodozel … vezuvel.", soWorksIn: "xodozel … zalen vezuvel.", fill });
-  const adjectives = run(topic([{ roles: ["adjective"], endings: ["concrete"], reading: ["ordinary"] }]));
+/** Nouns on `-l` and `-n`, the sentence quoted for the limit. */
+const nouns = (as: "subject" | "object" | "hosted" | "bare"): TriedClaim["fill"] => [{ group: "noun", as }];
+
+test("a claim holds, or names the words that break it, by what refuses them", () => {
+  const topic: TriedClaim = { cite: cite("A topic word takes the same adjectives as any noun."), worksIn: "zodozel … vezuvel.", soWorksIn: "xodozel … zalen vezuvel.", fill: [{ group: "adjective", as: "adjective" }] };
+  const adjectives = run(topic);
   assert.ok(adjectives.broken.length > 0);
-  assert.match(runProblem(topic([]), adjectives)!, /break it: `xodozel g\S+ zalen vezuvel\.`/);
-  const joins: TriedClaim = { cite: cite("A."), refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyOne"], roles: ["joiner"], endings: ["concrete", "abstract", "named", "resume"], plural: false }] };
+  assert.match(runProblem(topic, adjectives)!, /break it: \d+ by predicateBeforeNoun, as `xodozel g\S+ zalen vezuvel\.` \(g/);
+  const joins: TriedClaim = { cite: cite("The joins `xel`, `xem`, `xer` and `xen` can't start a sentence."), refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ group: "joinWord", as: "joiner", only: [{ root: "orExactlyOne", endings: ["concrete", "abstract", "named", "resume"], plural: false }] }] };
   const refused = run(joins);
-  assert.ok(refused.tried >= 4, `${refused.tried} tried`);
-  assert.deepEqual(refused.broken, []);
+  assert.equal(refused.tried, 4);
+  assert.deepEqual([refused.broken, sentenceProblems([joins], options)], [[], []]);
   // The page's advice for the same words: one sentence with the join in it, which one of them does not take.
   const advice = run({ cite: joins.cite, works: "zazozon vowurol … zalazun vezuyol.", fill: joins.fill });
-  assert.ok(advice.broken.some((b) => b.text === "zazozon vowurol xer zalazun vezuyol."));
+  assert.deepEqual(advice.broken.map((b) => b.text), ["zazozon vowurol xer zalazun vezuyol."]);
+});
+
+test("a rule the claim lists leaves its words out, another breaks the claim, and one that refuses no word fails", () => {
+  const claim = (leftOut?: TriedClaim["leftOut"]): TriedClaim => ({ cite: cite("Any other content word under `/x/` is a topic word."), works: "x… zalazun vezuyol.", fill: [{ group: "contentWord", as: "bare", only: [{ said: "other", plural: false }] }], ...(leftOut ? { leftOut } : {}) });
+  const holds = run(claim(["linkerNoSentence", "topicOfTopic"]));
+  assert.equal(runProblem(claim(["linkerNoSentence", "topicOfTopic"]), holds), undefined);
+  assert.deepEqual(holds.leftOut["linkerNoSentence"], { count: 2, words: ["ahol", "ahom"] });
+  assert.ok(holds.leftOut["topicOfTopic"]!.words.includes("aler") && holds.tried > 50);
+  assert.match(runProblem(claim(["linkerNoSentence"]), run(claim(["linkerNoSentence"])))!, /by topicOfTopic, as `xaler zalazun vezuyol\.`/);
+  const idle = claim(["linkerNoSentence", "topicOfTopic", "predicateBeforeNoun"]);
+  assert.match(runProblem(idle, run(idle))!, /`leftOut` lists predicateBeforeNoun, which leaves no word out/);
+});
+
+test("the first of two frames leaves a word out by a rule listed for it alone", () => {
+  const claim = (rules: Partial<Extract<TriedClaim, { worksIn: string }>>): TriedClaim => ({ cite: cite("It takes any adverb."), worksIn: "zazozon … hal vowurol.", soWorksIn: "zazozon vowurol … hal.", fill: [{ group: "wWord" }, { group: "adverb" }], ...rules });
+  const problem = (rules: Parameters<typeof claim>[0]) => runProblem(claim(rules), run(claim(rules))) ?? "";
+  const first = run(claim({})).broken.filter((b) => b.why.endsWith(", by the first frame")).map((b) => b.why.split(",")[0]!);
+  assert.ok(first.length > 0);
+  const rules = [...new Set(first)] as NonNullable<TriedClaim["leftOut"]>;
+  assert.equal(problem({ firstLeavesOut: rules }), "");
+  assert.match(problem({ leftOut: rules }), /`leftOut` lists/);
+  assert.match(problem({ firstLeavesOut: rules.slice(1) }), new RegExp(`by ${rules[0]}, by the first frame`));
+  assert.match(problem({ firstLeavesOut: [...rules, "choiceJoinOpens"] }), /`firstLeavesOut` lists choiceJoinOpens/);
 });
 
 test("a claim fails when its fill finds no word to try", () => {
   const none: TriedClaim = { cite: cite("A."), works: "zazozon … vowurol.", fill: [{ kind: "hook", roles: ["adjective"] }] };
   assert.match(runProblem(none, run(none))!, /tries nothing/);
   const refusedFirst: TriedClaim = { cite: cite("A."), worksIn: "zazozon … … vowurol.", soWorksIn: "zazozon … vowurol.", fill: [{ kind: "hook", endings: ["named"] }] };
-  assert.match(runProblem(refusedFirst, run(refusedFirst))!, /the first frame accepts/);
+  assert.match(runProblem(refusedFirst, run(refusedFirst))!, /tries nothing/);
 });
 
 test("a pending claim fails once it holds", () => {
-  const claim: TriedClaim = { cite: cite("A."), works: "zazozon … vowurol.", fill: [{ roles: ["adverb"] }], pending: "the user's" };
-  assert.equal(runProblem(claim, { tried: 3, broken: [{ fill: "a", text: "b", why: "c" }], empty: [] }), undefined);
-  assert.match(runProblem(claim, { tried: 3, broken: [], empty: [] })!, /take its `pending` off/);
+  const claim: TriedClaim = { cite: cite("A."), works: "zazozon … vowurol.", fill: [{ group: "adverb" }], pending: "the user's" };
+  const ran: ClaimRun = { tried: 3, words: [], broken: [{ fill: "a", text: "b", why: "c" }], empty: [], leftOut: {}, first: {}, unanswered: {} };
+  assert.equal(runProblem(claim, ran), undefined);
+  assert.match(runProblem(claim, { ...ran, broken: [] })!, /take its `pending` off/);
 });
 
-test("a sentence's forms are tried or in a frame, and a sentence about a group tries a group", () => {
+test("a sentence's forms are tried or in a frame, and what it says of a group has a fill of that group", () => {
   const one = (quote: string, fill: TriedClaim["fill"]): string[] => sentenceProblems([{ cite: cite(quote), works: "zazozon … vowurol.", fill }], options);
-  const hook: TriedClaim["fill"] = [{ kind: "hook" }];
+  const hook: TriedClaim["fill"] = [{ group: "hook" }];
   assert.deepEqual(one("`zazozon` takes `al` and `el`.", hook), []);
   assert.match(one("`zalazun` takes `al`.", hook)[0]!, /names `zalazun`/);
-  const root: TriedClaim["fill"] = [{ roles: ["adjective"], root: "azozo" }];
-  assert.match(one("It takes *any* adjective.", root)[0]!, /whole group/);
-  assert.match(one("It takes the same adjectives as a noun.", root)[0]!, /whole group/);
-  assert.deepEqual(one("It takes any adjective.", [{ roles: ["adjective"] }]), []);
+  assert.deepEqual(one("It takes any noun.", nouns("hosted")), []);
+  assert.match(one("It takes *any other* noun.", hook)[0]!, /says "any other noun", and no fill of its claims is of the group noun/);
+  assert.match(one("It takes every blue word.", hook)[0]!, /says "every blue word\.", which names no group/);
+  assert.deepEqual(one("It takes a hook at any time.", hook), []);
+  assert.match(one("It takes the same adjectives as a noun.", [{ roles: ["adjective"], root: "azozo", endings: ["concrete"], plural: false, notGl: true }])[0] ?? "", /^$/);
   // A written number is the number of the spoken word tried, and `K` any exponent.
   const zero: TriedClaim["fill"] = [{ roles: ["adverb"], family: ["number"], body: { markers: ["ru"], digits: { min: 0 } } }];
   assert.deepEqual(one("`-0e` and `±0eK` go there.", zero), []);
   assert.match(one("`+0e` goes there.", zero)[0]!, /names `\+0e`/);
+});
+
+test("the phrases of a sentence that speak of a group are read with their groups", () => {
+  const groups = (sentence: string) => groupPhrases(sentence).map((p) => p.groups.join("|") || `? ${p.text}`);
+  assert.deepEqual(groups("Like any [noun](/clause), it takes all the other nouns, and every `/ɡ/` one."), ["noun", "noun", "? every `/g/` one."]);
+  assert.deepEqual(groups("It no longer goes there at *any time*."), []);
+  assert.deepEqual(groups("Any nouns-only list."), ["? Any nouns-only list."]);
+});
+
+test("a limit is in the sentence, and leaves a word out", () => {
+  const limited = (quote: string, only: Extract<TriedClaim["fill"][number], { group: "noun" }>["only"]): string[] =>
+    sentenceProblems([{ cite: cite(quote), works: "… vowurol.", fill: [{ group: "noun", as: "subject", only: only! }] }], options);
+  const named = { said: "on `-n`", endings: ["named"] } as const;
+  assert.deepEqual(limited("Any noun on `-n` goes first.", [{ ...named, endings: ["named"] }]), []);
+  assert.match(limited("Any noun goes first.", [{ ...named, endings: ["named"] }])[0]!, /the sentence does not say "on `-n`"/);
+  assert.match(limited("Any noun goes first.", [{ endings: ["named"] }])[0]!, /neither quotes the words that say so nor leaves only forms the sentence names/);
+  assert.match(limited("Any noun on `-n` goes first.", [{ said: "goes first", family: ["content"] }])[0]!, /which leaves no word out/);
+  // Forms the sentence names need no quote.
+  assert.deepEqual(limited("`zodozel` goes first.", [{ roots: ["odoze"], endings: ["concrete"], plural: false }]), []);
+  // A slot stands for one word of the frame, never a group with no name.
+  assert.match(sentenceProblems([{ cite: cite("Any noun goes first."), works: "… om blazozon vowurol.", fill: [...nouns("subject"), { roles: ["subject"], endings: ["named"] }] }], options)[0]!, /words: a slot stands for one word, so name a group/);
 });
 
 test("a claim quotes whole sentences of its section", () => {

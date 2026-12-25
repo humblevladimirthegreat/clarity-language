@@ -130,6 +130,7 @@ describe("grammar-rows summary flags", () => {
     assert.deepEqual(parseArgs(["--summaries"]), { summaries: [] });
     assert.deepEqual(parseArgs(["--form-triggers", "advanced", "word-reach.md"]), { formTriggers: ["advanced", "word-reach.md"] });
     assert.deepEqual(parseArgs(["--claims", "beginner", "topic.md"]), { claims: ["beginner", "topic.md"] });
+    assert.deepEqual(parseArgs(["--confirm-claims", "topic.md#topic", "group:noun"]), { confirmClaims: ["topic.md#topic", "group:noun"] });
   });
 
   it("gives a band name's stage pages and a page name's page, each once", () => {

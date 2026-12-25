@@ -6,6 +6,9 @@
 // each marker, digit count and tail, and a few words of each open-ended shape (a compound, a role compound, a reach
 // word, a lateral, a holder). A spelling that is no word drops out at the word parser. A build tries the roots a rule
 // can tell apart and the first of the rest (`sampleRoots`); the test of every word takes them all (`every`).
+//
+// A pick of a group (word-groups.ts) is the group's slot in its place, less the group's exceptions, narrowed by each of
+// its limits (`pickSlots`). A pick that is a slot stands for one word of the frame.
 import { invariant } from "../assert.js";
 import { loadClosedWords } from "../closed-words.js";
 import { spellBuilt } from "../forms/code-respell.js";
@@ -16,13 +19,13 @@ import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { senseFormRoot } from "../lexicon-search.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import type { ClosedPronounJob } from "./sets.generated.js";
-import { enforceWordRow } from "../parse/enforce-rows.js";
+import { enforceWord } from "../parse/enforce-word.js";
 import { checkSlot, slotMatches } from "../parse/slot-match.js";
 import { unlessRejected } from "../parse/try-parse.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "./jobs.generated.js";
-import { RETIRED_ROOTS } from "./retired-roots.js";
-import type { GrammarFile, Slot, SlotRoot, WordSlot } from "./types.js";
+import type { GrammarFile, GroupPick, Limit, Place, Slot, SlotRoot, WordGroup, WordPick, WordSlot } from "./types.js";
+import { WORD_GROUPS } from "./word-groups.js";
 
 /** The fields of a slot that name roots by their letters: a root so named is one the parser may treat apart. */
 const ROOT_FIELDS = ["root", "roots", "leftRoots", "rightRoots"] as const;
@@ -170,6 +173,44 @@ const rolesOf = (slot: WordSlot): readonly Pos[] | undefined => slot.roles ?? (s
 export const slotRoots = (slot: WordSlot): string[] =>
   slot.set !== undefined ? [] : ROOT_FIELDS.flatMap((field) => [slot[field]].flat() as readonly (SlotRoot | undefined)[]).filter((root) => typeof root === "string");
 
+/** Whether a pick names a group; the other kind is a slot of one word. */
+export const isGroupPick = (pick: WordPick): pick is GroupPick => "group" in pick;
+
+/** The group a pick names. */
+export const groupOf = (pick: GroupPick): WordGroup => WORD_GROUPS[pick.group];
+
+/** The place a group's words take in a pick. */
+export function placeOf(pick: GroupPick): Place {
+  const { places } = groupOf(pick);
+  const place = pick.as ?? (places.length === 1 ? places[0] : undefined);
+  invariant(place !== undefined, `a pick of the group ${pick.group} says where its words stand (\`as\`: ${places.join(", ")})`);
+  return place;
+}
+
+/** The fields a place gives a word's slot. */
+function placeSlot(place: Place): Pick<WordSlot, "roles" | "bl" | "notBl" | "gl" | "notGl"> {
+  if (place === "bare") return { roles: [] };
+  if (place === "hosted") return { roles: [ROLE.extraNoun], bl: true };
+  if (place === "beforeNoun") return { roles: [ROLE.adjective], gl: true };
+  if (place === ROLE.extraNoun) return { roles: [place], notBl: true };
+  return place === ROLE.adjective ? { roles: [place], notGl: true } : { roles: [place] };
+}
+
+/** The slot a limit is, without the words of the sentence it quotes. */
+export const limitSlot = ({ said: _, ...slot }: Limit): WordSlot => slot as WordSlot;
+
+/** The slots a word of a pick matches, every one of `all` and none of `none`; a slot with no role has the place's. */
+function pickSlots(pick: WordPick): { all: WordSlot[]; none: WordSlot[] } {
+  if (!isGroupPick(pick)) return { all: [pick], none: [] };
+  const { pick: picked, except = [] } = groupOf(pick);
+  const place = placeSlot(placeOf(pick));
+  const inPlace = (slot: WordSlot): WordSlot => ({ ...place, ...slot }) as WordSlot;
+  return { all: [picked, ...(pick.only ?? []).map(limitSlot)].map(inPlace), none: except.map(inPlace) };
+}
+
+/** The roots a pick names by their letters, in its slot or its limits. */
+export const pickRoots = (pick: WordPick): string[] => pickSlots(pick).all.flatMap(slotRoots);
+
 /** A word of the pool, as text and as the parser reads it alone. */
 export type PoolWord = { text: string; word: LexWord };
 
@@ -191,16 +232,11 @@ export function wordPool(options: PoolOptions, roles?: readonly Pos[]): PoolWord
   return out;
 }
 
-const RETIRED = Object.keys(RETIRED_ROOTS) as (keyof typeof RETIRED_ROOTS)[];
-
-/** The word rules that refuse an ending whose letters the word has no reading for (`zodozern`, `thomarl`), wherever it stands. */
-const ENDING_RULES = ["reserved.standInEnding", "reserved.pinnedEnding"] as const;
-
-/** A word read alone, or undefined for text that is no word of the dictionary: a retired root's in its old role, and one on an ending it has no reading for, included. */
+/** A word read alone, or undefined for text that is no word of the dictionary, or a word no sentence takes: one that breaks a rule on its own, whatever its place (a retired root in its old role, an ending it has no reading for). A hooked join is read as one after a hook when it needs to be. */
 function readWord(text: string, tables: ClassifyTables): LexWord | undefined {
   const word = unlessRejected(() => {
     const read = classify(parseWord(text, tables.wordParser), tables);
-    for (const id of [...RETIRED, ...ENDING_RULES]) enforceWordRow(id, read, tables);
+    enforceWord(read, tables, read.family.kind === "joinMarker" && read.family.hook !== undefined);
     return read;
   });
   return word && word.reading !== "unknown" ? word : undefined;
@@ -211,16 +247,6 @@ const SHOWN = new Set(["raw", "at", "rootGloss", "potentialCompounds", "senseFor
 
 /** What tells the kinds of a claim apart: the pool's options, and the roots its frames and fills name, kept by their letters. */
 export type KindOptions = PoolOptions & { claimRoots?: ReadonlySet<string> };
-
-/** The word rules that look for a seam at each cut of a root's letters, so a root may be refused for how it is spelled (`thoheleboral`). */
-const CUT_RULES = ["holderHost", "holderSeamW"] as const;
-
-/** Whether a rule of {@link CUT_RULES} refuses the word. */
-const cutRefused = (word: LexWord, tables: ClassifyTables): boolean =>
-  unlessRejected(() => {
-    for (const id of CUT_RULES) enforceWordRow(id, word, tables);
-    return true;
-  }) === undefined;
 
 /**
  * The kind of a word: all the parser knows of it, with an open root's letters left out. Two open roots of one word keep
@@ -236,14 +262,13 @@ export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions
     if (name === undefined) open.set(root, (name = `*${open.size}`));
     return name;
   };
-  const shape = JSON.stringify(word, (key, value: unknown) => {
+  return JSON.stringify(word, (key, value: unknown) => {
     if (SHOWN.has(key)) return undefined;
     if (key === "roots" || key === "leftRoots" || key === "rightRoots") return (value as string[]).map(rootName);
     if (key === "leftRoot") return rootName(value as string);
     if (key === "hookCompound") return value === undefined ? undefined : "listed";
     return value;
   });
-  return cutRefused(word, tables) ? `${shape} cut` : shape;
 }
 
 /** The words of the roots a slot names, which the pool may lack: each in every shape, and each left root joined to each right one. */
@@ -260,13 +285,18 @@ function ownWords(slot: WordSlot, { tables }: PoolOptions): PoolWord[] {
 /** Whether a hooked join (`zaxar`) is one a slot speaks of: it stands for a place an earlier phrase names, so only a slot that names its seam or its hook's vowels picks it out. */
 const hookedJoinAsked = (slot: WordSlot, word: LexWord): boolean => !(word.family.kind === "joinMarker" && word.family.hook) || slot.seam !== undefined || slot.vowels !== undefined;
 
-/** The words a slot picks out of the pool, by kind, in pool order. */
-export function kindsFor(slot: WordSlot, options: KindOptions): Map<string, PoolWord[]> {
-  checkSlot("of a claim", slot as Slot);
+/** Whether a word matches a slot of a claim. */
+export const matchesSlot = (slot: WordSlot, word: LexWord, tables: ClassifyTables): boolean => slotMatches(slot as Slot, word, undefined, undefined, tables);
+
+/** The words a pick finds in the pool, by kind, in pool order. */
+export function kindsFor(pick: WordPick, options: KindOptions): Map<string, PoolWord[]> {
+  const { all, none } = pickSlots(pick);
+  for (const slot of [...all, ...none]) checkSlot("of a claim", slot as Slot);
+  const matches = (slot: WordSlot, word: LexWord): boolean => matchesSlot(slot, word, options.tables);
   const out = new Map<string, PoolWord[]>();
-  const words = new Map([...ownWords(slot, options), ...wordPool(options, rolesOf(slot))].map((entry) => [entry.text, entry]));
+  const words = new Map([...all.flatMap((slot) => ownWords(slot, options)), ...wordPool(options, rolesOf(all[0]!))].map((entry) => [entry.text, entry]));
   for (const entry of words.values()) {
-    if (!slotMatches(slot as Slot, entry.word, undefined, undefined, options.tables) || !hookedJoinAsked(slot, entry.word)) continue;
+    if (!all.every((slot) => matches(slot, entry.word)) || none.some((slot) => matches(slot, entry.word)) || !all.some((slot) => hookedJoinAsked(slot, entry.word))) continue;
     const kind = kindOf(entry.word, options);
     const kept = out.get(kind);
     if (kept) kept.push(entry);

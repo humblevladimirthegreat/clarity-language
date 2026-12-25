@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { claimReading } from "./claim-reading.js";
+import { namedRoots } from "./claim-words.js";
+import { isTried, parserOutcome, tryClaim } from "./claims.js";
+import { GRAMMAR_FILES } from "./index.js";
+import type { Claim } from "./types.js";
+
+const tables = loadDefaultTables();
+const cite = { anchor: "topic.md#topic", quote: "A." };
+/** The reading of a claim after its words are tried, the count of them left out, since a new kind of word changes it. */
+const read = (claim: Claim): string => claimReading(claim, isTried(claim) ? tryClaim(claim, { tables, roots: namedRoots(GRAMMAR_FILES) }, { parse: parserOutcome(tables) }) : undefined).replace(/\b\d+ tried, such as .*?\.(?= |$)/, "N tried.");
+
+test("a claim of each kind reads as plain English, with the words left out by rule and an example of each", () => {
+  assert.equal(
+    read({ cite, works: "x… zalazun vezuyol.", fill: [{ group: "contentWord", as: "bare" }], leftOut: ["linkerNoSentence", "topicOfTopic", "pluralOnPos"] }),
+    "Every content word works in `x… zalazun vezuyol.`. Left out: words that `linkerNoSentence` refuses, such as `xahol`; words that `topicOfTopic` refuses, such as `xaler`; words that `pluralOnPos` refuses, such as `xaholx`. N tried.",
+  );
+  assert.equal(
+    read({ cite, refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ group: "joinWord", as: "joiner", only: [{ said: "on `-l`", root: "orExactlyOne", endings: ["concrete"], plural: false }] }] }),
+    'The parser refuses `zazozon vowurol. … zalazun vezuyol.` with every join under `/x/`, limited to "on `-l`" (root orExactlyOne -l !plural), by `choiceJoinOpens`. N tried.',
+  );
+  assert.equal(
+    read({ cite, worksIn: "zodozel … vezuvel.", soWorksIn: "zodozel vezuvel ….", fill: [[{ group: "hook" }, { group: "noun", as: "hosted" }]], pending: "a reason" }),
+    "What works in `zodozel … vezuvel.` works in `zodozel vezuvel ….` too, for every hook followed by every noun as a `bl-` word. N tried. False today, and waits for the user: a reason",
+  );
+  assert.equal(
+    read({ cite, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "adverb" }], unanswered: [{ root: "aburo", why: "no row" }] }),
+    "Whoever says `zazozon … vowurol.` says that `zazozon vowurol.`, with every adverb. Left out: words the solver can't answer for (no row). N tried.",
+  );
+  assert.equal(read({ cite, untestable: "It is advice." }), "Not tried: It is advice.");
+});

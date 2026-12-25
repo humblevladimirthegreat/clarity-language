@@ -6,7 +6,7 @@ import { follows } from "../interpret/solve-questions.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { namedRoots } from "./claim-words.js";
-import { claimsOf, isSolved, parserOutcome, runProblem, trySolved, type Outcome, type SolvedClaim } from "./claims.js";
+import { claimsOf, isSolved, isTried, parserOutcome, runProblem, trySolved, type Outcome, type SolvedClaim } from "./claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 
 before(warmSolver);
@@ -28,18 +28,27 @@ const problem = async (claim: SolvedClaim) => runProblem(claim, await trySolved(
 
 test("a claim the solver answers holds, or names the words that break it", async () => {
   const cite = { anchor: "clause.md#who-acts-and-the-action", quote: "A." };
-  const claim = (follows: string): SolvedClaim => ({ cite, given: "zazozon … vowurol.", follows, fill: [{ roles: ["adjective"], endings: ["concrete"], reading: ["ordinary"], family: ["content"], notGl: true }] });
+  const claim = (follows: string, rest: Partial<SolvedClaim> = {}): SolvedClaim => ({ cite, given: "zazozon … vowurol.", follows, fill: [{ group: "adjective", as: "adjective", only: [{ said: "A.", roots: ["azozo", "odoze"], endings: ["concrete"], plural: false }] }], ...rest });
   assert.equal(await problem(claim("zazozon vowurol.")), undefined);
   assert.equal(await problem(claim("zazozon ….")), undefined);
-  assert.match((await problem(claim("zalazun …."))) ?? "", /break it: `zazozon g\S+ vowurol\.` \(the solver says unknown\)/);
+  assert.match((await problem(claim("zalazun …."))) ?? "", /2 of 2 tried break it: 2 by the solver says unknown, as `zazozon g\S+ vowurol\.`/);
+  // A word the solver can't answer is left out with a reason, and one the parser refuses by a rule the claim lists.
+  assert.match((await problem(claim("zalazun ….", { unanswered: [{ root: "odoze", why: "no row" }] }))) ?? "", /1 of 1 tried break it/);
+  assert.match((await problem(claim("zazozon ….", { unanswered: [{ root: "odoze", why: "no row" }] }))) ?? "", /`unanswered` says "no row", which leaves no word out/);
+  const topics = (rest: Partial<SolvedClaim>) => problem(claim("zazozon d… vayebel.", { given: "x… zazozon dalen vayebel.", fill: [{ group: "contentWord", as: "bare", only: [{ said: "A.", roots: ["odoze", "aho"], endings: ["concrete"], plural: false }] }], ...rest }));
+  assert.match((await topics({})) ?? "", /1 of 2 tried break it: 1 by topicUnbound, as `xahol zazozon dalen vayebel/);
+  assert.equal(await topics({ leftOut: ["topicUnbound"] }), undefined);
 });
 
-test("the grammar files' claims for the solver hold", async () => {
-  const failures: string[] = [];
-  for (const { file, claim } of claimsOf(GRAMMAR_SOURCES)) {
-    if (!isSolved(claim)) continue;
-    const wrong = await problem(claim);
-    if (wrong) failures.push(`${file} ${claim.cite.anchor}: "${claim.cite.quote}"\n  ${wrong}`);
-  }
-  assert.deepEqual(failures, []);
-});
+/** How many tests the solver's claims are spread over, so that none runs as long as a test may. */
+const PARTS = 5;
+
+for (let part = 0; part < PARTS; part++)
+  test(`the grammar files' claims for the solver hold (part ${part + 1} of ${PARTS})`, async () => {
+    const failures: string[] = [];
+    for (const { file, claim } of claimsOf(GRAMMAR_SOURCES).filter((filed): filed is typeof filed & { claim: SolvedClaim } => isTried(filed.claim) && isSolved(filed.claim)).filter((_, at) => at % PARTS === part)) {
+      const wrong = await problem(claim);
+      if (wrong) failures.push(`${file} ${claim.cite.anchor}: "${claim.cite.quote}"\n  ${wrong}`);
+    }
+    assert.deepEqual(failures, []);
+  });
