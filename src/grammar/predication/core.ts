@@ -28,7 +28,31 @@ export const grammar = {
       // With a verb, a `/ɡ/` word right after it has no reading (predication.md#property-is-adj), so the realizer moves
       // the predicate before the verb (`PLACEMENT_FALLBACKS`, body-order.ts: `zalazun der godozer gubulel vayebel`).
       prefer: { preferSlot: "predicate" },
-      truth: [{ says: "{A} {K}.", truth: { isA: "K", who: "A" }, cite: { anchor: "predication.md#classification", quote: "To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun." } }],
+      // An event sense on `/ɡ/` gives the act, one way (the user's decision 3 of story solver-reading-rulings, 2026-12-23).
+      solve: {
+        fn: "underWaySection",
+        rules: [
+          { head: "holds(A)", body: ["holds(Q)", "underway(Q, A)"], kind: "holds", when: "rule" },
+          // Said by the reading that says Q, at its time: a claim of *was walking* is no claim about now.
+          { head: "fired(R, A)", body: ["fired(R, Q)", "underway(Q, A)"], kind: "marker", when: "rule" },
+          { head: "used(R, A, Q)", body: ["fired(R, Q)", "underway(Q, A)"], kind: "marker", when: "rule" },
+          // With a *no longer* in the log, a claim that has lapsed (row 72) gives its act no more.
+          { head: "holds(A)", body: ["holds(Q)", "underway(Q, A)", "not lapsed(Q)"], kind: "holds", when: "lapse" },
+          { head: "fired(R, A)", body: ["fired(R, Q)", "underway(Q, A)", "not lapsed(Q)"], kind: "marker", when: "lapse" },
+          { head: "used(R, A, Q)", body: ["fired(R, Q)", "underway(Q, A)", "not lapsed(Q)"], kind: "marker", when: "lapse" },
+        ],
+        table: {
+          row: 102,
+          title: "An event root on `/ɡ/`: whoever is in the middle of it does it",
+          keys: "`unit:predicate`, with a root whose sense on that ending names an event (the `event` column of `data/lexicon-published.csv`)",
+          anchors: "`predication.md#in-progress`",
+          program: "`holds(A) :- holds(Q), underway(Q, A).`, with one fact `underway(Q, A).` per claim Q whose one predicate is such a word, A the act of the same root with the same doer and details (`zazozon gowurol.`: `underway(isa(azozo,owuro),owuro(z(azozo))).`), so it answers `zazozon vowurol?` with *yes* and clashes with `zazozon vowurol vul.` by row 3. The act is said by the reading that says Q and at its time (`fired(R, A) :- fired(R, Q), underway(Q, A).`). Beside a *no longer*, each rule has `not lapsed(Q)` too (row 72): who is no longer walking may still walk. No rule runs from the act to Q: *walks* leaves open whether the walk is under way. A thing root (`zazozon godozel.`), a word with a grade or a frame on it, and a claim with a noun beside the doer have no fact, and a claim under a denial, a holder, a say word or an ability is another term, so nothing follows from it",
+        },
+      },
+      truth: [
+        { says: "{A} {K}.", truth: { isA: "K", who: "A" }, cite: { anchor: "predication.md#classification", quote: "To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun." } },
+        { says: "{A} {P:g}.", truth: { all: [{ does: "P", who: "A" }, { fact: "underWay", claim: { does: "P", who: "A" } }] }, cite: { anchor: "predication.md#in-progress", quote: "*Is walking* tells you that Azozon walks, so it clashes with *Azozon doesn't walk*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "predication.md#identity", quote: "On `/ɡ/` it puts Azozon in the kind:" },
@@ -36,6 +60,8 @@ export const grammar = {
         { anchor: "predication.md#property-is-adj", quote: "Only the last one is the predicate, and the ones before it describe the noun, as they would in a longer sentence:" },
         { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." },
         { anchor: "predication.md#classification", quote: "A kind word followed by a quality is the case above: the last `/ɡ/` word is the predicate, so the kind word only describes the noun." },
+        { anchor: "predication.md#in-progress", quote: "Only a sense that is an event has this meaning." },
+        { anchor: "predication.md#in-progress", quote: "*Is walking* tells you that Azozon walks, so it clashes with *Azozon doesn't walk*." },
         { anchor: "predication.md#existence", quote: "A new noun, such as a common noun on `-l`, also introduces its thing, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:" },
         { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any adjective after a noun is:" },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "You already say what kind something is by putting the kind on `/ɡ/` after the name." },
@@ -46,12 +72,14 @@ export const grammar = {
         { anchor: "predication.md#property-is-adj", says: "Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later).", name: "several-bare-words" },
         { anchor: "predication.md#classification", says: "*X is a KIND* / *X has a ROLE* = noun + the kind word on `/ɡ/` right after it, no word for *is* (`zazozon godozel.` = Azozon is a dog; `zazozon gagayul.` = Azozon is a guard).", name: "x-is-kind" },
         { anchor: "predication.md#classification", says: "With a quality after it, the quality is the predicate: `zazozon godozel gelazem.` = Azozon the dog is big (not *Azozon is a big dog*).", name: "with-quality-after" },
+        { anchor: "predication.md#in-progress", says: "One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*.", name: "one-way-is" },
+        { anchor: "predication.md#in-progress", says: "A thing root on `/ɡ/` stays a kind (`godozel` = is a dog).", name: "thing-root-on" },
         { anchor: "predication.md#existence", says: "When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) is already known (`zodozer gelazem.` = the dog is big)." },
         { anchor: "predication.md#identity", says: "A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", says: "the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog); one more word says how firmly the kind holds." },
         { anchor: "how-you-feel.md#feeling-label", says: "Body sentence (`zobal gegewal.`) is about a body part; label (`zuwen gevemul.`) is about you and names the feeling.", name: "body-sentence-is" },
       ],
-      accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
+      accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zazozon gowurol.", teach: true }, { text: "zazozon guvuvum.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
       reject: [],
       differ: [["zodozel gonumul gelazem.", "zodozel gelazem gonumul."]],
     },
@@ -289,9 +317,7 @@ export const grammar = {
       { anchor: "label-reach.md#intermediate-ageben-to-english", quote: "::: details Show answer z-Alazun | g-guard | h-always", why: "a practice answer's gloss" },
       { anchor: "label-reach.md#intermediate-ageben-to-english", quote: "*Alazun is always a guard.* :::", why: "a practice answer" },
     ],
-    pending: [
-      { anchor: "predication.md#in-progress", quote: "Only a sense that is an event has this meaning.", why: "a reading rule (a thing root on `/ɡ/` stays a kind): no row reads a root's sense as an event, and no field can state it" },
-    ],
+    pending: [],
   },
   claims: [
     { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon hual ….", follows: "zazozon … hual.", fill: [{ group: "adjective", as: "adjective" }, { roles: ["adjective"], root: "odoze", endings: ["concrete"], plural: false, notGl: true }] },
@@ -301,13 +327,11 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "predication.md#classification", says: "Called classification: it puts someone in a category.", kind: "noise", about: "remark", why: "the name of the construction; it rules out no form" },
-      { anchor: "predication.md#in-progress", says: "A thing root on `/ɡ/` stays a kind (`godozel` = is a dog).", name: "thing-root-on", kind: "pending", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
-      { anchor: "predication.md#in-progress", says: "One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*.", name: "one-way-is", kind: "pending", why: "what follows from an event root (the user's decision 3 of story solver-reading-rulings): no solver row gives it yet, since no field states a root's sense as an event" },
     ],
     order: [
       { anchor: "predication.md#property-is-adj", order: ["sentence.unit.predicate#x-is-adj", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#several-bare-words", "predicateAfterVerb", "word.ending.abstract (src/grammar/endings.ts)"] },
       { anchor: "predication.md#classification", order: ["sentence.unit.predicate#x-is-kind", "sentence.unit.predicate#with-quality-after", "noise", "sentence.npPackage.Z (src/grammar/clause/core.ts)"] },
-      { anchor: "predication.md#in-progress", order: ["reader sentence.npPackage.adjectivePackage#event-root-walk (src/grammar/clause/modifiers.ts)", "reader sentence.npPackage.adjectivePackage#same-root-as (src/grammar/clause/modifiers.ts)", "pending#one-way-is", "reader sentence.npPackage.adjectivePackage#ending-picks-sense (src/grammar/clause/modifiers.ts)", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "pending#thing-root-on"] },
+      { anchor: "predication.md#in-progress", order: ["reader sentence.npPackage.adjectivePackage#event-root-walk (src/grammar/clause/modifiers.ts)", "reader sentence.npPackage.adjectivePackage#same-root-as (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#one-way-is", "reader sentence.npPackage.adjectivePackage#ending-picks-sense (src/grammar/clause/modifiers.ts)", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#thing-root-on"] },
       { anchor: "predication.md#existence", order: ["reading.existence#there-is-x", "reading.existence#always-write-verb", "reading.existence#yes-no-question", "sentence.unit.predicate"] },
       { anchor: "predication.md#identity", order: ["overlay.identity.adjective#two-labels-for", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.unit.predicate", "overlay.identity.adjective#no-word-after"] },
       { anchor: "label-reach.md#how-firmly-a-kind-holds", order: ["sentence.unit.predicate", "sentence.adjectivePackage.W (src/grammar/clause/modifiers.ts)", "restrictor.always (src/grammar/restrictors/core.ts)", "joinSeries.not (src/grammar/joins/lists.ts)", "sentence.unit.adverbCoord#placement-follows-attachment (src/grammar/clause/modifiers.ts)", "sentence.unit.adverbCoord#has-operand-reach (src/grammar/clause/modifiers.ts)", "sentence.unit.adverbCoord#english-can-put (src/grammar/clause/modifiers.ts)"] },

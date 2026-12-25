@@ -57,13 +57,20 @@ export function recastUnderwayOf(claim: Claim): Recast | undefined {
   return found.length === 1 ? found[0] : undefined;
 }
 
+/**
+ * Whether a verbless claim is more than its one plain `/ɡ/` word: a verb, another predicate, a margin, or a word that
+ * grades or bounds that one, so the act under way does not follow. The word itself is the predicate's one detail
+ * (`slot:adj`).
+ */
+export function gradedPredicate(claim: Claim): boolean {
+  const [p, ...others] = claim.predicate;
+  if (claim.verb || others.length || p?.kind !== "thing" || p.frames?.length || bareClaims(claim).length) return true;
+  return p.details.length > 1 || p.details.some((d) => d.key !== "slot:adj" || d.frames?.length || d.details?.length || d.hosted);
+}
+
 /** Row 83: the act a claim whose one predicate is a recast verb says is under way, `zalazun vowurol` of `zalazun gowuror`. */
 function underwayAct(claim: Claim, underway: Recast): Claim | undefined {
-  const [p, ...others] = claim.predicate;
-  if (claim.verb || others.length || p?.kind !== "thing" || p.frames?.length || bareClaims(claim).length) return undefined;
-  // The word itself is the predicate's one detail (`slot:adj`): a word on it grades or bounds the being under way.
-  if (p.details.length > 1 || p.details.some((d) => d.key !== "slot:adj" || d.frames?.length || d.details?.length || d.hosted)) return undefined;
-  return { ...claim, predicate: [], verb: underway.of };
+  return gradedPredicate(claim) ? undefined : { ...claim, predicate: [], verb: underway.of };
 }
 
 /** Rows 82 and 83's rules ({@link recastRows}) from the reading's `heads`: from the claim's own, or from each verb of an action that is a list ({@link recastListed}). */

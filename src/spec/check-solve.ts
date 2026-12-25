@@ -16,7 +16,7 @@ import type { Check, Finding, SpecFile } from "./types.js";
 const clashRuns = new WeakMap<SpecFile, Promise<ClashResult>>();
 const clashesOf = (spec: SpecFile): Promise<ClashResult> => {
   let run = clashRuns.get(spec);
-  if (!run) clashRuns.set(spec, (run = clashes(spec.log)));
+  if (!run) clashRuns.set(spec, (run = clashes(spec.log, { lexicon: spec.tables })));
   return run;
 };
 
@@ -29,7 +29,7 @@ const standingsOf = (spec: SpecFile): Promise<Standing[]> => {
   let run = standingRuns.get(spec);
   if (!run) {
     const withSay = spec.log.readings.filter((r) => r.frames.some((f) => f.family === "say"));
-    run = Promise.all(withSay.map(async (reading) => ({ reading, standing: await sayStands(spec.log, reading) })));
+    run = Promise.all(withSay.map(async (reading) => ({ reading, standing: await sayStands(spec.log, reading, { lexicon: spec.tables }) })));
     standingRuns.set(spec, run);
   }
   return run;
