@@ -1333,6 +1333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1531,6 +1532,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1724,6 +1726,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2168,6 +2171,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2344,6 +2348,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2519,6 +2524,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2762,6 +2768,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2933,6 +2940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3169,6 +3177,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call ran to its timeout
   - claims-match-sentences 2026-12-24: harm, 1 `deny-stdin-read` fire (P2 call 52) on `grep … $f`, where `f=$(ls docs/grammar/*/in-clause-hooks.md)` had just named a page that exists, so it would not have blocked; one retry of the same probe (call 53, 40k for its API call)
   - hook-shell-reader 2026-12-25: helped, 5 `diagnose-background` fires, one a leaf, each on a scoped `verify` moved to the background at its limit; each leaf then waited in one call and none reran it; 0 `deny-stdin-read` fires, no heredoc call hung
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires, and no heredoc call ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3553,6 +3562,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, no follow-ups refill; the owner read `follow-ups.md` (call 34) only to add items
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, no follow-ups refill; the owners read `follow-ups.md` for the story's items and to add one
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3749,6 +3759,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3980,6 +3991,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4141,6 +4153,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4385,6 +4398,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4568,6 +4582,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4725,6 +4740,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4882,6 +4898,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5038,6 +5055,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5194,6 +5212,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5445,6 +5464,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5598,6 +5618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5751,6 +5772,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5904,6 +5926,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -6055,6 +6078,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -6206,6 +6230,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, 5 workers started in one message under a leaf cap of 8; no nudge fired and the memory guard stopped no job
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -6357,6 +6382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -6507,6 +6533,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -6658,6 +6685,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6808,6 +6836,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -6957,6 +6986,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -7160,6 +7190,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, the match was a grep for imports in C6; no `full-runs.jsonl` line was corrected
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -7302,6 +7333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -7443,6 +7475,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -7583,6 +7616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -7719,6 +7753,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -7854,6 +7889,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, no leaf rewrote tests; the probe matched P3's report line on its own context threshold
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -7989,6 +8025,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -8135,6 +8172,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, no owner parked; the matched `git log` (call 12) was in an ordinary preflight
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -8279,6 +8317,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -8406,6 +8445,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -8572,6 +8612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -8696,6 +8737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, no leaf wrote engine code; the probe matched P2's report of test fixtures on the old fills
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -8842,6 +8884,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -8965,6 +9008,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -9088,6 +9132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -9441,6 +9486,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -9613,6 +9659,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -9745,6 +9792,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -9859,6 +9907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -9973,6 +10022,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -10339,6 +10389,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -10448,6 +10499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -10556,6 +10608,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -10659,6 +10712,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -10895,6 +10949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -10993,6 +11048,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -11246,6 +11302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -11410,6 +11467,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -11592,6 +11650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -11667,6 +11726,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, trigger not met: the matched call (P3 call 32) held no heredoc and did not hang
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -11741,6 +11801,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min
   - claims-match-sentences 2026-12-24: not exercised, no *Machine stops* section; P1's one long lock wait (354 s) matches the baseline of `solver-interpreter-follow-ups-2026-12-24-2` in `heavy-runs.jsonl`
   - hook-shell-reader 2026-12-25: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the one lock wait (62 s behind `solver-wrong-answers`)
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, no *Machine stops* section; the one long lock wait (351 s) matches the baseline of `solver-wrong-answers` in `heavy-runs.jsonl`
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -11816,6 +11877,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, no owner wrote a foreign-word fence; the probe matched a P4 search for quoted sentences and a routine check command
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -11891,6 +11953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: no effect, C1 and C2 added files and edited docs, but the owner ran only `lint:fallbacks` and `lint:meta-docs` by name before the full scoped check (call 41, 177 s), which failed only on `lint inventory sides`; `--changed --lints` came after the fix (call 46, 87 s, passed), and C1 and C2 were committed on it and one named test file, the scoped check's tests having passed before the fix; the full `verify` then passed
   - claims-match-sentences 2026-12-24: no effect, P1's first scoped check (call 44) ran without `--lints` and failed only on a doc anchor, in the background; call 56 then ran `--lints` (48 s), which caught a second anchor fault, but the scoped check after it failed on a test anyway (231 s); P2 ran `--lints` alone (70 s, passed) with its tests by name, and its full `verify` passed
   - hook-shell-reader 2026-12-25: harm, by its **Harm:** line: P3 committed C7's optimize change (call 43) on a `--changed --lints` pass and one test file by name, and the full `verify` then failed on a stale git recording (81 s, then a second full `verify`); still `regressed`
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, no scoped check failed on a lint job: C1 went straight to the full `verify`, and the one `verify -- --changed` (call 45, 86 s) passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -12090,6 +12153,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -12209,6 +12273,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, trigger not met: neither recording step (calls 40 and 50) named a failing test, and the one full `verify` passed
   - claims-match-sentences 2026-12-24: not exercised, trigger not met: P1's recording step named `claims-solved.test.ts` (call 56), and the check that then failed on it was a scoped one, not a full `verify`
   - hook-shell-reader 2026-12-25: not exercised, trigger not met: the full verifies of P2 and P3 failed on `agent-decisions.test.ts` and a git recording, which no recording step had named
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -12284,6 +12349,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -12536,6 +12602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -12656,6 +12723,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -12711,6 +12779,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -12801,6 +12870,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -12889,6 +12959,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -12931,6 +13002,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -12986,6 +13058,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -13025,6 +13098,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -13058,6 +13132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-185 Warn a timing batch to run old and new source in turn
 
@@ -13069,7 +13144,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that take before and after figures: whether they edit first and run old and new source in turn in one script, or still time a batch before the first edit, and whether one that wrote the batch and its run in one message stops it
 - **Harm:** a fire on a call that takes no before and after figures and changes what the agent does, or old source left in the tree or committed after a paired run
 - **Probe:** `phase-owner: bash /TIMEFORMAT|npm test -- --memory/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - summaries-templates 2026-12-24: not exercised, probe matched nothing
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
@@ -13090,6 +13165,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: helped, 1 `timed-pairs` fire (call 24): that batch and the one after it (call 33) each ran cold and seeded in turn in one script after the edits, three pairs each; no timing batch ran before the first edit
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -13119,6 +13195,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, trigger not met: P1's match hides a package from a hook under test, with no copied checkout; P3's scratch worktrees tried the packages sync, which the helper would not serve
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -13147,6 +13224,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -13174,6 +13252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, no owner fixed a wrong solver answer; the probes checked parser and reader fixes
   - claims-match-sentences 2026-12-24: not exercised, the `reading.mjs probe` calls asked what the solver answers, to write claims; no owner fixed a solver answer
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-189 Name a leaf's two checks as two calls in its brief
 
@@ -13201,6 +13280,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: helped, the common brief of all 5 leaves asked for `verify -- --changed` "in a call of its own after the tests pass", and `guard-long-output` refused no leaf
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-190 Stop timing slow solver code at the first slow size
 
@@ -13228,6 +13308,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, trigger not met: the timed code was the claims' word pool, not the solver
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -13296,6 +13377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-194 Run a sweep diff beside the baseline or full verify, its output in a file
 
@@ -13319,6 +13401,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-195 Ask the engine about a long list before sorting it by hand
 
@@ -13342,6 +13425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, trigger not met: scripts sorted the 1,167 differences and asked the parser about each (calls 48 and 49, about 0k result tokens)
   - claims-match-sentences 2026-12-24: not exercised, trigger not met: P1 printed 332 claims to see which words their sentences name, which the engine can't judge, and P2's list came from a script that had asked the parser
   - hook-shell-reader 2026-12-25: not exercised, trigger not met: scripts grouped the changed commands, which the engine can't judge
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, trigger not met: no list of examples was sorted
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -13353,7 +13437,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that commit and then run the full `verify`: whether they send it in the same message as the commit, and whether that commit failed or was refused
 - **Harm:** a turn added to phases whose commit would have passed, with no refused commit avoided
 - **Probe:** `phase-owner: bash /^npm run verify(?! -- )/`
-- **Status:** deferred: a later retro finds a full `verify` sent in the same message as a commit that failed or was refused
+- **Status:** dormant (was deferred: a later retro finds a full `verify` sent in the same message as a commit that failed or was refused)
 - **Runs:**
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: P2's commit (call 33) had returned before its full `verify` (call 37)
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
@@ -13364,6 +13448,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, trigger not met: no commit sent beside a full `verify` failed
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -13384,6 +13469,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -13404,6 +13490,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -13424,6 +13511,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -13444,6 +13532,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -13461,6 +13550,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: helped, P1 read for C3 while its scoped check ran (call 45, 253k) and finished C3 in the phase, and P2 drafted its handoff during its full `verify` (call 63); one exception, P1's draft of C4's converter at 277k (call 50, 51k), which P2 used
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, no other cluster was left when the owner waited (finding 2 is about the same cluster's own work)
 
 ### OPT-202 Warn when record-git runs on named modules
 
@@ -13478,6 +13568,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: no effect, the warning came at P3 call 45, after the full `verify` had failed on the stale recording of `optimize`; the owner recorded that one module and the second full `verify` passed
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-203 Print a failed build job's last lines while recording
 
@@ -13495,6 +13586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, `build-job-reads -- --write "lint ageben"` passed (call 25)
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -13511,6 +13603,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-205 Give a group reader its words and summaries, and send one second round
 
@@ -13525,6 +13618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -13539,6 +13633,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -13553,6 +13648,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hook-shell-reader 2026-12-25: no effect, the warning came in P2 before call 69, which still piped `npm test` and went on with `&&`; the test had failed, and the commit and a full `verify` ran on (3 min with its lock wait); P3's later test runs were mostly redirected and joined with `&&`
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -13566,6 +13662,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/lib/git-scenes/*.ts` or `bash /git add [^;&|]*scripts\/lib\/git-scenes\//`
 - **Status:** trial
 - **Runs:**
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -13579,6 +13676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /npm test -- [^;&]*(?:2>&1)?[^;&]*\|[^;]*&& git commit/`
 - **Status:** deferred: a later retro finds another commit joined to a piped check that had failed
 - **Runs:**
+  - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
