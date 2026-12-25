@@ -14694,3 +14694,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /engine-diff -- --diff/` or `hook long-turn`
 - **Status:** trial
 - **Runs:**
+
+### OPT-225 Warn a forms retie to try one test file before the whole suite
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `5ae1f3346`, `tips-from_forms-trade-source-text.md` #5
+- **Cause:** in `forms-trade-source-text` P1 the owner ran the whole suite twice on a trade tree that could not load: one respelled job name and one respelled heading id broke most tests (5,126 and 7,760 failures), though in the second the retie's log had already said `page-readers -- --write failed` and the scratch script dropped its exit code (medium confidence on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `retie-forms` warning), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7 critical-path minutes per run that reties a closed form and tests the tree
+- **Watch:** phase owners that run `retie-docs -- --forms`: whether they read its last lines and run one test file that loads the tables before a whole `npm test`, and whether a whole run still fails on one error in most of its tests
+- **Harm:** a retied tree judged on the one test file alone, with no whole run after it
+- **Probe:** `phase-owner: bash /retie-docs -- --forms/`
+- **Status:** trial
+- **Runs:**
