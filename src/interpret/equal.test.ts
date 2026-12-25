@@ -251,6 +251,11 @@ describe("sameReadings: the default tables", () => {
       ["zazozon vowurol. xun zalazun vowurol.", "zazozon vowurol. xevewom zalazun vowurol.", "different"],
       ["yol vehohel. xan vowurol.", "yol vehohel. xevewom vowurol.", "different"],
       ["yol vehohel. xun vowurol.", "yol vehohel. xevewom vowurol vul.", "different"],
+      ["yol vehohel. xun vowurol.", "yol vehohel. xan vowurol vul.", "same"],
+      ["yol vehohel. xun vowurol.", "yol vehohel. xan vowurol.", "different"],
+      // With no verb, `xun` denies the `/ɡ/` word, as `gul` does, in one sentence and past a period.
+      ["zahelan vowurol. xun zalazun gwuzarul.", "zahelan vowurol. xan zalazun gwuzarul gul.", "same"],
+      ["zahelan vowurol xun zalazun gwuzarul.", "zahelan vowurol xan zalazun gwuzarul gul.", "same"],
       // A tag pair names both tags, not the first alone (tag-pronouns.md#tag-pairs).
       [`${tagged} zwaor veruvol.`, `${tagged} zwar veruvol.`, "different"],
       [`${tagged} zwaor veruvol.`, `${tagged} zwaor veruvol.`, "same"],

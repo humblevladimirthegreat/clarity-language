@@ -47,10 +47,11 @@ describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`",
     }
   });
 
-  it("gives a verbless member an empty denial, as `zalazun gonumuthal vul.` reads", () => {
-    const verb = clauses("zazozon vehohel xun zalazun gonumuthal.").member(1).claim.verb;
-    if (verb?.kind !== "list") throw new Error("the member after xun is not denied");
-    assert.deepEqual([verb.members.length, verb.values], [0, { series: "not", ending: "concrete" }]);
+  it("denies the `/ɡ/` word of a verbless member, as `zalazun gonumuthal gul.` does", () => {
+    const { verb, predicate } = clauses("zazozon vehohel xun zalazun gonumuthal.").member(1).claim;
+    const [denied] = predicate;
+    if (denied?.kind !== "list") throw new Error("the member after xun is not denied");
+    assert.deepEqual([verb, denied.members.length, denied.values], [undefined, 1, { series: "not", ending: "concrete" }]);
   });
 
   it("leaves other clause joins as they were", () => {

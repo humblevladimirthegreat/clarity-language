@@ -287,6 +287,9 @@ function rewriteClaim(claim: Claim): void {
 /** What `xevewom` *next* puts on its link: its gloss, and the ending its row's form has. */
 const nextValues = (): Record<string, string> => ({ ending: senseParts("parser.LINKER_ENGLISH", "next").ending, gloss: "next" });
 
+/** What tells `xan`'s link from `xun`'s: its series and its gloss. */
+const THEN: Readonly<Record<string, string>> = { series: SERIES.and, gloss: "and-then" };
+
 /** The acts a sentence linker's job differs on: a command and a *don't*, by the series of the first act word. */
 const COMMANDS: ReadonlySet<string> = new Set([SERIES.rankMore, SERIES.not]);
 
@@ -295,19 +298,20 @@ const COMMANDS: ReadonlySet<string> = new Set([SERIES.rankMore, SERIES.not]);
  * too", and `xun` "also denies its own clause, as `vul` does" (sentence-linkers.md#sentence-linkers): the link is
  * `xevewom`'s, and the denial is one `vul` writes, with no mark that the linker says it. In a command "both words keep
  * the job they have inside one sentence", which stops it with the command before, where "`xevewom` stops nothing", so a
- * command keeps its link. The link's word stays as written.
+ * command's link is `xan`'s, and `xun` there is `xan` over a denied command. The link's word stays as written.
  */
 function sequenceLinker(reading: Reading): void {
-  if (COMMANDS.has(reading.frames.find((f) => f.family === "force")?.values["series"] ?? "")) return;
+  const command = COMMANDS.has(reading.frames.find((f) => f.family === "force")?.values["series"] ?? "");
   for (const link of reading.links) {
     if (link.kind !== "linker" || !link.words.some(isSequenceLinker)) continue;
-    link.values = nextValues();
-    const { verb } = reading.claim;
-    if (verb?.kind !== "list") continue;
-    for (const frame of verb.frames ?? []) {
-      if (frame.key !== "joinSeries:not" || frame.values["from"] !== "linker") continue;
-      const { from: _linker, ...values } = frame.values;
-      frame.values = values;
+    link.values = command ? { ...link.values, ...THEN } : nextValues();
+    for (const term of [reading.claim.verb, ...reading.claim.predicate]) {
+      if (term?.kind !== "list") continue;
+      for (const frame of term.frames ?? []) {
+        if (frame.key !== "joinSeries:not" || frame.values["from"] !== "linker") continue;
+        const { from: _linker, ...values } = frame.values;
+        frame.values = values;
+      }
     }
   }
 }
