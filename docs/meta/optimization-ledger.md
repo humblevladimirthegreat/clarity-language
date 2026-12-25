@@ -13314,3 +13314,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
+
+### OPT-205 Give a group reader its words and summaries, and send one second round
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `855ab640b`, `tips-from_claims-match-sentences.md` #1
+- **Cause:** in `claims-match-sentences` the four readers of word groups (P3 and P4, 404k to 537k each, 1.89M weighted tokens together) had only sample words and no definitions of the phrases, so they searched the grammar pages; and P4 sent four small reader rounds after the planned one (669k, plus about 350k of owner turns), since the owner listed what a group leaves out only after a reader asked, and a brief that did not forbid `src/` let one reader read the claims' code (findings 1 and 2, medium confidence)
+- **Change:** `docs/meta/grammar-tables.md` (*Who compares*: what a group's reader gets in its input file and what its brief forbids; every difference settled with a probe, then one round for all that changed)
+- **Expected:** about 1.1M weighted tokens per run whose readers compare word groups, and about 500k weighted tokens and 6 critical-path minutes per run with several small reader rounds
+- **Watch:** runs whose readers compare word groups with claims: whether the input file holds the full words, the roots left out and the summaries, how many weighted tokens each group reader costs (about 200k expected), and how many rounds follow the first
+- **Harm:** a reader that judges wrongly since its input file missed something it could have looked up, or an owner that spends more on the input file than the readers save
+- **Probe:** `agent researcher`
+- **Status:** trial
+- **Runs:**
