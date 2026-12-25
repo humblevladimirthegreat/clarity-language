@@ -250,6 +250,7 @@ describe("rewriteMarkdown", () => {
       ["text-fence line that reads as Ageben", "```text\nzazawan vawalal.\n```\n", map, "```text\nzululon vawalal.\n```\n"],
       ["marked fragment", "<!-- lint: fragment --> `zazawan vawalal`", map, "<!-- lint: fragment --> `zululon vawalal`"],
       ["template around placeholders", "`zazawan VERB.`", map, "`zululon VERB.`"],
+      ["HTML code body in an agent summary, and the code before it", "<!-- Agent summary: `zazawan` then <code>zazawan d[ x ]</code> -->", map, "<!-- Agent summary: `zululon` then <code>zululon d[ x ]</code> -->"],
       ["HTML code body", "see <code>zazawan d&lt;sushi&gt;</code> here", map, "see <code>zululon d&lt;sushi&gt;</code> here"],
       ["fused hook compound host", "`zazawan dazadol vawalalul.`", mapOf(["awala", "obobo"]), "`zazawan dazadol vobobolul.`"],
       ["hook compound whose hook the map moves", "`zazawan dazadol vawalalaol.`", mapOf(["awalalao", "awalalae"], ["awalalae", "awalalao"]), "`zazawan dazadol vawalalael.`"],

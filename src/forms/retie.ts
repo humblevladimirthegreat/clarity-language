@@ -6,15 +6,16 @@
  * never touched, and an untagged one that spells a moved member is left as it is and listed for review.
  *
  * What is read as Ageben is what the lexicon retie reads (retie/markdown.ts, retie/source.ts): a code span or fence
- * line the doc lint classes as a sentence, phrase, word or template, a span after a `<!-- lint: fragment -->` marker,
- * an agent summary's spans, and a source literal `rewritableClass` admits. Any other span that would change is listed
- * for review, never rewritten. Emphasised prose, HTML `<code>` bodies and comments in source are not walked.
+ * line the doc lint classes as a sentence, phrase, word or template, an HTML `<code>` body read the same way, a number
+ * word cited alone (`ragel`), a span after a `<!-- lint: fragment -->` marker, an agent summary's spans, and a source
+ * literal `rewritableClass` admits. A command, or English, is none of these (`isCommandText`). Any other span that would
+ * change is listed for review, never rewritten. Emphasised prose and comments in source are not walked.
  */
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { classifyAgebenSpan, LINT_MARKER_RE } from "../lint/ageben-docs.js";
 import { fillSelf } from "../learner-name.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals } from "../retie/source.js";
+import { decodeHtmlCode, decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, SOURCE_IDENTIFIERS, sourceLiterals, vueLiterals } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
 import { tagParts } from "./form-tag.js";
 import { fragmentLetters, hasNativeLetters, isBareRoot, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
@@ -191,29 +192,50 @@ function respellFragment(page: string, span: string, letters: string, index: num
   return next;
 }
 
-/** Whether offset `index` of `page` lies in an ATX heading's line (`### …`), after its opening hashes. */
-function inHeading(page: string, index: number): boolean {
-  const lineStart = page.lastIndexOf("\n", index - 1) + 1;
-  return /^ {0,3}#{1,6}[ \t]/.test(page.slice(lineStart, index));
-}
+/**
+ * Words that a code span holds as a tool's: the `ageben` fence tag, `npm run`, a field named `global`, a step named
+ * `then`. Each is spelled like an Ageben word, but none is a word a page could cite: `then` and `global` do not stand
+ * alone, and `run` names no digit.
+ */
+const TOOL_WORDS: ReadonlySet<string> = new Set([...SOURCE_IDENTIFIERS, "global", "run", "then"]);
+
+/** Text in a span that is not the sentence's own: an opaque payload, a cite, and an aside or a call with what fronts it. */
+const PAYLOAD_RES = [/<[^<>]*>/g, /\[[^[\]]*\]/g, /(?<![a-z])(?:gl|bl|th|[a-z])[~@^]*\([^()]*\)/g];
 
 /**
- * Whether a heading's code span is English though the body test reads it as Ageben: a span of more than one word that
- * the body test reads as a sentence, phrase or template and that holds a common English word, as a source literal is
- * checked (`rewritableClass`, retie/source.ts). A command reads as a template by its placeholder (`npm run run-story --
- * <id> --cloud [--ceiling N]`), and its id moves with any word respelled in it. A one-word span takes the body test
- * alone: a heading names a form by it (`### Only when / never (\`hal\`)`, whose id moves with it), and the English list
- * holds many short Ageben spellings.
+ * Whether a span or fence line is a command or English, though the body test may read it as Ageben (a placeholder makes
+ * `npm run X -- FILE` a template, and a final period makes an error message a sentence). Its only lowercase words are a
+ * tool's ({@link TOOL_WORDS}); or, of more than one word, it holds an option (`--write`), or a word that no grammar
+ * reads and that is common English or has a letter Ageben has not (`npm`). Payloads are left out, since a sentence may
+ * quote either (`d[tree]`), and so is a label (`bea:`), which a sentence may follow. An English word that Ageben reads
+ * decides nothing: many real sentences hold one (`hal`, `gun`).
  */
-function englishInHeading(text: string, ctx: FormsRetieContext): boolean {
-  const cls = classifyAgebenSpan(fillSelf(text));
-  return REWRITE_CLASSES.has(cls) && cls !== "word" && rewritableClass(text, false, ctx, ctx.source) === undefined;
+function isCommandText(text: string, ctx: FormsRetieContext): boolean {
+  const lower = text.match(/[A-Za-z]+/g)?.filter((word) => word === word.toLowerCase()) ?? [];
+  if (lower.length > 0 && lower.every((word) => TOOL_WORDS.has(word))) return true;
+  if (!/\s/.test(text.trim())) return false;
+  const own = PAYLOAD_RES.reduce((rest, payload) => rest.replace(payload, " "), text);
+  return own.split(/\s+/).some((chunk) => {
+    if (/^--[a-z]/.test(chunk)) return true;
+    const word = chunk.replace(/^["'“‘(]+|["'”’).,;!?]+$/g, "");
+    if (!/^[a-z][a-z-]+$/.test(word) || word === "th") return false;
+    if (!ctx.english.has(word) && hasNativeLetters(word)) return false;
+    return tryParseWord(word, ctx.source) === undefined && tryParseWord(word, ctx.tree) === undefined;
+  });
+}
+
+/** Whether a one-word span is a number word cited alone (`ragel`, `zre'ebal`), which the body test, made for words with a role letter and roots, does not know. */
+function isLoneNumber(text: string, ctx: FormsRetieContext): boolean {
+  const word = text.trim().replace(/[.?!]$/, "");
+  if (/[A-Z\s]/.test(word) || ctx.english.has(word)) return false;
+  return tryParseWord(word, ctx.source)?.family.kind === "number";
 }
 
 /**
  * A Markdown page (or a fixture written as one) respelled: each code span and fence line that reads as Ageben by its
  * words, each fragment by its tag, agent summaries with the page; a span that does not read as Ageben and would change
- * is listed for review, as is a heading's span with English in it (`englishInHeading`). `wordsSeen` collects every word a respelled span holds before the retie.
+ * is listed for review, unless all that would change in it is a tool's word (`npm run`). `wordsSeen` collects every word a
+ * respelled span holds before the retie.
  */
 export function respellMarkdownForms(input: string, ctx: FormsRetieContext, wordsSeen?: Set<string>): FormsRetieResult {
   const changes: FormsRetieChange[] = [];
@@ -226,29 +248,36 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
 
   const line = (text: string, index: number): string => {
     if (!text.trim()) return text;
-    if (REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(text)))) return asAgeben(text, index);
+    const command = isCommandText(text, ctx);
+    if (!command && (REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(text))) || isLoneNumber(text, ctx))) return asAgeben(text, index);
     const probe: FormsRetieChange[] = [];
     respellWords(text, ctx, index, probe);
-    if (probe.length > 0) {
-      lines.push({ level: "review", index, text, detail: `does not read as Ageben; not respelled (${probe.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+    const words = probe.filter((change) => !TOOL_WORDS.has(change.from));
+    if (words.length > 0) {
+      const why = command ? "a command, or English" : "does not read as Ageben";
+      lines.push({ level: "review", index, text, detail: `${why}; not respelled (${words.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
     }
     return text;
+  };
+
+  /** An HTML `<code>` body, read with its entities decoded and written back with them. */
+  const htmlCode = (body: string, index: number): string => {
+    const decoded = decodeHtmlCode(body);
+    const [changed, listed] = [changes.length, lines.length];
+    const value = line(decoded.value, 0);
+    const out = encodeValue(decoded, value);
+    if (out === null) throw new Error(`the retie changed more than words in <code>${body}</code>: ${value}`);
+    for (const place of [...changes.slice(changed), ...lines.slice(listed)]) place.index = index + decoded.at[place.index]!;
+    return out;
   };
 
   const code = (text: string, index: number, meta: CodeSpanMeta): string => {
     const marker = meta.marker ? LINT_MARKER_RE.exec(meta.marker)?.[1] : undefined;
     if (marker === "fragment") return asAgeben(text, index);
+    if (meta.kind === "html") return htmlCode(text, index);
     if (meta.kind === "inline") {
       const letters = fragmentLetters(text, ctx.source);
       if (letters !== undefined) return respellFragment(input, text, letters, index, ctx, changes, lines);
-      if (inHeading(input, index) && englishInHeading(text, ctx)) {
-        const probe: FormsRetieChange[] = [];
-        respellWords(text, ctx, index, probe);
-        if (probe.length > 0) {
-          lines.push({ level: "review", index, text, detail: `a heading's span with English in it; not respelled (${probe.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
-        }
-        return text;
-      }
       const out = line(text, index);
       // A bare old spelling that reads as a root (`owal`, a sense form named alone) is no fragment and no word to move.
       const refs = out === text ? ctx.movedBySpelling.get(text.trim().replace(/^-/, "").replace(/-$/, "")) : undefined;
@@ -273,7 +302,7 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
       .join("\n");
   };
 
-  const text = transformMarkdown(input, 0, code, (prose) => prose, { summaries: true });
+  const text = transformMarkdown(input, 0, code, (prose) => prose, { summaries: true, htmlCode: true });
   return { text, changes, lines };
 }
 

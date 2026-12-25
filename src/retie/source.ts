@@ -104,7 +104,7 @@ export type SourceRetieContext = {
  * Identifiers that spell like an Ageben word but name tooling: the `ageben` fence info string,
  * `lint:ageben`, file names, storage keys. They follow the language's English name, not a root.
  */
-const SOURCE_IDENTIFIERS = new Set(["ageben"]);
+export const SOURCE_IDENTIFIERS: ReadonlySet<string> = new Set(["ageben"]);
 
 function isKept(word: string, ctx: SourceRetieContext): boolean {
   return SOURCE_IDENTIFIERS.has(word) || (ctx.keep?.has(word) ?? false);
@@ -244,6 +244,19 @@ export function decodeLiteral(body: string): Decoded | null {
     value += decoded;
     at.push(i);
     i += 1;
+  }
+  return { body, value, at };
+}
+
+const HTML_ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&amp;": "&" };
+
+/** Decode the entities of an HTML `<code>` body (`d&lt;kimchi&gt;` reads as `d<kimchi>`); any other `&` stands for itself, a tone mark. */
+export function decodeHtmlCode(body: string): Decoded {
+  let value = "";
+  const at: number[] = [];
+  for (const { 0: piece, index } of body.matchAll(/&(?:lt|gt|quot|amp);|[^]/g)) {
+    value += HTML_ENTITIES[piece] ?? piece; // fallback: a character that is no entity stands for itself
+    at.push(index);
   }
   return { body, value, at };
 }

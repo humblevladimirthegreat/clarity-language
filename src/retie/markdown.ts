@@ -7,11 +7,7 @@ import {
   classifyAgebenSpan,
   LINT_MARKER_RE,
 } from "../lint/ageben-docs.js";
-import {
-  decodeEntities,
-  HTML_CODE_RE
-} from "../lint/ageben-words.js";
-import { isAgebenLintCandidate } from "../lint/ageben-words.js";
+import { decodeEntities, isAgebenLintCandidate } from "../lint/ageben-words.js";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { fillSelf } from "../learner-name.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -191,6 +187,7 @@ export function rewriteMarkdown(
   };
 
   const code = (text: string, index: number, meta: CodeSpanMeta): string => {
+    if (meta.kind === "html") return htmlCode(text, index);
     const marker = meta.marker ? LINT_MARKER_RE.exec(meta.marker)?.[1] : undefined;
     if (marker === "fragment") {
       return rewriteAgeben(text, index, "marked-fragment");
@@ -263,18 +260,7 @@ export function rewriteMarkdown(
       return chunk;
     });
 
-  // HTML `<code>` bodies can hold `[`, which the Markdown walk would read as a link start,
-  // so split them out first (outside fenced blocks).
-  let text = "";
-  let at = 0;
-  for (const match of input.matchAll(new RegExp(HTML_CODE_RE.source, "g"))) {
-    if (insideFence(input, match.index!)) continue;
-    const bodyStart = match.index! + "<code>".length;
-    text += transformMarkdown(input.slice(at, bodyStart), at, code, proseTokens, { summaries: true });
-    text += htmlCode(match[1]!, bodyStart);
-    at = bodyStart + match[1]!.length;
-  }
-  text += transformMarkdown(input.slice(at), at, code, proseTokens, { summaries: true });
+  const text = transformMarkdown(input, 0, code, proseTokens, { summaries: true, htmlCode: true });
 
   const pagePairs = followPairs(changes, pair);
   const result = { text, changes, reviews, spans, followChanges: [], followPairs: pagePairs, reglossEdits: [] };
@@ -305,10 +291,4 @@ export function finishFollow(
     }
   }
   return { ...result, text, followChanges: followed.changes, reglossEdits };
-}
-
-/** Whether `index` falls inside a fenced block (odd number of fence lines before it). */
-function insideFence(input: string, index: number): boolean {
-  const before = input.slice(0, index);
-  return ((before.match(/^(?:```|~~~)/gm)?.length ?? 0) % 2) === 1;
 }
