@@ -42,7 +42,7 @@ English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it wil
 <a id="content-readings"></a>
 <!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). You heard it yourself → LIVE (`zalazun thugem vozuyel.`); you were told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act → a `/v/` verb. Nothing is behind the claim → MAY; you can't name the channel → leave the channel word out; a feeling → not INTUITION; what a schedule says → PLAN; a tale → not a report. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #evidentiality | rows a984fe61f44c | prose 13d4e3232e2c | confirmed by agent 2026-12-24, prose unchanged
+stamp: #evidentiality | rows 4b523ff08d77 | prose 13d4e3232e2c | confirmed by agent 2026-12-25, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -72,6 +72,7 @@ row overlay.evidential.stance | word | allowed | each member of overlay.evidenti
   prefer: implied when absent: carried | realizer sourceOf
   solve: takes overlay:evidential:stance, lexReading:number:stance, carry:channel | no rule of its own
   solve: fn groundsOf
+  solve: fn markRows | mark(Id, M) :- on(Id).
   solve: fn channelFacts | [source] source(Id, S) :- on(Id). [at] at(Id, When) :- on(Id).
   solve: takes overlay:evidential:stance | no rule of its own
   also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, evidentiality.md#evidence-clause, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#deduction, evidentiality.md#deduction
