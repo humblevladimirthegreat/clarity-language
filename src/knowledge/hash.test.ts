@@ -1,14 +1,17 @@
 /** Identity by hash (docs/meta/knowledge-store.md#hash): one hash for one meaning, whatever its words' order and its roots' spelling. */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { dirname, join } from "node:path";
+import { before, describe, it } from "node:test";
 
+import { readRequired } from "../fs-required.js";
 import { canonicalText, sameReadings } from "../interpret/equal.js";
 import { readText } from "../interpret/read.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { hashOf } from "./hash.js";
-import { readPack } from "./read-pack.js";
+import { packFolder, readPack } from "./read-pack.js";
 import { spellGloss } from "./spell.js";
+import type { StoredHashes } from "./stored-hashes.js";
 
 const tables = loadDefaultTables();
 const hash = (text: string, of: ClassifyTables = tables): Promise<string> => hashOf(readText(text, of), of);
@@ -29,9 +32,15 @@ function traded(pairs: readonly (readonly [string, string])[]): ClassifyTables {
   return { ...tables, published };
 }
 
+/** The lexicon with three pairs of roots traded. */
+const other = traded([["dog", "penguin"], ["lion", "hibiscus"], ["money", "book"]]);
+// Each lexicon's gloss index, built at its first spelling, and the sentence parser.
+before(() => {
+  for (const of of [tables, other]) readText(spell("z-dog | v-hold", of), of);
+});
+
 describe("an entry's hash", () => {
   it("stays when a root is respelled, wherever the reading keeps the root", async () => {
-    const other = traded([["dog", "penguin"], ["lion", "hibiscus"], ["money", "book"]]);
     // Nouns, a describing word, names, the name a place is seen from, and a name of two roots.
     for (const gloss of ["z-dog | d-money | v-hold", "z-door | g-dog", "z-{lion} | d-money | v-pay | b-{hibiscus}", "z-door | v-sit | h-west-th-{lion}", "z-{hibiscus}-x-{lion} | v-walk"]) {
       const [before, after] = [spell(gloss, tables), spell(gloss, other)];
@@ -59,16 +68,17 @@ describe("an entry's hash", () => {
     }
   });
 
-  it("tells the entries of the packs apart as their canonical forms do", async () => {
-    const byForm = new Map<string, string>();
-    const byHash = new Map<string, string>();
-    for (const name of ["core", "methods", "wizard", "taxonomy"])
-      for (const { readings, text } of readPack(name, tables).entries) {
-        const form = canonicalText(text, tables).sentences.join("\n");
-        const own = await hashOf(readings, tables);
-        assert.deepEqual([byForm.get(form) ?? own, byHash.get(own) ?? form], [own, form], text);
-        byForm.set(form, own);
-        byHash.set(own, form);
+  it("tells the entries of the packs apart as their canonical forms do", () => {
+    // stored-hashes.test.ts holds each stored hash to its entry's, so no entry is hashed again here.
+    const { packs } = JSON.parse(readRequired(join(dirname(packFolder("core")), "hashes.json"))) as StoredHashes;
+    const form = (name: string, id: string) => canonicalText(readPack(name, tables).entries.find((entry) => entry.id === id)!.text, tables).sentences;
+    const byHash = new Map<string, { name: string; id: string; gloss: string }>();
+    for (const [name, entries] of Object.entries(packs))
+      for (const [id, [own, gloss]] of Object.entries(entries)) {
+        const twin = byHash.get(own);
+        // One gloss has one form, so a pack is read only for two glosses under one hash.
+        if (twin && twin.gloss !== gloss) assert.deepEqual(form(name, id), form(twin.name, twin.id), `${name}: ${id} has the hash of ${twin.name}: ${twin.id}`);
+        byHash.set(own, { name, id, gloss });
       }
     assert.ok(byHash.size > 200);
   });

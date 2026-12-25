@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { formsOfJobs } from "../../../src/forms/inventory.js";
 import { call } from "../../../src/interpret/solve-clingo.js";
+import { warmSolver } from "../../../src/interpret/solve-warm.js";
 import { designCost, RANKED_TERMS, treeDesign } from "./cost.js";
 import { fixtureDesign } from "./fixture-design.js";
 import { familyDimensions, type Paradigm } from "./dimensions.js";
@@ -10,6 +11,14 @@ import { splitForm, type Cell, type CellState, type SetSpace } from "./form-spac
 import { treeRates } from "./frequency.js";
 import { currentTerms, familyInput, movesProgram, searchMoves, splitRuns, treeJudge, units, type MoveInput, type Ranked } from "./moves.js";
 import type { Pinned } from "./pins.js";
+
+/** The tree's design, rates and cost, which every family's input is read from. */
+let tree: { design: ReturnType<typeof treeDesign>; table: ReturnType<typeof treeRates>; cost: ReturnType<typeof designCost> };
+before(warmSolver);
+before(() => {
+  const [design, table] = [treeDesign(), treeRates()];
+  tree = { design, table, cost: designCost(design, table) };
+});
 
 const SET = "parser.TOY";
 const pins: Pinned = { rules: new Set(["phonotactics", "orthography", "closed"]), jobs: [], forms: [] };
@@ -61,20 +70,17 @@ const names = (list: { name: string }[]) => list.map((f) => f.name);
 
 describe("the moves program", () => {
   it("counts each searchable family's current assignment as --cost does", async () => {
-    const design = treeDesign();
-    const table = treeRates();
-    const cost = designCost(design, table);
-    const searchable = familyDimensions(design).filter((d) => !d.notSearchable).map((d) => d.family);
+    const searchable = familyDimensions(tree.design).filter((d) => !d.notSearchable).map((d) => d.family);
     assert.ok(searchable.length >= 7);
     for (const family of searchable) {
-      const want = cost.families.find((f) => f.name === family)!.terms;
-      const got = await currentTerms(familyInput([family], { design, table, cost }));
+      const want = tree.cost.families.find((f) => f.name === family)!.terms;
+      const got = await currentTerms(familyInput([family], tree));
       assert.deepEqual(got, Object.fromEntries(RANKED_TERMS.map((t) => [t, want[t]])), family);
     }
   });
 
   it("counts the members the engines move with a swap as --cost does", async () => {
-    const input = familyInput(["hooks"]);
+    const input = familyInput(["hooks"], tree);
     const set = "parser.HOOK_EXTRA_NOUN";
     const [there = "", withIt = ""] = formsOfJobs(input.design.inventory, set, ["there", "withIt"]);
     const raw = await call(`${movesProgram(input)}\n:- not move(swap("${set}","there","withIt")).`, 0, []);
