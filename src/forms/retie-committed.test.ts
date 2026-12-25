@@ -14,8 +14,9 @@ import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-co
 const members: { job: string; form?: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
 const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
-assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
-[concrete.form, named.form] = [named.form!, concrete.form!];
+/** The two endings as the tree spells them, before the test trades them. */
+const [CONCRETE, NAMED] = [concrete.form!, named.form!];
+[concrete.form, named.form] = [NAMED, CONCRETE];
 
 const { defaultFormInventory, formOfJob } = await import("./inventory.js");
 const { formsMap, readSpellingInventory, spellingInventory } = await import("./map.js");
@@ -27,8 +28,12 @@ const { respellSourceForms } = await import("./retie-source.js");
 const { respellCompoundsCsv } = await import("./retie-data.js");
 const { tryParseWord } = await import("../parse/try-parse.js");
 const { readData } = await import("../repo-paths.js");
+const { written } = await import("./test-spelling.js");
 
-const CORPUS = ["zazozon dezahol vowurol.", "yel zalazun vehohel.", "zazozon vowurol ul blohahal.", "zual hwuval zexual dazozoln."];
+/** A text as it reads after the trade. */
+const traded = (text: string): string => written(text, ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"]);
+
+const CORPUS = ["zazozon dezahol vowurol.", "yel zalazun vehohel.", "zazozon vowurol ul blohahal.", "zual hwuval zexual dazozoln."].map((text) => written(text));
 const from = readSpellingInventory();
 const to = spellingInventory(FORM_TABLES, readData("closed-words.csv"), readData("lexicon-overlays.csv"));
 const map = formsMap("HEAD", "0".repeat(40), from, to, (parser) => partIndex(CORPUS, parser));
@@ -46,28 +51,28 @@ const SHAPES: readonly [shape: string, words: readonly [old: string, next: strin
 
 describe("the closed-form retie of a trade committed to the tree", () => {
   it("moves the endings and the hooks made of them, and reads no old word it cannot", () => {
-    assert.equal(formOfJob(ctx.source.inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "concrete"), "l");
-    assert.equal(formOfJob(ctx.source.inventory, "parser.HOOK_EXTRA_NOUN", "from"), "ul");
+    assert.equal(formOfJob(ctx.source.inventory, "parser.WORD_ENDING_CONSTRUCTIONS", "concrete"), CONCRETE);
+    assert.equal(formOfJob(ctx.source.inventory, "parser.HOOK_EXTRA_NOUN", "from"), written("ul"));
     assert.deepEqual(mapProblems(map, ctx), []);
   });
 
   for (const [shape, words] of SHAPES) {
     it(`respells ${shape} on a page, in an agent summary, in a fixture's line and in a source literal`, () => {
-      for (const [old, next] of words) {
+      for (const [old, next] of words.map(([before, after]) => [written(before), traded(after)] as const)) {
         assert.equal(tryParseWord(next, tree)?.raw, next, `the traded grammar reads ${next}`);
         const page = (word: string) => [`In prose, \`${word}\`.`, "", `<!-- Agent summary: \`${word}\` is a word. -->`, "", "```ageben", word, "```", ""].join("\n");
         const respelled = respellMarkdownForms(page(old), ctx);
         assert.deepEqual([respelled.text, respelled.lines], [page(next), []]);
         const literal = (word: string, name: string) => `const a = "${name} ${word}.";\n`;
-        const source = respellSourceForms(literal(old, "zazozon"), "x.ts", ctx);
-        assert.deepEqual([source.text, source.lines], [literal(next, "zazozol"), []]);
+        const source = respellSourceForms(literal(old, written("zazozon")), "x.ts", ctx);
+        assert.deepEqual([source.text, source.lines], [literal(next, traded("zazozol")), []]);
       }
     });
   }
 
   it("moves a name's English with the word that spells it, a name instance too", () => {
-    const { changes } = respellMarkdownForms("`dazozoln` `zahelan` `zwuzel`", ctx);
-    assert.deepEqual([...nameMoves(changes, ctx)], [["Azozon", "Azozol"], ["Ahelan", "Ahelal"]]);
+    const { changes } = respellMarkdownForms(written("`dazozoln` `zahelan` `zwuzel`"), ctx);
+    assert.deepEqual([...nameMoves(changes, ctx)], [["Azozon", "Azozol"], ["Ahelan", "Ahelal"]].map(([before, after]) => [written(before!), traded(after!)]));
   });
 
   it("respells a hook compound's row by its parts, the stem as the parts join", () => {
@@ -75,17 +80,17 @@ describe("the closed-form retie of a trade committed to the tree", () => {
     const result = respellCompoundsCsv(text, ctx);
     assert.deepEqual(result.lines, []);
     const stems = new Map(result.changes.filter((change) => change.column === "stem").map((change) => [change.from, change.to]));
-    assert.deepEqual(["owurolal", "owurolel", "owurolul", "owurolol", "owuroluel"].map((stem) => stems.get(stem)), ["owuronan", "owuronen", "owuronun", "owuronon", "owuronuen"]);
+    assert.deepEqual(["owurolal", "owurolel", "owurolul", "owurolol", "owuroluel"].map((stem) => stems.get(written(stem))), ["owuronan", "owuronen", "owuronun", "owuronon", "owuronuen"].map(traded));
   });
 
   it("spells a resume on the stem of the word before it, and an old word's ending where the traded grammar reads another", () => {
-    assert.equal(respellWords("zazozon vowurolul. zazozor vowurol dawul.", ctx), "zazozol vowuronun. zazozor vowuron dawun.");
+    assert.equal(respellWords(written("zazozon vowurolul. zazozor vowurol dawul."), ctx), traded("zazozol vowuronun. zazozor vowuron dawun."));
   });
 
   it("lists a word neither grammar reads that holds a moved spelling, and no other", () => {
-    const result = respellMarkdownForms("`zazozon zwl vowurol zzam.`", ctx);
-    assert.equal(result.text, "`zazozol zwl vowuron zzam.`");
-    assert.deepEqual(result.lines.map(({ level, text: word }) => [level, word]), [["review", "zwl"]]);
-    assert.match(result.lines[0]!.detail, /^no word before the move or after it, and it holds a moved spelling \(parser\.WORD_ENDING_CONSTRUCTIONS\.concrete l → n/);
+    const result = respellMarkdownForms(`\`${written("zazozon")} zw${CONCRETE} ${written("vowurol")} zzam.\``, ctx);
+    assert.equal(result.text, `\`${traded("zazozol")} zw${CONCRETE} ${traded("vowuron")} zzam.\``);
+    assert.deepEqual(result.lines.map(({ level, text: word }) => [level, word]), [["review", `zw${CONCRETE}`]]);
+    assert.match(result.lines[0]!.detail, new RegExp(`^no word before the move or after it, and it holds a moved spelling \\(parser\\.WORD_ENDING_CONSTRUCTIONS\\.concrete ${CONCRETE} → ${NAMED}`));
   });
 });
