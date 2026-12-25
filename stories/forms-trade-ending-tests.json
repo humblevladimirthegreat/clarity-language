@@ -139,6 +139,20 @@
         "shared": true,
         "step": "rebase",
         "usd": 1.08
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",
