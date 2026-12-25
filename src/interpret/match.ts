@@ -458,6 +458,15 @@ function boundFits(query: Detail, target: Term, state: State, at: string): boole
 }
 
 /**
+ * Whether two lists speak of one bound set: a query's bound is the target's too ({@link boundFits}), and a target's own is
+ * asked for, but on *someone* (`zexar blohahal`, *someone at the house*), who is someone with no bound as well.
+ */
+function sameBound(query: Extract<Term, { kind: "list" }>, target: Extract<Term, { kind: "list" }>, state: State, at: string): boolean {
+  if (query.bound) return boundFits(query.bound, target, state, at);
+  return !target.bound || (target.values["ending"] === ENDING.resume && !target.members.length);
+}
+
+/**
  * A turn person as its site names it: a speaker, listener or `we` term (R4a-7), or a name (its root, as a call's party
  * is written). Undefined for any other term, or when the site names no one.
  */
@@ -551,6 +560,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
             target.members.length === query.members.length &&
             (target.values["ending"] === ENDING.resume) === (query.values["ending"] === ENDING.resume) &&
             sameRank(query, target) &&
+            sameBound(query, target, state, at) &&
             query.members.every((m, i) => termMatch(m, target.members[i]!, state, `${at}/${i}`)) &&
             sharedMatch(query.sharedDetails ?? [], target.sharedDetails ?? [], state, `${at}/shared`),
         ) || tryIn(state, () => inverseRatio(query, target, state, at)) || leftUnnamed(query, target, state)

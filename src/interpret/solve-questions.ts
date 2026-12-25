@@ -542,9 +542,10 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   const always = p.ownMay ? /^always\((.*)\) :- (.*)$/.exec(rule) : null;
   // *Everyone walks* says that every person does: the same rule over everyone (row 88) holds one over a kind (row 8).
   const everyone = rule.replace(/^(holds\(.*\)) :- holds\(isa\(X,[^ ]*\)\),/, "$1 :- any(X),");
-  // *Always* says *always except when it rains* too (restrictors.md#always-hual).
-  const listed = /^always\((except\(.*\))\) :- (.*)$/.exec(rule);
-  const said = [rule, ...(everyone === rule ? [] : [everyone]), ...(listed ? [`always(${splitAtom(listed[1]!).args[0]}) :- ${listed[2]}`] : []), ...(always ? [`always(may(${always[1]})) :- ${always[2]}`] : [])];
+  // *Always* says *always except when it rains* too (restrictors.md#always-hual), and *always* and *never* say the same
+  // of any stretch of time (hooked-joins.md#hooked-joins-time).
+  const part = /^(always)\((except\(.*\))\) :- (.*)$/.exec(rule) ?? /^(always|never)\((within\(.*\))\) :- (.*)$/.exec(rule);
+  const said = [rule, ...(everyone === rule ? [] : [everyone]), ...(part ? [`${part[1]}(${splitAtom(part[2]!).args[0]}) :- ${part[3]}`] : []), ...(always ? [`always(may(${always[1]})) :- ${always[2]}`] : [])];
   const states = (id: string): boolean => said.some((r) => statesRule(id, r));
   const statesRule = (id: string, asked: string): boolean => {
     const name = JSON.stringify(id);

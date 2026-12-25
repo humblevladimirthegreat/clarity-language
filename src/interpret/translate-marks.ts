@@ -12,10 +12,15 @@
  * - **A topic said as a spelling** (spans-as-words.md#mention): `mention(E)`, E the marker's ending. On a noun phrase the
  *   marker is in the term itself.
  * - **A person with their people** (plurality.md#associative, plurality.md#person-role-x): `with(P)`.
+ * - **The clause a later one replaces** in one sentence (`A xam el B`, hooks.md#discourse-hooks): `replaced(T)`, written
+ *   by the clause list.
+ * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
+ *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
+ *   answers only a question that does.
  */
 import { frontText, HOSTED } from "../forms/leaf-front.js";
 import { hookVowelsText } from "../forms/hook-members.js";
-import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
 import { throughAntecedent } from "./steps.js";
@@ -77,6 +82,26 @@ function joinMark(t: Term): string[] {
   return [...(t.values["ending"] === ENDING.named ? ["phrase"] : []), ...(t.values["series"] === SERIES.anythingBut ? ["rest"] : [])];
 }
 
+/** The as-of pair's two words by the end of their keys (as-of.md#as-of): a real snapshot, and one you don't claim. */
+const LEDGER = ":as-of.ledger";
+const BOOKMARK = ":as-of.bookmark";
+
+/** The marks of a claim's as-of pairs, resumed ones through the snapshot they take. */
+function asOfMarks(claim: Claim, text: (t: Term) => string): string[] {
+  return claim.details.flatMap((d) => {
+    if (!d.hosted || !(d.key.endsWith(LEDGER) || d.key.endsWith(BOOKMARK))) return [];
+    const snapshot = text(throughAntecedent(d.hosted));
+    return [`asof(${snapshot})`, ...(d.key.endsWith(BOOKMARK) && d.words[0]!.pos === ROLE.adverb ? [`would(${snapshot})`] : [])];
+  });
+}
+
+/**
+ * Whether a statement's mark keeps an atom of it from a question that lacks the mark: `would(H)` any atom, since nobody
+ * claims it of now, and `asof(H)` one that is no plain claim (`residue(T)`, `want(H, T)`), since its word is measured
+ * from that snapshot and the question's from now.
+ */
+export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || (!plain && mark.startsWith("asof("));
+
 /** The marks of a reading's words, `own` the channel on your own claim. */
 function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own: Frame | undefined): string[] {
   // Your own channel, a holder's or another inside the holder's view (row 53); with none stated, the one carried here.
@@ -108,6 +133,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     cause && (hinged ? "mechanism" : cause.hosted && `make(${text(cause.hosted)})`),
     ...degrees.map((d) => `degree(${d.values["degree"]!.toLowerCase()})`),
     mention?.ending && `mention(${mention.ending.toLowerCase()})`,
+    ...asOfMarks(reading.claim, text),
     ...people,
   ].filter((m) => m !== undefined);
 }

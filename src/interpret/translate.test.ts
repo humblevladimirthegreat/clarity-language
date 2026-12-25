@@ -189,8 +189,10 @@ describe("translate: encoding", () => {
     assert.deepEqual(darl.left, []);
     assert.match(darl.program, /^holds\(ezuyo\(z\(alazu\),d\(cl\(ehohe\(z\(odoze\),w\(dt\("hookJob:extraNoun","em",sp\("a"\),w\)\)\)\)\)\)\) :- /m);
     assert.deepEqual(program("zuwen vehohel.").left, []);
-    // A hooked join's bound has no row yet: its *I* link is used with the list (hooked-joins.md#hooked-joins), and the list is reported dropped.
-    assert.deepEqual(program("doxar bluwen vuzuvem.").left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", 'list joinSeries:and "doxar bluwen"']);
+    // So does one that bounds a hooked join (hooked-joins.md#hooked-joins), the bound a detail of the one it leaves unnamed.
+    const forMe = program("doxar bluwen vuzuvem.");
+    assert.deepEqual(forMe.left, []);
+    assert.match(forMe.program, /^detail\(ls\("t:0\.0",d\),dt\("word:hookedJoin","doxar bluwen",sp\("a"\),w\)\) :- /m);
   });
 
   it("row 64: the sentence after a speech-act verb is its object, as the verb with `darth` writes it", () => {

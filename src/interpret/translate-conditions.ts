@@ -81,7 +81,7 @@ function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: O
   const restrictor = frames.restrictor?.values;
   const always = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.concrete;
   const often = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.abstract;
-  if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || denied)) return undefined;
+  if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || frames.restrictor.hosted || denied)) return undefined;
   if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return undefined;
   if (mayOver && (denied || frames.hinge || body.length)) return undefined;
   return { gloss, denied, noun, named, orCond, orOut, cond, condFrames, always, often };

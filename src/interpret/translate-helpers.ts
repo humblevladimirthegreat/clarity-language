@@ -25,7 +25,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
-  "mark", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere",
+  "mark", "asof", "would", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */

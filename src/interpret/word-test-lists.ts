@@ -29,6 +29,8 @@ const LIST_ROLES = ["subject", "object", "extraNoun", "verb", "adjective", "adve
 const list = (series: readonly string[], ...endings: NonNullable<Slot["endings"]>): Slot => ({ roles: [...LIST_ROLES], set: "parser.JOIN_SERIES", roots: [...series], endings });
 /** A stand-in's vowel says what the next sentence is, and its ending how much of the content that is. */
 const STAND_IN: Slot = { roles: ["subject", "object", "extraNoun"], set: "parser.JOIN_SERIES" };
+/** The hooks before a clause that add to the one before it or say it another way, and take nothing back. */
+const KEEPS_BOTH: Slot = { kind: "hook", job: ["discourse"], vowels: ["open", "back", "openBack", "openFront"] };
 const IFF = members("overlay.clauseHinge", "iff", "iffEnough", "iffNeeded");
 
 const STRENGTH = { why: "the ending grades your evidence, and the claim is the same", quotes: [{ anchor: "evidentiality.md#evidence-strength", quote: "Strength grades your evidence. It doesn't say how sure you feel or how likely the event is." }] } as const;
@@ -63,6 +65,9 @@ export const HARMLESS_WORDS: readonly HarmlessWord[] = [
   { slot: { roles: ["act"], endings: ["named"] }, change: "both", why: "a call says who you are talking to, and claims nothing", quotes: [{ anchor: "speech-moves.md#vocative", quote: "A call only says who you're talking to, and it doesn't change what the sentence claims." }] },
   { slot: { kind: "hook", job: ["discourse"], vowels: ["open"] }, change: "removal", why: "the clause after it is claimed beside the first, as after the join alone", quotes: [{ anchor: "hooks.md#discourse-hooks", quote: "After `al` you stand behind both claims." }] },
   { slot: list(["and"], "named"), change: "swap", to: { roles: ["joiner"], set: "parser.JOIN_SERIES", root: "and" }, why: "a sequence with a denied clause orders nothing; with none, the program holds the order", quotes: [{ anchor: "clause-sequence.md#clause-sequence", quote: "A clause with `vul` names something that didn't happen, so `xan` beside it puts nothing in order. It just tells you both things." }] },
+  { ...among(KEEPS_BOTH), why: "each hook says how its clause goes with the one before, and both stay claimed", quotes: [{ anchor: "hooks.md#discourse-hooks", quote: "After `al` you stand behind both claims." }, { anchor: "hooks.md#rather", quote: "B is a better way to say A, and both words describe the *same* thing, so `ol` adds no extra member the way `al` does." }] },
+  { slot: KEEPS_BOTH, change: "swap", to: { kind: "hook", job: ["discourse"], vowels: ["close"], endings: ["concrete", "abstract"] }, why: "an exception takes out only what it names from the clause before, and claims its own", quotes: [{ anchor: "hooks.md#discourse-hooks", quote: "It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands." }] },
+  { slot: KEEPS_BOTH, change: "swap", to: { kind: "hook", job: ["discourse"], vowels: ["front"], endings: ["resume"] }, why: "a hook back to the main line leaves both clauses standing", quotes: [{ anchor: "discourse-hooks.md#discourse", quote: "`el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing." }] },
   { slot: { roles: ["joiner"], family: ["number"] }, change: "removal", why: "a number on a point of a talk has no part in the sentence", quotes: [{ anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "None of these is part of the sentence's own roles, unlike `/ɡ/` *the second page* or `/h/` *three times*." }] },
   { slot: { roles: ["joiner"], family: ["content"], endings: ["named"] }, change: "removal", why: "a topic word says what the talk is about, and claims nothing", quotes: [{ anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." }] },
   { slot: { family: ["writingSpan"], bracket: ["("] }, change: "removal", why: "an aside is a remark apart from the sentence", quotes: [{ anchor: "spans.md#asides-th", quote: "That’s why you can drop the aside and the sentence means the same." }] },
@@ -89,7 +94,4 @@ export const KNOWN_WORDS: readonly KnownWord[] = [
   ...known("zazozon vowurol thovam blarl zalazun vehohel.", among({ bl: true, set: "parser.JOIN_SERIES", endings: ["standInLocked"] })),
   ...known("gagugom zerl zalazun vezuyol.", among({ ...STAND_IN, endings: ["standInLocked"] }), among({ ...STAND_IN, endings: ["standInOpen"] })),
   ...known("zazozon vezuyol darm zalazun vehohel.", ...between({ ...STAND_IN, endings: ["standInLocked"] }, { ...STAND_IN, endings: ["standInOpen"] })),
-  // ── A hook ──
-  ...known("zazozon vozuyel haxual blozulul.", ...["lx", "mx"].map((seam) => ({ slot: { roles: ["adverb"], seam } as Slot, change: "swap" as const })), { slot: { roles: ["adverb"], set: "parser.JOIN_SERIES" }, change: "swap", to: { roles: ["adverb"], seam: "rx" } }),
-  ...known("zazozon varuyol xam al zalazun vehohel.", { slot: { kind: "hook", job: ["discourse"] }, change: "swap" }),
 ];

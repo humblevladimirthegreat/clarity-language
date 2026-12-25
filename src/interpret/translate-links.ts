@@ -131,12 +131,14 @@ export function linkedListener(tr: Translator, t: Term, ctx: Ctx): string | unde
  * R4d-7 (in-clause-hooks.md#hook-resume): a point-back hook adds the extra-noun detail of the hook it resumes, with this
  * hook's vowels and that hook's ending (`-l` where no extra-noun hook named the landmark: a hooked join's, a hosted
  * `bl-` word), on the resumed landmark's own term, so *there* is the same place. The details
- * go in the claim's term and in the claim the pool keeps for it, so a question is matched against them too.
+ * go in the claim's term and in the claim the pool keeps for it, so a question is matched against them too. So does the
+ * time a *before that* linker gives ({@link beforeThat}).
  */
 export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): Detail[] {
   // The reading's own claim, or a copy of it with one term put in (a denied verb, a list member).
   if (claim.details !== reading.claim.details) return [];
   return reading.links.flatMap((l) => {
+    if (l.key === "unit:linker" && l.to && l.values?.["series"] === SERIES.rankLess) return [beforeThat(l)];
     const own = l.kind === "hookResume" ? l.words[0] : undefined;
     const resumed = l.resumed?.words[0];
     if (!own || !resumed || !l.resumed?.hosted || own.family.kind !== "hook" || resumed.family.kind !== "hook") return [];
@@ -148,6 +150,15 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     invariant(job !== undefined, `no extra-noun hook in the column of ${own.raw} on ${ending}`);
     return [{ ...l.resumed, words: [{ ...writtenAs(resumed, memberText("parser.HOOK_EXTRA_NOUN", job)), family: { kind: "hook", members: extraNounMembers(job) } }], details: undefined, frames: undefined }];
   });
+}
+
+/**
+ * When `xuon` puts its sentence (verb-and-stance-joins.md#combining-verb-clause-and-stance-joins: "`xuon` tells what
+ * happened earlier"): before what the sentence it links to says. So *before that, he never sang* denies nothing of now.
+ * {@link Translator.term} writes the pointer as that sentence's own claim.
+ */
+function beforeThat(l: Link): Detail {
+  return { kind: "time", construction: l.key, key: l.key, anchor: l.anchor, words: l.words, values: {}, hosted: { kind: "pronoun", word: l.words[0]! } };
 }
 
 /**
@@ -478,8 +489,13 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
     tr.leave(outer, ok);
     return true;
   }
-  // A closed join says that nothing else happened (joins.md#join-endings), which only a question with one asks for.
-  if (closedClauses(root)) writeMarks(tr, outer, { reading: outer, id, subst: new Map(), asserted: false, out }, new Set([closedMark(memberText("form.roleLetter", ROLE.joiner))]));
+  // A closed join says that nothing else happened (joins.md#join-endings), which only a question with one asks for. A
+  // withdrawing hook says that its clause stands in place of the one before (hooks.md#discourse-hooks).
+  const ctx: Ctx = { reading: outer, id, subst: new Map(), asserted: false, out };
+  writeMarks(tr, outer, ctx, new Set([
+    ...(closedClauses(root) ? [closedMark(memberText("form.roleLetter", ROLE.joiner))] : []),
+    ...members.flatMap((m) => (gone.has(m.id) ? [`replaced(${tr.claim(m.claim, { ...ctx, reading: m })})`] : [])),
+  ]));
   tr.use(...clauseLists(root), ...outer.frames);
   tr.useSharedLinks();
   const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));

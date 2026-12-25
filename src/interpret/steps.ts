@@ -132,7 +132,16 @@ export function oneOf(term: Term): boolean {
  * set-joins.md#set-joins-with-one-item-or-none).
  */
 export function unnamedMember(term: Term): term is ListTerm {
-  if (term.kind !== "list" || term.values["ending"] !== ENDING.resume || term.parts.length !== 1 || term.bound || term.sharedDetails?.length || term.values["plural"]) return false;
+  return unnamed(term) && !term.bound;
+}
+
+/** An {@link unnamedMember} in a hook's bound: `zexar blohahal`, *someone at the house* (hooked-joins.md#hooked-joins). */
+export function boundMember(term: Term): term is ListTerm {
+  return unnamed(term) && !!term.bound;
+}
+
+function unnamed(term: Term): term is ListTerm {
+  if (term.kind !== "list" || term.values["ending"] !== ENDING.resume || term.parts.length !== 1 || term.sharedDetails?.length || term.values["plural"]) return false;
   return term.values["series"] === SERIES.and ? !term.members.length : term.values["series"] === SERIES.not && term.members.length > 0;
 }
 

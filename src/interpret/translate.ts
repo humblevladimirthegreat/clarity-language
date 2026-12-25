@@ -25,7 +25,7 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet } from "./steps.js";
+import { asMember, claimMemberLists, collective, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
@@ -353,9 +353,15 @@ export class Translator {
         for (const m of t.members) this.resume(m, ctx);
         const text = `ls(${holderId(ctx)},${place})`;
         this.consts.set(t, text);
-        // A hooked join's bound has no row yet, so the list is written without it; an *I* as its landmark (`doxar
+        // Someone in a hook's bound (`zexar blohahal`, hooked-joins.md#hooked-joins) is the list's own term, whose bound
+        // the matcher compares; a join that speaks of everyone in the bound is dropped. An *I* as the landmark (`doxar
         // bluwen`) is the turn's speaker, all its link with no `to` says (here-there.md#deixis).
+        if (boundMember(t)) {
+          this.write(t);
+          this.witness(ctx, `detail(${text},${this.detail(t.bound!, ctx)})`, "detail");
+        }
         const landmark = t.bound?.hosted;
+        if (landmark) this.resume(landmark, ctx);
         if (landmark?.kind === "speaker") this.use(...ctx.reading.links.filter((l) => l.kind === "speaker" && !l.to && l.words.includes(landmark.word)));
         return text;
       }
@@ -381,6 +387,9 @@ export class Translator {
         if (part) return `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : [])].join(",")})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked sentence's own term
         // (`sentenceTerm`), nested and not claimed again, as the forward stand-in's dependent is written.
+        const linked = ctx.reading.links.find((l) => l.kind === "linker" && l.words.includes(t.word) && l.to);
+        const earlier = linked && this.plainTerms.get(linked.to!);
+        if (earlier) return `cl(${earlier})`;
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);
         const content = back?.to ? this.byId.get(back.to) : undefined;
         if (back && content && content !== ctx.reading) {
