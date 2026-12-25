@@ -1,6 +1,6 @@
 {
   "autoReload": true,
-  "ceiling": 70,
+  "ceiling": 80,
   "cloudCap": null,
   "contextThreshold": null,
   "focusEpic": null,
@@ -11,10 +11,10 @@
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
-  "reload": false,
+  "reload": true,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": "2026-12-25T03:00:00.000Z",
+  "stopAt": "2026-12-25T09:00:00.000Z",
   "stories": null,
-  "transport": "process"
+  "transport": "session"
 }
