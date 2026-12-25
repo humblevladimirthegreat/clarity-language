@@ -9,7 +9,7 @@
  *   it, and `notyet(T)` beside it.
  * - On `/w/` before one adjective (`zazozon dogozel wawum guzemel vayebel.`) the stage grades that adjective's detail,
  *   `still(Adj)`, as row 61's `able(V, Adj)` does.
- * The ending grades how settled the stage is and stays out of the term. A channel of your own that covers the word
+ * The ending grades how settled the stage is: a mark beside the claim (row 100, translate-marks.ts), no part of the term. A channel of your own that covers the word
  * stays row 30's, in the notes. Any other frame beside the word (a say word under it is row 6's), a carried holder or
  * supposition, an ability vowel and a list claim stay left.
  */

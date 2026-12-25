@@ -1,10 +1,10 @@
 /**
- * Rows 84 and 85 (cause.md#mechanism, cause.md#make): CAUSE, the stance word `thewom`, which no term encodes. Right
+ * Rows 84 and 85 (cause.md#mechanism, cause.md#make): CAUSE, the stance word `thewom`. Right
  * before a hinge on the same `/b/` (`thewom thahum blerulal`, `thewom thohem blarl …`), the reading is that hinge's
  * own: *if*, *only if*, *iff* (rows 5 to 7), *because* (row 10) and a `bl-` noun or name as its condition (row 21).
  * With its own `bl-` word and no hinge (*make*, `zalazun vezuyol thewom blazozon.`), the outcome is the plain claim.
- * Neither row writes a term for the mechanism or the causer. CAUSE beside any other frame, after a hinge, before any
- * other hinge, or over a clause with no hinge has no row.
+ * The mechanism and the causer are marks beside the claim (row 100, translate-marks.ts). CAUSE beside any other
+ * frame, after a hinge, before any other hinge, or over a clause with no hinge has no row.
  */
 import type { Frame, Reading } from "./types.js";
 import type { Frames, Why } from "./translate-types.js";

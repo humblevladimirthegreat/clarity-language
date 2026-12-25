@@ -8,6 +8,7 @@ import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } fr
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { evenIf } from "./translate-although.js";
+import { markRows } from "./translate-marks.js";
 import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
 import { detailNumber } from "./value.js";
 import { thingKind } from "./translate-numeric.js";
@@ -102,6 +103,7 @@ export function sayNoLonger(tr: Translator, reading: Reading, phase: Frame): voi
     const r = fillRule(rule, { values: { S: term } });
     tr.rule(ctx, r.head, r.body, r.kind);
   }
+  markRows(tr, reading, { ...frames, phase }, ctx);
   tr.use(phase);
   for (const v of tr.visited) tr.use(...v.frames.filter((f) => f.key === "slot:newMember"));
   const parts = tr.visited.flatMap((v) => readingParts(v, v === reading));

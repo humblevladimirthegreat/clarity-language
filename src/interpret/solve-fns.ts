@@ -24,6 +24,7 @@ import { hookedClaims } from "./translate-phrase-hooks.js";
 import { recastActionOf, recastUnderwayOf } from "./translate-recast.js";
 import { reciprocalOf } from "./translate-reciprocal.js";
 import { phaseOf } from "./translate-phase.js";
+import { markRows } from "./translate-marks.js";
 import { ownActOf, sentenceTerm } from "./translate-speech-acts.js";
 import { channelFacts, groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
 
@@ -65,6 +66,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   hits,
   itemRules,
   marginRows,
+  markRows,
   softWeRows,
   memberClaimsOf,
   motiveRow,

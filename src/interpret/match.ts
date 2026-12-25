@@ -20,7 +20,7 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
-import { detailNumber, inRange, numberRange, marginOf, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, eventPart, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -201,7 +201,8 @@ const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some
  * The stage a phase word on `/w/` gives its adjective (already-still-yet.md#stage-of-change), by the first part of its
  * gloss: `wawum guzemel` is *still*.
  */
-const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "overlay:phasal:nextDescriber")?.values["gloss"]?.split(".")[0];
+const stageFrame = (d: Detail): Frame | undefined => d.frames?.find((f) => f.key === "overlay:phasal:nextDescriber");
+const stage = (d: Detail): string | undefined => stageFrame(d)?.values["gloss"]?.split(".")[0];
 
 /**
  * The ability vowel on an adjective (can-and-cant.md#ability): built into it or `oda` on `/w/` before it, which the
@@ -224,8 +225,11 @@ const claimAbility = (claim: Claim): string | undefined => {
  */
 const takesFrom = (d: Detail): boolean => ["instead", "except"].includes(phraseHookOf(d) ?? "");
 
-/** A detail that says *almost*. */
-const almost = (d: Detail): boolean => marginOf(d)?.name === "almost";
+/**
+ * Whether each target detail that takes something back of the word it grades (`hedgeOf`: *almost*, *sort of*, an error
+ * bound, the mention marker) is asked too: such a word is not said on its own.
+ */
+const hedgesAsked = (query: readonly Detail[], target: readonly Detail[]): boolean => target.every((t) => !hedgeOf(t) || query.some((q) => hedgeOf(q) === hedgeOf(t)));
 
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
@@ -236,6 +240,9 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   // An adjective that is not yet or no longer so does not say the adjective, and a stage asked for is the stage stated.
   const [asked, stated] = [stage(query), stage(target)];
   if (asked !== stated && (asked || stated === "not-yet" || stated === "no-longer")) return false;
+  // An end of the settled-to-passing scale is asked for by its ending; the middle `-m` is the best guess of whoever is not sure (knowing.md#when-unsure).
+  const grade = stageFrame(query)?.values["ending"];
+  if (grade !== undefined && grade !== ENDING.abstract && grade !== stageFrame(target)?.values["ending"]) return false;
   // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
   // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
   if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;
@@ -278,7 +285,10 @@ function meetsRange(query: Detail, target: Detail, state: State, at: string): bo
   const value = wordValue(word);
   const { first, second } = stated.range;
   if (!value || ((first.infinite || second.infinite) && value.kind !== "scalar")) return false;
-  if (inRange(value, stated.range) !== true) return false;
+  // Every amount an error bound leaves open must meet it: both its ends, and no end the range leaves out between them.
+  const bound = boundRange(target);
+  const between = (end: End): boolean => !!bound && !!end.value && inRange(end.value, stated.range) === false && against(end.value, { value: bound[0] })! >= 0 && against(end.value, { value: bound[1] })! <= 0;
+  if (![value, ...(bound ?? [])].every((v) => inRange(v, stated.range) === true) || between(first) || between(second)) return false;
   const rest = (query.details ?? []).filter((d) => d.kind !== "range");
   if (!detailsSubset(rest, target.details ?? [], state, at)) return false;
   state.switches.push("infer");
@@ -287,12 +297,11 @@ function meetsRange(query: Detail, target: Detail, state: State, at: string): bo
 
 /**
  * Every query detail has a matching target detail. An aside asks nothing (spans.md#asides-th: "you can drop the aside
- * and the sentence means the same"), so a query's aside needs no match. A target's *almost* (`hruwul`, `wruwul`,
- * special-values.md#special-number-as-verb-and-adverb) falls short of what it grades, so it says only what is asked
- * with *almost* too, and so does what a hook takes something from ({@link takesFrom}).
+ * and the sentence means the same"), so a query's aside needs no match. A target's hedge ({@link hedgesAsked})
+ * says only what is asked with it too, and so does what a hook takes something from ({@link takesFrom}).
  */
 function detailsSubset(query: readonly Detail[], target: readonly Detail[], state: State, at: string, skip?: (q: Detail) => boolean): boolean {
-  if (target.some(almost) && !query.some(almost)) return false;
+  if (!hedgesAsked(query, target)) return false;
   if (!target.filter(takesFrom).every((t) => query.some((q) => tryIn(state, () => detailMatch(q, t, state, at))))) return false;
   return query.every((q, i) => q.kind === "aside" || skip?.(q) || target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
 }

@@ -92,6 +92,15 @@ A reading can be in the program without one of its parts. `droppedParts` (`src/i
 
 A word the claim is the same without (a degree word such as *very*, the unpicked marker) is not reported. To write a part that is reported, give it a row; the report then goes by itself.
 
+## Marks
+<a id="marks"></a>
+
+Some words add to a claim and change nothing the claim's term holds: when the event was, how settled a want or a stage is, how the outcome comes about. Each writes a mark on its reading, `mark(Id, M) :- on(Id).` (row 100, `src/interpret/translate-marks.ts`). A question with the word asks for the mark too, so only a reading that carries it answers *yes* (`src/interpret/solve-marks.ts`); a question without the word is answered by the claim alone. To take in another such word, add its mark to `marksOf`: a mark needs no rule and no matcher change.
+
+- **Two times never clash.** LIVE writes `present` and MEMORY `past`, and `apart(Q, P)` keeps the clash rules from setting a claim of one time against a denial of the other. A reading with no channel may be of either time, so it clashes with both, and it answers no question about one.
+- **The middle of a scale writes no mark.** `-m` is what a speaker who is not sure uses, so a question on `-m` takes any of the three endings for a *yes*.
+- **A word that takes something back is no mark.** *Sort of*, an error bound, *almost* and the mention marker change what is claimed, so they are in the term, and `hedgeOf` (`src/interpret/value.ts`) names them for `match()`.
+
 ## Encoding
 
 - **One predicate.** A claim is `holds(T)` with every claim term inside it, and a classification is `holds(isa(X, K))`, so a step rule can name the kind as a variable; one `holds/1` keeps the rules one line each, and a predicate per root, which grounds faster, waits until a consumer needs the speed.
@@ -104,8 +113,8 @@ A word the claim is the same without (a degree word such as *very*, the unpicked
 The generic rules are in every program. `fits(Q, P)` is a fact computed before solving: `match(Q, P)` succeeds, so P says at least Q.
 
 ```prolog
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 ```
@@ -128,7 +137,7 @@ Membership and closed universal to instance always run in a solver job, since th
 
 Code and rows name these items by number (*Holders row 4*, *say row 6*).
 
-- **Row 1. A holder's view** is `holds(view(H, T))`, never `holds(T)`. One holder's views clash through the generic rules, wrapped: `clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).` and its `fits` form; two holders differ in `H` and never clash, and a view never clashes with your claim (`src/interpret/solve.test.ts`).
+- **Row 1. A holder's view** is `holds(view(H, T))`, never `holds(T)`. One holder's views clash through the generic rules, wrapped: `clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).` and its `fits` form; two holders differ in `H` and never clash, and a view never clashes with your claim (`src/interpret/solve.test.ts`).
 - **Row 3. Who the holder is.** The reader gives the party (`Frame.party`), the term the word gets in a role, and the row switches on its kind.
 - **Row 4. Inference inside one view.** The holder's own stated rules run inside the view, each term wrapped; your own rules and claims never reach a view.
 - **Row 5. A say word** is `holds(say(Who, Part, Reach, Answer, Ending, T)) :- on(Id).` and no `holds(T)`: every say word is wrapped, consent too (`src/interpret/translate.test.ts`). The answers are `a` (permission), `o` (requirement), `u` (ban) and `e` (*their call*). Pair reach `e` on `z` / `d` / `b` keeps its `bl-` word as a seventh argument, `to(X)`.

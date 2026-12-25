@@ -34,9 +34,10 @@ describe("translate: the phase row (row 72, already-still-yet.md#stage-of-change
     assert.equal(await ask(["zazozon vowurol."], "yel zazozon havem vowurol."), "unknown");
   });
 
-  it("the ending grades the stage and is no part of its term", async () => {
+  it("the ending grades the stage as a mark beside its term (row 100)", async () => {
     assert.match(tr("zazozon haver vowurol.").program, /^holds\(already\(owuro\(z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.equal(await ask(["zazozon haver vowurol."], "yel zazozon havel vowurol."), "yes");
+    assert.equal(await ask(["zazozon haver vowurol."], "yel zazozon havel vowurol."), "unknown");
+    assert.equal(await ask(["zazozon haver vowurol."], "yel zazozon havem vowurol."), "yes");
   });
 
   it("*not yet* denies the event, with `notyet(T)` beside the denial", async () => {

@@ -99,16 +99,4 @@ export const KNOWN_WORDS: readonly KnownWord[] = [
   // ── A hook ──
   ...known("zazozon vozuyel haxual blozulul.", ...["lx", "mx"].map((seam) => ({ slot: { roles: ["adverb"], seam } as Slot, change: "swap" as const })), { slot: { roles: ["adverb"], set: "parser.JOIN_SERIES" }, change: "swap", to: { roles: ["adverb"], seam: "rx" } }),
   ...known("zazozon varuyol xam al zalazun vehohel.", { slot: { kind: "hook", job: ["discourse"] }, change: "swap" }),
-  // ── The rest ──
-  // A live claim is present and a remembered one past, and the program holds no time.
-  ...known("zazozon thevum vowurol.", { slot: LIVE, change: "removal" }, { slot: MEMORY, change: "removal" }, ...between(LIVE, MEMORY), ...between(LIVE, TIMELESS), ...between(MEMORY, TIMELESS)),
-  ...known("verulal thubol th+50.", { slot: { roles: ["stance"], body: { markers: ["ra"], special: false } }, change: "removal" }),
-  ...known("zuwen thalor vowurol.", among({ set: "overlay.want" })),
-  ...known("zuwen thagor vowurol.", among({ set: "overlay.plan" })),
-  ...known("zuwen thoger vowurol.", among({ set: "overlay.decision" })),
-  ...known("zazozon huvur vowurol.", ...["already", "still", "noLonger"].map((job) => among(members("overlay.phasal", job, `${job}Lasting`, `${job}ForNow`))), among(members("overlay.phasal", "notYet", "notYetSure", "notYetMaybeNever"))),
-  ...known("zazozon vowurol thahum blerulal.", { slot: { set: "overlay.cause" }, change: "removal" }),
-  // The one person and that person with their people are one term.
-  ...known("zuwen vowurol.", ...between(members("closed.pronoun", "speaker", "topic"), members("closed.pronoun", "meAndMine")), ...between(members("closed.pronoun", "listener", "topic"), members("closed.pronoun", "youAll"))),
-  ...known("glegol z<kimchi> gamezem.", { slot: { set: "overlay.mention" }, change: "both" }),
 ];

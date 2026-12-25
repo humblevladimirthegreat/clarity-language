@@ -3,7 +3,7 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
 import { type ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { boundRange, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
@@ -25,6 +25,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
+  "mark", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -97,11 +98,21 @@ export function valueText(value: NumberValue): string {
 // ── Ranges ──────────────────────────────────────────────────────────────────
 
 /** The range a number detail carries in its nested `range` detail (R1-7): the ends as said, the range, and its term. */
-export function detailRange(detail: Detail): { ends: [LexWord, LexWord]; range: Range; text: string } | undefined {
+export function detailRange(detail: Detail): { values: [string, NumberValue][]; range: Range; text: string } | undefined {
   const stated = numberRange(detail);
+  const bound = stated ? undefined : boundRange(detail);
+  if (bound) {
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", "toward");
+    const [low, high] = bound.map(valueText) as [string, string];
+    return { values: [[low, bound[0]], [high, bound[1]]], range: { first: { value: bound[0] }, second: { value: bound[1] }, hook }, text: `rng(${low},${high},${name(hook)})` };
+  }
   if (!stated) return undefined;
   const [first, second] = stated.ends;
-  return { ...stated, text: `rng(${valueTerm(first)},${valueTerm(second)},${name(stated.range.hook)})` };
+  const values = stated.ends.flatMap((end): [string, NumberValue][] => {
+    const value = wordValue(end);
+    return value ? [[valueTerm(end), value]] : [];
+  });
+  return { values, range: stated.range, text: `rng(${valueTerm(first)},${valueTerm(second)},${name(stated.range.hook)})` };
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -256,9 +267,13 @@ export function stackedNounHinge(z: Extract<Term, { kind: "thing" }>): NounHinge
 }
 
 /** A join word's series and ending. */
+/** Whether a stance number says how likely the claim is (`th+70`, `thral`), and not where it is from (`th_N`, `th#N`; number-roles.md#number-as-stance-by-marker). */
+const isLikelihood = (f: Frame): boolean => ["+", "-"].includes((f.words[0] && wordStem(f.words[0])?.marker) ?? "");
+
 /**
- * R4c-8 (D8): the channel on your own claim (no holder) and any stance numbers beside it (`th_N`, `th#N`, `th@+95`,
- * `th-e-`), when they are the reading's only frames; undefined otherwise.
+ * R4c-8 (D8): the channel on your own claim (no holder) and any numbers beside it that say where it is from (`th_N`,
+ * `th#N`), when they and a likelihood, which stays the reading's `likely` frame (R3-7), are the reading's only frames;
+ * undefined otherwise.
  */
 export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Frame> } | undefined {
   if (reading.frames.some((f) => f.key === "xFamily:holder")) return undefined;
@@ -270,7 +285,7 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
   // Row 72: so is a phase word (translate-phase.ts).
   const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key] && !PHASE_KEYS.has(f.key) && f.key !== "overlay:mirative:stance" && f.key !== "hookJob:zone");
   if (!rest.every((f) => f.key === "lexReading:number:stance" && !f.inner?.length)) return undefined;
-  return { channel, frames: new Set([channel, ...rest]) };
+  return { channel, frames: new Set([channel, ...rest.filter((f) => !isLikelihood(f))]) };
 }
 
 /**

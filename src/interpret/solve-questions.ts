@@ -4,6 +4,7 @@ import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
 import { normalize } from "./normalize.js";
 import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
+import { marked } from "./solve-marks.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { detailRange, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { inRange } from "./value.js";
@@ -47,7 +48,7 @@ function rangeDetail(term: Term | undefined): Detail | undefined {
 
 /**
  * Whether a stated claim answers the question: {@link match}, with a range on a question noun decided by
- * {@link inRange} against the target noun's count (row 12) and left out of the match. A speaker or listener term fits
+ * {@link inRange} against the target noun's count (row 12) and left out of the match; two ranges are matched as said. A speaker or listener term fits
  * only its own turn's, from the translation's sites (a question has no turn). `sayStands` (solve-say.ts) fits a say
  * word's act to the act it asks about the same way.
  */
@@ -60,6 +61,8 @@ export function fitsQuestion(question: Claim, target: Claim, options: SolveOptio
     if (!range || qt?.kind !== "thing") continue;
     const tt = t.roles[r];
     if (tt?.kind !== "thing") return undefined;
+    // A range stated is no one count: match() compares the two ranges as they are said.
+    if (rangeDetail(tt)) continue;
     const count = tt.details.find((d) => detailNumber(d) && !detailRange(d));
     const value = count && wordValue(detailNumber(count)!);
     if (!value || inRange(value, detailRange(range)!.range) !== true) return undefined;
@@ -216,7 +219,7 @@ export function hits(model: Model, p: Ready): GoalHits {
     ...members.flatMap((m) => andListHits(model, p, m, at)),
     ...lists.map((key) => orListHits(model, p, key, wrap)),
     ...goal.rules.filter((r) => !ofList.has(r)).flatMap((r) => ruleHits(model, p, r, at)),
-  ];
+  ].map((h) => marked(model, p.translation, p.qid, h));
   const held = parts.length > 0 && parts.every(isHeld);
   const all = (pick: (h: Hits) => string[]): string[] => [...new Set(parts.flatMap(pick))];
   return { held, yes: held ? all((h) => h.yes) : [], by: held ? all((h) => h.by) : [], no: all((h) => h.no), switches: [...new Set(parts.flatMap((h) => h.switches))], parts };
@@ -492,8 +495,8 @@ function sameTerm(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
 
 const NOT_ALL = /^clash\(notall\(("(?:[^"\\]|\\.)*")\)\) :- (.*)\.$/;
 
-/** The facts a channel writes on the asked reading (rows 57 and 93), which no question asks for. */
-const CHANNEL_DATA = ["via", "source", "at"];
+/** The facts a channel writes on the asked reading (rows 57 and 93), which no question asks for, and its marks (row 100), which `marked` asks. */
+const READING_DATA = ["via", "source", "at", "mark"];
 
 /** What a rule of the goal is asked beside: the goal, the question's wrap, and the log's program lines. */
 type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link brought}). */ brought: ReadonlySet<string>; wrap: Wrap | undefined; lines: ReadonlySet<string> };
@@ -532,7 +535,7 @@ function brought(goal: Goal): Set<string> {
  */
 function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
-  if (CHANNEL_DATA.some((f) => rule.startsWith(`${f}(${JSON.stringify(p.qid)},`))) return [];
+  if (READING_DATA.some((f) => rule.startsWith(`${f}(${JSON.stringify(p.qid)},`))) return [];
   if (at.brought.has(rule)) return [];
   const qid = JSON.stringify(p.qid);
   const always = p.ownMay ? /^always\((.*)\) :- (.*)$/.exec(rule) : null;

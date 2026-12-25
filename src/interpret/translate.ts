@@ -28,7 +28,7 @@ import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, hedgeOf, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
@@ -51,6 +51,7 @@ import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone } from "./translate-closed.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
+import { exceptAnchor, gradeOf, markRows, timeRules } from "./translate-marks.js";
 import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
@@ -80,8 +81,8 @@ const VIEW_SAY_TITLE = "Say words inside a holder's view (R4a-13).";
 
 const GENERIC = [
   "% Generic rules (docs/meta/solver.md).",
-  "clash(P) :- holds(P), holds(neg(P)).",
-  "clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).",
+  "clash(P) :- holds(P), holds(neg(P)), not apart(P, P).",
+  "clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).",
   "holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).",
   "fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).",
   "used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).",
@@ -209,6 +210,8 @@ export class Translator {
    * part, and this that the program holds it: a part it lacks is reported dropped (`droppedParts`).
    */
   readonly wrote = new Set<object>();
+  /** Row 100: what each reading's words say beside its claim (translate-marks.ts). */
+  readonly marks = new Map<ReadingId, ReadonlySet<string>>();
   /** The kind word of the current reading's universal: a pronoun that resumes it is bound by the universal (no row yet). */
   bound = new Set<LexWord>();
   readonly accounting = new Map<ReadingId, { parts: Part[]; used: ReadonlySet<object> }>();
@@ -385,7 +388,11 @@ export class Translator {
       case "blank":
         return "blank";
       case "literal": {
-        const text = `lit(${str(t.payload)})`;
+        // A mentioned loan is its spelling, or its name's (spans-as-words.md#mention), and not what it means.
+        const mention = t.details?.find((d) => d.key === "lexReading:mention");
+        if (mention) this.write(mention);
+        const lit = `lit(${str(t.payload)})`;
+        const text = mention ? `mention(${name(mention.values["ending"]!.toLowerCase())},${lit})` : lit;
         this.individuals.set(text, t);
         return text;
       }
@@ -434,7 +441,7 @@ export class Translator {
         if (range || wordValue(number)) this.writeNumber(detail);
         if (range) {
           this.ranges.set(range.text, range.range);
-          range.ends.forEach((end) => this.value(end));
+          range.values.forEach(([end, value]) => this.values.set(end, value));
           this.witness(ctx, `count(${text},${range.text})`, "count");
         } else if (wordValue(number)) this.witness(ctx, `count(${text},${this.value(number)})`, "count");
         continue;
@@ -499,7 +506,8 @@ export class Translator {
     const able = detailAbility(detail);
     // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
     const stage = detailPhase(detail);
-    const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : stage ? wrapText({ kind: "phase", name: stage }, plain) : plain;
+    const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
+    const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : staged ? (gradeOf(detail.frames![0]!, staged) ?? staged) : plain;
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
@@ -526,7 +534,7 @@ export class Translator {
       if (!range) return this.detail(d, own);
       this.writeNumber(d);
       this.ranges.set(range.text, range.range);
-      range.ends.forEach((end) => this.value(end));
+      range.values.forEach(([end, value]) => this.values.set(end, value));
       return `dt(${str(d.key)},${range.text})`;
     });
     return `kd(${kind},w(${details.join(",")}))`;
@@ -544,7 +552,8 @@ export class Translator {
       // An adjective graded by `wewem` claims only the match (relations.md#likeness): `kd(K, w(Likeness))`,
       // so *about as big as a house* never answers *is big*.
       // Row 94: so does one *almost* or *barely* so (`zazozon wruwul gonumul.`), its margin in place of the likeness.
-      const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness" || marginOf(l)) : []));
+      // And one that fits in part (`waburom`, very-and-slightly.md#grading-a-quality).
+      const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness" || marginOf(l) || hedgeOf(l) === "partly") : []));
       const held = [...t.details.filter((d) => d.hosted), ...likeness];
       if (held.length) return `kd(${thingKind(this, t)},w(${held.map((d) => this.detail(d, ctx)).join(",")}))`;
       return thingKind(this, t);
@@ -596,7 +605,7 @@ export class Translator {
    * One rule with its `fired` twin and a `used` line per premise. `head` is the `holds` argument (or the whole atom when
    * `pred` is not `holds`); `C`, the conclusion `fired` names, is the `holds` argument or the atom.
    */
-  rule(ctx: Ctx, head: string, body: Literal[], kind: "holds" | "choice" | "clash" | "count" | "detail" | "via" | "source" | "at" | "always" | "never" | "likely" | "some" | "gate" = "holds", conclusion?: string): void {
+  rule(ctx: Ctx, head: string, body: Literal[], kind: "holds" | "choice" | "clash" | "count" | "detail" | "via" | "source" | "at" | "always" | "never" | "likely" | "some" | "gate" | "mark" = "holds", conclusion?: string): void {
     const on = `on(${ctx.id})`;
     const pred = kind === "holds" && ctx.choice ? "choice" : kind;
     if (ctx.gate && pred !== "gate") body = [...body, { atom: ctx.gate }];
@@ -676,9 +685,9 @@ export class Translator {
     for (const p of parts) this.wrote.add(p);
   }
 
-  /** Mark a number detail written as its value or its range, with the far end of the range. */
+  /** Mark a number detail written as its value or its range, with the far end of the range or its error bound. */
   writeNumber(detail: Detail): void {
-    this.write(detail, ...(detail.details ?? []).filter((d) => d.kind === "range"));
+    this.write(detail, ...(detail.details ?? []).filter((d) => d.kind === "range" || hedgeOf(d) === "bound"));
   }
 
   /** A frame and the stance list that denies it (`thul`): the list's own polarity frames are used with it. */
@@ -803,6 +812,7 @@ export class Translator {
     }
     // Row 99: with a hook between two phrases the reading makes the first of its claims, and the others beside it.
     const said = reading.claim;
+    reading.claim = exceptAnchor(this, reading, ctx) ?? said;
     const [first, ...hooked] = hookedClaims(this, reading, frames, ctx) ?? [];
     if (first) reading.claim = first.claim;
     ctx.marks = first?.marks;
@@ -931,6 +941,7 @@ export class Translator {
   closeReading(r: Checked, bare: boolean): void {
     const { reading, frames, ctx, own, wrapped, carriedNotional, talk } = r;
     if (own) this.use(...own.frames);
+    markRows(this, reading, frames, ctx, own?.channel);
     this.use(r.carriedChannel);
     const denied = mayDenied(reading);
     this.use(frames.may, frames.mayHost, frames.likely, frames.cause, ...frames.standalone, ...noteFrames(frames));
@@ -1422,7 +1433,8 @@ export class Translator {
     const word = frame.words[0];
     const stem = word && wordStem(word);
     const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
-    if (!word || !stem || (word.ending !== ENDING.concrete && word.ending !== ENDING.abstract)) return bad;
+    // With a figure any ending still gives a likelihood: a named level (`th@+95`), or the one before (`th=+70`).
+    if (!word || !stem || (!stem.groups.length && word.ending !== ENDING.concrete && word.ending !== ENDING.abstract)) return bad;
     if (stem.marker === "+" && !stem.groups.length && word.ending === ENDING.concrete && (stem.digitlessExp === "e" || stem.digitlessExp === "0e")) {
       ctx.deny = stem.digitlessExp === "0e";
       return true;
@@ -1460,6 +1472,7 @@ export class Translator {
       ...section("Members, from claimMemberLists().", [...this.facts]),
       ...section("Pairs of a hinge over two sets, from everyHingeMembers().", [...this.pairs.keys()].map((id) => `pair(${id}).`)),
       ...section("Everyone: who the log names, and `else` for whoever it does not.", everyone(this)),
+      ...section("Times, from the channels: a claim of one time never clashes with a denial of the other.", timeRules(this)),
       ...section("Compound and prefix heads, from compoundHeads() and prefixHeads().", [...new Set(heads)]),
       ...section("Number order, from compareValues().", numbers),
       ...section("Closed world.", candidates),
@@ -1513,5 +1526,5 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     dropped.restore();
     restore();
   }
-  return { program, readings: t.readings, terms: t.terms, asked: t.asked, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

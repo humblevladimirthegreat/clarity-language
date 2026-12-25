@@ -195,6 +195,8 @@ export type Translation = {
   holders: Map<string, string>;
   /** Each reading in the program: its parts and the ones its rows used (all of them, or it would be in `left`). */
   accounting: Map<ReadingId, { parts: Part[]; used: ReadonlySet<object> }>;
+  /** Row 100: what each reading's words say beside its claim, which a question with them asks for (translate-marks.ts). */
+  marks: ReadonlyMap<ReadingId, ReadonlySet<string>>;
   /** A reading's turn persons as the program writes them (`sp("a")`, `listener(0)`), for {@link match}'s sites. */
   site: (reading: ReadingId) => TermSite;
   /** R4e-1: each conditional term, bare, with its reading. */

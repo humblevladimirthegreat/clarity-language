@@ -265,6 +265,41 @@ export function numberRange(detail: Detail): { ends: [LexWord, LexWord]; range: 
   return { ends: [first, second], range: { first: end(first), second: end(second), hook: span.words[0]!.raw } };
 }
 
+/** The error bound on a count (`wruabal`, stacked-markers.md#stacked-markers), a detail of the count it grades: its number word. */
+const errorBound = (d: Detail): LexWord | undefined => {
+  const word = d.hosted ? undefined : detailNumber(d);
+  return word && numberMarkerIdentity(wordStem(word)!.marker) === "errorBound" ? word : undefined;
+};
+
+/**
+ * The amounts a count with an error bound may be, lowest and highest: `wruabal grazal`, *five give or take one*, is 4 to
+ * 6. A plain bound is in the units of its figure, one in percent is a share of the figure, and one in points is in the
+ * points of a figure in percent. Undefined with no bound, or one its figure does not take.
+ */
+export function boundRange(detail: Detail): [NumberValue, NumberValue] | undefined {
+  const word = detail.details?.map(errorBound).find((w) => !!w);
+  const figure = word && detailNumber(detail);
+  const value = figure && wordValue(figure);
+  // The bound's own digits, read as a plain count's.
+  const by = word && numberValue({ ...wordStem(word)!, marker: "+" });
+  if (value?.kind !== "scalar" || by?.kind !== "scalar" || (by.percent === "points" && !value.percent)) return undefined;
+  const off = by.percent === "percent" ? (Math.abs(value.value) * by.value) / 100 : by.value;
+  return [{ ...value, value: value.value - off }, { ...value, value: value.value + off }];
+}
+
+/**
+ * What a detail takes back of the word it grades, so the graded word is not said on its own: *almost* (`hruwul`,
+ * `wruwul`), `waburom` (*sort of*: "the adjective after it fits in part", very-and-slightly.md#grading-a-quality), an
+ * error bound (`wruabal`), and the mention marker (`glegol`), which speaks of the spelling and not of what it names
+ * (spans-as-words.md#mention). Undefined for a detail that takes nothing back.
+ */
+export function hedgeOf(detail: Detail): "almost" | "partly" | "bound" | "mention" | undefined {
+  if (marginOf(detail)?.name === "almost") return "almost";
+  if (detail.values["degree"] === "sortOf") return "partly";
+  if (detail.key === "lexReading:mention") return "mention";
+  return errorBound(detail) ? "bound" : undefined;
+}
+
 /** Where a value sits against one end: negative below, zero at, positive above; undefined when they do not order. */
 export function against(value: NumberValue, end: End): number | undefined {
   if (end.infinite) return -end.infinite;

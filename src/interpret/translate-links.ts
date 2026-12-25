@@ -58,6 +58,14 @@ export function withdrawn(lines: readonly string[], ids: ReadonlySet<ReadingId>)
   return lines.filter((l) => !off.has(l));
 }
 
+/** O-3: the readings whose `ul` / `um` points to `prior`, each with the link its hook makes. */
+export function exceptionsTo(tr: Translator, prior: ReadingId): { hook: Link; reading: Reading }[] {
+  return [...tr.byId.values()].flatMap((reading) => {
+    const hook = reading.links.find((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""));
+    return hook ? [{ hook, reading }] : [];
+  });
+}
+
 /**
  * O-3: the members an exception names against `list`, the universal or list term in one of `prior`'s roles: each named
  * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`.
@@ -67,10 +75,9 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   if (!claim) return [];
   const roles = CLAIM_ROLES.filter((r) => claim.roles[r] === list);
   const out: string[] = [];
-  for (const r of tr.byId.values()) {
-    if (!r.links.some((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""))) continue;
+  for (const { reading } of exceptionsTo(tr, prior)) {
     for (const role of roles) {
-      const t = r.claim.roles[role];
+      const t = reading.claim.roles[role];
       for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
         const x = throughAntecedent(m);
         if (x.kind !== "thing" || !x.named) continue;

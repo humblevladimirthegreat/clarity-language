@@ -28,6 +28,7 @@ import { isPerson, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, oneWorld } from "./solve-clingo.js";
+import { marked } from "./solve-marks.js";
 import { namesElse } from "./translate-closed.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -360,7 +361,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   const switches = new Set<SolveSwitch>();
   if (whyF) whyFillers(model, p, asked, { options, querySite, found, switches });
   for (const held of whyF ? [] : model.holds) {
-    if (negOf(held) !== undefined || namesElse(held)) continue;
+    if (negOf(held) !== undefined || namesElse(held) || !marked(model, p.translation, p.qid, { yes: [held], by: [], no: [] }).yes.length) continue;
     const source = p.translation.terms.get(held);
     if (!source || source.reading === p.qid) continue;
     const targetSite = p.translation.site(source.reading);

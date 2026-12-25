@@ -55,15 +55,15 @@
 % t:8.9 = ha1
 
 % Generic rules (docs/meta/solver.md).
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 % A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.
-clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
-clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
+clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).
+clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P), not apart(view(H, Q), view(H, P)).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
 clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
@@ -296,12 +296,16 @@ holds(view(we(16),neg(eba(z(listener(16)))))) :- on("t:0.17").
 fired("t:0.17",view(we(16),neg(eba(z(listener(16)))))) :- on("t:0.17").
 never(view(we(16),eba(z(listener(16))))) :- on("t:0.17").
 fired("t:0.17",never(view(we(16),eba(z(listener(16)))))) :- on("t:0.17").
+mark("t:0.17",past) :- on("t:0.17").
+fired("t:0.17",mark("t:0.17",past)) :- on("t:0.17").
 % t:0.18
 on("t:0.18").
 via("t:0.18",memory) :- on("t:0.18").
 fired("t:0.18",via("t:0.18",memory)) :- on("t:0.18").
 holds(view(we(16),eba(z(listener(16))))) :- on("t:0.18").
 fired("t:0.18",view(we(16),eba(z(listener(16))))) :- on("t:0.18").
+mark("t:0.18",past) :- on("t:0.18").
+fired("t:0.18",mark("t:0.18",past)) :- on("t:0.18").
 % t:0.19
 on("t:0.19").
 via("t:0.19",clues) :- on("t:0.19").
@@ -489,6 +493,8 @@ via("t:8.8",clues) :- on("t:8.8").
 fired("t:8.8",via("t:8.8",clues)) :- on("t:8.8").
 holds(view(azozo,uduru(z(alazu)))) :- on("t:8.8").
 fired("t:8.8",view(azozo,uduru(z(alazu)))) :- on("t:8.8").
+mark("t:8.8",present) :- on("t:8.8").
+fired("t:8.8",mark("t:8.8",present)) :- on("t:8.8").
 % t:8.9
 on("t:8.9").
 via("t:8.9",clues) :- on("t:8.9").
@@ -505,3 +511,15 @@ fits(i("t:0.19",1),owuro(z(azozo))).
 fits(owuro(z(azozo)),i("t:0.19",1)).
 fits(i("t:0.19",2),eruvo(z(azozo))).
 fits(eruvo(z(azozo)),i("t:0.19",2)).
+
+% Times, from the channels: a claim of one time never clashes with a denial of the other.
+time(past). time(present).
+timed(R) :- mark(R, T), time(T).
+said(C, T) :- fired(R, C), mark(R, T), time(T).
+undated(C) :- fired(R, C), not timed(R).
+undated(C) :- said(C, past), said(C, present).
+dated(C, T) :- said(C, T), not undated(C).
+apart(P, P) :- dated(neg(P), T), dated(P, U), T != U.
+apart(Q, P) :- dated(neg(Q), T), dated(P, U), T != U, fits(Q, P).
+apart(view(H, P), view(H, P)) :- dated(view(H, neg(P)), T), dated(view(H, P), U), T != U.
+apart(view(H, Q), view(H, P)) :- dated(view(H, neg(Q)), T), dated(view(H, P), U), T != U, fits(Q, P).
