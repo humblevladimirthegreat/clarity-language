@@ -312,6 +312,9 @@ export const grammar = {
           program: "Row 1 with the content clause's blank as the constant `blank` (`zazozon vanam derl zar vowurol.`: `ana(z(azozo), d(cl(e,owuro(z(blank)))))`); a blank under `darl` keeps its other reading",
         },
       },
+      truth: [
+        { says: "{A} vanam derl zar {P}.", truth: { fact: "knowsWho", who: "A", claim: { any: "X", of: "people", holds: { does: "P", who: "X" } } }, cite: { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "If the outer sentence has a blank of its own, that blank is the main question and the inner one stays with `derl`: `yel zar vanam derl zar vowurol.` is *Who knows who walks?* Under a statement, `derl` plus a blank is a [reported question](/questions#embedded-whether): the whole sentence is a statement, with no `yel` at its start." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },

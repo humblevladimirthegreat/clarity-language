@@ -326,6 +326,10 @@ export const grammar = {
           program: "The reader's `to` is the most recent content of the vowel's kind (`a` a statement, `e` a question, `o` an instruction, `u` *not* / *lest*): an earlier sentence by its act word, or a dependent a stand-in of that vowel fills. The role's term is that sentence's own term (row 64) as a nested clause, not asserted, as a forward stand-in's dependent is written: `cl(T)`, `cl(neg(T))` for a denied sentence, and `cl(grp(Id, K))` for a joined one, `K` the stand-in's role. A content that is no statement carries the stand-in's vowel, `cl(V, T)` with `V` `o`, `e` or `u`, forward or back, so *told to sit* never answers *said that … sits*. Nothing is claimed again (`zalazun vehohel. zazozon vezuyol darth.`: `ezuyo(z(azozo), d(cl(ehohe(z(alazu)))))`)",
         },
       },
+      truth: [
+        { says: "{A} {P}. {B} vezuyol darth.", truth: { all: [{ does: "P", who: "A" }, { fact: "says", who: "B", claim: { does: "P", who: "A" } }] }, cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "Nothing follows it, so the sentence ends as usual and the content is not said again." } },
+        { says: "{A} {P}. {B} {Q} thahum blarth.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "reason", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }] }, cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "The word stands for all of it, as it was said." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "To point back instead, end the stand-in in `-rth`." },
@@ -433,6 +437,9 @@ export const grammar = {
           program: "The reader marks the content clause with the word's series vowels (`named` on the clause term). The translator writes the clause in `sa(V, cl(T))`, `V` the vowels, in the role the word fills, and claims nothing of `T` (`zazozon vayebel daorn zahelan vehohel.`: `ayebe(z(azozo), d(sa(ao, cl(ehohe(z(ahela))))))`; `gagugom zarn zalazun vehohel.`: `isa(sa(a, cl(ehohe(z(alazu)))), agugo)`). So the nine nouns give nine terms, none of them the bare `cl(T)` that `darl` and an `-rn` verb write (row 64), and `match()` fits the clause only to one the same word names: a confirmation is no denial, and a statement no plain *that* clause",
         },
       },
+      truth: [
+        { says: "{A} vayebel darn {B} {P}.", truth: { fact: "seesStatement", who: "A", claim: { does: "P", who: "B" } }, cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "What's new is the ending `-rn`." },
@@ -484,6 +491,12 @@ export const grammar = {
             program: "Beside row 64's verb term, the act itself: `varn` and `vaorn` claim the sentence after the verb, row 1's `holds(T) :- on(Id).` (`zuwen varn zalazun vehohel.`: `varn(z(sp(\"a\")), d(cl(ehohe(z(alazu)))))` and `ehohe(z(alazu))`, so *does Alazun sit?* is *yes*), and `vuorn` claims its denial, row 2's `holds(neg(T)) :- on(Id).` (`zuwen vuorn zalazun vehohel.`: *does Alazun sit?* is *no*), so the two turns clash, and a denial clashes with a plain claim of the sentence. `T` is the sentence's term as row 64 writes it, a first mention in it as its kind. Of a sentence with a denial on its verb, `varn` and `vaorn` claim the denial (`zuwen varn zalazun vehohel vul.`: `holds(neg(ehohe(z(alazu)))) :- on(Id).`, so *does Alazun sit?* is *no*) and `vuorn` claims the sentence undenied (`zuwen vuorn zalazun vehohel vul.`: `holds(ehohe(z(alazu)))`). Of a joined sentence, `varn` and `vaorn` claim the group (`zuwen varn zalazun vehohel xal zahelan veruvol.`: `holds(grp(\"t:0.0\",\"d\")) :- on(\"t:0.0\").`, so each clause is *yes*) and `vuorn` claims the group's denial, where every clause but one held denies the last. A standalone stance join on the sentence changes nothing of the claim (`zuwen varn zalazun thul vehohel.`: `ehohe(z(alazu))`). The other six verbs claim nothing of their sentence, and no verb does with another `/z/` (`zazozon vaorn zalazun vehohel.`) or with none (`varn zalazun vehohel.`): a reported act is no claim of yours. A question, a denied verb, a frame, wrap, channel, motive or MAY on the clause, a `/z/` of several speakers, and a sentence after the verb with a frame other than a first mention's or a standalone stance join's, or a list other than its verb's denial or the join between its clauses, stay row 64's alone. Left: an *or* sentence that your own act claims is asked only through its clauses (`zuwen varn zalazun vehohel xel zahelan veruvol.`, then `yel zalazun vehohel xel zahelan veruvol.`: *unknown*)",
           },
         },
+      ],
+      truth: [
+        { says: "{A} varn {B} {P}.", line: 64, truth: { fact: "states", who: "A", claim: { does: "P", who: "B" } }, cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "With someone else as the subject you report their act, and you claim nothing about the sentence yourself." } },
+        { says: "{A} vorn {B} {P}.", line: 64, truth: { fact: "orders", who: "A", claim: { does: "P", who: "B" } }, cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Without a subject, the verb leaves open who made the act: `varn zalazun vehohel.` is *It is stated that Alazun sits.* The other six verbs leave their sentence unclaimed, whoever the subject is." } },
+        { says: "yal zuwen varn {A} {P}.", line: 74, truth: { all: [{ does: "P", who: "A" }, { fact: "states", who: "S", claim: { does: "P", who: "A" } }] }, cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "With yourself as the subject (`zuwen`), three of these verbs make the act as you say them: `varn` and `vaorn` also claim the sentence after them, and `vuorn` claims that it is false." } },
+        { says: "yal zuwen vuorn {A} {P}.", line: 74, truth: { all: [{ not: { does: "P", who: "A" } }, { fact: "denies", who: "S", claim: { does: "P", who: "A" } }] }, cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "With yourself as the subject (`zuwen`), three of these verbs make the act as you say them: `varn` and `vaorn` also claim the sentence after them, and `vuorn` claims that it is false." } },
       ],
       status: "allowed",
       cite: [

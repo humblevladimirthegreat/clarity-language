@@ -189,6 +189,10 @@ export const grammar = {
           program: "Row 50 on each member, under the outer reading's `on(Id)`. A kept hook (rows 37, 41: `al`, `am`, `ol`, `om`, `ar`, `or`, `er`, `aol`, `aom`, `ael`, `aem`) goes to the notes on the member's id. A withdrawing hook (`el`, `em`, `ur`) leaves the member before it unwritten, with no `then` step that takes it (`zazozon vowurol xan el zalazun vezuvel.`: only `holds(ezuve(z(alazu))) :- on(\"t:0.0\").`). An excepting hook (`ul`, `um`) is row 42 with the member before it as the prior (`zazozon zalazun zal vewobol xan ul zalazun vewobol vul.`: `holds(ewobo(z(X))) :- member(ls(\"t:0.0/m0\",z),X,G), X!=alazu, on(\"t:0.0\").`). After a linker each hook takes its row as at the front (`zazozon vowurol. xahom al el zalazun vezuvel.`: `on(\"t:0.0\")` dropped, the linker's `cause` kept)",
         },
       },
+      truth: [
+        { says: "{A} {P} xam al {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }] }, cite: { anchor: "discourse-hooks.md#discourse-placements", quote: "On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, not before it, and before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* As at the front, a later clause can take a run of discourse hooks right after the join, each keeping its meaning: `zazozon vowurol xam al el zalazun vezuvel` is *Azozon walks, and additionally, instead, Alazun sleeps.*" } },
+        { says: "{A} {P}. xahom al {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "reason", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }] }, cite: { anchor: "discourse-hooks.md#discourse-placements", quote: "A hook right after the linker is a discourse hook too, inside the linker's reach: `xahom al zalazun vezuvel` is *Therefore, additionally, Alazun sleeps.* A run of hooks may follow the linker the same way: `xahom al el zalazun vezuvel` is *Therefore, additionally, instead, Alazun sleeps.* When one connective is enough, prefer plain `al …` or plain `xahom …`." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
@@ -433,6 +437,11 @@ export const grammar = {
           program: "Row 1 on the body; the hook goes to the notes; the prior reading is untouched",
         },
       },
+      truth: [
+        { says: "{A} {P}. al {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "After `al` you stand behind both claims." } },
+        { says: "{A} {P}. ol {A} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "`ol …` says the last claim again in other words:" } },
+        { says: "{A} {P}. er {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }] }, cite: { anchor: "discourse-hooks.md#discourse", quote: "**Compare with:** `el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "the vowels keep their meanings: add, say another way, replace, take out" },
@@ -515,6 +524,9 @@ export const grammar = {
       compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "replaceOpen", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { takes: ["edge:hook"], rules: [], noRule: true, withdraws: ["on(@to)"] },
+      truth: [
+        { says: "{A} {P}. em {B} {P}.", truth: { all: [{ does: "P", who: "B" }, { open: { does: "P", who: "A" } }] }, cite: { anchor: "discourse-hooks.md#discourse", quote: "`om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
@@ -572,6 +584,9 @@ export const grammar = {
       compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "exceptOpen", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { fn: "excepted" },
+      truth: [
+        { says: "zual {P}. um {A} {P} vul.", truth: { all: [{ not: { does: "P", who: "A" } }, { open: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } } }] }, cite: { anchor: "discourse-hooks.md#discourse", quote: "`om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
@@ -593,6 +608,9 @@ export const grammar = {
       compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "dropLast", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { takes: ["edge:hook"], rules: [], noRule: true, withdraws: ["on(@to)"] },
+      truth: [
+        { says: "{A} {P}. ur {B} {Q}.", truth: { all: [{ does: "Q", who: "B" }, { open: { does: "P", who: "A" } }] }, cite: { anchor: "discourse-hooks.md#discourse", quote: "`ur …` drops the last point:" } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },

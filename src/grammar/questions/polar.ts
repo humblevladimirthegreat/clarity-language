@@ -170,6 +170,13 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P}. yaol.", line: 34, truth: { does: "P", who: "A" }, cite: { anchor: "questions.md#polar-particle", quote: "To back up the statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol` with a period of its own." } },
+        { says: "{A} {P} vul. yaol.", line: 34, truth: { not: { does: "P", who: "A" } }, cite: { anchor: "polar-inventory.md#confirming-a-negative", quote: "`yaol` confirms the denial (*true: they didn’t*)." } },
+      ],
+      noTruth: [
+        { why: "These words give no yes or no. They take up or turn down an offer, turn the question itself down, or decline to answer, so they claim nothing of what was said.", line: 35 },
+      ],
       status: "allowed",
       cite: [
         { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },

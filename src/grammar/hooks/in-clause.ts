@@ -184,6 +184,9 @@ export const grammar = {
           program: "The resolve stage finds the landmark in the one store a hooked join's point-back reads too (`ResolveInfo.pointBacks`): the latest landmark, whatever named it (stacked vowels: the latest an extra-noun hook with the same vowels named, first). The reader's `to` is the sentence that names it, `Link.resumed` the detail that hosts it: the extra-noun hook's, or this hook's own where no extra-noun hook named it (a hooked join's landmark, a hosted `bl-` word). The clause gains `dt(\"hookJob:extraNoun\", V, L, w)`, V this hook's vowels with the resumed hook's ending (`-l` on its own detail) and L the resumed landmark's own term (its constant, `nm(R, b)` for a first mention), so *there* is the same house. Under a denial the detail stays inside the denied term. With no landmark in play (the place you both know), the reading stays `unused`",
         },
       },
+      truth: [
+        { says: "{A} {P} el blohahal. {B} {Q} er.", truth: { all: [{ does: "P", who: "A" }, { fact: "at", who: "A" }, { does: "Q", who: "B" }, { fact: "at", who: "B" }] }, cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "`er` is where something happens, and `oer` is where it's headed: `zalazun vowurol er.` has Alazun already at the house, walking around in it." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#hook-resume", quote: "after the verb, the hook points back to a landmark already named" },

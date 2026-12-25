@@ -114,6 +114,10 @@ export const grammar = {
           program: "The rows of the sentence with the aside dropped, with the same lines (`zazozon vowurol th(zalazun vezuvel).`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the aside's own words derive nothing, and the aside goes to `Translation.notes`. `translate()` takes every aside out of the log's readings before the first row and puts them back after the last, and `match()` asks nothing for an aside in a query. An aside that is the clause's predicate (`zodozel g(gerulol).`), an aside whose words do not parse, and every cite stay left",
         },
       },
+      truth: [
+        { says: "yal {A} {P} th({B} {Q}).", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }] }, cite: { anchor: "spans.md#asides-th", quote: "An aside takes its own act word, which may differ from the outer sentence’s, and with none it’s a statement." } },
+        { says: "{A} {P} th(yel {B} {Q}).", truth: { all: [{ does: "P", who: "A" }, { open: { does: "Q", who: "B" } }] }, cite: { anchor: "spans.md#asides-th", quote: "A question in an aside is one you wonder aloud: nobody answers it, and a reply answers the outer sentence." } },
+      ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces a span with the bare cite; an aside is taught later, at spans.md#asides-th, where the witness stands, so #writing can show none.",
       },

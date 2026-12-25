@@ -475,6 +475,11 @@ export const grammar = {
           program: "The row the body takes, with the same lines as with no act word (`yal zazozon vowurol.`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the act word goes to `Translation.notes`, as row 16 keeps `thul`. On a clause list (row 50) the word is the outer reading's alone (no member holds a copy), and it is used. `yel`, `yem`, `yol` and `yul` in a log stay left",
         },
       },
+      truth: [
+        { says: "yal {A} {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "singability.md#audible-start", quote: "A period already marks a statement, so adding `yal` doesn't change the meaning:" } },
+        { says: "yam {A} {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "firm-soft.md#firm-or-soft-act", quote: "`yam zazozon vowurol.` is still a statement that Azozon walks." } },
+        { says: "yar {A} {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "firm-soft.md#act-for-now", quote: "You say that Azozon walks, and you hold that until something better comes:" } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "The statement word is `yal`, but a period already marks a statement, so you usually leave `yal` out." },
@@ -684,6 +689,11 @@ export const grammar = {
           program: "The body takes its own rows; the link goes to `Translation.notes` (a linker's note is `linker(Word, To)`, its words and `to`). A topic word alone (`xazozon.`) writes only `on(Id)` and is not left. `xahom` (*therefore*, its link's `gloss`) between two plain claims (row 1, no frame, no list) adds row 10's `holds(cause(Prior, Next)) :- on(Id).` (`zazozon vowurol. xahom zalazun veruvol.`: `cause(owuro(z(azozo)), eruvo(z(alazu)))`), which row 11 can deny; every other linker is a note only. A topic pronoun's binding stays `anaphor:topic`, a carried frame the carry rows'",
         },
       },
+      truth: [
+        { says: "{A} {P}. xahom {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "reason", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }] }, cite: { anchor: "sentence-linkers.md#sentence-linkers", quote: "With `xahom`, Alazun's fighting is why Azozon runs." } },
+        { says: "{A} {P} vul. xugohul {A} {Q}.", truth: { all: [{ not: { does: "P", who: "A" } }, { does: "Q", who: "A" }] }, cite: { anchor: "sentence-linkers.md#sentence-linkers", quote: "After a denial, it blocks the claim that was denied, here *Alazun is sleeping*, and the next claim takes its place:" } },
+        { says: "{A:x} {B} {P}.", truth: { all: [{ does: "P", who: "B" }, { open: { does: "P", who: "A" } }] }, cite: { anchor: "sentence-linkers.md#continue-x-overview", quote: "Any other content word under `/x/` is a topic word: it names what you're about to talk about." } },
+      ],
       // The realizer writes a topic word where it writes a sentence linker, the sentence's one `/x/` word (`words.linkers`,
       // `LINKER_LINKS`, src/realize/link-linker.ts), by its root or its `-r` resume (`topicLeaf`).
       prefer: { preferSlot: "linker", realize: "topicLeaf" },

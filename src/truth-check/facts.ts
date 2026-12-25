@@ -55,6 +55,11 @@ export const FACTS = {
   // What is said and asked (src/grammar/hooks/discourse.ts, src/grammar/dependents/stand-in-vowels.ts, src/grammar/fill-ask.ts)
   says: { of: ["who", "claim"], says: "the person says that it is so" },
   knowsWhether: { of: ["who", "claim"], says: "the person knows whether it is so" },
+  knowsWho: { of: ["who", "claim"], says: "the person knows who it is that makes the claim so" },
+  states: { of: ["who", "claim"], says: "the person makes the statement that it is so" },
+  denies: { of: ["who", "claim"], says: "the person says that it is false" },
+  orders: { of: ["who", "claim"], says: "the person orders that it be so" },
+  seesStatement: { of: ["who", "claim"], says: "the person sees a statement that it is so" },
 
   // Parts, amounts and names (src/grammar/pronouns/, src/grammar/roles/, src/grammar/numbers/, src/grammar/compounds.ts)
   inTurn: { of: ["who", "to"], says: "the one goes ahead of the other" },
