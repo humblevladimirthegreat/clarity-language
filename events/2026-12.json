@@ -187028,5 +187028,480 @@
       "id": "hygiene-untangle-reports-find",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-25T14:41:44.429Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "argument-sakes-endings",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 9442,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:41:58.729Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-dead-exports-2",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 9443,
+    "subject": {
+      "id": "hygiene-dead-exports-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:42:00.383Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-reword-queue-pages",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 9444,
+    "subject": {
+      "id": "hygiene-reword-queue-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:42:01.776Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-split-conducting-backlog-tables",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 9445,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T15:30:25.717Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-rest",
+      "kind": "phase-started"
+    },
+    "seq": 9446,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T15:36:02.789Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 30.8
+      },
+      "finished": "3",
+      "id": "solver-truth-rest",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "cells": {
+          "opus/session": 30.8
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 30.8
+      }
+    },
+    "seq": 9447,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T15:36:05.778Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-25T15:36:05.736Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 66,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 9448,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-25T15:36:07.947Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T15:36:07.905Z",
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "taken-up"
+    },
+    "seq": 9449,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T15:36:15.068Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9450,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T15:36:16.863Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-rest",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 9451,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T15:36:16.893Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "run-started"
+    },
+    "seq": 9452,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:23:48.065Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "phase-started"
+    },
+    "seq": 9453,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:23:50.215Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.07
+      },
+      "finished": "1",
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 48
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "cells": {
+          "opus/session": 4.07
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.07
+      }
+    },
+    "seq": 9454,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:23:50.467Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "finishing"
+    },
+    "seq": 9455,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:23:50.513Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T16:23:50.497Z",
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "step-begun",
+      "main": "dad2e9c1cc3e63a69821922251d5d40b6f172e2f",
+      "step": "retro",
+      "tip": "5fda9e2cbee6ab2a5a70c985c1369282e2ebaf9c"
+    },
+    "seq": 9456,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:28:37.696Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 48
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 48
+        },
+        "cells": {
+          "opus/session": 1.87
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.87
+      }
+    },
+    "seq": 9457,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:28:37.727Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T16:28:37.714Z",
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "step-begun",
+      "main": "dad2e9c1cc3e63a69821922251d5d40b6f172e2f",
+      "step": "rebase",
+      "tip": "ac1a5e46e5cca81a4ae2c7f619456e6295a77dc2"
+    },
+    "seq": 9458,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:29:53.124Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 48
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 48
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9459,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:29:53.248Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T16:29:53.214Z",
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "step-begun",
+      "main": "dad2e9c1cc3e63a69821922251d5d40b6f172e2f",
+      "step": "merge",
+      "tip": "b232a1707485062bdd4509462f22a007b711952a"
+    },
+    "seq": 9460,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:29:54.044Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T16:29:54.015Z",
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "step-begun",
+      "main": "1a60d13c3854a696edff077f753e7545e99ca724",
+      "step": "fold",
+      "tip": "b232a1707485062bdd4509462f22a007b711952a"
+    },
+    "seq": 9461,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:29:55.162Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T16:29:55.139Z",
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "step-begun",
+      "main": "1a60d13c3854a696edff077f753e7545e99ca724",
+      "step": "cleanup",
+      "tip": "b232a1707485062bdd4509462f22a007b711952a"
+    },
+    "seq": 9462,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T16:29:55.805Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 127,
+        "lines": {
+          "backlog": {
+            "added": 157,
+            "moved": 0,
+            "removed": 10
+          },
+          "code": {
+            "added": 97,
+            "moved": 0,
+            "removed": 94
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 633,
+            "moved": 361,
+            "removed": 550
+          },
+          "other": {
+            "added": 211,
+            "moved": 0,
+            "removed": 188
+          },
+          "test": {
+            "added": 24,
+            "moved": 0,
+            "removed": 24
+          }
+        },
+        "lines_added": 1122,
+        "lines_modified": 438,
+        "lines_removed": 866
+      },
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "done"
+    },
+    "seq": 9463,
+    "subject": {
+      "id": "hygiene-split-conducting-backlog-tables",
+      "kind": "story"
+    }
   }
 ]
