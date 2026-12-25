@@ -13447,3 +13447,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm test -- (?:[^;&\n]|>&)*;[^\n]*npm run (?:-s )?verify/` or `phase-owner: bash /grammar-rows -- [^;&|]*--check[^;&|]*(?:2>&1)?;/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-208 Warn at a changed git scene file to record it before the commit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `c5874d90c`, `tips-from_hook-shell-reader.md` #3
+- **Cause:** in `hook-shell-reader` P3 changed `scripts/lib/git-scenes/optimize.ts` through a script and committed it (call 43) on `verify -- --changed --lints` and one test file; the full `verify` failed after 81 s on the stale recording, and a second one followed. The `runner-git` warning fires only on a `record-git` call, so it came after the failure (high confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `git-scene` warning, once per context, on an edit of `scripts/lib/git-scenes/*.ts` or a `git add` that names one with no `record-git` in the same command), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 40k weighted tokens and 1.8 critical-path minutes per run that changes a git scene
+- **Watch:** sessions that edit or `git add` a git scene file: whether they run `record-git` on its module and `git-answers.test.ts` before the commit, and whether a full `verify` still fails on a stale recording
+- **Harm:** the warning on a `git add` whose scene was already recorded by an earlier call, followed by a needless second recording
+- **Probe:** `edit scripts/lib/git-scenes/*.ts` or `bash /git add [^;&|]*scripts\/lib\/git-scenes\//`
+- **Status:** trial
+- **Runs:**
