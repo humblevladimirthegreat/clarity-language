@@ -11,6 +11,7 @@
  * point at; a normal reading passes through unchanged. No Node API: the browser entry exports equal, which reads it.
  */
 import { invariant } from "../assert.js";
+import { isClaimRole } from "./claim-roles.js";
 import { carriedOf, setCarried } from "./reply-record.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -18,6 +19,7 @@ import type { Ending } from "../parse/types.js";
 import { senseParts } from "../forms/word-codes.js";
 import { vowelOfParts } from "../forms/vowel-parts.js";
 import { isSequenceLinker } from "../parse/linkers.js";
+import { infinity, isEvenRange, termNumber, wordValue } from "./value.js";
 
 
 /** Each object the pass made, so a normal object passes through. */
@@ -39,6 +41,7 @@ export function normalize(readings: readonly Reading[]): Reading[] {
     if (!isDetail(to)) continue;
     to.values = iffValues(to.values);
     adjectiveAbility(to);
+    evenCount(to);
   }
   for (const { to } of made) {
     if (isThing(to)) rewriteThing(to);
@@ -47,6 +50,7 @@ export function normalize(readings: readonly Reading[]): Reading[] {
   for (const { from, to } of made) {
     if (!isReading(to)) continue;
     rewriteClaim(to.claim);
+    evenEnds(to.claim);
     pairLinks(to);
     sequenceLinker(to);
     carryOver(from as Reading, to);
@@ -282,6 +286,48 @@ function rewriteClaim(claim: Claim): void {
   term.frames = [able];
   claim.verb = denial ?? term;
   claim.predicate = [];
+}
+
+/** What orders the two ends of a range: a number's value, a ray's open end (`zrawal`) included, or a noun's root. Any other end stays where it is said. */
+function endKey(end: Term): string | undefined {
+  const number = termNumber(end);
+  const value = number && (wordValue(number) ?? infinity(number));
+  if (value) return JSON.stringify(value);
+  return end.kind === "thing" && !number ? end.root : undefined;
+}
+
+/** Whether the second end goes first. */
+function outOfOrder(first: Term, second: Term): boolean {
+  const [one, other] = [endKey(first), endKey(second)];
+  return one !== undefined && other !== undefined && other < one;
+}
+
+/**
+ * "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members"
+ * (ranges.md#ranges): the claim's role and the range's hook hold the two ends in one order, however they were said.
+ */
+function evenEnds(claim: Claim): void {
+  for (const range of claim.details) {
+    const role = range.values["part"];
+    if (!isEvenRange(range) || !isClaimRole(role)) continue;
+    const [first, second] = [claim.roles[role], range.hosted!];
+    if (!first || !outOfOrder(first, second)) continue;
+    claim.roles[role] = second;
+    range.hosted = first;
+  }
+}
+
+/** The same for a range of numbers on a noun (`gragel oel grazal`, ranges.md#number-ranges), where nothing describes either number. */
+function evenCount(detail: Detail): void {
+  const range = detail.details?.length === 1 ? detail.details[0]! : undefined;
+  const [word] = detail.words;
+  const second = range?.hosted;
+  if (!range || !isEvenRange(range) || second?.kind !== "number" || second.details?.length || detail.words.length !== 1 || word?.family.kind !== "number") return;
+  const first: Term = { kind: "number", word, stem: word.family.stem, values: detail.values };
+  if (!outOfOrder(first, second)) return;
+  detail.words = [second.word];
+  detail.values = second.values ?? {};
+  range.hosted = first;
 }
 
 /** What `xevewom` *next* puts on its link: its gloss, and the ending its row's form has. */

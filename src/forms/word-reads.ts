@@ -119,6 +119,11 @@ export function writtenAs(word: LexWord, text: string): LexWord {
   return { ...word, raw: asSpelling(text) };
 }
 
+/** An adjective as it is written after its noun: `glonumul` before a noun is `gonumul` after it, and "both orders mean the same" (left-bound-adjectives.md#left-bound-adjectives). Any other word as written. */
+export function afterItsNoun(word: LexWord): LexWord {
+  return word.gl ? writtenAs(word, `${word.raw.slice(0, 1)}${word.raw.slice(2)}`) : word;
+}
+
 /**
  * Words as written, less the ability vowel built into the last one (`guzemexal` is `guzemel`; can-and-cant.md#ability-fallback):
  * the `x` and the vowel come out from before its ending. As written when the last word has no such vowel.

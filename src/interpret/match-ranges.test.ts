@@ -29,4 +29,19 @@ describe("match: a number that says more than itself", () => {
     await check("zahelan vudurul h_9 ual h_17.", { "zahelan vudurul h_9.": "unknown", "zahelan vudurul h_9 ual h_17.": "yes" });
     await check("zazozon dogozelx gragel oel grazal vayebel.", { "zazozon dogozelx gragel vayebel.": "unknown", "zazozon dogozelx vayebel.": "yes" });
   });
+
+  it("a range between two phrases says its claim of each end its hook keeps (ranges.md#ranges)", async () => {
+    await check("zazozon oel zahelan vowurol.", { "zazozon vowurol.": "yes", "zahelan vowurol.": "yes", "zalazun vowurol.": "unknown" });
+    await check("zazozon uel zahelan vowurol.", { "zazozon vowurol.": "yes", "zahelan vowurol.": "unknown", "zahelan uel zazozon vowurol.": "unknown" });
+    for (const hook of ["uol", "ual", "oen", "oer"]) await check(`zazozon ${hook} zahelan vowurol.`, { "zazozon vowurol.": "unknown", "zahelan vowurol.": "unknown", "zar vowurol.": "yes" });
+    await check("z+3 uel z+5 vezuvel.", { "z+3 vezuvel.": "yes", "z+4 vezuvel.": "yes", "z+5 vezuvel.": "unknown", "z+6 vezuvel.": "unknown" });
+    await check("z+3 uor z+5 vezuvel.", { "z+4 vezuvel.": "unknown" });
+  });
+
+  it("`oel`, `uol` and `ual` say the same from either end (ranges.md#ranges)", async () => {
+    for (const hook of ["oel", "oem", "uol", "ual"]) await check(`zazozon ${hook} zahelan vowurol.`, { [`zahelan ${hook} zazozon vowurol.`]: "yes" });
+    await check("zrazal oel zrawal vezuvel.", { "zrawal oel zrazal vezuvel.": "yes" });
+    await check("zazozon al blurahal g_3 oel g_5 vowurol.", { "zazozon al blurahal g_5 oel g_3 vowurol.": "yes" });
+    await check("zodozel gragel oel grazal vowurol.", { "zodozel grazal oel gragel vowurol.": "yes" });
+  });
 });

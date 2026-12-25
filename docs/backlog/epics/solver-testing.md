@@ -1,6 +1,6 @@
 # Solver testing: every word counts, and every short answer is checked
 
-**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities. Story `solver-truth-check.md` landed 2026-12-24. Stories `solver-wrong-answers.md` and `solver-truth-pairs.md` landed 2026-12-25.
+**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities. Story `solver-truth-check.md` landed 2026-12-24. Stories `solver-wrong-answers.md` and `solver-truth-pairs.md` landed 2026-12-25. Story `solver-laws.md` landed 2026-12-25, and the faults it left are four stories with no priority.
 **Related:** the [solver](../../meta/solver.md) and its [jobs](../../meta/solver-jobs.md); the self-answer check of `npm run sweep` ([self-answer.ts](../../../src/interpret/self-answer.ts), [accounting-walk.ts](../../../src/interpret/accounting-walk.ts)); [translate.ts](../../../src/interpret/translate.ts); the [grammar rows](../../meta/grammar-tables.md); the [test caches](../../meta/test-caches.md). The lone story `prose-claims-trial` gives a page sentence a claim, whose meaning kind asks this solver.
 **Areas:** `engine`, `language`
 **Design authority:** *none*. No spelling and no taught reading changes. A row gains a field that states when its sentence is true, taken from the page sentence it quotes. Where a page leaves that open, [settling a difference](../../meta/grammar-tables.md#settling) decides who settles it.
@@ -104,6 +104,8 @@ The [pairs](#pairs) first showed 66 sentences whose answers differed, and none i
 
 With the rules `solver-truth-rest` wrote, there are 44,865 pairs, and they showed 567 sentences whose answers differed; none is left. The causes were *before* and *after* beside another list, a while clause beside anything but a bare claim, a closed list or *almost* in a second clause, a pointer at a list or an *instead*, a yes inside someone's view, and an act at a place; each has a test in `src/interpret/translate-*.test.ts`. About a third were faults of the check. In the sentences the log lists as *questions of reach* the pages do not settle the answer: the idea `what-a-closed-list-and-instead-reach.md` asks the user about them.
 
+The [laws](#laws) first showed 281 breaks. *Names*, *more said* and *clashes* had none. The 19 of *order* had one cause, a claim that two sentences state and only the first answered for; the 11 of *same* had three, a range said from its other end, a part count written two ways, and a `gl-` adjective. Each is fixed, with a test in `src/interpret/`. Of the 251 of *different*, `LAW_EXCEPTIONS` (`src/solver-laws/lists.ts`) covers those a page rules, and `KNOWN_BREAKS` marks 19 for the stories below: `-x` on a noun or a verb, a noun on `-m`, which of two phrases covers the other, and five single readings, a date read as a time among them.
+
 These came off the list because the page allows the solver's answer:
 
 - `zazozon zalazun zam vowurol.` ? `zahelan zual vowurol.` is *unknown*: "Open `-m` means there may be others" (`joins.md#and-lists-a`).
@@ -126,6 +128,10 @@ These came off the list because the page allows the solver's answer:
 | `solver-truth-pairs` | `#pairs`: every pair of rules | `solver-wrong-answers` | 4 |
 | `solver-truth-rest` | `#truth-rule`: a `truth` or a reason for every row the solver reads | `solver-truth-pairs` | 5 |
 | `solver-laws` | `#laws`: the general laws | `solver-truth-check` | 6 |
+| `solver-group-words` | `#laws`: `-x` on a noun and on a verb | `solver-laws` | none |
+| `solver-noun-endings` | `#laws`: a noun on `-m` | `solver-laws` | none |
+| `solver-every-order` | `#laws`: which of two phrases covers the other | `solver-laws` | none |
+| `solver-small-readings` | `#laws`: a date, *does the same with*, one of a title, *from X to Y*, how long a sake lasts | `solver-laws` | none |
 
 ## Open decisions
 

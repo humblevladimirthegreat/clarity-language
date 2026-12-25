@@ -1,0 +1,127 @@
+/** The laws of the solver (docs/meta/solver.md#laws): a wrong answer to each fails, which statements each speaks of, the two lists, and a short part of the full run (`npm run solver-laws`). */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+import { expandFiles } from "../grammar/expand.js";
+import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../grammar/index.js";
+import { quoteProblems } from "../interpret/word-test-quotes.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { grammarFile } from "../repo-paths.js";
+import { askSolver } from "../truth-check/ask.js";
+import type { Ask, Reply } from "../truth-check/compare.js";
+import { FIRST_SEATS, fillPattern, isOneSentence, truthRules } from "../truth-check/rules.js";
+import { clashCases, namesCases, pairCases, rowCases, sentencesOf, statementOf, swapNames } from "./cases.js";
+import { againstLists, type KnownBreak, type LawException } from "./exceptions.js";
+import { LAWS, runLaws, type Break, type Law, type LawCase } from "./laws.js";
+import { KNOWN_BREAKS, LAW_EXCEPTIONS } from "./lists.js";
+
+const tables = loadDefaultTables();
+const statements = (...texts: string[]) => texts.map((text) => statementOf("fixture.md", text, tables)!);
+const WALKS = "zazozon vowurol.";
+const RUNS = "zalazun veruvol.";
+
+/** A case of each law, as its own maker gives it. */
+const CASES: Record<Law, LawCase> = {
+  names: namesCases(statements("zazozon dalazun vayebel."), tables)[0]!,
+  order: pairCases(statements(WALKS, "zalazun vowurol."), tables).find(({ law }) => law === "order")!,
+  more: pairCases(statements(WALKS, RUNS), tables).find(({ law }) => law === "more")!,
+  same: { law: "same", from: "a.row", sides: [WALKS, "yal zazozon vowurol."], asks: [[WALKS, WALKS]] },
+  differ: { law: "differ", from: "a.row", sides: [WALKS, RUNS], asks: [[WALKS, WALKS], [RUNS, RUNS]] },
+  clashes: clashCases(statements(WALKS), tables)[0]!,
+};
+/** The solver with its reply to the last question of a case, asked after the second statement, changed. */
+const wrongly = (one: LawCase, reply: Partial<Reply>): Ask => {
+  const solver = askSolver(tables);
+  return async (said, asked) => ({ ...(await solver(said, asked)), ...(said === one.sides[1] && asked === one.asks.at(-1)![1] ? reply : {}) });
+};
+const breaksOf = async (one: LawCase, ask: Ask) => (await runLaws([one], ask)).breaks;
+
+describe("solver laws: a wrong answer fails its law", () => {
+  for (const law of LAWS) {
+    it(law, async () => {
+      const one = CASES[law];
+      assert.deepEqual(await breaksOf(one, askSolver(tables)), []);
+      if (law === "differ") return assert.equal((await breaksOf(one, async () => ({ verdict: "unknown", left: [] }))).length, 1);
+      const solver = await askSolver(tables)(one.sides[1], one.asks.at(-1)![1]);
+      const wrong: Partial<Reply> = law === "clashes" ? { clash: !solver.clash as true } : { verdict: solver.verdict === "yes" ? "unknown" : "yes" };
+      // *More said* may turn an *unknown* into a *yes*, so its wrong answer is one that takes the first question's *yes* away.
+      const at: LawCase = law === "more" ? { ...one, asks: one.asks.slice(0, 1) } : one;
+      const [found] = await breaksOf(at, wrongly(at, law === "more" ? { verdict: "unknown" } : wrong));
+      assert.equal(found?.law, law);
+    });
+  }
+
+  it("takes an unknown that reports a part left out for a gap, and not one both sides report", async () => {
+    const reply = (left: string[], verdict: Reply["verdict"]): Reply => ({ verdict, left });
+    const run = (first: Reply, second: Reply) => runLaws([CASES.same], async (said) => (said === WALKS ? first : second));
+    const own = await run(reply([], "yes"), reply(["a.key: noRow"], "unknown"));
+    assert.deepEqual([own.breaks.length, own.gaps.length], [0, 1]);
+    const both = await run(reply(["a.key: noRow"], "yes"), reply(["a.key: noRow"], "unknown"));
+    assert.deepEqual([both.breaks.length, both.gaps.length], [1, 0]);
+  });
+});
+
+describe("solver laws: the statements a law speaks of", () => {
+  it("swaps two names in every word built on them", () => {
+    assert.equal(swapNames("zazozon vowurol theyomalazun. zazozor vehohel.", "azozo", "alazu"), "zalazun vowurol theyomazozon. zalazur vehohel.");
+    assert.deepEqual(namesCases(statements("zebayol vowurol."), tables), []);
+  });
+
+  it("orders only sentences that point at nothing in each other", () => {
+    const orders = (...texts: string[]) => pairCases(statements(...texts), tables).filter(({ law }) => law === "order").length;
+    assert.equal(orders(WALKS, "zalazun vowurol."), 2);
+    for (const pointing of ["zazozor vowurol.", "zwuzeduyor vezuvel.", "zalazun vazozor.", "zalazun theyomazozon vowurol.", "zalazun theyum vowurol."]) assert.equal(orders(WALKS, pointing), 0, pointing);
+  });
+
+  it("says more only of what shares no root with the statement", () => {
+    assert.deepEqual(pairCases(statements(WALKS, "zalazun vowurol.", RUNS), tables).filter(({ law, sides }) => law === "more" && sides[0] === WALKS).map(({ sides }) => sides[1]), [`${WALKS} ${RUNS}`, `${RUNS} ${WALKS}`]);
+  });
+
+  it("splits a text at the periods outside its brackets", () => {
+    assert.deepEqual(sentencesOf("zazozon vezuyol d[zalazun vowurol. zahelan veruvol.]. zalazun vowurol."), ["zazozon vezuyol d[zalazun vowurol. zahelan veruvol.].", "zalazun vowurol."]);
+  });
+});
+
+describe("solver laws: the lists", () => {
+  const found: Break = { ...CASES.differ, shown: [] };
+  const quotes: LawException["quotes"] = [{ anchor: "clause.md#clause", quote: "A quote." }];
+  const exception = (row: string): LawException => ({ law: "differ", rows: [row], why: "a reason", quotes });
+  const known: KnownBreak = { law: "differ", rows: ["a.row"], line: found.sides, story: "a-story" };
+
+  it("fails a break nothing covers, and an entry that covers nothing", () => {
+    assert.deepEqual(againstLists([found], [exception("other.row")], [], tables), { fresh: [found], marked: [], excepted: [], idle: ["an exception to differ covers nothing: a reason (src/solver-laws/lists.ts)"] });
+    assert.deepEqual(againstLists([found], [exception("a.row")], [], tables), { fresh: [], marked: [], excepted: [found], idle: [] });
+  });
+
+  it("asks a known break before the exceptions, and fails it once its line comes right", () => {
+    assert.deepEqual(againstLists([found], [], [known], tables), { fresh: [], marked: [found], excepted: [], idle: [] });
+    assert.equal(againstLists([], [], [known], tables).idle.length, 1);
+  });
+
+  it("covers a pair by a word of either statement", () => {
+    const slot = { set: "overlay.may" } as const;
+    const may: Break = { ...CASES.order, sides: ["zazozon vowurol thomam.", WALKS], shown: [] };
+    assert.equal(againstLists([may], [{ law: "order", slot, why: "a reason", quotes }], [], tables).excepted.length, 1);
+    assert.equal(againstLists([{ ...may, sides: [WALKS, RUNS] }], [{ law: "order", slot, why: "a reason", quotes }], [], tables).fresh.length, 1);
+  });
+
+  it("holds every quote of the exceptions to its page", () => {
+    assert.deepEqual(quoteProblems(LAW_EXCEPTIONS, (page) => readFileSync(grammarFile(page), "utf8")), []);
+  });
+});
+
+/** How many cases of a law the short part asks, spread over all of them. */
+const SHORT = 12;
+
+it("solver laws: a short part of each law, over the sentences of the truth rules and the rows' pairs", async () => {
+  const own = truthRules(GRAMMAR_SOURCES).filter(({ rule }) => isOneSentence(rule.says)).flatMap(({ row, rule }) => statementOf(row, fillPattern(rule.says, FIRST_SEATS), tables) ?? []);
+  const all = [...namesCases(own, tables), ...pairCases(own, tables), ...clashCases(own, tables), ...rowCases(expandFiles(GRAMMAR_FILES), tables)];
+  const cases = LAWS.flatMap((law) => {
+    const of = all.filter((one) => one.law === law);
+    return of.filter((_, i) => i % Math.ceil(of.length / SHORT) === 0).map((one) => (law === "differ" ? one : { ...one, asks: one.asks.slice(0, 1) }));
+  });
+  const { tried, breaks } = await runLaws(cases, askSolver(tables));
+  for (const law of LAWS) assert.ok(tried[law] >= SHORT / 2, `${law}: ${tried[law]} tried`);
+  assert.deepEqual(againstLists(breaks, LAW_EXCEPTIONS, KNOWN_BREAKS, tables).fresh, []);
+});

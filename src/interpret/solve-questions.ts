@@ -5,7 +5,7 @@ import { type TermSite, match } from "./match.js";
 import { normalize } from "./normalize.js";
 import { allReadings } from "./read.js";
 import { Model, negOf, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
-import { marked, statedBy } from "./solve-marks.js";
+import { marked, sourcesOf, statedBy } from "./solve-marks.js";
 import { sameSaid } from "./translate-answers.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { unnamedMember } from "./steps.js";
@@ -428,16 +428,21 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
     const atom = wrap ? (unwrapText(wrap, held) ?? (inside === undefined ? undefined : `neg(${inside})`)) : held;
     if (atom === undefined || (p.self?.size && atom.includes(witness))) continue;
     const inner = negOf(atom);
-    const source = p.translation.terms.get(inner ?? atom);
     // fallback: only an atom some reading states has a claim to fit; the rules' own atoms (`if`, `cause`, `may`, `against`,
     // a witness's `isa`) have none, and a claim is never asked of them.
-    if (!source || (lacks && !inner && source.reading === p.qid)) continue;
-    if (!inner && p.howMany && !p.howMany.has(source.reading)) continue;
-    // A denial rules the question out when the question says at least the denied claim.
-    const stated = p.translation.site(source.reading);
-    const fit = inner
-      ? fitsQuestion(source.claim, asked.claim, p.ctx.options, { querySite: stated, targetSite: askedSite })
-      : fitsQuestion(asked.claim, source.claim, p.ctx.options, { querySite: askedSite, targetSite: stated });
+    const sources = sourcesOf(model, p.translation, held, inner ?? atom);
+    // A universal's own claim of such a member comes after the question's, and takes its details from it.
+    if (lacks && !inner && sources[0]?.reading === p.qid) continue;
+    const fits = sources.flatMap((source) => {
+      if (!inner && p.howMany && !p.howMany.has(source.reading)) return [];
+      // A denial rules the question out when the question says at least the denied claim.
+      const stated = p.translation.site(source.reading);
+      const fit = inner
+        ? fitsQuestion(source.claim, asked.claim, p.ctx.options, { querySite: stated, targetSite: askedSite })
+        : fitsQuestion(asked.claim, source.claim, p.ctx.options, { querySite: askedSite, targetSite: stated });
+      return fit ? [fit] : [];
+    });
+    const [fit] = fits;
     if (!fit) continue;
     (inner ? no : yes).push(held);
     fit.forEach((s) => switches.add(s));

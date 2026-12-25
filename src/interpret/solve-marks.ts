@@ -4,7 +4,7 @@
  */
 import { negOf, type Model } from "./solve-clingo.js";
 import { isClosing, isGist, shifts } from "./translate-marks.js";
-import type { Translation } from "./translate-types.js";
+import type { TermSource, Translation } from "./translate-types.js";
 import type { ReadingId } from "./types.js";
 
 type Sources = Pick<Translation, "readings" | "marks" | "terms">;
@@ -25,6 +25,14 @@ export function statedBy(model: Model, translation: Sources, atom: string): Set<
     }
   }
   return out;
+}
+
+/** The claims a held atom stands for, `term` being what it says inside its wrap and its denial: the first one written, and each later one whose own reading states the atom, so that *a tall Azozon walks* is held beside *Azozon walks*, in either order. */
+export function sourcesOf(model: Model, translation: Sources, held: string, term: string): TermSource[] {
+  const first = translation.terms.get(term);
+  if (!first?.also) return first ? [first] : [];
+  const by = statedBy(model, translation, held);
+  return [first, ...first.also.filter(({ reading }) => by.has(reading))];
 }
 
 /** Whether a mark concerns what an atom says: a person with their people (`with(P)`) only an atom about that person, so of two joined claims the other asks nothing of it; any other mark every atom. */

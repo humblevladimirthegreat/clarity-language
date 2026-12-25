@@ -8199,7 +8199,7 @@
     "tracked": true
   },
   "src/interpret/match-ranges.test.ts": {
-    "hash": "5935b30b6e6b",
+    "hash": "42e7aaa282ba",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8444,7 +8444,7 @@
     "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "9c99ddce6912",
+    "hash": "12f81ae902f2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8851,7 +8851,7 @@
     "tracked": true
   },
   "src/interpret/translate-numeric.test.ts": {
-    "hash": "4e3ae751a6d0",
+    "hash": "eb950339039a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11107,6 +11107,17 @@
   },
   "src/search/worked-example.test.ts": {
     "hash": "6e6eaa3068c5",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/solver-laws/laws.test.ts": {
+    "hash": "da022dabe718",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

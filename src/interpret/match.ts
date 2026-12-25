@@ -21,12 +21,12 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, inRange, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
-import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
+import { afterItsNoun, sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
 
 export { throughAntecedent };
 
@@ -200,13 +200,15 @@ function pointerFits(pointer: Detail, plain: Detail): boolean {
  * A detail's words as the plain adjective spells them. A word with the ability vowel built in (its ability frame's own
  * word, `guzemexal`) drops the `x` and vowel before its ending, "the same `x`, vowel, and ending as a verb"
  * (can-and-cant.md#ability-fallback): the normal reading keeps the word as written and gives `oda` on `/w/` before the
- * plain word (`wodaxal guzemel`) the same detail and frame, so the two spell one word.
+ * plain word (`wodaxal guzemel`) the same detail and frame, so the two spell one word. An adjective before its noun is
+ * the one after it ({@link afterItsNoun}).
  */
 export function plainWords(d: Detail): string {
+  const words = d.words.map(afterItsNoun);
   const f = d.frames?.find((x) => x.key === "xFamily:ability");
-  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raws(d.words);
+  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raws(words);
   const vowel = f.values["stanceVowel"];
-  return isMemberJob("form.vowelSeries", vowel) ? withoutBuiltVowel(d.words, memberText("form.vowelSeries", vowel)) : raws(d.words);
+  return isMemberJob("form.vowelSeries", vowel) ? withoutBuiltVowel(words, memberText("form.vowelSeries", vowel)) : raws(words);
 }
 
 /** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */
@@ -835,7 +837,10 @@ function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: stri
     if (query.verb && !(target.verb && termMatch(query.verb, target.verb, state, `${prefix}verb`))) return false;
     for (const [letter, term] of Object.entries(query.roles) as [keyof Claim["roles"], Term][]) {
       const other = target.roles[letter];
-      if (other ? !termMatch(term, other, state, `${prefix}${memberText("form.roleLetter", letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
+      const place = `${prefix}${memberText("form.roleLetter", letter)}`;
+      const range = rangeOn(letter, target);
+      const fits = (): boolean => (range && !rangeOn(letter, query) ? rangeMember(term, other!, range, state, place) : termMatch(term, other!, state, place));
+      if (other ? !fits() : !islandRole(letter, term, target, state, prefix)) return false;
     }
     const predicateOk = query.predicate.every((term, i) =>
       target.predicate.some((other) => tryIn(state, () => termMatch(term, other, state, `${prefix}predicate.${i}`))),
@@ -848,6 +853,22 @@ function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: stri
   } finally {
     state.inUniversal = outerUniversal;
   }
+}
+
+/** The range a claim's role is the first end of (`zazozon oel zahelan`, ranges.md#ranges): the claim's detail whose hook hosts the second end. */
+const rangeOn = (letter: keyof Claim["roles"], claim: Claim): Detail | undefined => claim.details.find((d) => d.kind === "range" && d.hosted && d.values["part"] === letter);
+
+/**
+ * What is said of a range is said of each end its hook keeps ({@link keptEnds}), and of a number between two numbers. Of
+ * an end it leaves out it says nothing, though the range still names someone, who fits *someone*.
+ */
+function rangeMember(query: Term, first: Term, range: Detail, state: State, at: string): boolean {
+  const [keepsFirst, keepsSecond] = keptEnds(range);
+  if (keepsFirst && tryIn(state, () => termMatch(query, first, state, at))) return true;
+  if (keepsSecond && tryIn(state, () => termMatch(query, range.hosted!, state, at))) return true;
+  const [asked, low] = [termNumber(query), termNumber(first)];
+  if (asked && low && liesBetween(asked, low, range)) return true;
+  return query.kind === "list" && unnamedMember(query) && termMatch(query, first, state, at);
 }
 
 /**

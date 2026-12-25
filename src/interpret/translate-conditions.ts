@@ -786,7 +786,9 @@ export function listItems(tr: Translator, reading: Reading, claim: Claim, list: 
 export function pool(tr: Translator, reading: Reading, text: string, claim: Claim, sign: number): void {
   if (/\b[XY]\d*\b/.test(text.replace(/"(?:[^"\\]|\\.)*"/g, ""))) return;
   if (tr.top !== undefined && tr.top === tr.options.asked && !tr.asked.has(text)) tr.asked.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
-  if (!tr.terms.has(text)) tr.terms.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
+  const first = tr.terms.get(text);
+  if (!first) tr.terms.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
+  else if (![first, ...(first.also ?? [])].some((source) => source.reading === reading.id)) (first.also ??= []).push({ reading: reading.id, claim: pooled(tr, claim, reading) });
   if (sign < 0) tr.denied.add(text);
 }
 

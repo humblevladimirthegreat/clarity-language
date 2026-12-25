@@ -28,7 +28,7 @@ import { isPerson, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, oneWorld } from "./solve-clingo.js";
-import { marked } from "./solve-marks.js";
+import { marked, sourcesOf } from "./solve-marks.js";
 import { namesElse } from "./translate-closed.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -365,31 +365,32 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   if (whyF) whyFillers(model, p, asked, { options, querySite, found, switches });
   for (const held of whyF ? [] : model.holds) {
     if (negOf(held) !== undefined || namesElse(held) || !marked(model, p.translation, p.qid, { yes: [held], by: [], no: [] }).yes.length) continue;
-    const source = p.translation.terms.get(held);
-    if (!source || source.reading === p.qid) continue;
-    const targetSite = p.translation.site(source.reading);
-    const binding = match(asked, source.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite, joins: true });
-    if (!binding) continue;
-    const says = (binding.unsaid ?? []).map((u) => sayerOf(model, p, u, { options, querySite, targetSite }));
-    if (!says.every((held) => held !== undefined)) continue;
-    const terms: Term[] = [];
-    const ok = blanks.every((b) => {
-      const blank = open.get(b) ?? b.term;
-      const bound = binding.blanks.find((x) => x.blank === blank && x.at === b.at)?.term;
-      if (!bound) return false;
-      terms.push(bound);
-      return !b.listed || b.listed.some((item) => match(roleClaim(item), roleClaim(bound), { lexicon: options.lexicon, querySite, targetSite }));
-    });
-    if (!ok) continue;
-    const term = terms.map(fillerText);
-    // One word names two people when two speakers say it, and each is an answer of its own.
-    const said = terms.length === 1 ? throughAntecedent(terms[0]!) : undefined;
-    const person = said && isPerson(said) ? said : undefined;
-    const key = [...term, ...(person ? [targetSite.person?.(person) ?? targetSite[person.kind] ?? ""] : [])].join("\u0000");
-    const entry = found.get(key) ?? { filler: { at: blanks.map((b) => b.at), term, because: [], ...(person ? { person } : {}) }, start: [], terms };
-    entry.start.push(held, ...says);
-    found.set(key, entry);
-    binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
+    for (const source of sourcesOf(model, p.translation, held, held)) {
+      if (source.reading === p.qid) continue;
+      const targetSite = p.translation.site(source.reading);
+      const binding = match(asked, source.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite, joins: true });
+      if (!binding) continue;
+      const says = (binding.unsaid ?? []).map((u) => sayerOf(model, p, u, { options, querySite, targetSite }));
+      if (!says.every((held) => held !== undefined)) continue;
+      const terms: Term[] = [];
+      const ok = blanks.every((b) => {
+        const blank = open.get(b) ?? b.term;
+        const bound = binding.blanks.find((x) => x.blank === blank && x.at === b.at)?.term;
+        if (!bound) return false;
+        terms.push(bound);
+        return !b.listed || b.listed.some((item) => match(roleClaim(item), roleClaim(bound), { lexicon: options.lexicon, querySite, targetSite }));
+      });
+      if (!ok) continue;
+      const term = terms.map(fillerText);
+      // One word names two people when two speakers say it, and each is an answer of its own.
+      const said = terms.length === 1 ? throughAntecedent(terms[0]!) : undefined;
+      const person = said && isPerson(said) ? said : undefined;
+      const key = [...term, ...(person ? [targetSite.person?.(person) ?? targetSite[person.kind] ?? ""] : [])].join("\u0000");
+      const entry = found.get(key) ?? { filler: { at: blanks.map((b) => b.at), term, because: [], ...(person ? { person } : {}) }, start: [], terms };
+      entry.start.push(held, ...says);
+      found.set(key, entry);
+      binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
+    }
   }
   const order = p.translation.readings;
   const rank = (ids: string[]): number => Math.min(...ids.map((id) => order.indexOf(id)), Infinity);

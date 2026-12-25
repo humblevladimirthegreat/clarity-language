@@ -14,10 +14,10 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { isNounFirstMention, project, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
 import { plainParse } from "../parse/corpus-parse.js";
 import { normalize } from "./normalize.js";
-import { isNumericPrefix } from "./numeric-kind.js";
+import { countValues, isNumericPrefix, scalarText } from "./numeric-kind.js";
 import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
-import { numberValue, type NumberValue } from "./value.js";
+import { isEvenRange, numberValue } from "./value.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { isMemberJob } from "../forms/set-jobs.js";
 import { isSingleVowel } from "../forms/vowel-parts.js";
@@ -314,44 +314,6 @@ function meantValues(holder: ValuesOf, values: Record<string, string>): Obj {
 
 /** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
-
-/**
- * A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges).
- * A range is a hook's, so its `series` holds the hook's vowels, not a join series' job.
- */
-const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
-
-/**
- * A count's shorthand body as its value where it has one (`numberValue`): a free count's `number` with its `marker` `+`
- * or `-`, and a numeric prefix's `number`, whose first character is its marker. "`Ne0` = the same number" and "a group
- * with an exponent adds as written" (digitless-exponents.md#exponents, #group-separator), so `g+3e0`, `g+3` and
- * `gragel` compare alike, as `g+5e3,860`, `g+5,860` and `g+5860` do. A part count with an exponent is "the same part
- * count its plain digits give" (numeric-derivation.md#part-count-with-exponent), so the bodies `+3e3` and `+3,000`
- * compare alike, as `+25e-1` and `+2.5` do; the prefix keeps its marker beside the value, as a free count does, so a
- * privative stays apart. A written exponent is no precision the reading keeps, except on a prefix's zero count: `+0e-1`
- * measures the kind as zero to the tenths (numeric-derivation.md#zero-exponent-derivation), so a `±0eK` body keeps its
- * writing. A rank, a code, a digitless or hyperbole body and the ending (`gragem` *about*) keep what they had.
- */
-function countValues(values: Record<string, string | undefined>): Record<string, string | undefined> {
-  const prefix = isNumericPrefix(values);
-  const body = values["number"];
-  const marker = prefix ? body?.[0] : values["marker"];
-  if (body === undefined || (marker !== "+" && marker !== "-") || !body.startsWith(marker)) return values;
-  const parts = body.slice(1).split(",").map((group) => group.match(/^(\d+(?:\.\d+)?)(?:e(-?)(\d+))?(yo|yu)?$/));
-  if (parts.some((part) => !part)) return values;
-  const groups = parts.map((part) => {
-    const [, mantissa, minus, exponentDigits, percent] = part!;
-    return { mantissa: mantissa!, ...(exponentDigits ? { exponentSign: minus ? ("wu" as const) : ("wa" as const), exponentDigits } : {}), ...(percent ? { percent: percent as "yo" | "yu" } : {}) };
-  });
-  if (prefix && groups.some((group) => Number(group.mantissa) === 0 && group.exponentDigits)) return values;
-  const number = scalarText(numberValue({ marker, groups }));
-  if (number === undefined) return values;
-  return prefix ? { ...values, marker, number } : { ...values, number };
-}
-
-/** A scalar value as `countValues` and a number term compare it (`5860`, `70 percent`); undefined for any other value. */
-const scalarText = (value: NumberValue | undefined): string | undefined =>
-  value?.kind === "scalar" ? `${value.value}${value.percent ? ` ${value.percent}` : ""}` : undefined;
 
 class Canon {
   /** Each view object's top-level sentence, so a referent names the sentence it was met in. */
