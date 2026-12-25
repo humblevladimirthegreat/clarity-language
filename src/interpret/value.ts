@@ -356,7 +356,8 @@ const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map(RANGE_HOOKS.map(([j
  */
 export function unsaidEnds(details: readonly Detail[]): ReadonlySet<Detail> {
   return new Set(details.flatMap((d, i) => {
-    const keeps = d.kind === "range" && !d.hosted ? RANGE_KEEPS.get(d.words[0]!.raw) : undefined;
+    const family = d.kind === "range" && !d.hosted ? d.words[0]!.family : undefined;
+    const keeps = family?.kind === "hook" ? RANGE_HOOKS.find(([job]) => job === family.members.extraNoun)?.[1] : undefined;
     if (!keeps) return [];
     const one = d.words[0]!.ending === ENDING.resume;
     const left = [one || keeps === "neither" || keeps === "outside", one || keeps !== "both"];
