@@ -140,7 +140,7 @@ function sceneOf(w: Wrap | undefined): string | undefined {
  * Decision 4 (notional.md#notional-as-if-framing): NOTIONAL is Holders row 1 with one holder per supposition,
  * `notional(Id)` with Id the stated reading's id, never `holds(T)`; a later bare sentence it carries to takes the
  * same holder, so row 4 runs inside each supposition and two suppositions never clash with each other. A question
- * (`options.question`, from its force frame) under NOTIONAL asks inside the view its `supposition` link names (the
+ * under NOTIONAL asks inside the view its `supposition` link names (the
  * reader's, readQuestion); with no link, its own holder, which nothing holds.
  *
  * Row 70 (notional.md#follow-up-endings-notional, the pair holder over NOTIONAL): a holder beside NOTIONAL covers the
@@ -153,8 +153,7 @@ function suppositionOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   if (!frames.notional && !carried) return undefined;
   let supposition = notionalHolder(ctx.id);
   let held = !!frames.holder;
-  const asked = frames.notional && tr.options.question === reading.id;
-  const link = asked ? reading.links.find((l) => l.kind === "supposition") : undefined;
+  const link = frames.notional && reading.links.find((l) => l.kind === "supposition");
   const supposed = sceneOf(link?.to ? tr.wraps.get(link.to) : undefined);
   if (carried) {
     const from = carried.to ? tr.wraps.get(carried.to) : undefined;

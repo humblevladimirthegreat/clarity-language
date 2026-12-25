@@ -426,8 +426,8 @@ function ownEdge(parse: ParseResult, index: ReadonlyMap<string, number>, before:
 }
 
 /**
- * A question's NOTIONAL frame asks inside a supposition (notional.md#notional-as-if-framing): on a reading with a question
- * force frame (`values.ask`), a `supposition` link from it `to` the latest stated NOTIONAL reading whose frame is still in
+ * A question's NOTIONAL frame asks inside a supposition (notional.md#notional-as-if-framing): on a question, with a
+ * question word or without one, a `supposition` link from it `to` the latest stated NOTIONAL reading whose frame is still in
  * force at the end of the log's window (`ResolveInfo.suppositions`), `frame` that reading's NOTIONAL frame. Either
  * speaker's supposition counts, and it ends with its owner's frame: the owner's new channel or supposition, written
  * statement word or *by the way*, or anyone's goodbye (interpreter.md#discourse-slots). With
@@ -436,7 +436,7 @@ function ownEdge(parse: ParseResult, index: ReadonlyMap<string, number>, before:
  */
 function suppositionLink(log: Log, reading: Reading): void {
   const frame = reading.frames.find((f) => f.family === "notional");
-  if (!frame || !reading.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined)) return;
+  if (!frame) return;
   const latest = log.parse?.resolve?.suppositions?.at(-1);
   const stated = latest && log.readings.find((r) => r.source.utterance === latest.utteranceIndex && r.source.body === latest.bodyIndex);
   const notional = stated?.frames.filter((f) => f.family === "notional") ?? [];

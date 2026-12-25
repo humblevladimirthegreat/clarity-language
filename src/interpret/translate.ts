@@ -58,7 +58,7 @@ import { exceptAnchor, gradeOf, markRows, timeRules } from "./translate-marks.js
 import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
-import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
+import { detailPhase, impliedStage, lapsed, noteStage, phaseOf, STAGE_TITLE, stageOf, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
 import { detailKind, thingKind } from "./translate-numeric.js";
 import {
@@ -914,10 +914,11 @@ export class Translator {
     if (!wrapped) return wrapped;
     // Row 67: RESIDUE claims the event as row 1 does, with `residue(T)` beside it (`headRules`), so the claim keeps no wrap.
     if (wrapped.kind === "climate" && wrapped.name === "residue") return wrapped;
-    // Row 72: *already* and *still* claim the event the same way, with the stage beside it; *not yet* denies it
-    // (row 2's `neg(T)`), with `notyet(T)` beside the denial. Only *no longer* wraps the claim, as FORMER does.
-    if (wrapped.kind === "phase" && wrapped.name !== "nolonger") {
-      if (wrapped.name === "notyet") ctx.deny = true;
+    // Row 72: *already* and *still* claim the event the same way, with the stage beside it; *not yet* and *no longer*
+    // deny it (row 2's `neg(T)`), with `notyet(T)` or `nolonger(T)` beside the denial.
+    if (wrapped.kind === "phase") {
+      if (lapsed(wrapped.name)) ctx.deny = true;
+      if (wrapped.name === "nolonger") ctx.asserted = false;
       return wrapped;
     }
     const combination = { construction: "frameCombination", reason: "noRow" };
@@ -1026,7 +1027,7 @@ export class Translator {
       return this.leave(reading, { construction: first.key, key: first.key, reason: "unused", unused: unused.map((p) => p.text) });
     }
     this.accounting.set(reading.id, { parts, used: this.used });
-    if (wrapped) this.wraps.set(reading.id, wrapped);
+    if (wrapped && !(wrapped.kind === "phase" && impliedStage(this, reading, wrapped.name))) this.wraps.set(reading.id, wrapped);
     if (wrapped?.kind === "ability") noteAbility(this, reading.claim, wrapped, ctx);
     const may = frames.may ?? frames.mayHost;
     r.acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
@@ -1146,9 +1147,10 @@ export class Translator {
       }
       // Row 67: RESIDUE claims the event (row 1, above) and that its outcome is still in effect.
       if (frames.climate && !ctx.wrap) this.fromRow(ctx, 67, { values: { T: h.text }, lead: body });
-      // Row 72: *already*, *still* and *not yet* write their stage beside the claim or its denial.
+      // Row 72: the four phase words write their stage beside the claim or its denial.
       const stage = frames.phase && !ctx.wrap ? stageOf(frames.phase) : undefined;
-      if (stage) this.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
+      if (stage && !impliedStage(this, reading, stage)) this.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
+      if (stage) noteStage(this, reading, stage, h, ctx.id);
       if (zone) headAgainst(this, reading, ctx, h, zone, body);
       if (list) this.templates.push({ ctx, list, kind: shape.kind, too: shape.too, claim: h.claim, sign: ban ? -1 : h.sign, leftovers: shape.leftovers });
       else if (!h.unasked) poolClaim(this, reading, h.text, h.claim, ban ? -1 : h.sign);
@@ -1546,6 +1548,7 @@ export class Translator {
       ...GENERIC,
       ...section(VIEW_SAY_TITLE, [...this.wraps.values()].some((w) => sayOf(w) && w.kind === "view") ? VIEW_SAY : []),
       ...section(ABILITY_TITLE, abilitySection(this)),
+      ...section(STAGE_TITLE, stageSection(this)),
       ...section("Switches.", switches),
       "",
       ...withdrawn(this.lines, this.withdrawn),

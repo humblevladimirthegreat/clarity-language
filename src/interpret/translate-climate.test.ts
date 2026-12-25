@@ -57,8 +57,12 @@ describe("translate: the climate rows (rows 67 to 69, residue-and-former.md#resi
       assert.equal(await ask([text], "yel zazozon vozuyel."), "unknown", text);
       assert.equal(await ask([text], "yel zazozon vozuyel helam."), "yes", text);
     }
-    // A pattern that used to hold never clashes with what holds now.
-    assert.deepEqual(await clashed("zazozon hual vozuyel helam.", "zazozon hal vozuyel."), []);
+    // A pattern that used to hold does not clash with what is so now, but *never* is "no time, before or after".
+    assert.deepEqual(await clashed("zazozon hual vozuyel helam.", "zazozon vozuyel vul."), []);
+    assert.deepEqual(await clashed("zazozon hual vozuyel helam.", "zazozon hal vozuyel."), [["t:0.0", "t:0.1"]]);
+    assert.equal(await ask(["zazozon hal vozuyel."], "yel zazozon hual vozuyel helam."), "no");
+    assert.equal(await ask(["zazozon hual vozuyel helam."], "yel zazozon hal vozuyel."), "no");
+    assert.equal(await ask(["zazozon vozuyel vul."], "yel zazozon hual vozuyel helam."), "unknown");
   });
 
   it("a carried channel covers FORMER beside bare `hual` as it covers a plain claim (R4c-8)", async () => {

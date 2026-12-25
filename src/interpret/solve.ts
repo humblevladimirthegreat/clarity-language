@@ -103,9 +103,10 @@ export function openReadings(program: string): Set<string> {
 
 /**
  * `fired` ids of generic rules that are not readings: a requirement's permission (R2-8), an act against a ban (R2-9), a
- * ban's denied permission (permission-consent.md#permission), a place below the top's denied top (D22).
+ * ban's denied permission (permission-consent.md#permission), a place below the top's denied top (D22), the act an
+ * ability is of (row 61), what *always* and *never* say of a stage (row 72).
  */
-const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able"]);
+const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able", "stage"]);
 
 /** Walk from conclusions back through `fired` and `used` to the readings that produced them. */
 export function explain(model: Model, start: readonly string[], ctx: Context): { because: string[]; switches: SolveSwitch[] } {
@@ -761,8 +762,8 @@ const ATTACKS = [
   "gen_rule(requires). gen_rule(against). gen_rule(bans). gen_rule(place). gen_rule(widen).",
   "src(A, C) :- fired(A, C), on(A).",
   "src(A, C) :- fired(G, C), gen_rule(G), used(G, C, P), src(A, P).",
-  "rebut(A, B) :- src(A, P), src(B, neg(P)).",
-  "rebut(A, B) :- src(A, P), src(B, neg(Q)), fits(Q, P).",
+  "rebut(A, B) :- src(A, P), src(B, neg(P)), not apart(P, P).",
+  "rebut(A, B) :- src(A, P), src(B, neg(Q)), fits(Q, P), not apart(Q, P).",
   "rebut(A, B) :- src(A, view(H, P)), src(B, view(H, neg(P))).",
   "rebut(A, B) :- src(A, view(H, P)), src(B, view(H, neg(Q))), fits(Q, P).",
   "rebut(A, B) :- src(A, notall(A)), used(A, notall(A), P), src(B, P).",
@@ -770,6 +771,8 @@ const ATTACKS = [
   "% D13 (R4b-23): always possible against never, plain and in the fits form.",
   "rebut(A, B) :- src(A, always(may(P))), src(B, never(P)).",
   "rebut(A, B) :- src(A, always(may(P))), src(B, never(Q)), fits(Q, P).",
+  "% Row 72: never against what used to be so, or has stopped.",
+  "rebut(A, B) :- used(stage, never(P), Q), src(A, Q), src(B, never(P)).",
   "% R4a-2, R4a-3: the same inside a holder's view.",
   "rebut(A, B) :- src(A, view(H, notall(A))), used(A, view(H, notall(A)), P), src(B, P).",
   "rebut(A, B) :- src(A, view(H, none(A))), used(A, view(H, none(A)), P), src(B, P).",

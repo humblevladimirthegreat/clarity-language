@@ -2,7 +2,7 @@
 # Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # *Already* and *still* claim the event, with `already(T)` or `still(T)` beside it: after ph1, ? yel zazozon vowurol. -> yes, and ? yel zazozon hawum vowurol. -> unknown; after ph2, ? yel zazozon vozuyel. -> yes.
 # *Not yet* denies the event, with `notyet(T)` beside the denial: after ph3, ? yel zalazun vudurul. -> no, and ? yel zalazun thelom vudurul. -> yes.
-# *No longer* is `nolonger(T)` and claims nothing for now: after ph4, ? yel zazozon vowurol el blohahal. -> unknown, and ? yel zazozon huvum vowurol el blohahal. -> yes.
+# *No longer* denies the event now, with `nolonger(T)` beside the denial: after ph4, ? yel zazozon vowurol el blohahal. -> no, and ? yel zazozon huvum vowurol el blohahal. -> yes.
 # On `/w/` the stage grades one adjective: after ph5, ? yel zazozon dogozel guzemel vayebel. -> yes; after ph6 alone it is unknown, and ? yel zazozon dogozel wuvum guzemel vayebel. -> yes.
 # The channel sentence is last: a channel carries to the bare sentences after it.
 

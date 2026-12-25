@@ -3,7 +3,7 @@ import { before, describe, it } from "node:test";
 
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
-import { clashes } from "./solve.js";
+import { clashes, stands } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -31,7 +31,11 @@ describe("translate: the phase row (row 72, already-still-yet.md#stage-of-change
     assert.equal(await ask(["zazozon havem vowurol."], "yel zazozon vowurol."), "yes");
     assert.equal(await ask(["zazozon havem vowurol."], "yel zazozon hawum vowurol."), "unknown");
     assert.equal(await ask(["zazozon hawum vozuyel."], "yel zazozon vozuyel."), "yes");
-    assert.equal(await ask(["zazozon vowurol."], "yel zazozon havem vowurol."), "unknown");
+    // What is so now has come, but may not have been so before; what is always so was.
+    assert.equal(await ask(["zazozon vowurol."], "yel zazozon havem vowurol."), "yes");
+    assert.equal(await ask(["zazozon vowurol."], "yel zazozon havel vowurol."), "unknown");
+    assert.equal(await ask(["zazozon vowurol."], "yel zazozon hawum vowurol."), "unknown");
+    assert.equal(await ask(["zazozon vowurol hual."], "yel zazozon hawum vowurol."), "yes");
   });
 
   it("the ending grades the stage as a mark beside its term (row 100)", async () => {
@@ -53,16 +57,38 @@ describe("translate: the phase row (row 72, already-still-yet.md#stage-of-change
     assert.deepEqual(await clashed("zalazun vudurul.", "zalazun thelor vudurul."), [["t:0.0", "t:0.1"]]);
   });
 
-  it("*no longer* claims nothing for now and denies no earlier claim", async () => {
+  it("*no longer* denies the event now, with `nolonger(T)` beside the denial", async () => {
     const text = "zazozon huvum vowurol el blohahal.";
     const t = tr(text);
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^holds\(nolonger\(owuro\(.*\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.doesNotMatch(t.program, /^holds\((neg\()?owuro/m);
+    assert.match(t.program, /^holds\(neg\(owuro\(.*\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /^holds\(owuro/m);
     // The fixture's questions of ph4.
-    assert.equal(await ask([text], "yel zazozon vowurol el blohahal."), "unknown");
+    assert.equal(await ask([text], "yel zazozon vowurol el blohahal."), "no");
     assert.equal(await ask([text], "yel zazozon huvum vowurol el blohahal."), "yes");
-    assert.deepEqual(await clashed("zazozon vowurol.", "zazozon huvul vowurol."), []);
+    assert.equal(await ask([text], "yel zazozon vowurol."), "unknown");
+    assert.equal(await ask(["zazozon vowurol."], "yel zazozon huvum vowurol."), "no");
+    assert.equal(await ask(["zazozon vowurol vul."], "yel zazozon huvum vowurol."), "unknown");
+  });
+
+  it("*no longer* ends a claim of an earlier turn and does not clash with it", async () => {
+    for (const before of ["zazozon vowurol.", "zazozon hawum vowurol.", "zazozon havem vowurol.", "zazozon hual vowurol helam.", "zazozon vowurol el blohahal."]) {
+      const log = [before, "zazozon huvul vowurol."];
+      assert.deepEqual(await clashed(...log), [], before);
+      assert.equal(await ask(log, "yel zazozon vowurol."), "no", before);
+      assert.deepEqual((await stands(logOf(...log), { lexicon: tables })).stands.map((r) => r.label), ["in", "in"], before);
+    }
+    // In one turn, or said again later, the claim is about the same now; and a denial it clashed with still does.
+    assert.deepEqual(await clashed("zazozon vowurol. zazozon huvum vowurol."), [["t:0.0", "t:0.1"]]);
+    assert.deepEqual(await clashed("zazozon huvum vowurol.", "zazozon vowurol."), [["t:0.0", "t:0.1"]]);
+    assert.deepEqual(await clashed("zazozon vowurol vul.", "zazozon vowurol.", "zazozon huvum vowurol."), [["t:0.0", "t:0.1"]]);
+    assert.deepEqual(await clashed("zazozon vowurol.", "zazozon huvum vowurol.", "zazozon vowurol vul."), []);
+  });
+
+  it("*never* leaves nothing to stop", async () => {
+    assert.equal(await ask(["zazozon hal vowurol."], "yel zazozon huvum vowurol."), "no");
+    assert.equal(await ask(["zazozon huvum vowurol."], "yel zazozon hal vowurol."), "no");
   });
 
   it("on `/w/` the stage grades one adjective, which then says the adjective only when it still or already holds", async () => {

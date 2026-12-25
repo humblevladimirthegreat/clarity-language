@@ -38,7 +38,7 @@ const concerns = (mark: string, atom: string): boolean => {
  * *no* but from a denial of the other time, or from a claim that lacks it where the question denies. A closed list
  * (`closed(P)`) is asked only of a *yes* that follows: the list denied as an open one is denied as a closed one too, and
  * what could be so (`could`) could be all there is. A reading measured from another now answers only a question that is
- * measured from it too ({@link shifts}).
+ * measured from it too ({@link shifts}). A claim that has lapsed, since a later turn says *no longer*, answers no question.
  */
 export function marked<Hits extends { yes: string[]; by: string[]; no: string[] }>(model: Model, translation: Sources, question: ReadingId | undefined, hits: Hits, could = false): Hits {
   const asked = (question === undefined ? undefined : translation.marks.get(question)) ?? new Set<string>();
@@ -47,6 +47,9 @@ export function marked<Hits extends { yes: string[]; by: string[]; no: string[] 
     const by = statedBy(model, translation, atom);
     return !by.size || [...by].some((id) => ![...(translation.marks.get(id) ?? [])].some((m) => !asked.has(m) && shifts(m, plain)));
   };
+  // Row 72: a claim that a later turn says is no longer so answers nothing about now.
+  const lapsed = (atom: string): boolean => model.atoms.has(`lapsed(${atom})`);
+  hits = { ...hits, yes: hits.yes.filter((a) => !lapsed(a)), no: hits.no.filter((a) => !lapsed(a)) };
   hits = translation.marks.size ? { ...hits, yes: hits.yes.filter(now), no: hits.no.filter(now) } : hits;
   if (!asked.size) return hits;
   const added = [...asked].filter((m) => !isClosing(m));
