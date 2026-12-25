@@ -340,6 +340,31 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${hang}\nEOF`), [], "a heredoc's body is no call");
   });
 
+  it("warns once a check whose exit code a `;` or a pipe drops before more commands, not one joined with `&&`", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:check-then-verify";
+    const piped =
+      "timeout 300 npm test -- --test-timeout=120000 src/grammar/claims-solved.test.ts 2>&1 | tail -14 | cut -c1-900; " +
+      "npm run verify -- --changed 2>&1 | tail -22 | cut -c1-600";
+    const tailed =
+      "npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log 2>&1; tail -8 tmp/scratch/grammar-rows.log | cut -c1-400; " +
+      "npm run -s lint:ageben -- docs/grammar/intermediate/proper-names.md docs/grammar/beginner/numbers.md " +
+      "docs/grammar/advanced/stacked-markers.md docs/grammar/intermediate/compound-families.md 2>&1 | tail -3; " +
+      'git status --short | grep -v "^ M src/grammar" | head';
+    assert.deepEqual(due(piped), [key]);
+    assert.deepEqual(due(tailed), [key]);
+    assert.deepEqual(due(piped, new Set([key])), []);
+    assert.deepEqual(due("npm test -- a.test.ts | tail -5 && npm run verify -- --changed"), [key], "a pipe hides the exit code from `&&`");
+    assert.deepEqual(due("npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s verify -- --changed"), []);
+    assert.deepEqual(due("npm test -- a.test.ts > tmp/scratch/t.log 2>&1 && npm run verify -- --changed"), []);
+    assert.deepEqual(due("npm test -- a.test.ts 2>&1 | tail -14"), [], "nothing runs after it");
+    assert.deepEqual(due("for f in a b; do npm test -- $f.test.ts; done"), []);
+    assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${piped}\nEOF`), [], "a heredoc's body is no call");
+  });
+
   it("warns once a record-git call on named modules, a loop over them too, not one with --all", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));

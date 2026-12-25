@@ -56,6 +56,16 @@ function cutsSavedSearch(command) {
 }
 
 /**
+ * Whether a Bash command runs `npm test` or `grammar-rows -- … --check` and then, past a `;` or a pipe that drops its
+ * exit code, more commands. A lone check piped into `tail`, or a loop's `done`, is not that.
+ */
+function runsOnPastCheck(command) {
+  const check = /\b(?:npm test\b|grammar-rows -- (?:[^;&|\n]|>&)*--check\b)(?:[^;&|\n]|>&)*/.source;
+  const dropped = /(?:;|\|(?!\|)[^;\n]*?(?:;|&&))[^\S\n]*(?!(?:done|fi)\b)[^\s;]/.source;
+  return new RegExp(check + dropped).test(maskCommand(command));
+}
+
+/**
  * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
  * an `npm run` script the call runs, or `command`, a Bash call's whole command; any may be absent), and its text.
  */
@@ -67,6 +77,14 @@ export const WARNINGS = [
     text:
       "script-then-check: join an edit script to what checks it with `&&`, never `;`: when the script fails, the check runs on the old code " +
       "and hides the error until it ends. Put `timeout 200` on the first run of a search or solver you just changed.",
+  },
+  {
+    id: "check-then-verify",
+    command: runsOnPastCheck,
+    text:
+      "check-then-verify: a `;` or a pipe after `npm test` or `grammar-rows -- --check` drops its exit code, so the next check runs though this one " +
+      "failed: join it to the next check with `&&`, redirect it (`> tmp/scratch/check.log 2>&1`) rather than pipe it, and read the log when the " +
+      "next check does not start. A subagent other than the phase owner sends two long checks as two calls.",
   },
   {
     id: "cut-search",
