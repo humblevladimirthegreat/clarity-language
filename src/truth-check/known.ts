@@ -15,7 +15,27 @@ export type Known = {
   line: { said: string; asked: string };
 };
 
-export const KNOWN: readonly Known[] = [];
+export const KNOWN: readonly Known[] = [
+  // Whether *everyone walks* says that there is anyone of a kind to walk is the user's to settle (the fourth question of the idea `what-a-closed-list-and-instead-reach.md`).
+  {
+    says: "{K:z} {P}.",
+    where: "asked",
+    wrong: [{ count: "unknown", solver: "yes", cases: 7 }],
+    line: { said: "zual vowurol.", asked: "zebayol vowurol." },
+  },
+  {
+    says: "{K:z} zwal {P}.",
+    where: "asked",
+    wrong: [{ count: "unknown", solver: "yes", cases: 7 }],
+    line: { said: "zual vowurol.", asked: "zebayol zwal vowurol." },
+  },
+  {
+    says: "{K:z}x gradol {P}.",
+    where: "asked",
+    wrong: [{ count: "unknown", solver: "yes", cases: 8 }],
+    line: { said: "zual vowurol.", asked: "zebayolx gradol vowurol." },
+  },
+];
 
 /** Whether a mark covers a difference. */
 export function covers(mark: Known, { statement, question, right, reply }: Found): boolean {
