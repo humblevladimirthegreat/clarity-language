@@ -198,7 +198,7 @@ export const WORD_SHAPE_FNS: Readonly<Record<string, WordShapeFn>> = {
     why: "a place-name root has a consonant cluster somewhere and no `l` or `m` before `r`: a test of the root's letters as a whole",
     test: (text, _at, parts) => {
       const root = partText(text, parts, "root") ?? "";
-      return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root);
+      return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root); // form: a root's own letters, which no trade of the endings moves
     },
   },
 };

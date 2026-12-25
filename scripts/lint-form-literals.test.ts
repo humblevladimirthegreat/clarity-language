@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { countsByLength, fileFindings, formLiteralsOutput, grammarFindings, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
+import { countsByLength, endingFindings, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
+import { defaultFormInventory } from "../src/forms/inventory.js";
 import { asSetForms } from "../src/forms/spelling.js";
 
 const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": asSetForms({ question: "yel", statement: "yal" }), "parser.SERIES": asSetForms({ either: "ae", one: "a" }) } });
@@ -38,6 +39,35 @@ describe("lint-form-literals", () => {
     assert.match(lines[0]!, /^src\/parse\/x\.ts:1: form-literal: "yel" spells closed\.turn\.question;/);
     assert.deepEqual(countsByLength(findings), ["length 2: 1 literals in 1 files", "length 3: 1 literals in 1 files"]);
     assert.deepEqual(formLiteralsOutput([]), { lines: ["OK: no engine literal spells a closed form."], code: 0 });
+  });
+});
+
+describe("lint-form-literals on a list of word endings", () => {
+  const spellings = endingSpellings(defaultFormInventory());
+  /** The findings of one line of code, as the list each names. */
+  const lists = (code: string): string[] => endingFindings("src/x.ts", code, spellings).map((f) => f.value);
+
+  it("finds a class or a group of ending letters in a regular expression", () => {
+    assert.deepEqual(lists("/[lr]$/.test(form);"), ["[lr]"]);
+    assert.deepEqual(lists("/^[aeiou][lmr]$/.exec(form);"), ["[lmr]"]);
+    assert.deepEqual(lists("/[aeou](?:ln|l)x?$/.test(form);"), ["(?:ln|l)"]);
+    assert.deepEqual(lists("/[a-z]{2,}[nlrx]$/.test(form);"), ["[nlrx]"]);
+  });
+
+  it("reads the text given to RegExp, and no other text", () => {
+    assert.deepEqual(lists("new RegExp(`^${front}[aeiou]+[lmr]$`);"), ["[lmr]"]);
+    assert.deepEqual(lists('RegExp("[lr]$");'), ["[lr]"]);
+    assert.deepEqual(lists('const help = "an ending, [lr]";'), []);
+  });
+
+  it("passes a class with another letter, one ending alone, and a line marked with its reason", () => {
+    assert.deepEqual(lists("/[bdgvzmnhwylr]+[aeou]x[l]/.test(root);"), []);
+    assert.deepEqual(lists("/[lm]r/.test(root); // form: a root's own letters"), []);
+    assert.deepEqual(lists("/[lm]r/.test(root); // form:"), ["[lm]"]);
+  });
+
+  it("says how to name the endings", () => {
+    assert.match(report(endingFindings("src/x.ts", "/[lr]$/.test(form);", spellings))[0]!, /^src\/x\.ts:1: form-literal: `\[lr\]` lists word endings by their letters; name them by job/);
   });
 });
 

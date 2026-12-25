@@ -218,6 +218,8 @@ Engine code (the parser, the reader and the solver, the realizer, the round trip
 
 `npm run lint:form-literals` (`scripts/lint-form-literals.ts`, the build's `lint form literals`) fails a string literal in those folders that equals a member of a spelling set, outside the inventories, generated files and tests. It checks members of three letters or more (`MIN_LENGTH`), since a shorter one also matches ordinary strings; below that, `lint inventory sides` is the check outside [the boundary](#boundary), and the [forms drill](#forms-drill) inside it. A line that must spell a form (an IPA table, a message that quotes one) carries `// form: <reason>`, and a bare `// form:` is a finding. It reads no object key: a table keyed by spelling is found by reading. `--counts` prints the matches by member length, and `--min-length N` sets the shortest member checked.
 
+Code that holds a word's letters with no parse of them (a flashcard form, an English helper row, a compound's join letter) names the ending it looks for by job, with `endsOn` or `endingPattern` (`src/forms/word-endings.ts`). The same lint fails a regular expression under `src/` or `scripts/`, tests aside, that lists word endings by their letters (`/[lr]$/`, `(?:ln|l)`), with the same marker for a line that must: a root's own letters, which no trade of the endings moves.
+
 ### The code table
 <a id="code-table"></a>
 
