@@ -1,6 +1,6 @@
 # Solver testing: every word counts, and every short answer is checked
 
-**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities. Story `solver-truth-check.md` landed 2026-12-24. Stories `solver-wrong-answers.md` and `solver-truth-pairs.md` landed 2026-12-25. Story `solver-laws.md` landed 2026-12-25, and the faults it left are four stories with no priority.
+**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities. Story `solver-truth-check.md` landed 2026-12-24. Stories `solver-wrong-answers.md` and `solver-truth-pairs.md` landed 2026-12-25. Story `solver-laws.md` landed 2026-12-25, and the faults it left are four stories, given their sizes and priorities the same day.
 **Related:** the [solver](../../meta/solver.md) and its [jobs](../../meta/solver-jobs.md); the self-answer check of `npm run sweep` ([self-answer.ts](../../../src/interpret/self-answer.ts), [accounting-walk.ts](../../../src/interpret/accounting-walk.ts)); [translate.ts](../../../src/interpret/translate.ts); the [grammar rows](../../meta/grammar-tables.md); the [test caches](../../meta/test-caches.md). The lone story `prose-claims-trial` gives a page sentence a claim, whose meaning kind asks this solver.
 **Areas:** `engine`, `language`
 **Design authority:** *none*. No spelling and no taught reading changes. A row gains a field that states when its sentence is true, taken from the page sentence it quotes. Where a page leaves that open, [settling a difference](../../meta/grammar-tables.md#settling) decides who settles it.
@@ -128,10 +128,10 @@ These came off the list because the page allows the solver's answer:
 | `solver-truth-pairs` | `#pairs`: every pair of rules | `solver-wrong-answers` | 4 |
 | `solver-truth-rest` | `#truth-rule`: a `truth` or a reason for every row the solver reads | `solver-truth-pairs` | 5 |
 | `solver-laws` | `#laws`: the general laws | `solver-truth-check` | 6 |
-| `solver-group-words` | `#laws`: `-x` on a noun and on a verb | `solver-laws` | none |
-| `solver-noun-endings` | `#laws`: a noun on `-m` | `solver-laws` | none |
-| `solver-every-order` | `#laws`: which of two phrases covers the other | `solver-laws` | none |
-| `solver-small-readings` | `#laws`: a date, *does the same with*, one of a title, *from X to Y*, how long a sake lasts | `solver-laws` | none |
+| `solver-group-words` | `#laws`: `-x` on a noun and on a verb | `solver-laws` | 7 |
+| `solver-noun-endings` | `#laws`: a noun on `-m` | `solver-laws` | 8 |
+| `solver-every-order` | `#laws`: which of two phrases covers the other | `solver-laws` | 9 |
+| `solver-small-readings` | `#laws`: a date, *does the same with*, one of a title, *from X to Y*, how long a sake lasts | `solver-laws` | 10 |
 
 ## Open decisions
 
