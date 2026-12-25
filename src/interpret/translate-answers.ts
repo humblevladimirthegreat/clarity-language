@@ -33,7 +33,7 @@ const degreesOf = (claim: Claim): string =>
     .concat(claim.details)
     .flatMap((d) => [d, ...(d.details ?? [])])
     .filter((d) => d.values["degree"] !== undefined)
-    .flatMap((d) => d.words.map((w) => w.raw))
+    .map((d) => JSON.stringify(Object.entries(d.values).sort()))
     .sort()
     .join(" ");
 
