@@ -25,6 +25,8 @@ describe("guard-wait-loop", () => {
       `cd /x && while pgrep -fl sweep; do sleep 5; done`,
       `sh -c 'pgrep -f engine-diff && echo running'`,
       `zsh -lc 'pgrep -f sweep'`,
+      `while [ -n "$(pgrep -f sweep)" ]; do sleep 5; done`,
+      `while true; do pgrep -f sweep || break; done`,
     ]) {
       assert.ok(isSelfMatchingWait(command), command);
     }
@@ -39,6 +41,10 @@ describe("guard-wait-loop", () => {
       "bash -c 'npm run engine-diff -- --diff'",
       "grep -n 'pgrep -f' scripts/hooks/guard-wait-loop.mjs",
       "npm test -- scripts/hooks/guard-wait-loop.test.ts",
+      "cat > a.test.ts <<'EOF'\nwhile pgrep -f sweep; do sleep 5; done\nEOF",
+      "node a.mjs 'while pgrep -f sweep; do sleep 5; done'",
+      "pgrep -f sweep | while read p; do echo $p; done",
+      "while pgrep -f 'sweep; do sleep 5; done", // cannot be read
     ]) {
       assert.ok(!isSelfMatchingWait(command), command);
     }

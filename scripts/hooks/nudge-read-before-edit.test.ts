@@ -26,6 +26,9 @@ describe("nudge-read-before-edit", () => {
       ["cd /workspaces/x/.claude/worktrees/F3 && cat scripts/lib/run-queue-life.ts", "scripts/lib/run-queue-life.ts"],
       ["sed -n '120,180p' /w/wt/src/interpret/read.ts", "/w/wt/src/interpret/read.ts"],
       ["head -40 docs/meta/procedures/conducting.md | tail -5", "docs/meta/procedures/conducting.md"],
+      ["sed -n '1,43p;248,312p' docs/a.md", "docs/a.md"],
+      ["for l in 5 9; do sed -n ${l}p docs/a.md; done", "docs/a.md"],
+      ["head -5 < docs/a.md", "docs/a.md"],
     ]) {
       assert.equal(bashReadFile(command), file, command);
     }
@@ -39,6 +42,8 @@ describe("nudge-read-before-edit", () => {
       "cat scripts/a.ts scripts/b.ts",
       "head -5 package.json",
       "npm test -- scripts/brief.test.ts",
+      "cat >> docs/a.md <<'EOF'\ncat docs/b.md\nEOF",
+      "cat docs/a.md && echo 'open", // cannot be read
     ]) {
       assert.equal(bashReadFile(command), null, command);
     }
@@ -67,7 +72,7 @@ describe("nudge-read-before-edit", () => {
   it("finds the file a sed -i or perl -i rewrites under scripts/, src/ or docs/", () => {
     assert.equal(bashRewriteFile(handoffRewrite), "docs/plans/active/grammar-follow-ups-2026-12-17.md");
     assert.equal(bashRewriteFile("perl -pi -e 's/a/b/' src/a.ts"), "src/a.ts");
-    for (const command of ["sed -n 5p docs/a.md", "sed -i 's/a/b/' tmp/x.md", "perl -e 'print 1' scripts/a.ts"]) {
+    for (const command of ["sed -n 5p docs/a.md", "sed -i 's/a/b/' tmp/x.md", "perl -e 'print 1' scripts/a.ts", "cat > tmp/a.sh <<'EOF'\nsed -i s/a/b/ docs/a.md\nEOF", "sed -i s/a/b/ docs/a.md 'open"]) {
       assert.equal(bashRewriteFile(command), null, command);
     }
   });

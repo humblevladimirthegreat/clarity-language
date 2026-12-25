@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { pageFile } from "../procedure.ts";
 import { resolveSection } from "./page-section.ts";
-import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
+import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { invariant } from "../../src/assert.ts";
 import { type ProcedurePage, type Selection, isSelectionError, parsePage, selectTasks } from "./procedure-sections.ts";
 import { headLines } from "./token-report-closure.ts";
@@ -374,7 +374,7 @@ export function transcriptMisses(calls: readonly ToolCallRow[], opts: MissOption
       if (from <= 1 && to >= count) readWhole(state, "Read whole", call.n);
       else readLines(state, [[from, to]], `Read lines ${from}-${to}`, call.n);
     } else if (call.name === "Bash" && typeof call.input.command === "string") {
-      const commands = bashSimpleCommands(oneLine(call.input.command));
+      const commands = bashSimpleCommands(call.input.command);
       for (const [i, words] of commands.entries()) {
         const resolver = procedureCall(words);
         const grep = grepCall(words);

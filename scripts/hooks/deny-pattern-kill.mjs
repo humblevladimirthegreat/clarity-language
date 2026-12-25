@@ -9,38 +9,30 @@
  * - `pkill` with no selector that names an id (`-P` / `--parent`, `-g` / `--pgroup`, `-s` / `--session`,
  *   `-F` / `--pidfile`);
  * - `kill` in a command that also runs `pgrep` or `pidof` by name, when a target of the kill is not a literal pid or
- *   `-<pgid>` (`kill $(pgrep -f x)`, `pgrep x | xargs kill`: a substitution leaves the kill no target word);
+ *   `-<pgid>` (`kill 123 $(pgrep -f x)`, `kill "$(pgrep x)"`, `pgrep x | xargs kill`, whose kill has no target word);
  * - `kill` with the target `-1`, every process the user may signal.
  *
  * Passes: `kill <pid>`, `kill -- -<pgid>`, `pkill -P <pid>`, `pgrep` alone (it only lists), `pgrep -af x; kill 123 456`
- * (the pids written out), and any mention as an argument or inside quotes or a heredoc (`grep pkill`, a commit message).
+ * (the pids written out), any mention as an argument or inside quotes or a heredoc (`grep pkill`, a commit message), and
+ * a command the shell reader cannot read.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. A crash blocks
  * the call (`failClosed`).
  */
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { segments, unquote, WRAPPERS } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { commandCall, commandsIn } from "./shell-read.mjs";
 
 /** Words that run the command after them, beside the shared wrappers. */
-const RUNNERS = new Set([...WRAPPERS, "sudo", "doas", "xargs"]);
+const RUNNERS = ["sudo", "doas", "xargs"];
 
 /** A `pkill` or `pgrep` selector that names a process id, a group, a session or a pid file. */
 const ID_SELECTOR = /^(?:-[Pgs]\d*|-F.*|--(?:parent|pgroup|session|pidfile)(?:=.*)?)$/;
 
 /** A `kill` word that names the signal: `-9`, `-KILL`, `-SIGKILL`. `-s` and `-n` take the next word. */
 const SIGNAL_WORD = /^-(?:\d+|[A-Z][A-Z0-9+-]*)$/;
-
-/** The command of one segment and the words after it, past assignments, runners and their flags; null when it has none. */
-function call(words) {
-  let i = 0;
-  while (i < words.length && (/^\w+=/.test(words[i]) || RUNNERS.has(unquote(words[i])) || (i > 0 && /^-|^\d+[smh]?$/.test(words[i])))) i++;
-  if (i >= words.length) return null;
-  return { name: unquote(words[i]).replace(/^.*\//, ""), args: words.slice(i + 1).map(unquote) };
-}
 
 /** The targets of a `kill`: its words after the signal. */
 function killTargets(args) {
@@ -51,7 +43,7 @@ function killTargets(args) {
   return args.slice(i);
 }
 
-/** True when a `kill`'s targets are all written out as pids or `-<pgid>`; false for none (a substitution or `xargs` feeds them). */
+/** True when a `kill`'s targets are all written out as pids or `-<pgid>`; false for a variable, a substitution, or none (`xargs` feeds them). */
 const literalTargets = (args) => {
   const targets = killTargets(args);
   return targets.length > 0 && targets.every((t) => /^-?\d+$/.test(t));
@@ -59,7 +51,7 @@ const literalTargets = (args) => {
 
 /** Why a shell command is denied, or null: the way it picks processes by name, or `kill -1`. */
 export function patternKill(command) {
-  const calls = segments(command).map(call).filter(Boolean);
+  const calls = commandsIn(command).map((c) => commandCall(c, RUNNERS)).filter(Boolean);
   const byName = (name) => calls.find((c) => c.name === name && !c.args.some((a) => ID_SELECTOR.test(a)));
   if (calls.some((c) => c.name === "killall")) return "killall";
   if (byName("pkill")) return "pkill by name or command line";
@@ -79,7 +71,7 @@ export const reason = (what) =>
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     const command = input?.tool_input?.command;
     const what = typeof command === "string" ? patternKill(command) : null;
     if (what) {

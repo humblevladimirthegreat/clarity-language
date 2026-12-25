@@ -2,7 +2,8 @@
 {
   "epic": "provider-agnostic.md",
   "after": [
-    "agent-runtime"
+    "agent-runtime",
+    "hook-shell-reader"
   ],
   "related": [],
   "effort": "xhigh",

@@ -22,6 +22,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { commandsIn } from "../hooks/shell-read.mjs";
 import { clipTo } from "./build-output.ts";
 import { PHASE_OWNER } from "./full-runs-line.ts";
 import { hookFiresIn, hookKeys, type Analysis } from "./token-report-parse.ts";
@@ -163,33 +165,19 @@ export function matchProbe(probe: Probe, evidence: ProbeEvidence): string[] {
 
 // ── A story's evidence ──
 
-/** A Bash command's words and operators, quotes removed; a redirect is one token. */
-const SHELL_TOKEN = /\d*>>?&?\d*|\d*<<?-?|&&|\|\||[|;&]|'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"|;&<>]+/g;
-const OPERATOR = /^(?:&&|\|\||[|;&])$/;
-const REDIRECT = /^\d*(?:>>?&?\d*|<<?-?)$/;
-const unquote = (token: string) => (/^(['"]).*\1$/s.test(token) ? token.slice(1, -1) : token);
+/** What the token report takes of a command of the hooks' shell reader (scripts/hooks/shell-read.mjs). */
+type ShellCommand = {
+  words: { text: string }[];
+  /** `target` is null for a heredoc. */
+  redirects: { op: string; target: { text: string } | null }[];
+};
 
-/**
- * The simple commands of a Bash command, split at `&&`, `||`, `|`, `;` and `&`: each one's words in
- * order, quotes removed, without its redirects and their targets.
- */
+/** Every command a Bash call's text runs, in order, those in blocks, substitutions and texts handed to a shell too; none when the reader cannot read it. */
+export const bashCommands: (command: string) => ShellCommand[] = commandsIn;
+
+/** The words of each command of `bashCommands` as the shell reads them, without redirects and leading assignments; a command of no words is left out. */
 export function bashSimpleCommands(command: string): string[][] {
-  const segments: string[][] = [[]];
-  for (const token of command.match(SHELL_TOKEN) ?? []) {
-    if (OPERATOR.test(token)) segments.push([]);
-    else segments.at(-1)!.push(token);
-  }
-  return segments.map((segment) => {
-    const words: string[] = [];
-    for (let i = 0; i < segment.length; i++) {
-      if (REDIRECT.test(segment[i]!)) {
-        if (!/&\d+$/.test(segment[i]!)) i++;
-        continue;
-      }
-      words.push(unquote(segment[i]!));
-    }
-    return words;
-  });
+  return bashCommands(command).map((c) => c.words.map((w) => w.text)).filter((words) => words.length > 0);
 }
 
 /** The file operands of a `sed -n` (its arguments after the script or the `-e` scripts); none for another command, or a `sed -i`. */
@@ -201,16 +189,10 @@ export function sedPrintPaths(words: string[]): string[] {
   return args.includes("-e") ? operands.slice(args.filter((a) => a === "-e").length) : operands.slice(1);
 }
 
-/** A heredoc with its body: the redirect, the rest of its line, the body, and the closing word on its own line. */
-const HEREDOC = /<<-?[ \t]*(['"]?)([A-Za-z_]\w*)\1([^\n]*)\n(?:[\s\S]*?\n)?[ \t]*\2(?=\n|$)/g;
-
-/** A Bash command for `bashSimpleCommands`: heredoc bodies dropped (they are text, not operands), continued lines joined, and each line break a `;`. */
-export const oneLine = (command: string): string => command.replace(HEREDOC, "$3").replace(/\\\n/g, " ").replace(/\n/g, " ; ");
-
 /** The paths a Bash command reads with `cat` or `sed -n`, as written; a heredoc's body is text, not a read. */
 export function bashReadPaths(command: string): string[] {
   const paths: string[] = [];
-  for (const words of bashSimpleCommands(oneLine(command))) {
+  for (const words of bashSimpleCommands(command)) {
     const [head, ...args] = words;
     if (head === "cat") paths.push(...args.filter((a) => !a.startsWith("-")));
     else paths.push(...sedPrintPaths(words));

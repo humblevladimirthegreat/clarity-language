@@ -12,7 +12,8 @@
  * Acts only for the agent types in WARNED, keyed by the hook input's `agent_id`, with a marker file per agent under
  * tmp/cache/worker-context/. The context is input plus cache read plus cache write of the agent's latest call, read
  * from the tail of its transcript. Any other input (the main session, another agent type, no `agent_id`)
- * lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
+ * lets the call through silently: the hook never blocks. A crash, or a Bash call while the shell parser is missing,
+ * prints its error and exits 2 (`failClosed`).
  *
  * For the agent types in COUNTED it also counts, under tmp/cache/idle-calls/, the calls since the agent last wrote a
  * file (`isWrite`). At IDLE calls with no write it says once per agent to write the first item now.
@@ -26,8 +27,9 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
 import { mainRoot, parentLaunchOf, transcriptPath } from "./launch-of.mjs";
+import { commandCall, commandsIn, npmRun, parserLoads, readCommand } from "./shell-read.mjs";
 
 /** Agent types the idle nudge counts: those that write items as they go. */
 export const COUNTED = new Set(["worker", "checkpoint-writer"]);
@@ -62,18 +64,43 @@ export function longTurnText(ms) {
   );
 }
 
-/** Bash shapes that write a file: `sed -i`, a `>` or `>>` redirect (not to /dev/), a `python3 -` heredoc with `open(…, "w")`. */
-const BASH_WRITES = [
-  /\bsed\s+(?:-[A-Za-z]*\s+)*-[A-Za-z]*i/,
-  /(?:^|[\s;|&(])>>?\s*(?!&|\/dev\/)[\w.~\/$"'-]/,
-  /\bpython3?\s+-[\s\S]*\bopen\([^)]*,\s*["'][wa]/,
-];
+/** Commands that run the command among their arguments, where `writes` looks for a `sed -i` too. */
+const RUNNERS = new Set(["xargs", "find", "sudo"]);
 
-/** Whether a tool call writes a file: `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, or a `Bash` write shape. */
+/** Whether redirect `redirect` writes a file: not to /dev/, another descriptor (`2>&1`, `>&-`) or a `>(…)`. */
+function toFile({ op, target }) {
+  if (!op.includes(">") || target === null) return false;
+  return !/^(?:\/dev\/|>\()/.test(target.text) && !(op.endsWith("&") && /^(?:\d+-?|-)$/.test(target.text));
+}
+
+/** Whether command `command` of a Bash call writes a file: a redirect to one, `sed -i`, or `python3 -…` with `open(…, "w")` in its arguments or heredoc. */
+function writes(command) {
+  if (command.redirects.some(toFile)) return true;
+  const call = commandCall(command);
+  if (!call) return false;
+  const sed = call.name === "sed" ? call.args : RUNNERS.has(call.name) ? call.args.slice(call.args.indexOf("sed") + 1 || Infinity) : [];
+  if (sed.some((arg) => /^-[nErsuz]*i/.test(arg))) return true;
+  if (!/^python3?$/.test(call.name) || !call.args[0]?.startsWith("-")) return false;
+  const program = [...call.args, ...command.redirects.map((r) => r.body ?? r.target?.text ?? "")];
+  return program.some((text) => /\bopen\([^)]*,\s*["'][wa]/.test(text));
+}
+
+/** Whether a tool call writes a file: `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, or a `Bash` call with a command that does (`writes`). */
 export function isWrite(toolName, toolInput) {
   if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(toolName)) return true;
   const command = toolInput?.command;
-  return toolName === "Bash" && typeof command === "string" && BASH_WRITES.some((re) => re.test(command));
+  return toolName === "Bash" && typeof command === "string" && commandsIn(command).some(writes);
+}
+
+/**
+ * Whether hook input `input` leaves the hook able to read a Bash command. Without the parser an earlier call's command,
+ * read from the transcript on another tool's call, must not stop that call; a Bash call itself is blocked.
+ */
+export const canRead = (input) => input?.tool_name === "Bash" || parserLoads();
+
+/** Reads the command of a Bash call's hook input `input`, so that a missing parser blocks the call before the hook writes a marker. */
+export function readOwnCommand(input) {
+  if (input?.tool_name === "Bash" && typeof input.tool_input?.command === "string") readCommand(input.tool_input.command);
 }
 
 /**
@@ -263,14 +290,15 @@ export function latestTurn(tail) {
 export function isSingleCheck(calls) {
   const command = calls.length === 1 && calls[0].name === "Bash" ? calls[0].input?.command : null;
   if (typeof command !== "string") return false;
-  const statements = command.split(/;|&&|\|\||\n/).map((s) => s.trim()).filter((s) => s && !/^cd\s/.test(s));
-  return statements.length === 1 && /^(?:\w+=\S*\s+)*npm\s+(?:(?:-s|--silent)\s+)*(?:run|run-script|test|t)\b/.test(statements[0]);
+  const { commands, error } = readCommand(command);
+  const statements = commands.filter((c) => c.op !== "|" && commandCall(c)?.name !== "cd");
+  return error === null && statements.length === 1 && npmRun(statements[0]) !== null;
 }
 
 /**
  * The long-turn nudge due for hook input `input` at the time `now`, or null: null for an agent type not in WARNED, an
- * agent already told (its marker in `dir`), a turn under CACHE_MS or of unknown length, and a single check
- * (`isSingleCheck`). A nudge writes the marker.
+ * agent already told (its marker in `dir`), a turn under CACHE_MS or of unknown length, a turn whose command cannot be
+ * read (`canRead`), and a single check (`isSingleCheck`). A nudge writes the marker.
  */
 export function longTurnDue(input, dir, now = Date.now()) {
   const agentId = input?.agent_id;
@@ -279,7 +307,7 @@ export function longTurnDue(input, dir, now = Date.now()) {
   if (existsSync(marker)) return null;
   const file = transcriptPath(input);
   const turn = file ? latestTurn(readTail(file)) : null;
-  if (!turn || now - turn.at < CACHE_MS || isSingleCheck(turn.calls)) return null;
+  if (!turn || now - turn.at < CACHE_MS || !canRead(input) || isSingleCheck(turn.calls)) return null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(marker, `${new Date(now).toISOString()} ${now - turn.at}\n`);
   return longTurnText(now - turn.at);
@@ -310,7 +338,9 @@ export function nudgeFor(input, env, dirs = MARKERS, now = Date.now()) {
 }
 
 function main() {
-  const text = nudgeFor(JSON.parse(readFileSync(0, "utf8")), process.env);
+  const input = hookInput();
+  readOwnCommand(input);
+  const text = nudgeFor(input, process.env);
   if (text) {
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
   }

@@ -8,21 +8,20 @@
  * Passed: a merge in a checkout on another branch; `--abort`, `--continue` and `--quit`; a merge with no branch named,
  * or of `origin/…` or `FETCH_HEAD`, which bring in what is on `main` already; and `run/<id>`, which a runner session
  * merges by hand (docs/meta/procedures/runs.md#merging-the-run-branch). A folder it cannot read from the command (a
- * variable) passes too: this keeps a session from a mistake, and is no guard against one that means to.
+ * variable) passes too, and so does a command the shell reader cannot read: this keeps a session from a mistake, and is
+ * no guard against one that means to.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
  * A crash blocks the call (`failClosed`).
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { segments, unquote } from "./deny-run-queue.mjs";
-import { gitCall } from "./deny-release.mjs";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { commandsIn, gitCall, textsOf } from "./shell-read.mjs";
 
 /** `git merge` options that take the next word as their value. */
 const VALUE_OPTIONS = new Set(["-m", "-F", "--file", "-s", "--strategy", "-X", "--strategy-option", "--into-name", "--cleanup"]);
@@ -59,17 +58,16 @@ function branchOf(dir) {
 /** The first branch a shell command run in `cwd` merges into `main` by hand, or null; `branch` gives a folder's branch. */
 export function mergedIntoMain(command, cwd, branch = branchOf) {
   let dir = cwd;
-  for (const segment of segments(command)) {
-    // A subshell's parenthesis stands alone or against its first word.
-    const words = segment.map((w) => w.replace(/^\(+/, "")).filter(Boolean);
+  for (const c of commandsIn(command)) {
+    const words = textsOf(c);
     if (words[0] === "cd") {
-      const to = words.slice(1).map(unquote).find((w) => w !== "--");
+      const to = words.slice(1).find((w) => w !== "--");
       dir = to === undefined ? homedir() : folder(dir, to);
       continue;
     }
-    const git = gitCall(words);
+    const git = gitCall(c);
     if (git?.sub !== "merge") continue;
-    const name = mergedNames(git.args.map((a) => a.replace(/\)+$/, "")).filter(Boolean)).find((n) => !PASSED_NAME.test(n));
+    const name = mergedNames(git.args).find((n) => !PASSED_NAME.test(n));
     if (name === undefined) continue;
     const at = git.dir === null ? dir : folder(dir, git.dir);
     if (at !== null && branch(at) === "main") return name;
@@ -85,7 +83,7 @@ export const reason = (name) =>
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     const command = input?.tool_input?.command;
     // Most calls hold no merge: no parse, and no git.
     if (typeof command !== "string" || !/\bmerge\b/.test(command)) return;

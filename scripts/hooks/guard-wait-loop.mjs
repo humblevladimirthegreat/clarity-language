@@ -6,26 +6,36 @@
  * held its critical path for about 21 minutes. Wired in .claude/settings.json; the worker rule is in
  * .claude/agents/worker.md (Working), the phase owner's in .claude/agents/phase-owner.md.
  *
- * Denied: a command that runs `pgrep` with an `-f` flag (`-f`, `-af`, `-fl`, …) and also holds a
- * `while` or `until` loop or a `-c` shell. A lone `pgrep -f` check passes.
+ * Denied: `pgrep` with an `-f` flag (`-f`, `-af`, `-fl`, …) that runs in the condition or the body of a
+ * `while` or `until` loop, or in the text of a `-c` shell, a substitution there too. A lone `pgrep -f` check
+ * passes, and so do a loop in quotes or a heredoc's body and a command the shell reader cannot read.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
  * A crash blocks the call (`failClosed`).
  */
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { commandCall, readCommand } from "./shell-read.mjs";
 
-/** `pgrep` in command position with a short-flag cluster holding `f`, before its pattern. */
-const PGREP_F = /(?:^|[\s;&|(`$'"])pgrep(?:\s+-[a-zA-Z]+)*?\s+-[a-zA-Z]*f[a-zA-Z]*\b/;
-/** A loop keyword in command position, or a shell given its script with `-c`. */
-const LOOP = /(?:^|[\s;&|(`'"])(?:while|until)\s|(?:^|[\s;&|(`'"/])(?:ba|z|da)?sh\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*c\b/;
+/** True when a command runs `pgrep` with `--full` or a short-flag cluster holding `f`. */
+function isPgrepF(command) {
+  const call = commandCall(command);
+  return call?.name === "pgrep" && call.args.some((a) => a === "--full" || /^-[a-zA-Z]*f[a-zA-Z]*$/.test(a));
+}
+
+/** True when a reading runs `pgrep -f` in a loop or a `-c` shell; `inside` when the reading itself stands in one. */
+const waits = ({ commands }, inside) =>
+  commands.some((c) => {
+    const here = inside || c.blocks.some((b) => b.keyword === "while" || b.keyword === "until");
+    return (here && isPgrepF(c)) || c.subs.some((s) => !s.prose && waits(s.reading, here)) || (c.handed !== null && waits(c.handed, true));
+  });
 
 /** True when a shell command waits on `pgrep -f` inside a loop or a `-c` shell. */
 export function isSelfMatchingWait(command) {
-  return PGREP_F.test(command) && LOOP.test(command);
+  const reading = readCommand(command);
+  return reading.error === null && waits(reading, false);
 }
 
 export const REASON =
@@ -41,7 +51,7 @@ export const REASON =
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     const command = input?.tool_input?.command;
     if (typeof command === "string" && isSelfMatchingWait(command)) {
       logFire("guard-wait-loop", "deny", input);

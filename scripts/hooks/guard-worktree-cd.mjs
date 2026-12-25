@@ -3,7 +3,7 @@
  * PreToolUse hook on Bash: refuse a bare `cd` into `<project>/tmp/worktrees/`
  * in the phase owner's session, where the `cd` persists and moves the whole
  * session into the worktree. Wired in .claude/settings.json. A statement that
- * starts with `cd` (not inside parentheses) whose target resolves under the
+ * starts with `cd` (not inside parentheses or a substitution) whose target resolves under the
  * worktrees folder is refused unless the hook input's `agent_type` is one of
  * WORKER_TYPES, or is `phase-owner` with an `agent_id` (an owner that runs
  * as a subagent of the driver session, the run key `transport` `session`):
@@ -12,17 +12,18 @@
  * refused. Use `git -C <wt> …` or `( cd <wt> && … )` instead. A run
  * worktree (`<project>/.claude/worktrees/<id>`) is never refused: an owner
  * that runs as a subagent works in its own with `cd <run worktree> && …`.
+ * A command the shell reader cannot read runs.
  *
  * Exit 2 with a message on stderr blocks the call; exit 0 lets it run.
  * A crash blocks the call (`failClosed`).
  */
-import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { readCommand, textsOf } from "./shell-read.mjs";
 
 const WORKER_TYPES = new Set(["worker", "checkpoint-writer", "style-editor", "Explore"]);
 
@@ -34,16 +35,17 @@ function target(word, dir) {
 /** The first worktree path a bare `cd` in `command` enters, or null. */
 export function bareWorktreeCd(command, cwd, root) {
   const base = join(root, "tmp", "worktrees");
+  const { commands, error } = readCommand(command);
+  if (error !== null) return null;
   let dir = cwd;
-  for (const raw of command.split(/;|&&|\|\||\n/)) {
-    const statement = raw.trim();
-    if (statement.startsWith("(")) continue; // a subshell: the cd does not persist
-    const m = /^cd\s+(?:--\s+)?(?:'([^']*)'|"([^"]*)"|(\S+))/.exec(statement);
-    if (!m) continue;
-    dir = target(m[1] ?? m[2] ?? m[3], dir);
+  for (const c of commands) {
+    const [name, ...args] = textsOf(c);
+    if (name !== "cd" || c.op === "|" || c.blocks.some((b) => b.keyword === "(")) continue; // a subshell's cd does not persist
+    const word = args.find((a) => !/^-(?:-|[LPe]+)$/.test(a));
+    if (word === undefined) continue;
+    dir = target(word, dir);
     const rel = relative(base, dir);
-    if (rel !== "" && !rel.startsWith("..") && !isAbsolute(rel)) return dir;
-    if (rel === "") return dir;
+    if (rel === "" || (!rel.startsWith("..") && !isAbsolute(rel))) return dir;
   }
   return null;
 }
@@ -71,7 +73,7 @@ export function denial(input) {
 }
 
 function main() {
-  const input = JSON.parse(readFileSync(0, "utf8"));
+  const input = hookInput();
   const command = input?.tool_input?.command;
   if (typeof command !== "string") process.exit(0);
   const blocked = denial(input);

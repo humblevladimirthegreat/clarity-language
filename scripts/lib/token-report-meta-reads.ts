@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { pageFile } from "../procedure.ts";
-import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
+import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { k, pct } from "./token-report-sections.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 
@@ -69,7 +69,7 @@ export function procedureCall(words: string[]): ProcedureCall | null {
  */
 export function bashPrints(command: string, root: string): { file: string; kind: MetaReadKind }[] {
   const out: { file: string; kind: MetaReadKind }[] = [];
-  for (const words of bashSimpleCommands(oneLine(command))) {
+  for (const words of bashSimpleCommands(command)) {
     const [head, ...args] = words;
     const operands = args.filter((a) => !a.startsWith("-"));
     const add = (files: string[], kind: MetaReadKind) => out.push(...files.filter(Boolean).map((file) => ({ file, kind })));

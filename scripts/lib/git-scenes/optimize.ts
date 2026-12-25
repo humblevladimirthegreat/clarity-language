@@ -40,6 +40,14 @@ export class Fake {
   readonly gitCalls: string[] = [];
   readonly npmCalls: string[] = [];
   readonly launches: AgentLaunch[] = [];
+  /** Each worktree whose packages were brought in step, with the launches before it. */
+  readonly syncs: { cwd: string; launched: number }[] = [];
+  /** Why the worktree's `npm ci` failed, or null when it did not. */
+  unsynced: string | null = null;
+  /** The syncs and launches before each look at the main checkout's hooks. */
+  readonly hookSyncs: number[] = [];
+  /** Why the main checkout's `npm ci` failed, or null when it did not. */
+  hooksUnsynced: string | null = null;
   sleeps = 0;
   readonly pauses: number[] = [];
   onPause: () => void = () => {};
@@ -77,6 +85,14 @@ export class Fake {
         // The checkout git made, which replay does not make: the tips file the launcher looks for in it.
         if (made.ok) tipsIn(join(this.root, ".claude", "worktrees", id), "tips-from_alpha-2.md");
         return made;
+      },
+      syncHooks: async () => {
+        this.hookSyncs.push(this.syncs.length + this.launches.length);
+        return this.hooksUnsynced;
+      },
+      sync: async (_id, cwd) => {
+        this.syncs.push({ cwd, launched: this.launches.length });
+        return this.unsynced;
       },
       agent: async (launch): Promise<AgentRun> => {
         this.launches.push(launch);

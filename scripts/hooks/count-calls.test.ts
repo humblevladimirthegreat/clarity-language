@@ -197,6 +197,12 @@ describe("count-calls: idle nudge", () => {
     assert.ok(!isWrite("Read", { file_path: "a.ts" }));
     assert.ok(!isWrite("Grep", {}));
   });
+
+  it("takes a write from the commands that run, not from quoted text, a heredoc's body or a command it cannot read", () => {
+    const bash = (command: string) => isWrite("Bash", { command });
+    for (const command of ["npm test 2> tmp/err.txt", "npm test &> out.txt", "ls docs | xargs sed -i 's/a/b/'", "find docs -name x.md -exec sed -i 's/a/b/' {} +", "bash -c 'echo x > a.txt'", "for f in a b; do echo x > $f; done"]) assert.ok(bash(command), command);
+    for (const command of ["awk 'length > 120' a.ts", "grep -n 'sed -i\\|cat > a' x.md", "node - <<'EOF'\nif (a > b) f();\nEOF", "ls >&2", "ls 2>&-", "echo x > a.txt; echo 'open"]) assert.ok(!bash(command), command);
+  });
 });
 
 describe("count-calls: long-turn nudge", () => {
@@ -214,8 +220,8 @@ describe("count-calls: long-turn nudge", () => {
   });
 
   it("takes one npm check for a wait the agent cannot split, and no loop, second check or second call", () => {
-    for (const command of ["npm run verify -- --changed 2>&1 | tail -20", "cd /w && npm test -- a.test.ts", "X=1 npm run -s round-trip"]) assert.ok(isSingleCheck([bash(command)]), command);
-    for (const command of ["bash tmp/scratch/bench.sh", "for i in 1 2 3; do npm run round-trip; done", "npm run a && npm run b"]) assert.ok(!isSingleCheck([bash(command)]), command);
+    for (const command of ["npm run verify -- --changed 2>&1 | tail -20", "cd /w && npm test -- a.test.ts", "X=1 npm run -s round-trip", "timeout 300 npm test -- a.test.ts", "npm --prefix /w run verify", "npm run backlog -- done x \"built; merged\""]) assert.ok(isSingleCheck([bash(command)]), command);
+    for (const command of ["bash tmp/scratch/bench.sh", "for i in 1 2 3; do npm run round-trip; done", "npm run a && npm run b", "npm run a & npm run b", "npm run a 'open"]) assert.ok(!isSingleCheck([bash(command)]), command);
     assert.ok(!isSingleCheck([bash("npm test"), bash("npm run build")]));
     assert.ok(!isSingleCheck([]));
   });

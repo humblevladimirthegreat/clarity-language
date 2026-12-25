@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { REASON, releases } from "./deny-release.mjs";
+import { denial, REASON, releases } from "./deny-release.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -29,6 +29,11 @@ describe("deny-release", () => {
     ]) {
       assert.ok(releases(command), command);
     }
+  });
+
+  it("denies the release script behind a wrapper or a runner named by its path", () => {
+    for (const command of ["/usr/bin/env npm run release", "/usr/bin/env bash -c 'npm run release'", "/usr/bin/time -f %e npm run release", "node_modules/.bin/tsx scripts/release.ts", "/usr/bin/npm run release", "/usr/bin/env git push --tags"]) assert.ok(releases(command), command);
+    for (const command of ["/usr/bin/env npm run release -- --dry-run", "node_modules/.bin/tsx scripts/other.ts scripts/release.ts"]) assert.ok(!releases(command), command);
   });
 
   it("denies making, deleting or pushing a tag, and pushing to release", () => {
@@ -81,6 +86,12 @@ describe("deny-release", () => {
     ]) {
       assert.ok(!releases(command), command);
     }
+  });
+
+  it("denies a command the reader cannot read, and says why", () => {
+    for (const command of ["for f (a b) echo $f", "echo 'a"]) assert.match(denial(command), /^Denied: this command cannot be read \(/, command);
+    assert.equal(denial("git tag v1"), REASON);
+    assert.equal(denial("git status"), null);
   });
 
   // Spawned on purpose, once; what passes is `releases`'s, tested above.

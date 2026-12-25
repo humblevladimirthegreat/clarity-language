@@ -6,7 +6,7 @@
 import { mergedIntoMain, reason as mergeReason } from "./deny-merge-main.mjs";
 import { patternKill, reason as killReason } from "./deny-pattern-kill.mjs";
 import { REASON as PRETTIER_REASON, runsPrettier } from "./deny-prettier.mjs";
-import { REASON as RELEASE_REASON, releases } from "./deny-release.mjs";
+import { denial as releaseDenial } from "./deny-release.mjs";
 import { denial as runQueueDenial } from "./deny-run-queue.mjs";
 import { reason as stdinReason, stdinReader } from "./deny-stdin-read.mjs";
 import { toolDenial } from "./grant-run-queue.mjs";
@@ -20,7 +20,7 @@ const reasonFor = (found, reason) => (found ? reason(found) : null);
 /** Each denying hook's name with its function: a Bash call's hook input to the deny reason, or null. */
 export const BASH_DENIALS = {
   "deny-run-queue": (input) => runQueueDenial(input),
-  "deny-release": ({ tool_input: { command } }) => (releases(command) ? RELEASE_REASON : null),
+  "deny-release": ({ tool_input: { command } }) => releaseDenial(command),
   "deny-merge-main": ({ tool_input: { command }, cwd }) => reasonFor(mergedIntoMain(command, cwd), mergeReason),
   "deny-pattern-kill": ({ tool_input: { command } }) => reasonFor(patternKill(command), killReason),
   "deny-prettier": ({ tool_input: { command } }) => (runsPrettier(command) ? PRETTIER_REASON : null),

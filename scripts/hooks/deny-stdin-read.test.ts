@@ -65,6 +65,9 @@ describe("deny-stdin-read", () => {
       [`tsx${heredoc}`, "tsx"],
       [`tee log.txt${heredoc}`, "tee"],
       [`cat -${heredoc}`, "cat"],
+      // In a quoted substitution, and in a text handed to a shell.
+      [`echo "lines: $(grep -c x)"${heredoc}`, "grep"],
+      [`bash -c 'cat > out'${heredoc}`, "cat"],
       // A variable that may be empty: set to no literal text, set for another command only, or set too late.
       ...[
         "f=; wc -l $f",
@@ -164,8 +167,18 @@ describe("deny-stdin-read", () => {
         "f=a.md; for x in 1 2; do echo $x; done; wc -l $f",
         "p=word; f=a.md; grep $p $f",
         "f=a.md; wc -l $g $f",
+        'f="$B/a_b.md"; wc -l $f',
+        "cd x && f=a.md && { ls; sed -n 1p $f; } > out && wc -l $f",
       ].map((read) => `${read}${heredoc}`),
       `xargs -a list.txt echo${heredoc}`,
+      // Text the shell does not run, and input that feeds a whole block, a handed text or an output substitution.
+      `ls # expand the $(cat) by hand${heredoc}`,
+      `{ ls; cat; } < in.txt${heredoc}`,
+      "bash -c 'cat > out' <<'EOF'\nbody\nEOF",
+      `ls | tee >(grep x > out)${heredoc}`,
+      // A command the shell reader cannot read.
+      `cat; echo 'open${heredoc}`,
+      `cat; if true; then ls${heredoc}`,
       "cat > /dev/null; grep x",
       "grep x $f",
       "echo $((1 << 3)); cat",

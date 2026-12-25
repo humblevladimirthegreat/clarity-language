@@ -6,8 +6,23 @@
  * its promise rejects, the error goes to stderr with a reason that names the hook, and the process exits 2: a
  * PreToolUse hook's exit 2 blocks the call and shows the reason to the model; a PostToolUse hook's shows it
  * after the call.
+ *
+ * A hook reads its input with `hookInput()`. When the shell parser's package is missing (`ParserMissing`), the call is
+ * blocked with `npm ci` named as the fix, and a lone `npm ci` passes (`withoutParser` in shell-read.mjs).
  */
+import { readFileSync } from "node:fs";
 import { basename } from "node:path";
+
+import { ParserMissing, withoutParser } from "./shell-read.mjs";
+
+/** The hook's input, once read. */
+let input = null;
+
+/** The hook's input from stdin. */
+export function hookInput() {
+  input = JSON.parse(readFileSync(0, "utf8"));
+  return input;
+}
 
 /** The hook's name: its script's file name without `.mjs`. */
 function hookName() {
@@ -23,10 +38,12 @@ export function crashReason(hook, error) {
   );
 }
 
-/** Run `main`; on a throw or rejection, print `crashReason` to stderr and exit 2. */
+/** Run `main`; on a throw or rejection, print `crashReason` to stderr and exit 2 (for a missing parser, `withoutParser`'s reason, or exit 0). */
 export function failClosed(main, hook = hookName()) {
   const fail = (error) => {
-    process.stderr.write(crashReason(hook, error));
+    const reason = error instanceof ParserMissing ? withoutParser(input?.tool_input?.command ?? "", input?.cwd || process.cwd()) : crashReason(hook, error);
+    if (reason === null) process.exit(0);
+    process.stderr.write(reason);
     process.exit(2);
   };
   try {

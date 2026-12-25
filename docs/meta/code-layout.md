@@ -60,6 +60,15 @@ Two pieces of code that each take one command's output apart come to disagree, a
 - **Giving a command an owner.** Move every run of it into one module, with a function for each thing the callers ask. First run the old readers on the same recorded output and settle each case where they disagree. Then add the command's row: its name as `npm run lint:command-readers -- --list` prints it, the module, and the functions to call. A row covers the command with more flags too.
 - **What it cannot see.** `--list` prints every place that runs a command, among them those whose command it cannot name, since a variable holds it. A command run there passes the lint.
 
+## One reader for shell text
+<a id="shell-reader"></a>
+
+A hook under `scripts/hooks/` that judges a Bash call asks `scripts/hooks/shell-read.mjs` for the call's commands and applies its own rule to them. A hook that refuses a command it cannot read asks `readCommand`, whose reading holds the error; one that lets it through asks `commandsIn`, which then gives no commands. No hook splits the text. A regex over the whole text reads quoted text and a heredoc's body as commands, so a hook has one only where its rule means that text too (a URL, the code of an inline script), and says so beside it.
+
+A shell case the reader gets wrong is fixed there, once for every hook, with a line in the table of `shell-read.test.ts`. The header of `shell-read.mjs` says what a reading holds.
+
+The reader parses with the package `unbash`. While that is not installed, every hook that reads a command blocks each Bash call but a lone `npm ci`.
+
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/lib/cli-entry-lint.ts -->
 

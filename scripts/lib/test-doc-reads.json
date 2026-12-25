@@ -401,7 +401,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "550987e20b99",
+    "hash": "5b8033dc5ddc",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -409,7 +409,7 @@
     "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "74bb5bf08a99",
+    "hash": "85eceb624cce",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -426,7 +426,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-merge-main.test.ts": {
-    "hash": "fcb289b6be53",
+    "hash": "d07c9ab05381",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -434,7 +434,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-pattern-kill.test.ts": {
-    "hash": "d8c1700f28e0",
+    "hash": "4b46c911f4d5",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -442,7 +442,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-prettier.test.ts": {
-    "hash": "d810920f93f5",
+    "hash": "744e53168ce6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -450,7 +450,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-release.test.ts": {
-    "hash": "ef2357c9a4e3",
+    "hash": "81175527d60f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -458,7 +458,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "5f4f0396ba14",
+    "hash": "952928f130f1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -468,7 +468,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
-    "hash": "340f6093cd81",
+    "hash": "de56cc3a4d8d",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -484,7 +484,7 @@
     "tracked": true
   },
   "scripts/hooks/fail-closed.test.ts": {
-    "hash": "75abd38808d4",
+    "hash": "df2e606c02e0",
     "reads": [
       "tsconfig.json"
     ],
@@ -499,7 +499,7 @@
     "tracked": true
   },
   "scripts/hooks/grant-run-queue.test.ts": {
-    "hash": "b5d0f709f298",
+    "hash": "1010d7613a3c",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -507,7 +507,7 @@
     "tracked": true
   },
   "scripts/hooks/guard-long-output.test.ts": {
-    "hash": "9763c8d2a958",
+    "hash": "fededa1c8f33",
     "reads": [
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/cheat-sheets/word-shape-clause.md",
@@ -599,7 +599,7 @@
     "tracked": true
   },
   "scripts/hooks/guard-wait-loop.test.ts": {
-    "hash": "30c2c54d8d76",
+    "hash": "d6494146ce7e",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -607,7 +607,7 @@
     "tracked": true
   },
   "scripts/hooks/guard-worktree-cd.test.ts": {
-    "hash": "878aa3bb7f23",
+    "hash": "917af5a5a841",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -714,15 +714,22 @@
     "tracked": true
   },
   "scripts/hooks/nudge-read-before-edit.test.ts": {
-    "hash": "29cc2e52d728",
+    "hash": "115cc24c89e5",
     "reads": [
       "package.json",
       "tsconfig.json"
     ],
     "tracked": true
   },
+  "scripts/hooks/parser-missing.test.ts": {
+    "hash": "650bf298c835",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "5fedc004ffa7",
+    "hash": "a92b08df0a6e",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -801,6 +808,13 @@
       "docs/meta/wizard-game.md",
       "package.json",
       "scripts/lib/git-answers/procedure-at-edit.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/hooks/shell-read.test.ts": {
+    "hash": "72d5c5198945",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -2339,7 +2353,7 @@
     "tracked": true
   },
   "scripts/lib/ledger-probe.test.ts": {
-    "hash": "4469f213908d",
+    "hash": "472388ed0211",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3621,7 +3635,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-closure.test.ts": {
-    "hash": "f79988eb1197",
+    "hash": "1e64ef4f49ae",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/token-report-closure.json",
@@ -3630,7 +3644,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "1ff3e3ff1e5a",
+    "hash": "4eea862c36de",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4448,7 +4462,7 @@
     "tracked": true
   },
   "scripts/optimize.test.ts": {
-    "hash": "c758ca86ce2b",
+    "hash": "acab5e9c5951",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

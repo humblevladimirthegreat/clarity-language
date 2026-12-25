@@ -8,20 +8,17 @@
  * `--list`, `-n`, `-v`, `--contains`, `--points-at`, `--merged` and the like); `git push` of a tag or to the `release` branch (`--tags`,
  * `--follow-tags`, `--mirror`, `tag <name>`, a `refs/tags/` refspec, a `v<digit>` refspec, or `release` as the
  * destination); and `gh release` other than `list` and `view`. A mention as an argument (`grep "git tag"`, a commit
- * message) passes: the command is split as the shell splits it, by the run-queue hook's `segments`.
+ * message) passes: the commands are the shell reader's (`shell-read.mjs`). A command the reader cannot read is denied.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
  * A crash blocks the call (`failClosed`).
  */
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { scriptWordIndex, segments, unquote, WRAPPERS } from "./deny-run-queue.mjs";
+import { scriptWordIndex } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
-
-/** `git` options that take the next word as their value. */
-const GIT_VALUE_OPTIONS = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"]);
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { allCommands, commandCall, gitCall, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
 
 /** `git tag` options that make it list or verify, never create or delete. */
 const TAG_READ_OPTION = /^(?:-l|--list|-v|--verify|-n\d*|--contains|--no-contains|--points-at|--merged|--no-merged|--column|--no-column)(?:=|$)/;
@@ -37,41 +34,21 @@ const RELEASE_PUSH_WORD = (word) =>
   /:\+?v\d/.test(word) ||
   /(?:^|:)\+?(?:refs\/heads\/)?release$/.test(word);
 
-/** The words after the command name when a segment runs `name` (a word or a path ending in `/name`), else null. */
-function commandArgs(words, name) {
-  let i = 0;
-  while (i < words.length && (/^\w+=/.test(words[i]) || WRAPPERS.has(words[i]) || (i > 0 && /^-|^\d+[smh]?$/.test(words[i])))) i++;
-  if (i >= words.length || !new RegExp(`^(?:.*/)?${name}$`).test(unquote(words[i]))) return null;
-  return words.slice(i + 1).map(unquote);
-}
-
-/** The git subcommand of a segment, its arguments and the folder its last `-C` names (null with none), or null when the segment does not run git. */
-export function gitCall(words) {
-  const args = commandArgs(words, "git");
-  if (!args) return null;
-  let i = 0;
-  let dir = null;
-  while (i < args.length && args[i].startsWith("-")) {
-    if (args[i] === "-C") dir = args[i + 1] ?? null;
-    i += GIT_VALUE_OPTIONS.has(args[i]) ? 2 : 1;
-  }
-  return i < args.length ? { sub: args[i], args: args.slice(i + 1), dir } : null;
-}
-
-/** True when one command segment releases, tags, or pushes a release. */
-function segmentReleases(words) {
+/** True when one command releases, tags, or pushes a release. */
+function commandReleases(command) {
+  const words = textsOf(command);
   const at = scriptWordIndex(words, "release");
-  if (at >= 0) return !words.slice(at + 1).some((w) => SAFE_RELEASE_ARGS.has(unquote(w)));
-  const git = gitCall(words);
+  if (at >= 0) return !words.slice(at + 1).some((w) => SAFE_RELEASE_ARGS.has(w));
+  const git = gitCall(command);
   if (git?.sub === "tag") return git.args.length > 0 && !git.args.some((a) => TAG_READ_OPTION.test(a));
   if (git?.sub === "push") return git.args.some(RELEASE_PUSH_WORD);
-  const gh = commandArgs(words, "gh");
-  if (gh?.[0] === "release") return !["list", "view", "ls"].includes(gh[1] ?? "list");
+  const call = commandCall(command);
+  if (call?.name === "gh" && call.args[0] === "release") return !["list", "view", "ls"].includes(call.args[1] ?? "list");
   return false;
 }
 
 /** True when a shell command releases the site, makes or deletes a tag, or pushes one, anywhere in it. */
-export const releases = (command) => segments(command).some(segmentReleases);
+export const releases = (command) => allCommands(readCommand(command)).some(commandReleases);
 
 export const REASON =
   "Releasing the site is the user's to do: a pushed v* tag deploys it (docs/meta/releases.md). Do not make, delete " +
@@ -79,18 +56,26 @@ export const REASON =
   "them run `npm run release` (or `npm run release -- --at <commit>`). Listing tags (`git tag -l`) and " +
   "`npm run release -- --dry-run` (or `-- --help`) are allowed.";
 
+/** The deny reason for a shell command, or null to let it run. */
+export function denial(command) {
+  const { error } = readCommand(command);
+  if (error !== null) return UNREAD_REASON(error);
+  return releases(command) ? REASON : null;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     const command = input?.tool_input?.command;
-    if (typeof command === "string" && releases(command)) {
+    const reason = typeof command === "string" ? denial(command) : null;
+    if (reason) {
       logFire("deny-release", "deny", input);
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {
             hookEventName: "PreToolUse",
             permissionDecision: "deny",
-            permissionDecisionReason: REASON,
+            permissionDecisionReason: reason,
           },
         }),
       );

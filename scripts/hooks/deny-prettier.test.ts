@@ -31,9 +31,15 @@ describe("deny-prettier", () => {
       "cd src && npx prettier --write a.ts",
       "git diff --name-only | xargs npx prettier --write",
       "FOO=1 npx prettier --write a.ts",
+      "timeout 60 npx prettier --write a.ts",
+      "bash -c 'npx prettier --write a.ts'",
     ]) {
       assert.ok(runsPrettier(command), command);
     }
+  });
+
+  it("denies prettier behind a runner named by its path, and behind one whose flag takes a value", () => {
+    for (const command of ["/usr/bin/env prettier --write a.ts", "ls src | xargs -I {} npx prettier --write {}", "timeout -s KILL 60 npx prettier ."]) assert.ok(runsPrettier(command), command);
   });
 
   it("lets a mention of prettier through", () => {
@@ -43,6 +49,9 @@ describe("deny-prettier", () => {
       "npm test -- scripts/hooks/deny-prettier.test.ts",
       "npx --no-install eslint src",
       "echo prettier-free",
+      "git commit -m 'format; prettier is denied'",
+      "cat > tmp/note.md <<'EOF'\nprettier --write src\nEOF",
+      "npx prettier --write 'src/a.ts", // cannot be read
     ]) {
       assert.ok(!runsPrettier(command), command);
     }

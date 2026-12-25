@@ -135,6 +135,12 @@ describe("bashReadPaths and repoPath", () => {
     assert.deepEqual(sedPrintPaths(["cat", "-n", "docs/a.md"]), []);
   });
 
+  it("reads a command as the shell does: quotes, blocks, substitutions and texts handed to a shell, and nothing of a command it cannot read", () => {
+    assert.deepEqual(bashSimpleCommands("A=1 echo 'x; cat a.md' \"$(tr '\"' ' ' < b.md)\" &> tmp/x"), [["echo", "x; cat a.md", "$(tr '\"' ' ' < b.md)"], ["tr", "\"", " "]]);
+    assert.deepEqual(bashReadPaths("(cat a.md); if true; then cat b.md; fi; echo \"$(cat c.md)\"; bash -c 'cat d.md'"), ["a.md", "b.md", "c.md", "d.md"]);
+    assert.deepEqual(bashReadPaths("cat a.md; echo 'open"), []);
+  });
+
   it("makes a path relative to the checkout it was in", () => {
     assert.equal(repoPath("/repo/scripts/a.ts", "/repo"), "scripts/a.ts");
     assert.equal(repoPath("/repo/.claude/worktrees/run/docs/b.md", "/repo"), "docs/b.md");
