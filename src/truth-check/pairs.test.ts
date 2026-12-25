@@ -1,0 +1,84 @@
+// Pairs of truth rules (docs/meta/solver.md#truth-pairs): the sentences they build, the readings a page settles, what the
+// parser refuses, and how an answer is sorted. The solver has no part here: a stand-in answers.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { GRAMMAR_SOURCES } from "../grammar/index.js";
+import type { Ask, Reply, Verdict } from "./compare.js";
+import { checkPair, pairQuestions, pairText } from "./pair-check.js";
+import { pairsOf, refusalOf, rowsInTextOrder, type PairSentence } from "./pairs.js";
+import { truthRules } from "./rules.js";
+
+const RULES = truthRules(GRAMMAR_SOURCES);
+const IN_ORDER = rowsInTextOrder(GRAMMAR_SOURCES);
+const pairs = (...says: string[]) => pairsOf(says.map((one) => RULES.find(({ rule }) => rule.says === one)!), IN_ORDER);
+
+/** The one sentence of these rules that holds the words, and its right answers. */
+function sentence(said: string, ...says: string[]): PairSentence {
+  const found = pairs(...says).sentences.find((one) => one.said === said);
+  assert.ok(found, `${said} is not built from ${says.join(" and ")}`);
+  return found;
+}
+const right = (pair: PairSentence, asked: string): Verdict[] => pairQuestions(pair).find((one) => one.asked === asked)!.right;
+
+test("the words that take their place in text order come from the rows", () => {
+  assert.deepEqual(["joinSeries.everythingBut", "word.reading.restrictor", "joinSeries.and", "joinSeries.not"].map((row) => IN_ORDER.has(row)), [true, true, false, false]);
+});
+
+test("two rules give one after the other and one inside the other, each sentence once", () => {
+  const { sentences, tried } = pairs("{A} {B} zal {P}.", "{A} {P} hual.");
+  assert.equal(new Set(sentences.map(({ said }) => said)).size, sentences.length);
+  const both = sentences.find(({ said }) => said === "zazozon zalazun zal vowurol hual.")!;
+  assert.deepEqual(both.builds.map((build) => build.how === "inside" && build.gap), ["P", "A"]);
+  assert.ok(sentences.some(({ said }) => said === "zazozon vowurol hual. zazozon zalazun zal vowurol."));
+  assert.ok(tried > sentences.length);
+});
+
+test("a pair's truth is the outer rule's with the inner rule's in the gap", () => {
+  // The earlier covers the later: of each person, that they walk at every time.
+  const everyAlways = sentence("zual vowurol hual.", "zual {P}.", "{A} {P} hual.");
+  assert.equal(everyAlways.readings.length, 1);
+  assert.deepEqual(right(everyAlways, "zazozon vowurol."), ["yes"]);
+  // Each one does not, and not that not each one does.
+  assert.deepEqual(right(sentence("zual vowurol vul.", "zual {P}.", "{A} {P} vul."), "zazozon vowurol."), ["no"]);
+  // Two denials are one, and deny every pairing.
+  assert.deepEqual(right(sentence("zazozon zalazun zul vowurol vozuyel vul.", "{A} {B} zul {P}.", "{A} {P} {Q} vul."), "zalazun vozuyel."), ["no"]);
+  // Two and-lists do not say who goes with what.
+  assert.deepEqual(right(sentence("zazozon zalazun zam vowurol vozuyel vam.", "{A} {B} zam {P}.", "{A} {P} {Q} vam."), "zazozon vowurol."), ["unknown"]);
+  // An inner list closes itself alone, and a kind comes with no time.
+  assert.deepEqual(right(sentence("zazozon zalazun zal zahelan zam vowurol.", "{A} {B} zal {P}.", "{A} {B} zam {P}."), "zahelan vowurol."), ["yes"]);
+  assert.equal(pairs("{A} {K}.", "{A} {P} hal.").noTruth, 1);
+});
+
+test("a pair whose words would not keep together is left out, and one the parser refuses names its rejection", () => {
+  const { sentences, regrouped } = pairs("{A} {B} zal {P}.", "{A} {B} zam {P}.");
+  assert.ok(regrouped > 0);
+  assert.ok(!sentences.some(({ said }) => said === "zazozon zalazun zahelan zam zal vowurol."), "zam would close all three");
+  const reply = sentence("zual gebayol vowurol. zazozon el zalazun gebayol.", "zual {K} {P}. {A} {K}.", "{A} el {B} {P}.");
+  assert.equal(refusalOf(reply, (text) => (text === "zazozon el zalazun gebayol." ? "shortReplyNoSentence" : undefined)), "shortReplyNoSentence");
+  assert.equal(refusalOf(reply, () => undefined), undefined);
+});
+
+/** A stand-in solver that answers every question alike, but for those it is given. */
+const says = (rest: Reply, but: Record<string, Reply> = {}): Ask => (_, asked) => Promise.resolve(but[asked] ?? rest);
+const UNKNOWN: Reply = { verdict: "unknown", left: [] };
+
+test("an answer no reading gives is a difference, one that some give is a question, and an unknown with a part left out a gap", async () => {
+  const pair = sentence("zazozon zal vowurol vozuyel vam.", "{A} zal {P}.", "{A} {P} {Q} vam.");
+  assert.deepEqual([...right(pair, "zalazun vowurol.")].sort(), ["no", "unknown"]);
+  const good: Record<string, Reply> = { "zazozon vowurol.": { verdict: "yes", left: [] }, "zazozon vozuyel.": { verdict: "yes", left: [] } };
+  const asked = (found: { asked: string }[]) => found.map((one) => one.asked);
+  const plain = await checkPair(pair, says(UNKNOWN, good));
+  assert.deepEqual([asked(plain.differences), asked(plain.questions)], [[], ["zalazun vowurol.", "zalazun vozuyel."]]);
+  const wrong = await checkPair(pair, says(UNKNOWN, { ...good, "zalazun vowurol.": { verdict: "yes", left: [] } }));
+  assert.deepEqual(asked(wrong.differences), ["zalazun vowurol."]);
+  assert.match(pairText(wrong.differences[0]!), /the solver: yes; the count: .*\n.*world of the statement: .*\n  rules: /);
+  const gap = await checkPair(pair, says({ verdict: "unknown", left: ["joinSeries:and: noRow"] }, {}));
+  assert.deepEqual([gap.differences, asked(gap.gaps).includes("zazozon vowurol.")], [[], true]);
+});
+
+test("a statement no world makes true needs one question that shows the clash", async () => {
+  const pair = sentence("zazozon vowurol hal. zazozon vowurol hual.", "{A} {P} hal.", "{A} {P} hual.");
+  const clash: Reply = { verdict: "clash", left: [] };
+  assert.deepEqual((await checkPair(pair, says(UNKNOWN, { "zazozon vowurol.": clash }))).differences, []);
+  assert.equal((await checkPair(pair, says(UNKNOWN))).differences.length, 1);
+});

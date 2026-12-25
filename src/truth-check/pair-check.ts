@@ -1,0 +1,61 @@
+// How the solver's answers after a sentence built from two truth rules compare with the right ones
+// (docs/meta/solver.md#truth-pairs). A sentence may have two readings no page chooses between: an answer that none of them
+// gives is a difference, and one that only some of them give is a question for the user.
+import { compare, worldText, type Ask, type Reply, type Verdict } from "./compare.js";
+import type { Build, PairSentence } from "./pairs.js";
+import { fillPattern } from "./rules.js";
+import type { Truth } from "./truth.js";
+import { membersIn, rightAnswer, type World } from "./world.js";
+
+/** One question after a sentence: the right answer under each of its readings, a world that shows the first, and what the solver says. */
+export type PairFound = { said: string; asked: string; builds: Build[]; right: Verdict[]; world: World | undefined; reply: Reply };
+export type PairAnswers = { differences: PairFound[]; gaps: PairFound[]; questions: PairFound[] };
+
+/** The rules a sentence is built from, as printed. */
+const buildText = (build: Build): string => (build.how === "after" ? `\`${build.first.rule.says}\` then \`${build.second.rule.says}\`` : `\`${build.inner.rule.says}\` at {${build.gap}} of \`${build.outer.rule.says}\``);
+
+/** A found answer as printed. */
+export const pairText = ({ said, asked, builds, right, world, reply }: PairFound): string =>
+  [
+    `${said} ? ${asked}`,
+    `  the solver: ${reply.verdict}${reply.left.length ? ` (left out: ${reply.left.join(", ")})` : ""}; the count: ${right.join(" or ")}`,
+    ...(world ? [`  a world of the statement: ${worldText(world)}`] : []),
+    `  rules: ${builds.map(buildText).join("; ")}`,
+  ].join("\n");
+
+/** The question asked of each person and each act: whether the one does the other. */
+const ASKED = "{A} {P}.";
+const DOES: Truth = { does: "P", who: "A" };
+
+/** The questions after a sentence, with the right answers: about each member it names, and one of each sort it does not. */
+export function pairQuestions({ readings }: PairSentence): { asked: string; right: Verdict[]; world: World | undefined }[] {
+  const upTo = (sort: "person" | "act") => Array.from({ length: Math.max(-1, ...readings.flatMap(({ seats }) => membersIn(seats, sort))) + 2 }, (_, seat) => seat);
+  return upTo("person").flatMap((A) => upTo("act").map((P) => {
+    const answers = readings.map((reading) => rightAnswer(reading, { truth: DOES, seats: { A, P } }));
+    const [{ verdict, shows }] = answers as [(typeof answers)[number]];
+    return { asked: fillPattern(ASKED, { A, P }), right: [...new Set(answers.map((one) => one.verdict))], world: verdict === "yes" ? shows.true : (shows.false ?? shows.true) };
+  }));
+}
+
+/** Asks the solver the questions after a sentence and sorts its answers. */
+export async function checkPair(pair: PairSentence, ask: Ask): Promise<PairAnswers & { asked: number }> {
+  const questions = pairQuestions(pair);
+  const out = { asked: questions.length, differences: [] as PairFound[], gaps: [] as PairFound[], questions: [] as PairFound[] };
+  const found: PairFound[] = [];
+  for (const { asked, right, world } of questions) found.push({ said: pair.said, asked, builds: pair.builds, right, world, reply: await ask(pair.said, asked) });
+  // A reading no world makes true is not what a sentence means when another reading holds somewhere.
+  const contradicts = found.every(({ right }) => right.length === 1 && right[0] === "clash");
+  if (contradicts) {
+    // The clash is on one of the facts: an answer about another one may stand, so one question that shows it is enough.
+    if (found.some(({ reply }) => reply.verdict === "clash")) return out;
+    const left = found.find(({ reply }) => reply.left.length);
+    out[left ? "gaps" : "differences"].push(left ?? found[0]!);
+    return out;
+  }
+  for (const one of found) {
+    const how = one.right.filter((verdict) => verdict !== "clash").map((verdict) => compare(verdict, one.reply));
+    if (how.every((each) => each === "agrees")) continue;
+    out[how.includes("gap") ? "gaps" : how.includes("agrees") ? "questions" : "differences"].push(one);
+  }
+  return out;
+}

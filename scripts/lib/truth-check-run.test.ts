@@ -5,9 +5,10 @@ import type { GrammarFile } from "../../src/grammar/types.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import type { FiledRule } from "../../src/truth-check/rules.js";
+import { pairsOf } from "../../src/truth-check/pairs.js";
 import type { Truth } from "../../src/truth-check/truth.js";
 import { rowsKey } from "./claims-run.ts";
-import { runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
+import { runPairs, runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
 
 const rule = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite: { anchor: "clause.md#x", quote: "A." }, says, truth } });
 const AP: Truth = { does: "P", who: "A" };
@@ -36,6 +37,26 @@ test("a changed rule runs alone, a changed truth asks nothing, and a change to t
   assert.equal(truth.asked, 0);
   assert.notDeepEqual(truth.differences.map((d) => d.right.verdict), first.differences.map((d) => d.right.verdict));
   assert.equal((await run([PLAIN, NOT], first.answers, "t")).asked, 16);
+});
+
+test("a changed rule runs only the pairs it is in", async () => {
+  const pairs = async (rules: readonly FiledRule[], before: Kept) => {
+    const said = new Set<string>();
+    const result = await runPairs(pairsOf(rules, new Set()), (text) => (/ zul .* vul/.test(text) ? "refused" : undefined), async (text) => (said.add(text), { verdict: "unknown", left: [] }), "s", before);
+    return { ...result, texts: [...said] };
+  };
+  const third = rule("{A} {P} {Q} vam.", { all: [AP, { does: "Q", who: "A" }] });
+  const first = await pairs([PLAIN, NOT, third], {});
+  assert.ok(first.asked > 0 && first.texts.length === first.said);
+  const again = await pairs([PLAIN, NOT, third], first.answers);
+  assert.deepEqual([again.asked, again.kept, again.differences.length], [0, first.asked, first.differences.length]);
+  const changed = await pairs([PLAIN, rule("{A} zul {P}.", { not: AP }), third], first.answers);
+  assert.ok(changed.asked > 0 && changed.kept > 0);
+  assert.ok(changed.texts.every((text) => / zul /.test(text)), changed.texts.join("\n"));
+  // A changed truth asks nothing: only the counting is done again.
+  assert.equal((await pairs([PLAIN, { ...NOT, rule: { ...NOT.rule, truth: AP } }, third], first.answers)).asked, 0);
+  // A refused sentence is counted by its rejection and never asked.
+  assert.equal((await pairs([rule("{A} zul {P}.", { not: AP }), NOT], {})).refused.get("refused"), 2);
 });
 
 test("the solver's key follows the rows and the words the check says, and not a truth", () => {

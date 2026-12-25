@@ -2,7 +2,8 @@
  * The run of the truth check (`npm run truth-check`, docs/meta/solver.md#truth-check) and the solver's answers it keeps.
  * The answers to the questions after a rule's statement are kept for that rule, under a key of the statement and what
  * the solver is built from (`solverKey`). So a changed rule runs alone, said and asked; a changed `truth` asks nothing,
- * since the counting is done again in every run; and a change to the solver runs every rule.
+ * since the counting is done again in every run; and a change to the solver runs every rule. The answers after a pair's
+ * sentence are kept the same way, so a changed rule runs the pairs it is in and no others.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,6 +11,8 @@ import { join } from "node:path";
 import type { GrammarFile } from "../../src/grammar/types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { checkRules, type Ask, type Found, type Reply } from "../../src/truth-check/compare.js";
+import { checkPair, type PairAnswers } from "../../src/truth-check/pair-check.js";
+import { refusalOf, type Pairs } from "../../src/truth-check/pairs.js";
 import { FILLERS, type FiledRule } from "../../src/truth-check/rules.js";
 import { builtFrom, hash } from "./claims-run.ts";
 
@@ -28,9 +31,9 @@ export type Kept = Record<string, Record<string, Reply>>;
 
 export type TruthRun = { asked: number; kept: number; differences: Found[]; gaps: Found[]; answers: Kept };
 
-/** Asks every question the rules give after each rule's statement, the solver only where no answer is kept. */
-export async function runTruthCheck(rules: readonly FiledRule[], ask: Ask, solver: string, before: Kept): Promise<TruthRun> {
-  const out: TruthRun = { asked: 0, kept: 0, differences: [], gaps: [], answers: {} };
+/** Asks the solver where no answer is kept under the statement's key, and counts both. */
+function keeping(ask: Ask, solver: string, before: Kept) {
+  const out = { asked: 0, kept: 0, answers: {} as Kept };
   const keep: Ask = async (said, asked) => {
     const key = hash(solver + said);
     const old = before[key]?.[asked];
@@ -39,6 +42,40 @@ export async function runTruthCheck(rules: readonly FiledRule[], ask: Ask, solve
     (out.answers[key] ??= {})[asked] = reply;
     return reply;
   };
+  return { out, keep };
+}
+
+/** Asks every question the rules give after each rule's statement, the solver only where no answer is kept. */
+export async function runTruthCheck(rules: readonly FiledRule[], ask: Ask, solver: string, before: Kept): Promise<TruthRun> {
+  const { out, keep } = keeping(ask, solver, before);
   const { differences, gaps } = await checkRules(rules, rules, keep);
   return { ...out, differences, gaps };
+}
+
+export type PairRun = PairAnswers & {
+  asked: number;
+  kept: number;
+  answers: Kept;
+  /** How many sentences the parser refused, by rejection, and how many it took. */
+  refused: Map<string, number>;
+  said: number;
+};
+
+/** Asks the questions after every pair the parser accepts, the solver only where no answer is kept. */
+export async function runPairs(pairs: Pairs, parse: (text: string) => string | undefined, ask: Ask, solver: string, before: Kept): Promise<PairRun> {
+  const { out, keep } = keeping(ask, solver, before);
+  const found: PairAnswers = { differences: [], gaps: [], questions: [] };
+  const refused = new Map<string, number>();
+  for (const pair of pairs.sentences) {
+    const why = refusalOf(pair, parse);
+    if (why) {
+      refused.set(why, (refused.get(why) ?? 0) + 1);
+      continue;
+    }
+    const { differences, gaps, questions } = await checkPair(pair, keep);
+    found.differences.push(...differences);
+    found.gaps.push(...gaps);
+    found.questions.push(...questions);
+  }
+  return { ...out, ...found, refused, said: pairs.sentences.length - [...refused.values()].reduce((sum, n) => sum + n, 0) };
 }
