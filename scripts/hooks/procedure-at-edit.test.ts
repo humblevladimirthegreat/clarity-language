@@ -320,11 +320,14 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run sweep -- --wait`/);
   });
 
-  it("warns a sweep run to go in the background beside another wait, its diff kept in a file", () => {
-    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "sweep");
-    assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` with `run_in_background`, beside a wait for the baseline or the full `verify`/);
+  it("warns at the first interpreter edit, before any sweep, to run its diff in the background, against HEAD after the first phase", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "interpret-tests");
+    assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` with `run_in_background`, beside a wait for the baseline or a check/);
     assert.match(warning.text, /collect it with `npm run sweep -- --wait`/);
-    assert.match(warning.text, /never cut the output with `tail`/);
+    assert.match(warning.text, /In a phase after the story's first, add `--base HEAD` and start it before the cluster's commit/);
+    const sweep = WARNINGS.find((rule: { id: string }) => rule.id === "sweep");
+    assert.match(sweep.text, /from a file, and never cut it with `tail`/);
+    assert.doesNotMatch(sweep.text, /run_in_background/);
   });
 
   it("warns a phase owner to run engine-diff once, after its last cluster", () => {

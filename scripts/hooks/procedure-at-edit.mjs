@@ -357,7 +357,10 @@ export const WARNINGS = [
     text:
       "interpret-tests: before the cluster's first scoped verify, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts " +
       "src/interpret/solve-fns.test.ts` (about 15 s) and the test file beside each other file you changed. A new translation-table row also raises " +
-      "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` may import one call of the solver (in `ask.ts`) and no more.",
+      "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` may import one call of the solver (in `ask.ts`) and no more. " +
+      "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait " +
+      "for the baseline or a check, since it takes no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground. In a phase after " +
+      "the story's first, add `--base HEAD` and start it before the cluster's commit: the diff against the fork from main is the landing's.",
   },
   {
     id: "cli-entry",
@@ -421,9 +424,7 @@ export const WARNINGS = [
     text:
       "sweep: for the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts. `npm run sweep -- --diff` needs no save first: " +
       "it compares against the fork from main (or `--base REF`), whose counts come from the clone's shared store or are computed once on a miss. " +
-      "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait " +
-      "for the baseline or the full `verify`, since it takes no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground. " +
-      "Read that file, and never cut the output with `tail`: no log keeps the diff.",
+      "Read a diff's output from a file, and never cut it with `tail`: no log keeps the diff.",
   },
   {
     id: "engine-diff",
