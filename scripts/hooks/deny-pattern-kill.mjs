@@ -23,24 +23,16 @@ import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
 import { failClosed, hookInput } from "./fail-closed.mjs";
-import { commandsIn, textsOf, WRAPPERS } from "./shell-read.mjs";
+import { commandCall, commandsIn } from "./shell-read.mjs";
 
 /** Words that run the command after them, beside the shared wrappers. */
-const RUNNERS = new Set([...WRAPPERS, "sudo", "doas", "xargs"]);
+const RUNNERS = ["sudo", "doas", "xargs"];
 
 /** A `pkill` or `pgrep` selector that names a process id, a group, a session or a pid file. */
 const ID_SELECTOR = /^(?:-[Pgs]\d*|-F.*|--(?:parent|pgroup|session|pidfile)(?:=.*)?)$/;
 
 /** A `kill` word that names the signal: `-9`, `-KILL`, `-SIGKILL`. `-s` and `-n` take the next word. */
 const SIGNAL_WORD = /^-(?:\d+|[A-Z][A-Z0-9+-]*)$/;
-
-/** What a command with words `words` runs and the words after it, past assignments, runners and their flags; null when it has none. */
-function call(words) {
-  let i = 0;
-  while (i < words.length && (/^\w+=/.test(words[i]) || RUNNERS.has(words[i]) || (i > 0 && /^-|^\d+[smh]?$/.test(words[i])))) i++;
-  if (i >= words.length) return null;
-  return { name: words[i].replace(/^.*\//, ""), args: words.slice(i + 1) };
-}
 
 /** The targets of a `kill`: its words after the signal. */
 function killTargets(args) {
@@ -59,7 +51,7 @@ const literalTargets = (args) => {
 
 /** Why a shell command is denied, or null: the way it picks processes by name, or `kill -1`. */
 export function patternKill(command) {
-  const calls = commandsIn(command).map((c) => call(textsOf(c))).filter(Boolean);
+  const calls = commandsIn(command).map((c) => commandCall(c, RUNNERS)).filter(Boolean);
   const byName = (name) => calls.find((c) => c.name === name && !c.args.some((a) => ID_SELECTOR.test(a)));
   if (calls.some((c) => c.name === "killall")) return "killall";
   if (byName("pkill")) return "pkill by name or command line";

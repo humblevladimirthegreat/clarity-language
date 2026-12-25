@@ -36,13 +36,17 @@ import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 
-export const WRAPPERS = new Set(["env", "time", "exec", "command", "nohup", "nice", "timeout", "setsid"]);
+/** The commands that run the command after them. */
+const WRAPPERS = new Set(["env", "time", "exec", "command", "nohup", "nice", "timeout", "setsid"]);
 
 /** The flags of a wrapper that take the next word as their value, which `commandStart` passes over with it. */
 const WRAPPER_VALUE_FLAGS = new Map([
   ["timeout", new Set(["-s", "--signal", "-k", "--kill-after"])],
   ["env", new Set(["-u", "--unset", "-C", "--chdir"])],
   ["nice", new Set(["-n", "--adjustment"])],
+  ["time", new Set(["-f", "--format", "-o", "--output"])],
+  ["xargs", new Set(["-I", "-n", "-P", "-L", "-d", "-a", "-s", "-E", "--max-args", "--max-procs", "--max-lines", "--max-chars", "--delimiter", "--arg-file"])],
+  ["sudo", new Set(["-u", "--user", "-g", "--group"])],
 ]);
 
 /** The shells whose `-c` argument is a command, read as one more text. */
@@ -248,34 +252,44 @@ export function ownText(command) {
   return command.subs.filter((s) => !s.prose).reduce((left, s) => left.replace(s.raw, () => ""), text);
 }
 
+/** A command's name without its folder (`/usr/bin/env` is `env`). */
+export const baseName = (word) => word.replace(/^.*\//, "");
+
 /** The texts of a command's words. */
 export const textsOf = (command) => command.words.map((w) => w.text);
 
 /**
  * The index of a command's name among its words `texts`: past the `NAME=value` words after `env` and wrappers such as
- * `nohup`, `env`, `timeout 60`, with their flags, numbers and the values of their value flags (`WRAPPER_VALUE_FLAGS`:
- * `timeout -s KILL 60`, `env -u X`). Only those flags' values: any other plain word is the wrapped command.
+ * `nohup`, `env`, `/usr/bin/env`, `timeout 60`, with their flags, numbers and the values of their value flags
+ * (`WRAPPER_VALUE_FLAGS`: `timeout -s KILL 60`, `env -u X`). Only those flags' values: any other plain word is the wrapped
+ * command. `more` names the words a hook passes over beside the shared wrappers (`xargs`, `sudo`).
  */
-export function commandStart(texts) {
+export function commandStart(texts, more = []) {
   let i = 0;
   let wrapper = null;
   while (i < texts.length) {
     const word = texts[i];
-    if (WRAPPERS.has(word)) {
-      wrapper = word;
+    const name = baseName(word);
+    if (/^\w+=/.test(word)) {
       i++;
-    } else if (/^\w+=/.test(word)) i++;
-    else if (i > 0 && /^-|^\d+[smh]?$/.test(word)) i += wrapper !== null && WRAPPER_VALUE_FLAGS.get(wrapper)?.has(word) ? 2 : 1;
-    else break;
+    } else if (WRAPPERS.has(name) || more.includes(name)) {
+      wrapper = name;
+      i++;
+    } else if (i > 0 && /^-|^\d+[smh]?$/.test(word)) {
+      i += wrapper !== null && WRAPPER_VALUE_FLAGS.get(wrapper)?.has(word) ? 2 : 1;
+    } else break;
   }
   return i;
 }
 
-/** What a command runs, past its wrappers: `{ name, args }`, the name without its folder and the texts after it, or null for none. */
-export function commandCall(command) {
+/**
+ * What a command runs, past its wrappers (`more` as in `commandStart`): `{ name, args }`, the name without its folder and the
+ * texts after it, or null for none.
+ */
+export function commandCall(command, more) {
   const texts = textsOf(command);
-  const at = commandStart(texts);
-  return at < texts.length ? { name: texts[at].replace(/^.*\//, ""), args: texts.slice(at + 1) } : null;
+  const at = commandStart(texts, more);
+  return at < texts.length ? { name: baseName(texts[at]), args: texts.slice(at + 1) } : null;
 }
 
 /**
@@ -321,7 +335,7 @@ export function gitCall(command) {
  */
 function handedText(texts) {
   const start = commandStart(texts);
-  const head = (texts[start] ?? "").replace(/^.*\//, "");
+  const head = baseName(texts[start] ?? "");
   const hand = (text) => (text ? reading(loadParser().parse(text), text) : null);
   if (head === "npx") {
     for (let j = start + 1; j < texts.length; j++) {

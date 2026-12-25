@@ -75,6 +75,11 @@ describe("deny-pattern-kill", () => {
     for (const command of ["kill 123 $(cat server.pid)", "kill 123 456 2>/dev/null; pgrep -af x"]) assert.equal(patternKill(command), null, command);
   });
 
+  it("denies a kill behind a runner named by its path, and behind one whose flag takes a value", () => {
+    for (const command of ["/usr/bin/env pkill node", "sudo -u me pkill -f x", "pgrep -f x | xargs -I {} kill -9 {}", "timeout -s KILL 60 killall node"]) assert.ok(patternKill(command), command);
+    for (const command of ["cat pids | xargs -I {} kill {}", "/usr/bin/env kill 123"]) assert.equal(patternKill(command), null, command);
+  });
+
   it("passes a command the reader cannot read", () => {
     assert.equal(patternKill("pkill -f verify; echo 'a"), null);
   });

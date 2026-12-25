@@ -18,10 +18,10 @@ import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
 import { failClosed, hookInput } from "./fail-closed.mjs";
-import { commandsIn, textsOf, WRAPPERS } from "./shell-read.mjs";
+import { commandsIn, commandStart, textsOf } from "./shell-read.mjs";
 
 /** Words that run the command after them, beside the shared wrappers. */
-const PREFIXES = new Set([...WRAPPERS, "xargs"]);
+const PREFIXES = ["xargs"];
 const RUNNERS = new Set(["npx", "bunx", "pnpx"]);
 const RUNNER_SUBCOMMANDS = new Set(["exec", "dlx", "x"]);
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
@@ -31,9 +31,7 @@ const isPrettier = (word) => /^(?:.*\/)?prettier(?:@[^\s]*)?$/.test(word);
 
 /** True when a command with words `words` runs prettier. */
 function wordsRunPrettier(words) {
-  let i = 0;
-  // Skip prefixes such as `env`, `time`, `xargs`, with their assignments, flags and numbers.
-  while (i < words.length && (/^\w+=/.test(words[i]) || PREFIXES.has(words[i]) || (i > 0 && /^-|^\d+[smh]?$/.test(words[i])))) i++;
+  let i = commandStart(words, PREFIXES);
   if (i >= words.length) return false;
   if (isPrettier(words[i])) return true;
   const head = words[i];

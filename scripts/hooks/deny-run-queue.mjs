@@ -67,7 +67,7 @@ import { fileURLToPath } from "node:url";
 import { git } from "../lib/git-run.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed, hookInput } from "./fail-closed.mjs";
-import { allCommands, commandCall, commandStart, ownText, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
+import { allCommands, baseName, commandCall, commandStart, ownText, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
 
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 const RUN_SUBCOMMANDS = new Set(["run", "run-script", "rum", "urn"]);
@@ -99,7 +99,7 @@ const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js
  * foreach` before the run word are passed over (`yarn workspace x run-queue`).
  */
 function managerScriptIndex(words, at, name) {
-  const yarn = words[at] === "yarn";
+  const yarn = baseName(words[at]) === "yarn";
   let ran = false;
   let options = true;
   for (let j = at + 1; j < words.length; j++) {
@@ -149,20 +149,20 @@ function execSubcommandIndex(words, at) {
   return -1;
 }
 
-/** True when a word starts a command that may run a script: a package manager, a runner, or the script's path. */
-const startsRun = (word, name) => PACKAGE_MANAGERS.has(word) || SCRIPT_RUNNERS.has(word) || isScriptPath(word, name);
+/** True when a word starts a command that may run a script: a package manager or a runner, by its name or its path, or the script's path. */
+const startsRun = (word, name) => PACKAGE_MANAGERS.has(baseName(word)) || SCRIPT_RUNNERS.has(baseName(word)) || isScriptPath(word, name);
 
 /**
- * The index of the word that runs script `name` in the command that starts at `words[i]`, or -1. A package manager's
- * `exec` or `x`, and `npx`, `bunx` or `pnpx`, whose first plain word starts a run (`startsRun`), are read again from
- * that word (`npx npm run run-queue`, `npm exec tsx scripts/run-queue.ts`). On a runner's line the first word that is
- * not a flag, a loader (`tsx`, `bun run`, `exec`, `x`) or a value flag's value (`RUNNER_VALUE_FLAG`) is the script;
- * an eval flag (`-e`) ends the search with none. Only known value flags are passed over, so in `npx --no-install
- * eslint scripts/runner-ui.ts` the script is `eslint`.
+ * The index of the word that runs script `name` in the command that starts at `words[i]`, or -1. A manager or a runner
+ * counts by its path too (`node_modules/.bin/tsx`). A package manager's `exec` or `x`, and `npx`, `bunx` or `pnpx`,
+ * whose first plain word starts a run (`startsRun`), are read again from that word (`npx npm run run-queue`, `npm exec
+ * tsx scripts/run-queue.ts`). On a runner's line the first word that is not a flag, a loader (`tsx`, `bun run`, `exec`,
+ * `x`) or a value flag's value (`RUNNER_VALUE_FLAG`) is the script; an eval flag (`-e`) ends the search with none. Only
+ * known value flags are passed over, so in `npx --no-install eslint scripts/runner-ui.ts` the script is `eslint`.
  */
 function commandScriptIndex(words, i, name) {
   const isScript = (word) => isScriptPath(word, name);
-  const head = words[i];
+  const head = baseName(words[i]);
   if (PACKAGE_MANAGERS.has(head)) {
     const at = managerScriptIndex(words, i, name);
     if (at >= 0) return at;
@@ -181,7 +181,7 @@ function commandScriptIndex(words, i, name) {
   for (let j = i + 1; j < words.length; j++) {
     const word = words[j];
     if (RUNNER_EVAL_FLAGS.has(word) && !PACKAGE_RUNNERS.has(head)) return -1;
-    if (word.startsWith("-") || word === "tsx" || EXEC_SUBCOMMANDS.has(word) || (word === "run" && head === "bun")) continue;
+    if (word.startsWith("-") || baseName(word) === "tsx" || EXEC_SUBCOMMANDS.has(word) || (word === "run" && head === "bun")) continue;
     if (RUNNER_VALUE_FLAG.test(words[j - 1])) continue;
     return isScript(word) ? j : -1;
   }

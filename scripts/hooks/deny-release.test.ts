@@ -31,6 +31,11 @@ describe("deny-release", () => {
     }
   });
 
+  it("denies the release script behind a wrapper or a runner named by its path", () => {
+    for (const command of ["/usr/bin/env npm run release", "/usr/bin/env bash -c 'npm run release'", "/usr/bin/time -f %e npm run release", "node_modules/.bin/tsx scripts/release.ts", "/usr/bin/npm run release", "/usr/bin/env git push --tags"]) assert.ok(releases(command), command);
+    for (const command of ["/usr/bin/env npm run release -- --dry-run", "node_modules/.bin/tsx scripts/other.ts scripts/release.ts"]) assert.ok(!releases(command), command);
+  });
+
   it("denies making, deleting or pushing a tag, and pushing to release", () => {
     for (const command of [
       "git tag v2026.12.07",

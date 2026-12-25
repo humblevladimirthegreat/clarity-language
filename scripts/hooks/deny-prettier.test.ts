@@ -38,6 +38,10 @@ describe("deny-prettier", () => {
     }
   });
 
+  it("denies prettier behind a runner named by its path, and behind one whose flag takes a value", () => {
+    for (const command of ["/usr/bin/env prettier --write a.ts", "ls src | xargs -I {} npx prettier --write {}", "timeout -s KILL 60 npx prettier ."]) assert.ok(runsPrettier(command), command);
+  });
+
   it("lets a mention of prettier through", () => {
     for (const command of [
       "grep -rn prettier package.json",

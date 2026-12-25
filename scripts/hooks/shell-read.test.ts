@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 // @ts-expect-error: a plain .mjs helper with no type declarations
-import { allCommands, commandCall, commandsIn, gitCall, npmRun, ownText, readCommand, textsOf, withoutParser } from "./shell-read.mjs";
+import { allCommands, baseName, commandCall, commandsIn, commandStart, gitCall, npmRun, ownText, readCommand, textsOf, withoutParser } from "./shell-read.mjs";
 
 type Word = { text: string; quoted: boolean };
 type Command = { op: string; keyword: string | null; words: Word[]; operands: Word[]; assigns: { name: string; value: Word | null }[]; redirects: { op: string; target: Word | null }[]; blocks: Command[]; fed: boolean; piped: boolean; background: boolean };
@@ -47,6 +47,8 @@ const COMMANDS: [string, string[]][] = [
   [`bash -lc "npm run 'x' && git push" arg`, ["bash·-lc·npm run 'x' && git push·arg", "npm·run·x", "&& git·push"]],
   ["timeout 60 sh -o pipefail -c 'a; b'; npx -p t -c \"npm run x\"", ["timeout·60·sh·-o·pipefail·-c·a; b", "a", "; b", "; npx·-p·t·-c·npm run x", "npm·run·x"]],
   ["bash scripts/x.sh -c y; npx tsx -c 'a b'", ["bash·scripts/x.sh·-c·y", "; npx·tsx·-c·a b"]],
+  // A wrapper by its path, and one whose flag takes a value.
+  [`/usr/bin/env bash -c 'npm run x'; /usr/bin/time -f %e sh -c y`, ["/usr/bin/env·bash·-c·npm run x", "npm·run·x", "; /usr/bin/time·-f·%e·sh·-c·y", "y"]],
   ["", []],
 ];
 
@@ -82,6 +84,11 @@ describe("shell-read", () => {
     const first = (text: string) => readCommand(text).commands[0];
     assert.deepEqual(commandCall(first("A=1 env -u X B=2 timeout -s KILL 60 /usr/bin/ls -l")), { name: "ls", args: ["-l"] });
     assert.equal(commandCall(first("A=1")), null);
+    for (const text of ["/usr/bin/env npm run x", "/usr/bin/time -f %e npm run x", "env X=/usr/bin/time npm run x", "/usr/bin/nohup timeout -k 5 60 /usr/bin/npm run x"]) assert.equal(npmRun(first(text))?.script, "x", text);
+    assert.equal(commandCall(first("xargs -I {} kill {}")).name, "xargs");
+    assert.deepEqual(commandCall(first("xargs -I {} kill {}"), ["xargs"]), { name: "kill", args: ["{}"] });
+    assert.deepEqual(["/usr/bin/env", "env", "a/"].map(baseName), ["env", "env", ""]);
+    assert.equal(commandStart(["/usr/bin/sudo", "-u", "me", "ls"], ["sudo"]), 3);
     const scripts: [string, string | null][] = [
       ["npm run -s verify -- --changed", "verify"], ["npm --prefix . run -w x build", "build"], ["nohup npm test -- a.ts", "test"], ["npm run-script a:b", "a:b"],
       ["npm run -s $g", null], [`npm run "$g"`, null], ["npm ci", null], ["git commit -m 'npm run foo'", null], ["npm run", null],

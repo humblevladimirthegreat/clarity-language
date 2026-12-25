@@ -434,7 +434,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-pattern-kill.test.ts": {
-    "hash": "0f8d30d04ca6",
+    "hash": "4b46c911f4d5",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -442,7 +442,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-prettier.test.ts": {
-    "hash": "80cd273ebc5a",
+    "hash": "744e53168ce6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -450,7 +450,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-release.test.ts": {
-    "hash": "0693d8fb9f2c",
+    "hash": "81175527d60f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -813,7 +813,7 @@
     "tracked": true
   },
   "scripts/hooks/shell-read.test.ts": {
-    "hash": "637610febe5b",
+    "hash": "72d5c5198945",
     "reads": [
       "tsconfig.json"
     ],
