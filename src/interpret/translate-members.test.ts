@@ -112,6 +112,56 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
   });
 });
 
+describe("translate: a same-role word beside a list, a set or a frame (row 76, same-role-words.md#before-and-after)", () => {
+  /** Each statement with questions and their answers. */
+  const asks = async (cases: readonly (readonly [string[], Record<string, string>])[]): Promise<void> => {
+    for (const [said, questions] of cases) for (const [question, verdict] of Object.entries(questions)) assert.equal(await ask(said, question), verdict, `${said.join(" ")} ? ${question}`);
+  };
+
+  it("each verb of a list, each member, each item of an *or* list and each of a set has the word's B", async () => {
+    await asks([
+      [["zazozon alam zalazun vowurol vozuyel val."], { "zalazun vowurol.": "yes", "zalazun vozuyel.": "yes", "zahelan vowurol.": "unknown" }],
+      [["zazozon vowurol vozuyel vael abam vezuvel."], { "zazozon vezuvel.": "yes", "zazozon vowurol.": "unknown", "zalazun vezuvel.": "unknown" }],
+      [["zazozon zal vowurol abam vozuyel."], { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "unknown" }],
+      [["zual vowurol abam vozuyel."], { "zazozon vozuyel.": "yes", "zazozon vezuvel.": "unknown" }],
+      [["zual gebayol vowurol abam vozuyel.", "zazozon gebayol."], { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "unknown" }],
+    ]);
+  });
+
+  it("words on two roles give each of the two people each of the two acts", async () => {
+    await asks([[["zazozon abam zalazun vowurol abam vozuyel."], { "zalazun vowurol.": "yes", "zazozon vozuyel.": "yes", "zalazun vozuyel.": "yes", "zahelan vozuyel.": "unknown" }]]);
+  });
+
+  it("the second clause of a hinge, a channel or a speech-act verb has it too, and the clause *so that* aims at does not", async () => {
+    await asks([
+      [["zazozon vowurol hahom blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "yes", "zahelan vowurol.": "unknown" }],
+      [["zazozon vowurol thahum blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "yes" }],
+      [["zazozon vowurol thezem blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "yes" }],
+      [["zazozon vowurol theyom blarl zazozon vozuyel abam vezuvel."], { "zazozon vezuvel.": "yes" }],
+      [["yal zuwen varn zazozon abam zalazun vowurol."], { "zalazun vowurol.": "yes" }],
+      [["zazozon vowurol thovam blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "unknown" }],
+    ]);
+  });
+
+  it("*almost* is in the part the two share, so neither is reached (special-values.md#special-number-as-verb-and-adverb)", async () => {
+    await asks([
+      [["zazozon vowurol abam vozuyel hruwul."], { "zazozon vowurol.": "no", "zazozon vozuyel.": "no", "zalazun vozuyel.": "unknown" }],
+      [["zazozon vowurol abam vozuyel hrawul."], { "zazozon vowurol.": "yes", "zazozon vozuyel.": "yes" }],
+    ]);
+  });
+
+  it("*instead* denies A of the shared part alone, and an exception takes out each one it names (hooks.md#instead-el, hooks.md#discourse-hooks)", async () => {
+    await asks([
+      [["zazozon el zalazun abam zahelan vowurol."], { "zazozon vowurol.": "no", "zalazun vowurol.": "yes", "zahelan vowurol.": "yes" }],
+      [["zual vowurol.", "ul zazozon abam zalazun."], { "zazozon vowurol.": "unknown", "zalazun vowurol.": "unknown", "zahelan vowurol.": "yes" }],
+    ]);
+  });
+
+  it("two at a place are both in the set of whoever is there (hooked-joins.md#hooked-joins)", async () => {
+    await asks([[["zazozon abam zalazun el blohahal.", "zexual blohahar vowurol."], { "zazozon vowurol.": "yes", "zalazun vowurol.": "yes", "zahelan vowurol.": "unknown" }]]);
+  });
+});
+
 describe("translate: a joined subject with a kin number (rows 28 and 76, generations.md#kin-generations)", () => {
   it("each member is that relative of the others, with no verb and with one", async () => {
     for (const said of ["zazozon zalazun zal growamol.", "zazozon zalazun zal growamol vowurol."]) {

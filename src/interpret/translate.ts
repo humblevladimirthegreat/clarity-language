@@ -53,7 +53,7 @@ import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-
 import { type Filler, fillers, nobody, noteFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, underNo, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
-import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
+import { bareCtx, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
 import { exceptAnchor, gradeOf, markRows, timeRules } from "./translate-marks.js";
 import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastRows } from "./translate-recast.js";
@@ -1016,6 +1016,7 @@ export class Translator {
       const claim = this.claim(reading.claim, ctx);
       this.rule(ctx, `grounds(${grounds.text},${seam ? this.w(ctx, claim) : claim})`, []);
       poolClaim(this, grounds.reading, grounds.text, grounds.reading.claim, 1);
+      memberRows(this, grounds.reading, grounds.text, grounds.reading.claim, bareCtx(ctx));
     }
     this.closeReading(r, !grounds && !during);
   }
@@ -1125,6 +1126,8 @@ export class Translator {
     // Row 94: what *almost* and *barely* leave of the claim, wherever it holds; a universal's per member, for fits too.
     for (const h of heads) {
       if (h.sign < 0) continue;
+      // Row 76 for each member of a universal's set, and on each verb of a list.
+      if (frames.universal || ranked?.verbs) memberRows(this, reading, h.text, h.claim, ctx, list ? { set: { list, kind, too, leftovers } } : {});
       marginRows(this, reading, h.text, h.claim, ctx);
       if (list) for (const b of bareClaims(h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
     }
@@ -1521,6 +1524,7 @@ export class Translator {
         }
         const text = this.claim(claim, { ...ctx, subst: s });
         poolClaim(this, reading, text, c, 1);
+        memberRows(this, reading, text, claim, { ...ctx, subst: s }, { one: c, lists: group });
         labelAct(this, reading, claim, text, { ...ctx, subst: s }, c);
         // Row 94: each member almost or barely does it.
         marginRows(this, reading, text, claim, { ...ctx, subst: s }, c);

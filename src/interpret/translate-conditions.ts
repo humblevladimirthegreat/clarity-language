@@ -14,6 +14,7 @@ import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { conditionItems, itemRules, itemSlot, conditionWith, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
 import { closedLists } from "./translate-closed.js";
+import { memberRows } from "./translate-members.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/types.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -241,6 +242,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   if (!denied && !named) {
     // On a universal the condition names no member, so it holds whether or not the set has one.
     tr.rule(ctx, w(condText), []);
+    if (cond) memberRows(tr, cond, said.inner ?? condText, cond.claim, ctx);
     atoms.push(condText);
     closedCondition(tr, parts, ctx);
     // Row 98: a list's claim is each member's, a closed list's too, as in a statement.
@@ -250,6 +252,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
       const text = tr.claim(c, { ...ctx, reading: cond!, asserted: false });
       tr.rule(ctx, w(text), []);
       pool(tr, cond!, text, c, 1);
+      memberRows(tr, cond!, text, c, ctx);
       atoms.push(text);
     }
   }
@@ -761,6 +764,7 @@ export function listItems(tr: Translator, reading: Reading, claim: Claim, list: 
     const slot = `i(${ctx.id},${i + 1})`;
     tr.slots.set(slot, { reading: reading.id, claim: item.claim });
     pool(tr, reading, item.text, item.claim, 1);
+    memberRows(tr, reading, item.text, item.claim, { ...ctx, asserted: false });
     return { text: item.text, slot };
   });
 }

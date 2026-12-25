@@ -15,6 +15,7 @@ import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
 import { contentKind, isPerson, throughAntecedent, type ListTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
+import { memberRows, membersBeside } from "./translate-members.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
@@ -72,7 +73,8 @@ export function exceptionsTo(tr: Translator, prior: ReadingId): { hook: Link; re
 
 /**
  * O-3: the members an exception names against `list`, the universal or list term in one of `prior`'s roles: each named
- * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`.
+ * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`,
+ * and each that a same-role word there names as "a second member" of that role (`ul zazozon abam zalazun.`).
  */
 export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm): string[] {
   const roles = rolesOf(tr, prior, list);
@@ -80,7 +82,7 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   for (const { reading } of exceptionsTo(tr, prior)) {
     for (const role of roles) {
       const t = reading.claim.roles[role];
-      for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
+      for (const m of [...(t?.kind === "list" ? t.members : t ? [t] : []), ...membersBeside(reading.claim, role)]) {
         const x = throughAntecedent(m);
         if (x.kind !== "thing" || !x.named) continue;
         out.push(name(x.root));
@@ -367,6 +369,7 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
   if (inline) {
     tr.rule(ctx, e2, []);
     poolClaim(tr, content, e2, content.claim, 1);
+    memberRows(tr, content, e2, content.claim, ctx);
   }
   tr.rule(ctx, `while(${e1},${e2})`, []);
 }
@@ -642,6 +645,7 @@ function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: C
   const slot = `i(${key},${k})`;
   tr.slots.set(slot, { reading: reading.id, claim });
   poolClaim(tr, reading, text, claim, node.denial ? -1 : 1);
+  if (!node.denial) memberRows(tr, reading, text, claim, at);
   return { text, slot, sign: node.denial ? -1 : 1 };
 }
 

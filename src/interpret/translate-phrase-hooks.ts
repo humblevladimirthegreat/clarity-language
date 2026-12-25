@@ -13,6 +13,7 @@ import type { LexWord } from "../parse/types.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { thing } from "./read-context.js";
 import { claimTerms, plainView, replaceTerm, termDetails } from "./translate-helpers.js";
+import { withoutLaterMembers } from "./translate-members.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
@@ -145,7 +146,9 @@ export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, c
   used.flatMap((p) => p.hooks.filter((h) => !replaces(h))).forEach((h, i) => tr.beside.set(h.hosted!, `h${i + 1}`));
   const out: HookedClaim[] = all(said);
   used.forEach((p, i) => {
-    const denied = p.hooks.some(replaces) ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: p.alone! }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
+    // A is replaced before a later same-role word is said, so what it says of B is no part of what is denied of A.
+    const replacing = p.hooks.find(replaces);
+    const denied = replacing ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: (c) => p.alone!(withoutLaterMembers(c, replacing.values["part"], replacing.words[0])) }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
     // A denial left out leaves the hook dropped, though its B is said.
     if (!denied || !denied.every((c) => c !== undefined)) return;
     for (const claim of denied.flat()) out.push({ claim, denied: true });
