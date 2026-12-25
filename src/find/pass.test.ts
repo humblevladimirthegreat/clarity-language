@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { memberText } from "../forms/set-jobs.js";
 import { cli } from "./cli-args.js";
 import { FindUsageError, parseFindArgs, passFiles, runPass, scanFile } from "./pass.js";
 import { TERM_KEYS } from "./query.js";
@@ -12,6 +13,9 @@ const tables = loadDefaultTables();
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtureMd = join(here, "fixtures/map-write.md");
 const fixtureTs = join(here, "fixtures/map-write.ts");
+
+/** Two hooks, by job: the texts the edit flags insert. */
+const [AT, FOR] = [memberText("parser.HOOK_EXTRA_NOUN", "at"), memberText("parser.HOOK_EXTRA_NOUN", "for")];
 
 describe("parseFindArgs", () => {
   it("reads queries and paths", () => {
@@ -39,14 +43,14 @@ describe("parseFindArgs", () => {
 
   it("reads the edit flags into one spec", () => {
     const seq = ["--seq", "role=z", "...", "role=v", "role=b"];
-    const inserts = ["--insert-before", "1:el", "--insert-after", "2:ol", "--insert-after", "3:a:b"];
+    const inserts = ["--insert-before", `1:${AT}`, "--insert-after", `2:${FOR}`, "--insert-after", "3:a:b"];
     const options = parseFindArgs([...seq, "--replace", "{raw}", "--order", "3,1,2", ...inserts, "--delete", "2", "--delete", "3"]);
     assert.deepEqual(options.edits, {
       replace: "{raw}",
       order: [3, 1, 2],
-      insertBefore: [{ index: 1, text: "el" }],
+      insertBefore: [{ index: 1, text: AT }],
       insertAfter: [
-        { index: 2, text: "ol" },
+        { index: 2, text: FOR },
         { index: 3, text: "a:b" },
       ],
       delete: [2, 3],

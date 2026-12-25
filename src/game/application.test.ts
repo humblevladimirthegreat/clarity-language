@@ -2,9 +2,11 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
 import type { CallResult } from "../generic-ui/adapter.js";
 import { createUiHost, type CallMade, type UiHostOptions } from "../generic-ui/host.js";
 import type { Manifest } from "../generic-ui/manifest.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -46,8 +48,8 @@ function start(scene: SceneSpec = SANDBOX, host: Pick<UiHostOptions, "person" | 
   };
 }
 /** A noun or a name under a role letter, by its concrete sense. */
-const noun = (role: string, sense: string): string => `${role}${lex.root(sense)}l`;
-const named = (role: string, sense: string): string => `${role}${lex.root(sense)}n`;
+const noun = (role: string, sense: string): string => onEnding(`${role}${lex.root(sense)}`, ENDING.concrete);
+const named = (role: string, sense: string): string => onEnding(`${role}${lex.root(sense)}`, ENDING.named);
 /** What a turn came to, less the time and the words that were said. */
 const cameTo = (r: TurnResult) => [r.outcome, r.replies.map((x) => x.english), r.steps.map((s) => s.refused), r.beyond.length, r.readings.map((x) => x.refused)];
 
@@ -128,7 +130,7 @@ describe("the world as an application", () => {
     const { engine, say, where } = start(HELD);
     const told = async (sense: string) => (await say(`yel ${noun("z", sense)} el blar.`)).replies[0]?.english;
     assert.deepEqual([await told("magnify"), await told("door")], ["at a table.", "at a school."]);
-    assert.deepEqual(await where("guards-bell"), { ok: true, values: [{ value: "wizard:guard", label: "Alazun", name: `${lex.root("lion")}n` }] });
+    assert.deepEqual(await where("guards-bell"), { ok: true, values: [{ value: "wizard:guard", label: "Alazun", name: onEnding(lex.root("lion"), ENDING.named) }] });
     assert.equal((await say(`yel ${named("z", "lion")} el ${noun("bl", "school")}.`)).replies[0]?.english, "Yes.");
     assert.deepEqual([engine.world.turn, engine.log.entries.length], [0, 0]);
   });

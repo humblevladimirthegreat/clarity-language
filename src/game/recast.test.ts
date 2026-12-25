@@ -12,7 +12,8 @@ const options = (extra: Partial<Parameters<typeof nearMisses>[2]> = {}) => ({
 
 describe("orthographyFix", () => {
   it("lowercases, writes th for t, and drops a hyphen after the role letter", () => {
-    assert.equal(orthographyFix("Z-udozol tevemol"), "zudozol thevemol");
+    const right = "zudozol thevemol";
+    assert.equal(orthographyFix(right.replace("z", "Z-").replace("th", "t")), right);
   });
 
   it("leaves a foreign span's capitals alone", () => {
@@ -41,8 +42,9 @@ describe("editDistance", () => {
 
 describe("nearMisses", () => {
   it("puts the whole-input readings in tier 0", () => {
-    const [first] = nearMisses("Zudozol vowurol.", "word", options());
-    assert.deepEqual([first?.ageben, first?.tier], ["zudozol vowurol.", 0]);
+    const right = "zudozol vowurol.";
+    const [first] = nearMisses(right.replace("z", "Z"), "word", options());
+    assert.deepEqual([first?.ageben, first?.tier], [right, 0]);
   });
 
   it("swaps an ending, a role letter, or a root one edit away", () => {

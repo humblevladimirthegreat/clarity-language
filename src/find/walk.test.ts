@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { memberText } from "../forms/set-jobs.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { parseTerm } from "./query.js";
@@ -73,9 +74,10 @@ describe("source and TSV spans", () => {
   });
 
   it("lists an unparsed span only when it holds a mapped hook, not a lone letter", () => {
+    const [at, mapped] = [memberText("parser.HOOK_EXTRA_NOUN", "at"), memberText("parser.HOOK_EXTRA_NOUN", "for")];
     const skip = (text: string, cls: "word" | "phrase") =>
-      skipWorthListing({ text, index: 0, cls }, [{ kind: "word", term: parseTerm("family=hook,form=ol") }], parseMap("form=ol:el"), tables);
-    assert.deepEqual([skip("z", "word"), skip("ol ???", "phrase")], [false, true]);
+      skipWorthListing({ text, index: 0, cls }, [{ kind: "word", term: parseTerm(`family=hook,form=${mapped}`) }], parseMap(`form=${mapped}:${at}`), tables);
+    assert.deepEqual([skip("z", "word"), skip(`${mapped} ???`, "phrase")], [false, true]);
   });
 });
 

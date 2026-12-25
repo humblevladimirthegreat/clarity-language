@@ -4,11 +4,16 @@ import { describe, it } from "node:test";
 import { CLOSED } from "../closed-roots.js";
 import { classify } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
 import { parseWord } from "../forms/word.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { collectExamples } from "./examples.js";
 import { hitWord, matchesTerm, matchSequence, matchSequenceHits, parseTerm, SEQ_GAP } from "./query.js";
 
 const tables = loadDefaultTables();
+/** Three hooks, by job, for the terms that name one. */
+const [AT, IN, USED_BY] = (["at", "in", "usedBy"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job));
 
 function sentence(text: string) {
   const [example] = collectExamples(`\`${text}\``, tables);
@@ -50,16 +55,16 @@ describe("regex conditions", () => {
     assert.deepEqual(raws("raw=b.*m"), ["blahaham"]);
   });
   it("take alternations and classes on any key", () => {
-    assert.deepEqual(raws("family=hook,raw=al|om"), ["al", "om"]);
+    assert.deepEqual(raws(`family=hook,raw=${IN}|${USED_BY}`), [IN, USED_BY]);
     assert.deepEqual(raws("role=[zv]"), ["zazozon", "vowurol"]);
   });
   it("negate with !=", () => {
-    assert.deepEqual(raws("role=b,raw!=.*n"), ["blahaham"]);
+    assert.deepEqual(raws(`role=b,raw!=${onEnding(".*", ENDING.named)}`), ["blahaham"]);
   });
   it("match roots inside mid-word x compounds", () => {
     // Two roots picked from the lexicon, so the terms and the word move together in a retie.
     const [left, right] = [...tables.published.keys()].filter((root) => /^[aeou][^aeou][aeou][^aeou][aeou]$/.test(root));
-    const [word] = sentence(`z${left}x${right}l`).words;
+    const [word] = sentence(onEnding(`z${left}x${right}`, ENDING.concrete)).words;
     assert.ok(matchesTerm(word!, parseTerm(`root=${right}`)));
     assert.ok(matchesTerm(word!, parseTerm(`family=compound,root=${left}`)));
   });
@@ -137,8 +142,10 @@ describe("collectExamples", () => {
   });
 
   it("reads inline, <code>, and ageben fence spans, and skips fragments", () => {
+    const inCode = "zalazun vowurol.";
     const md = [
-      "Say `zazozon vowurol.` or <code>zalazun vowurol.</code>.",
+      "Say `zazozon vowurol.` or",
+      `<code>${inCode}</code>.`,
       "",
       "```ageben",
       "zazozon vezuvel.",
@@ -152,7 +159,7 @@ describe("collectExamples", () => {
     ].join("\n");
     assert.deepEqual(
       collectExamples(md, tables).map((e) => e.text),
-      ["zazozon vowurol.", "zazozon vezuvel.", "zalazun vowurol."],
+      ["zazozon vowurol.", "zazozon vezuvel.", inCode],
     );
   });
 });
@@ -166,7 +173,7 @@ describe("parse field keys", () => {
   it("matches join series o, not a hook or polar yes", () => {
     const text = "zazozon zol vowurol al bluwen. yaol.";
     assert.deepEqual(raws(text, "family=joinMarker,series=o"), ["zol"]);
-    assert.deepEqual(raws(text, "family=hook,form=al|om"), ["al"]);
+    assert.deepEqual(raws(text, `family=hook,form=${IN}|${USED_BY}`), [IN]);
     assert.deepEqual(raws(text, "family=joinMarker,role=y,series=ao"), ["yaol"]);
   });
 
@@ -244,7 +251,7 @@ describe("parse field keys", () => {
   });
 
   it("matches hooked-join form and a feeling urge", () => {
-    assert.deepEqual(raws("zexual blohahal", "family=joinMarker,form=el"), ["zexual"]);
+    assert.deepEqual(raws("zexual blohahal", `family=joinMarker,form=${AT}`), ["zexual"]);
     const locus = { word: classify(parseWord("wuwathuraer"), tables), unit: "", position: 0 };
     assert.ok(matchesTerm(locus, parseTerm("xFamily=sake,locus=ae")));
   });
@@ -259,7 +266,7 @@ describe("parse field keys", () => {
 describe("learner name slot", () => {
   it("parses SELF examples with the default learner root", () => {
     assert.deepEqual(
-      collectExamples("`yem zSELFn vehohel hwuvam.`", tables).map((e) => e.text),
+      collectExamples(`\`yem ${onEnding("zSELF", ENDING.named)} vehohel hwuvam.\``, tables).map((e) => e.text),
       ["yem zuwen vehohel hwuvam."],
     );
   });

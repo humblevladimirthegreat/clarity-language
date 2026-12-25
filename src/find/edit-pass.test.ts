@@ -9,6 +9,7 @@ import { morphGlossLine } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { CURRENT_PARSER, type FindParse } from "./examples.js";
+import { OLD_JOIN, oldPage } from "./fixtures/from-old.js";
 import { parseFindArgs, runPass, scanFile } from "./pass.js";
 import type { ScopeParser } from "./scope-diff.js";
 import { asSpelling } from "../forms/spelling.js";
@@ -128,13 +129,13 @@ describe("edit flags through the pass", () => {
 });
 
 /** Old join spellings the stub reads, each with its current same-length twin and old series letter. */
-const OLD_WORDS: Record<string, { twin: string; series: string }> = { bil: { twin: "bel", series: "i" } };
+const OLD_WORDS: Record<string, { twin: string; series: string }> = { [OLD_JOIN]: { twin: "bel", series: "i" } };
 
 function isLexWord(node: object): node is LexWord {
   return "raw" in node && "family" in node && "reading" in node;
 }
 
-/** The parser at an older commit, as in `from.test.ts`: it reads `bil` as the join word `bel` with series `i`. */
+/** The parser at an older commit, as in `from.test.ts`: it reads `OLD_JOIN` as the join word `bel` with series `i`. */
 const stubParse: FindParse = (text, t, options) => {
   const old = new Map<number, (typeof OLD_WORDS)[string] & { raw: string }>();
   const twinText = text
@@ -171,10 +172,15 @@ const stubParse: FindParse = (text, t, options) => {
 const stub: ScopeParser = { tables, ...CURRENT_PARSER, parse: stubParse };
 
 describe("--from with the edit flags", () => {
-  const OLD = "zazozon zol vowurol ol bluwen bil.";
+  const OLD = `zazozon zol vowurol ol bluwen ${OLD_JOIN}.`;
+  const oldCopy = (): string => {
+    const copy = join(scratch, `${copies++}-from-old.md`);
+    writeFileSync(copy, oldPage());
+    return copy;
+  };
 
   it("reorders the old form the REV parser matched and writes what the current parser reads", () => {
-    const copy = fixtureCopy("from-old.md");
+    const copy = oldCopy();
     const before = readFileSync(copy, "utf8");
     const args = ["--seq", "raw=zazozon", "raw=zol", "role=v", "...", "series=i", "--order", "3,1,2,4", "--map", "series=i:e"];
     const record = runPass([copy], parseFindArgs(["--from", "HEAD", ...args, "--write"]), tables, stub);
@@ -184,7 +190,7 @@ describe("--from with the edit flags", () => {
   });
 
   it("reports a reorder the current parser also refuses and leaves it as written", () => {
-    const copy = fixtureCopy("from-old.md");
+    const copy = oldCopy();
     const before = readFileSync(copy, "utf8");
     const args = ["--from", "HEAD", "--seq", "raw=zazozon", "raw=zol", "role=v", "--order", "3,1,2", "--write"];
     const record = runPass([copy], parseFindArgs(args), tables, stub);
@@ -195,7 +201,7 @@ describe("--from with the edit flags", () => {
         [11, "does not parse"],
       ],
     );
-    // The examples with no old form reorder and parse; the two with bil are left as written.
+    // The examples with no old form reorder and parse; the two with the old word are left as written.
     const expected = before
       .replace("`zazozon zol vowurol ol bluwen bel.`", "`vowurol zazozon zol ol bluwen bel.`")
       .replace("`zazozon zol vowurol.`", "`vowurol zazozon zol.`");

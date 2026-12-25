@@ -46,7 +46,7 @@ describe("scopeStrings", () => {
     } as unknown as Pick<Example, "words" | "allReadings">;
     assert.deepEqual(scopeStrings(example), {
       pairs: ["over sake thobatham@3 > under force yel@0"],
-      unordered: ["unordered occasion hal@1 ~ stance/may thobatham@3"],
+      unordered: [`unordered occasion ${hal.raw}@1 ~ stance/may thobatham@3`],
     });
   });
 });

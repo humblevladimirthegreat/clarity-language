@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { memberText } from "../forms/set-jobs.js";
 import { readText } from "../interpret/read.js";
 import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { inProcessAdapter, type Args, type Found, type Look, type RawValue } from "./adapter.js";
@@ -11,9 +12,14 @@ import { queryFit } from "./query.js";
 import { sitesOf } from "./sites.js";
 import { tables } from "./test-apps.js";
 
+/** A manifest's text: each section's name and its line. */
+function manifestOf(sections: Readonly<Record<string, string>>): string {
+  return Object.entries(sections).map(([name, text]) => `@ ${name}\n${text}\n`).join("\n");
+}
+
 /** Pointing at O says what O is at; a folder's verb on its own (*hold E*) says what is in E. */
-const POINT = "@ point.call\ntheyul zwal dwol voyol.\n\n@ point.yields\nyel zwol el blar.\n";
-const HOLD = "@ hold.call\ntheyul zwal bwel vovonal.\n\n@ hold.yields\nyel zar al blwel.\n";
+const POINT = manifestOf({ "point.call": "theyul zwal dwol voyol.", "point.yields": "yel zwol el blar." });
+const HOLD = manifestOf({ "hold.call": "theyul zwal bwel vovonal.", "hold.yields": "yel zar al blwel." });
 const point = { protocol: "stub", tool: "whereabouts", params: { what: { from: "d", as: "string" } }, returns: "string" };
 const hold = { protocol: "stub", tool: "contents", params: { of: { from: "b", as: "string" } }, returns: "string" };
 const binding = (functions: object, application = "obohan"): BindingFile => ({ application, functions }) as BindingFile;
@@ -62,19 +68,21 @@ function ui(policy: string[] = [], names = ["obohan"], needs: Readonly<Record<st
   };
 }
 const line = (r: TurnResult) => r.replies[0]?.ageben ?? r.replies[0]?.english;
+/** The answer that a thing is at a place. */
+const at = (place: string): string => `${memberText("parser.HOOK_EXTRA_NOUN", "at")} bl<${place}>`;
 const refusals = (r: TurnResult) => r.readings.map((x) => x.refused);
 
 describe("a query for a place", () => {
   it("where is it? reaches the query, and the answer has the question's hook", async () => {
     const t = ui();
     const r = await t.say("yel zanal el blar.");
-    assert.deepEqual([r.outcome, line(r), t.calls], ["ok", "el bl<house>", [["whereabouts", { what: "book" }]]]);
-    assert.deepEqual([line(await t.say("yel zalazun el blar.")), t.calls.at(-1)], ["el bl<chair>", ["whereabouts", { what: "alazun" }]]);
+    assert.deepEqual([r.outcome, line(r), t.calls], ["ok", at("house"), [["whereabouts", { what: "book" }]]]);
+    assert.deepEqual([line(await t.say("yel zalazun el blar.")), t.calls.at(-1)], [at("chair"), ["whereabouts", { what: "alazun" }]]);
   });
 
   it("anywhere? is answered as where?, and a place that is not told is can't say, not nowhere", async () => {
     const t = ui();
-    assert.equal(line(await t.say("yel zanal el bler.")), "el bl<house>");
+    assert.equal(line(await t.say("yel zanal el bler.")), at("house"));
     assert.equal((await t.say("yel zehohel el blar.")).replies[0]?.english, "I can't say.");
     assert.equal(t.calls.length, 2);
     // Nothing is told to be in the chair.
@@ -190,9 +198,9 @@ describe("loadManifest: a query for a place", () => {
   });
 
   it("refuses a call with no verb, and a query's input in the call's place", () => {
-    const [bare] = problems("@ where.call\ntheyul zwol el blwel.\n\n@ where.yields\nyel zwol el blar.\n", { where: point });
+    const [bare] = problems(manifestOf({ "where.call": "theyul zwol el blwel.", "where.yields": "yel zwol el blar." }), { where: point });
     assert.match(bare!, /^where: where\.call: the call has no one verb/);
     const place = { ...hold, params: { of: { from: "place", as: "string" } } };
-    assert.deepEqual(problems("@ hold.call\ntheyul zwal vovonal al blwel.\n\n@ hold.yields\nyel zar al blwel.\n", { hold: place }), ["hold: a query's call gives each input in a role, not in the place"]);
+    assert.deepEqual(problems(manifestOf({ "hold.call": "theyul zwal vovonal al blwel.", "hold.yields": "yel zar al blwel." }), { hold: place }), ["hold: a query's call gives each input in a role, not in the place"]);
   });
 });

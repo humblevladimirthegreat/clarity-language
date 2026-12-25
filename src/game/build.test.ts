@@ -4,7 +4,9 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildGateData, readPage, ruleFromFix } from "./build.js";
 import type { RecastRule } from "./recast.js";
+import { memberText } from "../forms/set-jobs.js";
 import { asSpelling } from "../forms/spelling.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 // Made-up roots: only the word shape matters here.
 const fix = (wrong: string, right: string) => ruleFromFix(wrong, right, "why", "page.md#fix", "kind");
@@ -12,9 +14,10 @@ const fix = (wrong: string, right: string) => ruleFromFix(wrong, right, "why", "
 describe("ruleFromFix", () => {
   it("reads a role-letter, ending, word or front slip, and skips one that is not one edit", () => {
     const rule = (kind: RecastRule["kind"], from: string, to: string): RecastRule => ({ kind, from, to, errorKind: "kind", source: "page.md#fix", why: "why" });
+    const letters = (ending: "concrete" | "abstract"): string => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
     const table: [string, string, ReturnType<typeof fix>][] = [
       ["zababal vowowol el dababal.", "zababal vowowol el blababal.", rule("prefix", "d", "bl")],
-      ["ababal", "ababam", rule("ending", "l", "m")],
+      ["ababal", "ababam", rule("ending", letters(ENDING.concrete), letters(ENDING.abstract))],
       ["zababal yol vowowol.", "zababal yul vowowol.", rule("word", "yol", "yul")],
       ["zababal vowowol yel.", "yel zababal vowowol.", rule("front", "y", "")],
       ["zababal vowowol.", "zababal dububul vowowol.", undefined],
