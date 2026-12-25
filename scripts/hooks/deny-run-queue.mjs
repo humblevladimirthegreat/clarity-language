@@ -67,9 +67,7 @@ import { fileURLToPath } from "node:url";
 import { git } from "../lib/git-run.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed, hookInput } from "./fail-closed.mjs";
-import { allCommands, commandCall, commandStart, ownText, readCommand, textsOf, UNREAD_REASON, WRAPPERS } from "./shell-read.mjs";
-
-export { WRAPPERS };
+import { allCommands, commandCall, commandStart, ownText, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
 
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 const RUN_SUBCOMMANDS = new Set(["run", "run-script", "rum", "urn"]);
@@ -86,11 +84,6 @@ const RUNNER_VALUE_FLAG = /^(?:-r|--require|--import|--loader|--env-file)$/;
  * them is the script. Not on a package runner's line, where `-p` names a package (`npx -p tsx …`).
  */
 const RUNNER_EVAL_FLAGS = new Set(["-e", "--eval", "-p", "--print"]);
-
-/** The shells whose `-c` argument is a command, read as one more command line. */
-const SHELLS = new Set(["bash", "sh", "zsh", "dash"]);
-
-export const unquote = (word) => word.replace(/^['"]|['"]$/g, "");
 
 /** True when the word is the path of the named script (`run-queue`, `run-story` or `runner-ui`). */
 const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js)$`).test(word);
@@ -199,161 +192,6 @@ function commandScriptIndex(words, i, name) {
 export function scriptWordIndex(words, name) {
   const i = commandStart(words);
   return i < words.length ? commandScriptIndex(words, i, name) : -1;
-}
-
-/** Spaces, shell separators and backslashes: blanked inside quotes and after a backslash. */
-const SHELL_SPECIAL = /[\s;|&()$`<>\\]/g;
-
-/**
- * The command as the shell splits it: each heredoc's body (the lines after `<<X`, `<<'X'`, `<<"X"` or `<<-X`, up to
- * the line `X`) is dropped, and the spaces, separators and backslashes inside single or double quotes, and a
- * backslash-escaped one outside them, become `_`. A quoted word stays one word with its quotes, so `npm run
- * "run-queue"` still reads as the runner; a commit message or a `grep "a\|b"` pattern is never a command.
- */
-function maskedWithSources(command) {
-  const n = command.length;
-  /** Heredocs opened on the current line, whose bodies start on the next. */
-  const pending = [];
-  let out = "";
-  /** The index in `command` each character of `out` comes from. */
-  const from = [];
-  const emit = (chunk, at) => {
-    for (let k = 0; k < chunk.length; k++) from.push(Math.min(at + k, n - 1));
-    out += chunk;
-  };
-  let i = 0;
-  while (i < n) {
-    const c = command[i];
-    if (c === "'") {
-      const end = command.indexOf("'", i + 1);
-      const stop = end < 0 ? n : end;
-      emit(`'${command.slice(i + 1, stop).replace(SHELL_SPECIAL, "_")}'`, i);
-      i = stop + 1;
-    } else if (c === '"') {
-      let j = i + 1;
-      while (j < n && command[j] !== '"') j += command[j] === "\\" ? 2 : 1;
-      emit(`"${command.slice(i + 1, Math.min(j, n)).replace(SHELL_SPECIAL, "_")}"`, i);
-      i = j + 1;
-    } else if (c === "\\") {
-      const next = command[i + 1] ?? "";
-      emit(next === "\n" ? " " : `\\${next.replace(SHELL_SPECIAL, "_")}`, i);
-      i += 2;
-    } else if (command.startsWith("<<", i) && command[i + 2] !== "<") {
-      const m = /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;|&<>()'"`]+))/.exec(command.slice(i));
-      if (m) {
-        const word = m[2] ?? m[3] ?? m[4];
-        pending.push({ word, tabs: m[1] === "-" });
-        emit(`<<${word.replace(SHELL_SPECIAL, "_")}`, i);
-        i += m[0].length;
-      } else {
-        emit("<<", i);
-        i += 2;
-      }
-    } else if (c === "\n" && pending.length > 0) {
-      emit("\n", i);
-      i++;
-      for (const { word, tabs } of pending) {
-        while (i < n) {
-          const eol = command.indexOf("\n", i);
-          const line = command.slice(i, eol < 0 ? n : eol).replace(/\r$/, "");
-          i = eol < 0 ? n : eol + 1;
-          if ((tabs ? line.replace(/^\t+/, "") : line) === word) break;
-        }
-      }
-      pending.length = 0;
-    } else {
-      emit(c, i);
-      i++;
-    }
-  }
-  return { text: out, from };
-}
-
-/**
- * The command as the shell splits it (`maskedWithSources`): heredoc bodies dropped, and the spaces, separators and
- * backslashes inside quotes blanked to `_`.
- */
-export const maskCommand = (command) => maskedWithSources(command).text;
-
-/** The shell command separators outside quotes, which end a segment. */
-const SEPARATOR = /&&|\|\||[;|&\n()]|\$\(|`/g;
-
-/**
- * Where a segment hands a command text to a shell or to npx, or null: `{ at, skip }`, the word `words[at]` that holds
- * it and the characters before the text in that word. A shell (`bash -c "…"`, also `sh`, `zsh` or `dash`, and `-lc`,
- * `-ic` or `-l -c`) hands the first word after its flags once one of them holds `c`; a flag ending in `o` or `O`
- * (`-o pipefail`, `+O extglob`, `-eo pipefail`) takes the next word as its value. npx hands its `-c` or `--call` value
- * (`npx -c "…"`, `--call=…`); before it, a plain word after a flag may be that flag's value and is passed over, as
- * `managerScriptIndex` reads them, and any other plain word is the package's command, which ends the search.
- */
-function handedCommandAt(words) {
-  const i = commandStart(words);
-  if (i >= words.length) return null;
-  const head = unquote(words[i]).replace(/^.*\//, "");
-  if (head === "npx") {
-    for (let j = i + 1; j < words.length; j++) {
-      const word = unquote(words[j]);
-      if (word === "-c" || word === "--call") return j + 1 < words.length ? { at: j + 1, skip: 0 } : null;
-      if (words[j].startsWith("--call=")) return { at: j, skip: "--call=".length };
-      if (!word.startsWith("-") && !mayTakeValue(words[j - 1])) return null;
-    }
-    return null;
-  }
-  if (!SHELLS.has(head)) return null;
-  let command = false;
-  let j = i + 1;
-  for (; j < words.length && /^[-+][A-Za-z]+$/.test(words[j]); j++) {
-    if (words[j].startsWith("-") && words[j].includes("c")) command = true;
-    if (/[oO]$/.test(words[j])) j++;
-  }
-  return command && j < words.length ? { at: j, skip: 0 } : null;
-}
-
-/** A shell word's text as the shell reads it: its outer quotes removed, and in double quotes, its escapes. */
-function shellWordText(word) {
-  if (/^'[^]*'$/.test(word)) return word.slice(1, -1);
-  if (/^"[^]*"$/.test(word)) return word.slice(1, -1).replace(/\\([\\"$`\n])/g, "$1");
-  return word;
-}
-
-/**
- * The top-level command segments of a shell command, split at the separators outside quotes: each one's words, and
- * the command text it hands a shell or npx (`bash -c "npm run x"`, `handedCommandAt`) as the shell reads it, or null.
- * That text is the same slice of the unmasked command, since `maskCommand` keeps a quoted word's characters where
- * they stand.
- */
-function topSegments(command) {
-  const { text, from } = maskedWithSources(command);
-  const bounds = [];
-  let start = 0;
-  for (const m of text.matchAll(SEPARATOR)) {
-    bounds.push([start, m.index]);
-    start = m.index + m[0].length;
-  }
-  bounds.push([start, text.length]);
-  return bounds.map(([a, b]) => {
-    const found = [...text.slice(a, b).matchAll(/\S+/g)];
-    const words = found.map((m) => m[0]);
-    const handed = handedCommandAt(words);
-    if (handed === null || handed.skip >= words[handed.at].length) return { words, handed: null };
-    const first = a + found[handed.at].index;
-    const word = command.slice(from[first + handed.skip], from[first + words[handed.at].length - 1] + 1);
-    return { words, handed: shellWordText(word) };
-  });
-}
-
-/**
- * The command texts a shell command hands a shell or npx (`bash -c "sed -i … f"`, `npx -c "…"`), each as the shell
- * reads it; only the top level's, so a caller reads a text's own handed commands by calling this on it.
- */
-export const handedCommands = (command) => topSegments(command).flatMap(({ handed }) => (handed === null ? [] : [handed]));
-
-/**
- * The words of each command segment of a shell command, split at the separators outside quotes. A segment that hands
- * a shell or npx a command (`bash -c "npm run x"`, `npx -c "…"`) is followed by that command's own segments.
- */
-export function segments(command) {
-  return topSegments(command).flatMap(({ words, handed }) => [words, ...(handed === null ? [] : segments(handed))]);
 }
 
 /** True when one of `words` is `--help` or `-h`, which each guarded script answers before any other work. */
