@@ -190,7 +190,7 @@ export function usualOf(reading: Reading, frames: Frames, f: Frame, ctx: Ctx): F
 }
 
 /** `hual` with no listed occasion, *always*. */
-const isBareAlways = (r: Frame): boolean =>
+export const isBareAlways = (r: Frame): boolean =>
   r.values["series"] === SERIES.everythingBut && r.values["ending"] === ENDING.concrete && !r.occasions?.length && !r.hosted && !r.inner?.length && !r.content?.length;
 
 /**

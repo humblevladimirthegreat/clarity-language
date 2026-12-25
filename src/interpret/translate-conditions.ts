@@ -14,6 +14,7 @@ import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { conditionItems, itemRules, itemSlot, conditionWith, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
 import { closedLists } from "./translate-closed.js";
+import { marginRows } from "./translate-margin.js";
 import { memberRows } from "./translate-members.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/types.js";
@@ -120,9 +121,31 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
   return { text, inner };
 }
 
-/** What the closed lists of a *because*'s condition, claimed as a statement is, shut out (joins.md#join-endings). */
-function closedCondition(tr: Translator, { cond, condFrames }: BecauseParts, ctx: Ctx): void {
-  if (cond && !condFrames.length) closedLists(tr, cond, cond.claim, { ...ctx, reading: cond, asserted: false }, cond.claim.verb);
+/**
+ * What a hinge's second clause says beside its own term `text`, where it is claimed as a statement is: the claims of its
+ * same-role words (row 76), what *almost* and *barely* leave of it (row 94), what its closed lists shut out
+ * (joins.md#join-endings), and each member's claim of a list (row 98). The members' terms, in order.
+ */
+export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx): string[] {
+  const own: Ctx = { ...ctx, reading: second, asserted: false };
+  memberRows(tr, second, text, second.claim, ctx);
+  marginRows(tr, second, text, second.claim, own);
+  closedLists(tr, second, second.claim, own, second.claim.verb);
+  const items = conditionItems(tr, second, true);
+  if (items) useItems(tr, second, items);
+  return (items?.claims ?? []).map((c) => {
+    const member = tr.claim(c, own);
+    tr.rule(ctx, tr.w(ctx, member), []);
+    pool(tr, second, member, c, 1);
+    memberRows(tr, second, member, c, ctx);
+    marginRows(tr, second, member, c, own);
+    return member;
+  });
+}
+
+/** {@link secondClause} for a *because*'s condition with no frame of its own. */
+function claimedCondition(tr: Translator, { cond, condFrames }: BecauseParts, text: string, ctx: Ctx): string[] {
+  return cond && !condFrames.length ? secondClause(tr, cond, text, ctx) : [];
 }
 
 /** The marker `-l` or `-r` adds to a *because*'s link: `fault(C, O)`, `share(C, O)`, or none. */
@@ -161,7 +184,7 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
   } else {
     pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
     tr.rule(ctx, condText, []);
-    closedCondition(tr, parts, ctx);
+    claimedCondition(tr, parts, condText, ctx);
     closedLists(tr, reading, h.claim, ctx, h.claim.verb === list ? list : undefined);
   }
   for (const it of its) {
@@ -178,7 +201,7 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
 function becausePossible(tr: Translator, parts: BecauseParts, condText: string, out: string, ctx: Ctx): void {
   const may = `may(${out})`;
   tr.rule(ctx, condText, []);
-  closedCondition(tr, parts, ctx);
+  claimedCondition(tr, parts, condText, ctx);
   tr.rule({ ...ctx, choice: true }, out, []);
   tr.rule(ctx, may, []);
   tr.rule(ctx, `cause(${condText},${may})`, []);
@@ -242,19 +265,8 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   if (!denied && !named) {
     // On a universal the condition names no member, so it holds whether or not the set has one.
     tr.rule(ctx, w(condText), []);
-    if (cond) memberRows(tr, cond, said.inner ?? condText, cond.claim, ctx);
-    atoms.push(condText);
-    closedCondition(tr, parts, ctx);
-    // Row 98: a list's claim is each member's, a closed list's too, as in a statement.
-    const items = cond && !parts.condFrames.length ? conditionItems(tr, cond, true) : undefined;
-    if (items) useItems(tr, cond!, items);
-    for (const c of items?.claims ?? []) {
-      const text = tr.claim(c, { ...ctx, reading: cond!, asserted: false });
-      tr.rule(ctx, w(text), []);
-      pool(tr, cond!, text, c, 1);
-      memberRows(tr, cond!, text, c, ctx);
-      atoms.push(text);
-    }
+    if (cond && parts.condFrames.length) memberRows(tr, cond, said.inner ?? condText, cond.claim, ctx);
+    atoms.push(condText, ...claimedCondition(tr, parts, condText, ctx));
   }
   if (mayOver === "link") {
     // R4b-5 (D3): MAY right before the hinge hedges only the link; the outcome and the condition stay claimed.

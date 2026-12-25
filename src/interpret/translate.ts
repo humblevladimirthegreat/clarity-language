@@ -37,6 +37,7 @@ import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-
 import { readingFrames } from "./translate-frames.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
+import { whileBeside } from "./translate-while.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, openlyExcepted, resumedDetails, talkOf, talkRules, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
@@ -48,7 +49,7 @@ import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityDetail, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAbility, predicateAbility, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
-import { bareClaims, marginRows } from "./translate-margin.js";
+import { bareClaimsOf, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-closed.js";
 import { type Filler, fillers, nobody, noteFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, underNo, withDoer } from "./translate-answers.js";
@@ -67,6 +68,7 @@ import {
   hinge,
   nounHinge as sayNounHinge,
   pool as poolClaim,
+  secondClause,
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
@@ -998,6 +1000,7 @@ export class Translator {
         }
         reading.claim = first;
       }
+      if (done === true && !during) whileBeside(this, reading, frames, ctx);
       if (done === true && during) duringRules(this, during, this.claim(reading.claim, ctx), ctx);
     } finally {
       reading.claim.details = details;
@@ -1016,7 +1019,7 @@ export class Translator {
       const claim = this.claim(reading.claim, ctx);
       this.rule(ctx, `grounds(${grounds.text},${seam ? this.w(ctx, claim) : claim})`, []);
       poolClaim(this, grounds.reading, grounds.text, grounds.reading.claim, 1);
-      memberRows(this, grounds.reading, grounds.text, grounds.reading.claim, bareCtx(ctx));
+      secondClause(this, grounds.reading, grounds.text, bareCtx(ctx));
     }
     this.closeReading(r, !grounds && !during);
   }
@@ -1129,7 +1132,7 @@ export class Translator {
       // Row 76 for each member of a universal's set, and on each verb of a list.
       if (frames.universal || ranked?.verbs) memberRows(this, reading, h.text, h.claim, ctx, list ? { set: { list, kind, too, leftovers } } : {});
       marginRows(this, reading, h.text, h.claim, ctx);
-      if (list) for (const b of bareClaims(h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
+      if (list) for (const b of bareClaimsOf(this, reading, h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
     }
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);

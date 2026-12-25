@@ -17,7 +17,7 @@ import { contentKind, isPerson, throughAntecedent, type ListTerm } from "./steps
 import { type Translator } from "./translate.js";
 import { memberRows, membersBeside } from "./translate-members.js";
 import { denies, readingParts } from "./translate-steps.js";
-import { orBounds, pool as poolClaim } from "./translate-conditions.js";
+import { orBounds, pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
 import { correctionOf } from "./translate-answers.js";
@@ -387,7 +387,7 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
   if (inline) {
     tr.rule(ctx, e2, []);
     poolClaim(tr, content, e2, content.claim, 1);
-    memberRows(tr, content, e2, content.claim, ctx);
+    secondClause(tr, content, e2, ctx);
   }
   tr.rule(ctx, `while(${e1},${e2})`, []);
 }

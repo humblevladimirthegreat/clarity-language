@@ -24,6 +24,8 @@ describe("a hook between two phrases", () => {
   it("`el` denies the first and claims the second (hooks.md#instead-el)", async () => {
     await check("zazozon el zalazun vowurol.", { "zazozon vowurol.": "no", "zalazun vowurol.": "yes", "zazozon el zalazun vowurol.": "yes" });
     await check("zazozon vowurol el vozuyel.", { "zazozon vowurol.": "no", "zazozon vozuyel.": "yes" });
+    // What measures the second act says nothing of the first.
+    await check("zazozon vowurol el vozuyel hruwul.", { "zazozon vowurol.": "no", "zazozon vozuyel.": "no" });
     await check("zazozon gadamul el guzemel.", { "zazozon gadamul.": "no", "zazozon guzemel.": "yes" });
     await check("zazozon vowurol.", { "zazozon el zalazun vowurol.": "no", "zazozon vowurol el vozuyel.": "no" });
   });

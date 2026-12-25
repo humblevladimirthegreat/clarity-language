@@ -12,8 +12,7 @@
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
-import { condition, heldOff, nounCondition, pool } from "./translate-conditions.js";
-import { memberRows } from "./translate-members.js";
+import { condition, heldOff, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import type { Translator } from "./translate.js";
 
 /** What each of these hinges claims of its second clause, by key and gloss. */
@@ -53,7 +52,7 @@ export function soResult(tr: Translator, reading: Reading, frames: Frames, heads
   pool(tr, reading, h.text, h.claim, h.sign);
   tr.rule(ctx, h.text, []);
   if (side !== "aim") tr.rule(ctx, resultText, []);
-  if (side !== "aim" && result) memberRows(tr, result, resultText, result.claim, ctx);
+  if (side !== "aim" && result) secondClause(tr, result, resultText, ctx);
   if (side === "result") tr.rule(ctx, `cause(${h.text},${resultText})`, []);
   if (side === "aim") tr.rule(ctx, `aim(${h.text},${heldOff(frame) ? `neg(${resultText})` : resultText})`, []);
   return true;

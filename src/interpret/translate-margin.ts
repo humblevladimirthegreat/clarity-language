@@ -16,10 +16,11 @@
  * On an adjective of a role's noun (`zodozel wruwul gonumul vowurol.`) the word stays in the adjective's detail and
  * denies nothing of anyone else; `match()` keeps it from answering a question about the plain adjective.
  */
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { plainView } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
+import { resumedDetails } from "./translate-links.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
@@ -31,11 +32,9 @@ type Bare = { margin: Margin; claim: Claim };
 /** `details` less the one at `i`. */
 const without = (details: readonly Detail[], i: number): Detail[] => details.filter((_, j) => j !== i);
 
-/** Each way to take one margin word off a list of details: the word itself, or one on a detail that `on` picks. */
-function bareDetails(details: readonly Detail[], own: boolean, on: (d: Detail) => boolean): { margin: Margin; details: Detail[] }[] {
+/** Each way to take one margin word off a detail that `on` picks. */
+function gradedDetails(details: readonly Detail[], on: (d: Detail) => boolean): { margin: Margin; details: Detail[] }[] {
   return details.flatMap((d, i) => {
-    const margin = own ? marginOf(d) : undefined;
-    if (margin) return [{ margin, details: without(details, i) }];
     if (!on(d) || !d.details) return [];
     return d.details.flatMap((inner, k) => {
       const graded = marginOf(inner);
@@ -46,15 +45,46 @@ function bareDetails(details: readonly Detail[], own: boolean, on: (d: Detail) =
   });
 }
 
-/** The claim without each margin word that grades the claim itself, one word off at a time: its adverb, or the word before its adverb or its predicate adjective. */
+const at = (d: Detail): number => d.words[0]?.at ?? 0;
+
+/** Whether an `/h/` word only measures the act: a number (`hrawul`), or a join-relation with no `/b/` (`han` *including*). */
+export function measures(d: Detail): boolean {
+  const word = d.words.length === 1 && !d.hosted ? d.words[0] : undefined;
+  return word?.pos === ROLE.adverb && (word.family.kind === "number" || (word.family.kind === "joinMarker" && word.ending === ENDING.named));
+}
+
+/**
+ * What the claim's own margin words leave of it. Each one is about the act with what comes after it, so the claim it
+ * reaches or misses is without the measuring words before it: `zazozon vowurol han hruwul.` did not walk. Of two,
+ * the earlier is about the later, so *barely almost* did not happen; what *almost almost* or *almost barely* falls short
+ * of is itself short of the act or over it, which leaves the act open.
+ */
+function ownMargins(claim: Claim): Bare[] {
+  const own = claim.details.filter((d) => marginOf(d)).sort((a, b) => at(a) - at(b));
+  const reached = own.findIndex((d) => marginOf(d)!.name === "almost");
+  return own.slice(0, reached < 0 ? own.length : reached + 1).flatMap((d, i) => {
+    const margin = marginOf(d)!;
+    if (margin.name === "almost" && i < own.length - 1) return [];
+    return [{ margin, claim: { ...claim, details: claim.details.filter((x) => x !== d && !(measures(x) && at(x) < at(d))) } }];
+  });
+}
+
+/** The claim without each margin word that grades the claim itself: its adverb ({@link ownMargins}), or the word before its adverb or its predicate adjective, one word off at a time. */
 export function bareClaims(claim: Claim): Bare[] {
-  const onClaim = bareDetails(claim.details, true, (d) => d.kind === "adverb").map(({ margin, details }) => ({ margin, claim: { ...claim, details } }));
+  const onClaim = [...ownMargins(claim), ...gradedDetails(claim.details, (d) => d.kind === "adverb").map(({ margin, details }) => ({ margin, claim: { ...claim, details } }))];
   const onPredicate = claim.predicate.flatMap((p, i) => {
     if (p.kind !== "thing") return [];
     const put = (details: Detail[]): Term[] => claim.predicate.map((x, j) => (j === i ? { ...p, details } : x));
-    return bareDetails(p.details, false, (d) => d.key === "slot:adj").map(({ margin, details }) => ({ margin, claim: { ...claim, predicate: put(details) } }));
+    return gradedDetails(p.details, (d) => d.key === "slot:adj").map(({ margin, details }) => ({ margin, claim: { ...claim, predicate: put(details) } }));
   });
   return [...onClaim, ...onPredicate];
+}
+
+/** {@link bareClaims} of a reading's claim, each at the place or the time that the claim itself resumes (*almost sits there* denies the sitting there). */
+export function bareClaimsOf(tr: Translator, reading: Reading, claim: Claim): Bare[] {
+  const bare = bareClaims(claim);
+  const resumed = bare.length ? resumedDetails(tr, claim, reading) : [];
+  return resumed.length ? bare.map(({ margin, claim: c }) => ({ margin, claim: { ...c, details: [...c.details, ...resumed] } })) : bare;
 }
 
 /**
@@ -63,8 +93,8 @@ export function bareClaims(claim: Claim): Bare[] {
  */
 export function marginRows(tr: Translator, reading: Reading, text: string, claim: Claim, ctx: Ctx, member?: Claim): void {
   if (ctx.wrap && !plainView(ctx.wrap)) return;
-  const members = member && bareClaims(member);
-  for (const [i, { margin, claim: bare }] of bareClaims(claim).entries()) {
+  const members = member && bareClaimsOf(tr, reading, member);
+  for (const [i, { margin, claim: bare }] of bareClaimsOf(tr, reading, claim).entries()) {
     const m = tr.claim(bare, ctx);
     const plain: Ctx = { ...ctx, choice: false, gate: undefined };
     tr.fromRow(plain, 94, { when: margin.name, values: { M: m, T: text }, wrap: (t) => tr.w(ctx, t) });

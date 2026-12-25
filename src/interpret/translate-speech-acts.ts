@@ -35,6 +35,7 @@ import { claimTerms, isEmptyClaim, termFrames } from "./translate-helpers.js";
 import { joinedSentence, sentenceGroup, verbDenial } from "./translate-links.js";
 import { clauseAbility } from "./translate-ability.js";
 import { type Ctx, type Why, wrapText } from "./translate-types.js";
+import { marginRows } from "./translate-margin.js";
 import { memberRows } from "./translate-members.js";
 import type { Translator } from "./translate.js";
 import type { Series } from "../parse/types.js";
@@ -129,5 +130,7 @@ export function ownActRow(tr: Translator, act: OwnAct, ctx: Ctx): void {
   const sign = own.sign === act.sign ? 1 : -1;
   tr.fromRow(ctx, 74, { when: sign > 0 ? "claim" : "deny", values: { T: own.text } });
   if (own.claim) pool(tr, act.content, own.text, own.claim, sign);
-  if (own.claim && sign > 0) memberRows(tr, act.content, own.text, own.claim, ctx);
+  if (!own.claim || sign < 0) return;
+  memberRows(tr, act.content, own.text, own.claim, ctx);
+  marginRows(tr, act.content, own.text, own.claim, { ...ctx, reading: act.content, asserted: false });
 }

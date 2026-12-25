@@ -9,11 +9,11 @@ import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { evenIf } from "./translate-although.js";
 import { markRows } from "./translate-marks.js";
-import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
+import { condition, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import { detailNumber } from "./value.js";
 import { thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
-import { bareCtx, memberRows } from "./translate-members.js";
+import { bareCtx } from "./translate-members.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
@@ -348,7 +348,7 @@ function zoneGrounds(tr: Translator, reading: Reading, channel: Frame, zone: str
   tr.rule(ctx, grounds.text, []);
   tr.rule(ctx, `grounds(${grounds.text},${zone})`, []);
   pool(tr, grounds.reading, grounds.text, grounds.reading.claim, 1);
-  memberRows(tr, grounds.reading, grounds.text, grounds.reading.claim, bareCtx(ctx));
+  secondClause(tr, grounds.reading, grounds.text, bareCtx(ctx));
   return true;
 }
 
