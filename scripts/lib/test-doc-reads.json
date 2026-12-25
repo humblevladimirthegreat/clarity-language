@@ -35,7 +35,7 @@
     "tracked": true
   },
   "docs/grammar/.vitepress/lib/form-tag-md.test.ts": {
-    "hash": "dfb40b6542f6",
+    "hash": "0e0bd07b8d14",
     "reads": [
       "tsconfig.json"
     ],
@@ -4336,7 +4336,7 @@
     "tracked": true
   },
   "scripts/lib/whole-members.test.ts": {
-    "hash": "56aa1468a2df",
+    "hash": "8fd137d4ac29",
     "reads": [
       "package.json",
       "src/grammar/forms/",
@@ -5202,7 +5202,7 @@
     "tracked": true
   },
   "src/closed-roots.test.ts": {
-    "hash": "be972417e63b",
+    "hash": "abdf5fea24ac",
     "reads": [
       "data/lexicon-published.csv",
       "tsconfig.json"
@@ -5873,48 +5873,60 @@
     "tracked": true
   },
   "src/forms/closed-trade.test.ts": {
-    "hash": "8ad5e1f6a80e",
+    "hash": "031d16d59cb5",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/code-respell.test.ts": {
-    "hash": "430b21e16906",
+    "hash": "c1ed75b6d9a3",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "07d2829e511e",
+    "hash": "b942258a1559",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/ending-trade.test.ts": {
-    "hash": "5fd64ae01e4b",
+    "hash": "dfdb8c7b220e",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5928,7 +5940,7 @@
     "tracked": true
   },
   "src/forms/fragments.test.ts": {
-    "hash": "a0707b3bbf3f",
+    "hash": "65cadc668bf9",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5936,31 +5948,37 @@
     "tracked": true
   },
   "src/forms/hook-compound-trade.test.ts": {
-    "hash": "7e3b2b8677c8",
+    "hash": "bf1e2355d55b",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/inventory-isolation.test.ts": {
-    "hash": "cd674923a212",
+    "hash": "cf96f1e70981",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/inventory.test.ts": {
-    "hash": "27ebd298b687",
+    "hash": "4060c27e9e1b",
     "reads": [
       "tsconfig.json"
     ],
@@ -5981,21 +5999,27 @@
     "tracked": true
   },
   "src/forms/map.test.ts": {
-    "hash": "700717fab580",
+    "hash": "c772e97c0d67",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/moved-inventory.test.ts": {
-    "hash": "957d17c3b041",
+    "hash": "9f7b1227a51f",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-overlays.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6020,13 +6044,16 @@
     "tracked": true
   },
   "src/forms/respell.test.ts": {
-    "hash": "bd7e21b72d84",
+    "hash": "d1fd6433e567",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6058,21 +6085,28 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "3080b5bb475d",
+    "hash": "6654939884fd",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "2734408ead47",
+    "hash": "4d5b1f1aba1a",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6122,8 +6156,13 @@
     "tracked": true
   },
   "src/forms/spelling.test.ts": {
-    "hash": "c54254ba6a8d",
+    "hash": "426aaa8f25f6",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
+      "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6140,7 +6179,7 @@
     "tracked": true
   },
   "src/forms/tag-fragments.test.ts": {
-    "hash": "e96703b59ede",
+    "hash": "d2bfe8980325",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -6156,7 +6195,7 @@
     "tracked": true
   },
   "src/forms/vowel-trade.test.ts": {
-    "hash": "d4b2f100dc3f",
+    "hash": "1213e73eb89a",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6171,17 +6210,23 @@
     "tracked": true
   },
   "src/forms/word-blocks.test.ts": {
-    "hash": "c6ed3dc200fe",
+    "hash": "35f08c543b4a",
     "reads": [
+      "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/word-codes.test.ts": {
-    "hash": "3114365c6c65",
+    "hash": "fa2ca25a3e99",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6196,49 +6241,73 @@
     "tracked": true
   },
   "src/forms/word-endings.test.ts": {
-    "hash": "1d5fcfbcb089",
+    "hash": "3911d034aaa3",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
+      "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/word-grammar.test.ts": {
-    "hash": "cf9b575d4ed2",
+    "hash": "deb88870bc89",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
       "package.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/word-shape-rows.test.ts": {
-    "hash": "ff4d860b989c",
+    "hash": "2065ba2f8e32",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/word-shape-rules.test.ts": {
-    "hash": "31858806aa6c",
+    "hash": "5ad884c1c945",
     "reads": [
+      "package.json",
+      "src/forms/test-spelling.json",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/word-shape.test.ts": {
-    "hash": "40ebc2c7fcb8",
+    "hash": "d73231985074",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
+      "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/word.test.ts": {
-    "hash": "7386480ac4c8",
+    "hash": "93f13a615c97",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
+      "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7909,7 +7978,7 @@
     "tracked": true
   },
   "src/highlight/annotate.test.ts": {
-    "hash": "9e4ac725fe06",
+    "hash": "63730ba2abd1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9499,14 +9568,14 @@
     "tracked": true
   },
   "src/lint/sections.test.ts": {
-    "hash": "d23823d74b25",
+    "hash": "4d6e8eefcbcc",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/lint/stale-names.test.ts": {
-    "hash": "d571d0bfc57b",
+    "hash": "48fdcb7bba35",
     "reads": [
       "tsconfig.json"
     ],
@@ -10887,12 +10956,15 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "acdeed086c44",
+    "hash": "cb887890e639",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true

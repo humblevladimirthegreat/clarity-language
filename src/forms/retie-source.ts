@@ -10,6 +10,8 @@
  * - **An ending alone** (`"l"`): only in a test, by the word beside it ({@link LiteralReader.endingBeside}).
  * - **Text that quotes another:** a row's `quote` of a page and a test's pattern on a row's message move as what they
  *   quote moved (moved-text.ts), and a heading id as its heading did.
+ * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
+ *   gives its word (`{P:v:thul}`).
  * - **Endings in a row's message** (`takes -l / -m / -r`), which carry no tag, by the word endings.
  *
  * Names move in the English and the glosses of every literal, and so does an Ageben word that a text of another kind
@@ -57,13 +59,30 @@ const ENDING_SET = "parser.WORD_ENDING_CONSTRUCTIONS.";
 const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
 const isGrammarFile = (file: string): boolean => /(?:^|\/)src\/grammar\//.test(file);
 
+/** A gap of a truth rule's pattern, with the role and the ending it gives its word (`{A}`, `{K:z:r}`, `{P:v:thul}`). */
+const GAP_RE = /\{[A-Z](?::[a-z]*)*\}/;
+
+/** The endings the gaps of a pattern give their words (`{P:v:thul}`), a plain ending or a scope word, as the map moves them. */
+function respellGapEndings(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
+  return text.replace(/(?<=\{[A-Z]:[a-z]*:)[a-z]+(?=\})/g, (tail, index: number) => {
+    const ending = endingMoves(ctx).get(tail);
+    if (ending === undefined) return respellWords(tail, ctx, index, changes);
+    changes.push({ from: tail, to: ending, index });
+    return ending;
+  });
+}
+
 /** What a text's words say of it: `ageben` when the old grammar reads each and one is no English word, `spelledSo` when it reads each and all are English too. */
 type Reading = { kind: "ageben" | "spelledSo"; words: string[] } | undefined;
 
 function readingOf(value: string, ctx: FormsRetieContext): Reading {
-  const own = PAYLOAD_RES.reduce((rest, payload) => rest.replace(payload, " "), fillSelf(value)).replace(/\{[^{}]*\}/g, " ");
-  if (/[A-Z][a-z]/.test(own)) return undefined;
-  const words = (own.match(/(?<![A-Za-z])[a-z][a-z']+(?![A-Za-z])/g) ?? []).filter((word) => word !== "th");
+  const wordsOf = (text: string): string[] => (text.replace(/\{[^{}]*\}/g, " ").match(/(?<![A-Za-z])[a-z][a-z']+(?![A-Za-z])/g) ?? []).filter((word) => word !== "th");
+  const whole = fillSelf(value);
+  let own = PAYLOAD_RES.reduce((rest, payload) => rest.replace(payload, " "), whole);
+  // A pattern with gaps may say its one word inside an aside or a quote (`{A} {P} th(yel {B} {Q}).`).
+  if (GAP_RE.test(own) && wordsOf(own).length === 0) own = whole.replace(/<[^<>]*>/g, " ");
+  if (/[A-Z][a-z]/.test(own.replace(/\{[^{}]*\}/g, " "))) return undefined;
+  const words = wordsOf(own);
   if (words.length === 0 || words.some((word) => CODE_WORDS.has(word) || tryParseWord(word, ctx.source) === undefined)) return undefined;
   // The body test, made for words with a role letter and roots, does not know a number word (`gragel`).
   const holdsNumber = words.some((word) => !ctx.english.has(word) && tryParseWord(word, ctx.source)?.family.kind === "number");
@@ -347,6 +366,7 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
         }
       }
     }
+    if (isGrammar && GAP_RE.test(value)) place.value = respellGapEndings(place.value, ctx, place.local);
     if (field && MESSAGE_FIELDS.has(field.name)) {
       place.value = respellBareEndings(place.value, ctx, place.local);
       if (place.value !== value) messages.push({ before: value, after: place.value });

@@ -12,6 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 
+import { hasSelfSlot } from "../learner-name.js";
 import { followNames } from "../retie/follow.js";
 import { partIndex } from "./drill-sets.js";
 import { formOfJob, type FormInventory } from "./inventory.js";
@@ -124,8 +125,8 @@ export function written(text: string, ...trades: readonly JobTrade[]): string {
     for (const name of named) respellWords(name, ctx, 0, changes);
     const words: FormsRetieChange[] = [];
     respellWords(text, ctx, 0, words);
-    // A capitalized word is a name, which moves as one below; read as a word it would lose its capital.
-    for (const { from, to, index } of words.filter((change) => !/^[A-Z]/.test(change.from)).reverse()) out = out.slice(0, index) + to + out.slice(index + from.length);
+    // A capitalized word is a name, which moves as one below; read as a word it would lose its capital. A `SELF` slot keeps its own.
+    for (const { from, to, index } of words.filter((change) => hasSelfSlot(change.from) || !/^[A-Z]/.test(change.from)).reverse()) out = out.slice(0, index) + to + out.slice(index + from.length);
     out = followNames(out, nameMoves(changes, ctx)).text;
   }
   byText.set(key, out);

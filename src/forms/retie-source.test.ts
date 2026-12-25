@@ -110,6 +110,15 @@ describe("respellSourceForms by the kind of literal", () => {
     ], NAMES, quotes);
   });
 
+  it("moves the words of a truth rule's pattern, one inside an aside alone, and the ending a gap gives its word", () => {
+    moves("src/grammar/x.ts", [
+      ['const a = { says: "{A} {P} «hual»." };', 'const a = { says: "{A} {P} «huan»." };'],
+      ['const b = { says: "{A} {P} th(«yel» {B} {Q})." };', 'const b = { says: "{A} {P} th(«yen» {B} {Q})." };'],
+      ['const c = { says: "{A} {P:v:«thul»}." };', 'const c = { says: "{A} {P:v:«thun»}." };'],
+      [`const d = { says: "{B:x} {A:z:${NAMED}} {K:z:r}." };`, `const d = { says: "{B:x} {A:z:${CONCRETE}} {K:z:r}." };`],
+    ]);
+  });
+
   it("moves a heading id with the heading that a literal of the file holds", () => {
     moves("src/x.test.ts", [
       ['const ids = pageIds("## Rather (`«uel»`)");', 'const ids = pageIds("## Rather (`«uen»`)");'],

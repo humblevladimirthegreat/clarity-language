@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { memberText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { changedSections, codeSpans, isMorphGloss, listDiff, pageSections, wordingProblems } from "./sections.js";
+
+const SUFFIX = `-${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)}`;
 
 const PAGE = `---
 band: beginner
@@ -13,7 +17,7 @@ Lead text.
 
 ### One {#one}
 
-The suffix **-l** marks it. See [clause](/clause#one).
+The suffix **${SUFFIX}** marks it. See [clause](/clause#one).
 
 > \`zodozel vowurol.\`
 >
@@ -89,8 +93,8 @@ describe("wordingProblems", () => {
     assert.deepEqual(wordingProblems(PAGE, next), []);
   });
 
-  it("passes bold -l moved into backticks", () => {
-    const next = edit("**-l**", "`-l`");
+  it("passes a bold ending moved into backticks", () => {
+    const next = edit(`**${SUFFIX}**`, `\`${SUFFIX}\``);
     assert.deepEqual(wordingProblems(PAGE, next), []);
   });
 

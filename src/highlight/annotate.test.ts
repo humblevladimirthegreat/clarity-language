@@ -83,7 +83,7 @@ describe("structure highlighting annotations", () => {
       ranges.map((r) => text.slice(r.start, r.end)),
       ["zSELFn", "zalazun", "zal", "vowurol", "zahelan", "d[egoren alazun]", "vudurol"],
     );
-    assert.deepEqual(show(text), ['fence role "zSELFn zalazun zal" a closed depth 0']);
+    assert.deepEqual(show(text), [`fence role "${text.split(" ").slice(0, 3).join(" ")}" a closed depth 0`]);
   });
 
   it("draws nothing for a passage whose words do not map to its text", () => {

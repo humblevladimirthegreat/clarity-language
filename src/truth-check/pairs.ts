@@ -1,6 +1,8 @@
 // Pairs of truth rules (docs/meta/solver.md#truth-pairs): every two rules, one inside the other or one sentence after the
 // other, with the truth the two give together. No parser, reader or solver has a part in a truth.
 import { invariant } from "../assert.js";
+import { endingPattern } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { membersOf } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { FIRST_SEATS, fillPattern, gapsOf, isOneSentence, type FiledRule } from "./rules.js";
@@ -66,8 +68,8 @@ const PEOPLE_AND_ACT = /^\{A\}.* \{P\}\.$/;
 /** How many of a phrase's gaps are of one sort with a gap: the items of its list. */
 const itemsOf = ({ words }: RulePhrase, gap: Gap): number => gapsOf(words).filter((name) => sortOf(name) === sortOf(gap)).length;
 
-/** A join word on who acts or on the act, which closes, opens or denies a list. */
-const JOIN_WORD = /^[zv][aeou]+[lm]$/; // form: the join words the rules' own patterns say, told from the gaps and the names beside them
+/** A join word on who acts or on the act, which closes, opens or denies a list, told from the gaps and the names beside it by its ending. */
+const JOIN_WORD = new RegExp(`^[zv][aeou]+${endingPattern([ENDING.concrete, ENDING.abstract])}$`);
 
 const hasList = ({ words }: RulePhrase): boolean => words.split(" ").some((word) => JOIN_WORD.test(word));
 

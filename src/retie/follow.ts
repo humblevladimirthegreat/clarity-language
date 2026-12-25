@@ -52,6 +52,8 @@ export function followPairs(changes: readonly RetieChange[], tables: ClassifyTab
     }
     into.set(from, to);
   };
+  const named = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
+  const namedForm = new RegExp(`${named}\\b|${named}[x\\]})>]`);
   for (const change of changes) {
     const a = change.from.match(/[a-z]+/g) ?? [];
     const b = change.to.match(/[a-z]+/g) ?? [];
@@ -61,7 +63,7 @@ export function followPairs(changes: readonly RetieChange[], tables: ClassifyTab
       });
     }
     // Named words gloss as their own capitalised spelling; pair the names in the two glosses.
-    if (!/n\b|n[x\]})>]/.test(change.from)) continue;
+    if (!namedForm.test(change.from)) continue;
     let before: string[] = gloss(change.from, old)?.match(NAME_RE) ?? [];
     let after: string[] = gloss(change.to, current)?.match(NAME_RE) ?? [];
     if (before.length === 0 || before.length !== after.length) {

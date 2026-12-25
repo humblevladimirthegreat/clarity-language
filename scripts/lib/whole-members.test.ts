@@ -1,8 +1,11 @@
 /** Tests for scripts/lib/whole-members.ts: a form table member spelled whole that other members spell together. */
+// retie: skip
+// The tables are made up, and spell their joins of their own letters; the last case takes the tree's join by its jobs.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { memberText } from "../../src/forms/set-jobs.ts";
 import { FORM_TABLES } from "../../src/forms/tables.ts";
 import { DATA_FORMS } from "../../src/grammar/data-forms.generated.ts";
 import type { FormTable } from "../../src/grammar/types.ts";
@@ -52,8 +55,9 @@ describe("a form table member spelled whole", () => {
   it("leaves the tree's own tables with no such member, each join spelled by its parts or marked", () => {
     const sources = tableSources(REPO_ROOT);
     assert.deepEqual(wholeErrors(FORM_TABLES, DATA_FORMS, sources), []);
+    const never = memberText("parser.TIME_JOINS", "never");
     // A time join written out again, as it stood before its parts, is caught.
-    const tables = FORM_TABLES.map((table) => (table.name === "parser.TIME_JOINS" ? { ...table, members: table.members.map((m) => (m.job === "never" ? { job: "never", form: "al" } : m)) } : table));
-    assert.match(wholeErrors(tables, DATA_FORMS, sources).join("\n"), /^parser\.TIME_JOINS\.never .*al is spelled whole, and is form\.vowelSeries\.open \+ /);
+    const tables = FORM_TABLES.map((table) => (table.name === "parser.TIME_JOINS" ? { ...table, members: table.members.map((m) => (m.job === "never" ? { job: "never", form: never } : m)) } : table));
+    assert.match(wholeErrors(tables, DATA_FORMS, sources).join("\n"), new RegExp(`^parser\\.TIME_JOINS\\.never .*${never} is spelled whole, and is form\\.vowelSeries\\.open \\+ `));
   });
 });
