@@ -18,8 +18,8 @@ import type { Claim, Detail, Reading, Term } from "./types.js";
 import { isClaimRole } from "./claim-roles.js";
 import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
-/** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
-export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
+/** The lexicon tables the step conditions read: dictionary compound rows and published roots, and the spelling of a word a step writes. */
+export type StepLexicon = Pick<ClassifyTables, "compounds" | "published"> & Partial<Pick<ClassifyTables, "inventory">>;
 
 export type ListTerm = Extract<Term, { kind: "list" }>;
 

@@ -342,12 +342,12 @@ export const grammar = {
           keys: "`reading:reciprocal` (`unit:adverb`, role `reciprocal`)",
           anchors: "`collectives.md#reciprocal`",
           program:
-            "A derived claim M holds wherever the claim's own term T does, as row 76's do. After a joined subject of names, with a verb and no object: `hewul` (`zazozon zalazun zahelan zal vayebel hewul.`) gives, for each ordered pair A ≠ B, M the clause with A as its subject and B as its object, without the word (`zazozon dalazun vayebel.`); `hewum` gives the same for two members (`zazozon zalazun zal vayebel hewum.`) and no pair for three or more, whose claim keeps the word in its term. Not written under a denial, a universal, a holder's view or a say word, or for a rank list or a verb join",
+            "A derived claim M holds wherever the claim's own term T does, as row 76's do. After a joined subject of names, with a verb and no object: `hewul` (`zazozon zalazun zahelan zal vayebel hewul.`) gives, for each ordered pair A ≠ B, M the clause with A as its subject and B as its object, without the word (`zazozon dalazun vayebel.`); `hewum` gives the same for two members (`zazozon zalazun zal vayebel hewum.`) and no pair for three or more, whose claim keeps the word in its term. `hewul` also answers a question on `hewum` with *yes*, and never the other way round (`match()`). Not written under a denial, a universal, a holder's view or a say word, or for a rank list or a verb join",
         },
       },
       truth: [
         { says: "{A} {B} zam {P} hewum.", truth: { all: [{ does: "P", who: "A", to: "B" }, { does: "P", who: "B", to: "A" }] }, cite: { anchor: "collectives.md#reciprocal", quote: "`-m` is the everyday *each other* / *one another*, where it only has to go both ways in general." } },
-        { says: "{A} {B} zam {P} hewul.", truth: { all: [{ does: "P", who: "A", to: "B" }, { does: "P", who: "B", to: "A" }] }, cite: { anchor: "collectives.md#reciprocal", quote: "With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one." } },
+        { says: "{A} {B} zam {P} hewul.", truth: { all: [{ does: "P", who: "A", to: "B" }, { does: "P", who: "B", to: "A" }, { fact: "pairwise", who: "A", to: "B", claim: { does: "P", who: "A" } }, { fact: "pairwise", who: "B", to: "A", claim: { does: "P", who: "B" } }] }, cite: { anchor: "collectives.md#reciprocal", quote: "With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one." } },
       ],
       status: "allowed",
       cite: [

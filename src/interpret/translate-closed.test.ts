@@ -40,6 +40,11 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check(["zazozon vowurol vozuyel vam."], { "zazozon vezuvel.": "unknown", "zazozon vowurol vozuyel vel vul.": "yes" });
   });
 
+  it("on verbs, an act with a reach too, since a verb with one is still the verb (label-seams.md#reach-vowels)", async () => {
+    await check(["zazozon vowurol val."], { "zazozon vozuyethul.": "no", "zazozon vowurothul.": "unknown", "zalazun vozuyethul.": "unknown" });
+    await check(["zazozon vowurothul."], { "zazozon vozuyel val.": "no", "zazozon vowurol val.": "unknown", "zalazun vozuyel val.": "unknown" });
+  });
+
   it("only among the named, since a dog may be anyone, and then the closing is still asked", async () => {
     await check(["zodozel zogozel zal vowurol."], { "zazozon vowurol.": "unknown", "zodozel zogozel zal vowurol.": "yes" });
     await check(["zodozel zogozel zam vowurol."], { "zodozel zogozel zal vowurol.": "unknown" });

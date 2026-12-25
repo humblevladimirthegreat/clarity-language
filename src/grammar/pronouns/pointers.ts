@@ -187,12 +187,13 @@ export const grammar = {
       // src/interpret/read-terms.ts); its antecedent stays the event's predicate, which no engine reads it as.
       solve: {
         fn: "Translator.term",
+        rules: [{ head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" }],
         table: {
           row: 96,
           title: "An unsaid part: whoever filled it",
           keys: "`anaphor:pointer` (link) with `names` `part`, on a participant part (`zwuzur`, `dwudur`, `bwubur`)",
           anchors: "`pronouns.md#whoever-it-was`",
-          program: "The role's term is the one who filled the part, `filled(E, P)`: `E` the id of the reading that left the part unsaid, `P` the part consonant (`dugedel vayebel. zwuzur veruvol.`: `eruvo(z(filled(\"t:0.0\",z)))`). It is never the event's verb nor a share's `part(E, P)`, so *the seeing ran* is *unknown*; a later `-r` pointer that reaches it (`zwuzer`) is that term too, in whatever capacity its reach vowel gives. `match()` fits it only to the same part of the same event: in a log one reading, which a question's pointer reaches too, so whoever saw one cookie is not whoever saw the next; between two texts, a claim that fits. A role compound on `-r` (`zwuzowuror`, the one who walks) is the participant of the event it resumes, and this term when no word fills the part",
+          program: "The role's term is the one who filled the part, `filled(E, P)`: `E` the id of the reading that left the part unsaid, `P` the part consonant (`dugedel vayebel. zwuzur veruvol.`: `eruvo(z(filled(\"t:0.0\",z)))`). It is never the event's verb nor a share's `part(E, P)`, so *the seeing ran* is *unknown*. Whoever filled a part of an event claimed as it stands did what it says, `holds(M) :- holds(T), on(E).`, `T` the event's term and `M` the same with them in the part (`dazozon vowurol. zwuzur vozuyel.`: `owuro(z(filled(\"t:0.0\",z)),d(azozo))`), and is one of the people *nobody* and *everyone* speak of, so *nobody sang* is *no*; a later `-r` pointer that reaches it (`zwuzer`) is that term too, in whatever capacity its reach vowel gives. `match()` fits it only to the same part of the same event: in a log one reading, which a question's pointer reaches too, so whoever saw one cookie is not whoever saw the next; between two texts, a claim that fits. A role compound on `-r` (`zwuzowuror`, the one who walks) is the participant of the event it resumes, and this term when no word fills the part",
         },
       },
       truth: [

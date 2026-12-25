@@ -13,11 +13,14 @@
  *
  * A program with an ability term gets the row's own section: the clashes that hold at any time, and *a stated act gives
  * `able(open, T)`*, over the domain `abl(T)`, one fact per act an ability term names (a question's included), so the
- * entailment never nests `able(open, able(open, ..))`.
+ * entailment never nests `able(open, able(open, ..))`. An act stated with more said of it (`zazozon vowurol han.`) is
+ * still the act, so it gives *can* of the act too ({@link fullerActs}).
  */
 import { rowRules } from "./translate-rows.js";
 import { claimTerms, replaceTerm, seamVowelOf, str, termFrames } from "./translate-helpers.js";
 import { denies } from "./translate-steps.js";
+import { match } from "./match.js";
+import { sites } from "./translate-hinge-members.js";
 import { readingFrames } from "./translate-frames.js";
 import { only } from "./translate-holder.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
@@ -25,7 +28,7 @@ import type { VowelJob } from "../forms/vowel-parts.js";
 import type { Ctx, Frames, Why, Wrap } from "./translate-types.js";
 import type { ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
-import type { Claim, Detail, Frame, Link, Reading, Term } from "./types.js";
+import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 export type AbilityWrap = Extract<Wrap, { kind: "ability" }>;
 
@@ -163,9 +166,10 @@ export function clauseAbility(tr: Translator, clause: Reading): AbilityWrap | Wh
  * `zazozon wodaxal gozuyel.` are.
  */
 export function noteAbility(tr: Translator, claim: Claim, wrap: AbilityWrap, ctx: Ctx): void {
-  const act = tr.claim(abilityAct(claim), ctx);
+  const named = abilityAct(claim);
+  const act = tr.claim(named, ctx);
   const quality = qualityForm(claim);
-  noteAct(tr, act);
+  noteAct(tr, act, { reading: ctx.reading.id, claim: named });
   if (wrap.vowel === VOWEL.open && deniedAbility(claim)) noteUnable(tr, ctx.id, act);
   if (quality) noteQuality(tr, tr.claim(quality, ctx), act);
 }
@@ -189,8 +193,9 @@ function resumedActivity(tr: Translator, resume: Link, seen = new Set<Link>()): 
   return back ? resumedActivity(tr, back, seen) : str(earlier.id);
 }
 
-/** The acts each translator's ability terms name, for the `abl(T)` domain. */
-const ACTS = new WeakMap<Translator, Set<string>>();
+/** The acts each translator's ability terms name, for the `abl(T)` domain, each with the claim that names it. */
+const ACTS = new WeakMap<Translator, Map<string, NamedAct>>();
+type NamedAct = { reading: ReadingId; claim: Claim };
 
 /** The act a reading's ability names, its denial aside: the claim row 61's term covers. */
 const abilityAct = (claim: Claim): Claim => undenied(claim);
@@ -203,11 +208,24 @@ function noteUnable(tr: Translator, id: string, act: string): void {
   UNABLE.set(tr, [...(UNABLE.get(tr) ?? []), { id, act }]);
 }
 
-/** Record `inner`, the act an ability term names. */
-function noteAct(tr: Translator, inner: string): void {
-  const acts = ACTS.get(tr) ?? new Set<string>();
-  acts.add(inner);
+/** Record `inner`, the act an ability term names, and the claim that names it. */
+function noteAct(tr: Translator, inner: string, named: NamedAct): void {
+  const acts = ACTS.get(tr) ?? new Map<string, NamedAct>();
+  if (!acts.has(inner)) acts.set(inner, named);
   ACTS.set(tr, acts);
+}
+
+/**
+ * The claims of the log that say more than an act an ability term names, `fits(Act, Claim)`: whoever sings *too*, or to
+ * someone, sings, "If Azozon sings, he can sing" (can-and-cant.md#ability). An act the claim leaves unnamed is none.
+ */
+function fullerActs(tr: Translator, acts: ReadonlyMap<string, NamedAct>): string[] {
+  return [...acts].flatMap(([act, { reading, claim }]) => {
+    const { verb } = claim;
+    if (!verb || verb.kind === "list") return [];
+    const plain = { ...claim, verb: { ...verb, frames: termFrames(verb).filter((f) => f.key !== "xFamily:ability") } };
+    return [...tr.terms].filter(([text, p]) => text !== act && match(plain, p.claim, sites(tr, reading, p.reading))).map(([text]) => `fits(${act},${text}).`);
+  });
 }
 
 /** The verbless claim's act: one this reading does not name, `act(unnamed(Id), Roles..)`. */
@@ -229,7 +247,8 @@ export const ABILITY_TITLE = "Ability (row 61): clashes at any time, and a state
 
 /**
  * Row 61's section for a program with an ability term: the `abl(T)` facts and the row's `program` rules, each `holds`
- * rule with its `fired` / `used` twins (trace `able`). Empty when no reading wrote one. With a quality form among them,
+ * rule with its `fired` / `used` twins (trace `able`). Empty when no reading wrote one. With a claim that says more
+ * than one of the acts, also the row's `fuller` rule and the {@link fullerActs} facts. With a quality form among them,
  * also the row's `quality` rule and one `asact(Q, A)` fact per quality claim. With a denied *can*, the rules by which a
  * stated act gives *can* stay off its act (`not unable(T)`), and the act meets *can never* by a rule of its own.
  */
@@ -239,8 +258,9 @@ export function abilitySection(tr: Translator): string[] {
   const lines: string[] = [];
   const pairs = [...(QUALITIES.get(tr) ?? [])];
   const unable = UNABLE.get(tr) ?? [];
-  const denied = unable.length ? [...rowRules(61, "denied"), ...(pairs.length ? rowRules(61, "deniedQuality") : [])] : [];
-  for (const r of [...rowRules(61, "program"), ...(pairs.length ? rowRules(61, "quality") : []), ...denied]) {
+  const fuller = fullerActs(tr, acts);
+  const denied = unable.length ? [...rowRules(61, "denied"), ...(fuller.length ? rowRules(61, "deniedFuller") : []), ...(pairs.length ? rowRules(61, "deniedQuality") : [])] : [];
+  for (const r of [...rowRules(61, "program"), ...(fuller.length ? rowRules(61, "fuller") : []), ...(pairs.length ? rowRules(61, "quality") : []), ...denied]) {
     // A stated act or quality gives *can* of its act, unless someone denied that *can*.
     const act = unable.length && r.kind === "holds" ? /^holds\(able\(open, (\w+)\)\)$/.exec(r.head)?.[1] : undefined;
     const body = [...r.body, ...(act ? [`not unable(${act})`] : [])].join(", ");
@@ -254,5 +274,5 @@ export function abilitySection(tr: Translator): string[] {
     }
   }
   const marks = unable.flatMap(({ id, act }) => rowRules(61, "unable").map((r) => `${r.head.replace(/\bT\b/, () => act)} :- ${r.body.join(", ").replace(/\bId\b/g, () => id)}.`));
-  return [...lines, ...[...acts].map((t) => `abl(${t}).`), ...pairs.map(([q, a]) => `asact(${q},${a}).`), ...marks];
+  return [...lines, ...[...acts.keys()].map((t) => `abl(${t}).`), ...fuller, ...pairs.map(([q, a]) => `asact(${q},${a}).`), ...marks];
 }

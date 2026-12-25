@@ -42,6 +42,13 @@ const saysPlain = (reach: string, pos: Pos | undefined): boolean =>
  */
 const oneActIsEnough = (asked: string | undefined, stated: string | undefined): boolean => asked === stated || (asked === VOWEL.close && (stated === VOWEL.back || stated === VOWEL.front));
 
+/** The plain verb a verb with a reach also says (`vowurothul` says `vowurol`), or undefined for any other verb. */
+export function plainVerb<T extends { values?: Record<string, string> }>(verb: T): T | undefined {
+  if (!labelReach(verb.values) || !builtFits(undefined, verb.values, ROLE.verb)) return undefined;
+  const { built: _built, stanceVowel: _reach, ...values } = verb.values!;
+  return { ...verb, values };
+}
+
 /** Whether a word on `pos` built one way fits one built another way on the same root: it says as much, or more. */
 export function builtFits(query: BuiltValues, target: BuiltValues, pos: Pos | undefined): boolean {
   if (!samePrefix(query, target)) return false;

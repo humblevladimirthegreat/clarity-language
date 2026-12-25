@@ -35,7 +35,7 @@ export function elseTerm(tr: Translator): [string, Term][] {
 export const namesElse = (text: string): boolean => /\b(else|elseact)\b/.test(text.replace(/"(?:[^"\\]|\\.)*"/g, ""));
 
 /** Whether a constant is one the log names, so that it is no other than a second one named: a first mention, or someone left unnamed, may be anyone. */
-export const isNamed = (tr: Translator, text: string): boolean => tr.individuals.has(text) && !/^(nm|kind|ls)\(/.test(text);
+export const isNamed = (tr: Translator, text: string): boolean => tr.individuals.has(text) && !/^(nm|kind|ls|filled)\(/.test(text);
 
 const closes = (t: Term | undefined): t is ListTerm => t?.kind === "list" && t.values["ending"] === ENDING.concrete && t.members.length > 0 && t.parts.length === 1 && !t.bound && ([SERIES.and, SERIES.orExactlyOne, SERIES.andOr] as unknown[]).includes(t.values["series"]);
 

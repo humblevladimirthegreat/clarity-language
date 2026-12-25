@@ -50,7 +50,7 @@ import { ABILITY_TITLE, abilityDetail, abilityOf, abilitySection, abilityTermFra
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone } from "./translate-closed.js";
-import { nobody, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
+import { type Filler, fillers, nobody, noteFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, underNo, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
@@ -61,6 +61,7 @@ import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, impliedStage, lapsed, noteStage, phaseOf, STAGE_TITLE, stageOf, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
 import { detailKind, thingKind } from "./translate-numeric.js";
+import { plainVerb } from "./built-kind.js";
 import {
   because,
   hinge,
@@ -180,7 +181,9 @@ export class Translator {
   readonly consts = new Map<Term, string>();
   /** Individuals a closed or open universal may stand for: named things, first-mention nouns and literals. */
   readonly individuals = new Map<string, Term>();
-  /** Each verb a claim is written with, by its functor, and the closed verb lists that deny the others. */
+  /** Whoever filled a part an event leaves unsaid ({@link noteFiller}), by the text of their term. */
+  readonly fillers = new Map<string, Filler>();
+  /** Each verb a claim is written with, by its functor (a verb with a reach by its plain one's), and the closed verb lists that deny the others. */
   readonly verbs = new Map<string, Term>();
   readonly closedVerbs: ClosedVerb[] = [];
   /** The closed lists whose rules shut out the others, and whoever a claim leaves unnamed (translate-unnamed.ts). */
@@ -423,7 +426,11 @@ export class Translator {
         // part, so two pointers to one part are one term and nothing said of it is said of the person or the event.
         // With no event in the log it is the pronoun's own constant, below.
         const part = eventPart(t);
-        if (part) return `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : [])].join(",")})`;
+        if (part) {
+          const text = `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : [])].join(",")})`;
+          noteFiller(this, text, t, part);
+          return text;
+        }
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked sentence's own term
         // (`sentenceTerm`), nested and not claimed again, as the forward stand-in's dependent is written.
         const linked = ctx.reading.links.find((l) => l.kind === "linker" && l.words.includes(t.word) && l.to);
@@ -648,13 +655,16 @@ export class Translator {
     if (claim.verb) {
       const verb = ctx.subst.get(claim.verb)?.text ?? (throughAntecedent(claim.verb).kind === "thing" ? thingKind(this, throughAntecedent(claim.verb) as Extract<Term, { kind: "thing" }>) : undefined);
       // Row 60: a prefixed verb is `act(px(B, K), ..)`, its kind no functor.
+      const own = ctx.subst.get(claim.verb)?.term ?? throughAntecedent(claim.verb);
       if (verb && /^[a-z][a-z0-9_]*$/.test(verb)) {
         functor = verb;
-        const own = ctx.subst.get(claim.verb)?.term ?? throughAntecedent(claim.verb);
         if (own.kind === "thing" && !this.verbs.has(verb)) this.verbs.set(verb, own);
       }
       else args.unshift(verb ?? this.term(claim.verb, memberText("form.roleLetter", ROLE.verb), { ...ctx, asserted: false }));
       if (functor === "be") functor = "act";
+      // A verb with a reach is still the verb, so a closed list of other acts shuts it out too.
+      const plain = own.kind === "thing" ? plainVerb(own) : undefined;
+      if (plain && !this.verbs.has(name(plain.root))) this.verbs.set(name(plain.root), plain);
     }
     return args.length ? `${functor}(${args.join(",")})` : functor;
   }
@@ -1536,6 +1546,7 @@ export class Translator {
   // ── After the readings ──
 
   finish(): string {
+    fillers(this);
     templateClaims(this);
     closedVerbs(this);
     shutOut(this);

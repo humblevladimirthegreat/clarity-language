@@ -15,8 +15,12 @@ const tables = loadDefaultTables();
 const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const tr = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
-/** The program's row 76 rules: each derived term with the term it holds from. */
-const derived = (program: string) => [...program.matchAll(/^holds\((.*)\) :- holds\((.*)\), on\("t:0\.0"\)\.$/gm)].map((m) => [m[1], m[2]]);
+const rules = (program: string) => [...program.matchAll(/^holds\((.*)\) :- holds\((.*)\), on\("t:0\.0"\)\.$/gm)].map((m) => [m[1]!, m[2]!]);
+/** Whether a derived term is the claim turned round, with a same-role word on it as the claim has. */
+const isTurned = ([head]: string[]) => head!.includes("lexReading:sameRole");
+/** The program's row 76 rules but the claims turned round (`turned`): each derived term with the term it holds from. */
+const derived = (program: string) => rules(program).filter((r) => !isTurned(r));
+const turned = (program: string) => rules(program).filter(isTurned).map((r) => r[0]);
 
 describe("translate: member claims (row 76, same-role-words.md#same-role-words, relations.md#likeness)", () => {
   it("a same-role word's B holds the clause in A's role, from the claim's own term", async () => {
@@ -29,6 +33,23 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     // The order is A's alone, and no one else walks.
     assert.equal(await ask(["zazozon abam zahelan vowurol."], "zahelan abam zazozon vowurol."), "unknown");
     assert.equal(await ask(["zazozon abam zahelan vowurol."], "zalazun vowurol."), "unknown");
+  });
+
+  it("*before* and *after* say one order from its two sides (same-role-words.md#before-and-after)", async () => {
+    const [before, after] = ["zazozon abam zahelan vowurol.", "zahelan alam zazozon vowurol."];
+    assert.deepEqual(turned(tr(before).program), ['owuro(z(ahela),w(dt("lexReading:sameRole","alam",azozo,w)))']);
+    assert.equal(await ask([before], after), "yes");
+    assert.equal(await ask([after], before), "yes");
+    assert.equal(await ask([before], "zazozon alam zahelan vowurol."), "unknown");
+    assert.equal(await ask(["zazozon vowurol abam vozuyel."], "zazozon vozuyel alam vowurol."), "yes");
+    // Ahelan is the only one Azozon is ahead of; Azozon may not be the only one ahead of Ahelan.
+    assert.equal(await ask(["zazozon abal zahelan vowurol."], after), "yes");
+    assert.equal(await ask(["zazozon abal zahelan vowurol."], "zahelan alal zazozon vowurol."), "unknown");
+    // A chain relates each B to the first A, never to the B before it.
+    assert.equal(await ask(["zazozon abam zahelan abam zalazun vowurol."], "zalazun alam zazozon vowurol."), "yes");
+    assert.equal(await ask(["zazozon abam zahelan abam zalazun vowurol."], "zalazun alam zahelan vowurol."), "unknown");
+    // *While* and *like* say no order.
+    assert.deepEqual(turned(tr("zazozon ewem zahelan vowurol.").program), []);
   });
 
   it("a shared adjective with *never* or *always* on it is left, as it is on one name (restrictors.md#on-the-following-adjective-w)", async () => {

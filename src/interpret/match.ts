@@ -170,7 +170,13 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   if (q && t) return sameNumberWord(q, t);
   // A word read by its job (a discourse hook or a join-relation, read-context.ts) matches any spelling of that job.
   if (query.values["job"] || target.values["job"]) return query.values["job"] === target.values["job"];
-  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query) || builtDetailFits(query, target);
+  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query) || builtDetailFits(query, target) || pairwiseFits(query, target);
+}
+
+/** Strictly pairwise is more than both ways in general, so `hewul` fits a question on `hewum`, and never the other way round (collectives.md#reciprocal). */
+function pairwiseFits(query: Detail, target: Detail): boolean {
+  const both = (d: Detail): boolean => d.values["role"] === "reciprocal" && d.words.length === 1;
+  return both(query) && both(target) && query.words[0]!.ending === ENDING.abstract && target.words[0]!.ending === ENDING.concrete;
 }
 
 /** An adjective or adverb built on a root fits a question on another build of it that says less (`builtFits`): *angry this time* says *angry*. */

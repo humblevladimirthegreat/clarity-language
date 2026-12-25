@@ -2,16 +2,16 @@
 // (joins.md#unspecified-member-r-phrase); *nobody*, a closed *and* with no items (joins.md#standalone-phrase); and
 // *not just X*, a denied list of one (set-joins.md#and-or-and-denying-a-whole-list).
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
-import { CLAIM_ROLES } from "./claim-roles.js";
+import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { thing } from "./read-context.js";
-import { type ListTerm, memberList, unnamedMember } from "./steps.js";
+import { type EventPart, type ListTerm, memberList, unnamedMember } from "./steps.js";
 import { isNamed, roleLists, ways } from "./translate-closed.js";
 import { pool as poolClaim } from "./translate-conditions.js";
-import { bareFrames, claimTerms, placeOf, replaceTerm } from "./translate-helpers.js";
+import { bareFrames, claimTerms, placeOf, replaceTerm, str } from "./translate-helpers.js";
 import { noJoinRow } from "./translate-steps.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import type { Translator } from "./translate.js";
-import type { Claim, Reading } from "./types.js";
+import type { Claim, Reading, Term } from "./types.js";
 
 /** Someone a statement leaves unnamed: its term, the claim that names them by it, and the terms of whoever they are not. */
 export type Unnamed = { ctx: Ctx; reading: Reading; claim: Claim; list: ListTerm; text: string; others: readonly string[] };
@@ -67,6 +67,34 @@ export function unnamed(tr: Translator, reading: Reading, claim: Claim, frames: 
     tr.write(list);
   }
   return true;
+}
+
+/** Whoever filled a part an event leaves unsaid (`zwuzur`, row 96): the event's reading, the part and the pointer's term. */
+export type Filler = { event: Reading; part: ClaimRole; term: Term };
+
+/** Records whoever a pointer says filled the part of its event: a person of the log ({@link Translator.individuals}), who may be anyone it names. */
+export function noteFiller(tr: Translator, text: string, term: Term, { share, event, part }: EventPart): void {
+  const role = CLAIM_ROLES.find((r) => r === part);
+  if (share || !role || event.claim.roles[role]) return;
+  tr.fillers.set(text, { event, part: role, term });
+  tr.individuals.set(text, term);
+}
+
+/**
+ * Row 96: whoever filled a part did what the event says, or had it done to them, so its claim holds with them in the
+ * part too. After *it happened to Azozon* and `zwuzur`, *nobody did it* is false. Only for an event claimed as it stands.
+ */
+export function fillers(tr: Translator): void {
+  for (const [text, { event, part, term }] of tr.fillers) {
+    const source = tr.plainTerms.get(event.id);
+    if (!source || !event.claim.verb) continue;
+    const claim: Claim = { ...event.claim, roles: { ...event.claim.roles, [part]: term } };
+    const ctx: Ctx = { reading: event, id: str(event.id), subst: new Map([[term, { text }]]), asserted: false, out: [] };
+    const filled = tr.claim(claim, ctx);
+    tr.fromRow(ctx, 96, { values: { M: filled, T: source } });
+    poolClaim(tr, event, filled, claim, 1);
+    tr.lines.push(...ctx.out);
+  }
 }
 
 /** Whoever a claim leaves unnamed, shut out by a closed list that names nobody but the ones they are not: *just Azozon* and *someone other than Azozon* clash. */

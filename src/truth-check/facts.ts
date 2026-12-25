@@ -15,6 +15,7 @@ export const FACTS = {
   including: { of: ["who"], says: "the person has something with them that the sentence leaves unstated" },
   with: { of: ["claim"], says: "someone or something is in the claim beside its people, left unstated" },
   like: { of: ["who", "to"], says: "the person resembles the other" },
+  pairwise: { of: ["who", "to", "claim"], says: "the person does what the claim says to the other strictly, not only in general" },
 
   // Links between claims (src/grammar/causation/, src/grammar/dependents/hinges.ts, src/grammar/speech/)
   reason: { of: ["from", "claim"], says: "the one claim is why the other holds" },
@@ -71,6 +72,7 @@ export const FACTS = {
   toReason: { of: ["from", "claim"], says: "the claim's act is done to the reason for the other" },
   toExtent: { of: ["from", "claim"], says: "the claim's act is done to how much the other was" },
   labelled: { of: ["claim"], says: "the kind of the claim is narrowed by the label the word carries, and the label fits" },
+  ranksHighest: { of: ["who"], says: "the person ranks highest on the scale in the group the speaker has in mind, which the sentence does not name" },
   atValue: { of: ["claim"], says: "the kind of the claim has the number of the word in its own structure" },
   barely: { of: ["claim"], says: "it clears the mark by a hair" },
   almost: { of: ["claim"], says: "it falls short of the mark by a hair" },
