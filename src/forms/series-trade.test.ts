@@ -39,6 +39,7 @@ const { formatReadings } = await import("../interpret/cli.js");
 const { constructionKey } = await import("../interpret/classes.js");
 const { readData } = await import("../repo-paths.js");
 const { visitResult } = await import("../parse/ast-walk.js");
+const { written } = await import("./test-spelling.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
@@ -60,6 +61,9 @@ function valuesOf(text: string) {
     readings: formatReadings(readText(text, tables)).map((line) => line.trim()),
   };
 }
+
+/** A reading line as the tree spells its words, each alone: most stand in quotes or parentheses. */
+const asSpelled = (line: string): string => line.replace(/[a-z]+/g, (word) => written(word));
 
 // Each traded text, and what its untraded spelling gives on the tree as it stands (`zazozon zalazun zol gahunom.` for
 // the first), its readings spelled as the trade spells their words.
@@ -192,7 +196,7 @@ const CASES = [
     keys: [],
     readings: ["t:0.0", "claim verb vowurol | z zazozon (named)", "detail relation lexReading:joinRelation job:include hen of blalazun (named)"],
   },
-];
+].map((one) => ({ ...one, text: written(one.text), gloss: written(one.gloss), readings: one.readings.map(asSpelled) }));
 
 describe("a trade of three join series pairs committed to the tree", () => {
   it("spells each traded series and reads each spelling back as its job", () => {

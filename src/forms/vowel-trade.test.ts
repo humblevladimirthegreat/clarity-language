@@ -35,6 +35,9 @@ const { readText } = await import("../interpret/read.js");
 const { formatReadings } = await import("../interpret/cli.js");
 const { ConstructionError } = await import("../parse/enforce.js");
 const { readData } = await import("../repo-paths.js");
+const { written } = await import("./test-spelling.js");
+const { onEnding } = await import("./word-endings.js");
+const { ENDING } = await import("../grammar/jobs.generated.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
@@ -51,6 +54,12 @@ function valuesOf(text: string) {
     readings: formatReadings(readText(text, tables)).map((line) => line.trim()),
   };
 }
+
+/** A reading line as the tree spells its words, each alone: most stand in quotes or parentheses. */
+const asSpelled = (line: string): string => line.replace(/[a-z]+/g, (word) => written(word));
+
+/** A gloss as the tree spells its names; its English stays, since a hook's (`on`) is spelled like an Ageben word. */
+const withNames = (gloss: string): string => gloss.replace(/[A-Z][a-z]+/g, (name) => written(`z-${name}`).slice(2));
 
 // Each traded text, and what its untraded spelling (`… zwuzer vehohel.` for the first) gives on the tree as it stands, its
 // readings spelled as the trade spells their words.
@@ -197,11 +206,11 @@ const CASES = [
     ids: "hook.add hook.through hook.throughThere",
     readings: ["t:0.0", 'frame binder slot:newMember "blohahal" hosted blohahal {place hookJob:extraNoun el of blehohel}', 'frame binder slot:newMember "blehohel" hosted blehohel', "order slot:newMember > slot:newMember (rule)", "claim verb vowurol | z zazozon (named)", "detail place hookJob:extraNoun ol of blohahal {place hookJob:extraNoun el of blehohel}", "t:0.1", "claim verb vowurol | z zalazun (named)", 'link hookResume hookJob:resume "or" -> t:0.0'],
   },
-];
+].map((one) => ({ ...one, text: written(one.text), gloss: withNames(one.gloss), readings: one.readings.map(asSpelled) }));
 
 // A traded text a row rejects by its hook's column, and the rejection its untraded spelling (`zazozon ael zalazun
 // vowurol.`) gets.
-const REJECTED = [{ text: "zazozon ul zalazun vowurol.", rejection: "hookSameRoleStack" }];
+const REJECTED = [{ text: written("zazozon ul zalazun vowurol."), rejection: "hookSameRoleStack" }];
 
 describe("a trade of three vowel series pairs committed to the tree", () => {
   it("spells each traded vowel and reads each spelling back as its job, the roots' letters as they were", () => {
@@ -215,10 +224,10 @@ describe("a trade of three vowel series pairs committed to the tree", () => {
   it("spells each join series, bare restrictor, range vowel, number marker and hook from its vowels, so none keeps the old one", () => {
     const series = ["and", "rankMore", "not", "andOr", "anythingBut", "everythingBut"] as const;
     assert.deepEqual(series.map((job) => memberText("parser.JOIN_SERIES", job)), ["e", "ue", "ae", "u", "o", "ua"]);
-    assert.deepEqual((["never", "always", "anytime", "preferredTime"] as const).map((job) => memberText("parser.TIME_JOINS", job)), ["el", "ual", "ar", "uer"]);
+    assert.deepEqual((["never", "always", "anytime", "preferredTime"] as const).map((job) => memberText("parser.TIME_JOINS", job)), [onEnding("e", ENDING.concrete), onEnding("ua", ENDING.concrete), onEnding("a", ENDING.resume), onEnding("ue", ENDING.resume)]);
     assert.deepEqual((["secondEndOut", "bothEndsIn"] as const).map((job) => memberText("parser.SPAN_VOWELS", job)), ["o", "oe"]);
     assert.deepEqual((["plus", "minus", "rank", "rankFromEnd"] as const).map((job) => memberText("form.numberMarker", job)), ["re", "rae", "rue", "ruo"]);
-    assert.deepEqual((["in", "inNamed", "at"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), ["el", "en", "al"]);
+    assert.deepEqual((["in", "inNamed", "at"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), [onEnding("e", ENDING.concrete), onEnding("e", ENDING.named), onEnding("a", ENDING.concrete)]);
   });
 
   for (const { text, rejection } of REJECTED) {

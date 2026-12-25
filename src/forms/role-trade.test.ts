@@ -36,6 +36,7 @@ const { visitResult } = await import("../parse/ast-walk.js");
 const { buildGlossIndex, glossToAgeben } = await import("../parse/gloss-inverse.js");
 const { ConstructionError } = await import("../parse/enforce.js");
 const { chipsFor } = await import("../parse/inspect.js");
+const { written } = await import("./test-spelling.js");
 
 /** lexicon-published.csv with its `english_by_pos` cells' role letters (`z:job`) spelled as the trade spells them. */
 const published = readData("lexicon-published.csv").replace(/(?<=[,"; .])[zd](?=:[a-z])/g, (code) => (code === "z" ? "d" : "z"));
@@ -74,6 +75,9 @@ function rejectionOf(text: string): string | undefined {
   }
   return undefined;
 }
+
+/** A reading line as the tree spells its words, each alone: most stand in quotes or parentheses. */
+const asSpelled = (line: string): string => line.replace(/[a-z]+/g, (word) => written(word));
 
 // Each traded text, and what its untraded spelling gives on the tree as it stands (`zahelan vayebel dobozel.` for the
 // first), its readings and gloss fronts spelled as the trade spells them.
@@ -286,13 +290,13 @@ const CASES = [
     keys: "unit:np",
     readings: ["t:0.0", 'frame binder slot:newMember "zogozel" hosted zogozel', 'frame binder slot:newMember "dodozel" hosted dodozel', "order slot:newMember > slot:newMember (rule)", "claim verb vayebel | d dodozel | z zogozel"],
   },
-];
+].map((one) => ({ ...one, text: written(one.text), gloss: written(one.gloss), readings: one.readings.map(asSpelled) }));
 
 // A traded text a row rejects, and the rejection its untraded spelling (`zazozon zalazun vowurol.`) gets.
 const REJECTED = [
   { text: "dazozon dalazun vowurol.", rejection: "joinlessRun" },
   { text: "zwuzel dazozon vayebel.", rejection: "pointerUnbound" },
-];
+].map((one) => ({ ...one, text: written(one.text) }));
 
 // Texts whose gloss reads back to them: a name and a kind, a role pointer, a role compound, a say word, a hooked join, a
 // dependent, and joins under both letters.
@@ -304,7 +308,7 @@ const ROUND_TRIPS = [
   "dexual blohahal vezuvel.",
   "dagayul vayebel zerl dalazun vebumol.",
   "dazozon dalazun dal zogozel zodozel zal vayebel.",
-];
+].map(written);
 
 describe("a trade of z and d committed to the tree", () => {
   it("spells subject as d and object as z, and reads each spelling back as its job", () => {
@@ -334,7 +338,7 @@ describe("a trade of z and d committed to the tree", () => {
   }
 
   it("shows the traded letter on the inspect card of a subject", () => {
-    const parsed = parseWithTables("dahelan vowurol.", tables);
+    const parsed = parseWithTables(written("dahelan vowurol."), tables);
     const cards: string[][] = [];
     visitResult(parsed, { word: (word) => void cards.push(chipsFor(word)) });
     assert.equal(cards[0]![0], "/d/");
