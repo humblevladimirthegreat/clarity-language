@@ -843,7 +843,8 @@ export class Translator {
     // R4d-1: a topic word alone writes nothing; R4d-2, R4d-3: a bare polar word claims only its verdict, if any.
     if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) return this.talkReading(reading, acts, talk);
     if (namesException(this, reading)) {
-      this.use(...reading.frames.filter((f) => f.key === "slot:newMember"));
+      // The claim it points to takes out whoever an *I* or a *you* here is (`excepted`).
+      this.use(...reading.frames.filter((f) => f.key === "slot:newMember"), ...reading.links.filter((l) => l.kind === "speaker" || l.kind === "listener" || l.kind === "addressees"));
       for (const t of Object.values(reading.claim.roles)) if (t?.kind === "list" && t.values["series"] === SERIES.and && t.parts.length === 1) this.write(t);
       return this.talkReading(reading, acts, talk);
     }
@@ -1343,7 +1344,8 @@ export class Translator {
     const links = reading.links.filter((l) => l.kind === "verbShared");
     if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;
     const others = claimTerms(claim, false).filter((t) => t !== v && t.kind === "list");
-    const each: Claim = { ...claim, details: [...claim.details, ...shared] };
+    // A resumed place (`val er`) is each verb's as one said in the sentence is (`val el blohahal`), and so is a *before that*.
+    const each: Claim = { ...claim, details: [...claim.details, ...shared, ...resumedDetails(this, claim, reading)] };
     // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
     const own = (m: Term): Claim | undefined => {
       if (m.kind === "thing") return { ...each, verb: m };

@@ -116,8 +116,20 @@ describe("translate: *except* and *instead* before a sentence (hooks.md#discours
     const all = ["zual vowurol. ul zazozon zalazun zal."];
     assert.deepEqual(left(...all), []);
     assert.deepEqual([await ask(all, "zahelan vowurol."), await ask(all, "zazozon vowurol.")], ["yes", "unknown"]);
-    // *Everyone* is nobody of the turn, so *except me* takes none of its people out.
     assert.equal(await ask(["zual vowurol. ul zuwen."], "zahelan vowurol."), "yes");
+  });
+
+  it("*except* takes out a person of the turn, so the two sentences never contradict each other", async () => {
+    for (const who of ["zuwen", "zayam", "zayan", "zawan"]) {
+      const said = [`zual vowurol. ul ${who} vowurol vul.`];
+      const found = (await clashes(logOf(...said), { lexicon: tables })).clashes;
+      assert.deepEqual([left(...said), found, await ask(said, "zazozon vowurol.")], [[], [], "yes"], who);
+    }
+    const mine = async (said: string) => (await follows(logOf(said), readText("zuwen vowurol.", tables)[0]!, { lexicon: tables, asker: "a" })).verdict;
+    assert.deepEqual([await mine("zual vowurol."), await mine("zual vowurol. ul zuwen vowurol vul."), await mine("zual vowurol. ul zuwen.")], ["yes", "no", "unknown"]);
+    // Out of a list too, but not out of an *or* list, nor *we*, who may take in one of the list.
+    assert.equal(await ask(["zazozon zuwen zal vowurol. ul zuwen vowurol vul."], "zazozon vowurol."), "yes");
+    for (const said of ["zuwen zalazun zel vowurol. ul zuwen vowurol vul.", "zazozon zalazun zal vowurol. ul zayam vowurol vul."]) assert.deepEqual(left(said), ["noRow edge:hook"], said);
   });
 
   it("after an open *except* nothing follows for anyone else, who only could be (discourse-hooks.md#discourse)", async () => {

@@ -13,7 +13,7 @@
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
-import { contentKind, isPerson, throughAntecedent, type ListTerm } from "./steps.js";
+import { contentKind, isPerson, throughAntecedent, type ListTerm, type PersonTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
 import { memberRows, membersBeside } from "./translate-members.js";
 import { denies, readingParts } from "./translate-steps.js";
@@ -74,7 +74,8 @@ export function exceptionsTo(tr: Translator, prior: ReadingId): { hook: Link; re
 /**
  * O-3: the members an exception names against `list`, the universal or list term in one of `prior`'s roles: each named
  * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`,
- * and each that a same-role word there names as "a second member" of that role (`ul zazozon abam zalazun.`).
+ * and each that a same-role word there names as "a second member" of that role (`ul zazozon abam zalazun.`). A person of the
+ * turn is one of them ({@link personsOf}): "the two sentences never contradict each other" (hooks.md#discourse-hooks).
  */
 export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm): string[] {
   const roles = rolesOf(tr, prior, list);
@@ -84,6 +85,7 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
       const t = reading.claim.roles[role];
       for (const m of [...(t?.kind === "list" ? t.members : t ? [t] : []), ...membersBeside(reading.claim, role)]) {
         const x = throughAntecedent(m);
+        if (isPerson(x)) out.push(...personsOf(tr, x, reading));
         if (x.kind !== "thing" || !x.named) continue;
         out.push(name(x.root));
         // The log names them, though a sentence that only names them claims nothing (namesException), so *everyone* asks of them.
@@ -92,6 +94,13 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
     }
   }
   return out;
+}
+
+/** Who a person term of `reading` is, as the program writes them: *we* is the speaker and whoever it takes in, the listener among them. */
+function personsOf(tr: Translator, t: PersonTerm, reading: Reading): string[] {
+  const from = tr.people.get(t) ?? reading.id;
+  if (t.kind === "we") return [tr.turnPerson({ kind: "speaker", word: t.word }, "speaker", from), tr.turnPerson(t, "we", from), tr.listener(from)];
+  return [tr.term(t, memberText("form.roleLetter", ROLE.subject), { reading, id: str(reading.id), subst: new Map(), asserted: false, out: [] })];
 }
 
 /** The roles `list` fills in the claim of `prior`. */
@@ -113,27 +122,27 @@ export function openlyExcepted(tr: Translator, prior: ReadingId, list: Term | Li
 const NAMING: ReadonlySet<string | undefined> = new Set([SERIES.and, SERIES.orExactlyOne, SERIES.andOr, SERIES.not]);
 
 /**
- * Whether `t` is a name, or one list of them, and so all that an exception takes out: "It takes out only the people or
- * things it names" (hooks.md#discourse-hooks). A set (*except every cat*) and someone no name tells apart are not.
+ * Whether `t` is a name, *I* or *you*, or one list of them, and so all that an exception takes out: "It takes out only the
+ * people or things it names" (hooks.md#discourse-hooks). A set (*except every cat*) and someone no name tells apart are
+ * not, and *we* is one against `everyone` alone: whether it takes in a member of a list is open.
  */
-function onlyNames(t: Term): boolean {
-  if (t.kind === "list") return t.members.length > 0 && t.parts.length === 1 && !t.bound && NAMING.has(t.values["series"]) && t.members.every((m) => m.kind !== "list" && onlyNames(m));
+function onlyNames(t: Term, everyone: boolean): boolean {
+  if (t.kind === "list") return t.members.length > 0 && t.parts.length === 1 && !t.bound && NAMING.has(t.values["series"]) && t.members.every((m) => m.kind !== "list" && onlyNames(m, everyone));
   const x = throughAntecedent(t);
-  return x.kind === "thing" && x.named;
+  return isPerson(x) ? x.kind !== "we" || everyone : x.kind === "thing" && x.named;
 }
 
 /**
  * O-3: why a claim about a set or a list has no row: a later `ul` or `um` takes out of it a phrase that {@link excepted}
  * does not read whole (one with a hook of its own, *except Azozon, or rather Alazun*, among them), or an item of a list whose rules take none out (*or*, a denial), so the claim as it was said holds
- * of some it no longer does. *Everyone* says nothing of a person of the turn, so *except me* takes out nobody it names.
+ * of some it no longer does.
  */
 export function unreadException(tr: Translator, prior: Reading): Why | undefined {
   const reads = (list: ListTerm, t: Term): boolean => {
     const { series } = list.values;
-    if (series === SERIES.everythingBut && isPerson(throughAntecedent(t))) return true;
-    if (!onlyNames(t)) return false;
+    if (!onlyNames(t, series === SERIES.everythingBut)) return false;
     const out = new Set(excepted(tr, prior.id, list));
-    return series === SERIES.and || series === SERIES.everythingBut || !list.members.map(throughAntecedent).some((m) => m.kind === "thing" && m.named && out.has(name(m.root)));
+    return series === SERIES.and || series === SERIES.everythingBut || !list.members.map(throughAntecedent).some((m) => (isPerson(m) ? personsOf(tr, m, prior) : m.kind === "thing" && m.named ? [name(m.root)] : []).some((x) => out.has(x)));
   };
   for (const { hook, reading } of exceptionsTo(tr, prior.id)) {
     for (const role of CLAIM_ROLES) {
@@ -605,7 +614,8 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
 
 /**
  * Writes `node`'s rules into `ctx.out` under the outer reading's `on(Id)` (`ctx.id`), as {@link clauseList} says. `keys`
- * names each *or* list for its item slots and its `some(..)`: the outer reading's id for the outermost, its own after.
+ * names each *or* list and each whole-list denial, a clause's own among them, for its item slots and its markers: the
+ * outer reading's id for the first, its own after.
  */
 export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>, deny = false): true | Why {
   if (node.kind === "clause") {
@@ -618,7 +628,7 @@ export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: R
     }
     const able = clauseAbility(tr, m);
     if (able && "reason" in able) return able;
-    const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}) };
+    const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}), keyOf: (list) => orKey(list, ctx, keys) };
     const ok = tr.body(m, readingFrames(m), at);
     if (able && ok === true && !gone.has(m.id)) noteAbility(tr, m.claim, able, at);
     return ok;

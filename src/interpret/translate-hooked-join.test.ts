@@ -57,6 +57,15 @@ describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooke
     assert.doesNotMatch(tr("zalazun vozuyel el blohahal.").program, /placed/);
   });
 
+  it("a resumed place is where a list's acts are done, as one said in the sentence is (hooked-joins.md#hooked-joins)", async () => {
+    const said = "zazozon vowurol el blohahal.";
+    for (const list of ["vozuyel val", "vozuyel vezuvel val", "vozuyel vezuvel vel"]) {
+      assert.equal(await ask([said, `zalazun ${list} er.`], "zalazun vowurol."), "unknown", list);
+      assert.equal(await ask([said, `zalazun ${list} er.`], "zalazun vowurol el blohahal."), "no", list);
+    }
+    assert.equal(await ask([said, "zalazun vozuyel val er."], "zalazun vozuyel el blohahal."), "yes");
+  });
+
   it("an open hooked join, a SHARED kind after the landmark and items before the join have no row yet", () => {
     for (const text of ["zexuam blohahal vezuvel.", "zexual blohahal gogozel vezuvel."]) assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
   });

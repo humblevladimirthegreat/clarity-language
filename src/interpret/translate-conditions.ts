@@ -2,7 +2,7 @@
 import { oneOf, throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
 import { claimHolds, walkOwnText } from "./list-walk.js";
-import { wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
+import { listKey, wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
@@ -716,14 +716,14 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
 export function orList(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true | Why {
   const { series } = list.values;
   if (!orRow(list)) return { construction: `join.${series}`, key: `joinSeries:${series}`, reason: "noRow" };
-  orBounds(tr, list, listItems(tr, reading, claim, list, ctx), ctx);
+  orBounds(tr, list, listItems(tr, reading, claim, list, ctx), ctx, listKey(ctx, list));
   closedLists(tr, reading, claim, ctx, claim.verb === list ? list : undefined);
   return true;
 }
 
 /**
  * R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts), inside the reading's wrap.
- * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own for a nested clause list (row 62).
+ * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own beside a clause list's other lists (row 62).
  * An item with `sign` below 0 is a denied clause (row 62): its choice is its denial, and it is held when denied. `under`
  * is what the list is said under, a group's own term (row 62): the choices and the bounds hold only with it.
  */
@@ -749,11 +749,12 @@ export function orBounds(tr: Translator, list: ListTerm, items: { text: string; 
  */
 export function notOne(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx, none: boolean): true {
   const items = listItems(tr, reading, claim, list, ctx);
+  const key = listKey(ctx, list);
   // R4a-2: inside a holder's view, row 21 runs on the holder's views.
   const w = (t: string): string => tr.w(ctx, t);
   const rest = (k: number): Literal[] => items.flatMap((_, j) => (j === k ? [] : denied(items, j, w)));
-  items.forEach((_, k) => tr.rule(ctx, w(`notone(${ctx.id})`), [...held(items, k, w), ...rest(k)], "clash"));
-  if (none) tr.rule(ctx, w(`notone(${ctx.id})`), items.flatMap((_, j) => denied(items, j, w)), "clash");
+  items.forEach((_, k) => tr.rule(ctx, w(`notone(${key})`), [...held(items, k, w), ...rest(k)], "clash"));
+  if (none) tr.rule(ctx, w(`notone(${key})`), items.flatMap((_, j) => denied(items, j, w)), "clash");
   if (items.length === 2) {
     for (const [k, j] of [[0, 1], [1, 0]] as const) {
       tr.rule(ctx, w(items[j]!.text), held(items, k, w));
@@ -765,15 +766,16 @@ export function notOne(tr: Translator, reading: Reading, claim: Claim, list: Lis
 
 /** *Not neither* (`dul dul`, a `u` list denied as a whole): one of the items at least, as `aem` says (set-joins.md#and-or-and-denying-a-whole-list). */
 export function notNeither(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true {
-  orBounds(tr, { ...list, values: { ...list.values, series: SERIES.andOr, ending: ENDING.abstract } }, listItems(tr, reading, claim, list, ctx), ctx);
+  orBounds(tr, { ...list, values: { ...list.values, series: SERIES.andOr, ending: ENDING.abstract } }, listItems(tr, reading, claim, list, ctx), ctx, listKey(ctx, list));
   return true;
 }
 
 /** Each item of a list as the claim with that item, its slot `i(Id, K)`, and its term in the pool. */
 export function listItems(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): { text: string; slot: string }[] {
+  const key = listKey(ctx, list);
   return list.members.map((m, i) => {
     const item = tr.substituted(claim, list, m, { ...ctx, asserted: false });
-    const slot = `i(${ctx.id},${i + 1})`;
+    const slot = `i(${key},${i + 1})`;
     tr.slots.set(slot, { reading: reading.id, claim: item.claim });
     pool(tr, reading, item.text, item.claim, 1);
     memberRows(tr, reading, item.text, item.claim, { ...ctx, asserted: false });

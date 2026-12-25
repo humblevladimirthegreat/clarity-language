@@ -12,7 +12,7 @@ import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-m
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
-import { type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
+import { listKey, type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { detailNumber, phraseHookOf, wordValue } from "./value.js";
@@ -359,11 +359,12 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   if (inner.series === SERIES.not && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notNeither(tr, reading, claim, denial, ctx);
   if (inner.series === SERIES.and && inner.ending === ENDING.concrete && denial.members.length === 1) return notOnly(tr, reading, claim, denial, ctx);
   if (inner.series !== SERIES.and || inner.ending === ENDING.resume) return noJoinRow("joinSeries:not");
+  const key = listKey(ctx, denial);
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
-    tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim, text: item.text });
+    tr.slots.set(`i(${key},${i + 1})`, { reading: reading.id, claim: item.claim, text: item.text });
   });
-  tr.fromRow(ctx, 4, { values: { Id: ctx.id }, items: denial.members.length, wrap: (t) => tr.w(ctx, t) });
+  tr.fromRow(ctx, 4, { values: { Id: key }, items: denial.members.length, wrap: (t) => tr.w(ctx, t) });
   return true;
 }
 

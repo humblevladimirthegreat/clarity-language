@@ -4,6 +4,7 @@ import { before, describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildLog, readQuestion } from "./log.js";
+import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
 import { wholeQuestion } from "./translate-next-sentence.js";
@@ -38,5 +39,17 @@ describe("a question whose stand-in's clause is the next sentence", () => {
 
   it("asks nothing with a sentence that fills no stand-in of it", async () => {
     assert.deepEqual((await answer("zazozon veruvol.", "yel zazozon veruvol. zalazun vowurol."))[2], "yes");
+  });
+});
+
+describe("a claim with no verb after a linker and a hook", () => {
+  const answer = async (said: string, asked: string) => (await follows(buildLog([{ speaker: "a", at: 0, text: said }], tables), readText(asked, tables)[0]!, { lexicon: tables })).verdict;
+
+  it("a subject with a `/ɡ/` word is a claim of its own, not a short reply (fill-ask-jobs.md#short-replies)", async () => {
+    for (const said of ["zalazun gebayol.", "zalazun gebayol hual."]) assert.equal(await answer(`zazozon vowurol. xahom al ${said}`, "zalazun vowurol."), "unknown", said);
+    assert.equal(await answer("zazozon vowurol. xahom al zalazun gebayol.", "zalazun gebayol."), "yes");
+    assert.equal(await answer("zazozon vowurol. xahom al zalazun gebayol gul.", "zalazun gebayol."), "no");
+    // With no such word it is a reply, and says that Alazun walks too.
+    assert.equal(await answer("zazozon vowurol. xahom al zalazun.", "zalazun vowurol."), "yes");
   });
 });

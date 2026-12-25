@@ -4,7 +4,7 @@ import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
 import { normalize } from "./normalize.js";
 import { allReadings } from "./read.js";
-import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
+import { Model, negOf, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
 import { marked, statedBy } from "./solve-marks.js";
 import { sameSaid } from "./translate-answers.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
@@ -594,7 +594,8 @@ function namesSet(rule: string, goal: Goal): boolean {
  *   states `always(may(T))` (restrictors.md#always-hual), which holds the `always(T)` of such a question, and of no other.
  */
 function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
-  if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
+  const denies = NOT_ALL.exec(rule);
+  if (denies) return [notAllHits(model, p, denies[1]!, at.wrap)];
   if (READING_DATA.some((f) => rule.startsWith(`${f}(${JSON.stringify(p.qid)},`))) return [];
   if (at.brought.has(rule) || namesSet(rule, at.goal)) return [];
   const qid = JSON.stringify(p.qid);
@@ -635,12 +636,12 @@ function everyoneHits(model: Model, p: Ready, rule: string, wrap: Wrap | undefin
 }
 
 /**
- * Row 4 and row 21: a *not both* goal from its items' hits, each item the claim of its slot `i(Qid, K)`. *Yes* when
+ * Row 4 and row 21: a *not both* goal from its items' hits, each item the claim of its slot `i(Key, K)`. *Yes* when
  * any item's denial holds or a stated whole-list denial covers the question ({@link covering}), *no* when every item
  * holds.
  */
-function notAllHits(model: Model, p: Ready, wrap: Wrap | undefined): Hits {
-  const items = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${JSON.stringify(p.qid)},`)).map(([, s]) => s);
+function notAllHits(model: Model, p: Ready, key: string, wrap: Wrap | undefined): Hits {
+  const items = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${key},`)).map(([, s]) => s);
   const per = items.map((s) => claimHits(model, p, s, wrap));
   const held = per.map((h) => h.yes);
   return { yes: per.flatMap((h) => h.no), by: wrap ? [] : covering(model, p, items), no: held.every((h) => h.length) ? held.flat() : [], switches: [...new Set(per.flatMap((h) => h.switches))] };
@@ -657,7 +658,7 @@ function covering(model: Model, p: Ready, items: readonly TermSource[]): string[
   for (const line of p.program.split("\n")) {
     const rule = NOT_ALL.exec(line);
     if (!rule) continue;
-    const id = unquote(rule[1]!);
+    const id = keyReading(rule[1]!);
     const gates = splitAtom(`b(${rule[2]})`).args.map((a) => a.trim()).filter((a) => !/^(fits|holds)\(/.test(a));
     if (id === p.qid || !gates.every((g) => model.atoms.has(g))) continue;
     const slots = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${rule[1]},`)).map(([, s]) => s);
