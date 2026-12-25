@@ -17,7 +17,7 @@ const tables = loadDefaultTables();
 const roots = namedRoots(GRAMMAR_FILES);
 const claim = (works: string): FiledClaim => ({
   file: "src/grammar/topic.ts",
-  claim: { cite: { anchor: "topic.md#topic", quote: "It takes a hook." }, works, fill: [{ roles: ["adjective"], notGl: true, endings: ["concrete"], reading: ["ordinary"], family: ["content"] }] } as Claim,
+  claim: { cite: { anchor: "topic.md#topic", quote: "It takes a hook." }, works, fill: [{ group: "adjective", as: "adjective" }] } as Claim,
 });
 const CLAIMS = [claim("zodozel … vezuvel."), claim("zazozon … vowurol.")];
 

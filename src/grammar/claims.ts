@@ -12,7 +12,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import type { LexWord } from "../parse/types.js";
-import { frameWord, isGroupPick, kindOf, kindsFor, matchesSlot, pickRoots, type KindOptions, type PoolOptions, type PoolWord } from "./claim-words.js";
+import { frameWord, kindOf, kindsFor, matchesSlot, pickRoots, type KindOptions, type PoolOptions, type PoolWord } from "./claim-words.js";
 import type { Claim, Fill, GrammarFile, WordPick } from "./types.js";
 
 /** A claim and the grammar file that holds it. */
@@ -53,9 +53,6 @@ export type FillTry = { text: string; kind: string; words: LexWord[] };
 
 /** The picks of a fill, one for each word of its row. */
 export const picksOf = (fill: Fill): readonly WordPick[] => (Array.isArray(fill) ? fill : [fill]) as readonly WordPick[];
-
-/** Whether a claim is on groups: one with only slots, none a group, still waits to be moved, and keeps the old rules (a word the first frame refuses is passed over, no limit is checked). */
-export const onGroups = (claim: TriedClaim): boolean => claim.fill.flatMap(picksOf).some(isGroupPick);
 
 /** Up to this many rows of words, a fill of several slots tries every row. */
 const ALL_ROWS = 2000;
@@ -100,7 +97,7 @@ function rootsOf(word: LexWord): string[] {
 /** The options a claim's kinds are told apart by: the roots its frames hold keep their letters, since a word may point back to one, and so do those its fills name, since the sentence speaks of each. */
 export function claimOptions(claim: TriedClaim, options: PoolOptions): KindOptions {
   const read = framesOf(claim).flatMap(wordsIn).map((text) => frameWord(text, options.tables));
-  return { ...options, claimRoots: new Set([...read.flatMap((word) => (word ? rootsOf(word) : [])), ...claim.fill.flatMap(picksOf).flatMap(pickRoots)]) };
+  return { ...options, claimRoots: new Set([...read.flatMap((word) => (word ? rootsOf(word) : [])), ...claim.fill.flatMap(picksOf).flatMap(pickRoots)]), beforeX: framesOf(claim).some((frame) => frame.includes("…x")) };
 }
 
 /** What a claim's answer depends on beside the parser: the claim, the kinds it tries, and how its frames' words read. */
@@ -161,7 +158,6 @@ function resultOf(claim: TriedClaim, { text: fill, words }: FillTry, engine: Eng
   if ("worksIn" in claim) {
     const text = filled(claim.worksIn, fill);
     const first = engine.parse(text);
-    if (!first.ok && !onGroups(claim)) return { leaves: "first", by: first.why };
     if (!first.ok) return refusal("first", claim.firstLeavesOut, first, { fill, text, why: `${first.why}, by the first frame` });
     return parsed(filled(claim.soWorksIn, fill));
   }

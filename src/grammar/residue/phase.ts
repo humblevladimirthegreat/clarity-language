@@ -275,7 +275,7 @@ export const grammar = {
     pending: [],
   },
   claims: [
-    { cite: { anchor: "already-still-yet.md#stage-of-change", quote: "*Still* and *no longer* take `-l` and `-r` the same way:" }, works: "zazozon … vowurol.", fill: [{ set: "overlay.phasal", roots: ["stillLasting", "stillForNow", "noLongerLasting", "noLongerForNow"], roles: ["adverb"], plural: false }] },
+    { cite: { anchor: "already-still-yet.md#stage-of-change", quote: "*Still* and *no longer* take `-l` and `-r` the same way:" }, works: "zazozon … vowurol.", fill: [{ group: "stageWord" }] },
   ],
   summaries: {
     texts: [

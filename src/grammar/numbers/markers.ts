@@ -545,9 +545,9 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "number-markers.md#number-endings", quote: "A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`." }, works: "zogozelx … vowurol.", fill: [{ roles: ["adjective"], family: ["number"], body: { plain: true, markers: ["ra", "ru", "ro", "ruo", "re", "roe", "rue"], digits: { min: 1 } }, endings: ["concrete", "abstract", "named"], notGl: true, plural: false }] },
+    { cite: { anchor: "number-markers.md#number-endings", quote: "A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`." }, works: "zogozelx … vowurol.", fill: [{ group: "number", as: "adjective" }], leftOut: ["numberResumeUnbound"] },
     { cite: { anchor: "number-markers.md#number-endings", quote: "A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`." }, works: "zogozelx gragel vowurol. zogozelx … veruvol.", fill: [{ roles: ["adjective"], family: ["number"], body: { plain: true, markers: ["ra"], value: { min: 3, max: 3 } }, endings: ["resume"], notGl: true, plural: false }] },
-    { cite: { anchor: "number-markers.md#number-endings", quote: "A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`." }, works: "z… vowurol.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] }, { roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", roots: ["odoze", "ogoze", "azozo"], endings: ["resume"] }] },
+    { cite: { anchor: "number-markers.md#number-endings", quote: "A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`." }, works: "z… vowurol.", fill: [{ group: "contentWord", as: "bare" }], leftOut: ["topicOfTopic", "topicUnbound"] },
   ],
   summaries: {
     texts: [

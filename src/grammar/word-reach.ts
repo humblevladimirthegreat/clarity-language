@@ -52,9 +52,9 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, given: "zazozon zalazun zul ….", follows: "zazozon … vul.", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
-    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, given: "zazozon welazem ….", follows: "zazozon ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }] },
-    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, works: "zazozon vowurol … hal.", fill: [{ roles: ["adverb"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, given: "zazozon zalazun zul ….", follows: "zazozon … vul.", fill: [{ group: "verb" }] },
+    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, given: "zazozon welazem ….", follows: "zazozon ….", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, works: "zazozon vowurol … hal.", fill: [{ group: "adverb" }] },
   ],
   summaries: {
     texts: [

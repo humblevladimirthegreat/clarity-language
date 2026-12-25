@@ -87,7 +87,7 @@ test("the first of two frames leaves a word out by a rule listed for it alone", 
 test("a claim fails when its fill finds no word to try", () => {
   const none: TriedClaim = { cite: cite("A."), works: "zazozon … vowurol.", fill: [{ kind: "hook", roles: ["adjective"] }] };
   assert.match(runProblem(none, run(none))!, /tries nothing/);
-  const refusedFirst: TriedClaim = { cite: cite("A."), worksIn: "zazozon … … vowurol.", soWorksIn: "zazozon … vowurol.", fill: [{ kind: "hook", endings: ["named"] }] };
+  const refusedFirst: TriedClaim = { cite: cite("A."), worksIn: "zazozon vowurol. … zalazun vezuyol.", soWorksIn: "zazozon … vowurol.", fill: [{ set: "parser.JOIN_SERIES", root: "orExactlyOne", roles: ["joiner"], endings: ["concrete"], plural: false }], firstLeavesOut: ["choiceJoinOpens"] };
   assert.match(runProblem(refusedFirst, run(refusedFirst))!, /tries nothing/);
 });
 
@@ -107,10 +107,11 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
   assert.match(one("It takes *any other* noun.", hook)[0]!, /says "any other noun", and no fill of its claims is of the group noun/);
   assert.match(one("It takes every blue word.", hook)[0]!, /says "every blue word\.", which names no group/);
   assert.deepEqual(one("It takes a hook at any time.", hook), []);
-  assert.match(one("It takes the same adjectives as a noun.", [{ roles: ["adjective"], root: "azozo", endings: ["concrete"], plural: false, notGl: true }])[0] ?? "", /^$/);
+  assert.match(one("It takes the same adjectives as a noun.", [{ roles: ["adjective"], root: "azozo", endings: ["concrete"], plural: false, notGl: true }])[0]!, /speaks of a whole group/);
+  assert.deepEqual(one("It takes the same adjectives as a noun.", [{ group: "adjective", as: "adjective" }]), []);
   // A written number is the number of the spoken word tried, and `K` any exponent.
   const zero: TriedClaim["fill"] = [{ roles: ["adverb"], family: ["number"], body: { markers: ["ru"], digits: { min: 0 } } }];
-  assert.deepEqual(one("`-0e` and `±0eK` go there.", zero), []);
+  assert.deepEqual(one("`-0e` and `±0eK` go there.", zero).filter((problem) => problem.startsWith("names")), []);
   assert.match(one("`+0e` goes there.", zero)[0]!, /names `\+0e`/);
 });
 

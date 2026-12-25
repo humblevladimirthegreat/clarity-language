@@ -2,7 +2,7 @@
 // fills find and never on a page: every form the sentence names is tried or in a frame, a sentence that says *any*,
 // *every*, *all*, *each*, *no* or *other* of a group has a fill of that group (word-groups.ts), and what narrows a group
 // is in the sentence: its words quoted, or its forms named in backticks. `sentenceProblems` gives all of it.
-import { claimOptions, fillTries, framesOf, isTried, onGroups, picksOf, wordsIn, type TriedClaim } from "./claims.js";
+import { claimOptions, fillTries, framesOf, isTried, picksOf, wordsIn, type TriedClaim } from "./claims.js";
 import { frameWord, isGroupPick, kindsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
 import { normalizeQuote } from "./check.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
@@ -149,7 +149,6 @@ export function sentenceProblems(claims: readonly Claim[], options: PoolOptions)
   const quote = tried[0]!.cite.quote;
   const missing = unheldForms(tried, options);
   const problems = missing.length ? [`names ${missing.map((form) => `\`${form}\``).join(", ")}, which no frame holds and no word tried is`] : [];
-  if (!tried.some(onGroups)) return problems;
   const picks = tried.flatMap((claim) => claim.fill.flatMap(picksOf));
   const filled = new Set(picks.filter(isGroupPick).map(({ group }) => group));
   for (const { text, groups } of groupPhrases(quote)) {

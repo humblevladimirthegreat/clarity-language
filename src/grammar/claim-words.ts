@@ -245,8 +245,8 @@ function readWord(text: string, tables: ClassifyTables): LexWord | undefined {
 /** The word fields that hold letters or English for show, which no rule of the parser reads. */
 const SHOWN = new Set(["raw", "at", "rootGloss", "potentialCompounds", "senseForm", "gloss", "definition", "mnemonic", "anchor", "payload"]);
 
-/** What tells the kinds of a claim apart: the pool's options, and the roots its frames and fills name, kept by their letters. */
-export type KindOptions = PoolOptions & { claimRoots?: ReadonlySet<string> };
+/** What tells the kinds of a claim apart: the pool's options, and the roots its frames and fills name, kept by their letters. `beforeX`: a frame writes `-x` right after its gap, so no word that has one of its own fits. */
+export type KindOptions = PoolOptions & { claimRoots?: ReadonlySet<string>; beforeX?: boolean };
 
 /**
  * The kind of a word: all the parser knows of it, with an open root's letters left out. Two open roots of one word keep
@@ -296,7 +296,7 @@ export function kindsFor(pick: WordPick, options: KindOptions): Map<string, Pool
   const out = new Map<string, PoolWord[]>();
   const words = new Map([...all.flatMap((slot) => ownWords(slot, options)), ...wordPool(options, rolesOf(all[0]!))].map((entry) => [entry.text, entry]));
   for (const entry of words.values()) {
-    if (!all.every((slot) => matches(slot, entry.word)) || none.some((slot) => matches(slot, entry.word)) || !all.some((slot) => hookedJoinAsked(slot, entry.word))) continue;
+    if (!all.every((slot) => matches(slot, entry.word)) || none.some((slot) => matches(slot, entry.word)) || !all.some((slot) => hookedJoinAsked(slot, entry.word)) || (options.beforeX && entry.word.plural)) continue;
     const kind = kindOf(entry.word, options);
     const kept = out.get(kind);
     if (kept) kept.push(entry);

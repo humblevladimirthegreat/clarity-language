@@ -242,8 +242,8 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, works: "zazozon vezuyol ….", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["back"], endings: ["concrete", "abstract", "resume"], plural: false }] },
-    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, given: "zazozon vezuyol ….", follows: "zazozon vezuyol … bluwen.", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["back"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, works: "zazozon vezuyol ….", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "the motive", stanceVowel: ["back"] }] }] },
+    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, given: "zazozon vezuyol ….", follows: "zazozon vezuyol … bluwen.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "the motive", stanceVowel: ["back"] }] }] },
   ],
   summaries: {
     texts: [

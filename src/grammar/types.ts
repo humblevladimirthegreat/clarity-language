@@ -210,7 +210,7 @@ export type Slot = {
   /** The word is a writing span opened by one of these brackets (`[` in `d[azozon`). */
   bracket?: WritingBracket[];
   /**
-   * A seam the word carries (`x` holder seam, `th` reach seam), or a hooked join's seam by its hook's ending (`rx` in
+   * A seam the word carries (`x` holder seam, `th` a viewpoint lateral's), or a hooked join's seam by its hook's ending (`rx` in
    * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).
    */
   seam?: string;

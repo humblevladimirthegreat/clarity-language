@@ -165,7 +165,7 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "feelings.md#speaker-attitude", quote: "Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ roles: ["stance"], roots: ["onumu", "odebe", "evemu", "ehamu", "ebuma", "eme", "onomu"], endings: ["abstract"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "feelings.md#speaker-attitude", quote: "Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "feelingRoot", as: "stance" }] },
   ],
   summaries: {
     texts: [

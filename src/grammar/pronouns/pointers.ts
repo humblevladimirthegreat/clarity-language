@@ -527,8 +527,8 @@ export const grammar = {
     pending: [],
   },
   claims: [
-    { cite: { anchor: "pronouns.md#role-pointers", quote: "`b` finds the one told in the same way:" }, given: "zazozon vezuyol balazun. zwuber ….", follows: "zalazun ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
-    { cite: { anchor: "pronouns.md#whoever-it-was", quote: "Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it (*they*, still unnamed):" }, given: "dugedel vayebel. zwuzur veruvol. zwuzer ….", follows: "zwuzur ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
-    { cite: { anchor: "pronouns.md#whoever-it-was", quote: "Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it (*they*, still unnamed):" }, works: "… veruvol. zwuzer vehohel.", fill: [{ roles: ["subject"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }] },
+    { cite: { anchor: "pronouns.md#role-pointers", quote: "`b` finds the one told in the same way:" }, given: "zazozon vezuyol balazun. zwuber ….", follows: "zalazun ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "pronouns.md#whoever-it-was", quote: "Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it (*they*, still unnamed):" }, given: "dugedel vayebel. zwuzur veruvol. zwuzer ….", follows: "zwuzur ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "pronouns.md#whoever-it-was", quote: "Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it (*they*, still unnamed):" }, works: "… veruvol. zwuzer vehohel.", fill: [{ group: "noun", as: "subject" }] },
   ],
 } satisfies GrammarFile;

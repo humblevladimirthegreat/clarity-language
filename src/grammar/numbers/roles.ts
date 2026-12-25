@@ -572,8 +572,9 @@ export const grammar = {
     pending: [],
   },
   claims: [
-    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx … grazal vayebel.", fill: [{ roles: ["nextDescriber"], family: ["number"], body: { markers: ["rua"], plain: true, digits: { min: 1 } }, endings: ["concrete"], plural: false }] },
-    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx wruabal … vayebel.", fill: [{ roles: ["adjective"], family: ["number"], body: { markers: ["ra", "ru"], plain: true, digits: { min: 1 } }, endings: ["concrete"], plural: false, notGl: true }] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx … grazal vayebel.", fill: [{ group: "errorBound" }], leftOut: ["numberResumeUnbound"] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx wruabal … vayebel.", fill: [{ group: "signedNumber", as: "adjective" }], leftOut: ["numberResumeUnbound"] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon … gelazem vowurol.", fill: [{ group: "wWord" }], leftOut: ["degreeNumber", "bareRestrictor", "wJoinRelation", "degreePlaceShape", "asOfIntroduceBound", "likenessIntroduceModel", "joinDetail", "unpickedContent", "asOfResumeUnbound", "numberResumeUnbound", "resumeSenseName"] },
   ],
   summaries: {
     texts: [

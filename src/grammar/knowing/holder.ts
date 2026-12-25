@@ -519,10 +519,11 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, worksIn: "zazozon thebal … vezuyol.", soWorksIn: "zazozon thebalazozon … vezuyol.", fill: [{ roles: ["extraNoun"], bl: true, plural: false }] },
-    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, works: "zazozon … blogorol thagom vezuyol.", fill: [{ roles: ["stance"], seam: "x", endings: ["named"], holderKind: ["evidential"] }] },
-    { cite: { anchor: "holder.md#what-the-holder-covers", quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`)." }, refused: "zazozon …azozon vowurol.", by: "holderHost", fill: [{ overlayKind: ["plan", "want", "decision", "clause_hinge", "notional", "residue", "former_climate", "mirative", "attempt", "stimulus", "identity"], roles: ["stance"], endings: ["concrete", "abstract"], plural: false }] },
-    { cite: { anchor: "holder.md#what-the-holder-covers", quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`)." }, works: "zazozon thebamazozon … vowurol.", fill: [{ set: "overlay.plan", roles: ["stance"], plural: false }] },
+    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, worksIn: "zazozon thebal … vezuyol.", soWorksIn: "zazozon thebalazozon … vezuyol.", fill: [{ group: "landmark" }], firstLeavesOut: ["topicUnbound", "groundsChannel", "blNoHost", "tagUnbound", "numberResumeUnbound", "channelRankOffset", "resumeSenseName"] },
+    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, works: "zazozon … blogorol vezuyol.", fill: [{ group: "channel" }] },
+    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, works: "zazozon … blogorol vezuyol.", fill: [{ group: "heldChannel" }] },
+    { cite: { anchor: "holder.md#what-the-holder-covers", quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`)." }, refused: "zazozon …azozon vowurol.", by: "holderHost", fill: [{ group: "stance", only: [{ said: "Any other", notSet: "overlay.evidential" }] }] },
+    { cite: { anchor: "holder.md#what-the-holder-covers", quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`)." }, works: "zazozon thebamazozon … vowurol.", fill: [{ group: "plan" }] },
   ],
   summaries: {
     texts: [
