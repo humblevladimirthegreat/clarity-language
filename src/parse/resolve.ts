@@ -889,7 +889,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if ((word.at ?? -1) >= (ctx.lastWord?.at ?? -1)) ctx.lastWord = word;
       if (slot === "boundJoinClose" || slot === "joinModifier" || slot === "factor") return;
       if (slot === "orodo") ctx.standIn = word;
-      if (slot === "linker") {
+      if (slot === "linker" || slot === "joinAfterLinker") {
         if (isConsequenceLinker(word, ctx.inventory)) {
           ctx.pendingConsequence = true;
           ctx.consequenceHere = true;

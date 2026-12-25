@@ -416,5 +416,6 @@ export type Unread = {
   construction: string;
   key?: string;
   word?: LexWord;
-  reason: "noRow" | "unknownWord" | "unplaced" | "quoteParse";
+  /** `dropped`: no code of the reader met the word, and the word accounting found it missing (interpreter.md#every-word). */
+  reason: "noRow" | "unknownWord" | "unplaced" | "quoteParse" | "dropped";
 };

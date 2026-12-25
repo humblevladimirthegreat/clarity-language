@@ -15,16 +15,17 @@
  *   an own place too (a pronoun's term and its `anaphor` link); an `unread` entry may annotate a frame (`unknown`).
  *   So a pointer place counts only for a word with no own place, and never doubles one.
  *
+ * The reader runs it on every text it reads and makes each word placed nowhere an `unread` entry whose reason is
+ * `dropped` (`reportDropped`, read.ts), so no text loses a word with nothing to show it.
+ *
  * Words of a quote's own parse (a cite's or an aside's readings) are not words of this parse and are skipped.
  */
+import { wordsInTree, type TreeWord } from "../parse/tree-words.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey } from "./read-context.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-
-/** Where a word sits in the parse tree: field names from the utterance down, indices dropped (`left.interjections`). */
-export type WordSlot = { word: LexWord; slot: string; utterance: number };
 
 /** `reading` is the reading the place sits in; `sentence` the top-level reading (one sentence body) it nests under. */
 export type Placement = { reading: string; sentence: string; place: string; frame?: Frame };
@@ -32,15 +33,15 @@ export type Placement = { reading: string; sentence: string; place: string; fram
 /** Where every word of one parse landed in its readings: the words placed nowhere, twice, or only by a pointer. */
 export type Coverage = {
   /** Every word of the parse, in text order, with its tree slot. */
-  words: WordSlot[];
+  words: TreeWord[];
   /** Words in no own place and no pointer place, less the exempt ones. */
-  missing: WordSlot[];
+  missing: TreeWord[];
   /** Words in more than one own place. */
-  doubled: (WordSlot & { places: Placement[] })[];
+  doubled: (TreeWord & { places: Placement[] })[];
   /** Words placed only by a pointer place (a link or `unread`): counted as placed. */
-  pointerOnly: WordSlot[];
+  pointerOnly: TreeWord[];
   /** Words with no place that {@link EXEMPT} lets go. */
-  exempt: (WordSlot & { key: string })[];
+  exempt: (TreeWord & { key: string })[];
 };
 
 /**
@@ -49,29 +50,6 @@ export type Coverage = {
  * or a list join, so it has a place (interpreter.md#classification-table).
  */
 export const EXEMPT: ReadonlySet<string> = new Set<string>([]);
-
-function isWord(value: unknown): value is LexWord {
-  return typeof value === "object" && value !== null && typeof (value as LexWord).raw === "string" && "family" in value && "reading" in value;
-}
-
-/** Every `LexWord` in the utterances, once each, with the first tree slot it sits in. */
-export function parseWords(result: ParseResult): WordSlot[] {
-  const seen = new Map<LexWord, WordSlot>();
-  const walk = (value: unknown, path: string, utterance: number): void => {
-    if (value === null || typeof value !== "object") return;
-    if (Array.isArray(value)) {
-      for (const item of value) walk(item, path, utterance);
-      return;
-    }
-    if (isWord(value)) {
-      if (!seen.has(value)) seen.set(value, { word: value, slot: path, utterance });
-      return;
-    }
-    for (const [name, child] of Object.entries(value)) walk(child, path ? `${path}.${name}` : name, utterance);
-  };
-  result.utterances.forEach((utterance, i) => walk(utterance, "", i));
-  return [...seen.values()].sort((a, b) => (a.word.at ?? 0) - (b.word.at ?? 0));
-}
 
 type Hit = { own: Placement[]; pointer: Placement[] };
 
@@ -202,7 +180,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     // The unpicked marker beside a stand-in is a detail of its link (stand-in-vowels.md#stand-in).
     // A shared `/h/` adverb's verbShared link names a claim detail, met above: the same object is not a second place.
     for (const l of r.links) for (const d of l.details ?? []) if (!claim.details.includes(d)) detail(d, r, none);
-    for (const u of r.unread) hit(u.word, r, `unread:${u.reason}`, none, true);
+    // A `dropped` entry is this check's own report of a word with no place, not a place.
+    for (const u of r.unread) if (u.reason !== "dropped") hit(u.word, r, `unread:${u.reason}`, none, true);
     path.delete(r);
     hostedHere = outer;
   };
@@ -250,7 +229,7 @@ function distinct(places: Placement[], wordShape: Map<Frame, Set<Frame>>): Place
 
 /** Words placed nowhere and words placed more than once (see the module comment). */
 export function coverage(result: ParseResult, readings: Reading[]): Coverage {
-  const words = parseWords(result);
+  const words = wordsInTree(result.utterances);
   const { hits, wordShape } = placements(readings);
   const out: Coverage = { words, missing: [], doubled: [], pointerOnly: [], exempt: [] };
   for (const entry of words) {

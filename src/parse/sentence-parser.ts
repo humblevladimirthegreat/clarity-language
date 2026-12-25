@@ -8,6 +8,7 @@ import type { ParseResult } from "./types.js";
 import { AgebenSentenceParser } from "./sentence-grammar.js";
 import { markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
+import { accountTokens } from "./tree-words.js";
 import { buildUtterances } from "./sentence-build.js";
 
 // Built on first use: construction takes seconds, and many importers never parse a sentence.
@@ -62,6 +63,7 @@ export function parseSentenceTokens(
   }
 
   const utterances = buildUtterances(cst, tokens, tables);
+  accountTokens(tokens, utterances);
   const result = { utterances };
   assignHookJobs(result, tables);
   return result;

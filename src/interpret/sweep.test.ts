@@ -20,7 +20,8 @@ import { describe, it } from "node:test";
 import { corpusParse } from "../parse/corpus-parse.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildExampleIndex } from "../parse/llm-examples.js";
-import { coverage, type WordSlot } from "./coverage.js";
+import { type TreeWord, unwalkedWords } from "../parse/tree-words.js";
+import { coverage } from "./coverage.js";
 import { allReadings, readParse } from "./read.js";
 import { constructionFor, wordKey } from "./read-context.js";
 
@@ -63,6 +64,7 @@ describe("reader sweep over the doc examples", () => {
     const unsettled = new Map<string, string[]>();
     const families = new Map<string, { ageben: string; gloss: string; source: string }>();
     const failures: string[] = [];
+    const unwalked: string[] = [];
     const carried = new Map<string, { links: number; sentences: number; samples: string[] }>();
     const byKey = new Groups();
     const byConstruction = new Groups();
@@ -78,8 +80,9 @@ describe("reader sweep over the doc examples", () => {
         failures.push(`${example.source} ${example.ageben}: ${(error as Error).message}`);
         continue;
       }
+      for (const { word, slot } of unwalkedWords(result)) unwalked.push(`${example.source} ${example.ageben}: ${word.raw} (${slot})`);
       const cover = coverage(result, readings);
-      const sample = (entry: WordSlot, places?: string[]): Sample => ({
+      const sample = (entry: TreeWord, places?: string[]): Sample => ({
         ageben: example.ageben,
         source: example.source,
         word: entry.word.raw,
@@ -162,6 +165,7 @@ describe("reader sweep over the doc examples", () => {
     writeFileSync(join(outDir, "coverage.json"), JSON.stringify(report, null, 2) + "\n");
     ratchetNow = { missing: totals.missing, doubled: totals.doubled, keys: byKey.counts() };
     assert.deepEqual(failures, []);
+    assert.deepEqual(unwalked, [], "words of the parse tree the shared walk never visits (src/parse/ast-walk.ts, interpreter.md#every-word)");
   });
 
   it("coverage ratchet: missing and doubled words do not rise, and a clean key stays clean", () => {

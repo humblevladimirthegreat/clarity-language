@@ -44,6 +44,8 @@ export type WordSlot =
   | "force"
   | "leadForce"
   | "linker"
+  | "joinAfterLinker"
+  | "wReply"
   | "modifier"
   | "asOf"
   | "asOfBound"
@@ -226,6 +228,8 @@ function visitBody(body: BodyClause, v: Visitor): void {
   if (v.enter?.(node) === SKIP) return;
   if (body.topicMarker) v.word?.(body.topicMarker, "unit");
   if (body.linker) v.word?.(body.linker, "linker");
+  if (body.joinAfterLinker) v.word?.(body.joinAfterLinker, "joinAfterLinker");
+  for (const word of body.wReply ?? []) v.word?.(word, "wReply");
   visitClause(body.clause, v);
   v.exit?.(node);
 }

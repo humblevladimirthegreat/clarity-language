@@ -23,6 +23,7 @@ import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { BodyCarry, CarryKind, Clause, AdjectivePackage, HUnit, LeftEdge, LexWord, NpCoord, NpLevel, ParseResult, Pos, Series, TurnWordMods, Unit } from "../parse/types.js";
 import { assertNever, invariant } from "../assert.js";
+import { coverage } from "./coverage.js";
 import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
@@ -1079,13 +1080,16 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       edgeDetails(utterance.left, here, reading.source.clause);
       if (asSaid) edgeDetails(utterance.left, asSaid, said.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);
-      if (body?.linker) reading.links.push(linkerLink(body.linker, here));
+      // A join right after a linker or a topic word opens the sentence as one on its own does, so it links back too.
+      const opens = [body?.linker, body?.joinAfterLinker].filter((word): word is LexWord => !!word);
+      for (const word of opens) reading.links.push(linkerLink(word, here));
       // A linker after a rest keeps the act of the sentence before (sentence-linkers.md#past-a-period): the force frame
       // this later sentence holds is that act's, said once, so it carries `values.carried` = `linker`.
       if (bi > 0 && body?.linker) for (const f of new Set([...reading.frames, ...said.frames])) if (f.key === "edge:force") f.values["carried"] = "linker";
       // A sentence-initial `xun`, `xul` or `xum` denies its clause as `vul` does (sentence-linkers.md#sentence-linkers).
-      if (isDenyingLinker(body?.linker)) denyThenNot(reading, body.linker, here, true);
-      if (asSaid && isDenyingLinker(body?.linker)) denyThenNot(said, body.linker, asSaid, true);
+      const denies = opens.find(isDenyingLinker);
+      if (denies) denyThenNot(reading, denies, here, true);
+      if (asSaid && denies) denyThenNot(said, denies, asSaid, true);
       if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
       sakeActLink(reading, here);
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
@@ -1139,7 +1143,22 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   shareEvents(ctx.shares, allReadings(out), options.logged);
   recastEvents(allReadings(out));
   coAgents(allReadings(out));
+  reportDropped(result, out);
   return out;
+}
+
+/**
+ * Every word of the text has a place in its readings, or an `unread` entry says it has none (interpreter.md#every-word).
+ * The reader's own `unread` entries name the states it knows it can't place; this names the words no code of it met, on
+ * the sentence that holds them, so a consumer that refuses an unread reading refuses these too.
+ */
+function reportDropped(result: ParseResult, sentences: Reading[]): void {
+  for (const { word, utterance, body } of coverage(result, sentences).missing) {
+    const reading = sentences.find((r) => r.source.utterance === utterance && r.source.body === body);
+    invariant(reading, () => `no reading holds sentence ${utterance}.${body}, whose word "${word.raw}" has no place`);
+    const key = wordKey(word);
+    reading.unread.push({ construction: constructionFor(key, word), key, word, reason: "dropped" });
+  }
 }
 
 /**

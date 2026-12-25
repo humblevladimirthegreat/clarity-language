@@ -37,9 +37,9 @@ None yet.
 
 ## Clusters left
 
-1. C1
-2. C2
-3. C3
+1. C1 (D3, D4, D5, D12)
+2. C2 (D1, D2, D6, D9)
+3. C3 (D7, D8, D10, D11)
 
 ## Open files
 
