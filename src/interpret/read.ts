@@ -36,7 +36,7 @@ import { throughAntecedent } from "./steps.js";
 import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
-import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
+import { clauseGroups, clauseListValues, denyThenNot, isDenyingLinker, isThenNot } from "./read-clauses.js";
 import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
 import { hostKey } from "../forms/word-codes.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
@@ -1083,9 +1083,9 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       // A linker after a rest keeps the act of the sentence before (sentence-linkers.md#past-a-period): the force frame
       // this later sentence holds is that act's, said once, so it carries `values.carried` = `linker`.
       if (bi > 0 && body?.linker) for (const f of new Set([...reading.frames, ...said.frames])) if (f.key === "edge:force") f.values["carried"] = "linker";
-      // A sentence-initial `xun` denies its clause as `vul` does (sentence-linkers.md#sentence-linkers).
-      if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
-      if (asSaid && isThenNot(body?.linker)) denyThenNot(said, body.linker, asSaid, true);
+      // A sentence-initial `xun`, `xul` or `xum` denies its clause as `vul` does (sentence-linkers.md#sentence-linkers).
+      if (isDenyingLinker(body?.linker)) denyThenNot(reading, body.linker, here, true);
+      if (asSaid && isDenyingLinker(body?.linker)) denyThenNot(said, body.linker, asSaid, true);
       if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
       sakeActLink(reading, here);
       if (!firstOf.has(ui)) firstOf.set(ui, reading);

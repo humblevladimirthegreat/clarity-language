@@ -72,6 +72,15 @@ describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", ()
     assert.equal(await ask(said, "zazozon vehohel."), "yes");
   });
 
+  it("a sentence that starts with `xun`, `xul` or `xum` denies its own clause and no other (sentence-linkers.md#sentence-linkers)", async () => {
+    for (const join of ["xun", "xul", "xum"]) {
+      const walks = ["zahelan vehohel.", `${join} zalazun vowurol.`].join(" ");
+      assert.equal(await ask([walks], "zalazun vowurol."), "no", join);
+      assert.equal(await ask([walks], "zahelan vehohel."), "yes", join);
+      assert.equal(await ask([`zahelan vehohel. ${join} zalazun guzemel.`], "zalazun guzemel."), "no", join);
+    }
+  });
+
   it("`xan` claims each clause, one step at a time", async () => {
     const said = ["zazozon vehohel xan zazozor vowurol xan zazozor veruvol."];
     assert.deepEqual(program(...said).left, []);

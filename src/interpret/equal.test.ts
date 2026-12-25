@@ -256,6 +256,9 @@ describe("sameReadings: the default tables", () => {
       // With no verb, `xun` denies the `/ɡ/` word, as `gul` does, in one sentence and past a period.
       ["zahelan vowurol. xun zalazun gwuzarul.", "zahelan vowurol. xan zalazun gwuzarul gul.", "same"],
       ["zahelan vowurol xun zalazun gwuzarul.", "zahelan vowurol xan zalazun gwuzarul gul.", "same"],
+      // A sentence that starts with `xul` or `xum` denies its own clause (sentence-linkers.md#sentence-linkers).
+      ["zazozon vowurol. xul zalazun vowurol.", "zazozon vowurol. xal zalazun vowurol.", "different"],
+      ["zazozon vowurol. xul zalazun vowurol.", "zazozon vowurol. xun zalazun vowurol.", "different"],
       // A tag pair names both tags, not the first alone (tag-pronouns.md#tag-pairs).
       [`${tagged} zwaor veruvol.`, `${tagged} zwar veruvol.`, "different"],
       [`${tagged} zwaor veruvol.`, `${tagged} zwaor veruvol.`, "same"],
