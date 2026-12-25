@@ -90,6 +90,16 @@ describe("sentence-linkers.md#sentence-linkers: a sentence-initial `xan` or `xun
     const cover = coverage(result, readParse(result, { tables }));
     assert.deepEqual([cover.missing, cover.doubled], [[], []]);
   });
+
+  it("reads a join right after another linker or a topic word as one that opens the sentence", () => {
+    const linkers = (text: string) => readText(text, tables).at(-1)!.links.filter((l) => l.kind === "linker").map((l) => l.words[0]!.raw);
+    assert.deepEqual(linkers("zazozon vehohel. xahom xan zazozor vowurol."), ["xahom", "xan"]);
+    assert.deepEqual(linkers("zazozon vehohel. xazozon xan zazozor vowurol."), ["xazozon", "xan"]);
+    const denied = readText("zazozon vehohel. xahom xun zazozor vowurol.", tables).at(-1)!;
+    const verb = denied.claim.verb;
+    if (verb?.kind !== "list") throw new Error("the clause after `xahom xun` is not denied");
+    assert.deepEqual([verb.values, denied.unread], [{ series: "not", ending: "concrete" }, []]);
+  });
 });
 
 describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its content", () => {

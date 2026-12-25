@@ -34,6 +34,13 @@ describe("coverage: every word lands in exactly one place", () => {
     assert.deepEqual(raws(cover.missing), ["zazozon"]);
   });
 
+  it("the reader reports a word it has no place for as an unread word, which still counts as missing", () => {
+    const result = parse("yel har blazozon zahelan vowurol.", tables);
+    const readings = readParse(result, { tables });
+    assert.deepEqual(readings[0]!.unread.map((u) => [u.word?.raw, u.reason]), [["blazozon", "dropped"]]);
+    assert.deepEqual(raws(coverage(result, readings).missing), ["blazozon"]);
+  });
+
   it("a word placed twice is doubled, with both places", () => {
     const { result, readings } = read("z-Azozon | v-walk");
     const claim = readings[0]!.claim;

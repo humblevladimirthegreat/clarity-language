@@ -200,11 +200,8 @@ function mergeIslandJoins(units: Unit[]): Unit[] {
         coord: {
           level: closer.coord.level,
           parts: [
-            {
-              items: [...leading, { kind: "island", island: island.island }, ...firstClose.items],
-              ...(firstClose.join ? { join: firstClose.join } : {}),
-              shared: firstClose.shared,
-            },
+            // The whole closing part, so the join keeps all that goes with it (its `/w/` words, a landmark, a number, a tag).
+            { ...firstClose, items: [...leading, { kind: "island", island: island.island }, ...firstClose.items] },
             ...closer.coord.parts.slice(1),
           ],
         },
@@ -768,9 +765,17 @@ function isGMaterial(unit: Unit | undefined): boolean {
   return unit?.kind === "island" && unit.island.units.length > 0 && unit.island.units.every(isGMaterial);
 }
 
+/**
+ * A lone `/ɡ/` join word, which closes the adjectives before it. A join-relation (`gan bluwedal`, join-relations.md) is
+ * spelled on a join series too, but it is an adjective: it closes nothing and keeps its `/b/`.
+ */
+function isLoneGJoin(adj: AdjectivePackage): boolean {
+  return adj.word.family.kind === "joinMarker" && adj.word.reading !== "joinRelation";
+}
+
 function hasGJoin(unit: Unit): boolean {
   if (unit.kind === "adjectiveCoord") return true;
-  if (unit.kind === "predicate") return unit.adj.word.family.kind === "joinMarker";
+  if (unit.kind === "predicate") return isLoneGJoin(unit.adj);
   return unit.kind === "island" && unit.island.units.some(hasGJoin);
 }
 
@@ -779,8 +784,8 @@ type GToken = GItem | { kind: "join"; join: LexWord; shared: CoordShared[]; join
 function gTokens(unit: Unit): GToken[] {
   if (unit.kind === "island") return [{ kind: "island", island: unit.island }];
   if (unit.kind === "predicate") {
-    return unit.adj.word.family.kind === "joinMarker"
-      ? [{ kind: "join", join: unit.adj.word, shared: [] }]
+    return isLoneGJoin(unit.adj)
+      ? [{ kind: "join", join: unit.adj.word, shared: [], ...(unit.adj.modifiers.length ? { joinModifiers: unit.adj.modifiers } : {}) }]
       : [{ kind: "adj", adj: unit.adj }];
   }
   if (unit.kind === "adjectiveCoord") {
