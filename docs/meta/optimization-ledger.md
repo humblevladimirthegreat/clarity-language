@@ -13947,3 +13947,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /only the landing/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-215 Send a warned owner's last cluster straight to the full verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `d87162de9`, `tips-from_solver-truth-pairs.md` #5
+- **Cause:** a phase's last cluster gets `verify -- --changed` minutes before the full `verify` that covers it, though `phase-owner.md` says it takes none: in `solver-truth-pairs` P2 started one 5 seconds after the context warning (5.0 min), and `solver-wrong-answers` missed the rule too (high confidence)
+- **Change:** `scripts/hooks/context-threshold.mjs` (`warning`), `scripts/hooks/context-threshold.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 3 to 5 critical-path minutes per phase that passes the context threshold
+- **Watch:** phase owners the `context-threshold` hook warned: whether the cluster they were in went to the full `verify` with no `verify -- --changed` before it
+- **Harm:** a full `verify` that failed on what the scoped check would have shown and had to run again, or a cluster with an `engine-diff` or a drill left that skipped the scoped check
+- **Probe:** `hook context-threshold`
+- **Status:** trial
+- **Runs:**
