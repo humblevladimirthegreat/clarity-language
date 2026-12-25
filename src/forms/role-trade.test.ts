@@ -18,7 +18,8 @@ import { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 const members: { job: string; form: string }[] = ROLE_LETTER_FORMS.members;
 const subject = members.find((member) => member.job === "subject")!;
 const object = members.find((member) => member.job === "object")!;
-assert.deepEqual([subject.form, object.form], ["z", "d"], "the test trades the tree's z and d");
+/** The two letters as the tree spells them, the subject's first. */
+const [SUBJECT, OBJECT] = [subject.form, object.form];
 [subject.form, object.form] = [object.form, subject.form];
 
 const { defaultFormInventory } = await import("./inventory.js");
@@ -39,9 +40,9 @@ const { chipsFor } = await import("../parse/inspect.js");
 const { written } = await import("./test-spelling.js");
 
 /** lexicon-published.csv with its `english_by_pos` cells' role letters (`z:job`) spelled as the trade spells them. */
-const published = readData("lexicon-published.csv").replace(/(?<=[,"; .])[zd](?=:[a-z])/g, (code) => (code === "z" ? "d" : "z"));
+const published = readData("lexicon-published.csv").replace(new RegExp(`(?<=[,"; .])[${SUBJECT}${OBJECT}](?=:[a-z])`, "g"), (code) => (code === SUBJECT ? OBJECT : SUBJECT));
 const overlays = readData("lexicon-overlays.csv");
-assert.doesNotMatch(overlays, /^[a-z]*,[zd],/m, "no overlay row sits on a traded letter, so the overlays need no respelling");
+assert.doesNotMatch(overlays, new RegExp(`^[a-z]*,[${SUBJECT}${OBJECT}],`, "m"), "no overlay row sits on a traded letter, so the overlays need no respelling");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(published, overlays, readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));

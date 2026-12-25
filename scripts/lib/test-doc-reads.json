@@ -6074,12 +6074,15 @@
     "tracked": true
   },
   "src/forms/retie-data.test.ts": {
-    "hash": "c7103a405aff",
+    "hash": "981c3d8da505",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -6112,7 +6115,7 @@
     "tracked": true
   },
   "src/forms/role-trade.test.ts": {
-    "hash": "1df9a8866414",
+    "hash": "2143c5b61fc2",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
