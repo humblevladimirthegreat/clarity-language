@@ -211,7 +211,7 @@ With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the join stands fo
 |--------|-----|---------|
 | `zal` | closed empty add | *nothing* / *nobody* |
 | `zam` | open empty add | *nothing, as far as I know* |
-| `zan` | named empty add | *null* / *void* (with items, `-n` instead names the bundle) |
+| `zan` | named empty add | *null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle) |
 | `zel` | closed empty menu | *no options* / *we're stuck* |
 | `zem` | open empty menu | *no pick, as far as I know* |
 | `zual` | closed empty invert-add | *everything* / *everyone* |

@@ -17,7 +17,7 @@ import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
 import { memberJob } from "../../src/forms/set-jobs.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
-import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
+import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, respellSourceForms, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
 import { SOURCE_RETIE_SKIP_RE } from "../../src/retie/source.js";
@@ -182,19 +182,27 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   const wordsSeen = new Set<string>();
   const fixtures = new Set(inputs.fixtureFiles);
   const respelledPages: { file: string; before: string; after: string }[] = [];
-  for (const file of inputs.markdownFiles) {
+  const pages = inputs.markdownFiles.map((file) => {
     const raw = readFileSync(file, "utf8");
     const page = fixtures.has(file) ? fixtureToMarkdown(raw) : raw;
-    const result = respellMarkdownForms(page, ctx, wordsSeen);
+    return { file, raw, page, result: respellMarkdownForms(page, ctx, wordsSeen) };
+  });
+  // A name's English moves with the name's word, whichever page spells it.
+  const names = nameMoves(pages.flatMap(({ result }) => result.changes), ctx);
+  for (const { file, raw, page, result } of pages) {
     report(file, page, result);
     // A page's morph lines: their name labels follow the named ending (a fixture holds none).
     const labels = fixtures.has(file) ? { text: result.text, changes: 0, missed: 0 } : respellMorphNameLabels(result.text, map);
     if (labels.changes > 0) out.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
     if (labels.missed > 0) weigh("review", rel(file), "morph", `${labels.missed} morph lines with a name label the page does not hold as read`);
     total += labels.changes;
-    const changed = result.changes.length > 0 || labels.changes > 0;
-    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : labels.text });
-    if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: labels.text });
+    // Then the names in its English (a fixture's lines are Ageben).
+    const english = fixtures.has(file) ? { text: labels.text, changes: 0 } : respellEnglishNames(labels.text, names);
+    if (english.changes > 0) out.log(`${rel(file)}  ${english.changes} names in its English respelled`);
+    total += english.changes;
+    const changed = result.changes.length > 0 || labels.changes > 0 || english.changes > 0;
+    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : english.text });
+    if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: english.text });
   }
   // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
   const idMoves = headingIdMoves(respelledPages);
@@ -228,7 +236,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     if (FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
     const original = readFileSync(file, "utf8");
     if (SOURCE_RETIE_SKIP_RE.test(original)) continue;
-    const result = respellSourceForms(original, file, ctx);
+    const result = respellSourceForms(original, file, ctx, names);
     report(file, original, result);
     if (result.text !== original) written.push({ file, text: result.text });
   }

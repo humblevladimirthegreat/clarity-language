@@ -74,10 +74,10 @@ export function rewritePlainTokens(
   });
 }
 
-/** Where a code chunk came from, for callers that classify whole spans. */
+/** Where a code chunk came from, for callers that classify whole spans; `html` is a `<code>` body, its entities as written. */
 export type CodeSpanMeta = {
-  kind: "inline" | "fence";
-  /** Fence info string (` ```text ` → `text`); empty for inline code. */
+  kind: "inline" | "fence" | "html";
+  /** Fence info string (` ```text ` → `text`); empty for inline and HTML code. */
   info: string;
   /** Body of an HTML comment that sits right before the span, with only whitespace between. */
   marker?: string | undefined;
@@ -90,8 +90,15 @@ export type TransformMarkdownOptions = {
    * so the code-span lint helpers never read summary code.
    */
   summaries?: boolean;
+  /**
+   * Give an HTML `<code>` body to `transformCode` whole (a span that holds `<…>` is written so, since Vue would read
+   * backticked `<…>` as a tag). Its brackets are then no link start. Off: the element is prose, tags and body.
+   */
+  htmlCode?: boolean;
 };
 
+const HTML_CODE_OPEN = "<code>";
+const HTML_CODE_CLOSE = "</code>";
 const SUMMARY_LABEL_RE = /^<!--\s*Agent summary:/;
 
 /**
@@ -189,6 +196,19 @@ export function transformMarkdown(
       continue;
     }
 
+    if (options.htmlCode && input.startsWith(HTML_CODE_OPEN, i)) {
+      const bodyAt = i + HTML_CODE_OPEN.length;
+      const close = input.indexOf(HTML_CODE_CLOSE, bodyAt);
+      if (close >= 0) {
+        const marker = markerAt(i);
+        take(bodyAt);
+        out += transformCode(input.slice(bodyAt, close), baseIndex + bodyAt, { kind: "html", info: "", marker });
+        i = close;
+        take(close + HTML_CODE_CLOSE.length);
+        continue;
+      }
+    }
+
     const image = input.startsWith("![", i);
     if (image || input[i] === "[") {
       const parsed = parseInlineLink(input, i, image);
@@ -210,7 +230,7 @@ export function transformMarkdown(
       }
     }
 
-    const next = nextMarkup(input, i, nextAt);
+    const next = nextMarkup(input, i, nextAt, options.htmlCode ? MARKUP_WITH_HTML : MARKUP);
     out += transformProse(input.slice(i, next), baseIndex + i);
     i = next;
   }
@@ -312,9 +332,11 @@ function closingBacktickRun(input: string, from: number, length: number): number
   return -1;
 }
 
+const MARKUP = ["```", "~~~", "<!--", "`", "![", "["] as const;
+const MARKUP_WITH_HTML = [...MARKUP, HTML_CODE_OPEN] as const;
+
 // `nextAt` caches each key's next position (-1 when absent); a key is rescanned only when unset or behind `from`.
-function nextMarkup(input: string, from: number, nextAt: number[]): number {
-  const keys = ["```", "~~~", "<!--", "`", "![", "["] as const;
+function nextMarkup(input: string, from: number, nextAt: number[], keys: readonly string[]): number {
   let next = input.length;
   for (const [k, key] of keys.entries()) {
     let at = nextAt[k];

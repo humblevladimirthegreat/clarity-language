@@ -26,7 +26,7 @@ export const JOIN_ARITY = [
   // ---- set joins, no items ----
   { series: "and", ending: "concrete", items: 0, stage: "B", use: "closed empty add", english: "*nothing* / *nobody*" },
   { series: "and", ending: "abstract", items: 0, stage: "B", use: "open empty add", english: "*nothing, as far as I know*" },
-  { series: "and", ending: "named", items: 0, stage: "I", use: "named empty add", english: "*null* / *void* (with items, `-n` instead names the bundle)" },
+  { series: "and", ending: "named", items: 0, stage: "I", use: "named empty add", english: "*null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle)" },
   { series: "orExactlyOne", ending: "concrete", items: 0, stage: "B", use: "closed empty menu", english: "*no options* / *we're stuck*" },
   { series: "orExactlyOne", ending: "abstract", items: 0, stage: "B", use: "open empty menu", english: "*no pick, as far as I know*" },
   { series: "everythingBut", ending: "concrete", items: 0, stage: "B", use: "closed empty invert-add", english: "*everything* / *everyone*" },

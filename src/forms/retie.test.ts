@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { lintWordBankMarkdown } from "../lint/word-bank-docs.js";
+import { drillContext, tradedTables } from "./drill.js";
 import type { FormsMap } from "./map.js";
-import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, respellWords } from "./retie.js";
+import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, respellSourceForms, respellWords } from "./retie.js";
 
 // The concrete and abstract endings trade places: `l` ↔ `m`.
 const MAP: FormsMap = {
@@ -23,6 +25,24 @@ const MAP: FormsMap = {
   ],
 };
 const CTX = formsRetieContext(MAP, new Set(["the"]));
+
+// `concrete` and `named` of the word endings trade places: `l` ↔ `n`.
+const ENDINGS: FormsMap = {
+  rev: "HEAD",
+  commit: "0".repeat(40),
+  sets: [
+    {
+      set: "parser.WORD_ENDING_CONSTRUCTIONS",
+      madeOf: { kind: "slot", slot: "ending" },
+      moved: [
+        { job: "concrete", from: "l", to: "n" },
+        { job: "named", from: "n", to: "l" },
+      ],
+      added: [],
+      removed: [],
+    },
+  ],
+};
 
 const PAGE = [
   "# The ending `-l`{data-form=parser.ENDINGS.concrete} {#ending}",
@@ -140,40 +160,92 @@ describe("respellWords", () => {
 });
 
 describe("respellMarkdownForms on a trade of concrete and named", () => {
-  // `concrete` and `named` of the word endings trade places: `l` ↔ `n`.
-  const ENDINGS: FormsMap = {
-    rev: "HEAD",
-    commit: "0".repeat(40),
-    sets: [
-      {
-        set: "parser.WORD_ENDING_CONSTRUCTIONS",
-        madeOf: { kind: "slot", slot: "ending" },
-        moved: [
-          { job: "concrete", from: "l", to: "n" },
-          { job: "named", from: "n", to: "l" },
-        ],
-        added: [],
-        removed: [],
-      },
-    ],
-  };
-  const ctx = formsRetieContext(ENDINGS, new Set(["run", "story", "cloud", "ceiling", "id", "hal"]));
+  const ctx = formsRetieContext(ENDINGS, new Set(["run", "story", "cloud", "ceiling", "id", "hal", "bea"]));
 
   it("respells a hook compound at its cited ending and its hook's", () => {
     const page = "`owurolul` *leave*: `zazozon dezahol vowurolul.` and `zazozon dabowum vowuroluel.` and `zalazun guoxowurolul.`";
     assert.equal(respellMarkdownForms(page, ctx).text, "`owuronun` *leave*: `zazozol dezahon vowuronun.` and `zazozol dabowum vowuronuen.` and `zalazul guoxowuronun.`");
   });
 
-  it("leaves a heading's span with English in it, and respells a heading's one-word span", () => {
-    const page = ["### 2. Launch: `npm run run-story -- <id> --cloud [--ceiling N]` {#launch}", "", "### Only when / never (`hal`)", ""].join("\n");
+  it("leaves a command and English as written, in a heading, in prose, in a fence and in a string", () => {
+    const commands = ["npm run run-story -- <id> --cloud [--ceiling N]", "npm run retie-docs -- --forms MAP --write", "run NAME FILE…", "npm run X", "the story goes on at run", "global", "then", "ageben"];
+    const page = ["### 2. Launch: `npm run run-story -- <id> --cloud [--ceiling N]` {#launch}", "", ...commands.map((text) => `Run \`${text}\`.`), "", "```sh", "npm run forms -- --map REV", "```", ""].join("\n");
     const result = respellMarkdownForms(page, ctx);
-    const lines = result.text.split("\n");
-    assert.equal(lines[0], "### 2. Launch: `npm run run-story -- <id> --cloud [--ceiling N]` {#launch}");
-    assert.equal(lines[2], "### Only when / never (`han`)");
+    assert.equal(result.text, page);
+    // A tool's word is nothing to read; any other word that would move is listed.
+    assert.deepEqual(result.lines.map((line) => [line.level, line.text]), [["review", "the story goes on at run"]]);
+    const source = `const usage = ${JSON.stringify("Next: `npm run forms -- --map REV`, then `npm run build`.")};\n`;
+    assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [] });
+  });
+
+  it("lists an Ageben word a command holds, and leaves it", () => {
+    const page = "`node scripts/reading.mjs solve FILE 'yel zuwen vowurol.'`";
+    const result = respellMarkdownForms(page, ctx);
+    assert.equal(result.text, page);
+    assert.match(result.lines[0]!.detail, /^a command, or English; not respelled \(.*zuwen → zuwel/);
+  });
+
+  it("respells a sentence whose words are in the English list, whose payload is English, or that a label opens", () => {
+    const page = ["### Only when / never (`hal`)", "", "`zazozon vowurol hal.` and `zazozon d[story] vezuyol.` and `zazozon vowurol th(story).` and `bea: zahelan vowurol vul.`", ""].join("\n");
+    const lines = respellMarkdownForms(page, ctx).text.split("\n");
+    assert.equal(lines[0], "### Only when / never (`han`)");
+    assert.equal(lines[2], "`zazozol vowuron han.` and `zazozol d[story] vezuyon.` and `zazozol vowuron th(story).` and `bea: zahelal vowuron vun.`");
+  });
+
+  it("respells a sentence in an HTML <code> body as a backtick span is, its payload and entities as written", () => {
+    const page = [
+      "> <code>zazozon d&lt;kimchi&gt; vayebel. &amp;zalazun dwudel vayebel.</code>",
+      "",
+      "<!-- Agent summary: `zazozon vowurol.` and <code>zalazun d[ varuyol d&lt;npm run&gt; ] vezuyol.</code> are `zazozon`. -->",
+      "",
+      "Write `<code>` around it: <code>&lt;…&gt;</code>, <code>npm run X -- &lt;id&gt;</code>.",
+    ].join("\n");
+    const result = respellMarkdownForms(page, ctx);
+    assert.deepEqual(result.text.split("\n"), [
+      "> <code>zazozol d&lt;kimchi&gt; vayeben. &amp;zalazul dwuden vayeben.</code>",
+      "",
+      "<!-- Agent summary: `zazozol vowuron.` and <code>zalazul d[ varuyon d&lt;npm run&gt; ] vezuyon.</code> are `zazozol`. -->",
+      "",
+      "Write `<code>` around it: <code>&lt;…&gt;</code>, <code>npm run X -- &lt;id&gt;</code>.",
+    ]);
+    assert.deepEqual(result.lines, []);
+    for (const change of result.changes) assert.ok(page.startsWith(change.from, change.index), `${change.from} at ${change.index}`);
+  });
+
+  it("respells a number word cited alone by its parts", () => {
+    const page = "**`ragel`** is *three*, `ragel.` `rodol` `rabadol` (🔊 `zre'ebal`) `zrevebu'al` `rar`, and `run` and `+eN` are none.";
+    const result = respellMarkdownForms(page, ctx);
+    assert.equal(result.text, "**`ragen`** is *three*, `ragen.` `rodon` `rabadon` (🔊 `zre'eban`) `zrevebu'an` `rar`, and `run` and `+eN` are none.");
+  });
+});
+
+describe("a name's English under a trade of concrete and named", () => {
+  const ctx = formsRetieContext(ENDINGS, new Set());
+  const moves = (page: string, under = ctx) => nameMoves(respellMarkdownForms(page, under).changes, under);
+
+  it("moves each name a respelled word spells, a compound name whole, and neither the language's name nor an English word", () => {
     assert.deepEqual(
-      result.lines.map((line) => [line.level, line.text]),
-      [["review", "npm run run-story -- <id> --cloud [--ceiling N]"]],
+      [...moves("`zazozon vowurol.` `dalazunx` `zohuxaluden` `zageben` `zeven` `zodozel` `zaloxolowonx`")],
+      [["Azozon", "Azozol"], ["Alazun", "Alazul"], ["Ohuxaluden", "Ohuxaludel"], ["Aloxolowon", "Aloxolowol"]],
     );
+    assert.deepEqual(moves("`zazozon vowurol.`", formsRetieContext(MAP, new Set())), new Map());
+  });
+
+  it("moves it in prose, a gloss and a string's English, and leaves a foreign payload", () => {
+    const names = moves("`zazozon vowurol.`");
+    const page = "Azozon's two Azozons.\n\n> z-Azozon | v-walk\n>\n> \"Azozon walks.\"\n\n<!-- Agent summary: *Azozon* and `z@<Azozon>`. -->\n";
+    assert.equal(respellEnglishNames(page, names).text, "Azozol's two Azozols.\n\n> z-Azozol | v-walk\n>\n> \"Azozol walks.\"\n\n<!-- Agent summary: *Azozol* and `z@<Azozon>`. -->\n");
+    const source = 'const a = ["Azozon walks to z@<Azozon>.", "Say `zazozon` for *Azozon*."];\n';
+    assert.equal(respellSourceForms(source, "x.ts", ctx, names).text, 'const a = ["Azozol walks to z@<Azozon>.", "Say `zazozol` for *Azozol*."];\n');
+  });
+
+  it("leaves a word bank its check accepts under the trade", () => {
+    const page = ["### Practice {#practice}", "", "**Review:**", "", "| English | Ageben |", "|---------|--------|", "| *Azozon* | `azozon` |", "| *dog* | `odozel` |", "", "#### English → Ageben {#drill}", ""].join("\n");
+    const words = respellMarkdownForms(page, ctx).text;
+    const cycle = new Map([["l", "n"], ["n", "l"]]);
+    const tables = tradedTables("parser.WORD_ENDING_CONSTRUCTIONS", cycle, drillContext([{ kind: "accept", text: "zazozon vowurol.", row: "x", file: "x" }]));
+    assert.deepEqual(lintWordBankMarkdown(words, tables).map((finding) => finding.english), ["Azozon"]);
+    assert.deepEqual(lintWordBankMarkdown(respellEnglishNames(words, moves(page)).text, tables), []);
   });
 });
 

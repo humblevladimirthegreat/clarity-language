@@ -238,7 +238,7 @@ Any join can close a list of one item, or of none ([how many items](/joins#stand
 | `zum` | *not X (and possibly more)* | *no, as far as I know* |
 | `zun` | *not X* (fixed / conventional) | *No* (fixed phrase) |
 | `zur` | *something other than X* | *something else* / *someone else* |
-| `zan` | — | *null* / *void* (with items, `-n` instead names the bundle) |
+| `zan` | — | *null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle) |
 | `zuan` | — | *everyone* / *everything* (fixed phrase); + SHARED kind → the kind itself |
 | `zol` | *only X matters* / *X, period*; + SHARED scale → superlative ([comparatives](/comparatives)) | *no favorite* / *nobody's first*; + SHARED scale → *there is no biggest* |
 | `zom` | *X first* / *mainly X*; + SHARED scale → open superlative | *no favorite, as far as I know*; + SHARED scale → *no biggest comes to mind* |
