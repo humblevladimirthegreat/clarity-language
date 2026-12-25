@@ -495,9 +495,9 @@ export const grammar = {
     pending: [],
   },
   claims: [
-    { cite: { anchor: "clause.md#who-acts-and-the-action", quote: "The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way." }, works: "… vowurol.", fill: [{ roles: ["subject"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }] },
-    { cite: { anchor: "clause.md#who-acts-and-the-action", quote: "The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way." }, works: "zodozel ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
-    { cite: { anchor: "no-subject.md#no-subject", quote: "A plain `/b/` word, the one who receives what the verb passes on, keeps its letter in the same way." }, given: "zazozon varal ….", follows: "varal ….", fill: [{ roles: ["extraNoun"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", notBl: true }] },
+    { cite: { anchor: "clause.md#who-acts-and-the-action", quote: "The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way." }, works: "… vowurol.", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "clause.md#who-acts-and-the-action", quote: "The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way." }, works: "zodozel ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "no-subject.md#no-subject", quote: "A plain `/b/` word, the one who receives what the verb passes on, keeps its letter in the same way." }, given: "zazozon varal ….", follows: "varal ….", fill: [{ group: "noun", as: "extraNoun" }] },
   ],
   summaries: {
     texts: [

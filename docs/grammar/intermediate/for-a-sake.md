@@ -26,7 +26,7 @@ Sections named by data:
 - #doing-it-for-a-sake: 1 grammar row cite (src/grammar/)
 - #motive-tho-time-horizon: 4 construction homes, 19 grammar row cites (src/grammar/)
 - #which-ending-table: 11 grammar row cites (src/grammar/)
-- #attachment-sites: 17 grammar row cites (src/grammar/)
+- #attachment-sites: 18 grammar row cites (src/grammar/)
 - #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- for-a-sake.md
 -->

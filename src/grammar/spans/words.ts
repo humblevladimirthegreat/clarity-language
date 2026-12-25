@@ -217,11 +217,13 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, worksIn: "glelazem … vowurol.", soWorksIn: "glegol … vowurol.", fill: [{ roles: ["subject"] }] },
-    { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, works: "glegol zodozel ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
-    { cite: { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." }, worksIn: "zazozon glegol d[…] vayebel.", soWorksIn: "zazozon glegon d[…] vayebel.", fill: [{ roles: [] }] },
-    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "A cite takes `^@` the same way, for one copy or one performance of a titled work." }, works: "zazozon d^@[…] vayebel.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }] },
-    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "A cite takes `^@` the same way, for one copy or one performance of a titled work." }, works: "zazozon d^@<…> vayebel.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }] },
+    { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, worksIn: "glelazem … vowurol.", soWorksIn: "glegol … vowurol.", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, works: "glegol zodozel ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." }, worksIn: "zazozon glegol d[…] vayebel.", soWorksIn: "zazozon glegon d[…] vayebel.", fill: [{ group: "name", as: "bare" }] },
+    { cite: { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." }, worksIn: "zazozon glegol d<…> vayebel.", soWorksIn: "zazozon glegon d<…> vayebel.", fill: [{ group: "name", as: "bare" }] },
+    { cite: { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." }, untestable: "That it can pick out nothing but the spelling is what does not follow from it, and a claim says only what does." },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "A cite takes `^@` the same way, for one copy or one performance of a titled work." }, works: "zazozon d^@[…] vayebel.", fill: [{ group: "noun", as: "bare" }] },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "A cite takes `^@` the same way, for one copy or one performance of a titled work." }, works: "zazozon d^@<…> vayebel.", fill: [{ group: "noun", as: "bare" }] },
   ],
   summaries: {
     texts: [

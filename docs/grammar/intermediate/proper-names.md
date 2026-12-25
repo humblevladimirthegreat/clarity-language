@@ -194,7 +194,7 @@ On `/x/`, an `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} word
 >
 > "Now, about an Azozon: Alazun sees it."
 
-On `/y/`, an `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} word [calls](/speech-moves#vocative) one bearer of the name, as `/y/` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} calls the named one. It ends in `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, so it calls like any `/y/` word on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; only `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} under `/y/` give a reaction.
+On `/y/`, an `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} word [calls](/speech-moves#vocative) one bearer of the name, as `/y/` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} calls the named one. It ends in `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, so it calls like any name on `/y/`; only `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} under `/y/` give a reaction.
 
 > `yazozoln.`
 >

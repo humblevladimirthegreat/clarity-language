@@ -16,7 +16,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 16 grammar row cites (src/grammar/)
-- #stacked-markers: 2 construction homes, 2 rejections, 30 grammar row cites (src/grammar/)
+- #stacked-markers: 2 construction homes, 2 rejections, 33 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->
 
@@ -192,7 +192,7 @@ A plain label and a label below zero differ in the marker, `re`{data-form=form.n
 >
 > "Azozon sits in room −1."
 
-An error bound is a `/w/` word. It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it. In this sentence it bounds the count `grazal`:
+An error bound is a `/w/` word. It goes right before the number word it bounds and grades that word alone, as any degree word grades the word after it. In this sentence it bounds the count `grazal`:
 
 > `zazozon dogozelx wruabal grazal vayebel.`
 >

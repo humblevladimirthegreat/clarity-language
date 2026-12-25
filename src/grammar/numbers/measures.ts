@@ -284,8 +284,9 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun." }, worksIn: "zogozelx … vowurol.", soWorksIn: "zazozon bozerom … vowurol.", fill: [{ roles: ["adjective"], family: ["number"], notGl: true, plural: false }] },
-    { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The unit root is `oduru` *percentage point*, and the phrase works the same way as *two hours*." }, worksIn: "zuderem bugorum … vabuhom.", soWorksIn: "zuderem bodurum … vabuhom.", fill: [{ roles: ["adjective"], family: ["number"], notGl: true, plural: false }] },
+    { cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun." }, worksIn: "zogozelx … vowurol.", soWorksIn: "zazozon bozerom … vowurol.", fill: [{ group: "number", as: "adjective" }], firstLeavesOut: ["numberResumeUnbound"] },
+    { cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun." }, works: "zazozon … gragel vowurol.", fill: [{ group: "noun", as: "extraNoun" }] },
+    { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The unit root is `oduru` *percentage point*, and the phrase works the same way as *two hours*." }, worksIn: "zuderem bugorum … vabuhom.", soWorksIn: "zuderem bodurum … vabuhom.", fill: [{ group: "number", as: "adjective" }], firstLeavesOut: ["numberResumeUnbound"] },
   ],
   summaries: {
     texts: [

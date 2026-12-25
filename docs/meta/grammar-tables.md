@@ -307,18 +307,50 @@ A row's witness proves one example. A **claim** proves the sentence around it: `
 | `given`, `follows` | the solver says `follows` follows from `given` with every fill |
 | `untestable` | never run: the reason says what about the sentence no parser or solver can check ([when](#claims-untestable)) |
 
-A frame is Ageben text with one gap, `…`, which may stand inside a word: `x… zalazun vezuyol.` with citations as its fill (`roles: []`) puts each under one role letter, so two frames compare a word under two. A fill is a slot as rows write one, or two or more slots in a row, and each word it picks out stands in the gap. With a `set`, a slot's `roots` take that set's jobs alone, so a member it lacks is a type error. A slot of adjectives picks out `gl-` words too, unless it says `notGl`, and a join slot with no `endings` picks out the stand-in words.
+A frame is Ageben text with one gap, `…`, which may stand inside a word: `x… zalazun vezuyol.` with words that have no letter of their own as its fill puts each under one role letter, so two frames compare a word under two.
 
-**What keeps a claim honest.** A claim narrower than its sentence would pass unseen, so a claim fails when:
+**What keeps a claim honest.** A claim that says less than its sentence would pass unseen, so a claim fails when:
 
 - its quote is not one or more whole sentences of the section, so an exception added to the sentence breaks it
-- a fill finds no word to try, or the first of two frames accepts none
+- a fill finds no word to try
 - its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence; a written number (`+25%`) is named by a spoken word that holds it, where `±` stands for either sign and a capital letter for any digits
-- its sentence speaks of a group (*any*, *every*, *all*, *the same … as*) and every fill names one root
+- its sentence says *any*, *every*, *all*, *each*, *no* or *other* of a [group](#claims-groups), and no claim of the sentence has a fill of that group
+- something narrows its fill that neither the sentence nor a rule says ([words left out](#claims-left-out))
+- nobody has [compared](#claims-stamps) it with its sentence as the two stand
 
-No check sees a fill of several roots that is still narrower than its sentence. When a draft fails and you narrow its fill, first ask whether the words you leave out are ones the sentence speaks of: if they are, the claim is false, and [the sentence or the parser](#settling) is what changes.
+When a draft fails, first ask whether a reader of the sentence would try the words that break it. If they would, the claim is false, and [the sentence or the parser](#settling) is what changes, whatever rule refuses them.
 
 **`pending`.** A false claim whose fix is wording changes the sentence, and any row message that says the same. One whose fix would change what the parser accepts or how a form reads keeps its claim, with `pending` and the reason, until the user rules which side changes ([settling a difference](#settling)). When only some words of a group break a claim, a second claim beside the pending one guards those that hold. A pending claim that comes true fails until its mark is taken off.
+
+### Word groups
+<a id="claims-groups"></a>
+
+`src/grammar/word-groups.ts` lists the groups that sentences speak of: nouns, verbs, content words, channels, sake words and the rest. Each has the phrases the pages call it by after *any* or *every* (`noun`), the places its words stand in, and the slot that picks them out. A fill names a group, and with `as` its place when it has several (`{ group: "noun", as: "subject" }`), so *any noun* is tried on the same nouns wherever it stands. The place is no limit: it is the letter the frame needs. A fill may also be two or more picks in a row.
+
+- **A phrase that no group has fails** until you add it to a group's `phrases`, or to `NO_GROUP` when it names no group of words (*any time*, *no longer*). A phrase that two groups have takes a fill of either.
+- **A group holds only words that some sentence takes.** A word that breaks a rule on its own, whatever its place (`enforceWord`, `src/parse/enforce-word.ts`), is in no group, so no claim has to leave it out. `except` takes out the rest.
+- **A slot in place of a group** stands for one word, which is part of the frame, such as `om blazozon` as the one hook tried beside each noun. A slot that finds two words fails.
+
+### Words left out
+<a id="claims-left-out"></a>
+
+A claim that covers less than its group says why, in one of three ways:
+
+- **The sentence says it.** A limit is a slot in the fill's `only`, and `said` quotes the words of the sentence that make it: `only: [{ said: "on `-n`", endings: ["named"] }]`. A limit that leaves only forms the sentence names in backticks needs no `said`. One that leaves no word out fails.
+- **A rule says it.** `leftOut` lists the rejection id of the rule, and every word the parser refuses for that id is left out. A word refused for any other reason breaks the claim, and an id that refuses no word fails. The words that the first of two frames refuses are listed the same way in `firstLeavesOut`.
+- **The solver can't answer.** In a `given` claim, `unanswered` is a list of slots, each with its reason (`why`), for words that the parser takes and the solver does not say *yes* for.
+
+### Reading and comparing a claim
+<a id="claims-reading"></a>
+
+`npm run grammar-rows -- --claims [PAGE]` prints each claim in plain English under its sentence (`src/grammar/claim-reading.ts`), written from the claim alone, with the words each rule leaves out, an example of each, and how many words it tries. A solver's claim is read by the parser alone there.
+
+#### Stamps
+<a id="claims-stamps"></a>
+
+`data/claim-stamps.csv` has a line for each claimed sentence and each group: who compared it and when, and a hash of the sentence and its claims, or of the group's phrases, places and slots. `npm run grammar-rows -- --check` fails on one that has changed since. The words tried are in no hash, so a new root changes none, and a changed group is compared once and not in every claim.
+
+**Who compares.** A reader that did not write the claim: a subagent with a fresh context, given the sentences and their readings and nothing else. It answers *the same*, *the claim says less*, *the claim says more* or *they say different things*, with the words that differ. Fix the claim or the wording, give a changed one to a reader again, then stamp it with `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`.
 
 ### When a sentence is `untestable`
 <a id="claims-untestable"></a>
@@ -335,7 +367,7 @@ Before you write that the solver cannot answer, ask it (`npm run -s reading -- p
 ### The words a claim tries
 <a id="claims-words"></a>
 
-The words come from the word lists and the form tables, never from a page (`src/grammar/claim-words.ts`): every member of the closed sets, number words of each marker, digit count and tail, some with an exponent of its own digits, a few words of each open-ended shape (a compound, a role compound, a lateral, a holder, a reach word, a word with an ability vowel, a feeling word), the dictionary's roots, and each root a fill names, after a number body as a numeric prefix too when the fill has a `body`. A written span is no word of the lists, so a frame writes one, with the gap inside it or beside it (`zalazun d[…] varuyol.`). One word of each **kind** is tried: two words are of one kind when the parser's reading of them differs only in the letters of a root that no row names, is no sake and stands in no frame or fill of the claim. A [retired root](#rows) in its old role is no word, and a hooked join (`zaxar`) is tried only for a slot that names its seam or its hook's vowels, since it stands for a place an earlier phrase names. A slot with `roles: []` picks out words with no role letter: citations and hooks. So a new root needs no edit to a claim. A fill of several slots tries every row of words up to 2,000, and past that each word of a slot beside three words of every other.
+The words come from the word lists and the form tables, never from a page (`src/grammar/claim-words.ts`): every member of the closed sets, number words of each marker, digit count and tail, some with an exponent of its own digits, a few words of each open-ended shape (a compound, a role compound, a lateral, a holder, a reach word, a word with an ability vowel, a feeling word), the dictionary's roots, and each root a fill names, after a number body as a numeric prefix too when the fill has a `body`. A written span is no word of the lists, so a frame writes one, with the gap inside it or beside it (`zalazun d[…] varuyol.`). One word of each **kind** is tried: two words are of one kind when the parser's reading of them differs only in the letters of a root that no row names, is no sake and stands in no frame or fill of the claim. A word that breaks a rule on its own, such as a [retired root](#rows) in its old role, is no word, and a hooked join (`zaxar`) is tried only for a slot that names its seam or its hook's vowels, since it stands for a place an earlier phrase names. A frame that writes `-x` right after its gap (`…x`) is tried only on words with no `-x` of their own. So a new root needs no edit to a claim. A fill of several slots tries every row of words up to 2,000, and past that each word of a slot beside three words of every other.
 
 - **`npm run claims`**, the build's `claims` job, tries every claim the parser answers. It reads no page. It keeps each claim's last pass in `tmp/cache/claims.json`, keyed by the claim, the kinds it tried and what the parser is built from, so a changed claim runs alone and a change to the parser runs every claim.
 - **`npm test`** tries every claim the solver answers (`src/grammar/claims-solved.test.ts`): what `given` says is one turn, and the claim holds when the solver answers *yes* to `follows`. A sentence that says two orders or two words mean the same takes two claims, one each way.

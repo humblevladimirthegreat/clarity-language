@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 19 grammar row cites (src/grammar/)
+- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 21 grammar row cites (src/grammar/)
 - #ordinals: 1 construction home, 6 grammar row cites (src/grammar/)
 - #more-than-one: 1 construction home, 6 grammar row cites (src/grammar/)
 - #beginner-practice: 10 sound-name rows
@@ -59,7 +59,7 @@ To say how many of a thing there are, put a number word after the noun, in the s
 >
 > "There are three cats."
 
-Keep `vuzuvem` when the English is about how many there are. Without it, the count is what the sentence says about the set, as any `/ɡ/` word after a noun is:
+Keep `vuzuvem` when the English is about how many there are. Without it, the count is what the sentence says about the set, as any adjective after a noun is:
 
 > `zogozelx gragel.`
 > z-cat-x | g-three

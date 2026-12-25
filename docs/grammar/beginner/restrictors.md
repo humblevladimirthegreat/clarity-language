@@ -23,11 +23,11 @@ Page shape read by code:
 Sections named by data:
 - #restrictors: 2 grammar row cites (src/grammar/)
 - #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 15 grammar row cites (src/grammar/)
-- #always-hual: 1 construction home, 25 grammar row cites (src/grammar/)
+- #always-hual: 1 construction home, 28 grammar row cites (src/grammar/)
 - #sometimes-anytime-some-other-time: 1 construction home, 13 grammar row cites (src/grammar/)
 - #again: 9 grammar row cites (src/grammar/)
 - #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 11 grammar row cites (src/grammar/)
-- #listed-occasions-open: 12 grammar row cites (src/grammar/)
+- #listed-occasions-open: 14 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 6 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 5 grammar row cites (src/grammar/)
 - #beginner-pick-one: 3 grammar row cites (src/grammar/)

@@ -12,8 +12,8 @@ import type { GrammarFile } from "../types.js";
 export const grammar = {
   file: "src/grammar/joins/lists.ts",
   claims: [
-    { cite: { anchor: "joins.md#right-close", quote: "Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`." }, works: "zazozon … dal vayebel.", fill: [[{ roles: ["object"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }, { roles: ["object"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }]] },
-    { cite: { anchor: "joins.md#right-close", quote: "Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`." }, works: "zazozon vezuyol … bal.", fill: [[{ roles: ["extraNoun"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", notBl: true }, { roles: ["extraNoun"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", notBl: true }]] },
+    { cite: { anchor: "joins.md#right-close", quote: "Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`." }, works: "zazozon … dal vayebel.", fill: [[{ group: "noun", as: "object" }, { group: "noun", as: "object" }]] },
+    { cite: { anchor: "joins.md#right-close", quote: "Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`." }, works: "zazozon vezuyol … bal.", fill: [[{ group: "noun", as: "extraNoun" }, { group: "noun", as: "extraNoun" }]] },
   ],
   constructions: [
     // ---- the join series: one row per series vowel ----

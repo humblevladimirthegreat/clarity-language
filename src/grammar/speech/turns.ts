@@ -734,9 +734,9 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "firm-soft.md#firm-or-soft-act", quote: "In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` says you'd prefer that the other person didn't:" }, works: "yul ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["verb"], root: "owuro", endings: ["concrete"] }] },
-    { cite: { anchor: "firm-soft.md#firm-or-soft-act", quote: "In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` says you'd prefer that the other person didn't:" }, works: "yum ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["verb"], root: "owuro", endings: ["concrete"] }] },
-    { cite: { anchor: "speech-moves.md#vocative", quote: "In the same way, `yalazun guzemel.` is *sleepy Alazun!*." }, works: "yalazun ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }, { roles: ["adjective"], root: "uzeme", endings: ["concrete"], notGl: true }] },
+    { cite: { anchor: "firm-soft.md#firm-or-soft-act", quote: "In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` says you'd prefer that the other person didn't:" }, works: "yul ….", fill: [{ group: "verb" }, { roles: ["verb"], root: "owuro", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "firm-soft.md#firm-or-soft-act", quote: "In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` says you'd prefer that the other person didn't:" }, works: "yum ….", fill: [{ group: "verb" }, { roles: ["verb"], root: "owuro", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "speech-moves.md#vocative", quote: "In the same way, `yalazun guzemel.` is *sleepy Alazun!*." }, works: "yalazun ….", fill: [{ group: "adjective", as: "adjective" }, { roles: ["adjective"], root: "uzeme", endings: ["concrete"], plural: false, notGl: true }] },
     { cite: { anchor: "speech-moves.md#act-word-order", quote: "An act word with another ending, which you'll meet later, takes the same order as the `-l` word with its vowel." }, untestable: "A default order is advice: the parser takes the words of any act in every order." },
   ],
   summaries: {

@@ -20,8 +20,9 @@ import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, 
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, splitTagged, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { headingSummaries } from "../src/lint/agent-summaries.js";
-import { claimsOf, parserOutcome, type FiledClaim } from "../src/grammar/claims.js";
+import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
 import { likenessSentences, quoteProblem, quotes } from "../src/lint/claim-sentences.js";
+import { confirmClaims, readingsWith, sentenceLines, stampLines } from "./lib/grammar-rows-claims.ts";
 import { truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
@@ -133,8 +134,18 @@ const cli = defineCli({
       gathers: true,
       help:
         "the prose sentences that name a form and say one thing works like another (*the same way*, *like any*; src/lint/claim-sentences.ts),\n" +
-        "each with its claims, and those with none, on the pages named (or every stage page), counted per band; a report,\n" +
-        "never a failure. The list goes to tmp/logs/grammar-rows-claims.txt; `npm run claims` tries the claims",
+        "each with its claims in plain English, the words each leaves out by rule and how many it tries, and those with\n" +
+        "none, on the pages named (or every stage page), counted per band; a report, never a failure. The list goes to\n" +
+        "tmp/logs/grammar-rows-claims.txt; `npm run claims` tries the claims",
+    },
+    "confirm-claims": {
+      type: "string",
+      value: "PAGE|PAGE#ID|group:ID",
+      gathers: true,
+      help:
+        "confirm a claimed sentence or a word group once a reader that did not write its claims has compared them: prints\n" +
+        "each new or changed one of the page, section or group named, its claims in plain English, and stamps it in\n" +
+        "data/claim-stamps.csv; written by `agent` in a Claude Code session, else `user`",
     },
     "form-triggers": {
       type: "string",
@@ -287,6 +298,7 @@ export type Args = {
   from?: string;
   rulings?: true;
   confirm?: string[];
+  confirmClaims?: string[];
   bareConfirms?: true;
   impact?: string[];
   trait?: string;
@@ -310,6 +322,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags.from !== undefined) args.from = flags.from;
   if (args.from && !args.adoptExamples && !args.addVerdicts) throw new ArgError("--from goes with --adopt-examples or --add-verdicts");
   if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
+  if (flags["confirm-claims"]) args.confirmClaims = flags["confirm-claims"];
   if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.impact) args.impact = flags.impact;
   if (flags.trait !== undefined) args.trait = flags.trait;
@@ -320,7 +333,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
   // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.claims, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.bareConfirms, args.impact];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.claims, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.confirmClaims, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -392,11 +405,13 @@ function runCheck(names: string[]): boolean {
   });
   if (claims.length) console.log(`grammar-rows --check: ${claims.length} claim(s), ${quotesWrong.length} whose quote is wrong`);
   printList("claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", quotesWrong);
+  const unstamped = files.length === GRAMMAR_SOURCES.length ? stampLines(claimsOf(GRAMMAR_SOURCES)) : [];
+  printList("claims and word groups to compare with what the pages say, by a reader that did not write them, then `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`:", unstamped);
   const truths = truthRules(GRAMMAR_SOURCES.filter(({ file }) => files.some((f) => f.file === file)));
   const truthsWrong = truthFindings(truths, parserOutcome(tables), readPage);
   console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s)`);
   printList("truth rules that do not hold together (docs/meta/solver.md#truth-check):", truthsWrong);
-  return findings.length === 0 && quotesWrong.length === 0 && truthsWrong.length === 0;
+  return findings.length === 0 && quotesWrong.length === 0 && unstamped.length === 0 && truthsWrong.length === 0;
 }
 
 /**
@@ -552,16 +567,11 @@ function runSummaries(names: string[]): void {
   console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
 }
 
-/** What a claim is, for the list: its kind and what it tries, or why nothing can. */
-function claimLine({ file, claim }: FiledClaim): string {
-  const { cite: _, ...said } = claim;
-  return `${"untestable" in claim ? "untestable" : claim.pending !== undefined ? "pending" : "claim"} (${file}): ${JSON.stringify(said)}`;
-}
-
 /** `--claims`: each sentence that says one thing works like another, on the pages named (or every stage page), with its claims. A report. */
 function runClaimsList(names: string[]): boolean {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
   const claims = claimsOf(GRAMMAR_SOURCES);
+  const read = readingsWith(GRAMMAR_FILES, loadDefaultTables());
   const lines: string[] = [];
   const bands = new Map<string, { sentences: number; none: number }>();
   for (const page of pages) {
@@ -571,7 +581,7 @@ function runClaimsList(names: string[]): boolean {
       const own = claims.filter(({ claim }) => quotes(claim, sentence));
       band.sentences++;
       if (own.length === 0) band.none++;
-      lines.push([`${sentence.anchor}${own.length ? "" : " NO CLAIM"}`, `    ${sentence.text.replace(/\s+/g, " ")}`, ...own.map((c) => `    ${claimLine(c)}`)].join("\n"));
+      lines.push(sentenceLines(sentence, own, read));
     }
   }
   for (const [band, n] of bands) console.log(`grammar-rows --claims ${band}: ${n.sentences} sentence(s) that say one thing works like another, ${n.none} with no claim`);
@@ -1158,6 +1168,7 @@ function runArgs(args: Args): void {
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.teaching) ok = runTeaching(args.teaching) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;
+  if (args.confirmClaims) confirmClaims(claimsOf(GRAMMAR_SOURCES), args.confirmClaims, stampWriter(process.env), new Date().toISOString().slice(0, 10), readingsWith(GRAMMAR_FILES, loadDefaultTables()));
   if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;

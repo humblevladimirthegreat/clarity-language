@@ -37,7 +37,7 @@ export const grammar = {
         { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." },
         { anchor: "predication.md#classification", quote: "A kind word followed by a quality is the case above: the last `/ɡ/` word is the predicate, so the kind word only describes the noun." },
         { anchor: "predication.md#existence", quote: "A new noun, such as a common noun on `-l`, also introduces its thing, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:" },
-        { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any `/ɡ/` word after a noun is:" },
+        { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any adjective after a noun is:" },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "You already say what kind something is by putting the kind on `/ɡ/` after the name." },
       ],
       agentText: [
@@ -294,9 +294,9 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon hual ….", follows: "zazozon … hual.", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }, { roles: ["adjective"], root: "odoze", endings: ["concrete"], plural: false, notGl: true }] },
-    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon … hual.", follows: "zazozon hual ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }, { roles: ["adjective"], root: "odoze", endings: ["concrete"], plural: false, notGl: true }] },
-    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon godozel ….", follows: "zazozon … godozel.", fill: [{ roles: ["adverb"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon hual ….", follows: "zazozon … hual.", fill: [{ group: "adjective", as: "adjective" }, { roles: ["adjective"], root: "odoze", endings: ["concrete"], plural: false, notGl: true }] },
+    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon … hual.", follows: "zazozon hual ….", fill: [{ group: "adjective", as: "adjective" }, { roles: ["adjective"], root: "odoze", endings: ["concrete"], plural: false, notGl: true }] },
+    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon godozel ….", follows: "zazozon … godozel.", fill: [{ group: "adverb" }] },
   ],
   summaries: {
     texts: [

@@ -22,6 +22,7 @@ export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 export type { JobId, SetName } from "./sets.generated.js";
 import type { ClosedPronounJob, JobId, ParserWordEndingConstructionsJob, SetName } from "./sets.generated.js";
 import type { SetJobs } from "./jobs.generated.js";
+import type { WORD_GROUPS } from "./word-groups.js";
 /** The id of a function kept in an engine's code, registered under the row that names it. */
 export type FnName = string;
 
@@ -209,7 +210,7 @@ export type Slot = {
   /** The word is a writing span opened by one of these brackets (`[` in `d[azozon`). */
   bracket?: WritingBracket[];
   /**
-   * A seam the word carries (`x` holder seam, `th` reach seam), or a hooked join's seam by its hook's ending (`rx` in
+   * A seam the word carries (`x` holder seam, `th` a viewpoint lateral's), or a hooked join's seam by its hook's ending (`rx` in
    * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).
    */
   seam?: string;
@@ -1369,19 +1370,56 @@ export type WordSlot =
   | { [S in keyof SetJobs]: Omit<WordFields, "set" | "root" | "roots"> & { set: S; root?: SetJobs[S]; roots?: readonly SetJobs[S][] } }[keyof SetJobs]
   | (Omit<WordFields, "set"> & { set?: never });
 
+/** Where a frame puts a word: under a role letter, as a hosted `bl-` word, as a `gl-` word before its noun, or `bare`, with no letter of its own (a citation, a hook, or a word after a letter the frame writes: `x…`). */
+export type Place = Pos | "hosted" | "beforeNoun" | "bare";
+
+/**
+ * A group of words that sentences speak of (src/grammar/word-groups.ts), so that *any noun* is tried on the same nouns
+ * wherever it stands. It holds only words that some sentence takes: a word refused wherever it stands is in `except`.
+ */
+export type WordGroup = {
+  /** What the pages call it after *any*, *every*, *all*, *each*, *no* or *other* (`noun`, `` `/th/` word ``). */
+  phrases: readonly string[];
+  /** Where its words stand: a pick says which (`as`), unless there is one. */
+  places: readonly Place[];
+  /** The slot that picks its words out, whatever the place. */
+  pick: WordSlot;
+  /** Words `pick` takes in that belong to no sentence, or to another group. */
+  except?: readonly WordSlot[];
+};
+
+/** A word group, by its id. */
+export type GroupId = keyof typeof WORD_GROUPS;
+
+/** What narrows a group in one claim: a slot, and the words of the claim's sentence that say so. A limit that leaves only forms the sentence names in backticks needs no `said`. */
+export type Limit = WordSlot & { said?: string };
+
+/** The words of a group in one place of the frame, `only` those its limits leave. */
+export type GroupPick = { [G in GroupId]: { group: G; as?: (typeof WORD_GROUPS)[G]["places"][number]; only?: readonly Limit[] } }[GroupId];
+
+/** A word in a frame's gap: any of a group, or one word, which its slot picks out alone and which is part of the frame. */
+export type WordPick = GroupPick | WordSlot;
+
 /** What goes in a frame's gap: one word, or two or more in a row. */
-export type Fill = WordSlot | readonly [WordSlot, WordSlot, ...WordSlot[]];
+export type Fill = WordPick | readonly [WordPick, WordPick, ...WordPick[]];
+
+/** Words of a claim's fills that the parser takes and the solver can't answer for, with the reason. */
+export type Unanswered = WordSlot & { why: string };
+
+/** What a claim the build tries holds beside its frames: `leftOut` lists the rules whose refusals leave a word out. */
+type Tried = { fill: Fill[]; leftOut?: RejectionId[]; pending?: string };
 
 /**
  * What a sentence of a page says of the grammar, as data the build runs (src/grammar/claims.ts). `cite` quotes the
- * whole sentence, or several that follow each other. `pending` keeps a claim that is false until the user rules which
- * side changes, with the reason; a pending claim that comes true fails.
+ * whole sentence, or several that follow each other. A word the parser refuses breaks the claim, unless the refusal is
+ * by a rule `leftOut` lists, or for the first of two frames `firstLeavesOut`. `pending` keeps a claim that is false
+ * until the user rules which side changes, with the reason; a pending claim that comes true fails.
  */
 export type Claim = { cite: Cite } & (
-  | { works: Frame; fill: Fill[]; pending?: string }
-  | { refused: Frame; by: RejectionId; fill: Fill[]; pending?: string }
-  | { worksIn: Frame; soWorksIn: Frame; fill: Fill[]; pending?: string }
-  | { given: Frame; follows: string; fill: Fill[]; pending?: string }
+  | ({ works: Frame } & Tried)
+  | ({ refused: Frame; by: RejectionId } & Tried)
+  | ({ worksIn: Frame; soWorksIn: Frame; firstLeavesOut?: RejectionId[] } & Tried)
+  | ({ given: Frame; follows: string; unanswered?: Unanswered[] } & Tried)
   | { untestable: string }
 );
 

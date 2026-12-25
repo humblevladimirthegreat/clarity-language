@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { comparedNow, confirmed, stampState } from "../../src/grammar/claim-stamps.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
 import { parserOutcome, type Engine, type FiledClaim } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES } from "../../src/grammar/index.js";
@@ -16,7 +17,7 @@ const tables = loadDefaultTables();
 const roots = namedRoots(GRAMMAR_FILES);
 const claim = (works: string): FiledClaim => ({
   file: "src/grammar/topic.ts",
-  claim: { cite: { anchor: "topic.md#topic", quote: "It takes a hook." }, works, fill: [{ roles: ["adjective"], notGl: true, endings: ["concrete"], reading: ["ordinary"], family: ["content"] }] } as Claim,
+  claim: { cite: { anchor: "topic.md#topic", quote: "It takes a hook." }, works, fill: [{ group: "adjective", as: "adjective" }] } as Claim,
 });
 const CLAIMS = [claim("zodozel … vezuvel."), claim("zazozon … vowurol.")];
 
@@ -43,6 +44,9 @@ test("a claim is tried again only when something it depends on changed", () => {
   const grown: ClassifyTables = { ...tables, published: new Map([["agubedo", { ...row, root: "agubedo" }], ...tables.published]) };
   assert.ok(root !== "agubedo" && !tables.published.has("agubedo"));
   assert.equal(run(CLAIMS, first.passes, { on: grown }).asked, 0);
+  // Nor does it unsettle a stamp, which holds no word tried.
+  const { stamps } = confirmed(comparedNow(CLAIMS), [], ["topic.md"], "agent", "2026-12-24");
+  assert.deepEqual(stampState(comparedNow(CLAIMS), stamps).stale, []);
   // A change to the parser runs every claim.
   assert.equal(run(CLAIMS, first.passes, { parser: "q" }).ran.length, 2);
 });

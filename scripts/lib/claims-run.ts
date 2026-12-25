@@ -9,7 +9,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { PoolOptions } from "../../src/grammar/claim-words.js";
-import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, sentenceProblems, tryClaim, type Engine, type FiledClaim } from "../../src/grammar/claims.js";
+import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, tryClaim, type Engine, type FiledClaim } from "../../src/grammar/claims.js";
+import { sentenceProblems } from "../../src/grammar/claim-checks.js";
 import type { GrammarFile } from "../../src/grammar/types.js";
 import { inGrammarLiteralScope } from "../../src/lint/grammar-literals.js";
 import { scanGraph, scanImports } from "./test-imports.ts";

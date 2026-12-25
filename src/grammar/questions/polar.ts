@@ -346,9 +346,10 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "polar-inventory.md#polar-endings", quote: "The `ua` words reject what the question assumes, and they take the same three endings." }, works: "yel zazozon vowurol ul blohahal. ….", fill: [{ set: "closed.polar", roots: ["notApplicable", "complicated", "notApplicableForNow"] }, { set: "closed.polar", roots: ["no", "thinkNot", "noForNow", "yes", "thinkSo", "yesForNow"] }] },
-    { cite: { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." }, works: "zazozon vowurol. yel ….", fill: [{ set: "closed.polar" }] },
-    { cite: { anchor: "polar-inventory.md#check-backs", quote: "Soft `yem` asks more gently (`yom vowurol zayan. yem yael.` *Let's walk, if that's okay?*), and the other polar words and endings make check-backs the same way." }, works: "yom vowurol zayan. yem ….", fill: [{ set: "closed.polar" }] },
+    { cite: { anchor: "polar-inventory.md#polar-endings", quote: "The `ua` words reject what the question assumes, and they take the same three endings." }, works: "yel zazozon vowurol ul blohahal. ….", fill: [{ group: "polarWord", only: [{ said: "The `ua` words", set: "closed.polar", roots: ["notApplicable", "complicated", "notApplicableForNow"] }] }] },
+    { cite: { anchor: "polar-inventory.md#polar-endings", quote: "The `ua` words reject what the question assumes, and they take the same three endings." }, untestable: "What a question assumes, and that the word rejects it: no question of the solver asks it." },
+    { cite: { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." }, works: "zazozon vowurol. yel ….", fill: [{ group: "polarWord" }] },
+    { cite: { anchor: "polar-inventory.md#check-backs", quote: "Soft `yem` asks more gently (`yom vowurol zayan. yem yael.` *Let's walk, if that's okay?*), and the other polar words and endings make check-backs the same way." }, works: "yom vowurol zayan. yem ….", fill: [{ group: "polarWord" }] },
   ],
   summaries: {
     texts: [

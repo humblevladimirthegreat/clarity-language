@@ -262,7 +262,7 @@ export const grammar = {
       partner: { side: "after", need: "required", adjacent: true, slot: { roles: ["adjective", "adverb"], family: ["number"], body: { markers: ["ra", "ru"], digits: { min: 1 } } } },
       status: "allowed",
       cite: [
-        { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any degree word grades the word after it." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "The number after the bound is a count or an amount with digits, on `/ɡ/` or on `/h/`." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun." },
       ],
@@ -572,8 +572,11 @@ export const grammar = {
     pending: [],
   },
   claims: [
-    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx … grazal vayebel.", fill: [{ roles: ["nextDescriber"], family: ["number"], body: { markers: ["rua"], plain: true, digits: { min: 1 } }, endings: ["concrete"], plural: false }] },
-    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx wruabal … vayebel.", fill: [{ roles: ["adjective"], family: ["number"], body: { markers: ["ra", "ru"], plain: true, digits: { min: 1 } }, endings: ["concrete"], plural: false, notGl: true }] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any degree word grades the word after it." }, works: "zazozon dogozelx … grazal vayebel.", fill: [{ group: "errorBound" }], leftOut: ["numberResumeUnbound", "boundPointsHost"] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any degree word grades the word after it." }, works: "zogozelx … gradoyol vowurol.", fill: [{ group: "errorBound" }], leftOut: ["numberResumeUnbound"] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any degree word grades the word after it." }, works: "zazozon dogozelx wruabal … vayebel.", fill: [{ group: "signedNumber", as: "adjective" }], leftOut: ["numberResumeUnbound"] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any degree word grades the word after it." }, works: "zazozon … gelazem vowurol.", fill: [{ group: "degreeWord", as: "nextDescriber" }] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any degree word grades the word after it." }, untestable: "That the bound grades the number word and nothing else is what does not follow from it, and a claim says only what does." },
   ],
   summaries: {
     texts: [

@@ -18,9 +18,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #families-by-shape: 17 grammar row cites (src/grammar/)
+- #families-by-shape: 18 grammar row cites (src/grammar/)
 - #ordinary-compound-order: 9 grammar row cites (src/grammar/)
-- #which-family-is-this: 17 grammar row cites (src/grammar/)
+- #which-family-is-this: 19 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- compound-families.md
 -->
 
@@ -108,7 +108,7 @@ The families on this page come from two seams, and each seam has one meaning. Wh
 
 - After a [sake root](/sakes#sake-inventory), a vowel says how something stands toward the sake: a [sake](/sakes) word, the root, `th`{data-form=form.wordMark.reachSeam}, a vowel and the ending.
 - After any other root, a vowel or a stacked pair says how far the label holds: a [label reach](/label-seams#reach-vowels) word such as `gonumuthul`.
-- After any other root, a root says whose facing the root is measured from: a [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) such as `gewuhothazozon`, where the root is Azozon's name.
+- After a direction root, a root says whose facing the direction is measured from: a [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) such as `gewuhothazozon`, where the root is Azozon's name.
 
 Three cases differ from these meanings, and each is fixed by its own root or shape:
 
