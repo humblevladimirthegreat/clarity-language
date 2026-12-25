@@ -4,10 +4,12 @@
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { thing } from "./read-context.js";
-import { type EventPart, type ListTerm, memberList, unnamedMember } from "./steps.js";
+import { match } from "./match.js";
+import { type EventPart, type ListTerm, eventPart, memberList, unnamedMember } from "./steps.js";
 import { isNamed, roleLists, ways } from "./translate-closed.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { bareFrames, claimTerms, placeOf, replaceTerm, str } from "./translate-helpers.js";
+import { sites } from "./translate-hinge-members.js";
 import { softWeOf } from "./translate-soft-we.js";
 import { noJoinRow } from "./translate-steps.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
@@ -97,6 +99,34 @@ export function fillers(tr: Translator): void {
     tr.fromRow(ctx, 96, { values: { M: filled, T: source } });
     poolClaim(tr, event, filled, claim, 1);
     tr.lines.push(...ctx.out);
+  }
+}
+
+/** Whether two pointers point at one part of one event. */
+const samePart = (a: EventPart | undefined, b: EventPart | undefined): boolean => !!a && !!b && !a.share && !b.share && a.event.id === b.event.id && a.part === b.part && a.reach === b.reach;
+
+/**
+ * Whoever filled a part of an event that a closed list of one gives to nobody else is that one: after *just Azozon
+ * walked* and *he was walked*, whoever did it is Azozon (joins.md#join-endings), so every claim of them is his too.
+ */
+export function onlyFiller(tr: Translator): void {
+  for (const t of [...tr.templates]) {
+    const { list, leftovers } = t;
+    if (!t.named || t.sign > 0 || t.ctx.wrap || list.kind !== "list" || leftovers?.length !== 1) continue;
+    for (const [text, { event, part, term }] of tr.fillers) {
+      const did: Claim = { ...event.claim, roles: { ...event.claim.roles, [part]: term } };
+      const source = tr.plainTerms.get(event.id);
+      if (!source || !match(replaceTerm(t.matched ?? t.claim, list, term), did, sites(tr, t.ctx.reading.id, event.id))) continue;
+      const out: string[] = [];
+      for (const [said, { reading, claim }] of [...tr.terms]) {
+        const theirs = claimTerms(claim).filter((c) => samePart(eventPart(c), eventPart(term)));
+        if (!theirs.length) continue;
+        const one = said.split(text).join(leftovers[0]!);
+        for (const [from, to] of [[said, one], ...(tr.denied.has(said) ? [[`neg(${said})`, `neg(${one})`]] : [])] as const) tr.rule({ ...t.ctx, out }, to!, [source, from!].map((p) => ({ atom: `holds(${p})`, premise: p })));
+        poolClaim(tr, tr.byId.get(reading) ?? event, one, theirs.reduce((c, them) => replaceTerm(c, them, list.members[0]!), claim), tr.denied.has(said) ? -1 : 1);
+      }
+      tr.lines.push(...out);
+    }
   }
 }
 

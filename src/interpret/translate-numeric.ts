@@ -107,7 +107,8 @@ function countsOver(t: Term, most: number): boolean {
 /**
  * A set of more than a closed list lets in, shut out (joins.md#join-endings): *just Azozon walks* and *two police walk*
  * clash, whoever the police are, and *exactly one of Azozon and Alazun, and nobody else* lets in one. A list with a word
- * for a group in it (`-x`) names no number of people.
+ * for a group in it (`-x`) names no number of people. A set of as many as an *and/or* list names is all of them: *Azozon
+ * and/or Alazun walks, and nobody else* and *two police walk* say that both do.
  */
 export function shutOutCounts(tr: Translator): void {
   for (const t of tr.templates) {
@@ -116,10 +117,17 @@ export function shutOutCounts(tr: Translator): void {
     if (list.members.some((m) => m.kind !== "thing" || m.head.plural)) continue;
     const most = list.values["series"] === SERIES.orExactlyOne ? 1 : new Set(t.leftovers).size;
     for (const [text, term] of [...tr.individuals]) {
-      if (!text.startsWith("nm(") || !countsOver(term, most)) continue;
+      const over = countsOver(term, most);
+      if (!text.startsWith("nm(") || !(over || (list.values["series"] === SERIES.andOr && countsOver(term, most - 1)))) continue;
       const out: string[] = [];
-      const subst = new Map(t.ctx.subst).set(list, { text, term });
-      const claim = tr.claim(t.claim, { ...t.ctx, subst, asserted: false });
+      const of = (who: { text: string; term: Term }): string => tr.claim(t.claim, { ...t.ctx, subst: new Map(t.ctx.subst).set(list, who), asserted: false });
+      const claim = of({ text, term });
+      if (!over) {
+        const premise = tr.w(t.ctx, claim);
+        list.members.forEach((m, i) => tr.rule({ ...t.ctx, out }, tr.w(t.ctx, of({ text: t.leftovers![i]!, term: m })), [{ atom: `holds(${premise})`, premise }]));
+        tr.lines.push(...out);
+        continue;
+      }
       tr.rule({ ...t.ctx, out }, tr.w(t.ctx, `neg(${claim})`), []);
       poolClaim(tr, t.ctx.reading, claim, replaceTerm(t.matched ?? t.claim, list, term), -1);
       tr.lines.push(...out);

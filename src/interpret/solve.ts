@@ -104,9 +104,9 @@ export function openReadings(program: string): Set<string> {
 /**
  * `fired` ids of generic rules that are not readings: a requirement's permission (R2-8), an act against a ban (R2-9), a
  * ban's denied permission (permission-consent.md#permission), a place below the top's denied top (D22), the act an
- * ability is of (row 61), what *always* and *never* say of a stage (row 72).
+ * ability is of (row 61), what *always* and *never* say of a stage (row 72), who an act puts at a place (row 92).
  */
-const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able", "stage"]);
+const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able", "stage", "placed"]);
 
 /** Walk from conclusions back through `fired` and `used` to the readings that produced them. */
 export function explain(model: Model, start: readonly string[], ctx: Context): { because: string[]; switches: SolveSwitch[] } {

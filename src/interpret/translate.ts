@@ -38,7 +38,7 @@ import { readingFrames } from "./translate-frames.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { whileBeside } from "./translate-while.js";
-import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, openlyExcepted, resumedDetails, talkOf, talkRules, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
+import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, talkRules, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, only, zoneParts } from "./translate-holder.js";
@@ -51,7 +51,7 @@ import { ABILITY_TITLE, abilityDetail, abilityOf, abilitySection, abilityTermFra
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaimsOf, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-closed.js";
-import { type Filler, fillers, nobody, noteFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
+import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, underNo, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
 import { bareCtx, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
@@ -74,6 +74,7 @@ import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
+import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
@@ -188,6 +189,8 @@ export class Translator {
   /** Each verb a claim is written with, by its functor (a verb with a reach by its plain one's), and the closed verb lists that deny the others. */
   readonly verbs = new Map<string, Term>();
   readonly closedVerbs: ClosedVerb[] = [];
+  /** The places row 92's rules read, each as its detail is written: an act done at one puts its doer there ({@link placedSection}). */
+  readonly places = new Set<string>();
   /** The closed lists whose rules shut out the others, and whoever a claim leaves unnamed (translate-unnamed.ts). */
   readonly closed = new Set<Term>();
   readonly unnamed: Unnamed[] = [];
@@ -1567,8 +1570,14 @@ export class Translator {
     templateClaims(this);
     closedVerbs(this);
     shutOut(this);
+    onlyFiller(this);
     shutOutCounts(this);
     everyHingeMembers(this);
+    // A slot meets a claim as the pool keeps one: what a word points back to in place of the word (*Alazun or Ahelan says so*).
+    for (const s of this.slots.values()) {
+      const reading = this.byId.get(s.reading);
+      if (reading) s.claim = pooled(this, s.claim, reading);
+    }
     const fits = fitLines(this);
     const heads = headLines(this);
     const numbers = numberLines(this);
@@ -1582,6 +1591,7 @@ export class Translator {
       ...section(VIEW_SAY_TITLE, [...this.wraps.values()].some((w) => sayOf(w) && w.kind === "view") ? VIEW_SAY : []),
       ...section(ABILITY_TITLE, abilitySection(this)),
       ...section(STAGE_TITLE, stageSection(this)),
+      ...section(PLACED_TITLE, placedSection(this)),
       ...section("Switches.", switches),
       "",
       ...withdrawn(this.lines, this.withdrawn),

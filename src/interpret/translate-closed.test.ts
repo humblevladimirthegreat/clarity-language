@@ -53,6 +53,13 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check(["zebayolx gradol vowurol."], { "zazozon zal vowurol.": "no", "zazozon zalazun zal vowurol.": "unknown", "zazozon zalazun zel vowurol.": "no" });
   });
 
+  it("so a set of as many as an *and/or* list names is all of them (joins.md#join-endings)", async () => {
+    for (const said of [["zazozon zalazun zael vowurol.", "zebayolx gradol vowurol."], ["zebayolx gradol vowurol.", "zazozon zalazun zael vowurol."]]) await check(said, { "zazozon vowurol.": "yes", "zalazun vowurol.": "yes", "zahelan vowurol.": "no" });
+    await check(["zebayolx gradol vowurol.", "zazozon zalazun zaem vowurol."], { "zazozon vowurol.": "unknown" });
+    await check(["zebayolx gradol vowurol.", "zazozon zalazun zahelan zael vowurol."], { "zazozon vowurol.": "unknown" });
+    await check(["zebayolx gradol vozuyel.", "zazozon zalazun zael vowurol."], { "zazozon vowurol.": "unknown" });
+  });
+
   it("in each clause of a *because*, which claims both (because-and-iff.md#choosing-a-hinge)", async () => {
     await check(["zazozon vowurol thahum blarl zalazun zal vozuyel."], { "zazozon vozuyel.": "no", "zalazun vozuyel.": "yes", "zalazun vowurol.": "unknown" });
     await check(["zazozon zalazun zael vowurol thahum blarl zahelan vozuyel."], { "zalon vowurol.": "no", "zazozon vowurol.": "unknown", "zahelan vowurol.": "no" });

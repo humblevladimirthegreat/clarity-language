@@ -1,5 +1,6 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
 import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { isPlaceHook } from "./translate-at-place.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
@@ -273,6 +274,7 @@ function boundClaim(tr: Translator, bound: UniversalSetOf<92>, list: Term, ctx: 
   // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
   const hook = writtenAs(bound.join, bound.relation);
   const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [hook], values: {}, hosted: bound.landmark };
+  if (isPlaceHook(detail)) tr.places.add(tr.detail(detail, { ...ctx, asserted: false }));
   return tr.claim({ roles: { subject: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }
 

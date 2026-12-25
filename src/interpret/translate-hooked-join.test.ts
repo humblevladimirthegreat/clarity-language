@@ -34,12 +34,27 @@ describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooke
     const t = tr(...story);
     assert.deepEqual(t.left, []);
     assert.deepEqual(rules(t.program, 2), ['ezuve(z(X)) :- holds(be(z(X),w(dt("hookJob:extraNoun","el",uzaha,w))))']);
-    // Sitting at the school is where the event happens, not that Alazun is there now: the set is the members at the landmark.
-    assert.equal(await ask(story, "zalazun vezuvel."), "unknown");
+    // Alazun sits at the school, so she is one of the ones there, and Azozon, at the house, is not.
+    assert.equal(await ask(story, "zalazun vezuvel."), "yes");
+    assert.equal(await ask(story, "zazozon vezuvel."), "unknown");
     const placed = ["zazozon el blohahal.", "zalazun el bluzahal.", "zerxual vezuvel."];
     assert.equal(await ask(placed, "zalazun vezuvel."), "yes");
     assert.equal(await ask(placed, "zazozon vezuvel."), "unknown");
     assert.equal(await ask(["zazozon al blohahal.", "zarxual vezuvel."], "zazozon vezuvel."), "yes");
+  });
+
+  it("whoever does something at the place is there (in-clause-hooks.md#hook-resume)", async () => {
+    const at = async (said: string, asked = "zalazun vowurol.") => ask(["zexual blohahal vowurol.", said], asked);
+    assert.equal(await at("zazozon vowurol el blohahal. zalazun vozuyel er."), "yes");
+    assert.equal(await at("zalazun zazozon zal huzugom vozuyel el blohahal."), "yes");
+    assert.equal(await at("zazozon abam zalazun vozuyel el blohahal."), "yes");
+    assert.equal(await ask(["zexual blohahal vowurol el blohahal.", "zalazun vozuyel er."], "zalazun vowurol."), "yes");
+    assert.equal(await ask(["zexual blohahal vowurol vul.", "zalazun vozuyel el blohahal."], "zalazun vowurol."), "no");
+    // Not one who is elsewhere or near it, nor one whose act there is denied, someone's view, only possible, almost done or at another time.
+    for (const said of ["zalazun vozuyel el bluzahal.", "zalazun vozuyel em blohahal.", "zalazun vozuyel vul el blohahal.", "zalazun vozuyel el blohahal theyomazahel.", "zalazun vozuyexal el blohahal.", "zalazun hruwul vozuyel el blohahal.", "zalazun hal vozuyel el blohahal.", "zalazun h_-1 vozuyel el blohahal."]) assert.equal(await at(said), "unknown", said);
+    // A path's landmark is no place the act is done at, and with no such set the program says nothing of who is there.
+    assert.equal(await ask(["zuxual blohahal vowurol.", "zalazun vozuyel ul blohahal."], "zalazun vowurol."), "unknown");
+    assert.doesNotMatch(tr("zalazun vozuyel el blohahal.").program, /placed/);
   });
 
   it("an open hooked join, a SHARED kind after the landmark and items before the join have no row yet", () => {
