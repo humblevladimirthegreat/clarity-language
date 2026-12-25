@@ -78,7 +78,7 @@ export function landingEdits(candidate: Candidate, base: FormInventory): Landing
 export function landingMap(candidate: Candidate, base: FormInventory): FormsMap {
   const from = readSpellingInventory();
   const to = { sets: movedInventory(candidate, base).sets as Record<string, Record<string, string>>, overlays: from.overlays };
-  return formsMap(candidate.name, "", from, to, () => partIndex(formsCorpus().map((item) => item.text)));
+  return formsMap(candidate.name, "", from, to, (parser) => partIndex(formsCorpus().map((item) => item.text), parser));
 }
 
 /** What the closed-form retie would respell for a candidate: its walk under the candidate's map, nothing written or printed. */

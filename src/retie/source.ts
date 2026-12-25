@@ -11,6 +11,7 @@ import { classifyAgebenSpan } from "../lint/ageben-docs.js";
 import { fillSelf } from "../learner-name.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { nameLabel } from "../forms/name-labels.js";
+import type { WordParser } from "../forms/word.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWord } from "../parse/try-parse.js";
@@ -450,8 +451,8 @@ function keepFileConsistent(results: LiteralResult[], ctx: SourceRetieContext): 
   }
 }
 
-function isHook(word: string): boolean {
-  return tryParseWord(word)?.family.kind === "hook";
+function isHook(word: string, parser?: WordParser): boolean {
+  return tryParseWord(word, parser)?.family.kind === "hook";
 }
 
 function isEnglish(word: string, ctx: Pick<SourceRetieContext, "english">): boolean {
@@ -463,16 +464,16 @@ function isEnglish(word: string, ctx: Pick<SourceRetieContext, "english">): bool
  * English word, or (in a test) one word with a role letter (`zazawan`). Any other one-word
  * literal may be a key or an English label (`"ageben"`, `"one"`), so it is only reported.
  */
-export function rewritableClass(body: string, isTest: boolean, ctx: Pick<SourceRetieContext, "english">): string | undefined {
+export function rewritableClass(body: string, isTest: boolean, ctx: Pick<SourceRetieContext, "english">, parser?: WordParser): string | undefined {
   const cls = classifyAgebenSpan(fillSelf(body));
   if (!REWRITE_CLASSES.has(cls)) return undefined;
   // A lone letter is a role letter (`b_#22,7`, `g+3`), not the English word list's `b`.
   // Hooks (`ol`, `al`) are closed Ageben forms even where the English list has them.
-  const words = (body.match(/(?<![A-Za-z])[a-z]+(?![A-Za-z])/g) ?? []).filter((word) => word.length > 1 && !isHook(word));
+  const words = (body.match(/(?<![A-Za-z])[a-z]+(?![A-Za-z])/g) ?? []).filter((word) => word.length > 1 && !isHook(word, parser));
   if (words.some((word) => isEnglish(word, ctx))) return undefined;
   if (cls !== "word") return cls;
   if (!isTest) return undefined;
-  return tryParseWord(body.trim().replace(/[.?!,]$/, ""))?.pos !== undefined ? cls : undefined;
+  return tryParseWord(body.trim().replace(/[.?!,]$/, ""), parser)?.pos !== undefined ? cls : undefined;
 }
 
 /** Report old-root spellings left in a literal (`written`: words the retie just produced, already new). */

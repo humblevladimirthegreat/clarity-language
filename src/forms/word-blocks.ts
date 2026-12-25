@@ -63,11 +63,13 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
     // A hooked join's hook before the seam, each written form to its text, longest first: every hook the hook sets
     // hold whose ending, as the tree or the inventory spells the hook, is one a hooked join's hook takes
     // (JOINED_HOOK_ENDINGS), the seam standing for the concrete one (hooked-joins.md#hooked-joins), so a named hook an
-    // inventory spells as the concrete one reads as its text, which no join takes. A hook no set holds falls through to
-    // the composed rule after the block.
+    // inventory spells as the concrete one reads as its text, which no join takes. Two sets that spell one hook alike may
+    // give it two texts, while the tree has moved one of the sets only: the first is written, since the word's members
+    // are read by its spelling (`readHookMembers`, word.ts). A hook no set holds falls through to the composed rule after
+    // the block.
     name: "HookedJoinHook",
     render: (inventory) => {
-      const hooks = new Map<string, string>();
+      const hooks = new Map<string, { spelling: string; text: string }>();
       const concrete = memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete, inventory);
       for (const table of codeSets("hook")) {
         for (const { spelling, job } of longestFirst(inventory, table)) {
@@ -77,11 +79,11 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
           if (!endings.some((ending) => JOINED_HOOK_ENDINGS.has(ending))) continue;
           const written = writtenHookForm(spelling, concrete);
           const was = hooks.get(written);
-          if (was !== undefined && was !== text) throw new Error(`word grammar: the hooks ${was} and ${text} are both written ${written}`);
-          hooks.set(written, text);
+          if (was !== undefined && was.spelling !== spelling) throw new Error(`word grammar: the hooks ${was.spelling} and ${spelling} are both written ${written}`);
+          if (was === undefined) hooks.set(written, { spelling, text });
         }
       }
-      const alternatives = [...hooks].map(([written, text], at) => ({ written, text, at }))
+      const alternatives = [...hooks].map(([written, { text }], at) => ({ written, text, at }))
         .sort((a, b) => b.written.length - a.written.length || a.at - b.at)
         .map(({ written, text }) => `${JSON.stringify(written)} { return ${JSON.stringify(text)}; }`);
       return `GeneratedHookedJoinHook\n  = ${alternatives.join("\n  / ")}\n`;

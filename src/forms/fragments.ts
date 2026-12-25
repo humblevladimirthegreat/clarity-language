@@ -41,6 +41,7 @@ import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { pageSections, sectionAt, type Section } from "../lint/learning-order.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import type { WordParser } from "./word.js";
 import { grammarFile, REPO_ROOT } from "../repo-paths.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { lineIndex, transformMarkdown } from "../retie/tokens.js";
@@ -313,15 +314,25 @@ function ranges(text: string, re: RegExp): [number, number][] {
 const inside = (spans: readonly [number, number][], at: number) => spans.some(([from, to]) => from <= at && at < to);
 
 /** Whether a span's text is a fragment, and its letters. */
-export function fragmentLetters(span: string): string | undefined {
+export function fragmentLetters(span: string, parser?: WordParser): string | undefined {
   if (/\s/.test(span.trim())) return undefined;
   const token = span.trim();
   const letters = token.replace(/^-/, "").replace(/-$/, "");
   if (!NATIVE_RE.test(letters)) return undefined;
-  if (token === letters && tryParseWord(token)) return undefined;
-  const root = BARE_ROOT_RE.exec(letters)?.[1];
-  if (root !== undefined && isAgebenRootShape(root)) return undefined;
+  if (token === letters && tryParseWord(token, parser)) return undefined;
+  if (isBareRoot(letters)) return undefined;
   return letters;
+}
+
+/** Whether a token's letters are native ones only, whatever digits and marks stand among them: `b_#22,7l`, never `npm`. */
+export function hasNativeLetters(token: string): boolean {
+  return NATIVE_RE.test(token.replace(/[^\p{L}]/gu, ""));
+}
+
+/** Whether `letters` are a root's shape, alone or after a role letter (`ogoze`, `thago`), which no closed set holds. */
+export function isBareRoot(letters: string): boolean {
+  const root = BARE_ROOT_RE.exec(letters)?.[1];
+  return root !== undefined && isAgebenRootShape(root);
 }
 
 type PageSpan = { text: string; index: number; marker?: string | undefined; summary: boolean };

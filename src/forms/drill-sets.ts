@@ -20,6 +20,7 @@ import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
 import { FORM_TABLES, partsOfMember, writtenTwin } from "./tables.js";
 import { inventoryMovedBy } from "./moved-inventory.js";
+import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 import { codeSets } from "./word-codes.js";
 import { type Spelling, asSpelling } from "./spelling.js";
 
@@ -33,18 +34,18 @@ export type PartIndex = {
   slots: Map<TradeSlot, Set<string>>;
 };
 
-/** The index of every word of `texts` that parses; a word that does not parse is a fragment, and holds no member. */
-export function partIndex(texts: Iterable<string>): PartIndex {
+/** The index of every word of `texts` that `parser` reads (the tree's when none is given); a word that does not parse is a fragment, and holds no member. */
+export function partIndex(texts: Iterable<string>, parser: WordParser = DEFAULT_WORD_PARSER): PartIndex {
   const index: PartIndex = { words: new Set(), senses: new Map(), slots: new Map() };
   const seen = new Set<string>();
   for (const text of texts) {
-    for (const { word: raw } of textWords(text)) {
+    for (const { word: raw } of textWords(text, undefined, parser.inventory)) {
       if (seen.has(raw)) continue;
       seen.add(raw);
-      const word = tryParseWord(raw);
+      const word = tryParseWord(raw, parser);
       if (!word) continue;
       index.words.add(word.raw);
-      const parts = wordParts(word);
+      const parts = wordParts(word, parser);
       const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
       if (prefixLength > 0) {
         const pos = parts.filter((part) => part.slot === "pos").map((part) => part.letters).join("");

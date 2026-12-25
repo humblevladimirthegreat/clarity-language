@@ -5,7 +5,7 @@
  * the endings respells a hook compound's cited ending and its hook's (`owurolul` → `owuronun`), since a hook is its
  * column's vowels and an ending. The word splits by its parts, and each traded word reads as its untraded spelling does
  * on the tree as it stands. The closed words and the dictionary compounds are respelled as the retie respells them
- * (`respellCompoundsCsv`, which parses under the tree's grammar and so cannot run in this process): a hook row's `join`
+ * (`respellCompoundsCsv`, held on this trade by retie-committed.test.ts): a hook row's `join`
  * and its hook `right` by the trade, its stem from its parts.
  */
 import assert from "node:assert/strict";

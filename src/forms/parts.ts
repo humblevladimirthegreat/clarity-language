@@ -4,12 +4,14 @@
  */
 import { assertNever } from "../assert.js";
 import { writtenEndingOf } from "./word-reads.js";
-import { firstMemberText, memberJobs, memberText } from "./set-jobs.js";
-import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
+import { firstMemberKey, type JobSet, type MemberJob, memberJobs, memberSpelling } from "./set-jobs.js";
+import { writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
 import { vowelOfParts } from "./vowel-parts.js";
-import { HOOK_MEMBER_SETS } from "./hook-members.js";
+import { HOOK_MEMBER_SETS, type HookMembers } from "./hook-members.js";
+import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /**
  * Where a part's letters come from: the `MorphWord` field that records them.
@@ -83,17 +85,34 @@ export class UnspelledWord extends Error {
   }
 }
 
-/** Lays parts left to right, checking each at its offset in `raw`. */
-/** A word's ending as its code letters, or none. */
-function writtenEnding(word: MorphWord): string {
-  const ending = writtenEndingOf(word);
-  return ending === undefined ? "" : memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
-}
-
+/** Lays parts left to right, checking each at its offset in `raw`, each member spelled as the parser that read the word spells it. */
 class Layout {
   readonly parts: WordPart[] = [];
   at = 0;
-  constructor(readonly raw: string) {}
+  constructor(readonly raw: string, readonly parser: WordParser) {}
+
+  /** A member's letters, as the inventory the word is written in spells it. */
+  spell<S extends JobSet>(set: S, job: MemberJob<S>): string {
+    return memberSpelling(set, job, this.parser.inventory);
+  }
+
+  /** A hook word's letters: its member's in the first hook set holding it. */
+  spellHook(members: HookMembers): string {
+    if (Object.keys(members).length === 0) this.fail("a hook that is a member of no hook set");
+    const key = firstMemberKey(HOOK_MEMBER_SETS, members);
+    return this.spell(HOOK_MEMBER_SETS[key], members[key]!);
+  }
+
+  /** A hook as written before an `x` seam (`writtenHookForm`). */
+  hookBeforeSeam(hook: string): string {
+    return writtenHookForm(hook, this.spell("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete));
+  }
+
+  /** The word's ending as its letters, or none. */
+  writtenEnding(word: MorphWord): string {
+    const ending = writtenEndingOf(word);
+    return ending === undefined ? "" : this.spell("parser.WORD_ENDING_CONSTRUCTIONS", ending);
+  }
 
   fail(reason: string): never {
     throw new UnspelledWord(this.raw, `${reason} (at ${this.at}: "${this.raw.slice(this.at)}")`);
@@ -122,12 +141,12 @@ class Layout {
 
   /** The written length of the tail `ending` + resume sense + plural `x`. */
   tailLength(word: MorphWord): number {
-    return writtenEnding(word).length + (word.plural ? 1 : 0);
+    return this.writtenEnding(word).length + (word.plural ? 1 : 0);
   }
 
   /** The word's ending, with its resume sense as the composed ending written, and its plural `x`, which close the word. */
   tail(word: MorphWord): void {
-    if (word.ending) this.take("ending", writtenEnding(word));
+    if (word.ending) this.take("ending", this.writtenEnding(word));
     if (word.plural) this.take("plural", "x");
   }
 
@@ -140,8 +159,8 @@ class Layout {
 /** The role letter, and the `l` of a `gl-` / `bl-` word. */
 function prefix(layout: Layout, word: MorphWord): void {
   if (!word.pos) return;
-  layout.take("pos", memberText("form.roleLetter", word.pos));
-  if (posPrefix(word).length > memberText("form.roleLetter", word.pos).length) layout.take("bound", "l");
+  layout.take("pos", layout.spell("form.roleLetter", word.pos));
+  if (word.gl || word.bl) layout.take("bound", "l");
 }
 
 const WRITING_MARKERS = ["_-", "+-", "#-", "_#", "#", "+", "-", "_"] as const;
@@ -170,8 +189,8 @@ function numberParts(layout: Layout, word: MorphWord, stem: NumberStem, mark: st
   const bodyEnd = layout.raw.length - plural;
   // A writing number may leave its **-l** unwritten, and a mark stands for the ending: then the body runs to the end,
   // but for a composed ending the word grammar also takes after a mark (`bl@reyevodozarm`).
-  const endingWritten = !mark && endingIsWritten(layout.raw, word, stem, isWritingMarker(marker));
-  const ending = mark ? endingAfterMark(layout.raw, word, stem, isWritingMarker(marker)) : endingWritten && word.ending ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
+  const endingWritten = !mark && endingIsWritten(layout, word, stem, isWritingMarker(marker));
+  const ending = mark ? endingAfterMark(layout, word, stem, isWritingMarker(marker)) : endingWritten && word.ending ? layout.spell("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
   if (bodyEnd - ending.length > layout.at) layout.takeTo("digits", bodyEnd - ending.length);
   if (ending) layout.take("ending", ending);
   if (word.plural) layout.take("plural", "x");
@@ -181,12 +200,12 @@ function numberParts(layout: Layout, word: MorphWord, stem: NumberStem, mark: st
  * Whether a number word writes its ending. A speech number always does; a writing one does when the letters before
  * the plural end in the ending and the word without them parses to the same stem (so a code letter `l` stays a digit).
  */
-function endingIsWritten(raw: string, word: MorphWord, stem: NumberStem, writing: boolean): boolean {
+function endingIsWritten(layout: Layout, word: MorphWord, stem: NumberStem, writing: boolean): boolean {
   if (!writing) return true;
-  const ending = word.ending ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
-  const body = word.plural ? raw.slice(0, -1) : raw;
+  const ending = word.ending ? layout.spell("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
+  const body = word.plural ? layout.raw.slice(0, -1) : layout.raw;
   if (!ending || !body.endsWith(ending)) return false;
-  return stemDiffers(body.slice(0, -ending.length), stem) === false;
+  return stemDiffers(body.slice(0, -ending.length), stem, layout.parser) === false;
 }
 
 /**
@@ -194,15 +213,15 @@ function endingIsWritten(raw: string, word: MorphWord, stem: NumberStem, writing
  * end in, which a speech number always writes, and a writing one only when the letters without it give the same stem
  * (so a code's `rn` stays digits); empty when it writes none.
  */
-function endingAfterMark(raw: string, word: MorphWord, stem: NumberStem, writing: boolean): string {
-  const body = word.plural ? raw.slice(0, -1) : raw;
-  const endings = memberJobs("parser.WORD_ENDING_CONSTRUCTIONS").map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
-  return endings.sort((a, b) => b.length - a.length).find((ending) => body.endsWith(ending) && (!writing || stemDiffers(body.slice(0, -ending.length), stem) === false)) ?? "";
+function endingAfterMark(layout: Layout, word: MorphWord, stem: NumberStem, writing: boolean): string {
+  const body = word.plural ? layout.raw.slice(0, -1) : layout.raw;
+  const endings = memberJobs("parser.WORD_ENDING_CONSTRUCTIONS").map((job) => layout.spell("parser.WORD_ENDING_CONSTRUCTIONS", job));
+  return endings.sort((a, b) => b.length - a.length).find((ending) => body.endsWith(ending) && (!writing || stemDiffers(body.slice(0, -ending.length), stem, layout.parser) === false)) ?? "";
 }
 
 /** Whether `raw` parses to a number with a stem other than `stem`; undefined when it is no word. */
-function stemDiffers(raw: string, stem: NumberStem): boolean | undefined {
-  const word = tryParseWord(raw);
+function stemDiffers(raw: string, stem: NumberStem, parser: WordParser): boolean | undefined {
+  const word = tryParseWord(raw, parser);
   if (!word) return undefined;
   return word.family.kind !== "number" || JSON.stringify(word.family.stem) !== JSON.stringify(stem);
 }
@@ -210,11 +229,11 @@ function stemDiffers(raw: string, stem: NumberStem): boolean | undefined {
 const SPAN_CLOSE = { "[": "]", "(": ")", "<": ">" } as const;
 
 /**
- * The word's located parts, left to right; their letters joined are `word.raw`. Throws {@link UnspelledWord} when a
- * field cannot be placed at its offset, or letters are left that no field explains.
+ * The word's located parts, left to right; their letters joined are `word.raw`. `parser` is the one that read the
+ * word, whose inventory spells it (the default inventory's when none is given). Throws {@link UnspelledWord} when a field cannot be placed at its offset, or letters are left that no field explains.
  */
-export function wordParts(word: MorphWord): WordPart[] {
-  const layout = new Layout(word.raw);
+export function wordParts(word: MorphWord, parser: WordParser = DEFAULT_WORD_PARSER): WordPart[] {
+  const layout = new Layout(word.raw, parser);
   const { family } = word;
   switch (family.kind) {
     case "content":
@@ -236,36 +255,36 @@ export function wordParts(word: MorphWord): WordPart[] {
       numberParts(layout, word, family.stem, family.writingEndingMark);
       break;
     case "hook":
-      layout.take("hook", firstMemberText(HOOK_MEMBER_SETS, family.members));
+      layout.take("hook", layout.spellHook(family.members));
       break;
     case "hookCompound":
       prefix(layout, word);
       layout.take("root", family.leftRoot);
-      layout.take("leftEnding", memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.leftEnding));
-      layout.take("hook", memberText("parser.HOOK_EXTRA_NOUN", family.hook));
+      layout.take("leftEnding", layout.spell("parser.WORD_ENDING_CONSTRUCTIONS", family.leftEnding));
+      layout.take("hook", layout.spell("parser.HOOK_EXTRA_NOUN", family.hook));
       if (word.plural) layout.take("plural", "x");
       break;
     case "joinMarker":
       prefix(layout, word);
       if (family.hook) {
-        layout.take("hook", writtenHookForm(firstMemberText(HOOK_MEMBER_SETS, family.hook)), firstMemberText(HOOK_MEMBER_SETS, family.hook));
+        layout.take("hook", layout.hookBeforeSeam(layout.spellHook(family.hook)), layout.spellHook(family.hook));
         layout.take("seam", "x");
       }
-      layout.take("series", memberText("parser.JOIN_SERIES", family.series));
+      layout.take("series", layout.spell("parser.JOIN_SERIES", family.series));
       layout.tail(word);
       break;
     case "tag":
       prefix(layout, word);
       layout.take("seam", "w");
-      layout.take("tag", memberText("form.vowelSeries", vowelOfParts(family.vowels)));
+      layout.take("tag", layout.spell("form.vowelSeries", vowelOfParts(family.vowels)));
       layout.tail(word);
       break;
     case "say":
       prefix(layout, word);
       layout.take("seam", "w");
-      layout.take("reach", memberText("form.vowelSeries", family.reach));
-      layout.take("part", memberText("form.roleLetter", family.part));
-      layout.take("answer", memberText("form.vowelSeries", family.answer));
+      layout.take("reach", layout.spell("form.vowelSeries", family.reach));
+      layout.take("part", layout.spell("form.roleLetter", family.part));
+      layout.take("answer", layout.spell("form.vowelSeries", family.answer));
       layout.tail(word);
       break;
     case "x":
@@ -286,34 +305,34 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
     case "pointer":
     case "role":
       layout.take("seam", "w");
-      layout.take("reach", memberText("form.vowelSeries", family.reachVowel ?? layout.fail("no reach vowel")));
-      layout.take("part", memberText("form.roleLetter", family.part ?? layout.fail("no part consonant")));
-      if (family.xFamily === "pointer") layout.take("pointer", memberText("form.vowelSeries", family.pointerVowel ?? layout.fail("no pointer vowel")));
+      layout.take("reach", layout.spell("form.vowelSeries", family.reachVowel ?? layout.fail("no reach vowel")));
+      layout.take("part", layout.spell("form.roleLetter", family.part ?? layout.fail("no part consonant")));
+      if (family.xFamily === "pointer") layout.take("pointer", layout.spell("form.vowelSeries", family.pointerVowel ?? layout.fail("no pointer vowel")));
       else {
         layout.roots(right);
         if (family.stanceVowel) {
           layout.take("seam", "x");
-          layout.take("stance", memberText("form.vowelSeries", family.stanceVowel));
+          layout.take("stance", layout.spell("form.vowelSeries", family.stanceVowel));
         }
       }
       break;
     case "hookPrefix": {
-      const hook = memberText("parser.HOOK_EXTRA_NOUN", family.hook ?? layout.fail("no hook"));
-      layout.take("hook", writtenHookForm(hook), hook);
+      const hook = layout.spell("parser.HOOK_EXTRA_NOUN", family.hook ?? layout.fail("no hook"));
+      layout.take("hook", layout.hookBeforeSeam(hook), hook);
       layout.take("seam", "x");
       layout.roots(right);
       if (family.reachVowel) {
         layout.take("seam", "th");
-        layout.take("reach", memberText("form.vowelSeries", family.reachVowel));
+        layout.take("reach", layout.spell("form.vowelSeries", family.reachVowel));
       }
       break;
     }
     case "sake":
       layout.roots(family.leftRoots);
       layout.take("seam", "th");
-      layout.take("stance", memberText("form.vowelSeries", family.stanceVowel ?? layout.fail("no stance vowel")));
-      if (family.horizon) layout.take("horizon", memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.horizon));
-      if (family.locus) layout.take("locus", memberText("form.vowelSeries", family.locus));
+      layout.take("stance", layout.spell("form.vowelSeries", family.stanceVowel ?? layout.fail("no stance vowel")));
+      if (family.horizon) layout.take("horizon", layout.spell("parser.WORD_ENDING_CONSTRUCTIONS", family.horizon));
+      if (family.locus) layout.take("locus", layout.spell("form.vowelSeries", family.locus));
       break;
     case "lateral":
       layout.roots(family.leftRoots);
@@ -323,13 +342,13 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
     case "ability":
       layout.roots(family.leftRoots);
       layout.take("seam", "x");
-      layout.take("stance", memberText("form.vowelSeries", family.stanceVowel ?? layout.fail("no stance vowel")));
+      layout.take("stance", layout.spell("form.vowelSeries", family.stanceVowel ?? layout.fail("no stance vowel")));
       break;
     case "numeric": {
       const stem = family.numberStem ?? layout.fail("no number stem");
       layout.take("marker", markerAt(layout.raw, layout.at, stem) ?? layout.fail("no number marker"));
       // Number syllables hold no `x`, so the first `x` after the marker is the seam.
-      const seam = memberText("form.wordMark", family.approx ? "approximateSeam" : "compoundSeam");
+      const seam = layout.spell("form.wordMark", family.approx ? "approximateSeam" : "compoundSeam");
       const x = layout.raw.indexOf("x", layout.at);
       if (x < 0) layout.fail("no numeric seam");
       const seamAt = x + 1 - seam.length;
