@@ -3,8 +3,10 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replay } from "./git-replay.ts";
+import type { GitResult, GitRun } from "./git-run.ts";
 import { SCENES } from "./git-scenes/unit-cap.ts";
-import { DEFAULT_UNIT_CAP, unitCap } from "./unit-cap.ts";
+import { tempWorktree } from "./temp-checkout.ts";
+import { DEFAULT_UNIT_CAP, mainEnvFile, unitCap } from "./unit-cap.ts";
 
 describe("unit cap", () => {
   it("reads MAX_WORKERS, 4 when it is unset or empty", () => {
@@ -30,10 +32,24 @@ describe("unit cap", () => {
     assert.throws(() => unitCap({}, { MAX_WORKERS: "x" }), /not "x"/);
   });
 
-  it("reads .env from the main checkout git names, and from the folder itself where git names none", () => {
-    const worktree = replay(SCENES, "worktree");
-    assert.equal(worktree.result, join(worktree.root, ".env"));
+  it("finds the main checkout's .env from a linked worktree by git's files, asking git nothing", () => {
+    const { result, root } = replay(SCENES, "worktree");
+    assert.equal(result.commonDir, join(root, ".git"));
+    assert.deepEqual(result.files, [join(root, ".env"), join(root, ".env")]);
+    assert.deepEqual(result.calls, []);
+  });
+
+  it("names the folder's own .env where git names no checkout", () => {
     const none = replay(SCENES, "noRepo");
     assert.equal(none.result, join(none.root, ".env"));
+  });
+
+  it("asks git where a .git file names no worktree folder, and fails when git does not start", () => {
+    const root = tempWorktree("unit-cap-");
+    const asked: string[] = [];
+    const answers = (r: GitResult): GitRun => (cwd, ...args) => (asked.push(`${args.join(" ")} in ${cwd}`), r);
+    assert.equal(mainEnvFile(root, answers({ ok: true, out: "/clone/.git\n" })), "/clone/.env");
+    assert.deepEqual(asked, [`rev-parse --path-format=absolute --git-common-dir in ${root}`]);
+    assert.throws(() => mainEnvFile(root, answers({ ok: false, out: "ENOENT", reason: "spawn" })), /did not start: ENOENT/);
   });
 });
