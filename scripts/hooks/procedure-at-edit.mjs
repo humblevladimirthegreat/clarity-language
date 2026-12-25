@@ -100,6 +100,15 @@ export const WARNINGS = [
       "`npm run record-git -- --all --check` and record each module it names (such as `backlog-store-backup`) before the full verify.",
   },
   {
+    id: "runner-git",
+    // A call that names its modules, a loop variable too, and not `--all`.
+    command: (command) => /\bnpm run (?:-s |--silent )?record-git -- (?![^;&|\n]*--(?:all|help)\b)/.test(maskCommand(command)),
+    text:
+      "runner-git: a changed git call in a module that others call (such as `land-branch.ts`) changes the recording of every scene that reaches it, " +
+      "through other modules too: before the scoped check, run `npm run record-git -- --all --check` once (about 2.5 min), record each module your " +
+      "change explains, and grep the tests for the old arguments. A new scene in one module needs only that module.",
+  },
+  {
     id: "realize",
     applies: (path) => /^src\/interpret\/(?:read|translate)[^/]*\.ts$/.test(path) || path.startsWith("src/grammar/joins/"),
     text:

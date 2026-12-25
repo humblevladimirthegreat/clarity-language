@@ -326,6 +326,22 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${hang}\nEOF`), [], "a heredoc's body is no call");
   });
 
+  it("warns once a record-git call on named modules, a loop over them too, not one with --all", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:runner-git";
+    const loop =
+      "for m in conduct land forms-drill-last run-story-launch run-story-launch-flow cli-run-story run-queue-cloud unit-worktree run-story-land " +
+      "run-story-watch run-queue-procs; do npm run -s record-git -- $m --check 2>&1 | tail -1 | cut -c1-160; done";
+    assert.deepEqual(due(loop), [key]);
+    assert.deepEqual(due(loop, new Set([key])), []);
+    assert.deepEqual(due("npm run record-git -- land; npm run record-git -- --all --check"), [key], "each statement is read alone");
+    assert.deepEqual(due("npm run record-git -- --all --check"), []);
+    assert.deepEqual(due("npm run -s record-git -- --check --all"), []);
+  });
+
   it("warns once a call that pipes a grep of a saved tool output into `head`", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
