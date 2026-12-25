@@ -12,6 +12,7 @@ export const grammar = {
     {
       id: "clash",
       rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))", "not apart(P, P)"], kind: "clash" },
+      noTruth: "No sentence says that two claims cannot both hold: it is what the count finds when no world makes a statement true.",
       cite: { anchor: "solver.md#encoding", quote: "clash(P) :- holds(P), holds(neg(P)), not apart(P, P)." },
       table: {
         row: 3,
@@ -24,6 +25,7 @@ export const grammar = {
     {
       id: "clash.fits",
       rule: { head: "clash(Q)", body: ["holds(neg(Q))", "holds(P)", "fits(Q, P)", "not apart(Q, P)"], kind: "clash" },
+      noTruth: "No sentence says that two claims cannot both hold: it is what the count finds when no world makes a statement true.",
       cite: { anchor: "solver.md#encoding", quote: "clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P)." },
       table: {
         row: 3,

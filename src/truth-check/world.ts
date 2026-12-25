@@ -5,10 +5,19 @@ import { GAPS, type Act, type Gap, type Truth, type VARS, type When, type Who } 
 
 /** How many people and acts a statement and its question may name between them. */
 export const NAMED = { person: 3, act: 3 } as const;
-/** How many people, acts and times a world has at least: one person and one act more than the two sentences may name, so one of each is always unnamed. */
-export const SIZE = { person: NAMED.person + 1, act: NAMED.act + 1, time: 2 } as const;
+/** How many people beside the speaker and how many acts a world has at least, so one of each is always unnamed: the speaker, where neither sentence names them. */
+export const SIZE = { person: NAMED.person, act: NAMED.act + 1 } as const;
+/** The speaker's place among the people. */
+export const SPEAKER = -1;
 /** The time `{T}` names. The plain time is this one or the other, in turn. */
 export const NAMED_TIME = 0;
+const PLAIN_TIMES = [NAMED_TIME, 1] as const;
+/** The time before the plain one. No page says whether it is one `{T}` names, so a range that leaves `{T}` out says nothing of it. */
+export const EARLIER = 2;
+/** The ways things may be: this world's own, and two others, so that two claims that each may be need not hold together. */
+const WAYS = [0, 1, 2] as const;
+/** The levels of the scale: how many of its facts hold is how much of it a person has. */
+const LEVELS = [0, 1, 2] as const;
 
 /** An act gap filled with *is of the kind* (`{A} {K}.`), which has no time. */
 export const IS_KIND = "kind";
@@ -24,8 +33,8 @@ export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: 
 /** What each gap of a pattern stands for: a member of the world, or a phrase. `{T}` and `{K}` have one member each. */
 export type Seats = Partial<Record<Gap, number | typeof IS_KIND | Phrase>>;
 
-/** One yes-or-no fact of a world: a person does an act at a time, or is of the kind. */
-export type Fact = { who: number; act: number; time: number } | { who: number; kind: true };
+/** One yes-or-no fact of a world: a person does an act at a time, perhaps to someone, is of a kind, has a level of the scale, or a named fact holds. `way` is there on a fact of another way things may be. */
+export type Fact = ({ who: number; act: number; time: number; to?: number } | { who: number; kind: "K" | "J"; time?: number } | { who: number; level: number; time: number } | { named: string }) & { way?: number };
 
 /** A world as far as two truths read it: the time a plain sentence is about, and each fact they read. */
 export type World = { plain: number; facts: { fact: Fact; holds: boolean }[] };
@@ -72,6 +81,13 @@ const exactlyOne = (parts: readonly Holds[]): Holds => (world) => {
   return yes > 1 ? false : held.includes(undefined) ? undefined : yes === 1;
 };
 
+/** How many of the parts hold, at the least and at the most, while some are open. */
+function between(parts: readonly Holds[], world: Settled): { least: number; most: number } {
+  const held = parts.map((part) => part(world));
+  const least = held.filter((holds) => holds === true).length;
+  return { least, most: least + held.filter((holds) => holds === undefined).length };
+}
+
 type Bound = { X?: number; Y?: number; W?: number };
 
 const upTo = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
@@ -80,15 +96,24 @@ const upTo = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
 export type Range = keyof typeof VARS;
 const rangeOf = (name: keyof Bound): Range => (name === "X" ? "person" : name === "Y" ? "act" : "time");
 
-/** Each `every` and `any` of a truth, with the sort it ranges over. */
+/** The truths a truth is made of. */
+export function partsOf(truth: Truth): readonly Truth[] {
+  if ("does" in truth || "isA" in truth || "more" in truth) return [];
+  if ("fact" in truth) return ["claim" in truth ? [truth.claim] : [], "from" in truth ? [truth.from] : []].flat();
+  if ("not" in truth) return [truth.not];
+  if ("open" in truth) return [truth.open];
+  if ("may" in truth) return [truth.may];
+  if ("if" in truth) return [truth.if, truth.then];
+  if ("all" in truth) return truth.all;
+  if ("some" in truth) return truth.some;
+  if ("oneOf" in truth) return truth.oneOf;
+  return [truth.holds];
+}
+
+/** Each `every`, `any` and `count` of a truth, with the sort it ranges over. */
 export function rangesOf(truth: Truth): { of: string; range: Range }[] {
-  if ("does" in truth || "isA" in truth) return [];
-  if ("not" in truth) return rangesOf(truth.not);
-  if ("open" in truth) return rangesOf(truth.open);
-  if ("all" in truth) return truth.all.flatMap(rangesOf);
-  if ("some" in truth) return truth.some.flatMap(rangesOf);
-  if ("oneOf" in truth) return truth.oneOf.flatMap(rangesOf);
-  return [{ of: truth.of, range: rangeOf("every" in truth ? truth.every : truth.any) }, ...rangesOf(truth.holds)];
+  const own = "every" in truth ? truth.every : "any" in truth ? truth.any : "count" in truth ? truth.count : undefined;
+  return [...(own && "of" in truth ? [{ of: truth.of, range: rangeOf(own) }] : []), ...partsOf(truth).flatMap(rangesOf)];
 }
 
 /** The people or the acts that seats name, their phrases' among them. */
@@ -98,37 +123,96 @@ export const membersIn = (seats: Seats, sort: "person" | "act"): number[] =>
 /** That the person does not do the act: what each member of a phrase is said to do where the denial around it is said of each. */
 const DOES_NOT: Truth = { not: { does: "P", who: "A" } };
 
+/** Where a truth is read: the time that is plain there, and the way things may be, 0 this world's own. */
+type Here = { plain: number; way: number };
+
+/** The truth with its two people, or its two acts, in each other's place. */
+const swapped = (truth: Truth, [a, b]: readonly [string, string]): Truth =>
+  JSON.parse(JSON.stringify(truth), (key, value: unknown) => (key === "every" || key === "any" || key === "count" || key === "of" || key === "fact" ? value : value === a ? b : value === b ? a : value)) as Truth;
+
+/** A truth in words that two equal claims share: each name as the member it stands for, a phrase as its own truth. */
+function claimText(truth: Truth, seats: Seats, bound: Bound, here: Here): string {
+  const known: Record<string, unknown> = { ...seats, ...bound, S: SPEAKER };
+  const words = JSON.stringify(truth, (key, value: unknown) => {
+    if (typeof value !== "string" || known[value] === undefined || ["every", "any", "count", "of", "isA", "fact"].includes(key)) return value;
+    const at = known[value];
+    return typeof at === "object" ? claimText((at as Phrase).truth, (at as Phrase).seats, {}, here) : at;
+  });
+  return here.plain === NAMED_TIME ? `${words} at T` : words;
+}
+
 /** Puts seats and a plain time in a truth, and adds each fact it reads to `facts`. */
-function ground(truth: Truth, seats: Seats, plain: number, facts: Facts, bound: Bound = {}): Holds {
+function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bound = {}): Holds {
+  const way = here.way ? { way: here.way } : {};
   const seat = (name: Who | Act): number | typeof IS_KIND | Phrase => {
+    if (name === "S") return SPEAKER;
     const at = name === "X" || name === "Y" ? bound[name] : seats[name];
     invariant(at !== undefined, `the truth names ${name}, which nothing fills`);
     return at;
   };
   const time = (when: When): number => {
-    if (when === "plain") return plain;
+    if (when === "plain") return here.plain;
     if (when === "T") return NAMED_TIME;
+    if (when === "earlier") return EARLIER;
     invariant(bound.W !== undefined, "the truth names the time W, which nothing fills");
     return bound.W;
   };
   /** That a person does an act, where either may be a phrase: the phrase's own truth, said of the other. */
-  const does = (who: ReturnType<typeof seat>, act: ReturnType<typeof seat>, at: number): Holds => {
-    if (typeof act === "object" && act.truth === DOES_NOT && typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, at, facts);
-    if (typeof act === "object") return ground(act.truth, { ...act.seats, A: who }, at, facts);
-    if (typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, at, facts);
+  const does = (who: ReturnType<typeof seat>, act: ReturnType<typeof seat>, plain: number): Holds => {
+    const there = { plain, way: here.way };
+    if (typeof act === "object" && act.truth === DOES_NOT && typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, there, facts);
+    if (typeof act === "object") return ground(act.truth, { ...act.seats, A: who }, there, facts);
+    if (typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, there, facts);
     invariant(who !== IS_KIND, "a kind is no person");
-    return readFact(facts, act === IS_KIND ? { who, kind: true } : { who, act, time: at });
+    return readFact(facts, act === IS_KIND ? { who, kind: "K", ...way } : { who, act, time: plain, ...way });
+  };
+  /** The truth said of each person a phrase names, where a phrase fills one of its people: the phrase's own truth, with this one as what is done. */
+  const ofPhrase = (people: readonly (Who | undefined)[]): Holds | undefined => {
+    const gap = people.find((name) => (name === "A" || name === "B") && typeof seats[name] === "object");
+    if (gap === undefined) return undefined;
+    const { truth: named, seats: own } = seats[gap as "A" | "B"] as Phrase;
+    const [said, others] = gap === "A" ? [truth, seats] : [swapped(truth, ["A", "B"]), { ...seats, A: seats.B, B: seats.A } as Seats];
+    return ground(named, { ...own, P: { truth: said, seats: others, hole: "A", deniesEach: false } }, here, facts);
+  };
+  const person = (name: Who): number => {
+    const at = seat(name);
+    invariant(typeof at === "number", `the truth names ${name}, which is no person`);
+    return at;
   };
   /** Whether a gap an `every` or `any` leaves out speaks of a member: it stands for the member, or its phrase names it or ranges over it. */
   const speaksOf = (gap: Gap, range: Range, member: number): Holds => {
     if (range === "time") return () => member === NAMED_TIME;
     const at = seats[gap];
     if (typeof at !== "object" || membersIn(at.seats, range).includes(member)) return () => typeof at === "object" || at === member;
-    return someOf(rangesOf(at.truth).filter((one) => one.range === range).map(({ of }) => (of === "K" ? readFact(facts, { who: member, kind: true }) : () => true)));
+    return someOf(rangesOf(at.truth).filter((one) => one.range === range).map(({ of }) => (of === "K" || of === "J" ? readFact(facts, { who: member, kind: of, ...way }) : () => true)));
   };
-  const each = (parts: readonly Truth[]): Holds[] => parts.map((part) => ground(part, seats, plain, facts, bound));
-  if ("does" in truth) return does(seat(truth.who), seat(truth.does), time(truth.when ?? "plain"));
-  if ("isA" in truth) return does(seat(truth.who), IS_KIND, plain);
+  const inWay = (part: Truth, to: number): Holds => ground(part, seats, { plain: here.plain, way: to }, facts, bound);
+  const each = (parts: readonly Truth[]): Holds[] => parts.map((part) => inWay(part, here.way));
+  if ("does" in truth) {
+    const at = time(truth.when ?? "plain");
+    if (truth.to === undefined) return does(seat(truth.who), seat(truth.does), at);
+    const act = seat(truth.does);
+    invariant(typeof act === "number", "a phrase does nothing to someone");
+    return ofPhrase([truth.who, truth.to]) ?? allOf([does(person(truth.who), act, at), readFact(facts, { who: person(truth.who), act, time: at, to: person(truth.to), ...way })]);
+  }
+  if ("isA" in truth) return ofPhrase([truth.who]) ?? readFact(facts, { who: person(truth.who), kind: truth.isA, ...(truth.when ? { time: time(truth.when) } : {}), ...way });
+  if ("more" in truth) {
+    const [most, least] = [[truth.more, truth.when], [truth.than, truth.thanWhen ?? truth.when]] as const;
+    const levels = ([name, when]: readonly [Who, When | undefined]): Holds[] => LEVELS.map((level) => readFact(facts, { who: person(name), level, time: time(when ?? "plain"), ...way }));
+    const inner = ofPhrase([truth.more, truth.than]);
+    if (inner) return inner;
+    const [above, below] = [levels(most), levels(least)];
+    return (world) => {
+      const [a, b] = [between(above, world), between(below, world)];
+      return a.least > b.most ? true : a.most <= b.least ? false : undefined;
+    };
+  }
+  if ("fact" in truth) {
+    const inner = ofPhrase(["who" in truth ? truth.who : undefined, "to" in truth ? truth.to : undefined]);
+    return inner ?? readFact(facts, { named: claimText(truth, seats, bound, here), ...way });
+  }
+  if ("may" in truth) return someOf(WAYS.map((to) => inWay(truth.may, to)));
+  if ("if" in truth) return allOf(WAYS.map((to) => someOf([not(inWay(truth.if, to)), inWay(truth.then, to)])));
   if ("not" in truth) {
     const denied = truth.not;
     if ("does" in denied) {
@@ -144,19 +228,27 @@ function ground(truth: Truth, seats: Seats, plain: number, facts: Facts, bound: 
   if ("some" in truth) return someOf(each(truth.some));
   if ("oneOf" in truth) return exactlyOne(each(truth.oneOf));
   if ("open" in truth) return () => true;
-  const name = "every" in truth ? truth.every : "any" in truth ? truth.any : assertNever(truth);
+  const name = "every" in truth ? truth.every : "any" in truth ? truth.any : "count" in truth ? truth.count : assertNever(truth);
   const range = rangeOf(name);
-  const size = range === "person" ? facts.people : range === "act" ? facts.acts : SIZE.time;
-  const parts = upTo(size).flatMap((member) => {
-    const leftOut = (truth.but ?? []).map((gap) => speaksOf(gap, range, member));
+  const but: readonly Gap[] = "but" in truth ? (truth.but ?? []) : [];
+  const members = range === "person" ? [...upTo(facts.people), SPEAKER] : range === "act" ? upTo(facts.acts) : [...PLAIN_TIMES, ...(but.length ? [] : [EARLIER])];
+  const parts = members.flatMap((member) => {
+    const leftOut = but.map((gap) => speaksOf(gap, range, member));
     // A member left out whatever the world is has no part in the truth, so its facts are not read.
     if (someOf(leftOut)([])) return [];
-    const holds = ground(truth.holds, seats, plain, facts, { ...bound, [name]: member });
-    const inRange = [...leftOut.filter((out) => out([]) === undefined).map(not), ...(truth.of === "K" ? [readFact(facts, { who: member, kind: true })] : [])];
+    const holds = ground(truth.holds, seats, here, facts, { ...bound, [name]: member });
+    const inRange = [...leftOut.filter((out) => out([]) === undefined).map(not), ...(truth.of === "K" || truth.of === "J" ? [readFact(facts, { who: member, kind: truth.of, ...way })] : [])];
     return [{ inRange, holds }];
   });
   if ("every" in truth) return allOf(parts.map(({ inRange, holds }) => (inRange.length ? someOf([not(allOf(inRange)), holds]) : holds)));
-  return someOf(parts.map(({ inRange, holds }) => allOf([...inRange, holds])));
+  const found = parts.map(({ inRange, holds }) => allOf([...inRange, holds]));
+  if (!("count" in truth)) return someOf(found);
+  const { is } = truth;
+  return (world) => {
+    const { least, most } = between(found, world);
+    if ("atLeast" in is) return least >= is.atLeast ? true : most < is.atLeast ? false : undefined;
+    return least > is.exactly || most < is.exactly ? false : least === most ? true : undefined;
+  };
 }
 
 /** A truth and the members its gaps stand for. */
@@ -189,13 +281,14 @@ function firstWorld(holds: Holds, size: number): boolean[] | undefined {
 /** The right answer to a question after a statement: whether it is true in all, none or some of the worlds where the statement is true. */
 export function rightAnswer(statement: Said, question: Said): RightAnswer {
   const shows: RightAnswer["shows"] = {};
-  /** One member more than the two name, so one is always unnamed. */
-  const sizeOf = (sort: "person" | "act") => Math.max(SIZE[sort], ...[statement, question].flatMap(({ seats }) => membersIn(seats, sort)).map((at) => at + 2));
-  const [people, acts] = [sizeOf("person"), sizeOf("act")];
-  for (let plain = 0; plain < SIZE.time; plain++) {
+  /** One member more than the two name, so one is always unnamed: among the people the speaker, unless a sentence speaks of them. */
+  const sizeOf = (sort: "person" | "act", more: number) => Math.max(SIZE[sort], ...[statement, question].flatMap(({ seats }) => membersIn(seats, sort)).map((at) => at + 1 + more));
+  const people = sizeOf("person", /"S"/.test(JSON.stringify([statement, question])) ? 1 : 0);
+  const acts = sizeOf("act", 1);
+  for (const plain of PLAIN_TIMES) {
     const facts: Facts = { list: [], at: new Map(), people, acts };
-    const said = ground(statement.truth, statement.seats, plain, facts);
-    const asked = ground(question.truth, question.seats, plain, facts);
+    const said = ground(statement.truth, statement.seats, { plain, way: 0 }, facts);
+    const asked = ground(question.truth, question.seats, { plain, way: 0 }, facts);
     for (const [answer, holds] of [["true", allOf([said, asked])], ["false", allOf([said, not(asked)])]] as const) {
       if (shows[answer]) continue;
       const world = firstWorld(holds, facts.list.length);

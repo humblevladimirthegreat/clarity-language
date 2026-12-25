@@ -1,0 +1,43 @@
+// The named facts of a small world (docs/meta/solver.md#truth-facts): what a sentence claims beside who does what. A world
+// holds each of them or not for each person and claim it is about, and nothing follows from one but itself.
+
+/** What a named fact may be about: `who` it is of, whom it is `to`, the `claim` it is about, and the claim it goes `from`. */
+export type FactPart = "who" | "to" | "claim" | "from";
+
+/** Each named fact: its parts, and what it says in words. Two rules that name one fact with the same parts claim the same thing. */
+export const FACTS = {
+  // Places and members (src/grammar/joins/, src/grammar/hooks/)
+  at: { of: ["who"], says: "the person is at the place the sentence names" },
+  together: { of: ["claim"], says: "the claim holds of its people as one unit" },
+  then: { of: ["from", "claim"], says: "the claim comes after the one it goes from" },
+
+  // Links between claims (src/grammar/causation/, src/grammar/dependents/hinges.ts, src/grammar/speech/)
+  reason: { of: ["from", "claim"], says: "the one claim is why the other holds" },
+  against: { of: ["from", "claim"], says: "the one claim is an obstacle to the other" },
+  makes: { of: ["who", "claim"], says: "the person makes the claim come about" },
+  aim: { of: ["from", "claim"], says: "the speaker's aim for the one is that the other come about" },
+
+  // What backs a claim, and whose it is (src/grammar/knowing/, src/grammar/residue/contrary.ts)
+  watched: { of: ["claim"], says: "the speaker perceives it now" },
+  remembered: { of: ["claim"], says: "the speaker perceived it and remembers" },
+  told: { of: ["claim"], says: "the speaker was told so" },
+  clues: { of: ["claim"], says: "the speaker has clues for it" },
+  holds: { of: ["who", "claim"], says: "in the person's view it is so" },
+  unexpected: { of: ["claim"], says: "it goes against what the sentence names" },
+
+  // How things stand with a claim, and what is meant to come (src/grammar/residue/, src/grammar/intention/)
+  pictured: { of: ["claim"], says: "the speaker pictures it" },
+  planned: { of: ["claim"], says: "the speaker plans it" },
+  lasting: { of: ["claim"], says: "its outcome is still in effect" },
+  usual: { of: ["claim"], says: "it was the usual pattern earlier" },
+  able: { of: ["who", "claim"], says: "the person is able to" },
+
+  // What is said and asked (src/grammar/hooks/discourse.ts, src/grammar/dependents/stand-in-vowels.ts, src/grammar/fill-ask.ts)
+  says: { of: ["who", "claim"], says: "the person says that it is so" },
+  knowsWhether: { of: ["who", "claim"], says: "the person knows whether it is so" },
+
+  // Parts, amounts and names (src/grammar/pronouns/, src/grammar/roles/, src/grammar/numbers/, src/grammar/compounds.ts)
+  inTurn: { of: ["who", "to"], says: "the one goes ahead of the other" },
+} as const satisfies Record<string, { of: readonly FactPart[]; says: string }>;
+
+export type FactName = keyof typeof FACTS;

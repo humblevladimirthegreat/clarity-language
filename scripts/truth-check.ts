@@ -39,6 +39,7 @@ const cli = defineCli({
     `${ANSWERS_FILE} does not hold. Exits 1 on a new difference or a mark to change.`,
   flags: {
     "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
+    rows: { type: "string", value: "ID", gathers: true, help: "only the questions that say or ask a rule of these grammar rows, and no pairs; the marks of known.ts are not checked" },
     jobs: { type: "string", value: "N", default: "1", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many processes ask the solver; the log and the kept answers are the same" },
   },
 });
@@ -51,18 +52,24 @@ async function main(): Promise<number> {
   const file = join(REPO_ROOT, ANSWERS_FILE);
   const before = flags["no-cache"] ? {} : readJson<Kept>(file, {}, (value) => typeof value === "object" && value !== null);
   const [ask, solver] = [askSolver(tables), solverKey(REPO_ROOT, GRAMMAR_FILES, tables)];
-  const pairs = pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
+  const rows = flags.rows ?? [];
+  const unknown = rows.filter((id) => !rules.some(({ row }) => row === id));
+  if (unknown.length) return cli.refuse(`no truth rule is on ${unknown.join(", ")}`);
+  const pairs = rows.length ? { tried: 0, sentences: [], regrouped: 0, noTruth: 0 } : pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
   const outcome = parserOutcome(tables);
   const parse = (text: string) => {
     const read = outcome(text);
     return read.ok ? undefined : read.why;
   };
-  const run = async (by: Ask) => ({ truth: await runTruthCheck(rules, by, solver, before), paired: await runPairs(pairs, parse, by, solver, before) });
+  const run = async (by: Ask) => ({ truth: await runTruthCheck(rules, by, solver, before, rows), paired: await runPairs(pairs, parse, by, solver, before) });
   const jobs = Number(flags.jobs);
   const { truth, paired } = await (jobs > 1 ? inShares(run, jobs, forkShare) : run(ask));
   const { asked, kept, differences, gaps, answers } = truth;
-  writeJson(file, { ...answers, ...paired.answers });
-  const { fresh, stale } = againstKnown(differences, KNOWN);
+  // A run of a few rows adds to what is kept, a full one replaces it.
+  const older = Object.keys(before).filter((key) => rows.length && answers[key]).map((key) => [key, { ...before[key], ...answers[key] }]);
+  writeJson(file, rows.length ? { ...before, ...answers, ...Object.fromEntries(older) } : { ...answers, ...paired.answers });
+  const { fresh, stale: marks } = againstKnown(differences, KNOWN);
+  const stale = rows.length ? [] : marks;
   const known = differences.filter((found) => !fresh.includes(found));
   const log = tmpPath("logs", ...LOG);
   mkdirSync(dirname(log), { recursive: true });

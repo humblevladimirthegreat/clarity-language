@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import type { GrammarFile } from "../../src/grammar/types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
-import { checkRules, type Ask, type Found, type Reply } from "../../src/truth-check/compare.js";
+import { checkRules, type Ask, type Case, type Found, type Reply } from "../../src/truth-check/compare.js";
 import { checkPair, type PairAnswers } from "../../src/truth-check/pair-check.js";
 import { refusalOf, type Pairs } from "../../src/truth-check/pairs.js";
 import { FILLERS, type FiledRule } from "../../src/truth-check/rules.js";
@@ -45,10 +45,13 @@ function keeping(ask: Ask, solver: string, before: Kept) {
   return { out, keep };
 }
 
-/** Asks every question the rules give after each rule's statement, the solver only where no answer is kept. */
-export async function runTruthCheck(rules: readonly FiledRule[], ask: Ask, solver: string, before: Kept): Promise<TruthRun> {
+/** Whether a case says or asks a rule of one of the rows; every case where no row is named. */
+const ofRows = (rows: readonly string[]) => ({ statement, question }: Case): boolean => !rows.length || rows.includes(statement.row) || rows.includes(question.row);
+
+/** Asks every question the rules give after each rule's statement, the solver only where no answer is kept; with `rows`, only the cases that say or ask a rule of theirs. */
+export async function runTruthCheck(rules: readonly FiledRule[], ask: Ask, solver: string, before: Kept, rows: readonly string[] = []): Promise<TruthRun> {
   const { out, keep } = keeping(ask, solver, before);
-  const { differences, gaps } = await checkRules(rules, rules, keep);
+  const { differences, gaps } = await checkRules(rules, rules, keep, ofRows(rows));
   return { ...out, differences, gaps };
 }
 

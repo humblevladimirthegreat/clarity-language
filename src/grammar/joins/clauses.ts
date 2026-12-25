@@ -117,10 +117,10 @@ export const grammar = {
         },
       ],
       truth: [
-        { says: "zual {P}.", truth: { every: "X", of: "people", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." } },
-        { says: "{A} zual {P}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "An item before it, in the same role, is the one thing left out: *everything but* that item. That item isn't denied, so whether the claim also holds for it is left open." } },
-        { says: "zual {K} {P}.", truth: { every: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
-        { says: "zual {K} {P}. {A} {K}.", truth: { all: [{ every: "X", of: "K", holds: { does: "P", who: "X" } }, { isA: "K", who: "A" }] }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
+        { says: "zual {P}.", line: 88, truth: { every: "X", of: "people", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." } },
+        { says: "{A} zual {P}.", line: 88, truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "An item before it, in the same role, is the one thing left out: *everything but* that item. That item isn't denied, so whether the claim also holds for it is left open." } },
+        { says: "zual {K} {P}.", line: 8, truth: { every: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
+        { says: "zual {K} {P}. {A} {K}.", line: 8, truth: { all: [{ every: "X", of: "K", holds: { does: "P", who: "X" } }, { isA: "K", who: "A" }] }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
       ],
       status: "allowed",
       cite: [

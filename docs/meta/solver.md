@@ -28,6 +28,7 @@ A row touches these places:
 - **Name.** A new predicate name joins `RESERVED` in `src/interpret/translate-helpers.ts`, so a root with that name is written through `act/N`.
 - **Test.** `src/interpret/translate-<name>.test.ts`, then `npm run word-test`, which tries each word of the examples the row now takes ([the word test](#word-test)), and `npm run truth-check` ([the truth check](#truth-check)).
 - **Table.** The row's `solve` and its `table` line, with the next free number of the [translation table](#translation-table), on the grammar row it reads; a function the `solve` names joins `SOLVE_FNS` in `src/interpret/solve-fns.ts`.
+- **Truth.** A `truth` for that line on the same row, or a `noTruth` that says what about it is not true or false of a small world ([writing a `truth`](#truth-rules)). `npm run grammar-rows -- --check` counts the lines with neither.
 
 ## The word test
 <a id="word-test"></a>
@@ -44,7 +45,7 @@ The build runs the word test as its `word test` job (`npm run word-test`), since
 ## The truth check
 <a id="truth-check"></a>
 
-The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answers the solver gives without saying so. It works the right answer out another way, by counting small worlds, and compares. A **small world** has four people, four acts, two times and one kind of person, and says who does which act when, and who is of the kind. One of the two times is the one a plain sentence is about, and a kind may have no member. All the worlds can be listed, so the right answer to a question is a count over the worlds where the statement is true:
+The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answers the solver gives without saying so. It works the right answer out another way, by counting small worlds, and compares. A **small world** has four people, the speaker among them, four acts, three times and two kinds of person. It says who does which act when and to whom, who is of a kind, and how much of one scale each person has. One of the times is the one a plain sentence is about, and one comes before it. A kind may have no member. A world also says how things may be otherwise: `may` is so in one of three ways, the world's own among them, and `if … then` holds in all three. All the worlds can be listed, so the right answer to a question is a count over the worlds where the statement is true:
 
 | The question is | Right answer |
 |---|---|
@@ -65,8 +66,15 @@ A construction row holds its rules in `truth`: `says`, a pattern of one sentence
 ```
 
 - **Write it from the page.** Read the quoted section with `npm run -s outline -- --prose PAGE#ID`, which leaves out the generated block of its rows, and never the row's `solve`: a rule copied from the solver passes with the solver's mistake in it. When the page leaves the truth of a sentence open, the rule waits, and the question is a [difference to settle](grammar-tables.md#settling).
-- **The gaps** are `{A}` and `{B}` for people, `{P}` and `{Q}` for acts, `{K}` for the kind and `{T}` for a time. The truth names each gap of its pattern. What a sentence mentions and takes back, or says nothing of, goes in `open`, and a member left out of a range in `but`.
+- **The gaps** are `{A}` and `{B}` for people, `{P}` and `{Q}` for acts, `{K}` and `{J}` for the kinds and `{T}` for a time. A gap may give its word another role and then another ending: `{K:z}` is the kind as who acts, `{K:z:r}` the same resumed, and `{A:}` the bare stem. The truth names each gap of its pattern. What a sentence mentions and takes back, or says nothing of, goes in `open`, and a member left out of a range in `but`.
+- **Which line.** On a row whose `solve` gives several rows of the translation table, each rule names its own as `line`, and so does each reason.
+- **A reason** (`noTruth`) says what about the line is not true or false of a small world: a feeling, a promise or politeness is not, and a question claims nothing. It is never that the rule is hard to write.
 - **One pattern has one rule.** `npm run grammar-rows -- --check` fails on a second rule for a pattern, a quote that is no whole sentence, a gap only one side has, a pattern that does not parse, and a truth that holds in every world or in none.
+
+### Named facts
+<a id="truth-facts"></a>
+
+A plan, a view or a reason is no act, but a world can hold it or not. Such a claim is a **named fact** (`src/truth-check/facts.ts`), about a person, a claim or both: `{ fact: "says", who: "A", claim: { does: "P", who: "B" } }`. Nothing follows from a named fact but itself, so a rule states apart whatever else the sentence claims, and leaves out what it does not claim. For *A says that B walks* the right answer to *B walks?* is then `unknown`, and an answer that drops the saying shows as a difference. Use a fact of the table where one says the same, since two rules are held against each other only through one name; a new one goes under the heading of its subsystem.
 
 ### Pairs of rules
 <a id="truth-pairs"></a>
@@ -92,7 +100,7 @@ A sentence two pairs build runs once. The world check of `src/truth-check/world.
 ### When to run it
 <a id="truth-run"></a>
 
-`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about three minutes, or in about one with `npm run truth-check -- --jobs 4`, which splits them among four processes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
+`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about three minutes, or in about one with `npm run truth-check -- --jobs 4`, which splits them among four processes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
 
 ## Dropped parts
 <a id="dropped-parts"></a>

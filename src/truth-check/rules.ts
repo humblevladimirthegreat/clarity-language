@@ -3,7 +3,7 @@
 import type { GrammarFile } from "../grammar/types.js";
 import { invariant } from "../assert.js";
 import { GAPS, VARS, type Gap, type Truth, type TruthRule } from "./truth.js";
-import { NAMED, rightAnswer, type Seats } from "./world.js";
+import { NAMED, SPEAKER, partsOf, rightAnswer, type Seats } from "./world.js";
 
 /** A rule, and the grammar file and row that hold it. */
 export type FiledRule = { file: string; row: string; rule: TruthRule };
@@ -11,23 +11,24 @@ export type FiledRule = { file: string; row: string; rule: TruthRule };
 /** The words for the people and the acts of a world, in seat order, and for its kind and its named time. */
 const PEOPLE = "zazozon zalazun zahelan zalon".split(" ");
 const ACTS = "vowurol vozuyel vezuvel veruvol".split(" ");
-const [KIND, TIME] = "gebayol herulal".split(" ") as [string, string];
+const KINDS = { K: "gebayol", J: "gohoyol" } as const;
+const TIME = "herulal";
 /** Every word a gap is filled with: an answer depends on how each reads. */
-export const FILLERS: readonly string[] = [...PEOPLE, ...ACTS, KIND, TIME];
+export const FILLERS: readonly string[] = [...PEOPLE, ...ACTS, ...Object.values(KINDS), TIME];
 
 /** Every truth rule of the rows, in file order, the rows as written: a set row's members share its rules. */
 export const truthRules = (files: readonly GrammarFile[]): FiledRule[] => files.flatMap((file) => (file.constructions ?? []).flatMap((row) => (row.truth ?? []).map((rule) => ({ file: file.file, row: row.id, rule }))));
 
 const isGap = (name: string): name is Gap => Object.values(GAPS).some((gaps) => (gaps as readonly string[]).includes(name));
 
-/** The names in braces of a pattern, each once, in order. */
-const bracesOf = (says: string): string[] => [...new Set([...says.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]!))];
+/** The names in braces of a pattern, each once, in order, without the role and the ending they give their words (`{K:z:r}`). */
+const bracesOf = (says: string): string[] => [...new Set([...says.matchAll(/\{([^{}:]*)[^{}]*\}/g)].map((m) => m[1]!))];
 
 /** The gaps a pattern holds, each once, in order. */
 export const gapsOf = (says: string): Gap[] => bracesOf(says).filter(isGap);
 
 const wordFor = (gap: Gap, seats: Seats): string => {
-  if (gap === "K") return KIND;
+  if (gap === "K" || gap === "J") return KINDS[gap];
   if (gap === "T") return TIME;
   const words = gap === "A" || gap === "B" ? PEOPLE : ACTS;
   const [seat, word] = [seats[gap], typeof seats[gap] === "number" ? words[seats[gap]] : undefined];
@@ -35,27 +36,35 @@ const wordFor = (gap: Gap, seats: Seats): string => {
   return word;
 };
 
-/** A pattern with its gaps filled by the words of the members they stand for. */
-export const fillPattern = (says: string, seats: Seats): string => gapsOf(says).reduce((text, gap) => text.replaceAll(`{${gap}}`, wordFor(gap, seats)), says);
+/** A pattern with its gaps filled by the words of the members they stand for, each in the role and with the ending its gap names. */
+export const fillPattern = (says: string, seats: Seats): string =>
+  says.replaceAll(/\{([^{}:]*)(?::([a-z]*))?(?::([a-z]+))?\}/g, (braces, name: string, role?: string, ending?: string) => {
+    if (!isGap(name)) return braces;
+    const word = role === undefined ? wordFor(name, seats) : role + wordFor(name, seats).slice(1);
+    return ending === undefined ? word : word.slice(0, -1) + ending;
+  });
 
-/** Whether a pattern is one sentence: only such a one is asked. */
+/** Whether a pattern is one sentence. */
 export const isOneSentence = (says: string): boolean => !/[.!?]\s/.test(says);
 
+/** Whether a pattern is also asked: one sentence, with no act word of its own at its front. */
+export const isAsked = (says: string): boolean => isOneSentence(says) && !says.startsWith("y");
+
 /** The words of a person and an act by seat, for printing a world. */
-export const personWord = (seat: number): string => PEOPLE[seat] ?? "someone else";
+export const personWord = (seat: number): string => (seat === SPEAKER ? "the speaker" : (PEOPLE[seat] ?? "someone else"));
 export const actWord = (seat: number): string => ACTS[seat] ?? "another act";
-export const KIND_WORD = KIND;
+export const kindWord = (kind: keyof typeof KINDS): string => KINDS[kind];
 export const TIME_WORD = TIME;
 
 /** The seats a statement's gaps take: the first member for the first gap of a sort. */
-export const FIRST_SEATS: Seats = { A: 0, B: 1, P: 0, Q: 1, T: 0, K: 0 };
+export const FIRST_SEATS: Seats = { A: 0, B: 1, P: 0, Q: 1, T: 0, K: 0, J: 0 };
 
 /** The gaps and the variables a truth names, and each variable that nothing binds. */
 function namesIn(truth: Truth, bound: ReadonlySet<string> = new Set()): { gaps: Set<string>; loose: Set<string> } {
   const out = { gaps: new Set<string>(), loose: new Set<string>() };
   const variables: readonly string[] = Object.values(VARS);
   const name = (at: string | undefined) => {
-    if (at === undefined || at === "plain") return;
+    if (at === undefined || at === "plain" || at === "earlier" || at === "S") return;
     if (!variables.includes(at)) out.gaps.add(at);
     else if (!bound.has(at)) out.loose.add(at);
   };
@@ -64,15 +73,15 @@ function namesIn(truth: Truth, bound: ReadonlySet<string> = new Set()): { gaps: 
     for (const gap of gaps) out.gaps.add(gap);
     for (const v of loose) out.loose.add(v);
   };
-  if ("does" in truth) [truth.does, truth.who, truth.when].forEach(name);
-  else if ("isA" in truth) [truth.isA, truth.who].forEach(name);
-  else if ("not" in truth) part(truth.not);
-  else if ("open" in truth) part(truth.open);
-  else if ("every" in truth || "any" in truth) {
-    if (truth.of === "K") name(truth.of);
-    truth.but?.forEach(name);
-    part(truth.holds, new Set([...bound, "every" in truth ? truth.every : truth.any]));
-  } else ("all" in truth ? truth.all : "some" in truth ? truth.some : truth.oneOf).forEach((inner) => part(inner));
+  if ("does" in truth) [truth.does, truth.who, truth.when, truth.to].forEach(name);
+  else if ("isA" in truth) [truth.isA, truth.who, truth.when].forEach(name);
+  else if ("more" in truth) [truth.more, truth.than, truth.when, truth.thanWhen].forEach(name);
+  else if ("fact" in truth) ["who" in truth ? truth.who : undefined, "to" in truth ? truth.to : undefined].forEach(name);
+  if ("every" in truth || "any" in truth || "count" in truth) {
+    if (truth.of === "K" || truth.of === "J") name(truth.of);
+    if ("but" in truth) truth.but?.forEach(name);
+    part(truth.holds, new Set([...bound, "every" in truth ? truth.every : "any" in truth ? truth.any : truth.count]));
+  } else partsOf(truth).forEach((inner) => part(inner));
   return out;
 }
 
@@ -107,6 +116,6 @@ export function questionSeats(question: string, statement: string): Seats[] {
       [[]],
     ).map((row) => Object.fromEntries(asked.filter((gap) => gaps.includes(gap)).map((gap, i) => [gap, row[i]!])));
   };
-  const fixed: Seats = { ...(asked.includes("T") ? { T: 0 } : {}), ...(asked.includes("K") ? { K: 0 } : {}) };
+  const fixed: Seats = Object.fromEntries([...GAPS.time, ...GAPS.kind].filter((gap) => asked.includes(gap)).map((gap) => [gap, 0]));
   return pick(GAPS.person, NAMED.person).flatMap((people) => pick(GAPS.act, NAMED.act).map((acts) => ({ ...people, ...acts, ...fixed })));
 }

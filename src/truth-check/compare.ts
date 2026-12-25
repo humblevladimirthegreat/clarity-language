@@ -1,8 +1,8 @@
 // The truth check (docs/meta/solver.md#truth-check): every statement and question the truth rules give, the right answer to
 // each by counting, and where the solver's answer differs. It is given the solver as a function (`Ask`, ask.ts) and
 // imports nothing of it.
-import { FIRST_SEATS, TIME_WORD, KIND_WORD, actWord, fillPattern, isOneSentence, personWord, questionSeats, type FiledRule } from "./rules.js";
-import { NAMED_TIME, rightAnswer, type RightAnswer, type World } from "./world.js";
+import { FIRST_SEATS, TIME_WORD, actWord, fillPattern, isAsked, kindWord, personWord, questionSeats, type FiledRule } from "./rules.js";
+import { EARLIER, NAMED_TIME, rightAnswer, type Fact, type RightAnswer, type World } from "./world.js";
 
 /** An answer to a question after a statement; `clash` is a statement no world makes true. */
 export type Verdict = RightAnswer["verdict"];
@@ -17,7 +17,7 @@ export type Case = { statement: FiledRule; question: FiledRule; said: string; as
 /** Every question of the rules after one rule's statement. */
 export function casesOf(statement: FiledRule, questions: readonly FiledRule[]): Case[] {
   const said = statement.rule.says;
-  return questions.filter((q) => isOneSentence(q.rule.says)).flatMap((question) =>
+  return questions.filter((q) => isAsked(q.rule.says)).flatMap((question) =>
     questionSeats(question.rule.says, said).map((seats) => ({
       statement,
       question,
@@ -37,10 +37,10 @@ export function compare(right: Verdict, reply: Reply): "agrees" | "gap" | "diffe
 /** A case the solver gets wrong or gives no answer to, with what it said. */
 export type Found = Case & { reply: Reply };
 
-/** Asks the solver every question of `questions` after each statement of `statements`: the cases where it answers wrong, and those where it gives no answer and reports a part left out, in order. */
-export async function checkRules(statements: readonly FiledRule[], questions: readonly FiledRule[], ask: Ask): Promise<{ asked: number; differences: Found[]; gaps: Found[] }> {
+/** Asks the solver every question of `questions` after each statement of `statements`: the cases where it answers wrong, and those where it gives no answer and reports a part left out, in order. With `wanted`, only the cases it takes. */
+export async function checkRules(statements: readonly FiledRule[], questions: readonly FiledRule[], ask: Ask, wanted: (one: Case) => boolean = () => true): Promise<{ asked: number; differences: Found[]; gaps: Found[] }> {
   const out = { asked: 0, differences: [] as Found[], gaps: [] as Found[] };
-  for (const one of statements.flatMap((statement) => casesOf(statement, questions))) {
+  for (const one of statements.flatMap((statement) => casesOf(statement, questions).filter(wanted))) {
     const reply = await ask(one.said, one.asked);
     out.asked++;
     const how = compare(one.right.verdict, reply);
@@ -49,11 +49,20 @@ export async function checkRules(statements: readonly FiledRule[], questions: re
   return out;
 }
 
-/** A world in words: each fact the two sentences read, with its time where a fact is of another time than the plain one. */
+/** A world in words: each fact the two sentences read, with its time where a fact is of another time than the plain one, and the way things may be where it is not this world's own. */
 export function worldText({ plain, facts }: World): string {
-  const timed = facts.some(({ fact }) => "time" in fact && fact.time !== plain);
-  const at = (time: number) => (time === NAMED_TIME ? `at ${TIME_WORD}${time === plain ? ", the plain time" : ""}` : time === plain ? "at the plain time" : "at another time");
-  return facts.map(({ fact, holds }) => `${personWord(fact.who)} ${holds ? "" : "not "}${"kind" in fact ? KIND_WORD : `${actWord(fact.act)}${timed ? ` (${at(fact.time)})` : ""}`}`).join("; ");
+  const timed = facts.some(({ fact }) => "time" in fact && fact.time !== undefined && fact.time !== plain);
+  const at = (time: number) =>
+    time === EARLIER ? "earlier" : time === NAMED_TIME ? `at ${TIME_WORD}${time === plain ? ", the plain time" : ""}` : time === plain ? "at the plain time" : "at another time";
+  const when = (time: number | undefined) => (timed && time !== undefined ? ` (${at(time)})` : "");
+  const text = (fact: Fact, holds: boolean): string => {
+    const no = holds ? "" : "not ";
+    if ("named" in fact) return `${no}${fact.named}`;
+    if ("kind" in fact) return `${personWord(fact.who)} ${no}${kindWord(fact.kind)}${when(fact.time)}`;
+    if ("level" in fact) return `${personWord(fact.who)} ${no}level ${fact.level}${when(fact.time)}`;
+    return `${personWord(fact.who)} ${no}${actWord(fact.act)}${fact.to === undefined ? "" : ` to ${personWord(fact.to)}`}${when(fact.time)}`;
+  };
+  return facts.map(({ fact, holds }) => `${fact.way ? `in way ${fact.way} ` : ""}${text(fact, holds)}`).join("; ");
 }
 
 /** A world of the statement that shows a reply wrong: for a yes, one where the question is false; for any other reply, one where it is true; where there is none, the other. */

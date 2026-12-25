@@ -21,7 +21,7 @@ export type Pairs = {
   sentences: PairSentence[];
   /** How many pairs were left out because the words would not keep together (`putIn`). */
   regrouped: number;
-  /** How many pairs say that someone is of the kind at a time: a small world gives the kind no time. */
+  /** How many pairs say that someone is of the kind at a time, or do an act phrase to someone: a small world gives neither a truth. */
   noTruth: number;
 };
 
@@ -86,9 +86,10 @@ function putIn(outer: FiledRule, own: RulePhrase | undefined, gap: Gap, inner: R
   return second || inner.hook ? undefined : put(filled);
 }
 
-/** Whether a truth says that whoever does the act is of the kind, and whether it names a time. */
+/** Whether a truth says that whoever does the act is of the kind, whether it names a time, and whether it says to whom an act is done. */
 const saysKind = (truth: Truth): boolean => JSON.stringify(truth).includes('"isA":"K","who":"A"');
 const saysTime = (truth: Truth): boolean => JSON.stringify(truth).includes('"when":');
+const saysTo = (truth: Truth): boolean => /"does":"[PQ]"[^{}]*"to":/.test(JSON.stringify(truth));
 
 /** A closed list's truth without the part that shuts out everyone or everything the list leaves out; undefined when it has no such part. */
 function withoutRest(truth: Truth, sort: PhraseSort): Truth | undefined {
@@ -213,11 +214,12 @@ export function pairsOf(rules: readonly FiledRule[], inTextOrder: ReadonlySet<st
       for (const gap of gapsOf(outer.rule.says)) {
         const sort = sortOf(gap);
         const phrase = sort && phraseOf(inner, sort, inTextOrder);
-        if (!sort || !phrase) continue;
+        // A gap that gives its word another role or ending holds one word, never a phrase.
+        if (!sort || !phrase || outer.rule.says.includes(`{${gap}:`)) continue;
         out.tried++;
         const built = inside(outer, gap, sort, inner, phrase, inTextOrder);
         if (!built) out.regrouped++;
-        else if (sort === "act" && saysKind(inner.rule.truth) && saysTime(outer.rule.truth)) out.noTruth++;
+        else if (sort === "act" && ((saysKind(inner.rule.truth) && saysTime(outer.rule.truth)) || saysTo(outer.rule.truth))) out.noTruth++;
         else add(built.said, { how: "inside", outer, gap, inner }, built.readings, built.settled);
       }
       out.tried++;

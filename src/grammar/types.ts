@@ -13,7 +13,7 @@ import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, Pos, Reach
 import type { OverlayKind } from "../lexicon-search.js";
 import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
-import type { TruthRule } from "../truth-check/truth.js";
+import type { NoTruth, TruthRule } from "../truth-check/truth.js";
 import type { Traits } from "./traits.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
@@ -996,6 +996,8 @@ export type ConstructionRow = {
    * quotes and never from `solve`: `npm run truth-check` holds the solver's answers to it. No parser or reader reads it.
    */
   truth?: TruthRule[];
+  /** Why a line the row's `solve` gives of the translation table has no `truth` ({@link NoTruth}): the row check asks for one or the other on each. */
+  noTruth?: NoTruth[];
   /** `allowed` or `unruled` on a row for something accepted; `open` or `closed` on a rejection row ({@link RowStatus}). */
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
@@ -1172,6 +1174,8 @@ export type EveryProgramRule = {
   cite: AnchorCites;
   /** The row of the translation table the rule is; two every-program rules may give one row (row 3, the clashes). */
   table?: TranslationRow;
+  /** Why the rule has no truth rule: no sentence says it. Every rule with a `table` states it. */
+  noTruth?: string;
 };
 
 /** One boundary cell a family row states: whether its column crosses into a nested kind, and how (boundaries.ts). */

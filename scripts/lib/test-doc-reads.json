@@ -11077,7 +11077,7 @@
     "tracked": true
   },
   "src/truth-check/truth-check.test.ts": {
-    "hash": "d5fbc71dd7e8",
+    "hash": "43922183d8bc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

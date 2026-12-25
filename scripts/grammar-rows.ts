@@ -23,7 +23,7 @@ import { headingSummaries } from "../src/lint/agent-summaries.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
 import { likenessSentences, quoteProblem, quotes } from "../src/lint/claim-sentences.js";
 import { confirmClaims, readingsWith, sentenceLines, stampLines } from "./lib/grammar-rows-claims.ts";
-import { truthFindings } from "../src/truth-check/row-check.js";
+import { lineFindings, truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
 import { HOME_KINDS, type HomeKind } from "../src/grammar/summary-homes.js";
@@ -407,9 +407,11 @@ function runCheck(names: string[]): boolean {
   printList("claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", quotesWrong);
   const unstamped = files.length === GRAMMAR_SOURCES.length ? stampLines(claimsOf(GRAMMAR_SOURCES)) : [];
   printList("claims and word groups to compare with what the pages say, by a reader that did not write them, then `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`:", unstamped);
-  const truths = truthRules(GRAMMAR_SOURCES.filter(({ file }) => files.some((f) => f.file === file)));
-  const truthsWrong = truthFindings(truths, parserOutcome(tables), readPage);
-  console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s)`);
+  const own = GRAMMAR_SOURCES.filter(({ file }) => files.some((f) => f.file === file));
+  const truths = truthRules(own);
+  const { wrong, neither } = lineFindings(own);
+  const truthsWrong = [...truthFindings(truths, parserOutcome(tables), readPage), ...wrong];
+  console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s); ${neither.length} solver line(s) with neither a truth nor a reason`);
   printList("truth rules that do not hold together (docs/meta/solver.md#truth-check):", truthsWrong);
   return findings.length === 0 && quotesWrong.length === 0 && unstamped.length === 0 && truthsWrong.length === 0;
 }
