@@ -360,6 +360,7 @@ export const WARNINGS = [
       "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts` (about 15 s) and the test file beside each other file you changed; before " +
       "each commit, `npm run -s lint:inventory-sides` (about 10 s); and once before the full `verify`, `src/grammar/claims-solved.test.ts` (about 100 s). A new translation-table row also raises " +
       "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` may import one call of the solver (in `ask.ts`) and no more. " +
+      "Run `npm run truth-check -- --rows ID…` with `--jobs 4`, in a call of its own: one process can take 10 minutes, and each holds about 0.7 GB. " +
       "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait " +
       "for the baseline or a check, since it takes no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground. In a phase after " +
       "the story's first, add `--base HEAD` and start it before the cluster's commit: the diff against the fork from main is the landing's.",
