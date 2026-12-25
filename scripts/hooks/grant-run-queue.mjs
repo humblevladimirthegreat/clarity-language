@@ -18,19 +18,21 @@
  *
  * PreToolUse: denies a prompt the session would send or schedule that carries a grant's words (`PROMPT_TOOLS`), since
  * it would come back as a message the user did not type; and a Bash command that sets `CLAUDE_CODE_ENTRYPOINT`, runs
- * this hook by hand, or holds a grant's words beside a `claude` word (a child session's prompt), a `git` command
- * excepted. The grants folder itself is guarded by deny-run-queue.mjs.
+ * this hook by hand, or gives a `claude` command a grant's words (a child session's prompt). The commands are the shell
+ * reader's (`shell-read.mjs`): what a `git` command or a heredoc's body says is not one, though a body beside a
+ * `claude` command may be its prompt. A command the reader cannot read is denied. The grants folder itself is guarded by
+ * deny-run-queue.mjs.
  *
  * Anything else prints nothing. A crash blocks the call or the message (`failClosed`).
  */
-import { readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { fileURLToPath } from "node:url";
 
 import { PRIORITY_PHRASE, priorityGrantOf, setGrantedPriority } from "../lib/backlog-priority-grant.ts";
 import { GRANT_PHRASE, grantId, grantOf, liveBeat, resultPath, TYPED_ENTRYPOINTS, writeGrant } from "../lib/run-queue-grant.ts";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
 import { logFire } from "./fire-log.mjs";
+import { allCommands, gitCall, ownText, readCommand, UNREAD_REASON } from "./shell-read.mjs";
 
 /** The main checkout: this hook runs from it (`$CLAUDE_PROJECT_DIR/scripts/hooks/`). */
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -65,7 +67,7 @@ export const BY_HAND_REASON = `A command may not run the grant hook (scripts/hoo
 /** Whether `text` holds a grant's words. */
 const holdsPhrase = (text) => PHRASES.some((phrase) => text.toLowerCase().includes(phrase));
 
-/** A shell command that runs this hook: `node` or `tsx` and its file in one simple command. */
+/** One command's text that runs this hook: `node` or `tsx` and its file, inside quotes too (`node -e "import('…')"`). */
 const RUNS_HOOK = /\b(?:node|tsx)\b[^;&|\n]*\bgrant-run-queue\.mjs\b/;
 
 /** The deny reason for a PreToolUse call, or null to let it run. */
@@ -74,11 +76,14 @@ export function toolDenial(input) {
   const toolInput = input?.tool_input ?? {};
   if (PROMPT_TOOLS.has(tool)) return holdsPhrase(JSON.stringify(toolInput)) ? SENT_REASON : null;
   if (tool !== "Bash" || typeof toolInput.command !== "string") return null;
-  const command = toolInput.command;
-  if (/\bCLAUDE_CODE_ENTRYPOINT=/.test(command)) return CHILD_REASON;
-  if (/^\s*git\s/.test(command)) return null;
-  if (RUNS_HOOK.test(command)) return BY_HAND_REASON;
-  if (holdsPhrase(command) && /(?:^|[^\w-])claude\b/i.test(command)) return CHILD_REASON;
+  const read = readCommand(toolInput.command);
+  if (read.error !== null) return UNREAD_REASON(read.error);
+  const commands = allCommands(read).filter((c) => gitCall(c) === null);
+  const texts = commands.map(ownText);
+  if (texts.some((text) => /\bCLAUDE_CODE_ENTRYPOINT=/.test(text))) return CHILD_REASON;
+  if (texts.some((text) => RUNS_HOOK.test(text))) return BY_HAND_REASON;
+  const said = [...texts, ...commands.flatMap((c) => c.redirects.map((r) => r.body ?? ""))].join("\n");
+  if (holdsPhrase(said) && texts.some((text) => /(?:^|[^\w-])claude\b/i.test(text))) return CHILD_REASON;
   return null;
 }
 
@@ -140,7 +145,7 @@ export function promptOutcome(input, env = process.env, root = ROOT, now = new D
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     if (input?.hook_event_name === "UserPromptSubmit") {
       const outcome = promptOutcome(input);
       if (outcome?.block) {

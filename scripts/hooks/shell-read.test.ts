@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 // @ts-expect-error: a plain .mjs helper with no type declarations
-import { allCommands, commandCall, gitCall, npmRun, readCommand, textsOf, withoutParser } from "./shell-read.mjs";
+import { allCommands, commandCall, commandsIn, gitCall, npmRun, ownText, readCommand, textsOf, withoutParser } from "./shell-read.mjs";
 
 type Word = { text: string; quoted: boolean };
 type Command = { op: string; keyword: string | null; words: Word[]; operands: Word[]; assigns: { name: string; value: Word | null }[]; redirects: { op: string; target: Word | null }[]; blocks: Command[]; fed: boolean; piped: boolean; background: boolean };
@@ -62,6 +62,16 @@ describe("shell-read", () => {
   it("gives the parser's error, one in a substitution or a handed text too, but none in prose", () => {
     for (const text of ["echo 'a", "for f (a b) echo $f", "echo $(if a; then)", `bash -c "if a; then"`]) assert.equal(typeof readCommand(text).error, "string", text);
     assert.equal(readCommand('git commit -m "a `if (` b"').error, null);
+  });
+
+  it("gives no commands for a text with an error, and a command's own text without its substitutions, its heredoc's body and its block's body", () => {
+    assert.deepEqual(commandsIn("ls; echo 'a"), []);
+    assert.deepEqual(commandsIn("ls; pwd").map(textsOf), [["ls"], ["pwd"]]);
+    const own = (text: string): string[] => commandsIn(text).map(ownText);
+    assert.deepEqual(own('A="b c" echo "x $(ls a) y" > f 2>&1'), ['A="b c" echo "x  y" >f >&1', "ls a"]);
+    assert.deepEqual(own("cat <<EOF > f\nbody\nEOF"), ["cat << >f"]);
+    assert.deepEqual(own("for f in a b; do cat $f; done < list; [[ -f $(which q) ]]"), ["f a b <list", "cat $f", "[[ -f  ]]", "which q"]);
+    assert.deepEqual(own('git commit -m "a `b` c"'), ['git commit -m "a `b` c"']);
   });
 
   it("marks a word any of which was quoted", () => {

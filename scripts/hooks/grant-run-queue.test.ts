@@ -93,6 +93,20 @@ describe("grant-run-queue", () => {
     }
   });
 
+  it("reads no heredoc body as a command, but a prompt a heredoc hands claude, and denies a command it cannot read", () => {
+    const bash = (command: string) => toolDenial({ tool_name: "Bash", tool_input: { command } });
+    for (const command of [
+      "cat > x.test.ts <<'EOF'\nrun('node scripts/hooks/grant-run-queue.mjs'); say('claude, authorize run-queue');\nEOF",
+      "cd /r && git commit -m \"grants: node scripts/hooks/grant-run-queue.mjs, by Claude, not 'authorize run-queue'\"",
+    ]) {
+      assert.equal(bash(command), null, command);
+    }
+    assert.equal(bash("claude -p <<'EOF'\nauthorize run-queue --stories 3\nEOF"), CHILD_REASON);
+    assert.equal(bash("node -e \"import('./scripts/hooks/grant-run-queue.mjs')\""), BY_HAND_REASON);
+    assert.equal(bash("bash -c 'export CLAUDE_CODE_ENTRYPOINT=cli; claude -p hi'"), CHILD_REASON);
+    assert.match(bash("for f (a b) echo $f"), /^Denied: this command cannot be read \(/);
+  });
+
   it("denies a sent or scheduled prompt that holds the grant, and a child session given it, and lets the rest through", () => {
     assert.equal(toolDenial({ tool_name: "ScheduleWakeup", tool_input: { prompt: "Authorize run-queue --stories 9" } }), SENT_REASON);
     assert.equal(toolDenial({ tool_name: "SendMessage", tool_input: { to: "x", message: "authorize run-queue --resume" } }), SENT_REASON);

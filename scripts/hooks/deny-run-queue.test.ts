@@ -275,6 +275,7 @@ describe("deny-run-queue", () => {
         "npm run -s runner-ui -s -- --read-only",
         "nohup node --import tsx scripts/runner-ui.ts --read-only",
         "timeout 7200 npm run runner-ui -- --read-only",
+        "time npm run runner-ui -- --read-only",
         "env node --import tsx scripts/runner-ui.ts --read-only",
         "node --import tsx scripts/runner-ui.ts --read-only --stop",
         "node --import tsx scripts/runner-ui.ts --read-only extra",
@@ -414,6 +415,12 @@ describe("deny-run-queue", () => {
     }
   });
 
+  it("denies a command the reader cannot read, reads one inside a block, and takes no array's word for a command", () => {
+    for (const command of ["for f (a b) echo $f", "ls; echo 'a"]) assert.match(denial({ tool_input: { command } }), /^Denied: this command cannot be read \(/, command);
+    for (const command of ["if true; then npm run run-queue; fi", "while :; do npm run run-queue; done", "f() { npm run run-queue; }"]) assert.equal(denial({ tool_input: { command } }), REASON, command);
+    assert.equal(denial({ tool_input: { command: "F=(scripts/run-queue.ts scripts/verify.ts); grep -n x $F" } }), null);
+  });
+
   it("lets a call that sets or takes back a command at reload through as the whole command, and no other spelling of it", () => {
     for (const command of [
       "npm run run-queue -- --at-reload 'npm run hygiene && echo $HOME' --reason 'see the size'",
@@ -540,6 +547,7 @@ describe("deny-run-queue: session build's claims", () => {
       assert.equal(out?.permissionDecision, "deny", command);
       assert.equal(out?.permissionDecisionReason, LONE_CLAIM_REASON, command);
     }
+    assert.equal(claimNotAlone("npm run run-story -- foo --session 2>&1"), true);
     assert.equal(claimNotAlone("npm run run-story -- foo --session"), false);
     assert.equal(claimNotAlone("cd /x && npm run run-story -- foo --land"), false);
     assert.equal(claimNotAlone("cd /x && npm run run-story -- foo --session --stop"), false);

@@ -426,7 +426,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-merge-main.test.ts": {
-    "hash": "fcb289b6be53",
+    "hash": "d07c9ab05381",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -434,7 +434,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-pattern-kill.test.ts": {
-    "hash": "d8c1700f28e0",
+    "hash": "0f8d30d04ca6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -450,7 +450,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-release.test.ts": {
-    "hash": "ef2357c9a4e3",
+    "hash": "0693d8fb9f2c",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -458,7 +458,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "5f4f0396ba14",
+    "hash": "0af89af10534",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -499,7 +499,7 @@
     "tracked": true
   },
   "scripts/hooks/grant-run-queue.test.ts": {
-    "hash": "b5d0f709f298",
+    "hash": "1010d7613a3c",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -721,6 +721,13 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/parser-missing.test.ts": {
+    "hash": "a1744b7e5596",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/procedure-at-edit.test.ts": {
     "hash": "5fedc004ffa7",
     "reads": [
@@ -806,7 +813,7 @@
     "tracked": true
   },
   "scripts/hooks/shell-read.test.ts": {
-    "hash": "006b22a28935",
+    "hash": "637610febe5b",
     "reads": [
       "tsconfig.json"
     ],

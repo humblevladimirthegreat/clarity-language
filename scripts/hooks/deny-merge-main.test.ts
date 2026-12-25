@@ -17,6 +17,7 @@ describe("deny-merge-main", () => {
       ["/r/wt", "cd /r && git merge topic"],
       ["/r/wt", "git rebase main && (cd .. && git merge topic)"],
       ["/r/wt", "bash -c 'cd /r; git merge topic'"],
+      ["/r", "if true; then git merge topic; fi"],
     ] as const) {
       assert.equal(mergedIntoMain(command, cwd, branch), "topic", command);
     }
@@ -34,6 +35,9 @@ describe("deny-merge-main", () => {
       ["/r", "git merge-base main topic"],
       ["/r", "grep -rn 'git merge topic' docs"],
       ["/r", "npm run land -- topic"],
+      ["/r", "git merge --no-ff run/a 2>&1 | tail -3"],
+      // The reader cannot read it.
+      ["/r", "git merge topic; echo 'a"],
     ] as const) {
       assert.equal(mergedIntoMain(command, cwd, branch), null, command);
     }

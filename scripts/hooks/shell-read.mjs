@@ -15,7 +15,7 @@
  * - `keyword`: null, or for a block's head `(`, `{`, `if`, `for`, `select`, `while`, `until`, `case`, `[[`, `((`,
  *   `function` or `coproc`, with its `operands` (a loop's variable and list, a `case`'s word, a function's name);
  * - `blocks`: the heads of the blocks around it, outermost first; `background`: whether it or a block runs behind `&`;
- * - `subs`: the substitutions in it, at any depth of quotes, as `{ reading, tick, quoted, prose }`;
+ * - `subs`: the substitutions in it, at any depth of quotes, as `{ reading, raw, tick, quoted, prose }`;
  * - `handed`: the reading of the text it hands a shell or npx (`bash -c "…"`, `npx -c "…"`), or null;
  * - `raw`: its text as written.
  *
@@ -127,7 +127,7 @@ function subsOf(node, source, quoted = false) {
     if (HOLDS_COMMANDS.has(child.type)) return;
     if (child.type === "CommandExpansion" || child.type === "ProcessSubstitution" || child.type === "ArithmeticCommandExpansion") {
       const tick = source[child.pos] === "`";
-      out.push({ reading: child.script ? reading(child.script, source) : { commands: [], error: "a substitution that cannot be read" }, tick, quoted, prose: tick && quoted });
+      out.push({ reading: child.script ? reading(child.script, source) : { commands: [], error: "a substitution that cannot be read" }, raw: source.slice(child.pos, child.end), tick, quoted, prose: tick && quoted });
     } else out.push(...subsOf(child, source, quoted || ["DoubleQuoted", "LocaleString", "HereDocBody"].includes(child.type)));
   });
   return out;
@@ -231,6 +231,22 @@ export function readCommand(text) {
 /** Every command a reading runs, in order: each one, then those of its substitutions (but `prose`) and of the text it hands on. */
 export const allCommands = ({ commands }) =>
   commands.flatMap((c) => [c, ...c.subs.filter((s) => !s.prose).flatMap((s) => allCommands(s.reading)), ...(c.handed ? allCommands(c.handed) : [])]);
+
+/** The commands `text` runs (`allCommands`), none when it holds an error: for the hooks that let a command they cannot read through. */
+export function commandsIn(text) {
+  const read = readCommand(text);
+  return read.error === null ? allCommands(read) : [];
+}
+
+/**
+ * A command's own text as written: its assignments, words, operands and redirects, without the substitutions that are
+ * commands of their own, a heredoc's body or a block's body. A `[[ … ]]` or `(( … ))` is whole.
+ */
+export function ownText(command) {
+  const parts = ["[[", "(("].includes(command.keyword) ? [command.raw] : [...command.assigns, ...command.words, ...command.operands].map((p) => p.raw);
+  const text = [...parts, ...command.redirects.map((r) => `${r.op}${r.target?.raw ?? ""}`)].join(" ");
+  return command.subs.filter((s) => !s.prose).reduce((left, s) => left.replace(s.raw, () => ""), text);
+}
 
 /** The texts of a command's words. */
 export const textsOf = (command) => command.words.map((w) => w.text);

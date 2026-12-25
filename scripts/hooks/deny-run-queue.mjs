@@ -42,9 +42,9 @@
  * Add no new spelling of a runner or UI start here: both programs refuse a Claude Code session's start themselves,
  * whatever command line made it (docs/meta/procedures/runner-ui.md#the-runner-ui).
  *
- * Before a command is split into segments, a heredoc's body is dropped and the spaces and shell separators inside
- * quotes are blanked, so that a heredoc, a quoted string or a backticked path inside quotes (a commit message, a
- * `grep "a\|b"` pattern) is never read as a command; `$(…)` and backticks outside quotes still split.
+ * The commands are the shell reader's (`shell-read.mjs`), so a heredoc's body, a quoted string or a backticked path inside
+ * double quotes (a commit message, a `grep "a\|b"` pattern) is never read as a command, and a `$(…)` is, inside double
+ * quotes too. A command the reader cannot read is denied, whatever it holds (`UNREAD_REASON`).
  *
  * Also denied, by Edit, Write or MultiEdit, or by a Bash command that names it and is not a plain read (`cat`, `head`,
  * `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>` redirect): a write to the runner UI's command at
@@ -60,13 +60,16 @@
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { git } from "../lib/git-run.ts";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { allCommands, commandCall, commandStart, ownText, readCommand, textsOf, UNREAD_REASON, WRAPPERS } from "./shell-read.mjs";
+
+export { WRAPPERS };
 
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 const RUN_SUBCOMMANDS = new Set(["run", "run-script", "rum", "urn"]);
@@ -75,15 +78,6 @@ const SCRIPT_RUNNERS = new Set(["node", "tsx", "npx", "bunx", "pnpx", "bun"]);
 const PACKAGE_RUNNERS = new Set(["npx", "bunx", "pnpx"]);
 /** A package manager's subcommands that run a package's command, read again from its first plain word. */
 const EXEC_SUBCOMMANDS = new Set(["exec", "x"]);
-export const WRAPPERS = new Set(["env", "time", "exec", "command", "nohup", "nice", "timeout", "setsid"]);
-
-/** The flags of a wrapper that take the next word as their value, which the wrapper loop passes over with it. */
-const WRAPPER_VALUE_FLAGS = new Map([
-  ["timeout", new Set(["-s", "--signal", "-k", "--kill-after"])],
-  ["env", new Set(["-u", "--unset", "-C", "--chdir"])],
-  ["nice", new Set(["-n", "--adjustment"])],
-]);
-
 /** A runner's flags that take the next word as their value (`node -r tsx/cjs`, `--env-file .env`). */
 const RUNNER_VALUE_FLAG = /^(?:-r|--require|--import|--loader|--env-file)$/;
 
@@ -99,7 +93,7 @@ const SHELLS = new Set(["bash", "sh", "zsh", "dash"]);
 export const unquote = (word) => word.replace(/^['"]|['"]$/g, "");
 
 /** True when the word is the path of the named script (`run-queue`, `run-story` or `runner-ui`). */
-const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js)$`).test(unquote(word));
+const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js)$`).test(word);
 
 /**
  * The index of the word that runs script `name` on a package manager's line (`words[at]` is the manager), or -1: the
@@ -112,52 +106,32 @@ const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js
  * foreach` before the run word are passed over (`yarn workspace x run-queue`).
  */
 function managerScriptIndex(words, at, name) {
-  const yarn = unquote(words[at]) === "yarn";
+  const yarn = words[at] === "yarn";
   let ran = false;
   let options = true;
   for (let j = at + 1; j < words.length; j++) {
-    const word = unquote(words[j]);
+    const word = words[j];
     if (options && word === "--") {
       options = false;
       continue;
     }
     if (options && word.startsWith("-")) continue;
     if (word === name) return j;
-    if (yarn && !ran && (word === "workspace" || (word === "workspaces" && unquote(words[j + 1] ?? "") === "foreach"))) {
+    if (yarn && !ran && (word === "workspace" || (word === "workspaces" && words[j + 1] === "foreach"))) {
       j++;
       continue;
     }
     const runWord = !ran && RUN_SUBCOMMANDS.has(word);
     if (runWord) ran = true;
-    const value = options && /^-[^=]*$/.test(unquote(words[j - 1]));
+    const value = options && /^-[^=]*$/.test(words[j - 1]);
     if (!runWord && !value) return -1;
   }
   return -1;
 }
 
-/**
- * The index of a segment's command word: past leading VAR=value assignments and wrappers such as `nohup`, `env`,
- * `timeout 60`, with their flags, numbers and the values of their value flags (`WRAPPER_VALUE_FLAGS`:
- * `timeout -s KILL 60`, `env -u X`). Only those flags' values: any other plain word is the wrapped command.
- */
-function commandStart(words) {
-  let i = 0;
-  let wrapper = null;
-  while (i < words.length) {
-    const word = words[i];
-    if (WRAPPERS.has(word)) {
-      wrapper = word;
-      i++;
-    } else if (/^\w+=/.test(word)) i++;
-    else if (i > 0 && /^-|^\d+[smh]?$/.test(word)) i += wrapper !== null && WRAPPER_VALUE_FLAGS.get(wrapper)?.has(word) ? 2 : 1;
-    else break;
-  }
-  return i;
-}
-
 /** The index of the first word after `words[at]` that is not a flag or `--`, or -1. */
 function plainWordAfter(words, at) {
-  for (let j = at + 1; j < words.length; j++) if (!unquote(words[j]).startsWith("-")) return j;
+  for (let j = at + 1; j < words.length; j++) if (!words[j].startsWith("-")) return j;
   return -1;
 }
 
@@ -171,7 +145,7 @@ const mayTakeValue = (word) => /^-[^=]*$/.test(unquote(word));
  */
 function execSubcommandIndex(words, at) {
   for (let j = at + 1; j < words.length; j++) {
-    const word = unquote(words[j]);
+    const word = words[j];
     if (word.startsWith("-")) continue;
     if (EXEC_SUBCOMMANDS.has(word)) return j;
     if (!mayTakeValue(words[j - 1])) return -1;
@@ -192,33 +166,33 @@ const startsRun = (word, name) => PACKAGE_MANAGERS.has(word) || SCRIPT_RUNNERS.h
  */
 function commandScriptIndex(words, i, name) {
   const isScript = (word) => isScriptPath(word, name);
-  const head = unquote(words[i]);
+  const head = words[i];
   if (PACKAGE_MANAGERS.has(head)) {
     const at = managerScriptIndex(words, i, name);
     if (at >= 0) return at;
     const sub = execSubcommandIndex(words, i);
     if (sub >= 0) {
       const next = plainWordAfter(words, sub);
-      if (next >= 0 && startsRun(unquote(words[next]), name)) return commandScriptIndex(words, next, name);
+      if (next >= 0 && startsRun(words[next], name)) return commandScriptIndex(words, next, name);
     }
   }
   if (PACKAGE_RUNNERS.has(head)) {
     const next = plainWordAfter(words, i);
-    if (next >= 0 && startsRun(unquote(words[next]), name)) return commandScriptIndex(words, next, name);
+    if (next >= 0 && startsRun(words[next], name)) return commandScriptIndex(words, next, name);
   }
   if (isScript(head)) return i;
   if (!SCRIPT_RUNNERS.has(head)) return -1;
   for (let j = i + 1; j < words.length; j++) {
-    const word = unquote(words[j]);
+    const word = words[j];
     if (RUNNER_EVAL_FLAGS.has(word) && !PACKAGE_RUNNERS.has(head)) return -1;
     if (word.startsWith("-") || word === "tsx" || EXEC_SUBCOMMANDS.has(word) || (word === "run" && head === "bun")) continue;
-    if (RUNNER_VALUE_FLAG.test(unquote(words[j - 1]))) continue;
+    if (RUNNER_VALUE_FLAG.test(words[j - 1])) continue;
     return isScript(word) ? j : -1;
   }
   return -1;
 }
 
-/** The index of the word that runs the named script (`run-queue`, `run-story` or `runner-ui`) in one command segment, or -1. */
+/** The index of the word that runs the named script (`run-queue`, `run-story` or `runner-ui`) among a command's words `words`, their texts, or -1. */
 export function scriptWordIndex(words, name) {
   const i = commandStart(words);
   return i < words.length ? commandScriptIndex(words, i, name) : -1;
@@ -380,7 +354,14 @@ export function segments(command) {
 }
 
 /** True when one of `words` is `--help` or `-h`, which each guarded script answers before any other work. */
-const asksHelp = (words) => words.some((w) => ["--help", "-h"].includes(unquote(w)));
+const asksHelp = (words) => words.some((w) => ["--help", "-h"].includes(w));
+
+/** The words after script `name` of each command that runs it in a shell command, by the reader (`shell-read.mjs`). */
+const callsOf = (command, name) =>
+  allCommands(readCommand(command)).map(textsOf).flatMap((words) => {
+    const at = scriptWordIndex(words, name);
+    return at < 0 ? [] : [words.slice(at + 1)];
+  });
 
 /** A flag's value in `atReloadCall`: a plain word or one quoted string that the shell expands nothing in, not starting with `-`. */
 const LITERAL_VALUE = String.raw`(?:[\w./:@%+,=][\w./:@%+,=-]*|'(?!-)[^']+'|"(?!-)(?:[^"\\$\x60]|\\[\\"$\x60])+")`;
@@ -400,10 +381,7 @@ export const atReloadCall = (command) => AT_RELOAD_CALL.test(command);
 /** True when a shell command starts, resumes or stops a run queue anywhere in it (a `--status` or `--help` call, or a lone `atReloadCall`, passes). */
 export function runsQueue(command) {
   if (atReloadCall(command)) return false;
-  return segments(command).some((words) => {
-    const at = scriptWordIndex(words, "run-queue");
-    return at >= 0 && !words.slice(at + 1).some((w) => unquote(w) === "--status") && !asksHelp(words.slice(at + 1));
-  });
+  return callsOf(command, "run-queue").some((rest) => !rest.includes("--status") && !asksHelp(rest));
 }
 
 /** The flags a session's claim (`run-story <id> --session`) may carry beside `--session`. */
@@ -413,7 +391,7 @@ const SESSION_FLAGS = new Set(["--session", "--force", "--footprint", "--stop", 
 const OWN_CLAIM_FLAGS = ["--footprint", "--stop", "--release"];
 
 /**
- * What a `run-story` call (`rest`, its words after the script, unquoted) needs to pass from a Claude Code session, or
+ * What a `run-story` call (`rest`, its words after the script) needs to pass from a Claude Code session, or
  * null when it is guarded with no way through: `"none"` for `--status`, `--help`, and `--in-cloud` inside a cloud
  * session (`CLAUDE_CODE_REMOTE` set); `{ id, claim }` for a session-build call on story `id`, where `claim` is `"own"`
  * (`--session` with `--footprint`, `--stop` or `--release`, and `--land`: the story's claim must name the session),
@@ -480,17 +458,30 @@ export function storedClaim(cwd, id, run = git) {
 }
 
 /**
- * True when a first claim or `--again` (the calls that record the session) shares its command with another segment,
- * or sets `RUN_STORY_SESSION` itself: either way the hook's value would not be the one it records.
+ * The one command a shell command runs, or null when it runs none, or more, or duplicates a file descriptor (`2>&1`):
+ * what `inject-run-story-session.mjs` may put a variable in front of.
+ */
+export function loneCommand(command) {
+  const all = allCommands(readCommand(command));
+  return all.length === 1 && !all[0].redirects.some((r) => r.op.includes("&")) ? all[0] : null;
+}
+
+/** The kind of session-build call (`storyCall`) a command's words `words` make, or null. */
+export function claimOfWords(words) {
+  const at = scriptWordIndex(words, "run-story");
+  const call = at < 0 ? null : storyCall(words.slice(at + 1));
+  return call === null || call === "none" ? null : call.claim;
+}
+
+/**
+ * True when a first claim or `--again` (the calls that record the session) is not the `loneCommand`, or sets
+ * `RUN_STORY_SESSION` itself: either way the hook's value would not be the one it records.
  */
 export function claimNotAlone(command) {
-  const all = segments(command).filter((words) => words.length > 0);
-  return all.some((words) => {
-    const at = scriptWordIndex(words, "run-story");
-    if (at < 0) return false;
-    const call = storyCall(words.slice(at + 1).map(unquote));
-    if (call === null || call === "none" || call.claim === "own") return false;
-    return all.length > 1 || words.slice(0, at).some((word) => word.startsWith(`${SESSION_ENV}=`));
+  return allCommands(readCommand(command)).some((c) => {
+    const words = textsOf(c);
+    if (!["first", "again"].includes(claimOfWords(words))) return false;
+    return loneCommand(command) === null || c.assigns.some((a) => a.name === SESSION_ENV) || words.slice(0, scriptWordIndex(words, "run-story")).some((w) => w.startsWith(`${SESSION_ENV}=`));
   });
 }
 
@@ -501,10 +492,8 @@ export function claimNotAlone(command) {
  * defaults (no session, no claim) a first claim and `--again` pass and every other session-build call is guarded.
  */
 export function runsStory(command, session = null, claimOf = () => null) {
-  return segments(command).some((words) => {
-    const at = scriptWordIndex(words, "run-story");
-    if (at < 0) return false;
-    const call = storyCall(words.slice(at + 1).map(unquote));
+  return callsOf(command, "run-story").some((rest) => {
+    const call = storyCall(rest);
     if (call === "none") return false;
     if (call === null) return true;
     return !claimAllows(call.claim, claimOf(call.id), session);
@@ -539,7 +528,10 @@ const UI_FLAGS = new Map([
  */
 export function readOnlyStart(command) {
   if (!PLAIN_COMMAND.test(command)) return false;
-  const words = command.trim().split(/[ \t]+/);
+  // A `time` or `!` in front is no word of the command, so its text differs.
+  const [first] = readCommand(command).commands;
+  if (first?.raw !== command.trim()) return false;
+  const words = textsOf(first);
   let at;
   if (words[0] === "node") {
     if (words[1] !== "--import" || words[2] !== "tsx" || !isScriptPath(words[3] ?? "", "runner-ui") || !words[3].endsWith(".ts")) return false;
@@ -569,10 +561,7 @@ export function readOnlyStart(command) {
 /** True when a shell command starts the runner's UI anywhere in it (a `--help` call and a lone read-only start pass). */
 export function startsUi(command) {
   if (readOnlyStart(command)) return false;
-  return segments(command).some((words) => {
-    const at = scriptWordIndex(words, "runner-ui");
-    return at >= 0 && !asksHelp(words.slice(at + 1));
-  });
+  return callsOf(command, "runner-ui").some((rest) => !asksHelp(rest));
 }
 
 /** True when a command's text holds a URL to one of the UI's write routes, whatever would send it. */
@@ -600,19 +589,14 @@ export function writesReloadCommand(command) {
   return writesMentioned(command, COMMAND_MENTION);
 }
 
-/** True when a segment of a shell command names a file (`mention`) outside a plain read. */
+/** Whether a redirect writes a file: not one to `/dev/null` or to another file descriptor (`2>&1`). */
+const writesFile = ({ op, target }) => op.includes(">") && target.text !== "/dev/null" && !(op === ">&" && /^(?:\d+|-)$/.test(target.text));
+
+/** True when a command names a file (`mention`) in its own text (`ownText`) outside a plain read. */
 function writesMentioned(command, mention) {
-  return maskCommand(command)
-    .split(/&&|\|\||[;|\n]|\$\(|`/)
-    .filter((segment) => mention.test(segment))
-    .some((segment) => {
-      // Redirects of stderr or to /dev/null write nothing that matters.
-      const bare = segment.replace(/\d*>&\d+/g, "").replace(/[&\d]*>>?\s*\/dev\/null/g, "");
-      const words = bare.trim().split(/\s+/).filter(Boolean);
-      let i = 0;
-      while (i < words.length && (/^\w+=/.test(words[i]) || WRAPPERS.has(words[i]))) i++;
-      return bare.includes(">") || !READERS.has(unquote(words[i] ?? ""));
-    });
+  return allCommands(readCommand(command))
+    .filter((c) => mention.test(ownText(c)))
+    .some((c) => c.redirects.some(writesFile) || !READERS.has(commandCall(c)?.name));
 }
 
 export const REASON =
@@ -666,6 +650,8 @@ export const GRANT_REASON =
 export function denial(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   const tool = input?.tool_input ?? {};
   if (typeof tool.command === "string") {
+    const { error } = readCommand(tool.command);
+    if (error !== null) return UNREAD_REASON(error);
     if (runsQueue(tool.command)) return REASON;
     if (runsStory(tool.command, input?.session_id ?? null, claimOf)) return STORY_REASON;
     if (claimNotAlone(tool.command)) return LONE_CLAIM_REASON;
@@ -690,7 +676,7 @@ export function decision(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     const out = decision(input);
     if (out) {
       logFire("deny-run-queue", "deny", input);

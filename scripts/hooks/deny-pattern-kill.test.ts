@@ -70,6 +70,15 @@ describe("deny-pattern-kill", () => {
     }
   });
 
+  it("denies a kill whose targets hold a substitution that lists by name, quoted too, and passes written pids beside a redirect", () => {
+    for (const command of ["kill 123 $(pgrep x)", 'kill "$(pgrep x)"', 'kill -9 123 "$(pidof node)"', "for p in $(pgrep -f x); do kill $p; done"]) assert.ok(patternKill(command), command);
+    for (const command of ["kill 123 $(cat server.pid)", "kill 123 456 2>/dev/null; pgrep -af x"]) assert.equal(patternKill(command), null, command);
+  });
+
+  it("passes a command the reader cannot read", () => {
+    assert.equal(patternKill("pkill -f verify; echo 'a"), null);
+  });
+
   // Spawned on purpose, once; what passes is `patternKill`'s, tested above.
   it("prints a deny decision that names the stop by id, and logs one fire line, when run as the hook", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
