@@ -22,6 +22,7 @@ import { impliedDenial } from "./read-clauses.js";
 import { cannotSayDraft, clashReply, fillAnswerReply, firstReply, giveUpReply, noDraft, whyReply, yesDraft, type Reply } from "./reply.js";
 import { clashes, fill, giveUp, stands, type Answer, type Clash, type FillAnswer, type GiveUpResult, type Semantics, type SolveOptions, type StandsResult } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
+import { wholeQuestion } from "./translate-next-sentence.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import { askView, nameKey, view, type ViewMatch } from "./view.js";
@@ -423,9 +424,9 @@ function turnText(ids: readonly string[], log: Log): string {
 }
 
 /** Text for a fill question under `solve`: verdict, reply, english, each filler with why, an existence's why, switches, left. */
-export function formatFillAnswer(answer: FillAnswer, log: Log, tables: ClassifyTables): string[] {
+export function formatFillAnswer(answer: FillAnswer, log: Log, tables: ClassifyTables, asker?: string): string[] {
   const out = [`verdict ${answer.verdict}`];
-  const reply = fillAnswerReply(answer, tables);
+  const reply = fillAnswerReply(answer, tables, asker === undefined ? undefined : { log, asker });
   if (reply) out.push(`reply ${reply.english}${reply.ageben ? ` ${reply.ageben}` : ""}`);
   if (answer.english) out.push(`english ${answer.english}`);
   for (const f of answer.fillers) out.push(`filler ${f.term.join(", ")} — why: ${turnText(f.because, log)}`);
@@ -493,7 +494,7 @@ async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
   const query = flags.question!.trim();
   let question: Reading | undefined;
   try {
-    question = readQuestion(log, query, tables)[0];
+    question = wholeQuestion(readQuestion(log, query, tables));
   } catch (error) {
     console.error(`query: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
     process.exit(1);
@@ -504,8 +505,9 @@ async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
   const asked: SolveOptions = { ...options, ...(asker === undefined ? {} : { asker }) };
   if (isFillAsk(question)) {
     const filled = await fill(log, question, { ...asked, possible: flags.possible });
-    if (flags.json) console.log(JSON.stringify({ ...filled, reply: fillAnswerReply(filled, tables) }, null, 2));
-    else for (const l of formatFillAnswer(filled, log, tables)) console.log(l);
+    const reply = fillAnswerReply(filled, tables, asker === undefined ? undefined : { log, asker });
+    if (flags.json) console.log(JSON.stringify({ ...filled, fillers: filled.fillers.map(({ person: _, ...f }) => f), reply }, null, 2));
+    else for (const l of formatFillAnswer(filled, log, tables, asker)) console.log(l);
     if (filled.verdict === "refused") process.exitCode = 1;
     return;
   }

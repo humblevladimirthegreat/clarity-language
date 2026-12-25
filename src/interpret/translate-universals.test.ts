@@ -209,6 +209,18 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
   });
 });
 
+describe("translate: a pair of tags is its two (tag-pronouns.md#tag-pairs)", () => {
+  it("a claim about both is about each, and what is said of one is not said of both", async () => {
+    const one = ["zodozel zwal guzemel.", "zogozel zwol vehohel."];
+    assert.equal(await askNew(one, "yel zwaor guzemel."), "unknown");
+    assert.equal(await askNew([...one, "zwor guzemel."], "yel zwaor guzemel."), "yes");
+    const both = ["zodozel zwal vowurol.", "zogozel zwol vehohel.", "zwaor guzemel.", "zazozon dwaor vayebel."];
+    assert.deepEqual(left(...both), []);
+    for (const asked of ["yel zwar guzemel.", "yel zwor guzemel.", "yel zwaor guzemel.", "yel zazozon dogozer vayebel."]) assert.equal(await askNew(both, asked), "yes", asked);
+    assert.equal(await askNew(["zeyel zwan deyel dwon vezuyol.", "zwaon vowurol."], "yel zwon vowurol."), "yes");
+  });
+});
+
 describe("translate: a hinge over bound tags and over two sets (row 22, universals-domains.md#bound-tags)", () => {
   const people = ["zazozon geyel.", "zahelan geyel.", "z<src/a.ts> gavonal.", "z<src/b.ts> gavonal."];
   const holds = "zual zwal dual dwol vohurol thohem blarl zwar dwor velobal.";
@@ -295,9 +307,8 @@ describe("translate: a hinge over bound tags and over two sets (row 22, universa
     assert.equal(await ask([...ban, "zerulal vuzuvem."], asked), "yes");
   });
 
-  it("leaves a pair of tags, a resume of the kind both sets share, a set with leftovers and MAY over the hinge with no row", () => {
+  it("leaves a resume of the kind both sets share, a set with leftovers and MAY over the hinge with no row", () => {
     const sees = "zual gogozel zwal dual gogozel dwol vayebel thohem blarl";
-    assert.deepEqual(left(`${sees} zwaor vowurol.`), ["noRow overlay:clause_hinge:stance"]);
     assert.deepEqual(left("zual gogozel dual gogozel vayebel thohem blarl zogozer guzemel."), ["noRow overlay:clause_hinge:stance"]);
     assert.deepEqual(left("zazozon zual zwal dual dwol vohurol thohem blarl zwar dwor velobal."), ["noRow joinSeries:everythingBut"]);
     assert.deepEqual(left(`thomam ${sees} zwar guzemel.`), ["noRow joinSeries:everythingBut"]);

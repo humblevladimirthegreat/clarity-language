@@ -19,21 +19,32 @@ export function clauseListValues(join: LexWord): Record<string, string> {
   return isThenNot(join) ? { ...wordValues(join), series: SERIES.and, ending: ENDING.named } : wordValues(join);
 }
 
+/** A `u` clause join that starts a sentence: `xun`, or `xul` / `xum`, each of which denies its own clause (sentence-linkers.md#sentence-linkers). */
+export function isDenyingLinker(join: LexWord | undefined): join is LexWord {
+  return join?.family.kind === "joinMarker" && join.pos === ROLE.joiner && join.family.series === SERIES.not;
+}
+
 /**
- * The clause after `xun` with its verb denied, as `vul` after it would deny it: a list with the values of `vul`
- * (`series` `u`, `ending` `l`) and the `joinSeries:not` frame. The denial is the clause list's `xun` read on its
- * next clause, so it has no join word of its own: `xun` keeps one place, the clause list's join (interpreter.md#reader-rules),
- * and the denial compares as the word its values spell ({@link impliedDenial}). A verbless `/ɡ/` member gets an empty
- * denial, as `zalazun gonumuthal vul.` reads.
- * A sentence-initial `xun` (`linker`) says the denial itself (sentence-linkers.md#continue-x), so its frame carries
- * `values.from` = `linker`: the linker word writes it, and no `vul` does.
+ * The clause after `xun` denied, as `vul` after its verb would deny it, or `gul` after its one `/ɡ/` word when it has no
+ * verb (joins.md#negation-u): a list with the values of `vul` (`series` `u`, `ending` `l`; `m` for the open `xum`) and the
+ * `joinSeries:not` frame. The denial is the clause list's `xun` read on its next clause, so it has no join word of its
+ * own: `xun` keeps one place, the clause list's join (interpreter.md#reader-rules), and the denial compares as the word
+ * its values spell ({@link impliedDenial}). A clause with neither gets an empty denial on its verb.
+ * At the start of a sentence (`linker`) the word says the denial itself (sentence-linkers.md#sentence-linkers), so its
+ * frame carries `values.from` = `linker`: the linker word writes it, and no `vul` does. There the sentence's act covers
+ * the denial, as it covers one that `vul` writes.
  */
 export function denyThenNot(reading: Reading, join: LexWord, here: Here, linker = false): void {
-  const values = { series: SERIES.not, ending: ENDING.concrete };
-  const verb = reading.claim.verb;
-  const members = verb ? [verb] : [];
+  const values = { series: SERIES.not, ending: join.ending === ENDING.abstract ? ENDING.abstract : ENDING.concrete };
+  const { claim } = reading;
+  const adjective = !claim.verb && claim.predicate.length === 1;
+  const members = adjective ? [...claim.predicate] : claim.verb ? [claim.verb] : [];
   const frame = { ...frameOf("joinSeries:not", join, here), words: [], values: { ...values, ...(linker ? { from: "linker" } : {}) } };
-  reading.claim.verb = { kind: "list", members, shared: [], values, parts: [{ members, values: { ...values } }], frames: [frame] };
+  const denied: Term = { kind: "list", members, shared: [], values, parts: [{ members, values: { ...values } }], frames: [frame] };
+  if (adjective) claim.predicate = [denied];
+  else claim.verb = denied;
+  const act = linker && reading.frames.find((f) => f.key === "edge:force");
+  if (act) reading.order.push({ over: act, under: frame, kind: "rule", anchors: ["joins.md#negation-u"] });
 }
 
 /**

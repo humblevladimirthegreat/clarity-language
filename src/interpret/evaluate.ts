@@ -453,7 +453,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
     out.steps.push({ path, reading: r.id, verb: s.verb, prohibition: s.prohibition, roles, ...place, outcome: result.ok ? "ok" : "refused", ...(result.ok ? {} : { refused: result.reason }), effects });
     out.effects.push(...effects);
     if (result.ok) return { outcome: "ok" };
-    const draft = stepRefusedDraft(r, Object.keys(roles) as ClaimRole[], tables);
+    const draft = stepRefusedDraft(r, Object.keys(roles) as ClaimRole[], tables, { log: session.log, asker: session.speaker });
     if (draft) push(firstReply("stepRefused", [draft], tables));
     return { outcome: "refused", refused: result.reason };
   };

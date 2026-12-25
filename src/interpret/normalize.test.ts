@@ -64,7 +64,7 @@ describe("normalize", () => {
     assert.deepEqual(row, thing(normal("zodozel gonumul gelazem vowurol.")[0]!.claim.roles.subject).details.map(shape));
   });
 
-  it("writes a sentence-initial `xan` or `xun` as `xevewom`, `xun` over the denied clause, but in a command (sentence-linkers.md#sentence-linkers)", () => {
+  it("writes a sentence-initial `xan` or `xun` as `xevewom`, `xun` over the denied clause, and in a command as `xan` (sentence-linkers.md#sentence-linkers)", () => {
     const second = (text: string) => {
       const { claim, links } = normal(text)[1]!;
       const link = links.find((l) => l.kind === "linker");
@@ -74,7 +74,8 @@ describe("normalize", () => {
     assert.deepEqual(second("zazozon vowurol. xan zalazun vowurol."), { link: next.link, words: ["xan"], denial: undefined });
     assert.deepEqual(second("zazozon vowurol. xun zalazun vowurol."), { ...next, words: ["xun"] });
     // The command loop stops a command by this word, which `xevewom` does not do.
-    assert.equal(second("yol vehohel. xan vowurol.").link?.["gloss"], "and-then");
-    assert.deepEqual(second("yol vehohel. xun vowurol.").denial, [{ series: "not", ending: "concrete", from: "linker" }]);
+    const then = second("yol vehohel. xan vowurol vul.");
+    assert.equal(then.link?.["gloss"], "and-then");
+    assert.deepEqual(second("yol vehohel. xun vowurol."), { ...then, words: ["xun"] });
   });
 });

@@ -5,8 +5,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
+import { fillAnswerReply } from "./reply.js";
 import { fill, type FillOptions, type SolveOptions } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import type { Reading } from "./types.js";
@@ -46,6 +47,15 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
 
   it("a person filler is spelled by its word, never by its kind", async () => {
     assert.deepEqual((await filled([], "yel zar vowurol.", {}, ["zuwen vowurol.", "zawan vowurol."])).terms, [["zuwen"], ["zawan"]]);
+  });
+
+  it("a person word fills once for each one who said it, and the reply names them to the asker (here-there.md#deixis)", async () => {
+    const turns = [["azozon", "zuwen vowurol."], ["alazun", "zuwen vowurol."], ["azozon", "zuwen vowurol."], ["ahelan", "zazozon zalazun zal vehohel."]] as const;
+    const said = buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables);
+    const a = await fill(said, readQuestion(said, "yel zar vowurol.", tables)[0]!, base);
+    assert.deepEqual(a.fillers.map((f) => [f.term, f.because]), [[["zuwen"], ["t:0.0", "t:0.2"]], [["zuwen"], ["t:0.1"]]]);
+    const reply = (asker: string) => fillAnswerReply(a, tables, { log: said, asker })?.english;
+    assert.deepEqual([reply("azozon"), reply("alazun"), reply("ahelan")], ["you and Alazun.", "Azozon and you.", "Azozon and Alazun."]);
   });
 
   it("an open blank lists every filler, each with its reading; none is unknown, or nobody under closedWorld", async () => {

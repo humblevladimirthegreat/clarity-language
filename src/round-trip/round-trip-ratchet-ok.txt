@@ -1976,6 +1976,7 @@ sentence-linkers.md b24a192768 zazozon vehohel. xan zazozor vowurol.
 sentence-linkers.md bd177090fd zazozon dedavol vayebel. xugohum zazozon vehohel.
 sentence-linkers.md d71a25fdb4 zalazun veruvol. xezem zazozon vehohel.
 sentence-linkers.md f1cbd07b55 zazozon dedavol vayebel. xezem zazozon vehohel.
+sentence-linkers.md f373242f0f zahelan vehohel vul. xul zazozon vowurol.
 set-joins.md 01ca1503f7 zazozon vowurol veruvol vel.
 set-joins.md 0722e70acd zedudal zael
 set-joins.md 091d05522d zazozon el blohahal blezahol bal. vul.

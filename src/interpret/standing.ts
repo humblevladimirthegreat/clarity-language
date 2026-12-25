@@ -17,7 +17,7 @@ import { invariant } from "../assert.js";
 import type { Match } from "./ask.js";
 import { verbContent, type FramePath, type Via } from "./match.js";
 import { nestedKinds } from "./read-context.js";
-import { universalInstance } from "./steps.js";
+import { antecedentWords, universalInstance } from "./steps.js";
 import type { Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { marginOf } from "./value.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -426,6 +426,36 @@ export const speakerAlone = (z: Term | undefined): boolean => z?.kind === "speak
 /** The frames a sentence may carry and still be no more than its bare claim: a first mention, a standalone `/th/` join. */
 const bareFrame = (frame: Frame): boolean => frame.key === "slot:newMember" || /^joinSeries:\w+:standalone$/.test(frame.key);
 
+/**
+ * A binder frame that an earlier clause of a join passes on (joins.md#everything-ua): it reaches to the end of its
+ * sentence, and the later clause holds no copy of its list. The first clause's frame, which holds it.
+ */
+function binderOf(frame: Frame, outer: Reading | undefined): Frame | undefined {
+  if (frame.family !== "binder" || frame.hosted) return undefined;
+  const clauses = (term: Term | undefined): Reading[] => (term?.kind === "clause" ? [term.reading] : term?.kind === "list" ? term.members.flatMap(clauses) : []);
+  return clauses(outer?.claim.clauses).flatMap((r) => r.frames).find((f) => f.family === "binder" && f.hosted && f.words[0] === frame.words[0]);
+}
+
+/** Whether a pronoun in `reading` is bound to the list on `binder`: to its join word, an item, or the kind after it. */
+function pointsAt(reading: Reading, binder: Frame): boolean {
+  const list = binder.hosted;
+  if (list?.kind !== "list") return true;
+  const words = [list.join, ...(list.sharedDetails ?? []).flatMap((d) => d.words), ...list.members.map((m) => ("head" in m ? m.head : undefined))];
+  const bound = antecedentWords(reading);
+  return words.some((w) => w?.at !== undefined && bound.has(w.at));
+}
+
+/**
+ * The step of a frame on the claim's own reading. A binder an earlier clause passes on ({@link binderOf}) does here what
+ * it does there when a word of this clause points at one of its members (`zuam godozel vowurol xam zogozer vehohel.`),
+ * and nothing when none does: *no dog walks, and Alazun sits* says that Alazun sits.
+ */
+function ownStep(frame: Frame, reading: Reading, outer: Reading | undefined): Step | undefined {
+  const binder = binderOf(frame, outer);
+  if (!binder) return stepOf(frame, reading, "own");
+  return pointsAt(reading, binder) ? stepOf(binder, reading, "own") : undefined;
+}
+
 function stepOf(frame: Frame, reading: Reading, place: Place): Step | undefined {
   const row = standingRow(frame, reading, place);
   if (!row) return { kind: "unclassified", frame, reading, place };
@@ -560,7 +590,7 @@ function frameSteps(path: FramePath, byId: ReadonlyMap<ReadingId, Reading>): Ste
       return;
     }
     const verb = verbFrames(reading).filter((f) => !own.includes(f));
-    for (const frame of [...scopeOrder(own, reading), ...verb]) push(stepOf(frame, reading, "own"));
+    for (const frame of [...scopeOrder(own, reading), ...verb]) push(ownStep(frame, reading, path.readings[i - 1]));
   });
   for (const [reading, frames] of groups) {
     if (path.readings.includes(reading)) continue;

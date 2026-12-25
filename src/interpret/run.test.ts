@@ -402,6 +402,10 @@ describe("run: commands", () => {
   it("refused: the handler says no, or a role refers to nothing", async () => {
     const no = toy({ handler: () => () => ({ ok: false, reason: "busy" }) });
     assert.equal((await say(no, "y-command | b-Azozon | v-pay"))[0]!.outcome, "refused");
+    // The step is said back to the one who asked for it (here-there.md#deixis): their *me* is the host's *you*.
+    const anyone = toy({ handler: () => () => ({ ok: false, reason: "busy" }), refer: () => ({ kind: "one", entity: ANA }) });
+    assert.deepEqual((await say(anyone, "y-command | b-speaker | v-pay"))[0]!.replies.map((x) => [x.english, x.gloss]), [["I didn't pay you.", "z-speaker | [v-pay | v-not] | b-listener"]]);
+    assert.equal((await say(anyone, "y-command | b-listener | v-pay"))[0]!.replies[0]!.english, "I didn't pay me.");
     const t = toy({ refer: () => ({ kind: "none" }) });
     const [r] = await say(t, "y-command | b-Azozon | v-pay");
     assert.equal(r!.outcome, "refused");

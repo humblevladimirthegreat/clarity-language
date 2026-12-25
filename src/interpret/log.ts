@@ -34,7 +34,7 @@ import type { ParseOptions, ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
 import { normalize } from "./normalize.js";
-import { throughAntecedent } from "./steps.js";
+import { antecedentWords, throughAntecedent } from "./steps.js";
 import { name, str } from "./translate-helpers.js";
 import type { ClaimRole, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
@@ -566,17 +566,7 @@ export function youOf(reading: Reading, turn: number, party?: (term: Term) => st
  * positions count another transcript.
  */
 export function antecedentTurns(log: Log, reading: Reading): number[] {
-  const at = new Set<number>();
-  const seen = new Set<object>();
-  const walk = (value: unknown): void => {
-    if (!value || typeof value !== "object" || seen.has(value)) return;
-    seen.add(value);
-    if (Array.isArray(value)) return value.forEach(walk);
-    const term = value as Partial<Extract<Term, { kind: "pronoun" }>>;
-    if (term.kind === "pronoun" && typeof term.bind?.antecedent?.at === "number") at.add(term.bind.antecedent.at);
-    Object.values(value).forEach(walk);
-  };
-  walk(reading);
+  const at = antecedentWords(reading);
   const turns = new Set<number>();
   log.entries.forEach((e, i) => {
     if (e.words && [...at].some((w) => w >= e.words!.first && w < e.words!.first + e.words!.count)) turns.add(i);

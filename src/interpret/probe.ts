@@ -6,6 +6,7 @@ import { NAME_LINE, addWitnesses } from "./conversation.js";
 import { clashes, fill, type Answer, type ClashResult, type FillAnswer, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
 import { ownProgram, translate } from "./translate.js";
+import { wholeQuestion } from "./translate-next-sentence.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Reading } from "./types.js";
 
@@ -120,7 +121,7 @@ export async function runProbeCase(c: ProbeCase, tables: ClassifyTables, options
     for (const q of c.questions) {
       try {
         const asked = q.asker === undefined ? options : { ...options, asker: q.asker };
-        const question = readQuestion(log, q.text, tables)[0];
+        const question = wholeQuestion(readQuestion(log, q.text, tables));
         if (!question) result.questions.push({ ...q, error: "holds no sentence" });
         else if (isFillAsk(question)) result.questions.push({ ...q, answer: await fill(log, question, { ...asked, possible: q.job === "couldBe" }) });
         else result.questions.push({ ...q, answer: await (q.job === "couldBe" ? couldBe : follows)(log, question, asked) });

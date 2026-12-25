@@ -16,6 +16,7 @@ import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 import { senseParts } from "../forms/word-codes.js";
+import { vowelOfParts } from "../forms/vowel-parts.js";
 import { isSequenceLinker } from "../parse/linkers.js";
 
 
@@ -39,10 +40,14 @@ export function normalize(readings: readonly Reading[]): Reading[] {
     to.values = iffValues(to.values);
     adjectiveAbility(to);
   }
-  for (const { to } of made) if (isThing(to)) rewriteThing(to);
+  for (const { to } of made) {
+    if (isThing(to)) rewriteThing(to);
+    if (isPronoun(to)) tagPair(to);
+  }
   for (const { from, to } of made) {
     if (!isReading(to)) continue;
     rewriteClaim(to.claim);
+    pairLinks(to);
     sequenceLinker(to);
     carryOver(from as Reading, to);
   }
@@ -104,6 +109,8 @@ const isDetail = (value: object): value is Detail =>
   typeof (value as Detail).construction === "string" && Array.isArray((value as Detail).words) && !("family" in value);
 const isThing = (value: object): value is Extract<Term, { kind: "thing" }> => (value as Term).kind === "thing" && "head" in value;
 
+const isPronoun = (value: object): value is Extract<Term, { kind: "pronoun" }> => (value as Term).kind === "pronoun" && "word" in value;
+
 function rewriteThing(term: Extract<Term, { kind: "thing" }>): void {
   hingePredicate(term);
   roleAbility(term);
@@ -133,6 +140,63 @@ function hingePredicate(term: Extract<Term, { kind: "thing" }>): void {
   const { root, ending } = plainIff();
   term.root = root;
   term.values = { ...term.values, ending };
+}
+
+/**
+ * A tag pair on `-r` or `-n` is the list of its two: "`zwaor` says in one word what a list of `zwar` and `zwor` closed by
+ * `zam` says", and `zwaon` recalls two pseudonyms, "both together, as `zwaor` does" (tag-pronouns.md#tag-pairs). Each
+ * member keeps the pair's word, its own tag and the term that tag names. With `-x` it is "*A, O, and associates*", the
+ * list whose last member brings the associates. The list has no join word, since the pair is one word, and the words
+ * after the pair are the whole list's.
+ */
+function tagPair(term: Extract<Term, { kind: "pronoun" }>): void {
+  const { word, bind, antecedents, details, frames, values } = term;
+  if (!antecedents || antecedents.length < 2) return;
+  invariant(bind?.antecedents && word.family.kind === "tag", `a pair of tags is bound to a word for each: ${word.raw}`);
+  const { vowels } = word.family;
+  const bound = bind.antecedents;
+  const { plural, ...own } = values ?? {};
+  const members = antecedents.map((antecedent, i): Term => {
+    const last = i === antecedents.length - 1;
+    const member: Term = {
+      kind: "pronoun",
+      word,
+      bind: { pronoun: word, kind: bind.kind, antecedent: bound[i]! },
+      antecedent,
+      values: { ...own, tag: vowelOfParts([vowels[i]!]), ...(plural && last ? { plural } : {}) },
+    };
+    NORMAL.add(member);
+    return member;
+  });
+  const shared = details?.map((d): Detail => {
+    d.values = { ...d.values, role: "distribute" };
+    return d;
+  });
+  const join = { series: SERIES.and, ending: ENDING.abstract };
+  const list: Extract<Term, { kind: "list" }> = {
+    kind: "list",
+    members,
+    shared: [],
+    values: join,
+    parts: [{ members, values: { ...join }, ...(shared?.length ? { shared } : {}) }],
+    ...(frames ? { frames } : {}),
+    ...(shared?.length ? { sharedDetails: shared } : {}),
+  };
+  for (const key of Object.keys(term)) delete (term as Partial<Record<string, unknown>>)[key];
+  Object.assign(term, list);
+}
+
+/** The one link of a tag pair as a link for each of its two, as `zwar` and `zwor` have ({@link tagPair}). */
+function pairLinks(reading: Reading): void {
+  reading.links = reading.links.flatMap((link) => {
+    const { bind } = link;
+    if (link.kind !== "anaphor" || bind?.kind !== "tag" || bind.pronoun.ending === ENDING.abstract || (bind.antecedents?.length ?? 0) < 2) return [link];
+    return bind.antecedents!.map((antecedent) => {
+      const one = { ...link, bind: { pronoun: bind.pronoun, kind: bind.kind, antecedent } };
+      NORMAL.add(one);
+      return one;
+    });
+  });
 }
 
 /** What the ability vowel adds to an adjective's values; every other value is the plain word's. */
@@ -223,6 +287,9 @@ function rewriteClaim(claim: Claim): void {
 /** What `xevewom` *next* puts on its link: its gloss, and the ending its row's form has. */
 const nextValues = (): Record<string, string> => ({ ending: senseParts("parser.LINKER_ENGLISH", "next").ending, gloss: "next" });
 
+/** What tells `xan`'s link from `xun`'s: its series and its gloss. */
+const THEN: Readonly<Record<string, string>> = { series: SERIES.and, gloss: "and-then" };
+
 /** The acts a sentence linker's job differs on: a command and a *don't*, by the series of the first act word. */
 const COMMANDS: ReadonlySet<string> = new Set([SERIES.rankMore, SERIES.not]);
 
@@ -231,19 +298,20 @@ const COMMANDS: ReadonlySet<string> = new Set([SERIES.rankMore, SERIES.not]);
  * too", and `xun` "also denies its own clause, as `vul` does" (sentence-linkers.md#sentence-linkers): the link is
  * `xevewom`'s, and the denial is one `vul` writes, with no mark that the linker says it. In a command "both words keep
  * the job they have inside one sentence", which stops it with the command before, where "`xevewom` stops nothing", so a
- * command keeps its link. The link's word stays as written.
+ * command's link is `xan`'s, and `xun` there is `xan` over a denied command. The link's word stays as written.
  */
 function sequenceLinker(reading: Reading): void {
-  if (COMMANDS.has(reading.frames.find((f) => f.family === "force")?.values["series"] ?? "")) return;
+  const command = COMMANDS.has(reading.frames.find((f) => f.family === "force")?.values["series"] ?? "");
   for (const link of reading.links) {
     if (link.kind !== "linker" || !link.words.some(isSequenceLinker)) continue;
-    link.values = nextValues();
-    const { verb } = reading.claim;
-    if (verb?.kind !== "list") continue;
-    for (const frame of verb.frames ?? []) {
-      if (frame.key !== "joinSeries:not" || frame.values["from"] !== "linker") continue;
-      const { from: _linker, ...values } = frame.values;
-      frame.values = values;
+    link.values = command ? { ...link.values, ...THEN } : nextValues();
+    for (const term of [reading.claim.verb, ...reading.claim.predicate]) {
+      if (term?.kind !== "list") continue;
+      for (const frame of term.frames ?? []) {
+        if (frame.key !== "joinSeries:not" || frame.values["from"] !== "linker") continue;
+        const { from: _linker, ...values } = frame.values;
+        frame.values = values;
+      }
     }
   }
 }

@@ -118,7 +118,7 @@ The [gate](#admission) gives the list as `usedBy` when a name moves, so the conf
 The `core` pack, `data/packs/core/`, holds rules that belong to no one domain. They cover holding, giving and paying, going, boxes, and telling. The rules are written by hand, a few for each root.
 
 - **A rule is an *if* or *only if* sentence about every one of a kind**: `[z-everything | g-animal] | v-hold | [th-if | bl-that-clause] | z-←animal | v-carry`, *every animal holds something if it carries something*. The solver has a row for this form, and `npm test` fails on a rule that it has none for.
-- **A rule follows one participant, or two.** Two take a [bound tag](/universals-domains#bound-tags) each: *every animal A holds everything O if someone gives A O* (`given.holds-gift`). The solver takes the pairs from the claims of the log, and only things that the log puts in a kind. So `given.holds` stays beside it: whoever is given something holds something, whatever the gift is. A rule over three has no row.
+- **A rule follows one participant, or two.** Two take a [bound tag](/universals-domains#bound-tags) each: *every animal A holds everything O if someone gives A O* (`given.holds-gift`). The solver takes the pairs from the claims of the log, and only things that the log puts in a kind. So `given.holds` stays beside it: whoever is given something holds something, whatever the gift is. `carry.holds` and `find.knows` stay beside `carry.holds-load` and `find.knows-found` for the same reason. A rule over three has no row.
 - **The kinds are the ones that packs state.** Each actor of the wizard world is said to be an animal, so the rules are about animals.
 
 ### Shared roots

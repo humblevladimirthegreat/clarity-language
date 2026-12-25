@@ -4,12 +4,13 @@ import type { LexWord } from "../parse/types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { type TermSite, match } from "./match.js";
 import { splitAtom } from "./solve-clingo.js";
+import { conditionWith, itemSlot } from "./translate-condition-items.js";
 import { pool as poolClaim } from "./translate-conditions.js";
-import { replaceTerm } from "./translate-helpers.js";
+import { claimTerms, replaceTerm } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
 import type { EveryHinge, EveryTemplate, HingeSet, Subst, TermSource } from "./translate-types.js";
 import type { Translator } from "./translate.js";
-import type { Claim, ReadingId, Term } from "./types.js";
+import type { Claim, Reading, ReadingId, Term } from "./types.js";
 
 /** An individual of the log: its text and its term. */
 type Member = readonly [text: string, term: Term];
@@ -20,9 +21,29 @@ type Members = ReadonlyMap<HingeSet, Member>;
 /** A pair a hinge over two sets is built for. */
 export type HingePair = { hinge: EveryHinge; members: Members };
 
-/** A hinge's two sides, the condition and the outcome, each a slot of its own. */
-const SIDES = ["cond", "out"] as const;
-type Side = (typeof SIDES)[number];
+/** A side of a hinge that a claim may meet, with the slot of the member `id`: its claim, and the words that name a member, each with its set. */
+type Side = { slot: (id: string) => string; site: Reading; claim: Claim; words: readonly (readonly [Term, HingeSet])[] };
+
+/** The condition's slot of one member, `c(Id, M)`. */
+const condSlot = (id: string): string => `c(${id})`;
+
+/**
+ * A hinge's sides: the condition, or each item of its *and* list (row 98), and the outcome. A condition with items is
+ * itself met only by the term its items give.
+ */
+function sidesOf(e: EveryHinge): Side[] {
+  const condition = (claim: Claim, slot: (id: string) => string): Side => {
+    const own = claimTerms(claim, false);
+    return { slot, site: e.condSite, claim, words: [...e.bound].filter(([word]) => own.includes(word)) };
+  };
+  const conditions = e.items ? e.items.claims.map((claim, k) => condition(claim, (id) => itemSlot(condSlot(id), k))) : [condition(e.cond, condSlot)];
+  return [...conditions, { slot: (id) => `o(${id})`, site: e.reading, claim: e.out, words: e.sets.map((set) => [set.list, set]) }];
+}
+
+/** The slots of the built pairs' sides, which only the claims that name the pair meet ({@link pairFits}), and their conditions'. */
+export function pairSlots(tr: Translator): Set<string> {
+  return new Set([...tr.pairs].flatMap(([id, { hinge }]) => [condSlot(id), ...sidesOf(hinge).map((side) => side.slot(id))]));
+}
 
 /** Where a query and a target sit, by their readings. */
 export function sites(tr: Translator, query: ReadingId, target: ReadingId): { querySite: TermSite; targetSite: TermSite } {
@@ -48,6 +69,7 @@ export function everyHingeMembers(tr: Translator): void {
   for (const e of tr.everyHinges) tr.conditionals.set(e.template, { ...e.conditional, id: e.ctx.id, every: hingeTemplate(tr, e) });
   const built = new Set<string>();
   const names = namesOf(tr);
+  const sides = new Map(tr.everyHinges.map((e) => [e, sidesOf(e)]));
   /** How far each hinge has read the pool, and the members its sets had then: a new member reads the pool again. */
   const read = new Map<EveryHinge, { members: string; terms: number }>();
   for (let size = -1; size < built.size; ) {
@@ -58,7 +80,7 @@ export function everyHingeMembers(tr: Translator): void {
       const before = read.get(e);
       read.set(e, { members, terms: tr.terms.size });
       const fresh = [...tr.terms].slice(before?.members === members ? before.terms : 0);
-      const found = e.sets.length > 1 ? fresh.flatMap(([text, claim]) => namedPairs(tr, e, all, text, claim, names)) : all[0]!.map((m) => new Map([[e.sets[0]!, m]]));
+      const found = e.sets.length > 1 ? fresh.flatMap(([text, claim]) => namedPairs(tr, e, sides.get(e)!, all, text, claim, names)) : all[0]!.map((m) => new Map([[e.sets[0]!, m]]));
       for (const each of found) {
         const id = slotArgs(e, each);
         if (built.has(id)) continue;
@@ -74,25 +96,33 @@ const slotArgs = (e: EveryHinge, members: Members): string => [e.ctx.id, ...e.se
 
 /** One member's slots, its two claims in the pool, and its conditional. */
 function buildMember(tr: Translator, e: EveryHinge, id: string, members: Members): void {
-  const cond = withMembers(e, "cond", members);
-  const out = withMembers(e, "out", members);
-  const written = (side: Side): Subst => new Map([...e.ctx.subst, ...wordsOf(e, side).map(([word, set]): [Term, { text: string; term: Term }] => [word, { text: members.get(set)![0], term: members.get(set)![1] }])]);
-  tr.slots.set(`c(${id})`, { reading: e.condSite.id, claim: cond });
-  tr.slots.set(`o(${id})`, { reading: e.reading.id, claim: out });
-  poolClaim(tr, e.condSite, tr.claim(cond, { ...e.ctx, reading: e.condSite, asserted: false, subst: written("cond"), out: [] }), cond, 1);
-  poolClaim(tr, e.reading, tr.claim(out, { ...e.ctx, asserted: false, subst: written("out"), out: [] }), out, 1);
   const variables = new Map<string, string>([...members].map(([set, [text]]) => [set.variable, text]));
-  tr.conditionals.set(e.member.replace(/\b[XY]\b/g, (v) => variables.get(v) ?? v), { ...e.conditional, id });
+  const filled = (text: string): string => text.replace(/\b[XY]\b/g, (v) => variables.get(v) ?? v);
+  for (const side of sidesOf(e)) {
+    const claim = withMembers(side, members);
+    const subst: Subst = new Map([...e.ctx.subst, ...side.words.map(([word, set]): [Term, { text: string; term: Term }] => [word, { text: members.get(set)![0], term: members.get(set)![1] }])]);
+    tr.slots.set(side.slot(id), { reading: side.site.id, claim });
+    poolClaim(tr, side.site, tr.claim(claim, { ...e.ctx, reading: side.site, asserted: false, subst, out: [] }), claim, 1);
+  }
+  if (e.items) {
+    const claim = conditionOf(e, members);
+    const subst: Subst = new Map([...e.ctx.subst, ...[...e.listTerms].map(([list, { text }]): [Term, { text: string }] => [list, { text: filled(text) }])]);
+    const text = tr.claim(e.cond, { ...e.ctx, reading: e.condSite, asserted: false, subst, out: [] });
+    tr.slots.set(condSlot(id), { reading: e.condSite.id, claim });
+    poolClaim(tr, e.condSite, text, claim, 1);
+    if (e.sets.length > 1) tr.groups.set(condSlot(id), text);
+  }
+  tr.conditionals.set(filled(e.member), { ...e.conditional, id });
   if (e.sets.length > 1) tr.pairs.set(id, { hinge: e, members });
 }
 
-/** The words of one side of a hinge that name a member, each with its set: the condition's bound words, the outcome's lists. */
-const wordsOf = (e: EveryHinge, side: Side): readonly [Term, HingeSet][] => (side === "cond" ? [...e.bound] : e.sets.map((set) => [set.list, set]));
-
 /** One side of a hinge with its members in place of the words that name them. */
-function withMembers(e: EveryHinge, side: Side, members: Members): Claim {
-  return wordsOf(e, side).reduce((claim, [word, set]) => replaceTerm(claim, word, members.get(set)![1]), side === "cond" ? e.cond : e.out);
+function withMembers(side: Side, members: Members): Claim {
+  return side.words.reduce((claim, [word, set]) => replaceTerm(claim, word, members.get(set)![1]), side.claim);
 }
+
+/** A hinge's whole condition with its members in place of the words that name them, a list's items among them. */
+const conditionOf = (e: EveryHinge, members: Members): Claim => conditionWith(e.cond, e.items, (word) => members.get(e.bound.get(word)!)?.[1]);
 
 /**
  * A hinge's template, its members written as one stand-in for each set, by the role that holds the set in the outcome:
@@ -102,10 +132,12 @@ function hingeTemplate(tr: Translator, e: EveryHinge): EveryTemplate {
   const roleOf = (set: HingeSet): string => CLAIM_ROLES.find((r) => e.out.roles[r] === set.list) ?? "elsewhere";
   const stands: Members = new Map(e.sets.map((set) => [set, ["", { kind: "literal", word: joinWord(set.list), payload: `\u0000${roleOf(set)}` }]]));
   const sets = e.sets.map((set) => ({ role: roleOf(set), kind: set.kind, except: [...new Set(excepted(tr, e.reading.id, set.list))].sort() }));
+  const sides = sidesOf(e).map((side): TermSource => ({ reading: side.site.id, claim: withMembers(side, stands) }));
   return {
     sets: sets.sort((a, b) => (a.role < b.role ? -1 : 1)),
-    cond: { reading: e.condSite.id, claim: withMembers(e, "cond", stands) },
-    out: { reading: e.reading.id, claim: withMembers(e, "out", stands) },
+    cond: { reading: e.condSite.id, claim: conditionOf(e, stands) },
+    items: e.items ? sides.slice(0, -1) : [],
+    out: sides.at(-1)!,
   };
 }
 
@@ -138,13 +170,12 @@ function namesOf(tr: Translator): (text: string) => ReadonlySet<string> {
  * either way round. A set that the claim says nothing of takes each of its members: one the condition does not name (*A
  * holds each O if A is awake*), and one whose role a denied claim leaves unsaid (*Azozon holds nothing*).
  */
-function namedPairs(tr: Translator, e: EveryHinge, all: readonly Member[][], text: string, claim: TermSource, names: (text: string) => ReadonlySet<string>): Members[] {
+function namedPairs(tr: Translator, e: EveryHinge, sides: readonly Side[], all: readonly Member[][], text: string, claim: TermSource, names: (text: string) => ReadonlySet<string>): Members[] {
   const named = names(text);
-  return SIDES.flatMap((side) => {
-    const words = wordsOf(e, side);
+  return sides.flatMap((side) => {
     const of = e.sets.map((set, i) => {
-      const open = tr.denied.has(text) && saysNothingOf(e, side, set, claim.claim);
-      return open || !words.some(([, s]) => s === set) ? all[i]! : all[i]!.filter(([m]) => named.has(m));
+      const open = tr.denied.has(text) && saysNothingOf(side, set, claim.claim);
+      return open || !side.words.some(([, s]) => s === set) ? all[i]! : all[i]!.filter(([m]) => named.has(m));
     });
     return meeting(tr, e, side, claim, of).map(([members]) => members);
   });
@@ -159,19 +190,20 @@ export function pairFits(tr: Translator): string[] {
   const out: string[] = [];
   for (const e of tr.everyHinges) {
     if (e.sets.length < 2) continue;
+    const sides = sidesOf(e);
     const pairs = [...tr.pairs.values()].filter((p) => p.hinge === e);
     const all = e.sets.map((set) => [...new Map(pairs.map((p) => [p.members.get(set)![0], p.members.get(set)!])).values()]);
     for (const [text, claim] of pairs.length ? tr.terms : []) {
       const named = names(text);
-      for (const side of SIDES) {
+      for (const side of sides) {
         const of = e.sets.map((set, i) => {
           const about = all[i]!.filter(([m]) => named.has(m));
-          return about.length && !saysNothingOf(e, side, set, claim.claim) ? about : all[i]!;
+          return about.length && !saysNothingOf(side, set, claim.claim) ? about : all[i]!;
         });
         for (const [members, says, said] of meeting(tr, e, side, claim, of)) {
           const id = slotArgs(e, members);
           if (!tr.pairs.has(id)) continue;
-          const slot = `${side === "cond" ? "c" : "o"}(${id})`;
+          const slot = side.slot(id);
           if (says) out.push(`fits(${slot},${text}).`);
           if (said) out.push(`fits(${text},${slot}).`);
         }
@@ -182,9 +214,8 @@ export function pairFits(tr: Translator): string[] {
 }
 
 /** Whether a claim says nothing in the role that names a set's member on one side of a hinge. */
-function saysNothingOf(e: EveryHinge, side: Side, set: HingeSet, claim: Claim): boolean {
-  const own = side === "cond" ? e.cond : e.out;
-  return wordsOf(e, side).some(([word, s]) => s === set && CLAIM_ROLES.some((r) => own.roles[r] === word && !claim.roles[r]));
+function saysNothingOf({ claim: own, words }: Side, set: HingeSet, claim: Claim): boolean {
+  return words.some(([word, s]) => s === set && CLAIM_ROLES.some((r) => own.roles[r] === word && !claim.roles[r]));
 }
 
 /**
@@ -195,13 +226,12 @@ function saysNothingOf(e: EveryHinge, side: Side, set: HingeSet, claim: Claim): 
 function meeting(tr: Translator, e: EveryHinge, side: Side, { reading, claim }: TermSource, [firsts, seconds]: readonly (readonly Member[])[]): [Members, boolean, boolean][] {
   const [first, second] = e.sets as readonly [HingeSet, HingeSet];
   if (!firsts?.length || !seconds?.length) return [];
-  const words = wordsOf(e, side);
-  const own = side === "cond" ? e.cond : e.out;
-  const site = side === "cond" ? e.condSite.id : e.reading.id;
+  const { words, claim: own } = side;
+  const site = side.site.id;
   const says = (query: Claim): boolean => !!match(query, claim, sites(tr, site, reading));
   const said = (query: Claim, target: Claim): boolean => !!match(query, target, sites(tr, reading, site));
   const less = (c: Claim): Claim => lessWords(c, own, words.map(([word]) => word));
-  const any = withMembers(e, side, new Map([[first, firsts[0]!], [second, seconds[0]!]]));
+  const any = withMembers(side, new Map([[first, firsts[0]!], [second, seconds[0]!]]));
   const [maySay, maySaid] = [says(less(own)), said(less(claim), any)];
   if (!maySay && !maySaid) return [];
   const known = new Map<string, [boolean, boolean]>();
@@ -209,7 +239,7 @@ function meeting(tr: Translator, e: EveryHinge, side: Side, { reading, claim }: 
     seconds.flatMap((y): [Members, boolean, boolean][] => {
       const members: Members = new Map([[first, x], [second, y]]);
       const key = JSON.stringify(e.sets.filter((set) => words.some(([, s]) => s === set)).map((set) => members.get(set)![0]));
-      const both = known.get(key) ?? ((c: Claim): [boolean, boolean] => [maySay && says(c), maySaid && said(claim, c)])(withMembers(e, side, members));
+      const both = known.get(key) ?? ((c: Claim): [boolean, boolean] => [maySay && says(c), maySaid && said(claim, c)])(withMembers(side, members));
       known.set(key, both);
       return both[0] || both[1] ? [[members, ...both]] : [];
     }),

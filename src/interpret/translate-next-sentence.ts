@@ -126,3 +126,14 @@ export function fillStandIns(readings: Reading[]): { stoodFor: StoodFor; restore
   }
   return { stoodFor, restore: () => undo.reverse().forEach((put) => put()) };
 }
+
+/**
+ * The question to ask the solver, of the readings a question's text gives (`readQuestion`): the first one, with each
+ * sentence after a period that fills a stand-in of it put in its place, as {@link fillStandIns} puts a statement's
+ * (`yel zazozon veruvol thohem blarl. zalazun vowurol.`). The rest is no part of the question. The readings are the
+ * question's own, so they stay filled. Undefined when the text holds no sentence.
+ */
+export function wholeQuestion(readings: Reading[]): Reading | undefined {
+  fillStandIns(readings);
+  return readings[0];
+}

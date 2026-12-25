@@ -625,7 +625,7 @@ export const grammar = {
       reads: {
         class: "link",
         classKey: "unit:linker",
-        classNote: "Points back to the one sentence before the period. A sentence-initial `xan` or `xun` sits here too, linking and clearing the topic as `xevewom` does; `xun` also wraps its clause's verb in the denial `vul` gives, as in a clause join (`read-clauses.ts`). A command that starts with either is not done when the command before it was not done, where `xevewom` stops nothing: the link's `gloss` tells them apart, the loop carries it out (`then-stops.ts`), and the solver adds nothing, since it never says that a command was done. On any other `/x/` word, a topic word or agenda number (`topic.md#topic`): links nothing to the claim",
+        classNote: "Points back to the one sentence before the period. A sentence-initial `xan` or `xun` sits here too, linking and clearing the topic as `xevewom` does; `xun` also wraps its clause's verb in the denial `vul` gives, or with no verb its `/ɡ/` word in `gul`'s, as in a clause join (`read-clauses.ts`). `xul` and `xum` deny their own clause the same way, and leave the sentence before as it was said. A command that starts with either is not done when the command before it was not done, where `xevewom` stops nothing: the link's `gloss` tells them apart, the loop carries it out (`then-stops.ts`), and the solver adds nothing, since it never says that a command was done. On any other `/x/` word, a topic word or agenda number (`topic.md#topic`): links nothing to the claim",
       },
       // The realizer writes the sentence linker in the opening (`words.linkers`, src/realize/link-linker.ts), `xun` for a
       // denied continuation (`linkerDenial`, src/realize/lists.ts).
@@ -637,6 +637,9 @@ export const grammar = {
         { anchor: "speech-moves.md#continue-x", quote: "An `/x/` word **continues** the speech move you already started instead of starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even `yal`." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker and a topic word don't share a sentence." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "A sentence linker after a rest keeps the act of the sentence before." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "The word then denies its own clause, and the sentence before stays as you said it:" },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Inside one sentence, `xul` denies [every clause it joins](/joins#clause-joins)." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "After a period, it reaches only the clause it starts." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "In a command, both words keep the job they have [inside one sentence](/clause-sequence#clause-sequence): a command that starts with `xan` or `xun` isn't done when the command before it wasn't done." },
       ],
       agentText: [
@@ -645,6 +648,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#past-a-period", says: "After a rest: new `/y/` turn word (yes / no, call, act word) → new act; bare body (or hook + body) → a statement whatever came before, implied `yal` (`yam` only if a written `yam` said so); sentence linker → keeps the prior act (`yel zodozel vowurol. zogozel veruvol.` = question, then statement; `yel zodozel vowurol. xezem zogozel veruvol.` = both asked)." },
         { anchor: "sentence-linkers.md#sentence-linkers", says: "A sentence starting with `xan` links back and clears the topic as `xevewom` does; with `xun` too, and its clause is denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits.", name: "sentence-starting-with" },
         { anchor: "sentence-linkers.md#sentence-linkers", says: "A command starting with `xan` / `xun` is not done when the command before it was not done, down a chain of them and past a question between two, and a step already done stays done (`yol vehohel. xan vowurol.`: can't sit → don't walk either; sat, can't walk → still sat); `xevewom`, any other linker, or none stops nothing (`yol vehohel. xevewom vowurol.`: walk even so).", name: "command-starting-with" },
+        { anchor: "sentence-linkers.md#sentence-linkers", says: "A sentence starting with `xul` / `xum` = its own clause denied, the sentence before left as said (`zahelan vehohel vul. xul zazozon vowurol.` = nor does Azozon walk); inside one sentence `xul` denies every clause it joins.", name: "sentence-starting-with-not" },
         { anchor: "sentence-linkers.md#sentence-linkers", says: "A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`).", name: "linker-reaches-back" },
         { anchor: "sentence-linkers.md#sentence-linkers", says: "Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`).", name: "linker-and-topic" },
         { anchor: "sentence-linkers.md#continue-x-overview", says: "Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titles a proper-name phrase.", name: "discourse-hook-no" },
@@ -652,6 +656,7 @@ export const grammar = {
       accept: [
         { text: "zodozel vowurol. xahom zogozel veruvol.", teach: true },
         "zazozon vowurol. xun zahelan vowurol.",
+        { text: "zahelan vehohel vul. xul zazozon vowurol.", teach: true },
         { text: "yol vehohel. xan vowurol.", teach: true },
         { text: "xazozon. xezem zalazun veruvol.", teach: true },
         { text: "yel zodozel vowurol. xezem zogozel veruvol.", teach: true },
@@ -659,7 +664,7 @@ export const grammar = {
       ],
       // A sentence takes one `/x/` word (`max: 1`), so a topic word after a linker does not read, and the realizer has no place for one.
       reject: ["zazozon vowurol. xavedam xodozel zalen vowurol."],
-      differ: [["yol vehohel. xan vowurol.", "yol vehohel. xevewom vowurol."]],
+      differ: [["yol vehohel. xan vowurol.", "yol vehohel. xevewom vowurol."], ["zazozon vowurol. xul zalazun vowurol.", "zazozon vowurol. xal zalazun vowurol."]],
     },
     {
       id: "token.linker",

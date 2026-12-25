@@ -24,6 +24,11 @@ export type ListTerm = Extract<Term, { kind: "list" }>;
 
 type PronounTerm = Extract<Term, { kind: "pronoun" }>;
 
+/** A word for a person of the turn: *I*, *you* or *we*. */
+export type PersonTerm = Extract<Term, { kind: "speaker" | "listener" | "we" }>;
+
+export const isPerson = (t: Term): t is PersonTerm => t.kind === "speaker" || t.kind === "listener" || t.kind === "we";
+
 /**
  * A role pointer that names a part of its event, not the word it is bound to (reader rule 6, `names` `part`): whoever
  * did it, the way it was done, the state it left someone in. A `y` pointer to an earlier turn is that remark, the
@@ -67,6 +72,25 @@ export function throughAntecedent(term: Term): Term {
     out = next;
   }
   return out;
+}
+
+/**
+ * The positions of the words that the pronouns in a reading are bound to, its nested readings and the terms its pronouns
+ * resume included, so a chain of pronouns gives each word on it (reader rule 6: the resolver's binding).
+ */
+export function antecedentWords(reading: Reading): Set<number> {
+  const at = new Set<number>();
+  const seen = new Set<object>();
+  const walk = (value: unknown): void => {
+    if (!value || typeof value !== "object" || seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) return value.forEach(walk);
+    const term = value as Partial<PronounTerm>;
+    if (term.kind === "pronoun" && typeof term.bind?.antecedent?.at === "number") at.add(term.bind.antecedent.at);
+    Object.values(value).forEach(walk);
+  };
+  walk(reading);
+  return at;
 }
 
 // ── Widening ────────────────────────────────────────────────────────────────

@@ -1,0 +1,42 @@
+/** A stand-in's sentence after a period in a question (sentence-linkers.md#past-a-period): it is part of what is asked. */
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { buildLog, readQuestion } from "./log.js";
+import { follows } from "./solve-questions.js";
+import { warmSolver } from "./solve-warm.js";
+import { wholeQuestion } from "./translate-next-sentence.js";
+
+const tables = loadDefaultTables();
+
+describe("a question whose stand-in's clause is the next sentence", () => {
+  before(warmSolver);
+
+  const answer = async (said: string, asked: string) => {
+    const log = buildLog([{ speaker: "a", at: 0, text: said }], tables);
+    const { verdict, left } = await follows(log, wholeQuestion(readQuestion(log, asked, tables))!, { lexicon: tables });
+    return [said, asked, verdict, left.length];
+  };
+
+  it("is answered as the same question with no period", async () => {
+    const cases = [
+      // A hinge's condition, stated in one sentence or in two.
+      ["zazozon veruvol thohem blarl zalazun vowurol.", "yel zazozon veruvol thohem blarl. zalazun vowurol.", "yes", 0],
+      ["zazozon veruvol thohem blarl. zalazun vowurol.", "yel zazozon veruvol thohem blarl. zalazun vowurol.", "yes", 0],
+      ["zazozon veruvol thohem blarl zalazun vowurol.", "yel zazozon veruvol thohem blarl. zahelan vowurol.", "unknown", 0],
+      ["zazozon veruvol thahum blarl zalazun vowurol.", "yel zazozon veruvol thahum blarl. zalazun vowurol.", "yes", 0],
+      // A role's sentence and a verb's.
+      ["zazozon vezuyol darl zalazun vowurol.", "yel zazozon vezuyol darl. zalazun vowurol.", "yes", 0],
+      ["zazozon vezuyol darl zalazun vowurol.", "yel zazozon vezuyol darl. zahelan vowurol.", "unknown", 0],
+      ["zazozon varn zalazun vowurol.", "yel zazozon varn. zalazun vowurol.", "yes", 0],
+    ] as const;
+    const got = [];
+    for (const [said, asked] of cases) got.push(await answer(said, asked));
+    assert.deepEqual(got, cases);
+  });
+
+  it("asks nothing with a sentence that fills no stand-in of it", async () => {
+    assert.deepEqual((await answer("zazozon veruvol.", "yel zazozon veruvol. zalazun vowurol."))[2], "yes");
+  });
+});

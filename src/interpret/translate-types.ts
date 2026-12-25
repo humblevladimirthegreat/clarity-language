@@ -3,6 +3,7 @@ import type { VowelJob } from "../forms/vowel-parts.js";
 import { match, type TermSite } from "./match.js";
 import { splitAtom } from "./solve-clingo.js";
 import { type StepLexicon } from "./steps.js";
+import type { ConditionItems } from "./translate-condition-items.js";
 import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
 import type { LexWord } from "../parse/types.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
@@ -161,7 +162,7 @@ export function unwrapText(wrap: Wrap, atom: string): string | undefined {
 export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out"; every?: EveryTemplate };
 
 /** A universal hinge's template: each set it runs over, by the outcome's role that holds it, with its kind and the members a hook leaves out, and its two claims, which have no slots of their own. */
-export type EveryTemplate = { sets: { role: string; kind: string | undefined; except: string[] }[]; cond: TermSource; out: TermSource };
+export type EveryTemplate = { sets: { role: string; kind: string | undefined; except: string[] }[]; cond: TermSource; items: readonly TermSource[]; out: TermSource };
 
 /** What `translate` writes for a log: the Clingo program, the readings it switches, and what each reading put in or left out. */
 export type Translation = {
@@ -220,9 +221,10 @@ export type HingeSet = { list: Term; kind: string | undefined; word: LexWord | u
 /**
  * R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M, and
  * over two sets `c(Id, M, N)` / `o(Id, M, N)` per pair a claim names. `bound`: the condition's words that name a member,
- * each with its set. `template`: its claimed term, `member`: a member's, with `X` (and `Y`).
+ * each with its set. `items`: the condition's *and* list, item by item (row 98), and `listTerms` its lists' terms, with
+ * `X` (and `Y`). `template`: its claimed term, `member`: a member's, with `X` (and `Y`).
  */
-export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: ReadonlyMap<Term, HingeSet>; out: Claim; sets: readonly HingeSet[]; member: string; template: string; conditional: Omit<Conditional, "id"> };
+export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: ReadonlyMap<Term, HingeSet>; items?: ConditionItems | undefined; listTerms: ReadonlyMap<Term, { text: string }>; out: Claim; sets: readonly HingeSet[]; member: string; template: string; conditional: Omit<Conditional, "id"> };
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /**
  * Where MAY sits against a hinge: over it (a gate), under it (the outcome), right before *because* or *although* (only

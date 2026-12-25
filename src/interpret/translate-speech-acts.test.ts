@@ -115,8 +115,16 @@ describe("translate: a sentence after a speech-act verb is its own term (row 64,
   });
 
   it("a joined sentence that is no group has no row, and is never `cl(be)`", () => {
-    // A first mention in a clause of the sentence.
-    assert.deepEqual(tr("zazozon varn zalazun dodozel vayebel xal zahelan veruvol.").left.map((l) => `${l.reason} ${l.construction}`), ["noRow clauseJoin"]);
+    // A resume in a clause of the sentence.
+    assert.deepEqual(tr("zazozon varn zalazun vehohel xal zalazur veruvol.").left.map((l) => `${l.reason} ${l.construction}`), ["noRow clauseJoin"]);
+  });
+
+  it("a first mention in a clause of the sentence is said as its kind, and brings no such thing in", async () => {
+    const said = "zazozon varn zalazun dodozel vayebel xal zahelan veruvol.";
+    assert.deepEqual(tr(said).left, []);
+    assert.doesNotMatch(tr(said).program, /isa\(nm|nm\("t:0\.0/);
+    assert.equal(await ask([said], `yel ${said}`), "yes");
+    assert.equal(await ask([said], "yel zazozon varn zalazun dogozel vayebel xal zahelan veruvol."), "unknown");
   });
 });
 

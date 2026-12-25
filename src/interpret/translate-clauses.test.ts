@@ -72,6 +72,15 @@ describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", ()
     assert.equal(await ask(said, "zazozon vehohel."), "yes");
   });
 
+  it("a sentence that starts with `xun`, `xul` or `xum` denies its own clause and no other (sentence-linkers.md#sentence-linkers)", async () => {
+    for (const join of ["xun", "xul", "xum"]) {
+      const walks = ["zahelan vehohel.", `${join} zalazun vowurol.`].join(" ");
+      assert.equal(await ask([walks], "zalazun vowurol."), "no", join);
+      assert.equal(await ask([walks], "zahelan vehohel."), "yes", join);
+      assert.equal(await ask([`zahelan vehohel. ${join} zalazun guzemel.`], "zalazun guzemel."), "no", join);
+    }
+  });
+
   it("`xan` claims each clause, one step at a time", async () => {
     const said = ["zazozon vehohel xan zazozor vowurol xan zazozor veruvol."];
     assert.deepEqual(program(...said).left, []);
@@ -225,6 +234,22 @@ describe("translate: a set join between clauses (joins.md#clause-joins)", () => 
     assert.deepEqual(program(said).left, []);
     assert.equal(await ask([said], "zahelan vezuvel."), "yes");
     assert.equal(await ask([said], "zazozon vowurol."), "unknown");
+  });
+
+  it("a first mention in an item is written as its kind, and brings no such thing in", async () => {
+    const neither = "zodozel vodozel xul zazozon vozuyel.";
+    assert.deepEqual(program(neither).left, []);
+    assert.equal(await ask([neither], `yel ${neither}`), "yes");
+    assert.equal(await ask([neither], "yel zazozon vozuyel."), "no");
+    assert.equal(await ask([neither], "yel zodozel vodozel."), "no");
+    assert.equal(await ask([`zahelan vowurol vul. ${neither}`], "yel zazozon vozuyel."), "no");
+    const either = "zodozel vodozel xel zazozon vozuyel.";
+    assert.deepEqual(program(either).left, []);
+    assert.equal(await ask([either], `yel ${either}`), "yes");
+    assert.equal(await ask([either], "yel zazozon vozuyel."), "unknown");
+    assert.equal(await ask([either, "zazozon vozuyel vul."], "yel zodozel vodozel."), "yes");
+    assert.equal(await ask([either, "zodozel vodozel."], "yel zazozon vozuyel."), "no");
+    assert.doesNotMatch(program(either).program, /(isa|nm)\(.*on\("t:0\.0"\)/);
   });
 
   it("`xen` stays left", () => {
