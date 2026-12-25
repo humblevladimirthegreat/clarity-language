@@ -248,6 +248,14 @@ export const WARNINGS = [
       "only when the ok list grew. When the wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them.",
   },
   {
+    id: "interpret-tests",
+    applies: (path) => /^src\/(?:interpret|truth-check)\/.*(?<!\.test)\.ts$/.test(path),
+    text:
+      "interpret-tests: before the cluster's first scoped verify, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts " +
+      "src/interpret/solve-fns.test.ts` (about 15 s) and the test file beside each other file you changed. A new translation-table row also raises " +
+      "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` may import one call of the solver (in `ask.ts`) and no more.",
+  },
+  {
     id: "cli-entry",
     applies: (path) => /^scripts\/[^/]+\.(?:ts|mjs)$/.test(path) && !/\.test\.(?:ts|mjs)$/.test(path),
     text:

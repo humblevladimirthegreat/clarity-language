@@ -282,6 +282,19 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run wizard-pack -- --write`/);
   });
 
+  it("warns once an edit of the interpreter or the truth check, not its tests, to run the fast tests that pin the solver", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "interpret-tests");
+    assert.ok(warning.applies("src/interpret/translate-speech-acts.ts"));
+    assert.ok(warning.applies("src/truth-check/ask.ts"));
+    assert.ok(!warning.applies("src/interpret/solve-fns.test.ts"));
+    assert.ok(!warning.applies("src/realize/realize.ts"));
+    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts`/);
+    const key = "warning:interpret-tests";
+    const call = { root: repoRoot, edits: ["src/interpret/translate-speech-acts.ts"], runs: [] };
+    assert.ok(warningsFor(call, new Set()).keys.includes(key));
+    assert.ok(!warningsFor(call, new Set([key])).keys.includes(key));
+  });
+
   it("warns an engine-diff run to start a sweep diff beside it, not after it", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
     assert.match(warning.text, /`npm run sweep -- --diff`, start it first, in its own call with `run_in_background`/);
