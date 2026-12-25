@@ -357,6 +357,17 @@ describe("procedure-at-edit", () => {
     }
   });
 
+  it("warns a forms retie to try one test file that loads the tables before the whole suite", () => {
+    const due = (command: string): string[] => {
+      const call = { root: repoRoot, edits: [], runs: runNames(command) };
+      return warningsFor(call, new Set(), command).keys.filter((key: string) => key === "warning:retie-forms");
+    };
+    for (const command of ["npm run retie-docs -- --forms tmp/state/forms-map.json --write", "cd /x && npm run -s retie-docs -- --write --forms=map.json > log 2>&1"])
+      assert.deepEqual(due(command), ["warning:retie-forms"], command);
+    for (const command of ["npm run retie-docs -- map.json --write", "npm run forms -- --map HEAD~1", "grep -n 'retie-docs -- --forms' docs/meta/procedures/retie.md"])
+      assert.deepEqual(due(command), [], command);
+  });
+
   it("warns a page-readers run to chain the quick checks in front of the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "page-readers");
     const [name] = runNames("npm run -s page-readers -- --write | tail -3; npm run -s verify -- --changed");

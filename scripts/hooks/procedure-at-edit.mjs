@@ -443,6 +443,18 @@ export const WARNINGS = [
       "Read a diff's output from a file, and never cut it with `tail`: no log keeps the diff.",
   },
   {
+    id: "retie-forms",
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const run = npmCall(c);
+        return run?.script === "retie-docs" && run.args.some((a) => /^--forms(?:=|$)/.test(a));
+      }),
+    text:
+      "retie-forms: before a whole `npm test` on the retied tree, read the retie's last lines for a step that `failed`, and run one test file that " +
+      "loads the tables (`timeout 90 npm test -- src/interpret/translate.test.ts`): when most of its tests fail on one error, fix that first. " +
+      "A script that runs the retie keeps its exit code (no `|| true`).",
+  },
+  {
     id: "engine-diff",
     runs: (name) => name === "engine-diff",
     text: engineDiffText("600000 ms, since a base it computes adds a few minutes", "`npm run engine-diff -- --wait` in the foreground"),
