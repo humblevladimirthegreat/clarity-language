@@ -58,7 +58,7 @@ const VERB_AND_ADVERBS = /^\{P\}(?: (?:(?:w\S+ )?h\S+|\{T\}))+$/;
 const itemsOf = ({ words }: RulePhrase, gap: Gap): number => gapsOf(words).filter((name) => sortOf(name) === sortOf(gap)).length;
 
 /** A join word on who acts or on the act, which closes, opens or denies a list. */
-const JOIN_WORD = /^[zv][aeou]+[lm]$/;
+const JOIN_WORD = /^[zv][aeou]+[lm]$/; // form: the join words the rules' own patterns say, told from the gaps and the names beside them
 
 /** Which item of a list a gap is, where its list is in a clause of the sentence that is not the whole of it (`zuwen {P} thohem blarl {A} {B} zam {Q}.`), so that no {@link RulePhrase} holds it; undefined for a gap that is no item. */
 function itemPlace(says: string, gap: Gap): "first" | "later" | undefined {
