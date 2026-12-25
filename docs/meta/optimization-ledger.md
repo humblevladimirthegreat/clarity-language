@@ -13004,3 +13004,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /record-git -- /`
 - **Status:** trial
 - **Runs:**
+
+### OPT-203 Print a failed build job's last lines while recording
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `13cb80dac`, `tips-from_one-reader-per-command.md` #2
+- **Cause:** in `one-reader-per-command` P1 `build-job-reads -- --write` printed only `failed while recording (record kept): lint typed` (call 40), since `recordOne` dropped the job's output; the owner ran the lint twice more to see its one error (calls 41 and 42), about 58k weighted tokens and 1.9 critical-path minutes
+- **Change:** `scripts/build-job-reads.ts` (each job's stdout and stderr go to `tmp/scratch/build-job-reads/<label>.output.txt`, and the last 15 lines are printed under the failed line, with the file's path; the record and the exit code are unchanged)
+- **Expected:** about 58k weighted tokens and 1.9 critical-path minutes per run whose job fails while it is recorded
+- **Watch:** sessions whose `build-job-reads -- --write` names a failed job: whether they fix it from the printed lines or run the job again to see its error
+- **Harm:** printed lines that leave the error out, so the session reads the file or runs the job again anyway
+- **Probe:** `bash /build-job-reads -- --write/`
+- **Status:** trial
+- **Runs:**
