@@ -21,6 +21,19 @@
       "phase": null,
       "reason": "runs over every example and sorts each break into a quoted typed exception, a fix or a story, as solver-word-test did; fewer items, so below the ratio",
       "to": 2
+    },
+    {
+      "after": {
+        "id": "solver-truth-rest",
+        "phases": 5,
+        "size": 6
+      },
+      "at": "2026-12-25T19:37:00.950Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "same work as the epic's done checks: a new check over the solver whose wrong answers it then settles, which ran 5 phases here (first estimate 3) and 3, 5 and 8 in solver-truth-pairs, solver-word-test and solver-wrong-answers; its Definition of Done may leave a break as a story, so no more than the ratio's 4",
+      "to": 4
     }
   ],
   "skipRetro": false,
