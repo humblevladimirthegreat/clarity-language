@@ -10,8 +10,8 @@ import {
   closedEnglish,
   closedGloss,
   coveredByEndingNote,
+  lexicalEndingForms,
   LEXICON_MODEL,
-  LEXICAL_ENDING_FORMS,
   loadFlashcardInputs,
   NOTE_FIELDS,
   noteGuid,
@@ -383,7 +383,7 @@ describe("ending notes", () => {
     const phasal = notes.endings.find((n) => n.key === endingNoteKey("phasal"))!;
     assert.ok(phasal.fields.text.startsWith(cloze("lasting", "middle", "for now")));
     assert.ok(!phasal.fields.text.includes("elom"));
-    for (const form of LEXICAL_ENDING_FORMS) assert.ok(notes.overlays.some((n) => n.key === form), form);
+    for (const form of lexicalEndingForms()) assert.ok(notes.overlays.some((n) => n.key === form), form);
   });
 
   it("reads an ending off a gloss's suffix", () => {
@@ -561,7 +561,7 @@ describe("overlayExamples", () => {
     assert.ok(coveredByEndingNote({ kind: "evidential", senseForm: asSpelling("ubol") }));
     assert.ok(!coveredByEndingNote({ kind: "evidential", senseForm: asSpelling("ubom") }));
     assert.ok(!coveredByEndingNote({ kind: "may", senseForm: asSpelling("omal") }));
-    for (const form of LEXICAL_ENDING_FORMS) assert.ok(!coveredByEndingNote({ kind: "phasal", senseForm: asSpelling(form) }), form);
+    for (const form of lexicalEndingForms()) assert.ok(!coveredByEndingNote({ kind: "phasal", senseForm: asSpelling(form) }), form);
   });
 
   it("glosses every example with the page glosser, naming the overlay's slot word", () => {
