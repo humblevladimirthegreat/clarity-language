@@ -186651,5 +186651,382 @@
       "id": "hygiene-test-cost-slow-tests-2",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-25T13:52:10.541Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9425,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:52:12.579Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T13:52:12.556Z",
+      "id": "hygiene-untangle-reports-find",
+      "kind": "taken-up"
+    },
+    "seq": 9426,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:52:13.571Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9427,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:52:13.620Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "run-started"
+    },
+    "seq": 9428,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:57:28.255Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-rest",
+      "kind": "phase-started"
+    },
+    "seq": 9429,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:57:46.381Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 16.55
+      },
+      "finished": "2",
+      "id": "solver-truth-rest",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "cells": {
+          "opus/session": 16.55
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 16.55
+      }
+    },
+    "seq": 9430,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T13:57:51.565Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-rest",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 9431,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:26.273Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "phase-started"
+    },
+    "seq": 9432,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:28.833Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.68
+      },
+      "finished": "1",
+      "id": "hygiene-untangle-reports-find",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 47
+        },
+        "cells": {
+          "opus/session": 2.68
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.68
+      }
+    },
+    "seq": 9433,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:29.191Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "finishing"
+    },
+    "seq": 9434,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:29.275Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T14:24:29.255Z",
+      "id": "hygiene-untangle-reports-find",
+      "kind": "step-begun",
+      "main": "fe72227f3a30db5bb86f20638eadead89ce5cf4f",
+      "step": "retro",
+      "tip": "e56df080503d8a334684af8ccc5c94b96b2e2166"
+    },
+    "seq": 9435,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:29.393Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 9436,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:29.442Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T14:24:29.422Z",
+      "id": "hygiene-untangle-reports-find",
+      "kind": "step-begun",
+      "main": "fe72227f3a30db5bb86f20638eadead89ce5cf4f",
+      "step": "rebase",
+      "tip": "e56df080503d8a334684af8ccc5c94b96b2e2166"
+    },
+    "seq": 9437,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:29.748Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T14:24:29.727Z",
+      "id": "hygiene-untangle-reports-find",
+      "kind": "step-begun",
+      "main": "fe72227f3a30db5bb86f20638eadead89ce5cf4f",
+      "step": "merge",
+      "tip": "4ae925933d6814a347a39ce68c3497b4cdfc2828"
+    },
+    "seq": 9438,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:30.299Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T14:24:30.281Z",
+      "id": "hygiene-untangle-reports-find",
+      "kind": "step-begun",
+      "main": "dad2e9c1cc3e63a69821922251d5d40b6f172e2f",
+      "step": "fold",
+      "tip": "4ae925933d6814a347a39ce68c3497b4cdfc2828"
+    },
+    "seq": 9439,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:31.673Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T14:24:31.650Z",
+      "id": "hygiene-untangle-reports-find",
+      "kind": "step-begun",
+      "main": "dad2e9c1cc3e63a69821922251d5d40b6f172e2f",
+      "step": "cleanup",
+      "tip": "4ae925933d6814a347a39ce68c3497b4cdfc2828"
+    },
+    "seq": 9440,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T14:24:32.427Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 6,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 805,
+            "moved": 24,
+            "removed": 630
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 805,
+        "lines_modified": 219,
+        "lines_removed": 630
+      },
+      "id": "hygiene-untangle-reports-find",
+      "kind": "done"
+    },
+    "seq": 9441,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
   }
 ]
