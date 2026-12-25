@@ -368,6 +368,23 @@ describe("procedure-at-edit", () => {
       assert.deepEqual(due(command), [], command);
   });
 
+  it("warns an oracle run, in place of the engine-diff warning, to go to the background while other work is left", () => {
+    const due = (command: string, leaf = false): { text: string; keys: string[] } => {
+      const { lines, keys } = warningsFor({ root: repoRoot, edits: [], runs: runNames(command) }, new Set(), command, leaf);
+      return { text: lines.join("\n"), keys };
+    };
+    for (const command of ["npm run engine-diff -- --forms tmp/scratch/trade.json", "cd /x && npm run -s engine-diff -- --forms=trade.json > log 2>&1"]) {
+      const { text, keys } = due(command);
+      assert.deepEqual(keys, ["warning:engine-diff-forms"], command);
+      assert.match(text, /`run_in_background`, started before that work/);
+      assert.match(text, /`until tail -n 1 FILE \| grep -qE/);
+      // `--wait` waits on the harness lock, which an oracle does not take.
+      assert.doesNotMatch(text, /--wait/);
+    }
+    assert.match(due("npm run engine-diff -- --forms trade.json", true).text, /in the foreground.*175000 ms/);
+    for (const command of ["npm run engine-diff -- --diff", "npm run -s engine-diff -- --save"]) assert.deepEqual(due(command).keys, ["warning:engine-diff"], command);
+  });
+
   it("warns a page-readers run to chain the quick checks in front of the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "page-readers");
     const [name] = runNames("npm run -s page-readers -- --write | tail -3; npm run -s verify -- --changed");

@@ -32,6 +32,7 @@ import { tmpPath } from "../../src/tmp-paths.ts";
 import { git } from "../lib/git-run.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed, hookInput } from "./fail-closed.mjs";
+import { WAIT_LOOP } from "./guard-wait-loop.mjs";
 import { commandCall, commandsIn, gitCall, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const MODE_ENV = "PROCEDURE_AT_EDIT";
@@ -118,6 +119,13 @@ function scriptThenCheck(command) {
     return isScript(c) && stages.length === 0 && next[0]?.op === ";" && all.slice(i + 1).some(isNpm);
   });
 }
+
+/** The `engine-diff` runs of a Bash command: the oracle's (`--forms`) when `forms`, else every other. */
+const runsEngineDiff = (command, forms) =>
+  commandsIn(command).some((c) => {
+    const run = npmCall(c);
+    return run?.script === "engine-diff" && run.args.some((a) => /^--forms(?:=|$)/.test(a)) === forms;
+  });
 
 /** The `engine-diff` warning's text, `timeout` being the Bash timeout it names and `wait` how to wait for a run that moved to the background. */
 const engineDiffText = (timeout, wait) =>
@@ -455,8 +463,21 @@ export const WARNINGS = [
       "A script that runs the retie keeps its exit code (no `|| true`).",
   },
   {
+    id: "engine-diff-forms",
+    command: (command) => runsEngineDiff(command, true),
+    text:
+      "engine-diff-forms: `npm run engine-diff -- --forms` takes minutes and reads the working tree: while other work is left that edits nothing in " +
+      "that tree (a retie in another worktree, reading, drafts under `tmp/scratch/`), run it with `run_in_background`, started before that work. " +
+      "Calls sent in one message return together, when the slowest ends, so a foreground run hides the results of the calls beside it. " +
+      `Before your turn ends, once no other work is left, wait for it in one foreground call with a 600000 ms Bash timeout: \`${WAIT_LOOP}\`, ` +
+      "FILE being the task's output file.",
+    leafText:
+      "engine-diff-forms: run `npm run engine-diff -- --forms` in the foreground, alone in its message (Bash timeout 175000 ms). When the call moves " +
+      `to the background, wait in calls of at most 170 s: \`timeout 170 bash -c '…'\` around \`${WAIT_LOOP}\`, FILE being the task's output file.`,
+  },
+  {
     id: "engine-diff",
-    runs: (name) => name === "engine-diff",
+    command: (command) => runsEngineDiff(command, false),
     text: engineDiffText("600000 ms, since a base it computes adds a few minutes", "`npm run engine-diff -- --wait` in the foreground"),
     // A longer turn outlives a leaf's 5-minute prompt cache.
     leafText: engineDiffText("175000 ms", "`timeout 170 npm run engine-diff -- --wait`, again until it prints the run's line"),

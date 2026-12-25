@@ -38,13 +38,16 @@ export function isSelfMatchingWait(command) {
   return reading.error === null && waits(reading, false);
 }
 
+/** The loop that waits for a background task to end, FILE being its output file. */
+export const WAIT_LOOP = "until tail -n 1 FILE | grep -qE '^\\[(exited with code|killed)'; do sleep 5; done; tail -n 30 FILE";
+
 export const REASON =
   "Denied: a wait loop on `pgrep -f`. The loop's own command line (and the Bash tool's shell) holds the " +
   "pattern, so `pgrep -f` matches itself and the loop runs until its timeout. Run the check in the " +
   "foreground instead (`npm run engine-diff -- --diff` takes about a minute; give it a 300000 ms Bash " +
   "timeout, or 175000 ms in a subagent other than a phase owner), or start it with `run_in_background` and act on its completion notice. To wait on a background " +
   "task, make one foreground call with a 600000 ms Bash timeout, never `sleep N; tail` turns: " +
-  "`until tail -n 1 FILE | grep -qE '^\\[(exited with code|killed)'; do sleep 5; done; tail -n 30 FILE`, FILE being " +
+  `\`${WAIT_LOOP}\`, FILE being ` +
   "the task's output file. A subagent other than a phase owner waits in calls of at most 170 s instead, a longer turn " +
   "outliving its prompt cache: `timeout 170 bash -c '…'` around that loop. A phase owner never " +
   "waits on the start-of-phase save before it starts its leaves unless a leaf runs engine-diff, " +
