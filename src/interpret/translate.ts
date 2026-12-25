@@ -37,7 +37,7 @@ import { isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.j
 import { readingFrames } from "./translate-frames.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
-import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
+import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, resumedDetails, talkOf, talkRules, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, only, zoneParts } from "./translate-holder.js";
@@ -68,8 +68,9 @@ import {
   pool as poolClaim,
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
+import { nestedLists } from "./translate-nested.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
-import { deniedLists, nestedHeads, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
+import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
@@ -220,6 +221,8 @@ export class Translator {
    * part, and this that the program holds it: a part it lacks is reported dropped (`droppedParts`).
    */
   readonly wrote = new Set<object>();
+  /** The lists written join by join (translate-nested.ts): each join of a list inside them is read. */
+  readonly nested = new Set<ListTerm>();
   /** Row 100: what each reading's words say beside its claim (translate-marks.ts). */
   readonly marks = new Map<ReadingId, ReadonlySet<string>>();
   /** The kind word of the current reading's universal: a pronoun that resumes it is bound by the universal (no row yet). */
@@ -782,6 +785,7 @@ export class Translator {
       this.leave(reading, e.why);
     }
     if (this.readings.at(-1) === reading.id) this.left.push(...droppedParts(this, reading));
+    else if (!this.isAsked(reading.id)) withdrawUnread(this, reading);
     reading.claim = said;
   }
 
@@ -820,8 +824,11 @@ export class Translator {
     if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) return this.talkReading(reading, acts, talk);
     if (namesException(this, reading)) {
       this.use(...reading.frames.filter((f) => f.key === "slot:newMember"));
+      for (const t of Object.values(reading.claim.roles)) if (t?.kind === "list" && t.values["series"] === SERIES.and && t.parts.length === 1) this.write(t);
       return this.talkReading(reading, acts, talk);
     }
+    const beyond = unreadException(this, reading);
+    if (beyond) return this.leave(reading, beyond);
     this.framedReading(reading, acts, talk);
   }
 
@@ -1053,6 +1060,8 @@ export class Translator {
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
     const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? reading.claim;
+    const nested = nestedLists(this, reading, claim, frames, ctx);
+    if (nested) return nested;
     const denied = deniedLists(this, claim, ctx, frames);
     if ("reason" in denied) return denied;
     const { denial, second, inner, whole } = denied;
@@ -1077,9 +1086,7 @@ export class Translator {
     if (soft && "reason" in soft) return soft;
     // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
     // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
-    const nested = denial ? undefined : nestedHeads(this, claim, frames, ctx);
-    if (nested && "reason" in nested) return nested;
-    const ranked: Ranked | undefined = denial ? undefined : nested ?? (this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx));
+    const ranked: Ranked | undefined = denial ? undefined : this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx);
     const heads: Head[] = second
       ? denial!.members.flatMap((a) => second.members.map((b) => ({ ...this.substitutedAll(claim, [[denial!, a], [second, b]], { ...ctx, asserted: false }), sign: -1 as const })))
       : denial

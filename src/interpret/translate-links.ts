@@ -12,7 +12,7 @@
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
-import { contentKind, throughAntecedent, type ListTerm } from "./steps.js";
+import { contentKind, isPerson, throughAntecedent, type ListTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
@@ -26,6 +26,7 @@ import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { phraseHookOf } from "./value.js";
 import { memberText } from "../forms/set-jobs.js";
 import { extraNounMembers, hookMemberOfParts, hookParts } from "../forms/hook-members.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
@@ -90,6 +91,49 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
     }
   }
   return out;
+}
+
+/** The joins of a list whose items an exception takes out, whichever of them the list means. */
+const NAMING: ReadonlySet<string | undefined> = new Set([SERIES.and, SERIES.orExactlyOne, SERIES.andOr, SERIES.not]);
+
+/**
+ * Whether `t` is a name, or one list of them, and so all that an exception takes out: "It takes out only the people or
+ * things it names" (hooks.md#discourse-hooks). A set (*except every cat*) and someone no name tells apart are not.
+ */
+function onlyNames(t: Term): boolean {
+  if (t.kind === "list") return t.members.length > 0 && t.parts.length === 1 && !t.bound && NAMING.has(t.values["series"]) && t.members.every((m) => m.kind !== "list" && onlyNames(m));
+  const x = throughAntecedent(t);
+  return x.kind === "thing" && x.named;
+}
+
+/**
+ * O-3: why a claim about a set or a list has no row: a later `ul` or `um` takes out of it a phrase that {@link excepted}
+ * does not read whole (one with a hook of its own, *except Azozon, or rather Alazun*, among them), or an item of a list whose rules take none out (*or*, a denial), so the claim as it was said holds
+ * of some it no longer does. *Everyone* says nothing of a person of the turn, so *except me* takes out nobody it names.
+ */
+export function unreadException(tr: Translator, prior: Reading): Why | undefined {
+  const reads = (list: ListTerm, t: Term): boolean => {
+    const { series } = list.values;
+    if (series === SERIES.everythingBut && isPerson(throughAntecedent(t))) return true;
+    if (!onlyNames(t)) return false;
+    const out = new Set(excepted(tr, prior.id, list));
+    return series === SERIES.and || series === SERIES.everythingBut || !list.members.map(throughAntecedent).some((m) => m.kind === "thing" && m.named && out.has(name(m.root)));
+  };
+  for (const { hook, reading } of exceptionsTo(tr, prior.id)) {
+    for (const role of CLAIM_ROLES) {
+      const [list, t] = [prior.claim.roles[role], reading.claim.roles[role]];
+      const hooked = [...reading.claim.details, ...(t?.kind === "list" ? (t.sharedDetails ?? []) : [])].some((d) => phraseHookOf(d) && d.values["part"] === role);
+      if (list?.kind === "list" && t && (hooked || !reads(list, t))) return { construction: "hook.except", key: hook.key, reason: "noRow" };
+    }
+  }
+  return undefined;
+}
+
+/** O-2: takes back the claim a reading's hook withdraws, though the reading itself has no row: the claim is no longer said. */
+export function withdrawUnread(tr: Translator, reading: Reading): void {
+  const talk: Talk = { used: [] };
+  for (const l of reading.links) pointBack(l, talk);
+  if (talk.withdraws) tr.withdrawn.add(talk.withdraws);
 }
 
 /**
@@ -318,10 +362,12 @@ type ClauseJob = "and" | "seq" | "thenNot" | "or" | "deny";
 
 /**
  * A clause list as the row reads it: a member clause, or a list with its job and its members. `denial` is the denial
- * on the verb of a clause that is an item ({@link verbDenial}), so the item's term is its claim, said denied.
+ * on the verb of a clause that is an item ({@link verbDenial}), so the item's term is its claim, said denied. `item` is a
+ * member of a list inside a list (translate-nested.ts): its clause is the reading's claim with the member in the place of
+ * the whole list.
  */
-type ClauseNode = { kind: "clause"; reading: Reading; denial?: ListTerm } | ListNode;
-type ListNode = { kind: "list"; list: ListTerm; job: ClauseJob; members: ClauseNode[] };
+export type ClauseNode = { kind: "clause"; reading: Reading; denial?: ListTerm; item?: { list: ListTerm; member: Term } } | ListNode;
+export type ListNode = { kind: "list"; list: ListTerm; job: ClauseJob; members: ClauseNode[] };
 
 /** An item of an *or* list, a denial or a group: its term, its slot, and `sign` below 0 when it is said denied. */
 type Item = { text: string; slot: string; sign: 1 | -1 };
@@ -337,7 +383,7 @@ type End = { term: string; slot?: string; body?: Literal[] };
  * between clauses (joins.md#clause-joins): `xal` / `xam` claim each clause, `xel` / `xem` / `xael` / `xaem` are an *or*
  * list over the clauses, and `xul` / `xum` deny each one. Undefined for any other join (`xen`, `xual`, `xar`, a rank).
  */
-function clauseJob(list: ListTerm): ClauseJob | undefined {
+export function clauseJob(list: ListTerm): ClauseJob | undefined {
   const { series, ending } = list.values;
   if (list.frames?.length || list.sharedDetails?.length) return undefined;
   if (series === SERIES.and && ending === ENDING.named) return isThenNot(list.join) ? "thenNot" : "seq";
@@ -526,9 +572,15 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
  * Writes `node`'s rules into `ctx.out` under the outer reading's `on(Id)` (`ctx.id`), as {@link clauseList} says. `keys`
  * names each *or* list for its item slots and its `some(..)`: the outer reading's id for the outermost, its own after.
  */
-function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>, deny = false): true | Why {
+export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>, deny = false): true | Why {
   if (node.kind === "clause") {
     const m = node.reading;
+    if (node.item) {
+      const { text, claim } = tr.substituted(m.claim, node.item.list, node.item.member, deny ? { ...ctx, asserted: false } : ctx);
+      poolClaim(tr, m, text, claim, deny ? -1 : 1);
+      tr.fromRow(ctx, deny ? 2 : 1, { values: deny ? { "T[k]": text } : { T: text } });
+      return true;
+    }
     const able = clauseAbility(tr, m);
     if (able && "reason" in able) return able;
     const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}) };
@@ -571,7 +623,7 @@ function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: C
   if (node.kind === "list") return groupItem(tr, node, key, k, ctx, keys);
   const reading = node.reading;
   const at = { ...ctx, reading, asserted: false };
-  const { text, claim } = node.denial ? tr.substituted(reading.claim, node.denial, node.denial.members[0]!, at) : { text: tr.claim(reading.claim, at), claim: reading.claim };
+  const { text, claim } = node.item ? tr.substituted(reading.claim, node.item.list, node.item.member, at) : node.denial ? tr.substituted(reading.claim, node.denial, node.denial.members[0]!, at) : { text: tr.claim(reading.claim, at), claim: reading.claim };
   if (node.denial) tr.use(node.denial, ...(node.denial.frames ?? []));
   const slot = `i(${key},${k})`;
   tr.slots.set(slot, { reading: reading.id, claim });

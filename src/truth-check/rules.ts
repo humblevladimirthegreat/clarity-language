@@ -1,6 +1,7 @@
 // The truth rules of the grammar rows (docs/meta/solver.md#truth-check): the words that fill a pattern's gaps, the members a
 // question asks about, and what is wrong with a rule as written (`npm run grammar-rows -- --check`).
 import type { GrammarFile } from "../grammar/types.js";
+import { invariant } from "../assert.js";
 import { GAPS, VARS, type Gap, type Truth, type TruthRule } from "./truth.js";
 import { NAMED, rightAnswer, type Seats } from "./world.js";
 
@@ -8,8 +9,8 @@ import { NAMED, rightAnswer, type Seats } from "./world.js";
 export type FiledRule = { file: string; row: string; rule: TruthRule };
 
 /** The words for the people and the acts of a world, in seat order, and for its kind and its named time. */
-const PEOPLE = "zazozon zalazun zahelan".split(" ");
-const ACTS = "vowurol vozuyel vezuvel".split(" ");
+const PEOPLE = "zazozon zalazun zahelan zalon".split(" ");
+const ACTS = "vowurol vozuyel vezuvel veruvol".split(" ");
 const [KIND, TIME] = "gebayol herulal".split(" ") as [string, string];
 /** Every word a gap is filled with: an answer depends on how each reads. */
 export const FILLERS: readonly string[] = [...PEOPLE, ...ACTS, KIND, TIME];
@@ -29,11 +30,16 @@ const wordFor = (gap: Gap, seats: Seats): string => {
   if (gap === "K") return KIND;
   if (gap === "T") return TIME;
   const words = gap === "A" || gap === "B" ? PEOPLE : ACTS;
-  return words[seats[gap]!]!;
+  const [seat, word] = [seats[gap], typeof seats[gap] === "number" ? words[seats[gap]] : undefined];
+  invariant(word, `{${gap}} stands for ${JSON.stringify(seat)}, which has no word`);
+  return word;
 };
 
 /** A pattern with its gaps filled by the words of the members they stand for. */
 export const fillPattern = (says: string, seats: Seats): string => gapsOf(says).reduce((text, gap) => text.replaceAll(`{${gap}}`, wordFor(gap, seats)), says);
+
+/** Whether a pattern is one sentence: only such a one is asked. */
+export const isOneSentence = (says: string): boolean => !/[.!?]\s/.test(says);
 
 /** The words of a person and an act by seat, for printing a world. */
 export const personWord = (seat: number): string => PEOPLE[seat] ?? "someone else";

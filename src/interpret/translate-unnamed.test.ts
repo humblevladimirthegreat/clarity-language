@@ -76,7 +76,18 @@ describe("a list denied as a whole (set-joins.md#and-or-and-denying-a-whole-list
 
   it("a denied list inside an *and* list denies its own items (list-structure.md#fence-nesting)", async () => {
     await check(["zazedal gerulol gamezem gul gelazem gal."], { "zazedal gelazem.": "yes", "zazedal gerulol.": "no", "zazedal gamezem.": "no" });
-    await check(["zazozon zalazun zul zahelan zal vowurol."], { "zahelan vowurol.": "yes", "zazozon vowurol.": "no", "zalazun vowurol.": "no" });
+    await check(["zazozon zalazun zul zahelan zal vowurol."], { "zahelan vowurol.": "yes", "zazozon vowurol.": "no", "zalazun vowurol.": "no", "zalon vowurol.": "no" });
+    await check(["zazozon zul zal vowurol."], { "zazozon vowurol.": "no", "zalazun vowurol.": "no", "zazozon zul zal vowurol.": "yes" });
+    await check(["zazozon vowurol vozuyel vul vam."], { "zazozon vozuyel.": "no", "zazozon veruvol.": "unknown" });
+  });
+
+  it("a list inside a list is an item of the list around it (list-structure.md#fence-nesting)", async () => {
+    await check(["zazozon zalazun zel zahelan zal vowurol."], { "zahelan vowurol.": "yes", "zazozon vowurol.": "unknown", "zalon vowurol.": "no", "zazozon zalazun zel zahelan zal vowurol.": "yes" });
+    await check(["zazozon zalazun zal zahelan zel vowurol.", "zahelan vowurol vul."], { "zazozon vowurol.": "yes", "zalazun vowurol.": "yes" });
+    await check(["zazozon zalazun zal zahelan zul vowurol."], { "zahelan vowurol.": "no", "zazozon vowurol.": "unknown", "zazozon zalazun zal zul vowurol.": "yes" });
+    await check(["zazozon zul zalazun zul vowurol."], { "zazozon vowurol.": "yes", "zalazun vowurol.": "no" });
+    await check(["zazozon vowurol vozuyel vul veruvol vael."], { "zazozon vowurol.": "unknown", "zazozon veruvol.": "unknown" });
+    assert.equal(await clash("zazozon zalazun zal zahelan zel vowurol.", "zalazun vowurol vul.", "zahelan vowurol vul."), 1);
   });
 });
 

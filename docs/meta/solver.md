@@ -53,7 +53,7 @@ The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answ
 | true in some | `unknown` |
 | asked where there are none | `clash` |
 
-A statement and its question name at most three people and three acts between them (`NAMED` in `src/truth-check/world.ts`), so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the one call that asks it (`src/truth-check/ask.ts`), and a test holds that.
+A statement and its question name at most three people and three acts between them (`NAMED` in `src/truth-check/world.ts`), so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the calls in `src/truth-check/ask.ts`, what follows and what clashes, and a test holds that.
 
 ### Writing a `truth`
 <a id="truth-rules"></a>
@@ -68,6 +68,20 @@ A construction row holds its rules in `truth`: `says`, a pattern of one sentence
 - **The gaps** are `{A}` and `{B}` for people, `{P}` and `{Q}` for acts, `{K}` for the kind and `{T}` for a time. The truth names each gap of its pattern. What a sentence mentions and takes back, or says nothing of, goes in `open`, and a member left out of a range in `but`.
 - **One pattern has one rule.** `npm run grammar-rows -- --check` fails on a second rule for a pattern, a quote that is no whole sentence, a gap only one side has, a pattern that does not parse, and a truth that holds in every world or in none.
 
+### Pairs of rules
+<a id="truth-pairs"></a>
+
+The full run then builds every pair of rules (`src/truth-check/pairs.ts`) and asks about each person and act the pair names, and one of each it does not.
+
+- **One after the other** is the two sentences, and both truths hold.
+- **One inside the other** puts the inner rule's phrase in a gap of the outer one: the act phrase of `{A} …` in an act gap, or the person phrase of `… {P}.` in a person gap. The truth is the outer rule's, with the inner rule's wherever the outer one says that the person does the act.
+- **What is left out** is counted: a sentence the parser refuses, by its rejection; a pair whose words would group another way, such as a list after another item; and a kind said of a time.
+- **Which word covers which** is settled by the rows: of two words in text order that reach the clause, the earlier covers the later. The other settled cases are in the code, each beside the page sentence that settles it. Where no page does, the sentence keeps both truths.
+- **A question of reach** is an answer that only one of a sentence's truths gives. The log lists it apart. It is the user's to settle, and it never fails the run.
+- **A clash** is noticed when the solver reports it of the statement, or one question shows it. A clash reported of a statement that some world makes true is a difference.
+
+A sentence two pairs build runs once. The world check of `src/truth-check/world.ts` looks for a world rather than listing them all, since a pair can speak of too many facts to list.
+
 ### Gaps and known wrong answers
 <a id="truth-gaps"></a>
 
@@ -78,7 +92,7 @@ A construction row holds its rules in `truth`: `says`, a pattern of one sentence
 ### When to run it
 <a id="truth-run"></a>
 
-`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about a minute.
+`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about three minutes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
 
 ## Dropped parts
 <a id="dropped-parts"></a>

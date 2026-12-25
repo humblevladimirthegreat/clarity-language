@@ -1,26 +1,23 @@
 // The truth check (docs/meta/solver.md#truth-check): every statement and question the truth rules give, the right answer to
 // each by counting, and where the solver's answer differs. It is given the solver as a function (`Ask`, ask.ts) and
 // imports nothing of it.
-import { FIRST_SEATS, TIME_WORD, KIND_WORD, actWord, fillPattern, personWord, questionSeats, type FiledRule } from "./rules.js";
+import { FIRST_SEATS, TIME_WORD, KIND_WORD, actWord, fillPattern, isOneSentence, personWord, questionSeats, type FiledRule } from "./rules.js";
 import { NAMED_TIME, rightAnswer, type RightAnswer, type World } from "./world.js";
 
 /** An answer to a question after a statement; `clash` is a statement no world makes true. */
 export type Verdict = RightAnswer["verdict"];
-/** What the solver says, and the parts it reports left out. */
-export type Reply = { verdict: Verdict; left: string[] };
+/** What the solver says, the parts it reports left out, and `clash` where it reports that the statement clashes with itself, whatever is asked. */
+export type Reply = { verdict: Verdict; left: string[]; clash?: true };
 /** The one call that asks the solver: a statement said in one turn, then a question. */
 export type Ask = (said: string, asked: string) => Promise<Reply>;
 
 /** One statement and one question, with the rule each comes from. */
 export type Case = { statement: FiledRule; question: FiledRule; said: string; asked: string; right: RightAnswer };
 
-/** Whether a pattern is one sentence: a question asks one. */
-const isOne = (says: string): boolean => !/[.!?]\s/.test(says);
-
 /** Every question of the rules after one rule's statement. */
 export function casesOf(statement: FiledRule, questions: readonly FiledRule[]): Case[] {
   const said = statement.rule.says;
-  return questions.filter((q) => isOne(q.rule.says)).flatMap((question) =>
+  return questions.filter((q) => isOneSentence(q.rule.says)).flatMap((question) =>
     questionSeats(question.rule.says, said).map((seats) => ({
       statement,
       question,
@@ -53,7 +50,7 @@ export async function checkRules(statements: readonly FiledRule[], questions: re
 }
 
 /** A world in words: each fact the two sentences read, with its time where a fact is of another time than the plain one. */
-function worldText({ plain, facts }: World): string {
+export function worldText({ plain, facts }: World): string {
   const timed = facts.some(({ fact }) => "time" in fact && fact.time !== plain);
   const at = (time: number) => (time === NAMED_TIME ? `at ${TIME_WORD}${time === plain ? ", the plain time" : ""}` : time === plain ? "at the plain time" : "at another time");
   return facts.map(({ fact, holds }) => `${personWord(fact.who)} ${holds ? "" : "not "}${"kind" in fact ? KIND_WORD : `${actWord(fact.act)}${timed ? ` (${at(fact.time)})` : ""}`}`).join("; ");

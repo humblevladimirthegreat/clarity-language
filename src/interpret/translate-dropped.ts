@@ -6,7 +6,6 @@
  */
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord } from "../parse/types.js";
-import { nestedDenial } from "./translate-body.js";
 import { claimTerms, raws, termDetails } from "./translate-helpers.js";
 import type { ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
@@ -46,12 +45,13 @@ export function droppedLine(reading: Reading, kind: string, key: string, words: 
   return { reading: reading.id, construction: key, key, reason: "dropped", unused: [`${kind} ${key} "${raws(said)}"`] };
 }
 
-/** The joins of a list that its rows read as another: a rank left open, and a list inside another, but the lists a denial reads whole. */
-function unreadJoins(list: ListTerm): LexWord[] {
+/** The joins of a list that its rows read as another: a rank left open, and a list inside another, but the lists written join by join and those a denial reads whole. */
+function unreadJoins(tr: Translator, list: ListTerm): LexWord[] {
   const joins = list.parts.flatMap((p) => (p.join ? [p.join] : []));
   if (joins.length > 1) {
-    if (nestedDenial(list)) return [];
-    const denied = !list.parts.at(-1)!.members.length && list.parts.length === 2;
+    if (tr.nested.has(list)) return [];
+    const last = list.parts.at(-1)!;
+    const denied = !last.members.length && last.values?.["series"] === SERIES.not && list.parts.length === 2;
     return denied && DENIED_WHOLE.has(list.parts[0]!.values?.["series"]) ? [] : joins;
   }
   return RANKS.has(list.values["series"]) && list.values["ending"] !== ENDING.concrete ? joins : [];
@@ -88,7 +88,7 @@ export function droppedParts(tr: Translator, reading: Reading): LeftOut[] {
       const empty = claim && !l.members.length && (l.values["series"] === SERIES.not || l.values["series"] === SERIES.anythingBut);
       return empty ? drop("claim", key, claimWords(claim)) : drop("list", key, termWords(l));
     }
-    const joins = unreadJoins(l);
+    const joins = unreadJoins(tr, l);
     if (joins.length) drop("join", key, joins);
     if (l.bound) detail(l.bound);
     l.sharedDetails?.forEach(detail);
