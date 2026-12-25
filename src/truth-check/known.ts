@@ -16,6 +16,12 @@ export type Known = {
 };
 
 export const KNOWN: readonly Known[] = [
+  {
+    says: "{A} {P} huvum.",
+    where: "said",
+    wrong: [{ count: "no", solver: "unknown", cases: 81 }, { count: "yes", solver: "unknown", cases: 7 }],
+    line: { said: "zazozon vowurol huvum.", asked: "zazozon vowurol." },
+  },
 ];
 
 /** Whether a mark covers a difference. */
