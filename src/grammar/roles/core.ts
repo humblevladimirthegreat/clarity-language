@@ -431,7 +431,7 @@ export const grammar = {
         { anchor: "viewpoint.md#gravity", quote: "A gravity word takes `th` and a person too, as an arrow word does. It's then up or down from that person's body: *up* is the way the top of their head points." },
         { anchor: "viewpoint.md#endings-and-resume", quote: "In a viewpoint lateral, that root is the viewpoint anchor (the person or thing whose facing counts), so the ending applies to the anchor, not to the direction root (DIR)." },
         { anchor: "compound-families.md#families-by-shape", quote: "A viewpoint lateral has a root on both sides of `th`: a direction, then the person or thing whose facing counts, as in `gewuhothazozon` *Azozon's left*." },
-        { anchor: "compound-families.md#which-family-is-this", quote: "After any other root, a root says whose facing the root is measured from: a [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) such as `gewuhothazozon`, where the root is Azozon's name." },
+        { anchor: "compound-families.md#which-family-is-this", quote: "After a direction root, a root says whose facing the direction is measured from: a [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) such as `gewuhothazozon`, where the root is Azozon's name." },
       ],
       agentText: [
         { anchor: "compound-families.md#families-by-shape", saidBy: "word.xFamily.scope (src/grammar/predication/reach.ts)" },
