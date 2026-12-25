@@ -11,17 +11,33 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { LETTER_FORMS } from "../grammar/forms/letter.js";
 import { VOWEL_SERIES_FORMS } from "../grammar/forms/vowel-series.js";
+import type { SetJobs } from "../grammar/jobs.generated.js";
+import type { JobTrade } from "./test-spelling.js";
 import { commitPartTrade } from "./test-trades.js";
+
+/** The trades, each a set and the jobs of its two members. */
+const TRADES = [
+  ["form.vowelSeries", "open", "front"],
+  ["form.vowelSeries", "back", "closeFront"],
+  ["form.vowelSeries", "close", "openFront"],
+] as const satisfies readonly JobTrade[];
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it. A single vowel
 // names its letter (`same`), so its traded member is written out.
-const TRADED: Readonly<Record<string, string>> = { open: "e", front: "a", back: "ue", closeFront: "o", close: "ae", openFront: "u" };
+const letters: readonly { job: string; form?: string }[] = LETTER_FORMS.members;
+const rootVowel = letters.find(({ job }) => job === "openVowel")!.form!;
 const members: { job: string; form?: string; same?: string }[] = VOWEL_SERIES_FORMS.members;
+const before = Object.fromEntries(members.map(({ job, form, same }) => [job, form ?? letters.find((letter) => `form.letter.${letter.job}` === same)!.form!]));
+/** Each vowel's spelling after the trade, by job. */
+const vowel = { ...before, ...Object.fromEntries(TRADES.flatMap(([, a, b]) => [[a, before[b]!], [b, before[a]!]])) } as Record<SetJobs["form.vowelSeries"], string>;
+const TRADED = TRADES.flatMap(([, a, b]) => [a, b]);
 members.forEach(({ job }, i) => {
-  if (Object.hasOwn(TRADED, job)) members[i] = { job, form: TRADED[job]! };
+  const traded = TRADED.find((one) => one === job);
+  if (traded) members[i] = { job, form: vowel[traded] };
 });
-const VOWEL_MOVES = { a: "e", e: "a", o: "ue", ue: "o", u: "ae", ae: "u" };
+const VOWEL_MOVES = Object.fromEntries(TRADED.map((job) => [before[job]!, vowel[job]]));
 const tradedOverlays = await commitPartTrade({ vowels: VOWEL_MOVES, series: VOWEL_MOVES });
 
 const { defaultFormInventory } = await import("./inventory.js");
@@ -55,11 +71,14 @@ function valuesOf(text: string) {
   };
 }
 
+/** A text written as it reads after the trades, as the tree spells it. */
+const traded = (text: string): string => written(text, ...TRADES);
+
 /** A reading line as the tree spells its words, each alone: most stand in quotes or parentheses. */
-const asSpelled = (line: string): string => line.replace(/[a-z]+/g, (word) => written(word));
+const asSpelled = (line: string): string => line.replace(/[a-z]+/g, (word) => traded(word));
 
 /** A gloss as the tree spells its names; its English stays, since a hook's (`on`) is spelled like an Ageben word. */
-const withNames = (gloss: string): string => gloss.replace(/[A-Z][a-z]+/g, (name) => written(`z-${name}`).slice(2));
+const withNames = (gloss: string): string => gloss.replace(/[A-Z][a-z]+/g, (name) => traded(`z-${name}`).slice(2));
 
 // Each traded text, and what its untraded spelling (`… zwuzer vehohel.` for the first) gives on the tree as it stands, its
 // readings spelled as the trade spells their words.
@@ -206,28 +225,29 @@ const CASES = [
     ids: "hook.add hook.through hook.throughThere",
     readings: ["t:0.0", 'frame binder slot:newMember "blohahal" hosted blohahal {place hookJob:extraNoun el of blehohel}', 'frame binder slot:newMember "blehohel" hosted blehohel', "order slot:newMember > slot:newMember (rule)", "claim verb vowurol | z zazozon (named)", "detail place hookJob:extraNoun ol of blohahal {place hookJob:extraNoun el of blehohel}", "t:0.1", "claim verb vowurol | z zalazun (named)", 'link hookResume hookJob:resume "or" -> t:0.0'],
   },
-].map((one) => ({ ...one, text: written(one.text), gloss: withNames(one.gloss), readings: one.readings.map(asSpelled) }));
+].map((one) => ({ ...one, text: traded(one.text), gloss: withNames(one.gloss), readings: one.readings.map(asSpelled) }));
 
 // A traded text a row rejects by its hook's column, and the rejection its untraded spelling (`zazozon ael zalazun
 // vowurol.`) gets.
-const REJECTED = [{ text: written("zazozon ul zalazun vowurol."), rejection: "hookSameRoleStack" }];
+const REJECTED = [{ text: traded("zazozon ul zalazun vowurol."), rejection: "hookSameRoleStack" }];
 
 describe("a trade of three vowel series pairs committed to the tree", () => {
   it("spells each traded vowel and reads each spelling back as its job, the roots' letters as they were", () => {
-    for (const [job, form] of Object.entries(TRADED)) {
-      assert.equal(memberText("form.vowelSeries", job as never), form);
-      assert.equal(memberOfText("form.vowelSeries", form), job);
+    for (const job of TRADED) {
+      assert.equal(memberText("form.vowelSeries", job), vowel[job]);
+      assert.equal(memberOfText("form.vowelSeries", vowel[job]), job);
     }
-    assert.equal(memberText("form.letter", "openVowel"), "a");
+    assert.equal(memberText("form.letter", "openVowel"), rootVowel);
   });
 
   it("spells each join series, bare restrictor, range vowel, number marker and hook from its vowels, so none keeps the old one", () => {
     const series = ["and", "rankMore", "not", "andOr", "anythingBut", "everythingBut"] as const;
-    assert.deepEqual(series.map((job) => memberText("parser.JOIN_SERIES", job)), ["e", "ue", "ae", "u", "o", "ua"]);
-    assert.deepEqual((["never", "always", "anytime", "preferredTime"] as const).map((job) => memberText("parser.TIME_JOINS", job)), [onEnding("e", ENDING.concrete), onEnding("ua", ENDING.concrete), onEnding("a", ENDING.resume), onEnding("ue", ENDING.resume)]);
-    assert.deepEqual((["secondEndOut", "bothEndsIn"] as const).map((job) => memberText("parser.SPAN_VOWELS", job)), ["o", "oe"]);
-    assert.deepEqual((["plus", "minus", "rank", "rankFromEnd"] as const).map((job) => memberText("form.numberMarker", job)), ["re", "rae", "rue", "ruo"]);
-    assert.deepEqual((["in", "inNamed", "at"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), [onEnding("e", ENDING.concrete), onEnding("e", ENDING.named), onEnding("a", ENDING.concrete)]);
+    assert.deepEqual(series.map((job) => memberText("parser.JOIN_SERIES", job)), [vowel.open, vowel.back, vowel.close, vowel.openFront, vowel.closeFront, vowel.closeOpen]);
+    assert.deepEqual((["never", "always", "anytime", "preferredTime"] as const).map((job) => memberText("parser.TIME_JOINS", job)), [onEnding(vowel.open, ENDING.concrete), onEnding(vowel.closeOpen, ENDING.concrete), onEnding(vowel.front, ENDING.resume), onEnding(vowel.back, ENDING.resume)]);
+    assert.deepEqual((["secondEndOut", "bothEndsIn"] as const).map((job) => memberText("parser.SPAN_VOWELS", job)), [vowel.closeFront, vowel.backFront]);
+    const marker = memberText("form.letter", "approximant");
+    assert.deepEqual((["plus", "minus", "rank", "rankFromEnd"] as const).map((job) => memberText("form.numberMarker", job)), [vowel.open, vowel.close, vowel.back, vowel.closeBack].map((its) => `${marker}${its}`));
+    assert.deepEqual((["in", "inNamed", "at"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), [onEnding(vowel.open, ENDING.concrete), onEnding(vowel.open, ENDING.named), onEnding(vowel.front, ENDING.concrete)]);
   });
 
   for (const { text, rejection } of REJECTED) {
