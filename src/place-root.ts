@@ -39,7 +39,7 @@ export function finishPlaceLetters(s: string): string {
   // Two vowels in a row take a glide: `w` beside `u` or `o`, `y` otherwise.
   s = s.replace(/([aeou])(?=([aeou]))/g, (_, v: string, next: string) => v + ("uo".includes(v) || "uo".includes(next) ? "w" : "y"));
   // **-l** / **-m** + `r` is the closed root-first numeric shape: split it with the vowel that follows.
-  s = s.replace(/([lm])(r)([aeou])/g, "$1$3$2$3");
+  s = s.replace(/([lm])(r)([aeou])/g, "$1$3$2$3"); // form: a root's own letters, which no trade of the endings moves
   // With no cluster the root would look native: give it the place tail, `n` + its last vowel.
   if (!CLUSTER.test(s)) {
     while (!(s.length >= 7 && s.at(-2) === "n")) s += "n" + s.at(-1);

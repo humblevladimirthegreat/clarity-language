@@ -9,6 +9,7 @@ import type { RouteClass } from "./wordnet-index.js";
 import type { Pos } from "../parse/types.js";
 import { ENDING, type ListJobs, ROLE } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
+import { endingPattern, SENSE_FORM_ENDINGS } from "../forms/word-endings.js";
 
 export type DetectorHit = {
   /** Detector id (`past`, `modal-can`, …). */
@@ -380,6 +381,10 @@ export const HOLDER_FEELING: DetectorHit = {
   links: ["holder.md#naming-a-holder"],
 };
 
+/** A channel or MAY, its vowel-consonant-vowel and ending captured, then a noun without its role letter. */
+const holderPattern = (): RegExp =>
+  new RegExp(`^([aeiou](?:th|[bdghlmnrvwyz])[aeiou]${endingPattern(SENSE_FORM_ENDINGS)})[aeiou][a-z]{2,}(?:${endingPattern([ENDING.concrete, ENDING.named, ENDING.resume])}|x)$`);
+
 /**
  * A holder word's host: a channel or MAY with a person noun joined on its seam (`theyom` + `azozon`),
  * else undefined. The person is at least four letters and ends as a noun does (holder.md#naming-a-holder).
@@ -387,7 +392,7 @@ export const HOLDER_FEELING: DetectorHit = {
 export function holderHost(word: string): string | undefined {
   const stance = memberText("form.roleLetter", ROLE.stance);
   if (!word.startsWith(stance)) return undefined;
-  const host = /^([aeiou](?:th|[bdghlmnrvwyz])[aeiou][lmr])[aeiou][a-z]{2,}[nlrx]$/.exec(word.slice(stance.length))?.[1];
+  const host = holderPattern().exec(word.slice(stance.length))?.[1];
   return host && `${stance}${host}`;
 }
 

@@ -966,10 +966,11 @@ function potentialCompoundsFor(
   return splits.map((split) => {
     const left = tables.published.get(split.left);
     const right = tables.published.get(split.right);
+    const ending = memberOfTextIn("parser.WORD_ENDING_CONSTRUCTIONS", split.join);
     const leftSense =
-      split.join === "m"
+      ending === ENDING.abstract
         ? left?.abstract || left?.concrete || split.left
-        : split.join === "l"
+        : ending === ENDING.concrete
           ? left?.concrete || split.left
           : split.left;
     const rightSense = right?.concrete || right?.abstract || split.right;

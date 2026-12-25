@@ -8,8 +8,10 @@ import { defaultFormInventory } from "../forms/inventory.js";
 import { unlessRejected } from "../parse/try-parse.js";
 import { DEFAULT_WORD_PARSER, parseWords } from "../forms/word.js";
 import { frontText, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../forms/leaf-front.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
+import { PLAIN_ENDINGS } from "../forms/word-endings.js";
+import type { Ending } from "../parse/types.js";
 
 /**
  * One row of the error table. `prefix` swaps a word's role letter, `ending` its ending, `word` one whole
@@ -44,13 +46,26 @@ function roleSwap(from: LeafFront, to: LeafFront, source: string): RecastRule {
   };
 }
 
+const endingText = (ending: Ending): string => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
+
+/** A seed row that swaps one ending for another, read when the row is used, as {@link roleSwap} reads its fronts. */
+function endingSwap(from: Ending, to: Ending): RecastRule {
+  return {
+    kind: "ending",
+    get from() {
+      return endingText(from);
+    },
+    get to() {
+      return endingText(to);
+    },
+    errorKind: "*",
+    source: "word-endings.md#citation-forms",
+  };
+}
+
 /** Seed rows from the orthography and the word shape: swapped endings, `/b/` for `/d/`. */
 export const SEED_RULES: RecastRule[] = [
-  ...(["l", "m", "n", "r"] as const).flatMap((from) =>
-    (["l", "m", "n", "r"] as const)
-      .filter((to) => to !== from)
-      .map((to): RecastRule => ({ kind: "ending", from, to, errorKind: "*", source: "word-endings.md#citation-forms" })),
-  ),
+  ...PLAIN_ENDINGS.flatMap((from) => PLAIN_ENDINGS.filter((to) => to !== from).map((to) => endingSwap(from, to))),
   roleSwap(ROLE.extraNoun, ROLE.object, "clause.md#role-letters"),
   roleSwap(ROLE.object, ROLE.extraNoun, "clause.md#role-letters"),
   roleSwap(HOSTED, ROLE.extraNoun, "clause.md#extra-nouns"),
@@ -161,7 +176,7 @@ export function nearMisses(input: string, errorKind: string, options: RecastOpti
     const tier = rule.errorKind === errorKind ? 1 : 2;
     toks.forEach((tok, i) => {
       const { word } = tok;
-      if (rule.kind === "ending" && word.length > 3 && word.endsWith(rule.from) && !word.endsWith(`r${rule.from}`)) {
+      if (rule.kind === "ending" && word.length > 3 && word.endsWith(rule.from) && !word.endsWith(`${endingText(ENDING.resume)}${rule.from}`)) {
         add(replace(i, word.slice(0, -1) + rule.to), `ending -${rule.from} → -${rule.to}`, tier, from);
       }
       if (rule.kind === "prefix" && word.startsWith(rule.from) && VOWELS.test(word.slice(rule.from.length))) {

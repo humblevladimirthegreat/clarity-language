@@ -5,6 +5,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { type ClassifyTables, knownLexiconRoots, classifiedShape, unknownLexiconContentRoots, missingAbstractSense, classify, lexiconContentRoots } from "../parse/classify.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { wholeStem } from "../forms/word-reads.js";
+import { endingPattern, PLAIN_ENDINGS } from "../forms/word-endings.js";
 import { tryParseWord, isParseRejection } from "../parse/try-parse.js";
 import { parseWord, WordParseError } from "../forms/word.js";
 import { forEachMarkdownCodeToken } from "../retie/tokens.js";
@@ -85,13 +86,14 @@ function nativeJIsAgeben(core: string): boolean {
   return looksLikeFullSpelledWord(asY) || isAgebenRootShape(asY);
 }
 
+/** Roots with an ending, a plural `-x` or none after it, as a word with a role letter or a citation spells them. */
+const wordBody = (): string => `[aeou](?:[hwdybgzmnvlr][aeou])+${endingPattern([...PLAIN_ENDINGS, ENDING.nameInstance])}x?`;
+
 export function looksLikeFullSpelledWord(core: string): boolean {
   if (unmatchedBrackets(core)) return false;
   if (/^(?:th|[zdbvgwhxy])[+#_]$/.test(core)) return false;
   if (hasMorphGlyph(core)) return true;
-  if (/^(?:th|[zdbvgwhxy])[aeou](?:[hwdybgzmnvlr][aeou])+(?:ln|[lmnr])x?$/.test(core)) return true;
-  if (/^[aeou](?:[hwdybgzmnvlr][aeou])+(?:ln|[lmnr])x?$/.test(core)) return true;
-  return false;
+  return new RegExp(`^(?:th|[zdbvgwhxy])?${wordBody()}$`).test(core);
 }
 
 /** Full-word candidate: skip fragments, IPA, slash PoS, teaching glosses, placeholders. */

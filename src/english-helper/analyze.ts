@@ -23,6 +23,7 @@ import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordCl
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { memberSpelling, memberText } from "../forms/set-jobs.js";
+import { endingPattern, PLAIN_ENDINGS } from "../forms/word-endings.js";
 
 /** Every tier, best first. */
 export const TIERS = ["root", "alias", "compound", "overlay", "grammar", "synonym", "broader", "route", "live", "gap"] as const;
@@ -658,7 +659,7 @@ const spelled = (form: string | undefined) => (form ? { form } : {});
 /** The role letters a row writes a number on, the adjective's as written and as the pages name its sound. */
 const numberRoles = (): string => [...[...NOUN_ROLES, ROLE.adjective].map((role) => memberText("form.roleLetter", role)), shownRole(ROLE.adjective)].join("|");
 /** A number word as a row writes it: role, marker syllable, digit syllables, ending (`zrazal`, `zrawal`, `zrodol`). */
-const numberWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(r(?:ua|uo|ue|[aeiou]))([a-z]+)([lmnr])$`);
+const numberWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(r(?:ua|uo|ue|[aeiou]))([a-z]+)(${endingPattern(PLAIN_ENDINGS)})$`);
 
 /**
  * A row matched through a written number (*5 or more* for *five or more cars*), respelled with the
@@ -733,7 +734,7 @@ function nounFollows(terms: readonly TaggedTerm[], end: number): boolean {
   return false;
 }
 
-const HOOK_FORM = /^[aeiou]{1,2}[lmnr]$/;
+const hookForm = (): RegExp => new RegExp(`^[aeiou]{1,2}${endingPattern(PLAIN_ENDINGS)}$`);
 /** A hosted relation as a row writes it: an adverb or an adjective word, the adjective's letter also as its sound. */
 const isHostedForm = (form: string): boolean => [memberText("form.roleLetter", ROLE.adverb), memberText("form.roleLetter", ROLE.adjective), shownRole(ROLE.adjective)].some((role) => form.startsWith(role) && /^[a-z]+$/.test(form.slice(role.length)));
 
@@ -747,7 +748,7 @@ const EXTRA_NOUN_SECTION = /^(?:hooks|ending-grids|extra-noun-hooks)\.md#extra-n
 function hookHead(form: string, link: string): string | undefined {
   const parts = formPieces(form);
   const head = parts[0]!;
-  if (HOOK_FORM.test(head) && (parts.includes(`/${memberText("form.roleLetter", ROLE.extraNoun)}/`) || (parts.length === 1 && EXTRA_NOUN_SECTION.test(link)))) return head;
+  if (hookForm().test(head) && (parts.includes(`/${memberText("form.roleLetter", ROLE.extraNoun)}/`) || (parts.length === 1 && EXTRA_NOUN_SECTION.test(link)))) return head;
   if (isHostedForm(head) && parts.includes(`/${memberText("form.roleLetter", ROLE.extraNoun)}/`)) return head;
   return undefined;
 }

@@ -5,6 +5,8 @@
 import { claimOptions, fillTries, framesOf, isTried, picksOf, wordsIn, type TriedClaim } from "./claims.js";
 import { frameWord, isGroupPick, wordsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
 import { normalizeQuote } from "./check.js";
+import { memberJobs } from "../forms/set-jobs.js";
+import { endingPattern } from "../forms/word-endings.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import type { LexWord } from "../parse/types.js";
 import type { Claim, GroupId, GroupPick, WordGroup, WordPick } from "./types.js";
@@ -23,8 +25,12 @@ const PART = /^(?:th|[^aeiou])?[aeiou]*$/;
 /** A word less its role letter. */
 const bareOf = (word: string): string => word.replace(/^(?:bl|gl|th|[^aeiou])(?=[aeiou])/, "");
 
+/** What a word has after its root: an ending or none, then a plural or none. */
+let afterRoot: RegExp | undefined;
+const endingAfterRoot = (): RegExp => (afterRoot ??= new RegExp(`^${endingPattern(memberJobs("parser.WORD_ENDING_CONSTRUCTIONS"))}?x?$`));
+
 /** Whether a word is one a form names: the word itself, or the form is its citation or its root, with or without its ending. */
-const isNamed = (word: string, form: string): boolean => word === form || bareOf(word) === form || (!PART.test(form) && bareOf(word).startsWith(form) && /^[lmnr]{0,2}x?$/.test(bareOf(word).slice(form.length)));
+const isNamed = (word: string, form: string): boolean => word === form || bareOf(word) === form || (!PART.test(form) && bareOf(word).startsWith(form) && endingAfterRoot().test(bareOf(word).slice(form.length)));
 
 /** Whether a word tried or in a frame holds a form the sentence names: it is the word ({@link isNamed}), its part before or after a hyphen, a {@link PART} anywhere in it, or what a seam joins to more. */
 function holds(word: string, form: string): boolean {

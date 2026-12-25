@@ -8,6 +8,9 @@ import { join } from "node:path";
 
 import { CLOSED } from "../src/closed-roots.js";
 import { defineCli } from "../src/define-cli.mjs";
+import { onEnding } from "../src/forms/closed-stems.js";
+import { endsOn } from "../src/forms/word-endings.js";
+import { ENDING } from "../src/grammar/jobs.generated.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { movedFromSpan } from "../src/lint/moved-from.js";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
@@ -90,14 +93,14 @@ function recase(match: string, to: string): string | undefined {
 const options = parseArgs(process.argv.slice(2));
 const packageName = (JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { name: string }).name;
 const from = options.from || packageName.toLowerCase();
-const to = options.to || `${CLOSED.glasses}n`;
+const to = options.to || onEnding(CLOSED.glasses, ENDING.named);
 if (!/^[a-z]+$/.test(from) || !/^[a-z]+$/.test(to)) throw new Error(`Names must be letters only: ${from} → ${to}`);
 if (from === to) {
   console.log(`Language name already current: ${capitalize(to)} (👓 ${CLOSED.glasses} + n).`);
   process.exit(0);
 }
-const oldRoot = from.endsWith("n") ? from.slice(0, -1) : undefined;
-const newRoot = to.endsWith("n") ? to.slice(0, -1) : undefined;
+const oldRoot = endsOn(from, [ENDING.named]) ? from.slice(0, -1) : undefined;
+const newRoot = endsOn(to, [ENDING.named]) ? to.slice(0, -1) : undefined;
 const nameRe = new RegExp(escapeRe(from), "gi");
 const rootRe = oldRoot && newRoot ? new RegExp(`\\b${escapeRe(oldRoot)}\\b`, "g") : undefined;
 
