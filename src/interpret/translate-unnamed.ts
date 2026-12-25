@@ -8,6 +8,7 @@ import { type EventPart, type ListTerm, memberList, unnamedMember } from "./step
 import { isNamed, roleLists, ways } from "./translate-closed.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { bareFrames, claimTerms, placeOf, replaceTerm, str } from "./translate-helpers.js";
+import { softWeOf } from "./translate-soft-we.js";
 import { noJoinRow } from "./translate-steps.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -90,6 +91,8 @@ export function fillers(tr: Translator): void {
     if (!source || !event.claim.verb) continue;
     const claim: Claim = { ...event.claim, roles: { ...event.claim.roles, [part]: term } };
     const ctx: Ctx = { reading: event, id: str(event.id), subst: new Map([[term, { text }]]), asserted: false, out: [] };
+    // The event is claimed as it stands, so a soft *we* in it is written as there (row 95).
+    softWeOf(tr, event, claim, { standalone: [] }, ctx);
     const filled = tr.claim(claim, ctx);
     tr.fromRow(ctx, 96, { values: { M: filled, T: source } });
     poolClaim(tr, event, filled, claim, 1);

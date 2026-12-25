@@ -37,7 +37,9 @@ export type NamedFact = { [F in FactName]: { fact: F } & { [R in Extract<(typeof
  * does it; `isA` with no `when` is of no time; `oneOf` is exactly one; `open` is what the sentence names and says nothing of
  * (a claim it takes back), true either way. `more` ranks two people on the world's one scale. `may` is so in one of the ways
  * things may be, this world's own way among them, and `if … then` in each of them. `every`, `any` and `count` range over the
- * people, the people of a kind (`of: "K"`), the acts or the times, those in `but` left out.
+ * people, the people of a kind (`of: "K"`), the acts or the times, those in `but` left out. `event` is all of its parts, the
+ * first of them the act and the others how, when or where it is done: a denial or a closed list among those who do the act,
+ * or among the acts, is of the parts together, so that *not walking at the house* leaves open whether they walk (pairs.ts).
  */
 export type Truth =
   | { does: Act; who: Who; when?: When; to?: Who }
@@ -49,6 +51,7 @@ export type Truth =
   | { count: VarOf<"person">; of: "people" | GapOf<"kind">; is: Amount; holds: Truth }
   | { not: Truth }
   | { all: readonly Truth[] }
+  | { event: readonly [Truth, ...Truth[]] }
   | { some: readonly Truth[] }
   | { oneOf: readonly Truth[] }
   | { open: Truth }

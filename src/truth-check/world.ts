@@ -27,9 +27,10 @@ export const IS_KIND = "kind";
  * A gap filled with a phrase of another rule's sentence (pairs.ts): its truth with one gap, the `hole`, left for what the
  * sentence around it gives. An act phrase leaves the person who acts (`A`), a person phrase the act (`P`). With `deniesEach`, a
  * denial around the phrase is said of each member the phrase names, and not of the phrase as a whole. `denied` is what a
- * denial of the phrase denies, where that is not the whole of its truth.
+ * denial of the phrase denies, where that is not the whole of its truth. `bound` is what the variables around it stand for,
+ * where its truth names them. `made` is one the count makes itself, of what is said around a phrase of the sentence.
  */
-export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: boolean; denied?: Truth };
+export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: boolean; denied?: Truth; bound?: Bound; made?: true };
 
 /** What each gap of a pattern stands for: a member of the world, or a phrase. `{T}` and `{K}` have one member each. */
 export type Seats = Partial<Record<Gap, number | typeof IS_KIND | Phrase>>;
@@ -43,8 +44,10 @@ export type World = { plain: number; facts: { fact: Fact; holds: boolean }[] };
 /** The facts read so far; a fact's place in the list is its place in a world. */
 type Facts = { list: Fact[]; at: Map<string, number>; people: number; acts: number };
 
-/** A world being searched: whether each fact holds, by its place, undefined where it is not settled yet. */
-type Settled = (boolean | undefined)[];
+/** A world being searched: whether each fact holds, by its place, undefined where it is not settled yet, and the first unsettled fact a truth read in it (`firstWorld`). */
+type Settled = { facts: (boolean | undefined)[]; open: number | undefined };
+/** A world with nothing settled: a truth that holds or not in it does so in every world. */
+const nothingSettled = (): Settled => ({ facts: [], open: undefined });
 
 /** A truth with its seats and its plain time put in: whether it holds in a world, undefined while the facts settled so far leave it open. */
 type Holds = (world: Settled) => boolean | undefined;
@@ -57,7 +60,11 @@ function readFact(facts: Facts, fact: Fact): Holds {
     facts.list.push(fact);
   }
   const place = at;
-  return (world) => world[place];
+  return (world) => {
+    const holds = world.facts[place];
+    if (holds === undefined) world.open ??= place;
+    return holds;
+  };
 }
 
 const not = (part: Holds): Holds => (world) => {
@@ -106,6 +113,7 @@ export function partsOf(truth: Truth): readonly Truth[] {
   if ("may" in truth) return [truth.may];
   if ("if" in truth) return [truth.if, truth.then];
   if ("all" in truth) return truth.all;
+  if ("event" in truth) return truth.event;
   if ("some" in truth) return truth.some;
   if ("oneOf" in truth) return truth.oneOf;
   return [truth.holds];
@@ -162,18 +170,19 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   const does = (who: ReturnType<typeof seat>, act: ReturnType<typeof seat>, plain: number): Holds => {
     const there = { plain, way: here.way };
     if (typeof act === "object" && act.truth === DOES_NOT && typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, there, facts);
-    if (typeof act === "object") return ground(act.truth, { ...act.seats, A: who }, there, facts);
-    if (typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, there, facts);
+    if (typeof act === "object") return ground(act.truth, { ...act.seats, A: who }, there, facts, act.bound);
+    if (typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, there, facts, who.bound);
     invariant(who !== IS_KIND, "a kind is no person");
     return readFact(facts, act === IS_KIND ? { who, kind: "K", ...way } : { who, act, time: plain, ...way });
   };
-  /** The truth said of each person a phrase names, where a phrase fills one of its people: the phrase's own truth, with this one as what is done. */
-  const ofPhrase = (people: readonly (Who | undefined)[]): Holds | undefined => {
-    const gap = people.find((name) => (name === "A" || name === "B") && typeof seats[name] === "object");
+  /** The truth said of each person or act a phrase names, where a phrase fills one of these gaps: the phrase's own truth, with this one as what is done, or as who does it. */
+  const ofPhrase = (gaps: readonly (Who | Act | undefined)[]): Holds | undefined => {
+    const gap = gaps.find((name): name is "A" | "B" | "P" | "Q" => name !== undefined && name !== "S" && name !== "X" && name !== "Y" && typeof seats[name] === "object");
     if (gap === undefined) return undefined;
-    const { truth: named, seats: own } = seats[gap as "A" | "B"] as Phrase;
-    const [said, others] = gap === "A" ? [truth, seats] : [swapped(truth, ["A", "B"]), { ...seats, A: seats.B, B: seats.A } as Seats];
-    return ground(named, { ...own, P: { truth: said, seats: others, hole: "A", deniesEach: false } }, here, facts);
+    const { truth: named, seats: own } = seats[gap] as Phrase;
+    const [hole, other] = gap === "A" || gap === "B" ? (["A", "B"] as const) : (["P", "Q"] as const);
+    const [said, others] = gap === hole ? [truth, seats] : [swapped(truth, [hole, other]), { ...seats, [hole]: seats[other], [other]: seats[hole] } as Seats];
+    return ground(named, { ...own, [hole === "A" ? "P" : "A"]: { truth: said, seats: others, hole, deniesEach: false, bound, made: true } }, here, facts);
   };
   const person = (name: Who): number => {
     const at = seat(name);
@@ -229,9 +238,20 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
     return not(each([denied])[0]!);
   }
   if ("all" in truth) return allOf(each(truth.all));
+  if ("event" in truth) {
+    const act = JSON.stringify(truth.event[0]);
+    const phrases = (["A", "B", "P", "Q"] as const).filter((gap) => {
+      const at = seats[gap];
+      return act.includes(`"${gap}"`) && typeof at === "object" && !at.made;
+    });
+    return ofPhrase(phrases) ?? allOf(each(truth.event));
+  }
   if ("some" in truth) return someOf(each(truth.some));
   if ("oneOf" in truth) return exactlyOne(each(truth.oneOf));
   if ("open" in truth) return () => true;
+  // Whoever a phrase names has a count of their own: of two who are each second, one is above each.
+  const counted = "count" in truth ? ofPhrase(GAPS.person.filter((gap) => JSON.stringify(truth.holds).includes(`"${gap}"`))) : undefined;
+  if (counted) return counted;
   const name = "every" in truth ? truth.every : "any" in truth ? truth.any : "count" in truth ? truth.count : assertNever(truth);
   const range = rangeOf(name);
   const but: readonly Gap[] = "but" in truth ? (truth.but ?? []) : [];
@@ -239,9 +259,9 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   const parts = members.flatMap((member) => {
     const leftOut = but.map((gap) => speaksOf(gap, range, member));
     // A member left out whatever the world is has no part in the truth, so its facts are not read.
-    if (someOf(leftOut)([])) return [];
+    if (someOf(leftOut)(nothingSettled())) return [];
     const holds = ground(truth.holds, seats, here, facts, { ...bound, [name]: member });
-    const inRange = [...leftOut.filter((out) => out([]) === undefined).map(not), ...(truth.of === "K" || truth.of === "J" ? [readFact(facts, { who: member, kind: truth.of, ...way })] : [])];
+    const inRange = [...leftOut.filter((out) => out(nothingSettled()) === undefined).map(not), ...(truth.of === "K" || truth.of === "J" ? [readFact(facts, { who: member, kind: truth.of, ...way })] : [])];
     return [{ inRange, holds }];
   });
   if ("every" in truth) return allOf(parts.map(({ inRange, holds }) => (inRange.length ? someOf([not(allOf(inRange)), holds]) : holds)));
@@ -265,21 +285,23 @@ export type RightAnswer = {
   shows: { true?: World; false?: World };
 };
 
-/** The first world, facts false before true and the last fact changing slowest, in which a truth holds. */
+/** A world in which a truth holds, false tried before true. Each step settles the first fact the truth still waits on, so a part of it that comes out false ends the search below it at once: a pair of rules can speak of forty facts. */
 function firstWorld(holds: Holds, size: number): boolean[] | undefined {
-  const world: Settled = Array.from({ length: size }, () => undefined);
-  const settle = (at: number): boolean => {
+  const world: Settled = { facts: Array.from({ length: size }, () => undefined), open: undefined };
+  const settle = (): boolean => {
+    world.open = undefined;
     const now = holds(world);
-    if (now === false) return false;
-    if (now === true || at < 0) return now === true;
+    if (now !== undefined) return now;
+    const at = world.open;
+    invariant(at !== undefined, "a truth is open though it waits on no fact");
     for (const value of [false, true]) {
-      world[at] = value;
-      if (settle(at - 1)) return true;
+      world.facts[at] = value;
+      if (settle()) return true;
     }
-    world[at] = undefined;
+    world.facts[at] = undefined;
     return false;
   };
-  return settle(size - 1) ? world.map((fact) => fact ?? false) : undefined;
+  return settle() ? world.facts.map((fact) => fact ?? false) : undefined;
 }
 
 /** The right answer to a question after a statement: whether it is true in all, none or some of the worlds where the statement is true. */
@@ -287,7 +309,9 @@ export function rightAnswer(statement: Said, question: Said): RightAnswer {
   const shows: RightAnswer["shows"] = {};
   /** One member more than the two name, so one is always unnamed: among the people the speaker, unless a sentence speaks of them. */
   const sizeOf = (sort: "person" | "act", more: number) => Math.max(SIZE[sort], ...[statement, question].flatMap(({ seats }) => membersIn(seats, sort)).map((at) => at + 1 + more));
-  const people = sizeOf("person", /"S"/.test(JSON.stringify([statement, question])) ? 1 : 0);
+  // A number of a kind needs that many beside the ones named, or the world itself would say who they are.
+  const counted = Math.max(0, ...[...JSON.stringify([statement.truth, question.truth]).matchAll(/"count":"X","of":"[KJ]","is":\{"\w+":(\d+)/g)].map((match) => Number(match[1])));
+  const people = sizeOf("person", (/"S"/.test(JSON.stringify([statement, question])) ? 1 : 0) + counted);
   const acts = sizeOf("act", 1);
   for (const plain of PLAIN_TIMES) {
     const facts: Facts = { list: [], at: new Map(), people, acts };

@@ -23,7 +23,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} {P:v:thul}.", truth: { all: [{ does: "P", who: "A" }, { fact: "thisOnce", claim: { does: "P", who: "A" } }] }, cite: { anchor: "label-seams.md#reach-vowels", quote: "The word keeps its usual role letter, so a label on `/ɡ/` is still *is ADJ*, and a verb is still the verb." } },
+        { says: "{A} {P:v:thul}.", truth: { event: [{ does: "P", who: "A" }, { fact: "thisOnce", claim: { does: "P", who: "A" } }] }, cite: { anchor: "label-seams.md#reach-vowels", quote: "The word keeps its usual role letter, so a label on `/ɡ/` is still *is ADJ*, and a verb is still the verb." } },
       ],
       status: "allowed",
       cite: [

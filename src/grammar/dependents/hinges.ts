@@ -215,7 +215,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} {P} herom blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "during", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "dependents.md#time-hinges", quote: "*Before*, *after*, *while*, and *until* place this event in time relative to the `bl-` noun or, with `blarl`, to the next sentence." } },
+        { says: "{A} {P} herom blarl {B} {Q}.", truth: { event: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "during", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "dependents.md#time-hinges", quote: "*Before*, *after*, *while*, and *until* place this event in time relative to the `bl-` noun or, with `blarl`, to the next sentence." } },
       ],
       status: "allowed",
       cite: [

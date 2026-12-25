@@ -85,9 +85,9 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} abam {B} {P}.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "inTurn", who: "A", to: "B", claim: { does: "P", who: "A" } }] }, cite: { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." } },
-        { says: "{A} alam {B} {P}.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "inTurn", who: "B", to: "A", claim: { does: "P", who: "B" } }] }, cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." } },
-        { says: "{A} {P} abam {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }, { fact: "then", from: { does: "P", who: "A" }, claim: { does: "Q", who: "A" } }] }, cite: { anchor: "same-role-words.md#before-and-after", quote: "Between two verbs, the word puts two acts of the same doer in order." } },
+        { says: "{A} abam {B} {P}.", truth: { event: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "inTurn", who: "A", to: "B", claim: { does: "P", who: "A" } }] }, cite: { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." } },
+        { says: "{A} alam {B} {P}.", truth: { event: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "inTurn", who: "B", to: "A", claim: { does: "P", who: "B" } }] }, cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." } },
+        { says: "{A} {P} abam {Q}.", truth: { event: [{ does: "P", who: "A" }, { does: "Q", who: "A" }, { fact: "then", from: { does: "P", who: "A" }, claim: { does: "Q", who: "A" } }] }, cite: { anchor: "same-role-words.md#before-and-after", quote: "Between two verbs, the word puts two acts of the same doer in order." } },
       ],
       status: "allowed",
       cite: [

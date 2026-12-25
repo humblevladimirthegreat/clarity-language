@@ -26,6 +26,8 @@ describe("translate: soft *we* (row 95, collectives.md#addressing-several-people
     assert.equal(await ask("yazozon zayam vowurol.", "yel zuwen vowurol."), "yes");
     assert.equal(await ask("yazozon zayam vowurol.", "yel zayan vowurol."), "unknown");
     assert.equal(await ask("zayam vowurol xal zazozon veruvol.", "yel zahelan vowurol."), "yes");
+    // So does whoever a pointer finds for the act's unsaid part (row 96).
+    assert.equal(await ask("yazozon zayam vowurol. zwudur vozuyel.", "yel zahelan vowurol."), "yes");
     assert.equal(await ask("yazozon zayan vowurol.", "yel zayan vowurol."), "yes");
   });
 

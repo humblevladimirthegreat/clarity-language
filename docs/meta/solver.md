@@ -66,11 +66,11 @@ A construction row holds its rules in `truth`: `says`, a pattern of one sentence
 ```
 
 - **Write it from the page.** Read the quoted section with `npm run -s outline -- --prose PAGE#ID`, which leaves out the generated block of its rows, and never the row's `solve`: a rule copied from the solver passes with the solver's mistake in it. When the page leaves the truth of a sentence open, the rule waits, and the question is a [difference to settle](grammar-tables.md#settling).
-- **The gaps** are `{A}` and `{B}` for people, `{P}` and `{Q}` for acts, `{K}` and `{J}` for the kinds and `{T}` for a time. A gap may give its word another role and then another ending: `{K:z}` is the kind as who acts, `{K:z:r}` the same resumed, and `{A:}` the bare stem. The truth names each gap of its pattern. What a sentence mentions and takes back, or says nothing of, goes in `open`, and a member left out of a range in `but`.
+- **The gaps** are `{A}` and `{B}` for people, `{P}` and `{Q}` for acts, `{K}` and `{J}` for the kinds and `{T}` for a time. A gap may give its word another role and then another ending: `{K:z}` is the kind as who acts, `{K:z:r}` the same resumed, and `{A:}` the bare stem. The truth names each gap of its pattern. What a sentence mentions and takes back, or says nothing of, goes in `open`, and a member left out of a range in `but`. An act and how, when or where it is done go in `event`, since *not walking at the house* leaves open whether someone walks.
 - **What its question asks.** Asked as a question, a sentence asks for all it claims, unless a page says otherwise: a remark such as *it turns out* stays yours, and a channel asks what the answer rests on. Then the rule has `asks`, the truth the question asks for, with the page sentence that says so.
 - **Which line.** On a row whose `solve` gives several rows of the translation table, each rule names its own as `line`, and so does each reason.
 - **A reason** (`noTruth`) says what about the line is not true or false of a small world: a feeling, a promise or politeness is not, and a question claims nothing. It is never that the rule is hard to write.
-- **One pattern has one rule.** `npm run grammar-rows -- --check` fails on a second rule for a pattern, a quote that is no whole sentence, a gap only one side has, a pattern that does not parse, and a truth that holds in every world or in none.
+- **One pattern has one rule.** `npm run grammar-rows -- --check` fails on a second rule for a pattern, a quote that is no whole sentence, a gap only one side has, a pattern that does not parse, a truth that holds in every world or in none, and a line with neither a rule nor a reason.
 
 ### Named facts
 <a id="truth-facts"></a>
@@ -84,8 +84,9 @@ The full run then builds every pair of rules (`src/truth-check/pairs.ts`) and as
 
 - **One after the other** is the two sentences, and both truths hold.
 - **One inside the other** puts the inner rule's phrase in a gap of the outer one: the act phrase of `{A} …` in an act gap, or the person phrase of `… {P}.` in a person gap. The truth is the outer rule's, with the inner rule's wherever the outer one says that the person does the act.
-- **What is left out** is counted: a sentence the parser refuses, by its rejection; a pair whose words would group another way, such as a list after another item; and a kind said of a time.
+- **What is left out** is counted: a sentence the parser refuses, by its rejection; a pair whose words would group another way, such as a list after another item; and one that a small world gives no truth, such as a kind said of a time.
 - **Which word covers which** is settled by the rows: of two words in text order that reach the clause, the earlier covers the later. The other settled cases are in the code, each beside the page sentence that settles it. Where no page does, the sentence keeps both truths.
+- **What carries over** a period is settled too. A view or an imagined scene covers the sentences after it, so the speaker claims nothing of them. A word that points back takes the people or the act a phrase names, and neither the ones it shuts out nor its denial.
 - **A question of reach** is an answer that only one of a sentence's truths gives. The log lists it apart. It is the user's to settle, and it never fails the run.
 - **A clash** is noticed when the solver reports it of the statement, or one question shows it. A clash reported of a statement that some world makes true is a difference.
 
@@ -101,7 +102,7 @@ A sentence two pairs build runs once. The world check of `src/truth-check/world.
 ### When to run it
 <a id="truth-run"></a>
 
-`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about three minutes, or in about one with `npm run truth-check -- --jobs 4`, which splits them among four processes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
+`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all: about 600,000 questions, in about 20 minutes with `npm run truth-check -- --jobs 9`, which splits them among nine processes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
 
 ## Dropped parts
 <a id="dropped-parts"></a>

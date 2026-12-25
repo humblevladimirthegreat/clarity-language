@@ -88,7 +88,7 @@ export const grammar = {
       prefer: { preferSlot: "detailsBefore" },
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       truth: [
-        { says: "{A} {P} han.", truth: { all: [{ does: "P", who: "A" }, { fact: "with", claim: { does: "P", who: "A" } }] }, cite: { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is *Azozon walks with someone or something left unstated*." } },
+        { says: "{A} {P} han.", truth: { event: [{ does: "P", who: "A" }, { fact: "with", claim: { does: "P", who: "A" } }] }, cite: { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is *Azozon walks with someone or something left unstated*." } },
       ],
       status: "allowed",
       cite: [

@@ -7,6 +7,7 @@ import type { Ask, Reply, Verdict } from "./compare.js";
 import { checkPair, pairQuestions, pairText } from "./pair-check.js";
 import { pairsOf, refusalOf, rowsInTextOrder, type PairSentence } from "./pairs.js";
 import { truthRules } from "./rules.js";
+import { rightAnswer } from "./world.js";
 
 const RULES = truthRules(GRAMMAR_SOURCES);
 const IN_ORDER = rowsInTextOrder(GRAMMAR_SOURCES);
@@ -54,6 +55,25 @@ test("a pair's truth is the outer rule's with the inner rule's in the gap", () =
   assert.equal(pairs("{A} {K}.", "{A} {P} hal.").noTruth, 1);
 });
 
+test("a phrase of people fills a rank, and an act done to one person", () => {
+  // Of each of the two, that just one person is above them.
+  const ranked = sentence("zazozon zalazun zam zol wrodol gamahum.", "{A} zol wrodol gamahum.", "{A} {B} zam {P}.");
+  assert.deepEqual(right(ranked, "zazozon vowurol."), ["unknown"]);
+  assert.ok(ranked.readings.every((reading) => rightAnswer(reading, { truth: { count: "X", of: "people", is: { exactly: 1 }, holds: { more: "X", than: "A" } }, seats: { A: 1 } }).verdict === "yes"));
+  // One person whom both do it to.
+  const done = sentence("zazozon zalazun zam vowurol. zwudur vozuyel.", "{A} {P}. zwudur {Q}.", "{A} {B} zam {P}.");
+  assert.deepEqual(["zalazun vowurol.", "zazozon vozuyel."].map((asked) => right(done, asked)), [["yes"], ["unknown"]]);
+  assert.ok(!pairs("{A} gan {P}.", "{A} zul {B:d} dul {P}.").sentences.some(({ said }) => said.includes("dul gan")), "words of two roles are no phrase");
+});
+
+test("a list keeps its place in a clause that is not the whole sentence, and an adverb its place beside a stance", () => {
+  const hinge = "zuwen {P} thohem blarl {A} {B} zam {Q}.";
+  assert.ok(!pairs(hinge, "{A} zal {P}.").sentences.some(({ said }) => said.includes("zalazun zal zam")), "zal would close both");
+  const first = sentence("zuwen vowurol thohem blarl zazozon zal zalazun zam vozuyel.", hinge, "{A} zal {P}.");
+  assert.ok(!JSON.stringify(first.readings).includes('"every"'), "the inner list closes itself alone");
+  assert.deepEqual(right(sentence("zazozon vowurol hual thebam.", "{A} {P} thebam.", "{A} {P} hual."), "zazozon vowurol."), ["yes"]);
+});
+
 test("a pair whose words would not keep together is left out, and one the parser refuses names its rejection", () => {
   const { sentences, regrouped } = pairs("{A} {B} zal {P}.", "{A} {B} zam {P}.");
   assert.ok(regrouped > 0);
@@ -61,6 +81,24 @@ test("a pair whose words would not keep together is left out, and one the parser
   const reply = sentence("zual gebayol vowurol. zazozon el zalazun gebayol.", "zual {K} {P}. {A} {K}.", "{A} el {B} {P}.");
   assert.equal(refusalOf(reply, (text) => (text === "zazozon el zalazun gebayol." ? "shortReplyNoSentence" : undefined)), "shortReplyNoSentence");
   assert.equal(refusalOf(reply, () => undefined), undefined);
+});
+
+test("a denial takes the place and the time of an act with it, a pointer takes whom a list names, and a view covers what comes after", () => {
+  // Whoever does not walk at the house may walk, and a while clause under *never* is not claimed.
+  assert.deepEqual(right(sentence("zazozon vowurol vul el blohahal. zalazun vozuyel er.", "{A} {P} el blohahal. {B} {Q} er.", "{A} {P} vul."), "zazozon vowurol."), ["unknown"]);
+  assert.deepEqual(right(sentence("zazozon vowurol hal herom blarl zalazun vozuyel.", "{A} {P} herom blarl {B} {Q}.", "{A} {P} hal."), "zalazun vozuyel."), ["unknown"]);
+  // *Just Azozon walks. He sings.* leaves the others' singing open, and nobody is there to point at after a denial.
+  const tag = "{A} zwal {P}. zwar {Q}.";
+  const pointed = sentence("zazozon zal zwal vowurol. zwar vozuyel.", tag, "{A} zal {P}.");
+  assert.deepEqual(["zalazun vowurol.", "zalazun vozuyel.", "zazozon vozuyel."].map((asked) => right(pointed, asked)), [["no"], ["unknown"], ["yes"]]);
+  assert.ok(!pairs(tag, "{A} zul {P}.").sentences.some(({ said }) => said.includes("zul zwal")));
+  // What someone else does the same as is the act, and not that it was denied.
+  assert.deepEqual(right(sentence("zazozon vowurol vul. zalazun vazozor.", "{A} {P}. {B} {A:v:r}.", "{A} {P} vul."), "zalazun vowurol."), ["yes"]);
+  // In Alazun's view, and a clash inside it is one; a statement word ends the view.
+  const view = "{A} {P} theyom{B:}.";
+  assert.deepEqual(right(sentence("zazozon vowurol theyomalazun. zazozon vowurol.", view, "{A} {P}."), "zazozon vowurol."), ["unknown"]);
+  assert.deepEqual(right(sentence("zazozon vowurol theyomalazun. zazozon vowurol vul.", view, "{A} {P} vul."), "zazozon vowurol."), ["unknown", "clash"]);
+  assert.deepEqual(right(sentence("zazozon vowurol theyomalazun. yal zazozon vowurol.", view, "yal {A} {P}."), "zazozon vowurol."), ["yes"]);
 });
 
 /** A stand-in solver that answers every question alike, but for those it is given. */

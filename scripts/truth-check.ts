@@ -57,9 +57,14 @@ async function main(): Promise<number> {
   if (unknown.length) return cli.refuse(`no truth rule is on ${unknown.join(", ")}`);
   const pairs = rows.length ? { tried: 0, sentences: [], regrouped: 0, noTruth: 0 } : pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
   const outcome = parserOutcome(tables);
+  // `inShares` goes through the pairs twice, so each text is parsed once and kept.
+  const refusals = new Map<string, string | undefined>();
   const parse = (text: string) => {
-    const read = outcome(text);
-    return read.ok ? undefined : read.why;
+    if (!refusals.has(text)) {
+      const read = outcome(text);
+      refusals.set(text, read.ok ? undefined : read.why);
+    }
+    return refusals.get(text);
   };
   const run = async (by: Ask) => ({ truth: await runTruthCheck(rules, by, solver, before, rows), paired: await runPairs(pairs, parse, by, solver, before) });
   const jobs = Number(flags.jobs);
