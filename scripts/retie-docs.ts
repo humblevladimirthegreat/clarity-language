@@ -126,7 +126,8 @@ async function main(): Promise<void> {
   // the English name, identifiers (`ageben` fences, `lint:ageben`), file names and URLs all carry it.
   const oldLanguageRoot = closedRootsIn(tables.old.published).glasses;
   const newLanguageRoot = closedRootsIn(tables.current.published).glasses;
-  const keep = new Set([`${oldLanguageRoot}n`, namedEnglish(oldLanguageRoot)]);
+  const oldLanguageName = `${oldLanguageRoot}n`; // form: the name keeps its -n, whatever spells the `named` ending
+  const keep = new Set([oldLanguageName, `${oldLanguageName.charAt(0).toUpperCase()}${oldLanguageName.slice(1)}`]);
   const markdownFiles = markdownInputs();
   // The fixtures go through the Markdown passes as pages, each Ageben line a code span.
   const fixtureFiles = fixtureInputs();

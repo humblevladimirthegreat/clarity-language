@@ -8,6 +8,8 @@ import type { PublishedRow } from "./lexicon-search.ts";
 import { mappedSourceLetters } from "./letter-map.ts";
 import { finishPlaceLetters, placeRoot } from "./place-root.ts";
 import { PLACE_KIND } from "./root-tails.ts";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 
 export type NamePiece = {
   source: string;
@@ -36,7 +38,7 @@ export type NameRespell = {
 };
 
 function citationOf(root: string): string {
-  return `${root}n`;
+  return onEnding(root, ENDING.named);
 }
 
 function pieceFromCmu(source: string, phones: string): NamePiece {

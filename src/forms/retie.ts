@@ -109,6 +109,13 @@ function unreadLine(word: string, ctx: FormsRetieContext): string | undefined {
   return `no word before the move or after it, and it holds a moved spelling (${shown}); left as written`;
 }
 
+/** A word that the grammar reads only without the marks a text writes against it (`"zazozon`, `[dabedal]`, `hanurul:`): that word, where it starts; any other word as it is. An English word in such marks is English (`then:`). */
+function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext): { word: string; start: number } {
+  if (tryParseWord(one.word, ctx.source)) return one;
+  const [, lead, word] = /^(["'`[({]*)([a-z]{2,})["'`\])}:,.;!?|]*$/.exec(one.word) ?? []; // fallback: other marks belong to the word
+  return word && word !== one.word && !ctx.english.has(word) && tryParseWord(word, ctx.source) ? { word, start: one.start + lead!.length } : one;
+}
+
 /**
  * Each word of `text` respelled under the context's inventory as the drill's text is (`respellTextWord`: a resume, a
  * holder compound and a lateral with the word they are built on). A word that parses as no word is kept as written, and
@@ -119,7 +126,7 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
   let out = "";
   let from = 0;
   const latest = new Map<string, string>(); // each stem as the trade spells it, for a resume (`respellTextWord`)
-  for (const { word, start } of textWords(text, undefined, ctx.source.inventory)) {
+  for (const { word, start } of textWords(text, undefined, ctx.source.inventory).map((one) => quotedWord(one, ctx))) {
     const parsed = tryParseWord(word, ctx.source);
     if (!parsed) {
       const detail = lines && unreadLine(word, ctx);

@@ -17,6 +17,8 @@ import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { onEnding, PLAIN_ENDINGS } from "../forms/word-endings.js";
 
 /** A template or fragment with no filling that parses: the span's finding, not a bug. */
 export class TraceError extends Error {}
@@ -29,16 +31,20 @@ const WORD_CHAR_RE = /[a-z0-9#+_~@=±-]/;
 /** The hooks a `HOOK` slot is filled with. */
 const HOOK_FILLERS: readonly MemberJob<"closed.discourseHook">[] = ["add", "addOpen", "except", "replace", "reword", "instance"];
 
+/** A sample word on a role letter (none for ""), as a thing or as a name. */
+const thing = (pos: string, root: string): string => onEnding(`${pos}${root}`, ENDING.concrete);
+const named = (pos: string, root: string): string => onEnding(`${pos}${root}`, ENDING.named);
+
 /** Sample fillers, spelled from the closed roots of the lexicon being read. */
 const fillers = closedDerived(() => {
   const swan = CLOSED.swan;
   const walk = CLOSED.walk;
   return {
     swan,
-    word: [`z${swan}n`, `v${walk}l`, `g${swan}l`, `b${swan}n`, `z${swan}n v${walk}l`, `d${swan}n`, `h${swan}l`, `w${swan}l`],
+    word: [named("z", swan), thing("v", walk), thing("g", swan), named("b", swan), `${named("z", swan)} ${thing("v", walk)}`, named("d", swan), thing("h", swan), thing("w", swan)],
     named: {
       HOOK: HOOK_FILLERS.map((member) => memberText("closed.discourseHook", member)),
-      BODY: [`z${swan}n v${walk}l`, `v${walk}l`],
+      BODY: [`${named("z", swan)} ${thing("v", walk)}`, thing("v", walk)],
       LINKER: ["xal", "xel"],
       JOIN: ["zal", "zel", "zol"],
     } as Record<string, string[]>,
@@ -47,15 +53,15 @@ const fillers = closedDerived(() => {
       `z${swan}`, `v${walk}`, `g${swan}`, `g${CLOSED.knot}`, `g${CLOSED.tool}`, `th${CLOSED.knot}`, `w${CLOSED.ballot}`,
       "g+", "g+2", "g~+", "g#", "grawozozo",
     ],
-    trailing: ["", "l", "n", "m", "r", "2", "2l", "2n", `${swan}l`, `${swan}n`, `${walk}l`, "a", "ul"],
+    trailing: ["", ...PLAIN_ENDINGS.map((ending) => onEnding("", ending)), "2", thing("", "2"), named("", "2"), thing("", swan), named("", swan), thing("", walk), "a", onEnding("u", ENDING.concrete)],
     root: [swan, walk],
     /** Sake roots, for sake patterns (`g…tha…`). */
     sake: [CLOSED.knot, CLOSED.tool],
-    fragmentBefore: ["", `z${swan}n`, `z${swan}n v${walk}l`],
-    fragmentAfter: ["", `z${swan}n`, `v${walk}l`],
+    fragmentBefore: ["", named("z", swan), `${named("z", swan)} ${thing("v", walk)}`],
+    fragmentAfter: ["", named("z", swan), thing("v", walk)],
   };
 });
-const NUMBER_FILLERS = ["2", "3", "2l", "3l", "2n", "3n"];
+const NUMBER_FILLERS = ["2", "3"].flatMap((digit) => [digit, thing("", digit), named("", digit)]);
 
 type Slot = { start: number; end: number; options: string[] };
 
@@ -71,7 +77,7 @@ function slotOptions(text: string, start: number, end: number): string[] {
   if (name === "ROOT") return fillers().root;
   if (name === "DIR") return [CLOSED.west, CLOSED.north];
   if (name === "ANCHOR") return [CLOSED.headphones, fillers().swan];
-  if (before && after) return ["", ...fillers().root, ...fillers().sake, "a", "x", "l"];
+  if (before && after) return ["", ...fillers().root, ...fillers().sake, "a", "x", onEnding("", ENDING.concrete)];
   return after ? fillers().leading : fillers().trailing;
 }
 
@@ -140,7 +146,7 @@ function variants(template: string): string[] {
   out.push(template);
   if (/^[[{(<^]/.test(template)) out.push(`d${template}`, `th${template}`);
   for (const word of [...out]) {
-    if (/([a-z0-9]|[a-z][A-Z]+)$/.test(word)) out.push(`${word}l`, `${word}n`);
+    if (/([a-z0-9]|[a-z][A-Z]+)$/.test(word)) out.push(thing("", word), named("", word));
   }
   return out;
 }
@@ -190,7 +196,7 @@ function withContext(shape: string): [string, Slot[]] {
     [
       { start: 0, end: 1, options: fillers().fragmentBefore },
       ...inner,
-      { start: template.length - 1, end: template.length, options: [...fillers().fragmentAfter, `h${fillers().swan}l`] },
+      { start: template.length - 1, end: template.length, options: [...fillers().fragmentAfter, thing("h", fillers().swan)] },
     ],
   ];
 }

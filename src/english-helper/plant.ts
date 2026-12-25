@@ -9,13 +9,15 @@
  * Only words `--verify` passes on the correct answer are planted as `side` or `row-ending`, so a
  * flag on the draft comes from the planted change.
  */
+import { memberText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { Verified, WordSense } from "./verify.js";
 
 export const PLANT_KINDS = ["side", "alias-side", "row-ending"] as const;
 export type PlantKind = (typeof PLANT_KINDS)[number];
 export type Plant = { kind: PlantKind; draft: string; from: string; to: string; side: WordSense["side"]; english?: string };
 
-const ENDING = { concrete: "l", abstract: "m" } as const;
+const SIDE_ENDING = { concrete: memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete), abstract: memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract) };
 
 function plantKind(w: WordSense): PlantKind | undefined {
   if (w.check === "alias") return "alias-side";
@@ -29,9 +31,9 @@ export function plantErrors(ageben: string, words: readonly WordSense[]): Plant[
   const seen = new Set<string>();
   for (const w of words) {
     const kind = plantKind(w);
-    if (!kind || seen.has(w.raw) || !w.raw.endsWith(ENDING[w.side])) continue;
+    if (!kind || seen.has(w.raw) || !w.raw.endsWith(SIDE_ENDING[w.side])) continue;
     seen.add(w.raw);
-    const to = `${w.raw.slice(0, -1)}${w.side === "concrete" ? ENDING.abstract : ENDING.concrete}`;
+    const to = `${w.raw.slice(0, -1)}${w.side === "concrete" ? SIDE_ENDING.abstract : SIDE_ENDING.concrete}`;
     const at = new RegExp(`(?<![a-z])${w.raw}(?![a-z])`);
     if (!at.test(ageben)) continue;
     out.push({ kind, draft: ageben.replace(at, to), from: w.raw, to, side: w.side, ...(w.english ? { english: w.english } : {}) });

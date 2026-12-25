@@ -23,7 +23,7 @@ import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordCl
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { memberSpelling, memberText } from "../forms/set-jobs.js";
-import { endingPattern, PLAIN_ENDINGS } from "../forms/word-endings.js";
+import { endingPattern, onEnding, PLAIN_ENDINGS } from "../forms/word-endings.js";
 
 /** Every tier, best first. */
 export const TIERS = ["root", "alias", "compound", "overlay", "grammar", "synonym", "broader", "route", "live", "gap"] as const;
@@ -267,15 +267,15 @@ function holderNoun(data: HelperData, owner: TaggedTerm, earlier: readonly Tagge
   if (stanceOwner(owner) === "we") return memberSpelling("closed.pronoun", "youAndMe", defaultFormInventory());
   if (RESUMED_WORDS.has(owner.normal)) {
     const name = [...earlier].reverse().map((t) => (t.proper ? nameRoot(data, t) : undefined)).find(Boolean);
-    return name && `${name.form}r`;
+    return name && onEnding(name.form, ENDING.resume);
   }
   if (owner.cls !== "noun") return undefined;
   if (owner.proper) {
     const name = nameRoot(data, owner);
-    return name && `${name.form}n`;
+    return name && onEnding(name.form, ENDING.named);
   }
   const root = lookupLexicon(data.lexicon, [owner.lemma, owner.normal]).find((s) => s.tier === "root" && s.side !== "abstract");
-  return root && `${root.form}l`;
+  return root && onEnding(root.form, ENDING.concrete);
 }
 
 /** The `/th/` word a channel or MAY gloss names (`CLUES` → its overlay row on `/th/`). */
@@ -650,7 +650,7 @@ function addExamples(data: HelperData, suggestions: Suggestion[], words: readonl
 /** A lone count or rank word spelled as a `/ɡ/` number word ([counts](numbers.md#counts)): *three* → `gragel`, *third* → `grogel`. */
 function numberWord(data: HelperData, t: TaggedTerm): string | undefined {
   if (t.value === undefined || !Number.isInteger(t.value) || t.value < 0) return undefined;
-  const word = `${memberText("form.roleLetter", ROLE.adjective)}${markerToSpeech(t.ordinal ? "#" : "+")}${digitsToSyllables(String(t.value))}l`;
+  const word = onEnding(`${memberText("form.roleLetter", ROLE.adjective)}${markerToSpeech(t.ordinal ? "#" : "+")}${digitsToSyllables(String(t.value))}`, ENDING.concrete);
   return !data.wordParses || data.wordParses(word) ? word : undefined;
 }
 

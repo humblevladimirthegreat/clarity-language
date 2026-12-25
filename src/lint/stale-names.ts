@@ -4,6 +4,8 @@
  */
 
 import type { ClassifyTables } from "../parse/classify.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { endingPattern } from "../forms/word-endings.js";
 
 /**
  * Capitalised words shaped like a named root (root + **-n**) that are not names: the language's own
@@ -11,8 +13,8 @@ import type { ClassifyTables } from "../parse/classify.js";
  */
 export const NOT_NAMES: ReadonlySet<string> = new Set(["Ageben", "Even"]);
 
-/** A native root (vowel first, consonant + vowel pairs) + **-n**. */
-const NAMED_RE = /^[aeou](?:(?:th|[bdghylmnrvwz])[aeou])+n$/;
+/** A native root (vowel first, consonant + vowel pairs) on the `named` ending. */
+const NAMED_RE = new RegExp(`^[aeou](?:(?:th|[bdghylmnrvwz])[aeou])+${endingPattern([ENDING.named])}$`);
 
 /** Capitalised or shouted words, with an English plural (`Uzozens`, `UZOZEN`). */
 const WORD_RE = /(?<![A-Za-z])[A-Z][A-Za-z]+(?![A-Za-z])/g;

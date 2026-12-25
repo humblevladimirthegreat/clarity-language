@@ -114,8 +114,13 @@ const NAME_RE = /(?<![A-Za-z])[A-Z][a-z]+(?![A-Za-z])/g;
 /** An overlay construction id (`overlay.soThat.stance`), which names its row's job. */
 const OVERLAY_ID_RE = /^overlay\.[A-Za-z]+\.[a-z]+$/;
 
-/** A source file opts out of the retie with `// retie: skip` on a line of its own (its spellings are arbitrary). */
-export const SOURCE_RETIE_SKIP_RE = /^[ \t]*\/\/[ \t]*retie:[ \t]*skip[ \t]*$/m;
+/**
+ * A source file opts out of the retie with `// retie: skip` on a line of its own (its spellings are arbitrary), and out of
+ * the lexicon's alone with `// retie: skip roots` (its roots are arbitrary, and its closed forms are not).
+ */
+export const SOURCE_RETIE_SKIP_RE = /^[ \t]*\/\/[ \t]*retie:[ \t]*skip(?:[ \t]+roots)?[ \t]*$/m;
+/** The files the closed-form retie leaves too: those that say `// retie: skip` with no `roots`. */
+export const FORMS_RETIE_SKIP_RE = /^[ \t]*\/\/[ \t]*retie:[ \t]*skip[ \t]*$/m;
 
 function isTestFile(fileName: string): boolean {
   return /\.test\.[mc]?ts$/.test(fileName);

@@ -5919,8 +5919,13 @@
     "tracked": true
   },
   "src/forms/name-labels.test.ts": {
-    "hash": "b001c05e29b8",
+    "hash": "5c301aa2eab8",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-overlays.csv",
+      "package.json",
+      "src/forms/test-spelling.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5970,7 +5975,7 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "7600e9283f2e",
+    "hash": "c694976acc42",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -6002,7 +6007,7 @@
     "tracked": true
   },
   "src/forms/series-parts.test.ts": {
-    "hash": "23162830203c",
+    "hash": "eb5b2f548178",
     "reads": [
       "tsconfig.json"
     ],
@@ -9332,7 +9337,7 @@
     "tracked": true
   },
   "src/lint/number-speech-docs.test.ts": {
-    "hash": "d070c8dc3e9d",
+    "hash": "13ec01e30ac8",
     "reads": [
       "tsconfig.json"
     ],
@@ -11137,7 +11142,7 @@
     "tracked": true
   },
   "src/tts/numbers.test.ts": {
-    "hash": "71c84da283b3",
+    "hash": "2b2628072b69",
     "reads": [
       "tsconfig.json"
     ],

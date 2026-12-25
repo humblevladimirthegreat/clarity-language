@@ -22,7 +22,7 @@ import { quotesOf } from "../../src/forms/moved-text.js";
 import { respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
-import { SOURCE_RETIE_SKIP_RE } from "../../src/retie/source.js";
+import { FORMS_RETIE_SKIP_RE } from "../../src/retie/source.js";
 import { lineNumberAt } from "../../src/retie/tokens.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
 import { pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
@@ -201,12 +201,12 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     if (labels.changes > 0) out.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
     if (labels.missed > 0) weigh("review", rel(file), "morph", `${labels.missed} morph lines with a name label the page does not hold as read`);
     total += labels.changes;
-    // Then the names in its English (a fixture's lines are Ageben).
-    const english = fixtures.has(file) ? { text: labels.text, changes: 0 } : respellEnglishNames(labels.text, names);
+    // Then the names in its English (a fixture's is its `=` lines and comments).
+    const english = respellEnglishNames(labels.text, names);
     if (english.changes > 0) out.log(`${rel(file)}  ${english.changes} names in its English respelled`);
     total += english.changes;
     const changed = result.changes.length > 0 || labels.changes > 0 || english.changes > 0;
-    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : english.text });
+    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(english.text, raw) : english.text });
     if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: english.text });
   }
   // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
@@ -247,7 +247,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     for (const file of inputs.sourceFiles) {
       if (isRow(file) !== rows || GENERATED_RE.test(file) || FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
       const original = readFileSync(file, "utf8");
-      if (SOURCE_RETIE_SKIP_RE.test(original)) continue;
+      if (FORMS_RETIE_SKIP_RE.test(original)) continue;
       const result = respellSourceForms(original, file, ctx, names, { page, message });
       messages.push(...result.messages);
       report(file, original, result);

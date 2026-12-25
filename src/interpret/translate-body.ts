@@ -413,7 +413,7 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
     if (!always || listed || bound) return bad;
     tr.use(restrictor);
     const t = heads[0]!.text;
-    tr.fromRow(ctx, 15, { when: "hualMay", values: { T: t } });
+    tr.fromRow(ctx, 15, { when: "alwaysMay", values: { T: t } });
     poolClaim(tr, reading, t, heads[0]!.claim, 1);
     return true;
   }
@@ -429,13 +429,13 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   if (bound) {
     const claim = { ...h.claim, details: [...details, bound] };
     const text = tr.claim(claim, ctx);
-    open(tr, ctx, text, [], "huam");
+    open(tr, ctx, text, [], "alwaysOpen");
     poolClaim(tr, reading, text, claim, 1);
     return true;
   }
   // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
   if (usually) {
-    open(tr, ctx, h.text, [], "huam");
+    open(tr, ctx, h.text, [], "alwaysOpen");
   } else {
     const occasions = [...(restrictor.occasions ?? []), ...after.slice(1)];
     restrictorMark(tr, reading, ctx, h, always, occasions, [...occasions, ...after]);
@@ -473,16 +473,16 @@ function exceptedOccasion(claim: Claim, restrictor: Frame): Detail[] {
 function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, occasions: readonly Detail[], listed: readonly Detail[]): void {
   const wrap = (t: string): string => tr.w(ctx, t);
   if (!listed.length) {
-    tr.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
-    return tr.fromRow(ctx, 15, { when: always ? "hualMark" : "halMark", values: { T: h.text }, wrap });
+    tr.fromRow(ctx, 15, { when: always ? "always" : "never", values: { T: h.text }, wrap });
+    return tr.fromRow(ctx, 15, { when: always ? "alwaysMark" : "neverMark", values: { T: h.text }, wrap });
   }
   const claim = { ...h.claim, details: [...h.claim.details.filter((d) => !listed.includes(d)), ...resumedDetails(tr, h.claim, reading)] };
   const T = tr.claim(claim, ctx);
   const O = `w(${occasions.map((d) => tr.detail(d, ctx)).join(",")})`;
   tr.write(...listed);
-  tr.fromRow(ctx, 15, { when: always ? "hualListed" : "halListed", values: { T, O }, wrap });
+  tr.fromRow(ctx, 15, { when: always ? "alwaysListed" : "neverListed", values: { T, O }, wrap });
   if (ctx.wrap) return;
-  tr.fromRow(ctx, 15, { when: always ? "hualListedClash" : "halListedClash", values: { T, O } });
+  tr.fromRow(ctx, 15, { when: always ? "alwaysListedClash" : "neverListedClash", values: { T, O } });
   poolClaim(tr, reading, T, claim, -1);
 }
 
@@ -530,10 +530,10 @@ function boundMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: 
   const wrap = (t: string): string => tr.w(ctx, t);
   const { bound, claim } = within;
   const values = { T: wrap(h.text), B: tr.claim(claim, ctx), O: `w(${tr.detail(bound, ctx)})` };
-  tr.fromRow(ctx, 38, { when: always ? "hualBound" : "halBound", values });
-  tr.fromRow(ctx, 38, { when: always ? "hualBoundClaim" : "halBoundClaim", values, wrap });
+  tr.fromRow(ctx, 38, { when: always ? "alwaysBound" : "neverBound", values });
+  tr.fromRow(ctx, 38, { when: always ? "alwaysBoundClaim" : "neverBoundClaim", values, wrap });
   if (!always && !ctx.wrap) {
-    tr.fromRow(ctx, 38, { when: "halBoundClash", values });
+    tr.fromRow(ctx, 38, { when: "neverBoundClash", values });
     poolClaim(tr, reading, h.text, h.claim, -1);
   }
   if (always) boundedAlways(tr, reading, ctx, values.B, h);
@@ -588,7 +588,7 @@ export function memberRules(tr: Translator, reading: Reading, claim: Claim, fram
  * Row 10: an open generalization gives only *could be*; with everyday defaults switched on it holds until denied.
  * `body` stands for the row's `isa` premise (empty for open `huam`, row 15's key `huam`).
  */
-export function open(tr: Translator, ctx: Ctx, head: string, body: Literal[], when?: "huam"): void {
+export function open(tr: Translator, ctx: Ctx, head: string, body: Literal[], when?: "alwaysOpen"): void {
   const how: RuleFill = { values: { "T[X]": head }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, t) };
   tr.fromRow(ctx, when ? 15 : 10, { ...how, when });
 }

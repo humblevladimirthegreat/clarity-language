@@ -98,6 +98,41 @@ describe("respellSourceForms by the kind of literal", () => {
     ]);
   });
 
+  it("reads a word that a text writes marks against, a number word, and the words a test's message quotes", () => {
+    moves("src/x.test.ts", [
+      ['const a = "azozon: zazozon vowurol.";', 'const a = "azozol: zazozol vowuron.";'],
+      ['const b = `["zazozon dezahol."]`;', 'const b = `["zazozol dezahon."]`;'],
+      ['const c = ["g+3", "gragel"];', 'const c = ["g+3", "gragen"];'],
+      ['assert.match(report, /`zazozon vowurol\\.`: no word dezahol, ends in `-l`/);', 'assert.match(report, /`zazozol vowuron\\.`: no word dezahon, ends in `-n`/);'],
+    ]);
+  });
+
+  it("moves an ending alone in a test by the word beside it, and leaves any other letter", () => {
+    moves("src/x.test.ts", [
+      ['const a = tag("zwal", "l");', 'const a = tag("zwan", "n");'],
+      ['const b = { raw: "zazozon", ending: "n" };', 'const b = { raw: "zazozol", ending: "l" };'],
+      ['const c = lookup("bank", "n");', 'const c = lookup("bank", "n");'],
+    ]);
+    moves("src/x.ts", [['const a = tag("zwal", "l");', 'const a = tag("zwan", "l");']]);
+  });
+
+  it("moves a hook spelled as English where the file writes other Ageben words", () => {
+    moves("src/x.test.ts", [
+      ['check(hook("ul"), hook("on"));', 'check(hook("un"), hook("ol"));'],
+      ['const cell = { spelling: "yel" };', 'const cell = { spelling: "yen" };'],
+      ['found.some((one) => one.spelling === "on");', 'found.some((one) => one.spelling === "ol");'],
+      ['emitter("on");', 'emitter("on");'],
+    ]);
+  });
+
+  it("moves a test's object key that is an Ageben word, with what reads it, and leaves a field's name", () => {
+    moves("src/x.test.ts", [
+      ['const gifts = { azozon: ["book"], rel: "in" };', 'const gifts = { azozol: ["book"], rel: "in" };'],
+      ["assert.equal(gifts.azozon, gifts.rel);", "assert.equal(gifts.azozol, gifts.rel);"],
+    ]);
+    moves("src/x.ts", [["const gifts = { azozon: 1 };", "const gifts = { azozon: 1 };"]]);
+  });
+
   it("moves a name in JSON, and leaves a key and a function's name", () => {
     moves("src/x.json", [['{ "application": "azozon", "functions": { "burn": { "tool": "eval" } } }', '{ "application": "azozol", "functions": { "burn": { "tool": "eval" } } }']]);
   });

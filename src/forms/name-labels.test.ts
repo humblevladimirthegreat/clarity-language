@@ -4,14 +4,18 @@ import { describe, it } from "node:test";
 import { defaultFormInventory, movedFormInventory } from "./inventory.js";
 import { codeNameLabels, nameLabel, nameLabelStem, respellNameLabels, spelledNameLabels } from "./name-labels.js";
 import { spellingMoves } from "./spelling.js";
+import { written } from "./test-spelling.js";
+import { onEnding } from "./word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
+const [CONCRETE, NAMED] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
 /** The tree's inventory with `concrete` and `named` of the ending set trading spellings. */
-const traded = movedFormInventory(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([["l", "n"], ["n", "l"]]), "concrete and named traded");
+const traded = movedFormInventory(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([[CONCRETE, NAMED], [NAMED, CONCRETE]]), "concrete and named traded");
 
 describe("name labels", () => {
   it("labels a name with the inventory's named ending", () => {
-    assert.equal(nameLabel("azozo", defaultFormInventory()), "Azozon");
-    assert.equal(nameLabel("azozo", traded), "Azozol");
+    assert.equal(nameLabel("azozo", defaultFormInventory()), `Azozo${NAMED}`);
+    assert.equal(nameLabel("azozo", traded), `Azozo${CONCRETE}`);
   });
 
   it("reads a label piece's root back by the named spelling it was written with", () => {
@@ -29,9 +33,10 @@ describe("name labels", () => {
   });
 
   it("writes a gloss's names as the code tables label them and back, under an in-process trade", () => {
-    assert.equal(codeNameLabels("z-Azozol | d-←Onurel.instance", traded), "z-Azozon | d-←Onuren.instance");
-    assert.equal(spelledNameLabels("z-Azozon | d-←Onuren.instance", traded), "z-Azozol | d-←Onurel.instance");
-    assert.equal(spelledNameLabels("z-Azozon", defaultFormInventory()), "z-Azozon");
+    const [code, spelled] = [written("z-Azozon | d-←Onuren.instance"), `z-Azozo${CONCRETE} | d-←Onure${CONCRETE}.instance`];
+    assert.equal(codeNameLabels(spelled, traded), code);
+    assert.equal(spelledNameLabels(code, traded), spelled);
+    assert.equal(spelledNameLabels(code, defaultFormInventory()), code);
   });
 
   it("leaves tags, English, a quoted payload and a word whose stem does not end in a vowel as written", () => {

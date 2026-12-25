@@ -17,6 +17,8 @@ import { placeHook } from "./generate.js";
 import type { Entity, EntityId, Line } from "./types.js";
 import { HANDLERS } from "./verbs.js";
 import { entity, heldBy, sees } from "./world.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { onEnding } from "../forms/word-endings.js";
 
 /** The protocol of the in-process adapter in the binding file. */
 export const GAME = "game";
@@ -69,7 +71,7 @@ export function worldApplication(engine: Engine, manifest: Manifest, tables: Cla
     label: gen.english(engine.world, e.id, { listener: engine.world.player }),
     noun: e.root,
     traits: e.props,
-    ...(e.name ? { name: `${e.name}n` } : {}),
+    ...(e.name ? { name: onEnding(e.name, ENDING.named) } : {}),
   });
   const raw = ({ handle, label, name }: Thing): RawValue => ({ value: handle, label, ...(name === undefined ? {} : { name }) });
   const things = (): Thing[] => engine.known().map(describe);

@@ -13,6 +13,8 @@ import { analyzeEnglish, type Analysis, type AnalyzeOptions, type HelperData, ty
 import { analysisLines } from "./describe.js";
 import { writtenRole } from "./detectors.js";
 import { paradigmLines, type ParadigmBlock } from "./paradigms.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { onEnding } from "../forms/word-endings.js";
 
 export type HelperInput = { english: string; analysis: Analysis };
 export type HelperPromptOptions = {
@@ -337,7 +339,7 @@ function writingRules(inputs: readonly HelperInput[]): string[] {
     "## How to write Ageben",
     "",
     `- Each word of a sentence is one lowercase word: role letter + root + ending, with no hyphen or space${example ? ` (${example})` : ""}. The role letter is the word's job, and it is the same as the gloss prefix described below: \`z\` subject, \`d\` direct object, \`b\` extra noun that receives, \`bl\` extra noun that completes the word before it, \`v\` verb, \`g\` adjective, \`gl\` adjective before its noun, \`w\` degree, \`h\` adverb, \`th\` stance, \`y\` turn word, \`x\` link. \`th\` is one letter.`,
-    "- The ending: `-l` for a first mention in the root's everyday, concrete sense; `-m` for the root's abstract sense; `-n` for a name.",
+    `- The ending: \`${onEnding("-", ENDING.concrete)}\` for a first mention in the root's everyday, concrete sense; \`${onEnding("-", ENDING.abstract)}\` for the root's abstract sense; \`${onEnding("-", ENDING.named)}\` for a name.`,
     "- A root line in the analysis gives the root, its sense, and (after `→`) the whole word when the analyzer could build it. It guesses the role letter and ending from the English, so change them to fit your sentence.",
     "- An `alias` line is a search word for the root, not one of its senses. It spells the word both ways, `-l` with the concrete sense and `-m` with the abstract one: use the word whose sense means what the English says (*lucky* is the abstract *luck*, not the concrete *ladybug*).",
     "- A grammar line gives an English cue, the form the teaching section writes for that job (in backticks), and the section. When the form is a pattern, or the line names no form, the `e.g.` line under it is a doc sentence that uses the job: copy its shape. The examples below show many more of these forms in sentences.",

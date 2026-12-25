@@ -9,6 +9,9 @@
  * No Node imports (the grammar site bundles this).
  */
 
+import { memberText } from "./forms/set-jobs.js";
+import { ENDING } from "./grammar/jobs.generated.js";
+
 type ClosedRow = { emoji: string; root: string };
 
 const CLOSED_ROWS = {
@@ -171,12 +174,12 @@ export function withLexiconClosedRoots<T>(published: LexiconRows, fn: () => T): 
 }
 
 /**
- * English name of a named root: the root + a literal *n*, capitalised (`azawa` → *Azawan*). A trade of the `named` ending
- * leaves it, as it leaves the English prose that names the person; a name in a gloss is a label, which follows the
- * trade: `nameLabel` (forms/name-labels.ts).
+ * English name of a named root: the root with the `named` ending, capitalised (`azawa` → *Azawan*), as the word spells it.
+ * A trade of that ending moves the name in English prose too (forms/retie.ts `nameMoves`). In a gloss a name is a label,
+ * spelled under the inventory in use: `nameLabel` (forms/name-labels.ts).
  */
 export function namedEnglish(root: string): string {
-  return `${root.charAt(0).toUpperCase()}${root.slice(1)}n`;
+  return `${root.charAt(0).toUpperCase()}${root.slice(1)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`;
 }
 
 const ENTRY_RE = /(\{ emoji: ")([^"]+)(", root: ")([a-z]+)(" \})/g;

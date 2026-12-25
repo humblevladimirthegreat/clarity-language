@@ -17,6 +17,8 @@ import type { CompleteResult } from "../models/provider.ts";
 import type { PlannedCall } from "../design-search/spending.ts";
 import { formRuns, itemId, itemSource, withGap, type GuessItem } from "./items.ts";
 import { contentRoots } from "./taught.ts";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
+import { onEnding } from "../../../src/forms/word-endings.js";
 
 /** What a call asks: the English of a sentence, the word for a gap, or the English with no summaries at all (a taught form known from memory). */
 export type Direction = "read" | "say" | "memory";
@@ -89,7 +91,7 @@ export function rootLines(sentence: string, tables: ClassifyTables): string[] {
   for (const word of sentence.replace(/[.,?!]+(?=\s|$)/g, "").split(/\s+/)) {
     for (const root of contentRoots(word) ?? rootsInside(word, tables)) {
       const row = tables.published.get(root);
-      if (row && !word.endsWith(`${root}n`)) out.set(root, `${root}: ${[row.concrete, row.abstract].filter(Boolean).join(", or ")}`);
+      if (row && !word.endsWith(onEnding(root, ENDING.named))) out.set(root, `${root}: ${[row.concrete, row.abstract].filter(Boolean).join(", or ")}`);
     }
   }
   return [...out.values()];

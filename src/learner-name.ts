@@ -5,6 +5,8 @@
 import { CLOSED, namedEnglish } from "./closed-roots.js";
 import { stripFlagSuffix } from "./flag-label.js";
 import type { OverlayRow, PublishedRow } from "./lexicon-search.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 
 /** Root shown in `SELF` slots when the learner has not chosen a name (the speaker special). */
 export const DEFAULT_SELF_ROOT = CLOSED.microphone;
@@ -60,7 +62,7 @@ const FLAG_RE = /[\u{1F1E6}-\u{1F1FF}]/u;
  */
 export function nameBanReason(row: PublishedRow, overlays: OverlayRow[] = []): string | null {
   const root = row.root;
-  const name = `${root}n`;
+  const name = onEnding(root, ENDING.named);
   if (root === CLOSED.neutral) return `${name} is left unused in Ageben; it is not a word.`;
   if (ROLE_WORDS[root]) return `${name} already means ${ROLE_WORDS[root]}, not a person.`;
   if (HOUSE_CAST[root]) return `${HOUSE_CAST[root]} is a character in the examples; your name would clash with theirs.`;
@@ -74,7 +76,7 @@ export function nameBanReason(row: PublishedRow, overlays: OverlayRow[] = []): s
 function toOption(row: PublishedRow): LearnerNameOption {
   return {
     root: row.root,
-    name: `${row.root}n`,
+    name: onEnding(row.root, ENDING.named),
     emoji: row.emoji,
     concrete: row.concrete,
     abstract: row.abstract,
@@ -106,7 +108,7 @@ export function suggestedNames(rows: PublishedRow[]): LearnerNameOption[] {
 /** English name for a gloss line (`z-Ugurun`), per the glosses names rule. */
 export function selfGlossEnglish(root: string): string {
   if (root === DEFAULT_SELF_ROOT) return DEFAULT_SELF_GLOSS;
-  const name = `${root}n`;
+  const name = onEnding(root, ENDING.named);
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
