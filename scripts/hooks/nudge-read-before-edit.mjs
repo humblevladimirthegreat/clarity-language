@@ -11,8 +11,8 @@
  * since it was read.
  *
  * Each nudge fires at most once per agent, keyed by the hook input's `agent_id` in one small file per
- * agent under tmp/cache/read-nudge/ (the rewrite nudge's under its `rewrite/`). Never denies: the main session (no `agent_id`) and any other command
- * let the call through silently. A crash blocks the call (`failClosed`).
+ * agent under tmp/cache/read-nudge/ (the rewrite nudge's under its `rewrite/`). Never denies: the main session (no `agent_id`) and any other command,
+ * or one the shell reader cannot read, let the call through silently. A crash blocks the call (`failClosed`).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,7 +20,8 @@ import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { commandCall, commandsIn } from "./shell-read.mjs";
 
 export const TEXT =
   "Edit and Write refuse a file read only through Bash: read the ranges you will change with Read.";
@@ -31,27 +32,26 @@ export const REWRITE_TEXT =
 /** A file path under `scripts/`, `src/` or `docs/`, relative or inside an absolute worktree path. */
 const WATCHED = /(?:^|\/)(?:scripts|src|docs)\/[^\s*?]+\.[A-Za-z0-9]+$/;
 
-/** The one watched file a command's `sed -n`, `cat` or `head` segment reads, or null. */
+/** The one watched file a `sed -n`, `cat` or `head` in a command reads, by name or from a `<`, or null. */
 export function bashReadFile(command) {
-  for (const segment of command.split(/&&|\|\||[;|\n]/)) {
-    const words = segment.trim().split(/\s+/).map((w) => w.replace(/^['"]|['"]$/g, ""));
-    const [tool, ...args] = words;
-    if (tool !== "cat" && tool !== "head" && tool !== "sed") continue;
-    if (tool === "sed" && !args.includes("-n")) continue;
-    const files = args.filter((arg) => WATCHED.test(arg));
+  for (const c of commandsIn(command)) {
+    const { name, args } = commandCall(c) ?? {};
+    if (name !== "cat" && name !== "head" && name !== "sed") continue;
+    if (name === "sed" && !args.includes("-n")) continue;
+    const files = [...args, ...inputFiles(c)].filter((arg) => WATCHED.test(arg));
     if (files.length === 1) return files[0];
   }
   return null;
 }
 
-/** The first watched file a command's `sed -i` or `perl -i` segment rewrites in place, or null. */
+/** The files a command's `<` redirects read. */
+export const inputFiles = (command) => command.redirects.filter((r) => r.op === "<").map((r) => r.target.text);
+
+/** The first watched file a `sed -i` or `perl -i` in a command rewrites in place, or null. */
 export function bashRewriteFile(command) {
-  // A sed or perl script is quoted and may hold `;` or spaces: close each quoted string up into one word.
-  const unquoted = command.replace(/'[^']*'|"(?:[^"\\]|\\.)*"/g, (quoted) => quoted.slice(1, -1).replace(/[\s;&|]+/g, ""));
-  for (const segment of unquoted.split(/&&|\|\||[;|\n]/)) {
-    const words = segment.trim().split(/\s+/).map((w) => w.replace(/^['"]|['"]$/g, ""));
-    const [tool, ...args] = words;
-    if (tool !== "sed" && tool !== "perl") continue;
+  for (const c of commandsIn(command)) {
+    const { name, args } = commandCall(c) ?? {};
+    if (name !== "sed" && name !== "perl") continue;
     if (!args.some((arg) => /^-[A-Za-z]*i/.test(arg) || arg.startsWith("--in-place"))) continue;
     const file = args.find((arg) => WATCHED.test(arg));
     if (file) return file;
@@ -88,7 +88,7 @@ export function rewriteNudgeDue(input, dir) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     const dir = process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge");
     const text = nudgeDue(input, dir) ? TEXT : rewriteNudgeDue(input, dir) ? REWRITE_TEXT : null;
     if (text) {

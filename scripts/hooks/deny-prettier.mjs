@@ -6,36 +6,34 @@
  * their work. Wired in .claude/settings.json; the rule is in AGENTS.md
  * (Tools and commands).
  *
- * Denied: `prettier` in command position (start of a command segment, after a
- * runner such as `npx`, `npm exec`, `pnpm dlx`, `yarn`, `bunx`, or as a path
- * ending in `/prettier`). A mention as an argument (`grep prettier`) passes.
+ * Denied: `prettier` in command position (as a command's name, after a runner
+ * such as `npx`, `npm exec`, `pnpm dlx`, `yarn`, `bunx`, or as a path ending
+ * in `/prettier`). A mention as an argument (`grep prettier`), in quotes or in a
+ * heredoc passes, and so does a command the shell reader cannot read.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the
  * call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { commandsIn, textsOf, WRAPPERS } from "./shell-read.mjs";
 
+/** Words that run the command after them, beside the shared wrappers. */
+const PREFIXES = new Set([...WRAPPERS, "xargs"]);
 const RUNNERS = new Set(["npx", "bunx", "pnpx"]);
 const RUNNER_SUBCOMMANDS = new Set(["exec", "dlx", "x"]);
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 
 /** True when the word names the prettier binary or package. */
-const isPrettier = (word) => /^(?:.*\/)?prettier(?:@[^\s]*)?$/.test(word.replace(/^['"]|['"]$/g, ""));
+const isPrettier = (word) => /^(?:.*\/)?prettier(?:@[^\s]*)?$/.test(word);
 
-/** True when one command segment (no `;`, `&&`, `||`, `|`) runs prettier. */
-function segmentRunsPrettier(words) {
+/** True when a command with words `words` runs prettier. */
+function wordsRunPrettier(words) {
   let i = 0;
-  // Skip leading VAR=value assignments and wrappers such as `env`, `time`, `xargs` (with their flags).
-  const WRAPPERS = ["env", "time", "exec", "command", "xargs", "nice", "timeout"];
-  while (
-    i < words.length &&
-    (/^\w+=/.test(words[i]) || WRAPPERS.includes(words[i]) || (i > 0 && WRAPPERS.includes(words[0]) && words[i].startsWith("-")))
-  )
-    i++;
+  // Skip prefixes such as `env`, `time`, `xargs`, with their assignments, flags and numbers.
+  while (i < words.length && (/^\w+=/.test(words[i]) || PREFIXES.has(words[i]) || (i > 0 && /^-|^\d+[smh]?$/.test(words[i])))) i++;
   if (i >= words.length) return false;
   if (isPrettier(words[i])) return true;
   const head = words[i];
@@ -57,10 +55,7 @@ function segmentRunsPrettier(words) {
 
 /** True when a shell command runs prettier anywhere in it. */
 export function runsPrettier(command) {
-  return command
-    .split(/&&|\|\||[;|&\n]|\$\(|`|\(/)
-    .map((s) => s.trim().split(/\s+/).filter(Boolean))
-    .some(segmentRunsPrettier);
+  return commandsIn(command).some((c) => wordsRunPrettier(textsOf(c)));
 }
 
 export const REASON =
@@ -71,7 +66,7 @@ export const REASON =
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
-    const input = JSON.parse(readFileSync(0, "utf8"));
+    const input = hookInput();
     const command = input?.tool_input?.command;
     if (typeof command === "string" && runsPrettier(command)) {
       logFire("deny-prettier", "deny", input);

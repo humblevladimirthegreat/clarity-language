@@ -22,6 +22,7 @@ describe("guard-worktree-cd", () => {
     assert.ok(check(`cd ${wt} && git status`, root, root));
     assert.ok(check("cd tmp/worktrees/u1 && ls", root, root));
     assert.ok(check(`cd ${wt}`, root, root, "phase-owner"));
+    assert.ok(check(`if true; then cd ${wt}; fi`, root, root));
   });
 
   it("allows parentheses, worker types and a cd elsewhere", () => {
@@ -32,6 +33,10 @@ describe("guard-worktree-cd", () => {
     }
     assert.ok(!check("cd src && ls", root, root));
     assert.ok(!check(`git -C ${wt} status`, root, root));
+    // In a heredoc's body, in quotes, and in a command that cannot be read.
+    for (const command of [`cat > a.sh <<'EOF'\ncd ${wt}\nEOF`, `echo 'first; cd ${wt}'`, `cd ${wt} && echo "open`]) {
+      assert.equal(check(command, root, root), null, command);
+    }
   });
 
   it("allows a phase-owner subagent into a unit worktree, and any session into a run worktree", () => {

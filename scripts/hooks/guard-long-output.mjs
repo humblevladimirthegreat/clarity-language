@@ -36,6 +36,8 @@
  * (docs/grammar/ beginner, intermediate or advanced) gets one line of context, once per agent, that names
  * `outline -- --prose`. Marked beside the saved-output nudge, logged as `grammar-prose`; never denies.
  *
+ * A command the shell reader cannot read runs.
+ *
  * Exit 2 with a message on stderr blocks the call and shows the message to
  * the model; exit 0 lets it run. A crash blocks the call (`failClosed`).
  */
@@ -45,8 +47,9 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
-import { firstFire } from "./nudge-read-before-edit.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { firstFire, inputFiles } from "./nudge-read-before-edit.mjs";
+import { commandCall, commandsIn, commandStart, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const LIMIT = 150;
 /** The characters of output Bash shows whole; it saves a longer one to a file and shows a 2 KB preview. */
@@ -58,30 +61,6 @@ const STAGE_PAGE = /^docs\/grammar\/(?:beginner|intermediate|advanced)\/[^/]+\.m
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
 /** Subagent types the long-Markdown rule does not apply to. */
 const MARKDOWN_EXEMPT = new Set(["style-editor", "phase-owner"]);
-
-function stripHeredocs(command) {
-  const lines = command.split("\n");
-  const out = [];
-  let tag = null;
-  for (const line of lines) {
-    if (tag !== null) {
-      if (line.trim() === tag) tag = null;
-      continue;
-    }
-    out.push(line);
-    const m = /<<-?\s*['"]?([A-Za-z_][A-Za-z0-9_]*)['"]?/.exec(line);
-    if (m) tag = m[1];
-  }
-  return out.join("\n");
-}
-
-function tokens(stage) {
-  const result = [];
-  const re = /'([^']*)'|"([^"]*)"|(\S+)/g;
-  let m;
-  while ((m = re.exec(stage)) !== null) result.push(m[1] ?? m[2] ?? m[3]);
-  return result;
-}
 
 /** The checkout a file belongs to: the nearest directory above it holding `.git` (a directory, or a file in a worktree), else the project root. */
 export function checkoutOf(file, root) {
@@ -186,15 +165,7 @@ const CHAIN_EXEMPT = new Set(["phase-owner"]);
 
 /** The long checks a command runs, in order: `verify`, `build`, `grammar-check`, `round-trip`, `test`. */
 export function longChecks(command) {
-  const found = [];
-  for (const statement of stripHeredocs(command).split(/;|&&|\|\||\||\n/)) {
-    const words = tokens(statement.replace(/^\s*\(+\s*/, "")).filter((w) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w));
-    if (basename(words[0] ?? "") !== "npm") continue;
-    const rest = words.slice(1).filter((w) => w !== "-s" && w !== "--silent");
-    if (rest[0] === "test" || rest[0] === "t") found.push("test");
-    else if ((rest[0] === "run" || rest[0] === "run-script") && LONG_SCRIPTS.has(rest[1] ?? "")) found.push(rest[1]);
-  }
-  return found;
+  return commandsIn(command).map((c) => npmRun(c)?.script).filter((script) => script === "test" || LONG_SCRIPTS.has(script));
 }
 
 /** Whether a subagent of this type may not chain these checks in one call. */
@@ -203,15 +174,14 @@ export function chainBlocked(command, agentType) {
   return longChecks(command).length >= 2;
 }
 
-/** A direct node:test run: `tsx --test …`, `node --test …`, or either through `npx`, after any `VAR=value` words. */
-export function rawTestRun(words) {
-  const rest = words.filter((w) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w));
-  let i = 0;
-  if (basename(rest[i] ?? "") === "npx") {
+/** Whether a command's texts are a direct node:test run: `tsx --test …`, `node --test …`, or either through `npx`, past any wrappers. */
+export function rawTestRun(texts) {
+  let i = commandStart(texts);
+  if (basename(texts[i] ?? "") === "npx") {
     i++;
-    while (rest[i]?.startsWith("-")) i++;
+    while (texts[i]?.startsWith("-")) i++;
   }
-  return ["tsx", "node"].includes(basename(rest[i] ?? "")) && rest.slice(i + 1).includes("--test");
+  return ["tsx", "node"].includes(basename(texts[i] ?? "")) && texts.slice(i + 1).includes("--test");
 }
 
 /** The characters of `file`, or 0 when it is no file. */
@@ -229,17 +199,27 @@ export function savedAdvice(chars, agentType) {
 }
 
 /** The files a `cat` or a one-range `sed -n 'A,Bp'` prints, each with the count of its lines printed; none for another command. */
-function printedLines(words, dir) {
-  const args = words.slice(1).filter((w) => !w.startsWith("-"));
+function printedLines(name, args, dir) {
+  const files = args.filter((w) => !w.startsWith("-"));
   let [from, to] = [1, Infinity];
-  if (words[0] === "sed" && words.includes("-n")) {
-    const range = /^(\d+),(\d+|\$)p$/.exec(args.shift() ?? "");
+  if (name === "sed" && args.includes("-n")) {
+    const range = /^(\d+),(\d+|\$)p$/.exec(files.shift() ?? "");
     if (!range) return [];
     from = Number(range[1]);
     if (range[2] !== "$") to = Number(range[2]);
-  } else if (words[0] !== "cat") return [];
-  return args.map((w) => resolve(dir, w)).map((f) => [f, Math.min(to, lineCount(f)) - from + 1]);
+  } else if (name !== "cat") return [];
+  return files.map((w) => resolve(dir, w)).map((f) => [f, Math.min(to, lineCount(f)) - from + 1]);
 }
+
+/** Whether a command, or a block's head for all in it, writes to a file. */
+const redirected = (command) => command.redirects.some((r) => /^&?>[>|]?$/.test(r.op));
+
+/** The commands of a reading, those a shell is handed too, each with whether its output reaches the transcript (`shown`). */
+const withOutput = ({ commands }, shown = true) =>
+  commands.flatMap((c) => {
+    const here = shown && !c.piped && ![c, ...c.blocks].some(redirected);
+    return [{ command: c, shown: here }, ...(c.handed ? withOutput(c.handed, here) : [])];
+  });
 
 /** The context line for a phase owner's wide read of the stage page `page` (its file name), or null. */
 export function proseAdvice(page, agentType) {
@@ -255,39 +235,27 @@ export function proseAdvice(page, agentType) {
  * print (`catChars`), and the file name of the first stage page it prints GRAMMAR_LINES lines or more of, or null (`stagePage`).
  */
 export function check(command, cwd, root, agentType) {
-  const text = stripHeredocs(command);
+  const reading = readCommand(command);
   let dir = cwd;
   const offenders = [];
   let rawTest = false;
   let catChars = 0;
   let stagePage = null;
-  // Split into commands on ; && || and newlines, then each into pipeline stages.
-  for (const statement of text.split(/;|&&|\|\||\n/)) {
-    const stages = statement.replace(/^\s*\(+\s*/, "").replace(/\s*\)+\s*$/, "").split("|");
-    stages.forEach((stage, index) => {
-      const words = tokens(stage);
-      if (words.length === 0) return;
-      if (words[0] === "cd" && words[1]) {
-        dir = resolve(dir, words[1]);
-        return;
-      }
-      if (index !== stages.length - 1) return; // output feeds another command
-      if (/(^|\s)\d?>(?!&)/.test(stage) || stage.includes("<<")) return; // writes a file
-      if (rawTestRun(words)) rawTest = true;
-      const wide = printedLines(words, dir).find(([f, n]) => n >= GRAMMAR_LINES && STAGE_PAGE.test(relative(checkoutOf(f, root), f)));
-      if (wide) stagePage ??= basename(wide[0]);
-      if (!PRINTERS.has(words[0])) return;
-      const paths = words
-        .slice(1)
-        .filter((w) => !w.startsWith("-"))
-        .map((w) => resolve(dir, w));
-      if (words[0] === "cat") catChars += paths.reduce((sum, f) => sum + charCount(f), 0);
-      const files = paths
-        .map((f) => [f, checkoutOf(f, root)])
-        .filter(([f, own]) => guarded(f, own));
-      if (files.length === 0) return;
-      offenders.push(...files.map(([f, own]) => [relative(own, f), lineCount(f), f, own]));
-    });
+  for (const { command: c, shown } of reading.error === null ? withOutput(reading) : []) {
+    const call = commandCall(c);
+    if (call === null) continue;
+    const { name } = call;
+    if (name === "cd" && call.args[0]) dir = resolve(dir, call.args[0]);
+    if (!shown) continue;
+    if (rawTestRun(textsOf(c))) rawTest = true;
+    const args = [...call.args, ...inputFiles(c)];
+    const wide = printedLines(name, args, dir).find(([f, n]) => n >= GRAMMAR_LINES && STAGE_PAGE.test(relative(checkoutOf(f, root), f)));
+    if (wide) stagePage ??= basename(wide[0]);
+    if (!PRINTERS.has(name)) continue;
+    const paths = args.filter((w) => !w.startsWith("-")).map((w) => resolve(dir, w));
+    if (name === "cat") catChars += paths.reduce((sum, f) => sum + charCount(f), 0);
+    const files = paths.map((f) => [f, checkoutOf(f, root)]).filter(([f, own]) => guarded(f, own));
+    offenders.push(...files.map(([f, own]) => [relative(own, f), lineCount(f), f, own]));
   }
   // The limit applies to the whole call: two mid-size files in one command count together.
   const total = offenders.reduce((sum, [, n]) => sum + n, 0);
@@ -323,7 +291,7 @@ export function denial(input, checked = checkCall(input)) {
 }
 
 function main() {
-  const input = JSON.parse(readFileSync(0, "utf8"));
+  const input = hookInput();
   if (typeof input?.tool_input?.command !== "string") process.exit(0);
   const checked = checkCall(input);
   const blocked = denial(input, checked);

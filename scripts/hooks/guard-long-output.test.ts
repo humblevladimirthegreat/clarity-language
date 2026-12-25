@@ -33,6 +33,11 @@ describe("guard-long-output: raw test runs", () => {
     assert.ok(!raw("npx --no-install tsx --test src/a.test.ts 2>&1 | grep -E '^# (pass|fail)'"));
     assert.ok(!raw("tsx --test src/a.test.ts > tmp/scratch/out.log 2>&1"));
     assert.ok(!raw("npm test -- src/a.test.ts"));
+    assert.ok(raw("timeout 60 npx tsx --test src/a.test.ts"));
+    assert.ok(raw("bash -c 'tsx --test src/a.test.ts'"));
+    assert.ok(!raw("for f in a b; do tsx --test $f.test.ts; done | tail -5"));
+    assert.ok(!raw("{ tsx --test src/a.test.ts; } > tmp/scratch/out.log"));
+    assert.ok(!raw("tsx --test 'src/a.test.ts"), "cannot be read");
   });
 
   it("exits 2 with the npm test advice and logs one fire line when run as the hook", () => {
@@ -119,6 +124,10 @@ describe("guard-long-output: chained checks", () => {
     assert.deepEqual(longChecks("cd /w && npm test -- src/a.test.ts; npm run round-trip -- --diff"), ["test", "round-trip"]);
     assert.deepEqual(longChecks("npm run verify -- --changed 2>&1 | tail -30"), ["verify"]);
     assert.deepEqual(longChecks("npm run outline -- x.md && npm run deps -- --over 1500"), []);
+    assert.deepEqual(longChecks("timeout 90 npm test -- src/a.test.ts 2>&1 | tail -3; (npm run -s verify -- --changed)"), ["test", "verify"]);
+    assert.deepEqual(longChecks("for i in 1 2; do npm test -- src/a.test.ts; done"), ["test"]);
+    assert.deepEqual(longChecks("grep 'x; npm test' a.md; cat > a.sh <<'EOF'\nnpm run build\nEOF"), []);
+    assert.deepEqual(longChecks("npm test && npm run build 'open"), [], "cannot be read");
   });
 
   it("blocks two in one subagent call, but not in the main session or a phase owner", () => {
