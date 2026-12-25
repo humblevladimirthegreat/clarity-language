@@ -4,7 +4,8 @@ import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
 import { normalize } from "./normalize.js";
 import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
-import { marked } from "./solve-marks.js";
+import { marked, statedBy } from "./solve-marks.js";
+import { sameSaid } from "./translate-answers.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { unnamedMember } from "./steps.js";
 import { claimTerms, detailRange, elsewhere, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
@@ -406,7 +407,12 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
     (inner ? no : yes).push(held);
     fit.forEach((s) => switches.add(s));
   }
-  return { yes, by: [], no, switches: [...switches] };
+  // Row 34: a *no* whose speaker says what holds instead answers the claim as it was asked, and there the narrower claim
+  // is no *yes*; it says nothing of any other question.
+  const answered = asWrap ? [] : [...p.translation.corrected].filter(([atom, c]) => model.holds.has(atom) && sameSaid({ claim: asked.claim, site: askedSite }, { claim: c.claim, site: p.translation.site(c.reading) }, p.ctx.options.lexicon));
+  const instead = new Set(answered.map(([, c]) => c.by));
+  const held = instead.size ? yes.filter((atom) => [...statedBy(model, p.translation, atom)].some((id) => !instead.has(id))) : yes;
+  return { yes: held, by: [], no: [...no, ...answered.map(([atom]) => atom)], switches: [...switches] };
 }
 
 /**

@@ -51,6 +51,8 @@ import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone } from "./translate-closed.js";
 import { nobody, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
+import { answeredTurns, underNo, withDoer } from "./translate-answers.js";
+import { personTerms } from "./read-reply.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
 import { exceptAnchor, gradeOf, markRows, timeRules } from "./translate-marks.js";
 import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
@@ -204,7 +206,11 @@ export class Translator {
   readonly turnOf = new Map<ReadingId, { entry: LogEntry; turn: number }>();
   /** The log's readings by id, for a link that names one (a backward stand-in's sentence). */
   readonly byId = new Map<ReadingId, Reading>();
-  /** D3: a short reply's person terms by the reading each was said in (`Reading.people`), written in that turn's people. */
+  /** Who answered each turn that called no one, by the turn's `listener(N)` ({@link whoAnswers}). */
+  readonly answered = new Map<string, string>();
+  /** The log's readings, top level, in order. */
+  sentences: readonly Reading[] = [];
+  /** Each person term by the reading it was said in, a short reply's by its own record (D3, `Reading.people`), written in that turn's people. */
   readonly people = new Map<Term, ReadingId>();
   /** The accounting guard: the parts the current reading's rows used, and the readings whose claims they wrote. */
   used = new Set<object>();
@@ -222,8 +228,13 @@ export class Translator {
   readonly conditionals = new Map<string, Conditional>();
   readonly conditionalFits = new Map<string, Set<string>>();
   readonly everyHinges: EveryHinge[] = [];
-  /** What keeps *always* in a stretch of time from clashing with a plain denial: `apart(Q, B)` (translate-body.ts `boundedAlways`). */
+  /**
+   * What keeps a claim from clashing with a denial that does not reach it, `apart(Q, B)`: *always* in a stretch of time
+   * (translate-body.ts `boundedAlways`), and what holds instead after a *no* (translate-links.ts `talkRules`).
+   */
   readonly bounded = new Set<string>();
+  /** Each `corrected(T)` a *no* writes, by its term: T as it was asked, and `by` the reading that says what holds instead. */
+  readonly corrected: Translation["corrected"] = new Map();
   /** The pairs a hinge over two sets is built for, by the arguments of its slots, `Id,M,N`: one `pair(Id, M, N)` fact each (row 22). */
   readonly pairs = new Map<string, HingePair>();
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
@@ -243,9 +254,18 @@ export class Translator {
   persons(reading: Reading | ReadingId): TurnPersons {
     const id = (typeof reading === "string" ? reading : reading.id).split("/")[0]!;
     const at = this.turnOf.get(id) ?? this.askedIn(id);
-    const persons = turnPersons(at?.entry, at?.turn ?? 0, (t) => this.consts.get(t));
+    const turn = turnPersons(at?.entry, at?.turn ?? 0, (t) => this.consts.get(t));
+    const persons = { ...turn, listener: this.whoAnswers(turn.listener) };
     const { asker } = this.options;
     return !at && typeof asker === "string" && this.isAsked(id) ? { ...persons, speaker: speakerId(asker) } : persons;
+  }
+
+  /**
+   * A turn's *you*, or whoever answered the turn when its *you* is no one the log names (`listener(N)`): the first of
+   * two people to speak calls no one, and the one who replies is the other (speech-moves.md#vocative).
+   */
+  whoAnswers(listener: string): string {
+    return this.answered.get(listener) ?? listener;
   }
 
   /** Whether `id`, a top-level reading's, is the asked reading's. */
@@ -274,7 +294,7 @@ export class Translator {
    * to, its `/z/` ("the quoted person"); anywhere else, after `darl` too, the turn's speaker.
    */
   me(t: Term & { word: LexWord }, ctx: Ctx): string {
-    const links = ctx.reading.links.filter((l) => l.kind === "speaker" && l.words.includes(t.word));
+    const links = [...new Set([...ctx.reading.links, ...this.home(t, ctx).links])].filter((l) => l.kind === "speaker" && l.words.includes(t.word));
     this.use(...links);
     const told = links.find((l) => l.to)?.to;
     if (told === undefined) return this.speaker(this.people.get(t) ?? ctx.reading);
@@ -283,6 +303,14 @@ export class Translator {
     // A teller the telling reading leaves unsaid (`d[zuwen vowurol] vezuyol.`) has no row yet.
     if (!telling || !teller || teller.kind === "quote") throw new NoRow({ construction: "slot:speaker", key: "slot:speaker", reason: "noRow" });
     return this.term(teller, memberText("form.roleLetter", ROLE.subject), { ...ctx, reading: telling, asserted: false });
+  }
+
+  /**
+   * The reading a person term was said in: a pronoun reaches the *I* of another turn (`zwuzer` after `zuwen vowurol.`),
+   * and a short reply carries one ({@link people}), and each stays that turn's person.
+   */
+  home(t: Term, ctx: Pick<Ctx, "reading">): Reading {
+    return this.byId.get(this.people.get(t) ?? "") ?? ctx.reading;
   }
 
   /** R4a-8 (D16): the one addressed in a reading's turn (`turnPersons`). */
@@ -300,14 +328,20 @@ export class Translator {
     const at = this.turnOf.get(id.split("/")[0]!);
     const reading = this.byId.get(id);
     if (!at || !reading) return this.persons(id);
-    const you = youOf(reading, at.turn, (t) => this.consts.get(t));
-    // A person term said in another turn (`Reading.people`: a short reply's, a person topic word's) is that turn's person,
-    // as `term` writes it.
+    const youIn = (r: Reading, turn: number, t: Term): string | undefined => {
+      const you = youOf(r, turn, (p) => this.consts.get(p))(t);
+      return you && this.whoAnswers(you);
+    };
+    // A person term said in another turn (a short reply's, a person topic word's, a pronoun's antecedent) is that turn's
+    // person, as `term` writes it.
     const said = (t: Term): string | undefined => {
       const from = this.people.get(t);
-      return from !== undefined && (t.kind === "speaker" || t.kind === "listener" || t.kind === "we") ? this.persons(from)[t.kind] : undefined;
+      if (from === undefined || !(t.kind === "speaker" || t.kind === "listener" || t.kind === "we")) return undefined;
+      const home = this.byId.get(from);
+      const turn = this.turnOf.get(from.split("/")[0]!)?.turn;
+      return (home && turn !== undefined ? youIn(home, turn, t) : undefined) ?? this.persons(from)[t.kind];
     };
-    return { ...this.persons(id), person: (t) => you(t) ?? said(t) };
+    return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t) };
   }
 
   // ── Terms ──
@@ -735,6 +769,8 @@ export class Translator {
     this.used = new Set();
     this.visited = [reading];
     this.bound = new Set();
+    const said = reading.claim;
+    reading.claim = withDoer(this, reading);
     // R4c-9: a fill question's blanks are the fill job's, which matches them against the solved atoms.
     this.use(...(this.options.blanks ?? []));
     // Row 64: a sentence that is a term and has no row (`NoRow`) leaves the reading, whatever row was writing it;
@@ -746,6 +782,7 @@ export class Translator {
       this.leave(reading, e.why);
     }
     if (this.readings.at(-1) === reading.id) this.left.push(...droppedParts(this, reading));
+    reading.claim = said;
   }
 
   /** The reading by the row that reads it: a noun hinge, a sake, a clause list, a reading of talk alone, or a claim. */
@@ -835,7 +872,9 @@ export class Translator {
     }
     // Row 99: with a hook between two phrases the reading makes the first of its claims, and the others beside it.
     const said = reading.claim;
-    reading.claim = exceptAnchor(this, reading, ctx) ?? said;
+    const no = wrapped ? undefined : underNo(this, reading, talk, frames);
+    if (no?.deny) Object.assign(ctx, { deny: true, asserted: false });
+    reading.claim = no?.claim ?? exceptAnchor(this, reading, ctx) ?? said;
     const [first, ...hooked] = hookedClaims(this, reading, frames, ctx) ?? [];
     if (first) reading.claim = first.claim;
     ctx.marks = first?.marks;
@@ -999,6 +1038,9 @@ export class Translator {
     const plain = bareFrames(frames, ctx) && !ctx.choice && bare && !r.hooked.length && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
     if (plain) this.plainTerms.set(reading.id, this.claim(existenceClaim(reading) ?? reading.claim, ctx));
     talkRules(this, reading, talk, r.out);
+    // What holds instead after a *no* is a case of T, which the *no* does not deny.
+    const said = [...this.corrected].filter(([, c]) => c.by === reading.id).map(([atom]) => atom.slice("corrected(".length, -1));
+    for (const t of said) if (t !== this.claim(reading.claim, ctx)) this.bounded.add(`apart(${t},${this.claim(reading.claim, ctx)}).`);
     this.readings.push(reading.id);
     this.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...r.out);
   }
@@ -1505,7 +1547,7 @@ export class Translator {
       ...section("Pairs of a hinge over two sets, from everyHingeMembers().", [...this.pairs.keys()].map((id) => `pair(${id}).`)),
       ...section("Everyone: who the log names, and `else` for whoever it does not.", everyone(this)),
       ...section("Times, from the channels: a claim of one time never clashes with a denial of the other.", timeRules(this)),
-      ...section("*Always* in a stretch of time: a denial that names no time never clashes with it.", [...this.bounded]),
+      ...section("Claims a wider denial does not reach: *always* in a stretch of time, and what holds instead after a *no*.", [...this.bounded]),
       ...section("Compound and prefix heads, from compoundHeads() and prefixHeads().", [...new Set(heads)]),
       ...section("Number order, from compareValues().", numbers),
       ...section("Closed world.", candidates),
@@ -1534,7 +1576,11 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   for (const reading of allReadings(readings)) {
     t.byId.set(reading.id, reading);
     for (const [term, id] of reading.people ?? []) t.people.set(term, id);
+    const pointed = reading.links.filter((l) => l.kind === "speaker" || l.kind === "listener" || l.kind === "addressees");
+    if (pointed.length) for (const term of personTerms([reading.frames, reading.claim])) if ("word" in term && !t.people.has(term) && pointed.some((l) => l.words.includes(term.word))) t.people.set(term, reading.id);
   }
+  t.sentences = readings;
+  for (const [turn, speaker] of answeredTurns(t, readings)) t.answered.set(turn, speaker);
   // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself,
   // unless its hinge says it as so and has no row for the rest.
   const { stoodFor, restore } = fillStandIns(readings);
@@ -1559,5 +1605,5 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     dropped.restore();
     restore();
   }
-  return { program, readings: t.readings, terms: t.terms, asked: t.asked, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

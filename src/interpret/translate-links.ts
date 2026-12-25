@@ -18,6 +18,7 @@ import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
+import { correctionOf } from "./translate-answers.js";
 import { readingFrames } from "./translate-frames.js";
 import { closedMark, writeMarks } from "./translate-marks.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
@@ -116,13 +117,18 @@ export function namesException(tr: Translator, reading: Reading): boolean {
  * there as it does in the turn.
  */
 export function linkedListener(tr: Translator, t: Term, ctx: Ctx): string | undefined {
-  const at = tr.turnOf.get(ctx.reading.id.split("/")[0]!);
+  // A *you* said in another turn (a pronoun's antecedent, a short reply's) is that turn's.
+  const home = tr.home(t, ctx);
+  const own = ctx.reading.links.some((l) => (l.kind === "listener" || l.kind === "addressees") && "word" in t && l.words.includes(t.word));
+  const { links } = own ? ctx.reading : home;
+  const at = tr.turnOf.get(home.id.split("/")[0]!);
   if (!at) {
-    const you = linkedYou(t, ctx.reading.links, "", (p) => tr.consts.get(p), (l) => tr.use(l));
-    const called = ctx.reading.links.some((l) => l.frame?.party && (l.kind === "listener" || l.kind === "addressees") && t.kind === "listener" && l.words.includes(t.word));
+    const you = linkedYou(t, links, "", (p) => tr.consts.get(p), (l) => tr.use(l));
+    const called = links.some((l) => l.frame?.party && (l.kind === "listener" || l.kind === "addressees") && t.kind === "listener" && l.words.includes(t.word));
     return called && tr.askedIn(ctx.reading.id.split("/")[0]!) ? you || undefined : undefined;
   }
-  return linkedYou(t, ctx.reading.links, turnPersons({ speaker: at.entry.speaker }, at.turn).listener, (p) => tr.consts.get(p), (l) => tr.use(l));
+  const you = linkedYou(t, links, turnPersons({ speaker: at.entry.speaker }, at.turn).listener, (p) => tr.consts.get(p), (l) => tr.use(l));
+  return you && tr.whoAnswers(you);
 }
 
 // ── What the pool keeps ─────────────────────────────────────────────────────
@@ -235,7 +241,8 @@ function checkedBack(tr: Translator, to: Reading): Reading | undefined {
  * R4d-2: a verdict takes the claim T of the reading it answers, written at that reading's sites (so its `zawan` stays
  * the one answering): `holds(T) :- on(Id).` for `ao`, row 2's `holds(neg(T)) :- on(Id).` for `uo`. A first mention in
  * T takes the answer's own constants under `ao` (row 14; its witness lines are the answer's) and its kind under `uo`.
- * A negative body ({@link negativeBody}) flips the sign, with T the claim with its denied item.
+ * A negative body ({@link negativeBody}) flips the sign, with T the claim with its denied item. A *no* whose speaker
+ * says what holds instead ({@link correctionOf}) denies T as it was asked and no case of it: `holds(corrected(T)) :- on(Id).`
  * R4d decision O-1: `xahom` between two plain claims adds row 10's `holds(cause(Prior, Next)) :- on(Id).`
  */
 export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: string[]): void {
@@ -249,9 +256,12 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
     const had = tr.witnesses.get(to.id);
     const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0, out };
     const { text: t, claim } = negative ? tr.substituted(to.claim, negative, negative.members[0]!, ctx) : { text: tr.claim(to.claim, ctx), claim: to.claim };
-    // Row 34's rule for the verdict's sign.
-    for (const r of filledRules(34, { when: sign > 0 ? "positive" : "negative", values: { T: t } })) tr.rule(ctx, r.head, r.body, r.kind);
-    poolClaim(tr, reading, t, claim, sign);
+    const instead = sign < 0 && !negative ? correctionOf(tr, reading, to) : undefined;
+    // Row 34's rule for the verdict's sign, or for a *no* its speaker corrects; one on a statement clashes with it.
+    const when = instead ? (tr.readings.includes(to.id) ? "correctedStatement" : "corrected") : sign > 0 ? "positive" : "negative";
+    for (const r of filledRules(34, { when, values: { T: t, To: str(to.id) } })) tr.rule(ctx, r.head, r.body, r.kind);
+    if (instead) tr.corrected.set(`corrected(${t})`, { claim, reading: to.id, by: instead.id });
+    else poolClaim(tr, reading, t, claim, sign);
     const lines = tr.witnesses.get(to.id);
     if (!had && lines) {
       tr.witnesses.delete(to.id);

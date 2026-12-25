@@ -144,6 +144,7 @@ The log's readings, and a question's from `readQuestion`, are [normal readings](
 | turn persons | A turn's `speaker`, `listener` and `we` as opaque ids, from `turnPersons`. `ask` and the solver both take them from it, so both fit the same people |
 
 - A call on the listener root (`yawanx`, [vocatives](../grammar/intermediate/collectives.md#vocatives-y)) names no one. Its party is a listener term, no *you* resolves to it, and it is no call of the turn's own, so the turn keeps the addressees it had (`src/interpret/read.test.ts`, `src/interpret/log.test.ts`).
+- A *you* that a short reply carries is whoever it was in the sentence that said it: its `listener` link resolves there (`src/interpret/read-reply.test.ts`).
 
 ## Matching
 

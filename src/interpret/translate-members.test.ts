@@ -31,6 +31,15 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     assert.equal(await ask(["zazozon abam zahelan vowurol."], "zalazun vowurol."), "unknown");
   });
 
+  it("a shared adjective with *never* or *always* on it is left, as it is on one name (restrictors.md#on-the-following-adjective-w)", async () => {
+    assert.equal(await ask(["zazozon zalazun zal gonumul."], "zazozon gonumul."), "yes");
+    for (const word of ["wal", "wual"]) {
+      const text = `zazozon zalazun zal ${word} gonumul.`;
+      assert.deepEqual(tr(text).left.map((l) => l.key), ["shared:distribute"]);
+      assert.equal(await ask([text], "zazozon gonumul."), "unknown");
+    }
+  });
+
   it("a B between two verbs is the doer's second act; in a chain each B has its own claim; a new noun is a first mention of its own (predication.md#existence)", async () => {
     assert.deepEqual(derived(tr("zazozon vowurol abam vazuvol.").program).map((d) => d[0]), ["azuvo(z(azozo))"]);
     assert.equal(await ask(["zazozon vowurol abam vazuvol."], "zazozon vazuvol."), "yes");

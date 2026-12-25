@@ -187,6 +187,8 @@ export function clashPremises(model: Model, atom: string): string[] {
   }
   const denial = `neg(${atom})`;
   if (model.holds.has(atom) && model.holds.has(denial)) return [atom, denial];
+  // Row 34: a statement and a *no* to it, whose speaker says what holds instead.
+  if (model.holds.has(atom) && model.holds.has(`corrected(${atom})`)) return [atom, `corrected(${atom})`];
   const met = model.holds.has(denial) ? (model.fits.get(atom) ?? []).find((p) => model.holds.has(p)) : undefined;
   // Otherwise a clash a reading derives itself: `notall(Id)` (row 4) or `none(Id)` (R1-2).
   return met ? [denial, met] : [atom];

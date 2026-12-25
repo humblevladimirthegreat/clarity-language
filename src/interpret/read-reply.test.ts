@@ -8,6 +8,7 @@ import { verblessClaim } from "../parse/verbless.js";
 import { memberJob, memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
+import { buildLog } from "./log.js";
 import { readParse } from "./read.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
 import { carriedOf } from "./reply-record.js";
@@ -214,6 +215,13 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const readings = readParse(parse("zuwen vowurol. hal.", tables), { tables });
     const z = readings[1]!.claim.roles.subject;
     assert.deepEqual([z?.kind, z && readings[1]!.people?.get(z)], ["speaker", readings[0]!.id]);
+  });
+
+  it("speech-moves.md#vocative: a *you* a reply carries is whoever it was in the sentence that said it", () => {
+    const you = (...turns: [string, string][]) => buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables).readings.at(-1)!.links.filter((l) => l.kind === "listener").map((l) => l.speakers ?? l.frame?.words[0]?.raw ?? "no one");
+    assert.deepEqual(you(["azozon", "yel zawan vowurol."], ["alazun", "vul."]), ["no one"]);
+    assert.deepEqual(you(["azozon", "yahelan yel zawan vowurol."], ["alazun", "vul."]), ["yahelan"]);
+    assert.deepEqual(you(["alazun", "vozuyel."], ["azozon", "yel zawan vowurol."], ["alazun", "vul."]), [["alazun"]]);
   });
 
   it("fill-ask-jobs.md#short-replies: a filler stands where its blank stood, with its hook and inside a clause join", () => {

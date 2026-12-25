@@ -177,6 +177,11 @@ export type Translation = {
    * reading that wrote a text, so a question's term a statement wrote first has the statement's claim there.
    */
   asked: Map<string, TermSource>;
+  /**
+   * Each `corrected(T)` a *no* wrote, whose speaker said what holds instead (translate-answers.ts): T as it was asked,
+   * and `by`, the reading that says what holds. It rules out T itself, and nothing narrower.
+   */
+  corrected: Map<string, TermSource & { by: ReadingId }>;
   /** `c(Id)` (a hinge's condition), `o(Id)` (its outcome), `i(Id, K)` (an item of a whole-list denial) and their claims. */
   slots: Map<string, TermSource>;
   /** Readings the program left out, each with why, and each part missing from a reading that is in it (`dropped`). */
