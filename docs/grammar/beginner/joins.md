@@ -35,7 +35,7 @@ Sections named by data:
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 24 grammar row cites (src/grammar/)
-- #join-endings: 2 grammar row cites (src/grammar/)
+- #join-endings: 2 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 35 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)

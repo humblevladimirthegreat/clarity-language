@@ -8333,7 +8333,7 @@
     "tracked": true
   },
   "src/interpret/solve-places.test.ts": {
-    "hash": "b7bbd91a759c",
+    "hash": "26b5e8fbbbb8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8385,7 +8385,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "6459d518b6c3",
+    "hash": "1dabcbe47a1e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8589,7 +8589,7 @@
     "tracked": true
   },
   "src/interpret/translate-dropped.test.ts": {
-    "hash": "409ff9adc584",
+    "hash": "db137383e468",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8801,6 +8801,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-unnamed.test.ts": {
+    "hash": "475aa39a2936",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate.test.ts": {
     "hash": "49ffc39e1246",
     "reads": [
@@ -8862,7 +8873,7 @@
     "tracked": true
   },
   "src/interpret/word-test.test.ts": {
-    "hash": "5ee2b4e4815c",
+    "hash": "b90f59e1bf0e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8872,6 +8883,7 @@
       "docs/grammar/beginner/clause.md",
       "docs/grammar/beginner/firm-soft.md",
       "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/joins.md",
       "docs/grammar/beginner/knowing.md",
       "docs/grammar/beginner/spans.md",
       "docs/grammar/beginner/speech-moves.md",
@@ -8883,6 +8895,7 @@
       "docs/grammar/intermediate/mirative.md",
       "docs/grammar/intermediate/notional.md",
       "docs/grammar/intermediate/number-roles.md",
+      "docs/grammar/intermediate/set-joins.md",
       "docs/grammar/intermediate/tag-pronouns.md",
       "docs/grammar/intermediate/topic.md",
       "docs/grammar/intermediate/verb-and-stance-joins.md",
