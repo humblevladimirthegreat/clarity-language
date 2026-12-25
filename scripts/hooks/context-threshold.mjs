@@ -25,18 +25,19 @@
  * subagent), the second at least 15 calls after the first, and for a worker or researcher not before its 10th call
  * (`chainDue`). No other subagent gets it.
  *
- * Any other input lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
+ * Any other input lets the call through silently: the hook never blocks. A crash, or a Bash call while the shell parser is
+ * missing, prints its error and exits 2 (`failClosed`).
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath, tmpRel } from "../../src/tmp-paths.ts";
-import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV, transcriptPath } from "./count-calls.mjs";
-import { segments, unquote, WRAPPERS } from "./deny-run-queue.mjs";
+import { canRead, contextTokens, DEFAULT_THRESHOLD, isWrite, readOwnCommand, readTail, THRESHOLD_ENV, transcriptPath } from "./count-calls.mjs";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
 import { isOwnerSubagent, launchOf, mainRoot } from "./launch-of.mjs";
+import { commandsIn, gitCall, npmRun } from "./shell-read.mjs";
 
 /**
  * The environment variable that marks a phase owner's session and holds its threshold in tokens, and the threshold
@@ -119,10 +120,10 @@ export function due(input, env, dir, context = (file) => contextTokens(readTail(
   return warning(tokens, limit);
 }
 
-/** Whether Bash hook input `input` runs `git commit` (with any `-C DIR` before it). */
+/** Whether Bash hook input `input` runs `git commit`. */
 export function isCommit(input) {
   const command = input?.tool_name === "Bash" ? input?.tool_input?.command : undefined;
-  return typeof command === "string" && /\bgit(?:\s+-C\s+\S+)*\s+commit(?![\w-])/.test(command);
+  return typeof command === "string" && commandsIn(command).some((c) => gitCall(c)?.sub === "commit");
 }
 
 /**
@@ -227,31 +228,21 @@ function isOpening(call) {
   const target = call.name === "Bash" ? call.input?.command : call.input?.file_path ?? call.input?.path;
   if (typeof target !== "string") return false;
   if (call.name === "Read" && target.includes("tmp/state/queues/launches/")) return true;
-  if (call.name === "Bash" && /\bnpm run (?:-s )?procedure\b/.test(target)) return true;
+  if (call.name === "Bash" && commandsIn(target).some((c) => npmRun(c)?.script === "procedure")) return true;
   return target.includes("tool-results/");
 }
 
 /**
  * Whether Bash call `call` closes a piece of work, so it is no lookup: it stages, commits, removes or moves with git, runs
- * `npm test` or `verify`, or runs an npm script with `--write`. `segments` splits the command as the shell does, so a
- * `grep "git commit"` stays a lookup; a leading `NAME=value` or wrapper (`timeout 300`) is passed over.
+ * `npm test` or `verify`, or runs an npm script with `--write`. A `grep "git commit"` stays a lookup.
  */
 function isClosing(call) {
   const command = call.name === "Bash" ? call.input?.command : undefined;
   if (typeof command !== "string") return false;
-  return segments(command).some((raw) => {
-    const start = raw.findIndex((w) => !WRAPPERS.has(w) && !/^\w+=|^-|^\d+[smh]?$/.test(w));
-    if (start < 0) return false;
-    const words = raw.slice(start).map(unquote);
-    if (words[0] === "git") {
-      let at = 1;
-      while (words[at] === "-C" || words[at] === "-c") at += 2;
-      return /^(?:add|commit|rm|mv)$/.test(words[at] ?? "");
-    }
-    if (words[0] !== "npm") return false;
-    if (words[1] === "test") return true;
-    if (words[1] !== "run") return false;
-    return words.slice(2).find((w) => !w.startsWith("-")) === "verify" || words.includes("--write");
+  return commandsIn(command).some((c) => {
+    if (/^(?:add|commit|rm|mv)$/.test(gitCall(c)?.sub ?? "")) return true;
+    const run = npmRun(c);
+    return run !== null && (run.script === "test" || run.script === "verify" || run.args.includes("--write"));
   });
 }
 
@@ -340,7 +331,7 @@ function isChainLeaf(input) {
  * or more. It fires up to CHAIN_FIRES times per session, or per agent id for a subagent, a later fire only CHAIN_GAP
  * calls or more after the one before; its marker in `dir` keeps the fires and the calls since the last, counted from
  * the first fire on. A worker or researcher gets none before its LEAF_OPENING-th call, which its marker counts as
- * `calls` until then, one per call as the gap is counted.
+ * `calls` until then, one per call as the gap is counted. None comes where the chain's commands cannot be read (`canRead`).
  */
 export function chainDue(input, dir, tail = readTail) {
   const leaf = isChainLeaf(input);
@@ -361,7 +352,7 @@ export function chainDue(input, dir, tail = readTail) {
       return null;
     }
   }
-  const fire = (fires === 0 || since + 1 >= CHAIN_GAP) && lookupChain(tail(file), input) >= CHAIN;
+  const fire = (fires === 0 || since + 1 >= CHAIN_GAP) && canRead(input) && lookupChain(tail(file), input) >= CHAIN;
   if (!fire && fires === 0) return null;
   mkdirSync(dir, { recursive: true });
   const state = fire ? { fires: fires + 1, since: 0, at: new Date().toISOString() } : { fires, since: since + 1 };
@@ -370,7 +361,8 @@ export function chainDue(input, dir, tail = readTail) {
 }
 
 function main() {
-  const input = JSON.parse(readFileSync(0, "utf8"));
+  const input = hookInput();
+  readOwnCommand(input);
   const markers = tmpPath(...MARKERS);
   const warned = due(input, process.env, markers);
   const text = warned ?? commitDue(input, process.env, markers);

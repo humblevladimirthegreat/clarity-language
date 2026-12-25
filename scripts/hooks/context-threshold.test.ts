@@ -154,7 +154,11 @@ describe("context-threshold", () => {
     assert.ok(isCommit(bash("git add a.ts && git commit -q -m \"x C1: y\"")));
     assert.ok(isCommit(bash("git -C /w/run commit -m x")));
     assert.ok(!isCommit(bash("git log --oneline -1")));
+    assert.ok(isCommit(bash("git -c user.name=t commit -qm x")));
     assert.ok(!isCommit(bash("git commit-tree abc")));
+    assert.ok(!isCommit(bash("grep -n 'git commit' x.md")));
+    assert.ok(!isCommit(bash("cat > a.md <<'EOF'\ngit commit -m x\nEOF")));
+    assert.ok(!isCommit(bash("git commit -m 'open")), "a command it cannot read");
     assert.ok(!isCommit({ tool_name: "Read", tool_input: { file_path: "git commit" } }));
   });
 
@@ -223,13 +227,14 @@ describe("context-threshold", () => {
       "git rm -q docs/plans/active/x.md && git commit -q -m \"x: closed\"",
     ].map(bash);
     const lookups = replay.slice(1, 3);
-    for (const last of [...closing, ...["git -C /w -c a.b=c add a.ts", "git mv a b", "npm test -- a.test.ts", "timeout 90 npm test -- a.test.ts"].map(bash)]) {
+    for (const last of [...closing, ...["git -C /w -c a.b=c add a.ts", "git mv a b", "npm test -- a.test.ts", "timeout 90 npm test -- a.test.ts", "for f in a b; do git add $f; done", "echo $(npm run -s unassigned-rows -- --write)"].map(bash)]) {
       assert.equal(lookupChain(turns([...lookups, last]), {}), 0, JSON.stringify(last));
     }
     assert.equal(lookupChain(turns(closing), {}), 0);
     const grep = bash("grep -n \"git commit\" docs/a.md");
     assert.equal(lookupChain(turns([grep, grep, grep]), {}), 3, "a mention is a lookup");
     assert.equal(lookupChain(turns([...lookups, bash("git log --oneline -3")]), {}), 3, "a git read is a lookup");
+    assert.equal(lookupChain(turns([...lookups, bash("grep -rn 'npm run -s procedure' docs")]), {}), 3, "a mention of a procedure call is no opening");
   });
 
   it("replays calls 25 to 36 of a phase-owner subagent, the latest result from the hook input as at hook time", () => {
