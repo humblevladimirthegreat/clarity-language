@@ -24,9 +24,9 @@ Sections named by data:
 - #which-person-or-thing-who-that-which: 5 grammar row cites (src/grammar/)
 - #which-noun: 3 grammar row cites (src/grammar/)
 - #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 38 grammar row cites (src/grammar/)
-- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 45 grammar row cites (src/grammar/)
-- #time-hinges: 15 grammar row cites (src/grammar/)
-- #so-that: 1 rejection, 11 grammar row cites (src/grammar/)
+- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 46 grammar row cites (src/grammar/)
+- #time-hinges: 16 grammar row cites (src/grammar/)
+- #so-that: 1 rejection, 12 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- dependents.md
@@ -212,7 +212,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows d1d18e1a5b39 | prose 3a3ddce3b05b | confirmed by agent 2026-12-25, prose unchanged
+stamp: #hinges | rows efda91ee17fc | prose 3a3ddce3b05b | confirmed by agent 2026-12-25, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge

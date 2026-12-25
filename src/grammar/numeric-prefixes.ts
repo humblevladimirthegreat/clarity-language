@@ -253,6 +253,9 @@ export const grammar = {
           program: "Where the root's kind `K` is written (`d(K)`, `isa(X, K)`, a detail's kind), write `px(B, K)`; a prefixed verb is `act(px(B, K), ..)`. `B` is the body's value term (`v(3)`, `pct(50)`, `rk(1)`, `rke(1)`, `cd(..)`, `inf`), or `w(\"<shorthand>\")` for a body with no value (`w(\"-e-\")`), and `ap(B)` when the seam is `mx`. `head(px(B, K), K).` for a body that keeps the kind, so `holds(isa(X, K))` follows under `switch(widen)` and never without it (`zazozon dragexezuyol vayebel.`: `isa(nm(\"t:0.0\",d),px(v(3),ezuyo))`, `ayebe(z(azozo),d(nm(\"t:0.0\",d)))`, `head(px(v(3),ezuyo),ezuyo)`)",
         },
       },
+      truth: [
+        { says: "{A} gragex{K:}.", truth: { all: [{ isA: "K", who: "A" }, { fact: "atValue", claim: { isA: "K", who: "A" } }] }, cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "The word is then the kind the root names, at that value of its structure, and a `-` body is privative: the kind lacks or undoes that structure." } },
+      ],
       status: "allowed",
       cite: [{ anchor: "numeric-derivation.md#numeric-derivation", quote: "In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending." }],
       agentText: [

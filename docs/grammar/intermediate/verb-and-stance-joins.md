@@ -37,7 +37,7 @@ Sections named by data:
 - #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 41 grammar row cites (src/grammar/)
 - #stance-joins: 3 construction homes, 31 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #stance-join-before-barl: 1 construction home, 3 grammar row cites (src/grammar/)
-- #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 31 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
+- #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 32 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #stance-join-reach: 8 pair-table rules, 2 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-what-changes: 2 grammar row cites (src/grammar/)

@@ -9,10 +9,11 @@ import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { evenIf } from "./translate-although.js";
 import { markRows } from "./translate-marks.js";
-import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
+import { condition, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import { detailNumber } from "./value.js";
 import { thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
+import { bareCtx } from "./translate-members.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
@@ -140,7 +141,7 @@ function sceneOf(w: Wrap | undefined): string | undefined {
  * Decision 4 (notional.md#notional-as-if-framing): NOTIONAL is Holders row 1 with one holder per supposition,
  * `notional(Id)` with Id the stated reading's id, never `holds(T)`; a later bare sentence it carries to takes the
  * same holder, so row 4 runs inside each supposition and two suppositions never clash with each other. A question
- * (`options.question`, from its force frame) under NOTIONAL asks inside the view its `supposition` link names (the
+ * under NOTIONAL asks inside the view its `supposition` link names (the
  * reader's, readQuestion); with no link, its own holder, which nothing holds.
  *
  * Row 70 (notional.md#follow-up-endings-notional, the pair holder over NOTIONAL): a holder beside NOTIONAL covers the
@@ -153,8 +154,7 @@ function suppositionOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   if (!frames.notional && !carried) return undefined;
   let supposition = notionalHolder(ctx.id);
   let held = !!frames.holder;
-  const asked = frames.notional && tr.options.question === reading.id;
-  const link = asked ? reading.links.find((l) => l.kind === "supposition") : undefined;
+  const link = frames.notional && reading.links.find((l) => l.kind === "supposition");
   const supposed = sceneOf(link?.to ? tr.wraps.get(link.to) : undefined);
   if (carried) {
     const from = carried.to ? tr.wraps.get(carried.to) : undefined;
@@ -348,6 +348,7 @@ function zoneGrounds(tr: Translator, reading: Reading, channel: Frame, zone: str
   tr.rule(ctx, grounds.text, []);
   tr.rule(ctx, `grounds(${grounds.text},${zone})`, []);
   pool(tr, grounds.reading, grounds.text, grounds.reading.claim, 1);
+  secondClause(tr, grounds.reading, grounds.text, bareCtx(ctx));
   return true;
 }
 

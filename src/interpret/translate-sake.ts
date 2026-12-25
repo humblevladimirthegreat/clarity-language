@@ -186,9 +186,34 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
 export function usualOf(reading: Reading, frames: Frames, f: Frame, ctx: Ctx): Frame | undefined {
   const r = frames.restrictor;
   if (!r || ctx.wrap || seamVowelOf(f, "stanceVowel") !== VOWEL.back || !only(frames, ["motive", "restrictor"])) return undefined;
-  const v = r.values;
-  if (v["series"] !== SERIES.everythingBut || v["ending"] !== ENDING.concrete || r.occasions?.length || r.hosted || r.inner?.length || r.content?.length) return undefined;
-  return over(reading, f, r) ? r : undefined;
+  return isBareAlways(r) && over(reading, f, r) ? r : undefined;
+}
+
+/** `hual` with no listed occasion, *always*. */
+export const isBareAlways = (r: Frame): boolean =>
+  r.values["series"] === SERIES.everythingBut && r.values["ending"] === ENDING.concrete && !r.occasions?.length && !r.hosted && !r.inner?.length && !r.content?.length;
+
+/**
+ * The sake words of a question that stay the asker's (for-a-sake.md#whose-stake: "a question or a command asks only about
+ * the act"), each with the bare `hual` it covers (row 86). One whose `bl-` party is a blank asks whose sake it is, so it
+ * is part of what is asked; a prescription is row 77's, and a lone sake word has no act beside it to ask about.
+ */
+export function askersSakes(reading: Reading): Frame[] {
+  if (isEmptyClaim(reading.claim)) return [];
+  const sakes = reading.frames.filter((f) => f.key === "lexReading:sake" && f.values["pos"] === ROLE.stance && MOTIVE_VOWELS.has(seamVowelOf(f, "stanceVowel") ?? "") && !(f.party && blankIn(f.party)));
+  const usual = reading.frames.filter((r) => r.key === "lexReading:restrictor" && isBareAlways(r) && sakes.some((f) => seamVowelOf(f, "stanceVowel") === VOWEL.back && over(reading, f, r)));
+  return [...sakes, ...usual];
+}
+
+/** Whether a term is a blank: a blank asked, a join with no items, or a list with one. */
+const blankIn = (t: Term): boolean => t.kind === "blank" || (t.kind === "list" && (!t.members.length || t.members.some(blankIn)));
+
+/** What an asker's sake word reads: its `bl-` party, whose term is written nowhere, and the links on that word. */
+export function askersSakeParts(tr: Translator, reading: Reading, f: Frame): object[] {
+  if (!f.party) return [];
+  tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), { reading, id: str(reading.id), subst: new Map(), asserted: false, out: [] });
+  const words = termWords(f.party);
+  return reading.links.filter((l) => l.words.some((w) => words.includes(w)));
 }
 
 /** The frames the claim's body reads beside a usual motive: all but its `hual`, which marks the motive (row 86). */

@@ -11,8 +11,10 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { askSolver } from "./ask.js";
 import { casesOf, checkRules, compare, foundText } from "./compare.js";
-import { truthFindings } from "./row-check.js";
-import { FIRST_SEATS, fillPattern, questionSeats, type FiledRule } from "./rules.js";
+import type { GrammarFile } from "../grammar/types.js";
+import { FACTS } from "./facts.js";
+import { lineFindings, truthFindings } from "./row-check.js";
+import { FIRST_SEATS, fillPattern, questionSeats, type FiledRule, ruleProblems } from "./rules.js";
 import type { Truth, TruthRule } from "./truth.js";
 import { rightAnswer } from "./world.js";
 
@@ -38,8 +40,12 @@ test("the truth type refuses a member no world has", () => {
     { every: "X", of: "people", but: ["T"], holds: AP },
     // @ts-expect-error an act does not range over times
     { any: "Y", of: "times", holds: AP },
+    // @ts-expect-error no such named fact
+    { fact: "glad", who: "A" },
+    // @ts-expect-error a fact without one of its parts
+    { fact: "says", who: "A" },
   ];
-  assert.equal([good.truth, ...bad].length, 6);
+  assert.equal([good.truth, ...bad].length, 8);
 });
 
 test("the row check refuses a gap or a variable one side lacks, a pattern that does not parse, an empty truth and a part of a sentence", () => {
@@ -74,6 +80,53 @@ test("the right answer is a count of the worlds where the statement is true", ()
   assert.equal(answer({ all: [everyK, { isA: "K", who: "B" }] }, BP), "yes");
 });
 
+test("the right answer counts the ways things may be, an earlier time, amounts, numbers and named facts", () => {
+  const answer = (statement: Truth, question: Truth, seats = FIRST_SEATS) => rightAnswer({ truth: statement, seats: FIRST_SEATS }, { truth: question, seats }).verdict;
+  const BQ: Truth = { does: "Q", who: "B" };
+  // A condition is claimed in neither part, what is so may be so, and two things that each may be need not be so together.
+  const ifBQ: Truth = { if: BQ, then: AP };
+  assert.deepEqual([answer(ifBQ, AP), answer({ all: [ifBQ, BQ] }, AP), answer({ all: [AP, BQ] }, ifBQ), answer({ not: ifBQ }, AP)], ["unknown", "yes", "unknown", "unknown"]);
+  assert.deepEqual([answer({ may: AP }, AP), answer(AP, { may: AP }), answer({ all: [{ may: AP }, { may: BP }] }, { may: { all: [AP, BP] } })], ["unknown", "yes", "unknown"]);
+  // Earlier is no plain time, and *always* covers it, unless the named time is left out of the range.
+  const earlier: Truth = { does: "P", who: "A", when: "earlier" };
+  assert.deepEqual([answer(earlier, AP), answer({ every: "W", of: "times", holds: { does: "P", who: "A", when: "W" } }, earlier)], ["unknown", "yes"]);
+  assert.equal(answer({ every: "W", of: "times", but: ["T"], holds: { not: { does: "P", who: "A", when: "W" } } }, earlier), "unknown");
+  // Two people have the same of the scale when neither has more, and who has more than everyone has more than each.
+  const more: Truth = { more: "A", than: "B" };
+  assert.deepEqual([answer(more, { more: "B", than: "A" }), answer({ every: "X", of: "people", but: ["A"], holds: { more: "A", than: "X" } }, more), answer(more, { more: "A", than: "B", thanWhen: "earlier" })], ["no", "yes", "unknown"]);
+  // A number is of the people who do it, the speaker among them.
+  const two: Truth = { count: "X", of: "people", is: { exactly: 2 }, holds: { does: "P", who: "X" } };
+  assert.deepEqual([answer({ all: [AP, BP] }, two), answer({ all: [AP, BP, two] }, { does: "P", who: "S" }), answer({ all: [AP, BP] }, { ...two, is: { atLeast: 2 } })], ["unknown", "no", "yes"]);
+  // What is done to someone is done, and a named fact follows from the same fact alone, whichever gaps name its members.
+  assert.deepEqual([answer({ does: "P", who: "A", to: "B" }, AP), answer(AP, { does: "P", who: "A", to: "B" })], ["yes", "unknown"]);
+  const says = (who: "A" | "B", claim: Truth): Truth => ({ fact: "says", who, claim });
+  assert.deepEqual([answer(says("A", BP), BP), answer(says("A", BP), says("B", AP), { A: 1, B: 0, P: 0 }), answer(says("A", BP), says("A", BQ))], ["unknown", "yes", "unknown"]);
+  // To say something is an act, so whoever does one act alone says nothing; a view is none.
+  const onlyP: Truth = { all: [AP, { every: "Y", of: "acts", but: ["P"], holds: { not: { does: "Y", who: "A" } } }] };
+  assert.deepEqual([answer(onlyP, says("A", BP)), answer(says("A", BP), onlyP), answer(onlyP, { fact: "holds", who: "A", claim: BP })], ["no", "no", "unknown"]);
+  assert.ok(Object.values(FACTS).every((fact) => fact.says && fact.of.length));
+});
+
+test("a gap may give its word another role and ending", () => {
+  assert.equal(fillPattern("{K:z} {P}. {K:z:r} {Q} bl{A:}. gugalax{K:}.", FIRST_SEATS), "zebayol vowurol. zebayor vozuyel blazozon. gugalaxebayol.");
+});
+
+test("each line a row's solve gives has a rule or a reason, and a row says which line where it gives several", () => {
+  const table = (row: number) => ({ row, title: "", keys: "", anchors: "", program: "" });
+  const rule = (says: string, line?: number): TruthRule => ({ ...PLAIN.rule, says, ...(line === undefined ? {} : { line }) });
+  const file = (row: object): GrammarFile => ({ file: "x.ts", constructions: [{ id: "x", ...row }] }) as unknown as GrammarFile;
+  const one = { fn: "f", table: table(1) };
+  assert.deepEqual(lineFindings([file({ solve: one })]), ["x.ts x: row 1 of the table has neither a truth rule nor a reason it has none (`truth`, `noTruth`)"]);
+  const every = { file: "x.ts", everyProgram: [{ id: "p", rule: { kind: "clash" }, table: table(9) }] } as unknown as GrammarFile;
+  assert.match(lineFindings([every])[0]!, /^x\.ts p \(clash\): row 9 of the table has neither/);
+  assert.deepEqual(lineFindings([file({ solve: one, truth: [rule("a")] }), file({ solve: one, noTruth: [{ why: "w" }] }), file({ truth: [rule("a")] })]), []);
+  const two = [one, { fn: "f", table: table(2) }];
+  assert.deepEqual(lineFindings([file({ solve: two, truth: [rule("a", 1)], noTruth: [{ why: "w", line: 2 }] })]), []);
+  const wrong = lineFindings([file({ solve: two, truth: [rule("a"), rule("b", 3), rule("c", 1)], noTruth: [{ why: "w", line: 1 }] })]);
+  assert.match(wrong.join("\n"), /`a`: the row gives 2 rows .*\n.*`b`: the row does not give row 3 .*\n.*row 1 of the table has a truth rule and a reason.*\n.*row 2 of the table has neither/);
+  assert.match(lineFindings([file({ noTruth: [{ why: "w" }] })])[0]!, /no `solve`/);
+});
+
 test("a question asks of the members the statement names, and of one of each it does not", () => {
   const asked = (question: string, statement: string) => questionSeats(question, statement).map((seats) => fillPattern(question, seats));
   assert.deepEqual(asked("{A} {P}.", "{A} {P}."), ["zazozon vowurol.", "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."]);
@@ -81,6 +134,15 @@ test("a question asks of the members the statement names, and of one of each it 
   assert.deepEqual(asked("zual {K} {P}.", "zual {P}."), ["zual gebayol vowurol.", "zual gebayol vozuyel."]);
   // A text of two sentences is said, never asked.
   assert.deepEqual(casesOf(PLAIN, [filed("{A} {P}. el {B} {P}.", BP)]), []);
+});
+
+test("a question asks what its rule says it asks, where that is not all the sentence claims", () => {
+  const surprise: Truth = { fact: "unexpected", claim: AP };
+  const rule = (asks?: Truth): FiledRule => ({ ...PLAIN, rule: { cite, says: "{A} {P} themem.", truth: { all: [AP, surprise] }, ...(asks ? { asks: { cite, truth: asks } } : {}) } });
+  assert.deepEqual([rule(), rule(AP)].map((question) => casesOf(PLAIN, [question])[0]!.right.verdict), ["unknown", "yes"]);
+  const problems = (asks: Truth) => ruleProblems(rule(asks).rule, () => undefined);
+  assert.deepEqual([problems(AP), problems(BP), problems({ all: [] })], [[], ["what it asks names B, a gap the pattern lacks"], ["what it asks holds in every world"]]);
+  assert.deepEqual(ruleProblems({ ...rule(AP).rule, says: "yal {A} {P}." }, () => undefined), ["no question is asked of this pattern, so `asks` says nothing"]);
 });
 
 test("no answer is a gap when a part is reported left out, and a difference when none is", () => {
@@ -104,6 +166,13 @@ test("the solver agrees with a true rule, and a rule wrong on purpose is printed
     ].join("\n"),
   ]);
   assert.deepEqual(wrong.gaps, []);
+});
+
+test("the speaker is none of the people a pattern names, and a compound's kind is stated", async () => {
+  const ask = askSolver(tables);
+  assert.equal((await ask("zazozon zal vowurol.", "zuwen vowurol.")).verdict, "no");
+  assert.equal((await ask("zazozon vowurol.", "zuwen vowurol.")).verdict, "unknown");
+  assert.equal((await ask("zazozon gragexebayol.", "zazozon gebayol.")).verdict, "yes");
 });
 
 test("the checker is built from nothing of the solver but its two calls", () => {

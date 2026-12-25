@@ -43,6 +43,38 @@ describe("translate: a recast resume (rows 82 and 83, resume-sense.md#resuming-i
     assert.deepEqual(heads(t.program, "sameevent"), ["sameevent(isa(azozo,owuro),owuro(z(alazu)))"]);
   });
 
+  it("row 83: *is walking* gives *walks*, and *walks* does not give *is walking*", async () => {
+    const said = ["zazozon vowurol. zalazun gowuror."];
+    assert.equal(await ask(said, "zalazun vowurol."), "yes");
+    assert.equal(await ask(said, "zalazun vowurol vul."), "no");
+    assert.equal(await ask(said, "zazozon gowurol."), "unknown");
+    assert.equal(await ask(said, "zahelan vowurol."), "unknown");
+  });
+
+  it("row 82: the action taken again is each act of a list, and what stands after *instead*", async () => {
+    for (const said of ["zazozon vowurol val. zalazun vazozor.", "zazozon vowurol vozuyel val. zalazun vazozor.", "zazozon vowurol vozuyel vam. zalazun vazozor."]) {
+      assert.deepEqual(tr(said).left, []);
+      assert.equal(await ask([said], "zalazun vowurol."), "yes", said);
+      // What a closed list shut out is not taken again.
+      assert.equal(await ask([said], "zalazun vezuvel."), "unknown", said);
+      assert.equal(await ask([said], "zalazun vozuyel."), said.includes("vozuyel") ? "yes" : "unknown", said);
+    }
+    assert.deepEqual(heads(tr("zazozon vowurol vozuyel vam. zalazun vazozor.").program, "involving"), ["involving(owuro(z(alazu)),azozo)", "involving(ozuye(z(alazu)),azozo)"]);
+    const instead = ["zazozon vowurol el vozuyel. zalazun vazozor."];
+    assert.equal(await ask(instead, "zalazun vozuyel."), "yes");
+    assert.equal(await ask(instead, "zalazun vowurol."), "unknown");
+  });
+
+  it("row 83: each of a list is doing so, and a closed list says nobody else is", async () => {
+    assert.equal(await ask(["zazozon vowurol. zalazun zam gowuror."], "zalazun vowurol."), "yes");
+    assert.equal(await ask(["zazozon vowurol. zalazun zam gowuror."], "zahelan vowurol."), "unknown");
+    assert.equal(await ask(["zazozon vowurol. zalazun zahelan zam gowuror."], "zahelan vowurol."), "yes");
+    assert.equal(await ask(["zazozon vowurol. zalazun zam gowuror."], "zazozon vowurol."), "yes");
+    assert.equal(await ask(["zazozon vowurol. zalazun zal gowuror."], "zazozon vowurol."), "both");
+    // Being under way is another claim than doing it at all, so a word that resumes nothing shuts out no act.
+    assert.equal(await ask(["zazozon vowurol. zalazun zal gowurol."], "zazozon vowurol."), "yes");
+  });
+
   it("a same-role resume is neither", () => {
     const t = tr("zazozon vehohel. zalazun vehoher.");
     assert.deepEqual([...heads(t.program, "involving"), ...heads(t.program, "sameevent")], []);
@@ -52,5 +84,21 @@ describe("translate: a recast resume (rows 82 and 83, resume-sense.md#resuming-i
 describe("translate: a claim with no head term beside the recast rows", () => {
   it("writes `zazozon dur vayebel.` as before", () => {
     assert.doesNotThrow(() => tr("zazozon dur vayebel."));
+  });
+});
+
+describe("translate: a word that points back at whoever did it (pronouns.md, roles.md#role-compounds)", () => {
+  it("each member of a list it names is said to do the next act, and nobody else", async () => {
+    for (const said of ["zazozon zal vowurol. zwuzowuror vozuyel.", "zazozon zalazun zam vowurol. zwuzowuror vozuyel.", "zazozon zal zwal vowurol. zwar vozuyel.", "zazozon zalazun zal zwal vowurol. zwar vozuyel."]) {
+      assert.equal(await ask([said], "zazozon vozuyel."), "yes", said);
+      assert.equal(await ask([said], "zalazun vozuyel."), said.includes("zalazun") ? "yes" : "unknown", said);
+      assert.equal(await ask([said], "zahelan vozuyel."), "unknown", said);
+    }
+  });
+
+  it("after *instead* it is the one who really did it (hooks.md#instead-el)", async () => {
+    const said = ["zazozon el zalazun vowurol. zwuzowuror vozuyel."];
+    assert.equal(await ask(said, "zalazun vozuyel."), "yes");
+    assert.equal(await ask(said, "zazozon vozuyel."), "unknown");
   });
 });

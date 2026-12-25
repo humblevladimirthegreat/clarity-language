@@ -24,7 +24,7 @@ const PARSER_ENTRIES = ["src/grammar/claims.ts", "src/parse/default-tables.ts"] 
 const WHOLE_LISTS = ["data/lexicon-overlays.csv", "data/closed-words.csv"] as const;
 
 /** The parts of a grammar file that no rule of the parser reads: what it says of the pages, and the claims. */
-const SAID = new Set(["claims", "prose", "summaries", "agentText", "cite", "truth"]);
+const SAID = new Set(["claims", "prose", "summaries", "agentText", "cite", "truth", "noTruth"]);
 
 /** The rows as the parser reads them. */
 export const rowsKey = (files: readonly GrammarFile[]): string => hash(JSON.stringify(files, (key, value: unknown) => (SAID.has(key) ? undefined : value)));

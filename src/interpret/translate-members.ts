@@ -5,7 +5,8 @@
  *   `values.part`. The derived claim is the clause with B in that role, or as its verb, and without the same-role
  *   details: "The part the two phrases share is said once." (`zazozon abam zahelan vowurol.` gives `zahelan vowurol.`;
  *   `zazozon vowurol abam vazuvol.` gives `zazozon vazuvol.`). In a chain each B relates to the first A, so each has
- *   its own claim and none names another B.
+ *   its own claim and none names another B. *Before* and *after* say one order from its two sides, so the claim of B
+ *   also comes with the other word on A: `zazozon abam zahelan vowurol.` gives `zahelan alam zazozon vowurol.`
  * - A hosted relation with no `bl-` word after a joined subject (relations.md#likeness): "the model is the other
  *   members: each one resembles the others." The reader marks it `distribute`. For each ordered pair A ≠ B of named
  *   members: with the relation on `/h/` (`zazozon zalazun zal hewem vowurol.`) the clause with A as its subject and B
@@ -15,28 +16,36 @@
  *
  * A derived claim M holds wherever the claim's own term T does, `holds(M) :- holds(T), on(Id).`: under MAY in the
  * worlds that hold T, as a hinge's outcome when its condition holds, and never from a denied T. So the step runs
- * under any frame, and writes nothing where T itself is not the reading's term: under a denial, a universal or a say
- * word, and for the heads of a rank list or a verb join. Inside a holder's view both terms are the holder's,
- * `holds(view(H, M)) :- holds(view(H, T)), on(Id).` (holder.md#what-the-holder-covers: "The rest of the clause …
- * is the holder's"), written by `memberRules` (translate-body.ts).
+ * under any frame but a say word's. A same-role word's step also runs from each other claim a row writes with the word on
+ * it ({@link memberRows}): a member's of a list, a universal's over its set, an item's of an *or* list, each verb's of a
+ * verb list, and the second clause of a hinge, a channel or a speech-act verb. Inside a holder's view both terms are the
+ * holder's, `holds(view(H, M)) :- holds(view(H, T)), on(Id).` (holder.md#what-the-holder-covers: "The rest of the
+ * clause … is the holder's"), written by `memberRules` (translate-body.ts).
  */
 import { stemOf } from "./read-context.js";
 import { H_RELATION_KEYS } from "./read.js";
 import { memberList, type ListTerm } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
+import { claimTerms, plainView } from "./translate-helpers.js";
+import { bareClaims, marginRows } from "./translate-margin.js";
 import type { Ctx } from "./translate-types.js";
-import type { Translator } from "./translate.js";
+import type { Translator, UniversalTemplate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
-import { isClaimRole } from "./claim-roles.js";
+import { isClaimRole, type ClaimRole } from "./claim-roles.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { memberText } from "../forms/set-jobs.js";
+import type { FormInventory } from "../forms/inventory.js";
+import { memberSpelling, memberText } from "../forms/set-jobs.js";
+import { senseParts } from "../forms/word-codes.js";
 
 /** The keys of a same-role word's detail (`sameRoleKey`, read.ts). */
 const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overlay:likeness:cite"]);
 
 
-/** One derived claim; `member` is the B a same-role word puts in a role, written as a hosted phrase is. */
-export type MemberClaim = { claim: Claim; member?: { term: Term; part: string } };
+/**
+ * One derived claim; `member` is the B a same-role word puts in a role, written as a hosted phrase is, and `word`
+ * the word with its A, which says the order from B's side too ({@link converseWord}).
+ */
+export type MemberClaim = { claim: Claim; word?: { detail: Detail; a: Term }; member?: { term: Term; part: string } };
 /** What row 76 writes: the derived claims, and the SHARED detail the step reads. */
 export type MemberClaims = { claims: MemberClaim[]; used: Detail[] };
 
@@ -74,10 +83,64 @@ export function likenessPairs(z: ListTerm, d: Detail): Claim[] {
   return z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [{ roles: { subject: a }, predicate: [{ ...head, details: [model(b)] }], details: [] }])));
 }
 
-/** A same-role word's derived claims: the clause with each B in the role its detail names, or as the verb. */
-function sameRoleClaims(claim: Claim, members: Detail[]): MemberClaim[] | undefined {
-  const part = members[0]!.values["part"];
-  if (!part || !members.every((d) => d.values["part"] === part)) return undefined;
+/** The word that says each order from the other side: `abam` "when A comes before B" and `alam` "when A comes after B" (same-role-words.md#before-and-after). A closed one gives the open one, since B may come after others too. */
+const CONVERSE: Readonly<Record<string, "before" | "after">> = { before: "after", sameRoleBefore: "after", after: "before", sameRoleAfter: "before" };
+
+/** A same-role word's detail turned round, hosting `a`: `abam B` as `alam A`; undefined for a word that says no order. */
+function converseWord({ detail: d, a }: { detail: Detail; a: Term }, inventory: FormInventory): Detail | undefined {
+  const word = d.words[0];
+  const job = CONVERSE[word?.overlay?.job ?? ""];
+  if (!word || !job || d.words.length !== 1 || d.details?.length || d.frames?.length) return undefined;
+  const { stem, ending } = senseParts("overlay.clauseHinge", job);
+  const raw = memberSpelling("overlay.clauseHinge", job, inventory);
+  return { ...d, words: [{ ...word, raw, ending, family: { kind: "content", roots: [stem] }, overlay: { ...word.overlay!, job, gloss: job, senseForm: raw } }], values: { ...d.values, gloss: job, ending }, hosted: a };
+}
+
+/**
+ * What a claim's same-role words derive: each B's claim ({@link sameRoleClaims}), and A's own without the words where a
+ * rule reads that claim by its own term and not by a match: the clause *almost* or *barely* reaches (row 94), and a place
+ * with no verb, which puts A in the set of whoever is there (`zazozon abam zalazun el blohahal.`, hooked-joins.md#hooked-joins).
+ */
+function sharedClaims(claim: Claim, parts = sameRoleParts(claim)): MemberClaim[] | undefined {
+  const found = sameRoleClaims(claim, parts);
+  if (!found?.length || (claim.verb && !bareClaims(claim).length)) return found;
+  const words = [...parts.values()].flat();
+  return [...found, { claim: { ...claim, details: claim.details.filter((d) => !words.includes(d)) } }];
+}
+
+/** The details of a claim's same-role words, by the role each one's `values.part` names. */
+function sameRoleParts(claim: Claim): Map<string | undefined, Detail[]> {
+  return Map.groupBy(claim.details.filter((d) => MEMBER_KEYS.has(d.key) && d.values["role"] === "member"), (d) => d.values["part"]);
+}
+
+/**
+ * A same-role word's derived claims: the clause with each B in the role its detail names, or as the verb. Words on two
+ * roles (`zazozon abam zalazun vowurol abam vozuyel.`) each pair their own role, so a claim derived for one keeps the
+ * other's words and derives that one's in its turn: each of the two people does each of the two acts.
+ */
+function sameRoleClaims(claim: Claim, parts = sameRoleParts(claim)): MemberClaim[] | undefined {
+  const out: MemberClaim[] = [];
+  for (const [part, members] of parts) {
+    const own = roleClaims(claim, part, members);
+    if (!own) return undefined;
+    out.push(...own);
+    if (parts.size > 1) for (const { claim: said } of own) out.push(...(sameRoleClaims(said) ?? []));
+  }
+  return out;
+}
+
+/** Each B that the claim's same-role words put beside the phrase in `role`. */
+export const membersBeside = (claim: Claim, role: ClaimRole): Term[] => (sameRoleParts(claim).get(role) ?? []).flatMap((d) => (d.hosted ? [d.hosted] : []));
+
+/** The claim without the same-role words of `part`: each relates its own B to A and says no more of A. */
+export function withoutMembers(claim: Claim, part: string | undefined): Claim {
+  const words = sameRoleParts(claim).get(part) ?? [];
+  return words.length ? { ...claim, details: claim.details.filter((d) => !words.includes(d)) } : claim;
+}
+
+/** The derived claims of one role's same-role words. */
+function roleClaims(claim: Claim, part: string | undefined, members: Detail[]): MemberClaim[] | undefined {
+  if (!part) return undefined;
   const details = claim.details.filter((d) => !members.includes(d));
   const out: MemberClaim[] = [];
   for (const d of members) {
@@ -85,13 +148,14 @@ function sameRoleClaims(claim: Claim, members: Detail[]): MemberClaim[] | undefi
     if (!b || !(b.kind === "thing" || b.kind === "speaker" || b.kind === "listener" || b.kind === "we")) return undefined;
     if (part === ROLE.verb) {
       if (!claim.verb || b.kind !== "thing") return undefined;
-      out.push({ claim: { ...claim, verb: b, details } });
+      out.push({ claim: { ...claim, verb: b, details }, word: { detail: d, a: claim.verb } });
       continue;
     }
     // A same-role word's `values.part` names a role, or `verb` for two verbs.
     const role = isClaimRole(part) ? part : undefined;
-    if (!role || !claim.roles[role]) return undefined;
-    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part: memberText("form.roleLetter", role) } });
+    const a = role && claim.roles[role];
+    if (!role || !a) return undefined;
+    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, word: { detail: d, a }, member: { term: b, part: memberText("form.roleLetter", role) } });
   }
   return out;
 }
@@ -115,13 +179,13 @@ function pairClaims(claim: Claim): MemberClaims | undefined {
 /**
  * The claims a claim's details add for a further member of a role, or undefined when it has none: a same-role word's
  * B (`values.role` `member`), or each ordered pair of a joined subject's members under a `distribute` relation. A
- * clause with both, same-role words on two roles, or a B that is no single phrase, derives nothing.
+ * clause with both, or a B that is no single phrase, derives nothing.
  */
 export function memberClaimsOf(claim: Claim): MemberClaims | undefined {
-  const members = claim.details.filter((d) => MEMBER_KEYS.has(d.key) && d.values["role"] === "member");
+  const parts = sameRoleParts(claim);
   const pairs = pairClaims(claim);
-  if (!members.length) return pairs;
-  const claims = pairs ? undefined : sameRoleClaims(claim, members);
+  if (!parts.size) return pairs;
+  const claims = pairs ? undefined : sharedClaims(claim, parts);
   return claims && { claims, used: [] };
 }
 
@@ -132,24 +196,56 @@ function memberTermText(tr: Translator, member: { term: Term; part: string }, i:
   return tr.term(b, member.part, { ...ctx, asserted: false });
 }
 
+/** The context without its wrap, for a claim that is yours beside a wrapped one. */
+export function bareCtx({ wrap: _wrap, ...ctx }: Ctx): Ctx {
+  return ctx;
+}
+
+/** How a claim other than the reading's own is written: `one`, the claim a question is matched against where `ctx.subst` writes a list's member, and `set`, the universal whose every member the claim is of. */
+type MemberClaimOf = { one?: MemberClaim[] | undefined; set?: Omit<UniversalTemplate, "ctx" | "claim" | "sign"> | undefined };
+
 /**
  * Row 76's rules: each derived claim M from the claim's own term `source`, `holds(M) :- holds(T), on(Id).`, and M in
  * the pool, so a question is matched against it. A name or a pronoun as B is written as the phrase a detail hosts is. A
  * new noun is a first mention at a place of its own, the role's letter and its number after A (`z2`, `z3`), since a new
- * `-l` noun brings its thing in (predication.md#existence); inside a view it stays its kind, as A does there.
+ * `-l` noun brings its thing in (predication.md#existence); inside a view it stays its kind, as A does there. A word that
+ * *almost* or *barely* reaches the clause is in the part the two share, so M has its own row 94.
  */
-export function memberClaimRows(tr: Translator, reading: Reading, found: MemberClaims, source: string, ctx: Ctx): void {
+export function memberClaimRows(tr: Translator, reading: Reading, found: MemberClaims, source: string, ctx: Ctx, { one, set }: MemberClaimOf = {}): void {
   // A B with a constant changes how the claim is written from here on, so later rules on the claim take its term from here.
   ctx.own = source;
   const plain: Ctx = { ...ctx, choice: false, gate: undefined };
-  const view = ctx.wrap?.kind === "view" ? ctx.wrap : undefined;
+  const view = ctx.wrap?.kind === "view" && !ctx.wrap.scene ? ctx.wrap : undefined;
   const held = (t: string): string => (view?.may ? `may(${t})` : t);
-  for (const [i, { claim, member }] of found.claims.entries()) {
+  for (const [i, { claim: said, word, member }] of found.claims.entries()) {
     const subst = member ? new Map(ctx.subst).set(member.term, { text: memberTermText(tr, member, i, ctx) }) : ctx.subst;
-    const text = tr.claim(claim, { ...ctx, subst });
-    if (text === source) continue;
-    tr.fromRow(plain, 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(source) } } : { when: "plain", values: { M: text, T: source } });
-    poolClaim(tr, reading, text, claim, 1);
+    const matched = one?.[i]?.claim ?? said;
+    const turned = word && tr.options.lexicon?.inventory && converseWord(word, tr.options.lexicon.inventory);
+    for (const more of turned ? [[], [turned]] : [[]]) {
+      const claim = more.length ? { ...said, details: [...said.details, ...more] } : said;
+      const text = tr.claim(claim, { ...ctx, subst });
+      if (text === source) continue;
+      tr.fromRow(plain, 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(source) } } : { when: "plain", values: { M: text, T: source }, wrap: (t) => tr.w(ctx, t) });
+      if (set) tr.templates.push({ ...set, ctx: { ...ctx, subst }, claim, sign: 1 });
+      else poolClaim(tr, reading, text, more.length ? { ...matched, details: [...matched.details, ...more] } : matched, 1);
+      if (!more.length) marginRows(tr, reading, text, claim, { ...ctx, subst }, matched);
+    }
   }
   tr.write(...found.used);
+}
+
+/**
+ * Row 76 on a claim another row writes: `source` is the term of `claim`, a member's of a list, a universal's over its
+ * set, an item's of an *or* list, or a hinge's second clause. The same-role word says of it what it says of a plain
+ * claim, that each B does it too, so its derived claims hold wherever that term does. A claim that `members` (row 11)
+ * writes for each member of `lists` gives only the claims that still name the member: the others hold from the list's.
+ */
+export function memberRows(tr: Translator, reading: Reading, source: string, claim: Claim, ctx: Ctx, at: { one?: Claim; lists?: readonly Term[]; set?: MemberClaimOf["set"] } = {}): void {
+  if (ctx.deny || (ctx.wrap && !plainView(ctx.wrap))) return;
+  const claims = sharedClaims(claim);
+  if (!claims?.length) return;
+  const names = ({ claim: c }: MemberClaim): boolean => !at.lists || claimTerms(c, false).some((t) => at.lists!.includes(t));
+  const one = at.one && sharedClaims(at.one);
+  const own: Ctx = reading === ctx.reading ? { ...ctx } : { ...ctx, reading, asserted: false };
+  memberClaimRows(tr, reading, { claims: claims.filter(names), used: [] }, source, own, { one: one?.filter((_, i) => names(claims[i]!)), set: at.set });
 }

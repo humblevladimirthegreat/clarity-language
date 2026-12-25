@@ -44,11 +44,25 @@ describe("translate: a stand-in's vowel is the kind of content", () => {
   });
 });
 
+describe("translate: a stand-in that points back, in a clause with a list (stand-in-vowels.md#stand-in-back)", () => {
+  it("each of the list may say what it points back at, and one of them does", async () => {
+    for (const join of ["zel", "zael", "zaem"]) {
+      const said = `zazozon vowurol. zalazun zahelan ${join} vezuyol darth.`;
+      assert.equal(await clashed(said), false, said);
+      const say = (who: string): string => `${who} vezuyol darl zazozon vowurol.`;
+      await check(said, { "zazozon vowurol.": "yes", [say("zalazun")]: "unknown" });
+      await check(`${said} zalazun vezuyol vul darl zazozon vowurol.`, { [say("zahelan")]: "yes" });
+    }
+  });
+});
+
 describe("translate: a stand-in on `-rl` says the sentence is the whole content", () => {
   it("the gist answers no question about the whole, and the whole answers one about the gist", async () => {
     await check("zazozon vezuyol darm zalazun vehohel.", { "zazozon vezuyol darl zalazun vehohel.": "unknown", "zazozon vezuyol darm zalazun vehohel.": "yes" });
     await check("zazozon vezuyol darl zalazun vehohel.", { "zazozon vezuyol darm zalazun vehohel.": "yes", "zazozon vezuyol dar.": "yes" });
     await check("zazozon vowurol thahum blarm zalazun vehohel.", { "zazozon vowurol thahum blarl zalazun vehohel.": "unknown", "zalazun vehohel.": "yes" });
+    // A link said in a sentence of its own is the whole of it.
+    await check("zalazun vehohel. xahom zazozon vowurol.", { "zazozon vowurol thahum blarl zalazun vehohel.": "yes", "zazozon vowurol thahum blarm zalazun vehohel.": "yes" });
   });
 
   it("each stand-in of a nested sentence closes its own content", async () => {

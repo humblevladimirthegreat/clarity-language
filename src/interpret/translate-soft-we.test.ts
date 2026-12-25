@@ -26,6 +26,8 @@ describe("translate: soft *we* (row 95, collectives.md#addressing-several-people
     assert.equal(await ask("yazozon zayam vowurol.", "yel zuwen vowurol."), "yes");
     assert.equal(await ask("yazozon zayam vowurol.", "yel zayan vowurol."), "unknown");
     assert.equal(await ask("zayam vowurol xal zazozon veruvol.", "yel zahelan vowurol."), "yes");
+    // So does whoever a pointer finds for the act's unsaid part (row 96).
+    assert.equal(await ask("yazozon zayam vowurol. zwudur vozuyel.", "yel zahelan vowurol."), "yes");
     assert.equal(await ask("yazozon zayan vowurol.", "yel zayan vowurol."), "yes");
   });
 
@@ -33,6 +35,12 @@ describe("translate: soft *we* (row 95, collectives.md#addressing-several-people
     assert.equal(await ask("yazozon zayam vowurol vul.", "yel zahelan vowurol."), "no");
     assert.equal(await ask("yazozon zalazun dayam vayebel.", "yel zalazun dahelan vayebel."), "yes");
     assert.deepEqual((await clashes(logOf("yazozon zayam vowurol.", "zuwen vowurol vul."), { lexicon: tables })).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
+  });
+
+  it("asked, is so where everyone does it, and not where I do not", async () => {
+    for (const [said, right] of [["zual vowurol.", "yes"], ["zal vowurol.", "no"], ["zuwen vowurol vul.", "no"], ["zazozon zal vowurol.", "no"], ["zuwen vowurol.", "unknown"], ["zayam vowurol.", "unknown"]] as const) assert.equal(await ask(said, "zayam vowurol."), right, said);
+    assert.equal(await ask("zayam vowurol.", "zazozon zal vowurol."), "no");
+    assert.equal(await ask("zayam vowurol.", "zahelan zal vowurol."), "unknown");
   });
 
   it("asks about both in a question, and is left where the hedge has no row", async () => {

@@ -25,18 +25,18 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
-- #and-lists-a: 13 construction homes, 1 interpreter class, 22 grammar row cites (src/grammar/)
+- #and-lists-a: 13 construction homes, 1 interpreter class, 23 grammar row cites (src/grammar/)
 - #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 41 grammar row cites (src/grammar/)
-- #choice-e: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #choice-e: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 17 grammar row cites (src/grammar/)
-- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 24 grammar row cites (src/grammar/)
-- #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 27 grammar row cites (src/grammar/)
+- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 26 grammar row cites (src/grammar/)
+- #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 28 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 24 grammar row cites (src/grammar/)
 - #join-endings: 2 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
-- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 35 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 37 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -590,7 +590,7 @@ With two `u`{data-form=parser.JOIN_SERIES.not} lists in one clause, you deny eve
 ### Everything (`ua`{data-form=parser.JOIN_SERIES.everythingBut})
 <!-- Agent summary: *everything* / *everyone* = a standalone join with two vowels in one word, `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and} (`zual`). One item before it, in the same role = *everything but* that item (`zazozon zual`); whether the claim also holds for it is left open. A kind after it, on `/ɡ/` = every member of that kind (`zual godozel` = every dog). Order: such a phrase, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence, by the same rule as a stance word: with two of them, or one and a stance word, the earlier covers the later, and fronting chooses which. `zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat that every dog sees. Who did what never changes; with one such phrase the order changes nothing. The reach runs on into the sentence a stand-in in it points to (`zual gogozel vezuvel thahum blarl. zogozer guzemel.` = each cat, because that cat is sleepy). Table: a phrase takes part when it brings in a new member (first-mention noun after `/z/`, `/d/` or `/b/`, with or without a number, compounds too; an and-list of such nouns, as one phrase where the list stands; a join in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; a new noun after a word such as *in* or *for*); not a question blank, the unit in an amount, or the words inside a title. First-mention noun in a statement = the claim holds of one such thing (`zalazun dogozel vayebel.`); a new-one pointer in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} brings in a new member the same way (`zazozon dodozel vayebel. zahelan dwudel vayebel.`); in a command = act on one such thing, whichever the listener picks (`yol vohel dohel.`). Command + `zual` and a kind = each one of that kind there when the command is given; one that arrives later isn't covered (`yol vehohel zual gohoyol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #everything-ua | rows 38421bca2795 | prose 4839f6d3e7b4 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #everything-ua | rows 364bb23625e7 | prose 4839f6d3e7b4 | confirmed by agent 2026-12-25, prose unchanged
 rows: 2 (src/grammar/joins/clauses.ts)
 form ua | set parser.JOIN_SERIES
 row slot.newMember | predicate | allowed

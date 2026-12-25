@@ -148,9 +148,9 @@ const SET_PREMISE: Readonly<Record<UniversalSet["row"], string>> = { 8: "holds(i
  * caller's body; denied, a denied item too), each pair of two denial lists (row 26), each denied item of `ue` (row 25)
  * or `u` (row 2), whose text carries the denial, else the claim's (row 1); the caller's body before it.
  */
-export function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadShape, wrap: (t: string) => string): { row: number; how: RuleFill } {
+export function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadShape, wrap: (t: string) => string): { row: number; how: RuleFill & { when?: string } } {
   const lead = h.body ? [...body, ...h.body] : body;
-  if (shape.row) return { row: shape.row, how: { values: { "T[X]": h.text }, lead, leadFor: [SET_PREMISE[shape.row]], sign: h.sign, wrap } };
+  if (shape.row) return { row: shape.row, how: { ...(shape.row === 89 ? { when: "member" } : {}), values: { "T[X]": h.text }, lead, leadFor: [SET_PREMISE[shape.row]], sign: h.sign, wrap } };
   if (shape.second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
   if (shape.denial) return { row: denies(shape.denial, "joinSeries:anythingBut") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
   return { row: 1, how: { values: { T: h.text }, lead, sign: h.sign, wrap } };

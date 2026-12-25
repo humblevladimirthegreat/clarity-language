@@ -162,3 +162,43 @@ describe("solve: who a say word names, an adjective on a named thing under a wra
     assert.deepEqual(translate(said(["zazozon dur vayebel."]), base).left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", 'claim joinSeries:not "zazozon dur vayebel"']);
   });
 });
+
+describe("solve: what a question asks beside a held claim", () => {
+  it("a holder's view that is held could be so, and nothing else could (holder.md#naming-a-holder)", async () => {
+    const asked = "yel zazozon vowurol thomamalazun.";
+    assert.equal(await verdict(["zazozon vowurol theyomalazun."], asked), "yes");
+    assert.equal(await verdict(["zazozon vowurol thomamalazun."], asked), "yes");
+    assert.equal(await verdict(["zazozon vowurol theyomahelan."], asked), "unknown");
+    assert.equal(await verdict(["zazozon vowurol."], asked), "unknown");
+    assert.equal(await verdict(["zazozon vowurol thomamalazun."], "yel zazozon vowurol theyomalazun."), "unknown");
+  });
+
+  it("MAY right before a hinge hedges only the link of a question (contrary-to.md#contrary-to-holder)", async () => {
+    for (const hinge of ["thezem", "thahum"]) {
+      const link = `zazozon vowurol ${hinge} blarl zalazun vozuyel.`;
+      const hedged = `zazozon vowurol thomam ${hinge} blarl zalazun vozuyel.`;
+      for (const asked of [hedged, `yel ${hedged}`]) {
+        assert.equal(await verdict([hedged], asked), "yes", asked);
+        assert.equal(await verdict([link], asked), "yes", asked);
+        assert.equal(await verdict(["zazozon vowurol. zalazun vozuyel."], asked), "unknown", asked);
+        assert.equal(await verdict(["zalazun vozuyel vul."], asked), "no", asked);
+      }
+      assert.equal(await verdict([hedged], link), "unknown", link);
+    }
+  });
+
+  it("*respectively* asks each pair, whatever the log's own pairs (list-structure.md#respectively)", async () => {
+    const log = ["zazozon zalazun zam vowurol vozuyel wubam vam."];
+    assert.equal(await verdict(log, "zazozon zalazun zam vowurol vozuyel wubam vam."), "yes");
+    assert.equal(await verdict(log, "zalazun zazozon zam vozuyel vowurol wubam vam."), "yes");
+    assert.equal(await verdict(log, "zazozon zahelan zam vowurol vozuyel wubam vam."), "unknown");
+    assert.equal(await verdict(log, "zalazun zazozon zam vowurol vozuyel wubam vam."), "unknown");
+  });
+
+  it("a question with a dropped part is no *yes* by the rest of it alone", async () => {
+    assert.equal(await verdict(["zual vowurol."], "zazozon gan vowurol."), "unknown");
+    assert.equal(await verdict(["zual vowurol."], "zazozon vowurol."), "yes");
+    assert.equal(await verdict(["zual vowurol vul."], "zazozon gan vowurol."), "no");
+    assert.equal(await verdict(["zazozon gan vowurol."], "zazozon gan vowurol."), "yes");
+  });
+});

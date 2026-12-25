@@ -46,9 +46,9 @@ describe("translate: golden program per solver fixture", () => {
       const t = translate(log, { lexicon: tables });
       assert.deepEqual(t.left.filter(leftWhole), [], "every fixture reading has a row");
       // The golden file names each reading id's fixture label, so a reader can follow it. A reading belongs to the log
-      // entry that holds it (or holds the top-level reading it sits in), and the entry's `at` is its fixture index.
+      // entry that holds it (or holds the top-level reading it sits in, as an aside's statement does), and the entry's `at` is its fixture index.
       const owner = new Map(log.entries.flatMap((e) => e.readings.map((r) => [r.id, e.at] as const)));
-      const entryAt = (id: string) => owner.get(id) ?? [...owner].find(([top]) => id.startsWith(`${top}.`))?.[1];
+      const entryAt = (id: string) => owner.get(id) ?? [...owner].find(([top]) => id.startsWith(`${top}.`) || id.startsWith(`${top}/`))?.[1];
       const labels = t.readings.map((id) => `% ${id} = ${list[entryAt(id) ?? -1]?.label}`).join("\n");
       const text = `${labels}\n\n${t.program}`;
       const golden = join(fixtures, file.replace(/\.txt$/, ".lp"));
@@ -182,6 +182,16 @@ describe("translate: encoding", () => {
     assert.deepEqual(["dwuger", "dwuher", "dwuther", "dwuwer", "dwoher"].map(sees), ["g", "h", "th", "w", "h,o"].map((p) => `filled("t:0.0",${p})`));
     assert.equal(sees("dwuhel"), 'pro("t:0.1","dwuhel")');
     assert.equal(sees("dwuver"), "eruvo", "the event pointer is the event");
+  });
+
+  it("roles.md#the-extra-b-party-b: a role compound on `-r` is the participant of the event it resumes, or what filled that part unsaid", () => {
+    const doer = (...texts: string[]): string => /^holds\(ozuye\(z\((.*)\)\)\) :- /m.exec(program(...texts).program)![1]!;
+    assert.equal(doer("zazozon vowurol.", "zwuzowuror vozuyel."), "azozo");
+    assert.equal(doer("zazozon dalazun vayebel.", "zwudayeber vozuyel."), "alazu");
+    assert.equal(doer("zazozon vayebel.", "zwudayeber vozuyel."), 'filled("t:0.0",d)');
+    assert.notEqual(doer("zazozon vowurol.", "zwuzowurol vozuyel."), "azozo", "on `-l` it is anyone who walks");
+    // One that points at its own clause's verb names nobody else, and never a part of its own reading, whose id no question shares (say-people-places.md).
+    assert.match(program("zalazun vayebel dwudayeber").program, /^holds\(ayebe\(z\(alazu\),d\(ayebe\)\)\) :- /m);
   });
 
   it("here-there.md#deixis: *I* outside a quote, after `darl` too, is the turn's speaker, which its `speaker` link uses", () => {

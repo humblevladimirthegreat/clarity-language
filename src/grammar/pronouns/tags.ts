@@ -82,6 +82,10 @@ export const grammar = {
           program: "The tagged phrase takes its own row (a name, a first mention, a list term, row 8's template); a recall binds through its anaphor link. The tag goes to the notes once the reading is written",
         },
       },
+      truth: [
+        { says: "{K:z} zwal {P}.", truth: { any: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." } },
+        { says: "{A} zwal {P}. zwar {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "With `-l` after a phrase you assign the tag, and with `-r` you bring the tagged one back." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },

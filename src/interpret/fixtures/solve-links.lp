@@ -333,8 +333,6 @@ clash(always(P)) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(
 fired("t:21.1",always(P)) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
 used("t:21.1",always(P),always(P)) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
 used("t:21.1",always(P),never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- always(P), fits(eba(z(listener(24))),P), never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
-mark("t:21.1",closed(bl)) :- on("t:21.1").
-fired("t:21.1",mark("t:21.1",closed(bl))) :- on("t:21.1").
 % t:21.2
 on("t:21.2").
 holds(ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.2").
@@ -696,6 +694,7 @@ any(nm("t:6.0",d)).
 any(nm("t:6.1",z)).
 any(nm("t:16.0",z)).
 named(ahela).
+any(we(24)).
 any(nm("t:21.6",d)).
 any(nm("t:23.1",z)).
 any(nm("t:26.1",d)).

@@ -32,8 +32,8 @@ Sections named by data:
 - #instead-el: 1 construction home, 9 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 27 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts)
-- #extra-noun: 1 rejection, 25 grammar row cites (src/grammar/)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 29 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts)
+- #extra-noun: 1 rejection, 26 grammar row cites (src/grammar/)
 - #since: 1 rejection, 13 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
@@ -262,7 +262,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 3065f4038c82 | prose 9c7edb2c9896 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #discourse-hooks | rows 0cf4deb9a1a4 | prose 9c7edb2c9896 | confirmed by agent 2026-12-25, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook

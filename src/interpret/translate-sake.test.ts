@@ -68,6 +68,19 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     assert.equal(await ask([text], "zazozon vezuyol."), "yes");
   });
 
+  it("in a question a sake word stays the asker's: the answer is the act's (for-a-sake.md#whose-stake)", async () => {
+    for (const sake of ["thawethom", "thawethom hual", "thawetham", "thawethum blalazun"]) {
+      assert.equal(await ask(["zazozon vowurol."], `zazozon vowurol ${sake}.`), "yes", sake);
+      assert.equal(await ask(["zazozon vowurol vul."], `zazozon vowurol ${sake}.`), "no", sake);
+      assert.equal(await ask(["zazozon vowurol."], `zazozon vozuyel ${sake}.`), "unknown", sake);
+    }
+    assert.equal(await ask(["zazozon vowurol."], "yel zazozon vowurol thobatham."), "yes");
+    assert.equal(await ask(["zazozon vowurol theyomalazun."], "zazozon vowurol thawethom theyomalazun."), "yes");
+    assert.equal(await ask(["zazozon vowurol."], "zazozon vowurol thawethom theyomalazun."), "unknown");
+    // *For whose sake?* asks for the sake itself.
+    assert.equal(await ask(["zazozon vowurol."], "yel zazozon vowurol thawethom blar."), "beyond");
+  });
+
   it("`hual` before it, after a met word, MAY beside it, or a list claim stays left", () => {
     for (const text of ["zazozon hual thawethom vezuyol.", "zazozon vezuyol thawetham hual.", "zazozon thomam vezuyol thawethom.", "zazozon zalazun zal vezuyol thawethom."]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);

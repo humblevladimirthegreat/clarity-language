@@ -7,15 +7,17 @@
  * - R4d decision O-3: *except* (`ul`, `um`) keeps the general claim before it, minus the members the exception names in
  *   the same role: the prior reading's universal or member rule takes `X != M` for each named member `M`, and its
  *   per-member pool terms skip `M`. An exception with no universal or list in that role (a first mention) skips nothing,
- *   and the two readings never clash through it.
+ *   and the two readings never clash through it. After an open one (`um`) the claim only could be so of the members it
+ *   does not name, as an open *every* (row 10).
  */
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
-import { contentKind, isPerson, throughAntecedent, type ListTerm } from "./steps.js";
+import { contentKind, isPerson, throughAntecedent, type ListTerm, type PersonTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
+import { memberRows, membersBeside } from "./translate-members.js";
 import { denies, readingParts } from "./translate-steps.js";
-import { orBounds, pool as poolClaim } from "./translate-conditions.js";
+import { orBounds, pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
 import { correctionOf } from "./translate-answers.js";
@@ -23,7 +25,7 @@ import { readingFrames } from "./translate-frames.js";
 import { closedMark, writeMarks } from "./translate-marks.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
-import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
+import type { Ctx, Literal, Talk, Why, Wrap } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { phraseHookOf } from "./value.js";
@@ -71,18 +73,19 @@ export function exceptionsTo(tr: Translator, prior: ReadingId): { hook: Link; re
 
 /**
  * O-3: the members an exception names against `list`, the universal or list term in one of `prior`'s roles: each named
- * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`.
+ * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`,
+ * and each that a same-role word there names as "a second member" of that role (`ul zazozon abam zalazun.`). A person of the
+ * turn is one of them ({@link personsOf}): "the two sentences never contradict each other" (hooks.md#discourse-hooks).
  */
 export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm): string[] {
-  const claim = tr.byId.get(prior)?.claim;
-  if (!claim) return [];
-  const roles = CLAIM_ROLES.filter((r) => claim.roles[r] === list);
+  const roles = rolesOf(tr, prior, list);
   const out: string[] = [];
   for (const { reading } of exceptionsTo(tr, prior)) {
     for (const role of roles) {
       const t = reading.claim.roles[role];
-      for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
+      for (const m of [...(t?.kind === "list" ? t.members : t ? [t] : []), ...membersBeside(reading.claim, role)]) {
         const x = throughAntecedent(m);
+        if (isPerson(x)) out.push(...personsOf(tr, x, reading));
         if (x.kind !== "thing" || !x.named) continue;
         out.push(name(x.root));
         // The log names them, though a sentence that only names them claims nothing (namesException), so *everyone* asks of them.
@@ -93,31 +96,53 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   return out;
 }
 
+/** Who a person term of `reading` is, as the program writes them: *we* is the speaker and whoever it takes in, the listener among them. */
+function personsOf(tr: Translator, t: PersonTerm, reading: Reading): string[] {
+  const from = tr.people.get(t) ?? reading.id;
+  if (t.kind === "we") return [tr.turnPerson({ kind: "speaker", word: t.word }, "speaker", from), tr.turnPerson(t, "we", from), tr.listener(from)];
+  return [tr.term(t, memberText("form.roleLetter", ROLE.subject), { reading, id: str(reading.id), subst: new Map(), asserted: false, out: [] })];
+}
+
+/** The roles `list` fills in the claim of `prior`. */
+function rolesOf(tr: Translator, prior: ReadingId, list: Term | ListTerm): (typeof CLAIM_ROLES)[number][] {
+  const claim = tr.byId.get(prior)?.claim;
+  return claim ? CLAIM_ROLES.filter((r) => claim.roles[r] === list) : [];
+}
+
+/**
+ * Whether an exception against `list` is open (`um`): "`um …` gives one exception among others"
+ * (discourse-hooks.md#discourse), so of anyone it does not name the claim only could be so, as an open *every* says (row 10).
+ */
+export function openlyExcepted(tr: Translator, prior: ReadingId, list: Term | ListTerm): boolean {
+  const roles = rolesOf(tr, prior, list);
+  return exceptionsTo(tr, prior).some(({ hook, reading }) => hook.values?.["job"] === "exceptOpen" && roles.some((r) => reading.claim.roles[r]));
+}
+
 /** The joins of a list whose items an exception takes out, whichever of them the list means. */
 const NAMING: ReadonlySet<string | undefined> = new Set([SERIES.and, SERIES.orExactlyOne, SERIES.andOr, SERIES.not]);
 
 /**
- * Whether `t` is a name, or one list of them, and so all that an exception takes out: "It takes out only the people or
- * things it names" (hooks.md#discourse-hooks). A set (*except every cat*) and someone no name tells apart are not.
+ * Whether `t` is a name, *I* or *you*, or one list of them, and so all that an exception takes out: "It takes out only the
+ * people or things it names" (hooks.md#discourse-hooks). A set (*except every cat*) and someone no name tells apart are
+ * not, and *we* is one against `everyone` alone: whether it takes in a member of a list is open.
  */
-function onlyNames(t: Term): boolean {
-  if (t.kind === "list") return t.members.length > 0 && t.parts.length === 1 && !t.bound && NAMING.has(t.values["series"]) && t.members.every((m) => m.kind !== "list" && onlyNames(m));
+function onlyNames(t: Term, everyone: boolean): boolean {
+  if (t.kind === "list") return t.members.length > 0 && t.parts.length === 1 && !t.bound && NAMING.has(t.values["series"]) && t.members.every((m) => m.kind !== "list" && onlyNames(m, everyone));
   const x = throughAntecedent(t);
-  return x.kind === "thing" && x.named;
+  return isPerson(x) ? x.kind !== "we" || everyone : x.kind === "thing" && x.named;
 }
 
 /**
  * O-3: why a claim about a set or a list has no row: a later `ul` or `um` takes out of it a phrase that {@link excepted}
  * does not read whole (one with a hook of its own, *except Azozon, or rather Alazun*, among them), or an item of a list whose rules take none out (*or*, a denial), so the claim as it was said holds
- * of some it no longer does. *Everyone* says nothing of a person of the turn, so *except me* takes out nobody it names.
+ * of some it no longer does.
  */
 export function unreadException(tr: Translator, prior: Reading): Why | undefined {
   const reads = (list: ListTerm, t: Term): boolean => {
     const { series } = list.values;
-    if (series === SERIES.everythingBut && isPerson(throughAntecedent(t))) return true;
-    if (!onlyNames(t)) return false;
+    if (!onlyNames(t, series === SERIES.everythingBut)) return false;
     const out = new Set(excepted(tr, prior.id, list));
-    return series === SERIES.and || series === SERIES.everythingBut || !list.members.map(throughAntecedent).some((m) => m.kind === "thing" && m.named && out.has(name(m.root)));
+    return series === SERIES.and || series === SERIES.everythingBut || !list.members.map(throughAntecedent).some((m) => (isPerson(m) ? personsOf(tr, m, prior) : m.kind === "thing" && m.named ? [name(m.root)] : []).some((x) => out.has(x)));
   };
   for (const { hook, reading } of exceptionsTo(tr, prior.id)) {
     for (const role of CLAIM_ROLES) {
@@ -262,12 +287,29 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
       const command = force?.values["series"] === SERIES.rankMore || force?.values["series"] === SERIES.not;
       if (([SERIES.everythingBut, SERIES.equalRank, SERIES.andOr, SERIES.anythingBut] as readonly string[]).includes(series) || ((series === SERIES.inOrder || series === SERIES.rankLess) && (!to || command))) out.used.push(l);
       else if ((series === SERIES.inOrder || series === SERIES.rankLess) && to && answerable(to)) {
+        const sign = series === SERIES.inOrder ? 1 : -1;
+        const view = viewOver(tr, to);
+        // A *no* that says what holds instead has no row inside a view, nor has an answer to a claim whose view has none.
+        if (view === "noRow" || (view && sign < 0 && correctionOf(tr, reading, to))) continue;
         out.used.push(l);
-        out.answer = { to, sign: series === SERIES.inOrder ? 1 : -1 };
+        out.answer = { to, sign, view };
       }
     }
   }
   return out;
+}
+
+/**
+ * The view or the imagined scene a bare statement keeps from a sentence before it ("Your later statements with no channel
+ * of their own", word-reach.md#past-the-period). A verdict answers the sentence as it was said, so it stays in there too.
+ */
+function viewOver(tr: Translator, to: Reading): Wrap | "noRow" | undefined {
+  const carried = to.links.find((l) => l.kind === "carriedFrame" && (l.key === "carry:holder" || l.key === "carry:notional"));
+  if (!carried) return undefined;
+  // Where the statement itself was left out, the reading that set the view still has it, without what else it claims.
+  const set = carried.to ? tr.wraps.get(carried.to) : undefined;
+  const wrap = tr.wraps.get(to.id) ?? (set?.kind === "view" ? { kind: set.kind, holder: set.holder, ...(set.scene ? { scene: set.scene } : {}) } : undefined);
+  return wrap ?? "noRow";
 }
 
 /**
@@ -287,23 +329,24 @@ function checkedBack(tr: Translator, to: Reading): Reading | undefined {
  * T takes the answer's own constants under `ao` (row 14; its witness lines are the answer's) and its kind under `uo`.
  * A negative body ({@link negativeBody}) flips the sign, with T the claim with its denied item. A *no* whose speaker
  * says what holds instead ({@link correctionOf}) denies T as it was asked and no case of it: `holds(corrected(T)) :- on(Id).`
+ * Inside a view the answered sentence keeps ({@link viewOver}), T is claimed or denied there.
  * R4d decision O-1: `xahom` between two plain claims adds row 10's `holds(cause(Prior, Next)) :- on(Id).`
  */
 export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: string[]): void {
   if (talk.withdraws) tr.withdrawn.add(talk.withdraws);
   if (talk.answer) {
-    const { to } = talk.answer;
+    const { to, view } = talk.answer;
     // A negative body: `yaol` asserts it (the item denied), `yuol` its denial (the item).
     const negative = negativeBody(to.claim);
     const sign = negative ? -talk.answer.sign : talk.answer.sign;
     if (sign > 0) for (const f of to.frames) if (f.key === "slot:newMember" && f.hosted) tr.newMembers.add(f.hosted);
     const had = tr.witnesses.get(to.id);
-    const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0, out };
+    const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0 && (view ? "held" : true), out, ...(view ? { wrap: view } : {}) };
     const { text: t, claim } = negative ? tr.substituted(to.claim, negative, negative.members[0]!, ctx) : { text: tr.claim(to.claim, ctx), claim: to.claim };
     const instead = sign < 0 && !negative ? correctionOf(tr, reading, to) : undefined;
     // Row 34's rule for the verdict's sign, or for a *no* its speaker corrects; one on a statement clashes with it.
     const when = instead ? (tr.readings.includes(to.id) ? "correctedStatement" : "corrected") : sign > 0 ? "positive" : "negative";
-    for (const r of filledRules(34, { when, values: { T: t, To: str(to.id) } })) tr.rule(ctx, r.head, r.body, r.kind);
+    for (const r of filledRules(34, { when, values: { T: t, To: str(to.id) }, wrap: (x) => tr.w(ctx, x) })) tr.rule(ctx, r.head, r.body, r.kind);
     if (instead) tr.corrected.set(`corrected(${t})`, { claim, reading: to.id, by: instead.id });
     else poolClaim(tr, reading, t, claim, sign);
     const lines = tr.witnesses.get(to.id);
@@ -353,6 +396,7 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
   if (inline) {
     tr.rule(ctx, e2, []);
     poolClaim(tr, content, e2, content.claim, 1);
+    secondClause(tr, content, e2, ctx);
   }
   tr.rule(ctx, `while(${e1},${e2})`, []);
 }
@@ -570,7 +614,8 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
 
 /**
  * Writes `node`'s rules into `ctx.out` under the outer reading's `on(Id)` (`ctx.id`), as {@link clauseList} says. `keys`
- * names each *or* list for its item slots and its `some(..)`: the outer reading's id for the outermost, its own after.
+ * names each *or* list and each whole-list denial, a clause's own among them, for its item slots and its markers: the
+ * outer reading's id for the first, its own after.
  */
 export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>, deny = false): true | Why {
   if (node.kind === "clause") {
@@ -583,7 +628,7 @@ export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: R
     }
     const able = clauseAbility(tr, m);
     if (able && "reason" in able) return able;
-    const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}) };
+    const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}), keyOf: (list) => orKey(list, ctx, keys) };
     const ok = tr.body(m, readingFrames(m), at);
     if (able && ok === true && !gone.has(m.id)) noteAbility(tr, m.claim, able, at);
     return ok;
@@ -628,6 +673,7 @@ function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: C
   const slot = `i(${key},${k})`;
   tr.slots.set(slot, { reading: reading.id, claim });
   poolClaim(tr, reading, text, claim, node.denial ? -1 : 1);
+  if (!node.denial) memberRows(tr, reading, text, claim, at);
   return { text, slot, sign: node.denial ? -1 : 1 };
 }
 

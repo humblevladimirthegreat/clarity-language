@@ -20,14 +20,14 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #evidentiality: 1 rejection, 5 overlay rows, 22 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
+- #evidentiality: 1 rejection, 5 overlay rows, 23 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts)
 - #hand-depth: 2 rejections, 1 pair-table rule, 18 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #source: 8 grammar row cites (src/grammar/)
-- #forecast: 15 grammar row cites (src/grammar/)
-- #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 26 grammar row cites (src/grammar/)
+- #source: 9 grammar row cites (src/grammar/)
+- #forecast: 22 grammar row cites (src/grammar/)
+- #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 28 grammar row cites (src/grammar/)
 - #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 30 grammar row cites (src/grammar/)
-- #deduction: 18 grammar row cites (src/grammar/)
+- #deduction: 19 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- evidentiality.md
@@ -42,7 +42,7 @@ English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it wil
 <a id="content-readings"></a>
 <!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). You heard it yourself → LIVE (`zalazun thugem vozuyel.`); you were told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act → a `/v/` verb. Nothing is behind the claim → MAY; you can't name the channel → leave the channel word out; a feeling → not INTUITION; what a schedule says → PLAN; a tale → not a report. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #evidentiality | rows 4b523ff08d77 | prose 13d4e3232e2c | confirmed by agent 2026-12-25, prose unchanged
+stamp: #evidentiality | rows 95d257ac9662 | prose 13d4e3232e2c | confirmed by agent 2026-12-25, prose unchanged
 rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential

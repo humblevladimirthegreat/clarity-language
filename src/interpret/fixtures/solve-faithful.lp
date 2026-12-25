@@ -190,6 +190,7 @@ member(ls("t:0.7",z),alazu,2).
 any(X) :- named(X).
 any(X) :- holds(isa(X,K)).
 named(else).
+any(sp("a")).
 named(ahela).
 any(nm("t:0.6",z1)).
 any(nm("t:0.6",z2)).

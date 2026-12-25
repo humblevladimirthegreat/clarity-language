@@ -1,17 +1,18 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { isPlaceHook } from "./translate-at-place.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
-import { excepted, resumedDetails } from "./translate-links.js";
+import { excepted, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
-import { type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
+import { listKey, type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { detailNumber, phraseHookOf, wordValue } from "./value.js";
@@ -100,7 +101,8 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (!list || (!instance && !ranged) || (instance && instance.kind !== "thing")) return { construction: f.construction, key: f.key, reason: "noRow" };
   const owners = instance ? kindOwners(claim, instance, frames, ctx) : [];
   if (!owners) return { construction: f.construction, key: f.key, reason: "noRow" };
-  const open = !closed && !ranged;
+  // Row 42: after an open exception (`um`) to a set, others may be excepted too, so of the rest it only could be.
+  const open = (!closed && !ranged) || [list, frames.universalToo?.hosted].some((l) => l && openlyExcepted(tr, reading.id, l));
   // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
   if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
@@ -121,6 +123,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
   const premise = setPremise(tr, ranged, k, list, ctx);
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
+  if (ranged?.row === 89) tr.fromRow({ ...ctx, choice: false, gate: undefined }, 89, { when: "label", values: { "C[X]": premise, "L[X]": domainLabel(tr, ranged, list, ctx) } });
   // Row 88: with no kind the set is everyone, named or not (`everyone`).
   if (ranged?.row === 88) body.push({ atom: "any(X)" });
   else body.push({ atom: `holds(${isa})`, premise: isa });
@@ -271,6 +274,7 @@ function boundClaim(tr: Translator, bound: UniversalSetOf<92>, list: Term, ctx: 
   // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
   const hook = writtenAs(bound.join, bound.relation);
   const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [hook], values: {}, hosted: bound.landmark };
+  if (isPlaceHook(detail)) tr.places.add(tr.detail(detail, { ...ctx, asserted: false }));
   return tr.claim({ roles: { subject: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }
 
@@ -283,9 +287,42 @@ const PERSONS: ReadonlySet<Term["kind"]> = new Set(["speaker", "listener", "we"]
  * the member, the event the set's whole term names.
  */
 function domainClaim(tr: Translator, domain: UniversalSetOf<89>, list: Term | undefined, ctx: Ctx): string {
-  const verb: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, details: [] };
-  const roles: Claim["roles"] = { ...(domain.party ? { subject: domain.party } : {}), ...(list ? { [domain.part]: list } : {}) };
-  return tr.claim({ verb, roles, predicate: [], details: [] }, { ...ctx, asserted: false });
+  return tr.claim(eventClaim(domain, list), { ...ctx, asserted: false });
+}
+
+/** The claim that `who` has their part in a role compound's event; with no `who`, the event alone. */
+function eventClaim(event: NonNullable<ReturnType<typeof roleEvent>>, who: Term | undefined, details: Detail[] = []): Claim {
+  const verb: Term = { kind: "thing", head: event.word, root: event.root, named: false, details: [] };
+  const roles: Claim["roles"] = { ...(event.party ? { subject: event.party } : {}), ...(who ? { [event.part]: who } : {}) };
+  return { verb, roles, predicate: [], details };
+}
+
+/**
+ * Row 89's label rule where the label itself is claimed (`zalazun gwuzowurol.`): it "says only that they do it"
+ * (roles.md#saying-someone-does-it), so its act holds where the label does, `holds(C) :- holds(L)`. `said` is the claim's
+ * text and `one` the claim the act is matched as, its subject a member's own term where `ctx` puts the member in the list's place.
+ */
+export function labelAct(tr: Translator, reading: Reading, claim: Claim, said: string, ctx: Ctx, one: Claim = claim): void {
+  const [label] = claim.predicate;
+  const who = claim.roles.subject;
+  if (claim.verb || claim.predicate.length !== 1 || label?.kind !== "thing" || !who || !one.roles.subject || ctx.wrap || reading.id === tr.options.asked) return;
+  const event = label.details.length === 1 && !label.frames?.length ? roleEvent(label.details[0]!) : undefined;
+  // With a party the word says who knows them, sees them (`gwedanam blazozon`), which the set's own rule reads.
+  if (!event || event.party) return;
+  const act = tr.claim(eventClaim(event, who, claim.details), { ...ctx, asserted: false });
+  tr.fromRow({ ...ctx, choice: false, gate: undefined }, 89, { when: "label", values: { "C[X]": act, "L[X]": said } });
+  poolClaim(tr, reading, act, eventClaim(event, one.roles.subject, one.details), 1);
+}
+
+/**
+ * Row 89's `L[X]`: the claim that says the set's own label of X (`zalazun gwedanam blazozon.`, with `X` for the name),
+ * written as the translator writes it stated plainly. A role compound on `/ɡ/` "says only that they do it"
+ * (roles.md#saying-someone-does-it), so whoever has the label is in the event the set is named by, `C[X]`.
+ */
+function domainLabel(tr: Translator, domain: UniversalSetOf<89>, list: Term, ctx: Ctx): string {
+  const { role: _role, ...values } = domain.label.values;
+  const kind: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, values, details: [{ ...domain.label, values }] };
+  return tr.claim({ roles: { subject: list }, predicate: [kind], details: [] }, { ...ctx, asserted: false });
 }
 
 /**
@@ -322,11 +359,12 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   if (inner.series === SERIES.not && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notNeither(tr, reading, claim, denial, ctx);
   if (inner.series === SERIES.and && inner.ending === ENDING.concrete && denial.members.length === 1) return notOnly(tr, reading, claim, denial, ctx);
   if (inner.series !== SERIES.and || inner.ending === ENDING.resume) return noJoinRow("joinSeries:not");
+  const key = listKey(ctx, denial);
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
-    tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim, text: item.text });
+    tr.slots.set(`i(${key},${i + 1})`, { reading: reading.id, claim: item.claim, text: item.text });
   });
-  tr.fromRow(ctx, 4, { values: { Id: ctx.id }, items: denial.members.length, wrap: (t) => tr.w(ctx, t) });
+  tr.fromRow(ctx, 4, { values: { Id: key }, items: denial.members.length, wrap: (t) => tr.w(ctx, t) });
   return true;
 }
 

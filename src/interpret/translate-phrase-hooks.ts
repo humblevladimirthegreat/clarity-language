@@ -13,6 +13,8 @@ import type { LexWord } from "../parse/types.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { thing } from "./read-context.js";
 import { claimTerms, plainView, replaceTerm, termDetails } from "./translate-helpers.js";
+import { measures } from "./translate-margin.js";
+import { withoutMembers } from "./translate-members.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
@@ -104,6 +106,11 @@ function hookedPlaces(claim: Claim): Place[] {
   return [...out.values()];
 }
 
+/** The claim that a verb was to be done instead of, without the words after the hook that measure the verb done in its place (`zazozon vowurol el vozuyel hruwul.`: it is the sitting that fell short). */
+function withoutLaterMeasures(claim: Claim, hook: Detail): Claim {
+  return hook.values["part"] === ROLE.verb ? { ...claim, details: claim.details.filter((d) => !(measures(d) && at(d.words[0]) > at(hook.words[0]))) } : claim;
+}
+
 /** The claim about each member of its *and* lists, since what holds of a list's members is denied of each; undefined with a list no denial distributes. */
 function eachMember(tr: Translator, claim: Claim): Claim[] | undefined {
   const list = claimTerms(claim, false).find((t) => t.kind === "list");
@@ -145,7 +152,10 @@ export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, c
   used.flatMap((p) => p.hooks.filter((h) => !replaces(h))).forEach((h, i) => tr.beside.set(h.hosted!, `h${i + 1}`));
   const out: HookedClaim[] = all(said);
   used.forEach((p, i) => {
-    const denied = p.hooks.some(replaces) ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: p.alone! }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
+    // The hook replaces A alone, and a same-role word before or after it "still relates its phrase to A"
+    // (same-role-words.md#same-role-words), so what the word says of its B is no part of what is denied of A.
+    const replacing = p.hooks.find(replaces);
+    const denied = replacing ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: (c) => p.alone!(withoutMembers(withoutLaterMeasures(c, replacing), replacing.values["part"])) }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
     // A denial left out leaves the hook dropped, though its B is said.
     if (!denied || !denied.every((c) => c !== undefined)) return;
     for (const claim of denied.flat()) out.push({ claim, denied: true });

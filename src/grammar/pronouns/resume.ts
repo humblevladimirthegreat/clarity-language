@@ -65,21 +65,29 @@ export const grammar = {
             keys: "`anaphor:content`, a `/v/` resume whose antecedent is a noun",
             anchors: "`resume-sense.md#resuming-in-a-different-role`",
             program:
-              "The claim's functor is the verb of the reading whose claim holds the noun, so T is that action with this clause's own roles (`zazozon vehohel. zalazun vazozor.`: `ehohe(z(alazu))`), and `holds(involving(T, E)) :- holds(T), on(Id).`, E the noun's referent (`azozo`), in no role, since the page names none (*do the same to / with it*). Left: an antecedent sentence with no verb, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+              "The claim's functor is the verb of the reading whose claim holds the noun, so T is that action with this clause's own roles (`zazozon vehohel. zalazun vazozor.`: `ehohe(z(alazu))`), and `holds(involving(T, E)) :- holds(T), on(Id).`, E the noun's referent (`azozo`), in no role, since the page names none (*do the same to / with it*). An action that is an *and* list of plain verbs is taken again verb by verb, on an open join, and after *instead* the verb is the one after the hook. Left: an antecedent sentence with no verb, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
           },
         },
         {
           fn: "recastUnderwayOf",
-          rules: [{ head: "holds(sameevent(T, E))", body: ["holds(T)", "on(Id)"], kind: "holds" }],
+          rules: [
+            { when: "event", head: "holds(sameevent(T, E))", body: ["holds(T)", "on(Id)"], kind: "holds" },
+            // "On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it" (predication.md#in-progress).
+            { when: "act", head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" },
+          ],
           table: {
             row: 83,
             title: "A verb recast on `/ɡ/` is in the middle of that same event",
             keys: "`anaphor:content`, a `/ɡ/` resume whose antecedent is a verb",
             anchors: "`resume-sense.md#resuming-in-a-different-role`",
             program:
-              "T stays the event root on `/ɡ/`, `isa(X, K)` (predication.md#in-progress), and `holds(sameevent(T, E)) :- holds(T), on(Id).`, E the resumed verb's own plain claim term (`zalazun vowurol. zazozon gowuror.`: `sameevent(isa(azozo,owuro),owuro(z(alazu)))`). Left: a resumed reading with no plain claim term, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+              "T stays the event root on `/ɡ/`, `isa(X, K)` (predication.md#in-progress), and `holds(sameevent(T, E)) :- holds(T), on(Id).`, E the resumed verb's own plain claim term (`zalazun vowurol. zazozon gowuror.`: `sameevent(isa(azozo,owuro),owuro(z(alazu)))`). `holds(M) :- holds(T), on(Id).` beside it, `M` the act with this clause's doer (`owuro(z(azozo))`): who is in the middle of it does it, unless a word grades the `/ɡ/` word. With a list of people each member has both rules, and a list closed on `-l` denies the act of everyone else. Left: a resumed reading with no plain claim term, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
           },
         },
+      ],
+      truth: [
+        { says: "{A} {P}. {B} {A:v:r}.", line: 82, truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "involves", who: "A", claim: { does: "P", who: "B" } }] }, cite: { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "English uses a longer phrase for this (*do the same with him*, *of that kind*) instead of *he* / *him*." } },
+        { says: "{A} {P}. {B} {P:g:r}.", line: 83, truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "underWay", claim: { does: "P", who: "B" } }] }, cite: { anchor: "predication.md#in-progress", quote: "On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it." } },
       ],
       status: "allowed",
       cite: [

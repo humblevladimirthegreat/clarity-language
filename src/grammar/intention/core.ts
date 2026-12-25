@@ -54,6 +54,11 @@ export const grammar = {
           program: "`holds(W(T)) :- on(Id).` and no `holds(T)`: the intention claims no act. `W` is `plan`, `want` or `decision` by the key (`ZONE_INTENTIONS`; `zazozon thagom vowurol.`: `plan(owuro(z(azozo)))`), and the word goes to `Translation.notes`. A question with one is asked inside its wrap (`prepare` in `solve.ts`); with a force word (`yel zawan vowurol thagom.`) it asks the listener's, and stays left. The slot is `translate-holder.ts`'s, the wrap `wrapOf`'s. Beside `uom` and its stance (row 63, `zazozon vowurol uom thebam thagom.`) the intention is written the same way, and the mark against the stance needs the act. Attempt, a second intention, any other frame beside it, a carried holder, and a list claim stay left",
         },
       },
+      truth: [
+        { says: "{A} {P} thagom.", truth: { fact: "planned", claim: { does: "P", who: "A" } }, cite: { anchor: "intention.md#plan", quote: "The plan stays yours when someone else does the act: `zazozon thagom vowurol` is *I plan for Azozon to walk*." } },
+        { says: "{A} {P} thalom.", truth: { fact: "wanted", claim: { does: "P", who: "A" } }, cite: { anchor: "want-and-decide.md#want", quote: "The sentence then says you want the act, not that the act happens." } },
+        { says: "{A} {P} thogem.", truth: { fact: "decided", claim: { does: "P", who: "A" } }, cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Like PLAN, it is yours when nothing else is marked, and it does not say the act happens." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "intention.md#plan", quote: "For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**." },

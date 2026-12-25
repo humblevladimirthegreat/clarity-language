@@ -27,7 +27,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #rank-joins: 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 24 grammar row cites (src/grammar/)
+- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 26 grammar row cites (src/grammar/)
 - #route-ao: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #rank-single-standalone: 19 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
@@ -89,9 +89,9 @@ Plain rank `zol` goes in the same place as the tie, and there the order of the n
 **Compare with:** *more / most* and *less / least* use `o`{data-form=parser.JOIN_SERIES.rankMore} / `uo`{data-form=parser.JOIN_SERIES.rankLess} plus the same shared adjective ([comparatives](/comparatives)).
 
 ### *Everything but*, *last first*, *anything but these* {#invert-u-stacks}
-<!-- Agent summary: a leading `u`{data-form=parser.JOIN_SERIES.not} inverts the vowel after it. `ua`{data-form=parser.JOIN_SERIES.everythingBut} (invert add) = *everything but* the listed (`zedudal zogudal zual`); `ue`{data-form=parser.JOIN_SERIES.anythingBut} (invert menu) = *anything but* the listed, a free choice outside the list (`zedudal zogudal zuel`); `uo`{data-form=parser.JOIN_SERIES.rankLess} (invert rank) = the ranking reversed, *A after B after C*, last first (`zazozon zalazun zahelan zuol`; with `zol` the first name ranks highest). `zuol` + a SHARED adjective = *less … than* (`zazozon zalazun zuol gamahum.` = Azozon is less challenging than Alazun). What *everything* / *anything* ranges over = context, or a SHARED `/ɡ/` that names the kind (`zual gogozel` = every cat). Endings: *optional* = plain `…em` only; on `ue`{data-form=parser.JOIN_SERIES.anythingBut}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open (`zedudal zogudal zuem`). As two-vowel joins, the stacks take no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (joins#join-endings). Near miss: plain `u`{data-form=parser.JOIN_SERIES.not} = *not* / *none of* the listed (`zedudal zogudal zul` = neither tea nor coffee), not an invert stack. -->
+<!-- Agent summary: a leading `u`{data-form=parser.JOIN_SERIES.not} inverts the vowel after it. `ua`{data-form=parser.JOIN_SERIES.everythingBut} (invert add) = *everything but* the listed (`zedudal zogudal zual`); `ue`{data-form=parser.JOIN_SERIES.anythingBut} (invert menu) = *anything but* the listed, a free choice outside the list, the listed items ruled out (`zedudal zogudal zuel`); `uo`{data-form=parser.JOIN_SERIES.rankLess} (invert rank) = the ranking reversed, *A after B after C*, last first (`zazozon zalazun zahelan zuol`; with `zol` the first name ranks highest). `zuol` + a SHARED adjective = *less … than* (`zazozon zalazun zuol gamahum.` = Azozon is less challenging than Alazun). What *everything* / *anything* ranges over = context, or a SHARED `/ɡ/` that names the kind (`zual gogozel` = every cat). Endings: *optional* = plain `…em` only; on `ue`{data-form=parser.JOIN_SERIES.anythingBut}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open (`zedudal zogudal zuem`). As two-vowel joins, the stacks take no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (joins#join-endings). Near miss: plain `u`{data-form=parser.JOIN_SERIES.not} = *not* / *none of* the listed (`zedudal zogudal zul` = neither tea nor coffee), not an invert stack. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #invert-u-stacks | rows 7a12f40108f7 | prose 34e81897359d | confirmed by agent 2026-12-22, prose unchanged
+stamp: #invert-u-stacks | rows 6f0a4db37c9d | prose 780cba8b6416 | confirmed by agent 2026-12-25, prose changed
 rows: 2 (src/grammar/joins/structure.ts)
 form uo / ue | set parser.JOIN_SERIES
 row joinSeries.rankLess | word | allowed
@@ -104,7 +104,7 @@ row joinSeries.anythingBut | word | allowed
   slot: root anythingBut {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:anythingBut
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
-  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
+  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
   accept: zedudal zogudal zuel
   teach: zedudal zogudal zuel ; zedudal zogudal zuem
   reject: zedudal zogudal zuer (stackedJoinResume)
@@ -135,6 +135,8 @@ You already know *everything but* (`ua`{data-form=parser.JOIN_SERIES.everythingB
 > [z-tea | z-coffee | z-anything-but]
 >
 > "anything but tea and coffee"
+
+`ue`{data-form=parser.JOIN_SERIES.anythingBut} also rules the listed items out, while `ua`{data-form=parser.JOIN_SERIES.everythingBut} says nothing about them: after *anything but tea and coffee*, neither tea nor coffee will do.
 
 Which things *everything* or *anything* covers comes from context, or from a [SHARED](list-structure.md#a-word-for-the-whole-list) `/ɡ/` that names the kind. SHARED is a word right after the join word: *every cat* is `zual gogozel`.
 

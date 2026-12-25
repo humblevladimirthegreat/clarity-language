@@ -375,3 +375,21 @@ describe("translate: a group as an item of an *or* list or a denial (scope-islan
     assert.equal(await ask(neither, "zalazun veruvol xal zahelan vowurol xul zazozon vowurol."), "unknown");
   });
 });
+
+describe("translate: a clause's own list beside a clause list's other lists (joins.md#clause-joins)", () => {
+  const GROUP = "zazozon vowurol xel zalazun vowurol xam zalazun vozuyel vezuvel";
+
+  it("a verb list after an *either … or* group is chosen apart from it", async () => {
+    assert.equal(await ask([`${GROUP} vel.`], "zalazun vozuyel."), "unknown");
+    assert.equal(await ask([`${GROUP} vel.`], "zalazun vezuvel."), "unknown");
+    // The closed list shuts out Alazun's walking, so it is Azozon who walks.
+    assert.equal(await ask([`${GROUP} vael.`], "zazozon vowurol."), "yes");
+  });
+
+  it("a denied verb list after the group is denied apart from it", async () => {
+    for (const denied of ["vel vul", "val vul"]) assert.equal(await ask([`${GROUP} ${denied}.`], "zazozon vowurol."), "unknown", denied);
+    const both = "zazozon vowurol vozuyel val vul xam zalazun vowurol vozuyel val vul.";
+    assert.equal(await ask([both], "zalazun vowurol vozuyel val vul."), "yes");
+    assert.equal(await ask([both, "zalazun vowurol."], "zalazun vozuyel."), "no");
+  });
+});

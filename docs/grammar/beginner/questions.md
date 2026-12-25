@@ -26,7 +26,7 @@ Sections named by data:
 - #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 45 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 11 grammar row cites (src/grammar/)
 - #fill-all: 16 grammar row cites (src/grammar/)
-- #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 28 grammar row cites (src/grammar/)
+- #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 29 grammar row cites (src/grammar/)
 - #embedded-whether: 9 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
@@ -390,7 +390,7 @@ A blank can also stay where its word sits in a statement, after a known word: `y
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y`{data-form=form.roleLetter.act} + two vowels + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (firm) or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol` *Yes, but partly no*). `yaol` as its own turn after your own statement backs it up (`zazozon vowurol. yaol.`). Check-back: `yel yaol` after a statement = *…, right?*; soft `yem yaol` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows 335bbd0c42fd | prose 3a837d75e8e7 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #polar-particle | rows 7e91424d9bba | prose 3a837d75e8e7 | confirmed by agent 2026-12-25, prose unchanged
 rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed

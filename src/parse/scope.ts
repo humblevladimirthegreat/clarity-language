@@ -562,17 +562,23 @@ function rolePhrases(clause: Clause): NpCoord[] {
 const NO_BLANKS: ReadonlySet<LexWord> = new Set();
 
 /**
- * An `/h/` word with a frame reading of its own (FORMER, RESIDUE, an ability word …), or an as-of word, which sets
- * whose-now (as-of.md#as-of-ledger): never an occasion.
+ * An `/h/` word that is never an occasion: one with a frame reading of its own (FORMER, RESIDUE, an ability word …), an
+ * as-of word, which sets whose-now (as-of.md#as-of-ledger), or a word made from no lexicon root, a number or a bare
+ * join-relation (`hrawul` *barely*, `han` *including*), since an occasion's word is made from one
+ * (restrictors.md#only-when-never-hal). With its `/b/` such a word is a longer unit, which can be an occasion
+ * (more-occasions.md#occasions-vs-a-dependent-when).
  */
 function isHFrameWord(unit: Unit | undefined): boolean {
   if (unit?.kind !== ROLE.adverb || unit.unit.word.pos !== ROLE.adverb) return false;
-  return isAsOfOverlay(unit.unit.word) || wordFrames(unit.unit, undefined, NO_BLANKS).length > 0;
+  const { word, hosted } = unit.unit;
+  if (!hosted && (word.family.kind === "number" || word.family.kind === "joinMarker")) return true;
+  return isAsOfOverlay(word) || wordFrames(unit.unit, undefined, NO_BLANKS).length > 0;
 }
 
 /**
- * The `/h/` restrictors right after an `/h/` frame word: no occasion list, since the frame word ends the run before it
- * starts (`helam hual`, FORMER over *always*), so the gloss reads the restrictor bare.
+ * The `/h/` restrictors right after an `/h/` frame word or one with no lexicon root: no occasion list, since that
+ * word ends the run before it starts (`helam hual`, FORMER over *always*; `hrawul hual`, *barely* and *always*), so the
+ * gloss reads the restrictor bare.
  */
 export function unlistedAfterFrameWord(units: readonly Unit[]): LexWord[] {
   return units.flatMap((unit, k) => {
@@ -589,7 +595,7 @@ function isHRestrictor(unit: Unit | undefined): boolean {
 /**
  * Each `/h/` restrictor's occasion list: the unbroken run of occasion words on `/h/` right before it, which it ends the
  * way a join word ends a list (restrictors.md#only-when-never-hal). A word of another role, an earlier restrictor, or an
- * `/h/` frame word (`isHFrameWord`: FORMER, RESIDUE, an as-of word …) ends the run: that word keeps its own reading and
+ * `/h/` frame word (`isHFrameWord`: FORMER, RESIDUE, an as-of word, *barely* …) ends the run: that word keeps its own reading and
  * pairs with the restrictor by text order (residue-and-former.md#former-climate). `lead` is the `/h/` word a list's join
  * shares right before the units (a verb list's shared units, `… val herulal hal`), which starts the first unit's run
  * as any unit before it would (enforce-structure.ts `enforceListRestrictors`).

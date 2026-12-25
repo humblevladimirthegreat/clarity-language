@@ -2,7 +2,7 @@
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { match, type TermSite } from "./match.js";
 import { splitAtom } from "./solve-clingo.js";
-import { type StepLexicon } from "./steps.js";
+import type { ListTerm, StepLexicon } from "./steps.js";
 import type { ConditionItems } from "./translate-condition-items.js";
 import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
 import type { LexWord } from "../parse/types.js";
@@ -69,7 +69,7 @@ export type LinkNote = Link & { construction: string };
  * R4d: the links a reading's rows used with no term of their own, a polar word's verdict, *therefore*'s prior reading, and
  * the reading a withdrawing hook takes back (O-2).
  */
-export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1 }; therefore?: ReadingId; withdraws?: ReadingId };
+export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1; /** The view or scene the answered sentence is said in. */ view?: Wrap | undefined }; therefore?: ReadingId; withdraws?: ReadingId };
 
 /**
  * A term in the program and the claim it stands for: the matcher's input for a question asked of the answer set. A slot
@@ -219,7 +219,9 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
+/** The key of a claim's *or* list or whole-list denial in its item slots and markers: the reading's id, or its own beside a clause list's other lists. */
+export const listKey = (ctx: Ctx, list: ListTerm): string => ctx.keyOf?.(list) ?? ctx.id;
 /**
  * A closed `zual` a hinge runs over one member at a time, with no leftovers: its list, its kind (undefined for
  * *everything*), its kind word, and the variable its rules write the member as. A clause has one, or two (`X` and `Y`).

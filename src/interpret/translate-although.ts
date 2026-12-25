@@ -15,7 +15,7 @@
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
-import { condition, heldOff, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
+import { condition, heldOff, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -95,6 +95,7 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   }
   tr.rule(ctx, w(h.text), []);
   if (!named && !even) tr.rule(ctx, w(condText), []);
+  if (cond && !even) secondClause(tr, cond, condText, ctx);
   if (may) {
     // MAY right before `thezem` hedges only the marker, as R4b-5's MAY right before *because* hedges only the link.
     tr.rule(ctx, `may(${marker})`, []);

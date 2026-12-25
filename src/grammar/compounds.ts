@@ -77,6 +77,9 @@ export const grammar = {
           program: "`head(C, H).` facts and the generic widen rule; it runs only from compound to head",
         },
       },
+      truth: [
+        { says: "{A} godozex{K:}.", truth: { all: [{ isA: "K", who: "A" }, { fact: "labelled", claim: { isA: "K", who: "A" } }] }, cite: { anchor: "compounds.md#two-roots-one-word", quote: "The last root is the kind of thing, and the root before `x` specifies it, by its field or by an extra label." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "compounds.md#two-roots-one-word", quote: "In Ageben you write both roots in one word and put `x` between them." },
@@ -169,6 +172,10 @@ export const grammar = {
             program: "Beside row 80's term, under each bid's `on(Id)`: `holds(narrowed(N)) :- holds(bid(W, V, N)), holds(bid(X, U, M)), M < N.` and `holds(limit(V)) :- holds(bid(W, V, N)), not holds(narrowed(N)).`, so the lesser of two parties' bids is the shared limit (`azozoxan. alazuxen.`: `limit(front)`), and a later, lower bid narrows it while a higher one leaves it (`azozoxan. alazuxen. azozoxun.`: `limit(close)`; `azozoxen. alazuxan.`: `limit(front)`). Left: the log's conversations are not told apart, so a bid before a goodbye still counts after it",
           },
         },
+      ],
+      noTruth: [
+        { why: "A bid is an offer of the speaker's own time, made with a greeting or a call. An offer is made or not made, and is not true or false.", line: 80 },
+        { why: "The least bid is the limit the talkers keep to in their own talk. It is agreed by the bids and claims nothing of the world.", line: 81 },
       ],
       status: "allowed",
       cite: [

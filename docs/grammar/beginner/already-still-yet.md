@@ -22,7 +22,7 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
-- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 52 grammar row cites (src/grammar/)
+- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 56 grammar row cites (src/grammar/)
 - #ever-never: 11 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- already-still-yet.md
@@ -35,7 +35,7 @@ You say how far a change has come by now with four words, for *already*, *still*
 ### How far a change has come {#stage-of-change}
 <!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} could change back, or you do not know (default); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w`{data-form=form.roleLetter.nextDescriber} in place of the word's own role letter; this is the general rule for mood words (how things stand, how you know): on their own letter they cover the clause, on `/w/` only the next adjective: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). Nothing goes in `/b/` right after any of the four: a noun or a name there (*five dogs*, *Alazun*) = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stage-of-change | rows 2a9a89cbe12b | prose 4b2a1b0877cb | confirmed by agent 2026-12-25, prose unchanged
+stamp: #stage-of-change | rows 52e52a5cadf4 | prose 4b2a1b0877cb | confirmed by agent 2026-12-25, prose unchanged
 rows: 15 (src/grammar/residue/phase.ts)
 form havel / wavel = already.lasting | job alreadyLasting | set overlay.phasal
 form havem / wavem = already | job already | set overlay.phasal
@@ -64,7 +64,7 @@ row overlay.already.adverb | word | allowed
   slot: h root already {overlay.phasal}
   its /b/: none
   reads: frame:phase | family phase | reach clause | key overlay:phasal:adverb
-  solve: fn phaseOf | [already] holds(already(T)) :- on(Id). % trace Id [still] holds(still(T)) :- on(Id). % trace Id [nolonger] holds(nolonger(T)) :- on(Id). % trace Id [notyet] holds(notyet(T)) :- on(Id). % trace Id
+  solve: fn phaseOf | [already] holds(already(T)) :- on(Id). % trace Id [still] holds(still(T)) :- on(Id). % trace Id [nolonger] holds(nolonger(T)) :- on(Id). % trace Id [notyet] holds(notyet(T)) :- on(Id). % trace Id [goesOn] holds(still(T)) :- always(T). % trace stage [neverWas] clash(never(T)) :- never(T), holds(nolonger(T)). % trace stage [neverWas] clash(never(P)) :- never(P), holds(nolonger(T)), fits(P, T). % trace stage [neverWas] clash(never(T)) :- never(T), holds(former(T)). % trace stage [neverWas] clash(never(P)) :- never(P), holds(former(T)), fits(P, T). % trace stage [stopped] stopped(Id, T) :- on(Id). [lapse] ended(P, J) :- stopped(J, P), holds(P). [lapse] ended(P, J) :- stopped(J, Q), holds(P), fits(Q, P). [lapse] restated(P, J) :- ended(P, J), fired(I, P), turn(I, N), turn(J, M), N >= M. [lapse] outdated(P, J) :- ended(P, J), not restated(P, J). [lapse] lapsed(P) :- outdated(P, J). [lapse] denied(Q, J) :- stopped(J, T), fired(I, neg(Q)), turn(I, N), turn(J, M), N < M. [lapse] apart(P, P) :- outdated(P, J), not denied(P, J). [lapse] apart(Q, P) :- outdated(P, J), holds(neg(Q)), fits(Q, P), not denied(Q, J).
   also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
   accept: zazozon havem vowurol.
   teach: zazozon havem vowurol. ; zalazun havem vudurul. ; zazozon havem vazuvol har. ; zazozon havem vazuvol hal.

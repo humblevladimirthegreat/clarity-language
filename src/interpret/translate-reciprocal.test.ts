@@ -43,6 +43,17 @@ describe("translate: each other (row 78, collectives.md#reciprocal)", () => {
     assert.equal(await ask(["zazozon zalazun zahelan zal vayebel hewum."], "zazozon dalazun vayebel."), "unknown");
   });
 
+  it("strictly pairwise gives both ways in general, and not the other way round", async () => {
+    for (const people of ["zazozon zalazun zam", "zazozon zalazun zahelan zam"]) {
+      assert.equal(await ask([`${people} vayebel hewul.`], `${people} vayebel hewum.`), "yes");
+      assert.equal(await ask([`${people} vayebel hewum.`], `${people} vayebel hewul.`), "unknown");
+    }
+  });
+
+  it("a closed list denies the strict claim of everyone else, which says nothing of both ways in general", async () => {
+    assert.equal(await ask(["zazozon zalazun zal vayebel hewul."], "zazozon zalazun zal vayebel hewum."), "unknown");
+  });
+
   it("derives nothing with one subject or with an object", () => {
     assert.deepEqual(derived(tr("zazozon vayebel hewul.").program), []);
     assert.deepEqual(derived(tr("zazozon zalazun zal dodozel vayebel hewul.").program), []);

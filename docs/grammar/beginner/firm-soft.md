@@ -23,8 +23,8 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #firm-or-soft-act: 3 closed words, 27 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts)
-- #act-for-now: 4 closed words, 19 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
+- #firm-or-soft-act: 3 closed words, 28 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts)
+- #act-for-now: 4 closed words, 20 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- firm-soft.md
 -->

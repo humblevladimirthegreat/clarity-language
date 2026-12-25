@@ -132,6 +132,9 @@ export const grammar = {
           program: "The question's reading gives its term `if(c(Q), o(Q))` with its claim switched off. *Yes* from a held `TA` with `fits(TQ, TA)`, *no* from a held `neg(TA)` with `fits(TA, TQ)`, read in TypeScript. A conditional reached only by chaining two stated ones answers *unknown*",
         },
       },
+      noTruth: [
+        { why: "A question over a link such as *if* asks whether the link holds. It claims neither the link nor the sentences it ties together.", line: 19 },
+      ],
       status: "allowed",
       cite: [
         { anchor: "questions.md#question", quote: "Soft **`yem`** asks the same question more gently: wondering rather than pressing for an answer." },
@@ -253,6 +256,9 @@ export const grammar = {
           program: "No lines of its own: the question's claim stays off and only `fill` marks its blanks used (`TranslateOptions.blanks`). See [Jobs](#jobs)",
         },
       },
+      noTruth: [
+        { why: "A fill question asks the listener to name who or what fills its blank. It claims nothing, not even that something does.", line: 46 },
+      ],
       status: "allowed",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },

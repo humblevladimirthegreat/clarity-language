@@ -92,6 +92,24 @@ beats(J, I, ban) :- cand(J, V, close), cand(I, W, back), V != rules, W != rules.
 beaten(I) :- beats(J, I, X).
 sayHolds(I) :- cand(I, W, A), not beaten(I).
 
+% Stages of change (row 72): what always and never say of one, and a claim that no longer holds.
+ended(P, J) :- stopped(J, P), holds(P).
+ended(P, J) :- stopped(J, Q), holds(P), fits(Q, P).
+restated(P, J) :- ended(P, J), fired(I, P), turn(I, N), turn(J, M), N >= M.
+outdated(P, J) :- ended(P, J), not restated(P, J).
+lapsed(P) :- outdated(P, J).
+denied(Q, J) :- stopped(J, T), fired(I, neg(Q)), turn(I, N), turn(J, M), N < M.
+apart(P, P) :- outdated(P, J), not denied(P, J).
+apart(Q, P) :- outdated(P, J), holds(neg(Q)), fits(Q, P), not denied(Q, J).
+stopped("t:0.3", owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:0.3").
+turn("t:0.0", 0).
+turn("t:0.1", 1).
+turn("t:0.2", 2).
+turn("t:0.3", 3).
+turn("t:0.4", 4).
+turn("t:0.5", 5).
+turn("t:0.6", 6).
+
 % t:0.0
 on("t:0.0").
 holds(owuro(z(azozo))) :- on("t:0.0").
@@ -112,6 +130,8 @@ holds(notyet(uduru(z(alazu)))) :- on("t:0.2").
 fired("t:0.2",notyet(uduru(z(alazu)))) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
+holds(neg(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3").
+fired("t:0.3",neg(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3").
 holds(nolonger(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3").
 fired("t:0.3",nolonger(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3").
 % t:0.4

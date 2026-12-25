@@ -16,6 +16,7 @@ import { hostedJoin, hostedShared, isHostedNoKind } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
 import type { LexWord, Clause, Hosted, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
+import { recastShared } from "./read-recast.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
@@ -111,9 +112,9 @@ export function pronoun(word: LexWord, here: Here): Term {
     ...(values ? { values } : {}),
   };
   here.ctx.terms.set(word, term);
-  // The event a pointer names a part of, or a turn pointer's turn, may be any reading before it, so the pointer waits
+  // The event a pointer or a role compound names a part of, or a turn pointer's turn, may be any reading before it, so it waits
   // with the shares for every reading (`shareEvents`).
-  if (share || (bind?.kind === "pointer" && (bind.namesPart || bind.part === ROLE.act))) here.ctx.shares.push(term);
+  if (share || role["part"] || (bind?.kind === "pointer" && (bind.namesPart || bind.part === ROLE.act))) here.ctx.shares.push(term);
   return term;
 }
 
@@ -127,7 +128,8 @@ function termWords(term: Term | undefined): LexWord[] {
 /**
  * Each share's event (pronouns.md#share: "the participant's *part* in the event"): the reading whose claim holds the
  * word the share's bind names, as its verb (an unsaid part, pronouns.md#whoever-it-was), in a role, or as a detail
- * (role-parts.md). So does a pointer that names a part of its event (`names` `part`), as `event`. A `y` turn pointer
+ * (role-parts.md). So does a pointer that names a part of its event (`names` `part`), as `event`, and a role compound on
+ * `-r` whose stem is that reading's verb (roles.md#the-extra-b-party-b: `zwuzowuror`, the one who does this walk). A `y` turn pointer
  * that is no share gets the turn its bind names (role-parts.md#content-of-the-event: `y` *the turn that said it*): its
  * antecedent becomes a `clause` term holding the sentence reading that holds the turn's head word (its act word, verb or
  * first word), never the reading the pointer sits in, which is its `event` instead (`dwuyor` *this very turn*). An event
@@ -153,6 +155,7 @@ export function shareEvents(shares: readonly Term[], readings: readonly Reading[
     if (term.kind !== "pronoun" || !at) continue;
     if (term.share || term.bind?.part !== ROLE.act) {
       const event = home.get(at);
+      if (term.bind?.kind === "role" && !termWords(event?.claim.verb).includes(at)) continue;
       if (event) (term.share ?? term).event = logged?.(event.id) ?? event;
       continue;
     }
@@ -705,6 +708,7 @@ function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor
     const scale = pos === ROLE.adjective ? KIND_SCALE[detail.values["marker"] ?? ""] : pos ? DIGITLESS_SCALE[pos] : undefined;
     const ranked = detail.values["role"] === "scale" || detail.values["role"] === "equative";
     if (ranked && scale && item.word.family.kind === "number" && !/\d/.test(detail.values["number"] ?? "")) detail.values["scale"] = scale;
+    recastShared(detail, here);
     return detail;
   });
   if (factor) {

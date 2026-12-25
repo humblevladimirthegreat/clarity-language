@@ -14,6 +14,8 @@
  * - **A person with their people** (plurality.md#associative, plurality.md#person-role-x): `with(P)`.
  * - **The clause a later one replaces** in one sentence (`A xam el B`, hooks.md#discourse-hooks): `replaced(T)`, written
  *   by the clause list.
+ * - **Only the gist after a hinge** (`thahum blarm`, stand-in-vowels.md#stand-in): `gist`. A reading that carries it
+ *   does not answer a question about the whole link, and one that does not carry it answers one about the gist.
  * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
  *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
  *   answers only a question that does.
@@ -31,7 +33,7 @@ import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { stageOf } from "./translate-phase.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
-import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
+import type { Claim, Detail, Frame, Link, Reading, Term } from "./types.js";
 
 /** When a channel places what it claims (dated-channel.md#counting-from-now: "MEMORY is the past, LIVE is now"), by the first part of its gloss (`MEMORY.strong`); the other channels leave the time free. */
 const TIMES: Readonly<Partial<Record<string, "present" | "past">>> = { LIVE: "present", MEMORY: "past" };
@@ -70,13 +72,27 @@ function termsOf(tr: Translator, reading: Reading): Term[] {
 
 /** The mark of a list that no rule closes to the rest, at its place in the claim. */
 export const closedMark = (place: string): string => `closed(${place})`;
+/** The mark of a hinge's stand-in on `-rm` (`thahum blarm`), whose sentence is only the gist of what the link is with. */
+const GIST = "gist";
 /** Whether a mark is a {@link closedMark}, which only a question on what follows asks for. */
 export const isClosing = (mark: string): boolean => mark.startsWith("closed(");
+/** Whether a mark is a hinge's gist, which no question asks for: whoever says the whole says the gist too. */
+export const isGist = (mark: string): boolean => mark === GIST;
+
+/** Whether a stand-in says its sentence is the whole content: one on `-rl`, or one that stands for what was said. */
+const saysWhole = (l: Link): boolean => l.kind === "standInBack" || l.values?.["ending"] === ENDING.standInLocked;
+
+/** Whether a link is the stand-in of one of the reading's hinges, not of a channel, whose grounds are data on the reading. */
+const hingeLink = (reading: Reading, l: Link): boolean => reading.frames.some((f) => f.member !== "channel" && f.hosted?.kind === "clause" && f.hosted.reading.id === l.to);
+
+/** Whether a hinge of the reading takes only the gist of its sentence (`thahum blarm`). */
+const hingeGist = (reading: Reading): boolean => reading.links.some((l) => l.kind === "standIn" && hingeLink(reading, l) && !saysWhole(l));
 
 /**
  * The places of the stand-ins that say their sentence is the whole content (`darl`, and `darth`, which stands for all of
  * what was said), as one on `-rm` does not (stand-in-vowels.md#stand-in): each closes its content. A stand-in inside
- * another's content has both their letters (`dd`).
+ * another's content has both their letters (`dd`). A hinge's own stand-in has no place here: its sentence is claimed, or
+ * linked by a term, as one said by itself is, which is whole too, so the one on `-rm` has the mark ({@link hingeGist}).
  */
 function wholeContents(tr: Translator, reading: Reading, outer = "", seen: readonly Reading[] = []): string[] {
   if (seen.includes(reading)) return [];
@@ -84,9 +100,9 @@ function wholeContents(tr: Translator, reading: Reading, outer = "", seen: reado
     const content = l.to && (l.kind === "standIn" || l.kind === "standInBack") ? (tr.visited.find((v) => v.id === l.to) ?? tr.byId.get(l.to)) : undefined;
     if (!content) return [];
     const word = l.words[0]!;
+    if (!outer && hingeLink(reading, l)) return wholeContents(tr, content, frontText(HOSTED), [...seen, reading]);
     const place = outer + (word.bl ? frontText(HOSTED) : memberText("form.roleLetter", word.pos!));
-    const whole = l.kind === "standInBack" || l.values?.["ending"] === ENDING.standInLocked;
-    return [...(whole ? [place] : []), ...wholeContents(tr, content, place, [...seen, reading])];
+    return [...(saysWhole(l) ? [place] : []), ...wholeContents(tr, content, place, [...seen, reading])];
   });
 }
 
@@ -116,9 +132,10 @@ function asOfMarks(claim: Claim, text: (t: Term) => string): string[] {
 /**
  * Whether a statement's mark keeps an atom of it from a question that lacks the mark: `would(H)` any atom, since nobody
  * claims it of now, and `asof(H)` one that is no plain claim (`residue(T)`, `want(H, T)`), since its word is measured
- * from that snapshot and the question's from now.
+ * from that snapshot and the question's from now. A `gist` keeps the same atoms, a hinge's link among them, from a
+ * question on the whole; the two sentences it links are claimed all the same.
  */
-export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || (!plain && mark.startsWith("asof("));
+export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || (!plain && (mark.startsWith("asof(") || isGist(mark)));
 
 /** The marks of a reading's words, `own` the channel on your own claim. */
 function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own: Frame | undefined): string[] {
@@ -141,6 +158,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
   }));
   return [
     ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
+    ctx.deny || !hingeGist(reading) ? undefined : GIST,
     ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
     // *Not at X* leaves open where they are, and *somewhere else* does not.
     elsewhere(reading.claim) && "elsewhere",

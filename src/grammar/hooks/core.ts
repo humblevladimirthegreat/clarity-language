@@ -408,6 +408,9 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} el blohahal blul.", line: 75, truth: { not: { fact: "at", who: "A" } }, cite: { anchor: "hooks.md#extra-noun", quote: "This is a plain denial: the thing isn't at that place, and the sentence says nothing about where it is." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#extra-noun", quote: "`blul` is the [`u` join](joins.md#negation-u) on a `bl-` word, and it denies the place as `gul` denies a `/ɡ/` word." },

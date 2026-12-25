@@ -9,7 +9,7 @@
  * holds that word (`recastEvents`).
  */
 import { firstResumed, thing, type Here } from "./read-context.js";
-import type { Reading, Term } from "./types.js";
+import type { Detail, Reading, Recast, Term } from "./types.js";
 import type { LexWord } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
@@ -18,13 +18,23 @@ const NOUN_LETTERS: ReadonlySet<Pos | undefined> = new Set<Pos | undefined>([ROL
 
 /** Mark a verb or predicate term that is a noun recast on `/v/` or a verb recast on `/ɡ/` with what it resumes. */
 export function recastOf(term: Term | undefined, here: Here): void {
-  if (term?.kind !== "thing") return;
-  const word = term.head;
-  if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
+  const recast = term?.kind === "thing" ? recastBy(term.head, here) : undefined;
+  if (recast && term?.kind === "thing") term.recast = recast;
+}
+
+/** Mark a `/ɡ/` word the members of a list share (`zalazun zam gowuror`), which is no term of its own, when it is a verb recast. */
+export function recastShared(detail: Detail, here: Here): void {
+  const recast = detail.key === "slot:adj" && detail.words[0] ? recastBy(detail.words[0], here) : undefined;
+  if (recast) detail.recast = recast;
+}
+
+/** What a word that resumes a stem of another kind takes again; undefined for any other word. */
+function recastBy(word: LexWord, here: Here): Recast | undefined {
+  if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return undefined;
   const first = firstResumed(word, here.ctx);
-  if (!first?.pos) return;
+  if (!first?.pos) return undefined;
   const kind = word.pos === ROLE.verb && NOUN_LETTERS.has(first.pos) ? "action" : word.pos === ROLE.adjective && first.pos === ROLE.verb ? "underway" : undefined;
-  if (kind) term.recast = { kind, of: here.ctx.terms.get(first) ?? thing(first) };
+  return kind && { kind, of: here.ctx.terms.get(first) ?? thing(first) };
 }
 
 /** The words a claim term is read from, as the resolver's binds name them. */
@@ -41,11 +51,13 @@ export function recastEvents(readings: readonly Reading[]): void {
     for (const word of [reading.claim.verb, ...Object.values(reading.claim.roles)].flatMap(termWords)) if (!home.has(word)) home.set(word, reading);
   }
   for (const reading of readings) {
-    for (const term of [reading.claim.verb, ...reading.claim.predicate]) {
-      if (term?.kind !== "thing" || !term.recast) continue;
-      const word = termWords(term.recast.of)[0];
+    const own = [reading.claim.verb, ...reading.claim.predicate].map((t) => (t?.kind === "thing" ? t.recast : undefined));
+    const shared = Object.values(reading.claim.roles).flatMap((t) => (t?.kind === "list" ? (t.sharedDetails ?? []) : [])).map((d) => d.recast);
+    for (const recast of [...own, ...shared]) {
+      if (!recast) continue;
+      const word = termWords(recast.of)[0];
       const event = word ? home.get(word) : undefined;
-      if (event && event !== reading) term.recast.event = event;
+      if (event && event !== reading) recast.event = event;
     }
   }
 }

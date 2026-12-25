@@ -1,6 +1,6 @@
 // The facts `Translator.finish` writes after the readings (src/interpret/translate.ts): the `fits` lines of match(),
 // the conditional pairs, the universal templates and hinge members they read, and the `head` and number order lines.
-import { elseTerm } from "./translate-closed.js";
+import { ELSE, elseTerm, isNamed } from "./translate-closed.js";
 import { match } from "./match.js";
 import { compoundHeads } from "./steps.js";
 import { itemSlot } from "./translate-condition-items.js";
@@ -34,7 +34,7 @@ export function templateClaims(tr: Translator): void {
     // A set of a kind, a role or a place is the log's; *everyone* and *nobody else* reach whoever it does not name.
     const all = t.named || !t.kind ? [...tr.individuals, ...elseTerm(tr)] : tr.individuals;
     for (const [text, term] of all) {
-      if (except.includes(text) || (t.named && /^(nm|kind)\(/.test(text))) continue;
+      if (except.includes(text) || (t.named && text !== ELSE && !isNamed(tr, text))) continue;
       const subst: Subst = new Map(t.ctx.subst);
       subst.set(t.list, { text, term });
       poolClaim(tr, t.ctx.reading, tr.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(t.matched ?? t.claim, t.list, term), t.sign);
@@ -106,25 +106,38 @@ function itemsOf(tr: Translator, c: string): TermSource[] {
   return out;
 }
 
+/** A side of a conditional's step: its slot by its items, whether MAY is on it, and whether the step takes it as denied. */
+type StepSide = { whole: TermSource | undefined; items: readonly (TermSource | undefined)[]; may: boolean; neg: boolean };
+/** One direction of a conditional: `to` holds wherever `from` does. */
+type Step = { from: StepSide; to: StepSide };
+
 /**
  * R4e-2: `fits(B, A)` for each ordered pair of conditionals where A says at least B, matched by their slots, never by
- * their texts: the same name, or A an *iff*; the same outcome sign; *if* needs B's condition to say at least A's and
- * A's outcome at least B's (reversed for a denied outcome), *only if* the converse, *iff* both. *Unless*
- * (`if(neg(c(Id)), o(Id))`) pairs only with *unless*, its conditions matched the other way round. A condition over an
- * *and* list (row 98) says at least another when each item of the other is met by one of its own, in any order. A universal's template
- * pairs only with a template over the same kinds that leaves out the same members, never with a member's conditional; the
+ * their texts. Each is read as its steps: *P if Q* steps from Q to P, *P only if Q* from P to Q (causation.md#only-if,
+ * "the outcome can't hold without the condition"), and *iff* both ways. A denied outcome and *unless*
+ * (`if(neg(c(Id)), o(Id))`) deny their side, and a step with both sides denied is the step back: *P if Q* gives
+ * *not Q if not P*, as row 5 derives it. A says at least B when each step of B is met by one of A, which starts from no
+ * more and gives no less. A side over an *and* list (row 98) says at least another when each item of the other is met
+ * by one of its own, in any order. A universal's template pairs only with a template over the same kinds that leaves out the same members, never with a member's conditional; the
  * conditional of one pair of members only with another's of the same pair, since its outcome names both.
  */
 function conditionalPairs(tr: Translator): string[] {
   const out: string[] = [];
   const m = (a: TermSource | undefined, b: TermSource | undefined): boolean => !!a && !!b && !!match(a.claim, b.claim, sites(tr, a.reading, b.reading));
-  /** A conditional's condition, whole and by its items; a condition with no list is its own one item. */
-  const condOf = (c: Conditional): { whole: TermSource | undefined; items: readonly (TermSource | undefined)[] } => {
+  /** Whether `b` says at least `a`. */
+  const met = (a: StepSide, b: StepSide): boolean => m(a.whole, b.whole) || a.items.every((x) => b.items.some((y) => m(x, y)));
+  const says = (a: StepSide, b: StepSide): boolean => a.neg === b.neg && a.may === b.may && (a.neg ? met(b, a) : met(a, b));
+  const stepsOf = (c: Conditional): Step[] => {
     const whole = c.every?.cond ?? tr.slots.get(`c(${c.id})`);
-    const items = c.every?.items ?? itemsOf(tr, `c(${c.id})`);
-    return { whole, items: items.length ? items : [whole] };
+    // A condition with no list is its own one item.
+    const listed = c.every?.items ?? itemsOf(tr, `c(${c.id})`);
+    const o = c.every?.out ?? tr.slots.get(`o(${c.id})`);
+    const cond: StepSide = { whole, items: listed.length ? listed : [whole], may: c.may === "cond", neg: !!c.negCond };
+    const outcome: StepSide = { whole: o, items: [o], may: c.may === "out", neg: c.negOut };
+    return [...(c.name === "onlyif" ? [] : [{ from: cond, to: outcome }]), ...(c.name === "if" ? [] : [{ from: outcome, to: cond }])];
   };
-  const met = (a: ReturnType<typeof condOf>, b: ReturnType<typeof condOf>): boolean => m(a.whole, b.whole) || a.items.every((x) => b.items.some((y) => m(x, y)));
+  const back = ({ from, to }: Step): Step => ({ from: { ...to, neg: !to.neg }, to: { ...from, neg: !from.neg } });
+  const gives = (a: Step, b: Step): boolean => says(a.from, b.from) && says(b.to, a.to);
   const over = ({ every }: Conditional): string => (every ? JSON.stringify(every.sets) : "");
   const pairOf = ({ id }: Conditional): string | undefined => {
     const members = tr.pairs.get(id)?.members;
@@ -133,13 +146,11 @@ function conditionalPairs(tr: Translator): string[] {
   const byPair = Map.groupBy(tr.conditionals, ([, c]) => pairOf(c));
   for (const [tb, b] of tr.conditionals) {
     const pair = pairOf(b);
+    const asked = stepsOf(b);
     for (const [ta, a] of pair === undefined ? tr.conditionals : [...(byPair.get(undefined) ?? []), ...byPair.get(pair)!]) {
-      if (tb === ta || !(a.name === b.name || a.name === "iff") || a.negOut !== b.negOut || a.negCond !== b.negCond || a.may !== b.may || over(a) !== over(b)) continue;
-      const [cA, cB] = [condOf(a), condOf(b)];
-      const [oA, oB] = [a, b].map((c) => c.every?.out ?? tr.slots.get(`o(${c.id})`));
-      const enough = (): boolean => (b.negCond ? met(cB, cA) : met(cA, cB)) && (b.negOut ? m(oA, oB) : m(oB, oA));
-      const needs = (): boolean => (b.negCond ? met(cA, cB) : met(cB, cA)) && (b.negOut ? m(oB, oA) : m(oA, oB));
-      if (!(b.name === "if" ? enough() : b.name === "onlyif" ? needs() : enough() && needs())) continue;
+      if (tb === ta || over(a) !== over(b)) continue;
+      const steps = stepsOf(a).flatMap((s) => [s, back(s)]);
+      if (!asked.every((s) => steps.some((t) => gives(t, s)))) continue;
       out.push(`fits(${tb},${ta}).`);
       const set = tr.conditionalFits.get(tb) ?? new Set<string>();
       set.add(ta);

@@ -26,6 +26,9 @@ export const grammar = {
           program: "Row 1's `holds(T) :- on(Id).`, the event, and `holds(residue(T)) :- on(Id).` beside it (`zalazun haram vudurul.`: `uduru(z(alazu))` and `residue(uduru(z(alazu)))`). A question without the word is answered by the event (*did Alazun leave?* is *yes*); a question with it is asked inside `residue(..)`, so the plain claim `zalazun vudurul.` leaves it *unknown*, as the page says of the sentence without `haram`. A channel of your own that covers the word (`zalazun thevum haram vudurul.`) goes to the notes as row 30's does. Any other frame beside it, a channel it covers, grounds after `blarl`, a carried holder or supposition, an ability vowel and a list claim stay left",
         },
       },
+      truth: [
+        { says: "{A} {P} haram.", truth: { all: [{ does: "P", who: "A" }, { fact: "lasting", claim: { does: "P", who: "A" } }] }, cite: { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now, as with an unpaid tab or a door that is still locked." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now" },
@@ -74,7 +77,7 @@ export const grammar = {
             title: "FORMER: a pattern that held, with no claim for now",
             keys: "`overlay:former_climate:adverb` (frame:residue) as the reading's only frame, over bare `hual` (`lexReading:restrictor`), or under a channel of your own (row 30)",
             anchors: "`residue-and-former.md#former-climate`",
-            program: "`holds(former(T)) :- on(Id).` and no `holds(T)`: the word claims nothing for now (`zazozon vozuyel helam.`: `former(ozuye(z(azozo)))`; *does Azozon sing?* is *unknown*). Over bare `hual`, in either text order, row 15 runs inside the wrap as it does inside a holder's view: `holds(former(T))` and the marker `always(former(T))`, so *does Azozon always sing?* is *unknown* and no `never(T)` clashes with it. A question with the word is asked inside `former(..)`. A channel of your own that covers the word goes to the notes as row 30's does. Any other restrictor, a listed occasion, any other frame beside it, a channel it covers, a carried holder or supposition, an ability vowel and a list claim stay left",
+            program: "`holds(former(T)) :- on(Id).` and no `holds(T)`: the word claims nothing for now (`zazozon vozuyel helam.`: `former(ozuye(z(azozo)))`; *does Azozon sing?* is *unknown*). Over bare `hual`, in either text order, row 15 runs inside the wrap as it does inside a holder's view: `holds(former(T))` and the marker `always(former(T))`, so *does Azozon always sing?* is *unknown*; `never(T)` clashes with it (row 72). A question with the word is asked inside `former(..)`. A channel of your own that covers the word goes to the notes as row 30's does. Any other restrictor, a listed occasion, any other frame beside it, a channel it covers, a carried holder or supposition, an ability vowel and a list claim stay left",
           },
         },
         {
@@ -88,6 +91,10 @@ export const grammar = {
             program: "`holds(more(S, A, former(A))) :- on(Id).`: row 17's rank with the bar as the name's own former level (`zazozon helam zol guzemel.`: `more(S, azozo, former(azozo))`), data that is answered only when asked as said. Any other bar, a bar with a verb, in a tie or after two names, and a holder or a `/b/` on the bar stay left (`slot:bar`)",
           },
         },
+      ],
+      truth: [
+        { says: "{A} {P} hual helam.", line: 68, truth: { all: [{ does: "P", who: "A", when: "earlier" }, { fact: "usual", claim: { does: "P", who: "A" } }] }, cite: { anchor: "residue-and-former.md#former-climate", quote: "It says a usual pattern held, and that you aren't claiming it holds now: *Azozon always sings* as a past habit." } },
+        { says: "{A} helam zol guzemel.", line: 69, truth: { more: "A", than: "A", when: "plain", thanWhen: "earlier" }, cite: { anchor: "residue-and-former.md#former-climate", quote: "FORMER also works as a [comparison bar](bars.md#bars), the value the comparison ranks against: `helam` right before the rank word ranks against how it used to be, *than it used to be*." } },
       ],
       status: "allowed",
       cite: [
@@ -138,9 +145,13 @@ export const grammar = {
           title: "NOTIONAL: an imagined scene, never your claim (R4d decision O-6, decision 4)",
           keys: "`overlay:notional:stance` (frame:notional); the `carriedFrame` link `carry:notional`",
           anchors: "`notional.md#notional-as-if-framing`",
-          program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question (told by its force frame, which `prepare` passes on as `TranslateOptions.question` before stripping it) under NOTIONAL asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder seam ([holder](../grammar/intermediate/holder.md#naming-a-holder)), and a holder elsewhere in the clause is row 70",
+          program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question under NOTIONAL, with a question word or without one, asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder seam ([holder](../grammar/intermediate/holder.md#naming-a-holder)), and a holder elsewhere in the clause is row 70",
         },
       },
+      truth: [
+        { says: "{A} {P} theyum.", truth: { fact: "pictured", claim: { does: "P", who: "A" } }, cite: { anchor: "notional.md#notional-as-if-framing", quote: "The sentence now describes an imagined scene and makes no claim that it happens, so a pretend walk still uses the ordinary verb *walk*." } },
+        { says: "{A} theyum {P}. {B} {Q}.", truth: { all: [{ fact: "pictured", claim: { does: "P", who: "A" } }, { fact: "pictured", claim: { does: "Q", who: "B" } }] }, cite: { anchor: "notional.md#notional-as-if-framing", quote: "It is a **world frame**: your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "notional.md#follow-up-endings-notional", quote: "The ending on NOTIONAL says it." },

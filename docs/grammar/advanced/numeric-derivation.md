@@ -35,7 +35,7 @@ Page shape read by code:
 Sections named by data:
 - (page): 1 interpreter class
 - #numeric-derivation-page: 1 grammar row cite (src/grammar/)
-- #numeric-derivation: 1 construction home, 18 grammar row cites (src/grammar/)
+- #numeric-derivation: 1 construction home, 19 grammar row cites (src/grammar/)
 - #limit-polarity-stage: 26 grammar row cites (src/grammar/)
 - #quasi-the-shape-of-a-kind: 13 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)

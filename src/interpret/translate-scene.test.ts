@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
@@ -40,6 +40,20 @@ describe("translate: a holder's view of an imagined scene (row 70, notional.md#f
   it("another holder's scene, and a scene with no holder, never meet it", async () => {
     assert.equal(await ask(["zalazun theyomazozon theyum vudurul."], "yel zalazun theyomalazun theyum vudurul."), "unknown");
     assert.equal(await ask(["zalazun theyum vudurul."], "yel zalazun theyomazozon theyum vudurul."), "unknown");
+  });
+
+  it("a question with no question word enters the scene as one with `yel` does", async () => {
+    const asked = async (text: string, question: string) => {
+      const log = logOf(text);
+      return (await follows(log, readQuestion(log, question, tables)[0]!, { lexicon: tables })).verdict;
+    };
+    for (const yel of ["", "yel "]) {
+      assert.equal(await asked("zalazun theyum vudurul.", `${yel}zalazun theyum vudurul.`), "yes");
+      assert.equal(await asked("zalazun theyum vudurul.", `${yel}zahelan theyum vudurul.`), "unknown");
+      assert.equal(await asked("zalazun vudurul.", `${yel}zalazun theyum vudurul.`), "unknown");
+      assert.equal(await asked("zalazun theyomazozon theyum vudurul.", `${yel}zalazun theyomazozon theyum vudurul.`), "yes");
+      assert.equal(await asked("zalazun theyomazozon theyum vudurul.", `${yel}zalazun theyum vudurul.`), "unknown");
+    }
   });
 
   it("MAY as the seam word, or another frame beside the two, stays left", () => {

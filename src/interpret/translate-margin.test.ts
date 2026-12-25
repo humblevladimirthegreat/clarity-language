@@ -70,6 +70,31 @@ describe("translate: the shortfall row (row 94, special-values.md#special-number
     ]);
   });
 
+  it("holds in a hinge's second clause where that is claimed, and in a sentence you say yourself", async () => {
+    const after = (hinge: string) => `zazozon vowurol ${hinge} blarl zalazun vozuyel hruwul.`;
+    await answers([
+      ...["hezem", "hahom", "thezem", "thahum", "theyom"].map((hinge): [string, string, string] => [after(hinge), "zalazun vozuyel.", "no"]),
+      [after("thohem"), "zalazun vozuyel.", "unknown"],
+      ["yal zuwen varn zazozon vowurol hruwul.", "zazozon vowurol.", "no"],
+      ["yal zuwen varn zazozon vowurol hrawul.", "zazozon vowurol.", "yes"],
+    ]);
+  });
+
+  it("the act it measures is without the measuring words before it, and at the place it resumes", async () => {
+    await answers([
+      ["zazozon vowurol han hruwul.", "zazozon vowurol.", "no"],
+      ["zazozon vowurol hruwul han.", "zazozon vowurol.", "unknown"],
+      ["zazozon vowurol hrawul hruwul.", "zazozon vowurol.", "no"],
+      ["zazozon vowurol hruwul hrawul.", "zazozon vowurol.", "unknown"],
+      ["zazozon vowurol hruwul hruwul.", "zazozon vowurol.", "unknown"],
+      ["zazozon vowurol hruwul hual.", "zazozon vowurol.", "no"],
+      ["zazozon vowurol hrawul hual.", "zazozon vowurol.", "yes"],
+      ["zazozon vowurol el blohahal. zalazun vozuyel hruwul er.", "zalazun vozuyel.", "unknown"],
+      ["zazozon vowurol el blohahal. zalazun vozuyel hruwul er.", "zalazun vozuyel el blohahal.", "no"],
+    ]);
+    assert.deepEqual(await clashed("zazozon vowurol hruwul hruwul."), []);
+  });
+
   it("before a restrictor it measures the restrictor", async () => {
     await answers([
       ["zazozon vowurol wruwul hual.", "zazozon vowurol hual.", "no"],

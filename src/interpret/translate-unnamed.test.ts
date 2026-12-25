@@ -60,6 +60,18 @@ describe("nobody and nothing (joins.md#standalone-phrase)", () => {
 });
 
 describe("a list denied as a whole (set-joins.md#and-or-and-denying-a-whole-list)", () => {
+  it("whoever filled an unsaid part did it, so *nobody* is false and each named one stays open (pronouns.md#whoever-it-was)", async () => {
+    await check(["dazozon vowurol. zwuzur vozuyel."], { "zal vowurol.": "no", "zal vozuyel.": "no", "zalazun zal vowurol.": "unknown", "zalazun vowurol.": "unknown", "zal vezuvel.": "unknown" });
+    await check(["zazozon vowurol. zwudur vozuyel."], { "zal vozuyel.": "no", "zalazun zal vozuyel.": "unknown", "zalazun vozuyel.": "unknown" });
+  });
+
+  it("whoever filled an unsaid part is the one a closed list lets do it (joins.md#join-endings)", async () => {
+    await check(["zazozon zal vowurol. dazozon vowurol. zwuzur vozuyel."], { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "unknown" });
+    await check(["dazozon vowurol. zwuzur vozuyel. zazozon zal vowurol."], { "zazozon vozuyel.": "yes" });
+    await check(["zazozon zal vowurol. dazozon vowurol. zwuzur vozuyel vul."], { "zazozon vozuyel.": "no" });
+    for (const said of ["zazozon zam vowurol.", "zazozon zalazun zal vowurol.", "zazozon zal vezuvel."]) await check([`${said} dazozon vowurol. zwuzur vozuyel.`], { "zazozon vozuyel.": "unknown" });
+  });
+
   it("*not just X* leaves X open, and only X alone cannot be", async () => {
     await check(["zazozon vowurol val vul."], { "zazozon vowurol.": "unknown", "zazozon vozuyel.": "unknown", "zazozon vowurol val.": "no" });
     await check(["zahelan zal zul vozuyel."], { "zahelan vozuyel.": "unknown", "zahelan zal vozuyel.": "no" });

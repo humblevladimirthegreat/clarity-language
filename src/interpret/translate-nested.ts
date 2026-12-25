@@ -71,7 +71,7 @@ export function nestedLists(tr: Translator, reading: Reading, claim: Claim, fram
   if (!list) return undefined;
   const why = allAnd(list) ? undefined : noJoinRow(`joinSeries:${list.values["series"]}`);
   if (lists.length > 1 || !bareFrames(frames, ctx) || ctx.choice || ctx.gate || excepted(tr, reading.id, list).length) return why;
-  if (memberClaimsOf(claim) || reciprocalOf(claim) || bareClaims(claim).length || claimTerms(claim).some(isSoft) || recastRows(tr, claim, undefined, ctx, false) !== true) return why;
+  if (memberClaimsOf(claim) || reciprocalOf(claim) || bareClaims(claim).length || claimTerms(claim).some(isSoft) || recastRows(tr, reading, claim, undefined, ctx, false) !== true) return why;
   const node = nestedNode(reading, list, list);
   if (!node) return why;
   tr.write(list, ...list.members.filter(isList));

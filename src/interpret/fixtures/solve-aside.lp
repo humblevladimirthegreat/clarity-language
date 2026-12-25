@@ -1,7 +1,9 @@
 % t:0.0 = as1
+% t:0.0/a2:0.0 = as1
 % t:0.1 = as2
 % t:0.2 = as3
 % t:0.3 = as4
+% t:0.3/a10:0.0 = as4
 % t:0.4 = as5
 
 % Generic rules (docs/meta/solver.md).
@@ -94,6 +96,10 @@ sayHolds(I) :- cand(I, W, A), not beaten(I).
 on("t:0.0").
 holds(owuro(z(azozo))) :- on("t:0.0").
 fired("t:0.0",owuro(z(azozo))) :- on("t:0.0").
+% t:0.0/a2:0.0
+on("t:0.0/a2:0.0").
+holds(ezuve(z(alazu))) :- on("t:0.0/a2:0.0").
+fired("t:0.0/a2:0.0",ezuve(z(alazu))) :- on("t:0.0/a2:0.0").
 % t:0.1
 on("t:0.1").
 holds(ozuye(z(ahela))) :- on("t:0.1").
@@ -112,6 +118,10 @@ detail(nm("t:0.3",z),dt("slot:adj","gerulol")) :- on("t:0.3").
 fired("t:0.3",detail(nm("t:0.3",z),dt("slot:adj","gerulol"))) :- on("t:0.3").
 holds(uduro(z(nm("t:0.3",z)))) :- on("t:0.3").
 fired("t:0.3",uduro(z(nm("t:0.3",z)))) :- on("t:0.3").
+% t:0.3/a10:0.0
+on("t:0.3/a10:0.0").
+holds(ezuyo(z(azozo))) :- on("t:0.3/a10:0.0").
+fired("t:0.3/a10:0.0",ezuyo(z(azozo))) :- on("t:0.3/a10:0.0").
 % t:0.4
 on("t:0.4").
 holds(uduro(z(alazu))) :- on("t:0.4").

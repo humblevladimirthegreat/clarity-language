@@ -128,6 +128,12 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(residue!), ["residue>occasion clause.md#which-covers-which"]);
   });
 
+  it("a number word or a bare join-relation is no occasion and ends the run (restrictors.md#only-when-never-hal)", () => {
+    const occasions = (gloss: string) => scopeOf(gloss)[0]!.frames.filter((f) => f.key === "lexReading:restrictor").map((f) => (f.occasions ?? []).map((w) => w.raw).join(" "));
+    assert.deepEqual(["h-+-e-", "h---e-", "h-including", "h-rain | h---e-"].flatMap((before) => occasions(`z-Azozon | v-walk | ${before} | h-always`)), ["", "", "", ""]);
+    assert.deepEqual(occasions("z-Azozon | v-walk | h---e- | h-rain | h-only-when"), ["herulal"]);
+  });
+
   it("a restrictor in a verb list's shared units takes the /h/ word the join shares as its occasion (restrictors.md#only-when-never-hal)", () => {
     const occasions = (scope: ClauseScope) => scope.frames.map((f) => `${f.key} ${f.word.raw}: ${(f.occasions ?? []).map((w) => w.raw).join(" ")}`);
     const [shared] = scopeOf("z-Azozon | [v-walk | v-run | v-and | h-rain | h-only-when]");

@@ -89,6 +89,22 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.doesNotMatch(tr("zalazun vozuyel.").program, /abl\(/);
   });
 
+  it("an act stated with more said of it gives can of the act, and not the other way round", async () => {
+    // can-and-cant.md#ability: "If Azozon sings, he can sing".
+    assert.equal(await ask(["zazozon vowurol han."], "zazozon vowurol hodaxal."), "yes");
+    assert.equal(await ask(["zazozon vowurothul."], "zazozon vowurol hodaxal."), "yes");
+    assert.equal(await ask(["zazozon abam zalazun vowurol."], "zazozon vowurol hodaxal."), "yes");
+    assert.equal(await ask(["zazozon vowurol dahelan."], "zazozon vowuroxal."), "yes");
+    assert.equal(await ask(["zazozon vowurol."], "zazozon vowurol dahelan hodaxal."), "unknown");
+    assert.equal(await ask(["zazozon vowurol han."], "zalazun vowurol hodaxal."), "unknown");
+    // It clashes with *can never*, and a denied *can* takes no *can* from it, as from the plain act.
+    assert.deepEqual(await clashed("zazozon vowurol dahelan.", "zazozon vowuroxul."), [["t:0.0", "t:0.1"]]);
+    assert.equal(await ask(["zazozon vowurol dahelan. zazozon vowuroxal vul."], "zazozon vowuroxal."), "no");
+    assert.deepEqual(await clashed("zazozon vowurol dahelan.", "zazozon vowuroxal vul."), []);
+    // A log with no such claim gets no rule for it.
+    assert.doesNotMatch(tr("zazozon vowurol. zazozon vowuroxal.").program, /abl\(T\), fits/);
+  });
+
   it("the clashes that hold at any time", async () => {
     for (const pair of [
       ["zalazun vozuyexal.", "zalazun vozuyexul."],

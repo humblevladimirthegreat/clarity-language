@@ -130,9 +130,10 @@ function namedStandInIn(unit: Unit, next: Unit | undefined): LexWord | undefined
  */
 function splitPredicateList(clause: Clause): Clause {
   const { units } = clause;
-  const npAt = units.findIndex((unit) => unit.kind !== ROLE.adverb);
+  const hooks = openingHooks(units);
+  const npAt = units.findIndex((unit, i) => i >= hooks && unit.kind !== ROLE.adverb);
   const subject = units[npAt];
-  if (subject?.kind !== "np" || !units.every((unit, i) => i === npAt || unit.kind === ROLE.adverb)) return clause;
+  if (subject?.kind !== "np" || !units.every((unit, i) => i < hooks || i === npAt || unit.kind === ROLE.adverb)) return clause;
   const coord = subject.coord;
   const part = coord.parts[0];
   const item = coord.parts.length === 1 && part && !part.join && part.items.length === 1 ? part.items[0] : undefined;
@@ -147,7 +148,19 @@ function splitPredicateList(clause: Clause): Clause {
   return clause;
 }
 
+/**
+ * How many hooks open the clause before its subject, as one right after a linker or a clause join does (`xahom al zalazun
+ * gebayol.`, discourse-hooks.md#discourse-placements): the subject after them has its `/ɡ/` word said of it as with no hook.
+ */
+function openingHooks(units: readonly Unit[]): number {
+  const at = units.findIndex((unit) => unit.kind !== "hook");
+  const subject = units[at];
+  return at > 0 && subject?.kind === "np" && subject.coord.level === ROLE.subject ? at : 0;
+}
+
 function disambiguateClause(units: Unit[]): Unit[] {
+  const hooks = openingHooks(units);
+  if (hooks) return [...units.slice(0, hooks), ...disambiguateClause(units.slice(hooks))];
   // A trailing `/ɡ/` join fence (`zazawan godogol gul`) closes the predicate, not a second clause part.
   const rest = units.slice(1);
   const onlyGFences = rest.every((u) => u.kind === "predicate" && u.adj.word.family.kind === "joinMarker");
@@ -313,7 +326,7 @@ const isGenitiveForm = (unit: Unit | undefined, tables: ClassifyTables): boolean
  * word ({@link landmarkTail}), so the `/ɡ/` stays the predicate: `zalazun gorel blazozon el blohahal.` is no place claim.
  */
 function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
-  const [first, ...rest] = clause.units;
+  const [first, ...rest] = clause.units.slice(openingHooks(clause.units));
   if (first?.kind !== "np") return clause;
   const part = first.coord.parts[0];
   if (first.coord.parts.length !== 1 || !part || part.join || part.items.length !== 1) return clause;

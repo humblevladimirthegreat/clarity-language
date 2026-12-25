@@ -15,8 +15,12 @@ const tables = loadDefaultTables();
 const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const tr = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
-/** The program's row 76 rules: each derived term with the term it holds from. */
-const derived = (program: string) => [...program.matchAll(/^holds\((.*)\) :- holds\((.*)\), on\("t:0\.0"\)\.$/gm)].map((m) => [m[1], m[2]]);
+const rules = (program: string) => [...program.matchAll(/^holds\((.*)\) :- holds\((.*)\), on\("t:0\.0"\)\.$/gm)].map((m) => [m[1]!, m[2]!]);
+/** Whether a derived term is the claim turned round, with a same-role word on it as the claim has. */
+const isTurned = ([head]: string[]) => head!.includes("lexReading:sameRole");
+/** The program's row 76 rules but the claims turned round (`turned`): each derived term with the term it holds from. */
+const derived = (program: string) => rules(program).filter((r) => !isTurned(r));
+const turned = (program: string) => rules(program).filter(isTurned).map((r) => r[0]);
 
 describe("translate: member claims (row 76, same-role-words.md#same-role-words, relations.md#likeness)", () => {
   it("a same-role word's B holds the clause in A's role, from the claim's own term", async () => {
@@ -29,6 +33,23 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     // The order is A's alone, and no one else walks.
     assert.equal(await ask(["zazozon abam zahelan vowurol."], "zahelan abam zazozon vowurol."), "unknown");
     assert.equal(await ask(["zazozon abam zahelan vowurol."], "zalazun vowurol."), "unknown");
+  });
+
+  it("*before* and *after* say one order from its two sides (same-role-words.md#before-and-after)", async () => {
+    const [before, after] = ["zazozon abam zahelan vowurol.", "zahelan alam zazozon vowurol."];
+    assert.deepEqual(turned(tr(before).program), ['owuro(z(ahela),w(dt("lexReading:sameRole","alam",azozo,w)))']);
+    assert.equal(await ask([before], after), "yes");
+    assert.equal(await ask([after], before), "yes");
+    assert.equal(await ask([before], "zazozon alam zahelan vowurol."), "unknown");
+    assert.equal(await ask(["zazozon vowurol abam vozuyel."], "zazozon vozuyel alam vowurol."), "yes");
+    // Ahelan is the only one Azozon is ahead of; Azozon may not be the only one ahead of Ahelan.
+    assert.equal(await ask(["zazozon abal zahelan vowurol."], after), "yes");
+    assert.equal(await ask(["zazozon abal zahelan vowurol."], "zahelan alal zazozon vowurol."), "unknown");
+    // A chain relates each B to the first A, never to the B before it.
+    assert.equal(await ask(["zazozon abam zahelan abam zalazun vowurol."], "zalazun alam zazozon vowurol."), "yes");
+    assert.equal(await ask(["zazozon abam zahelan abam zalazun vowurol."], "zalazun alam zahelan vowurol."), "unknown");
+    // *While* and *like* say no order.
+    assert.deepEqual(turned(tr("zazozon ewem zahelan vowurol.").program), []);
   });
 
   it("a shared adjective with *never* or *always* on it is left, as it is on one name (restrictors.md#on-the-following-adjective-w)", async () => {
@@ -88,6 +109,66 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
   it("a denied claim derives nothing: never gives no claim for B, and a derived claim clashes with B's own denial", async () => {
     assert.equal(await ask(["zazozon abam zahelan hal vowurol."], "zahelan vowurol."), "unknown");
     assert.equal(await ask(["zazozon abam zahelan vowurol.", "zahelan hal vowurol."], "zahelan vowurol."), "both");
+  });
+});
+
+describe("translate: a same-role word and *instead* on one phrase (rows 76 and 99, same-role-words.md#same-role-words)", () => {
+  it("each relates its own phrase to the first, whichever comes first", async () => {
+    for (const said of ["zazozon abam zalazun el zahelan vowurol.", "zazozon el zahelan abam zalazun vowurol."]) {
+      assert.deepEqual([await ask([said], "zazozon vowurol."), await ask([said], "zalazun vowurol."), await ask([said], "zahelan vowurol.")], ["no", "yes", "yes"], said);
+    }
+    assert.equal(await ask(["zazozon vowurol abam vozuyel el vezuvel."], "zazozon vowurol."), "no");
+    assert.equal(await ask(["zazozon abam zalazun vowurol."], "zazozon vowurol."), "yes");
+  });
+});
+
+describe("translate: a same-role word beside a list, a set or a frame (row 76, same-role-words.md#before-and-after)", () => {
+  /** Each statement with questions and their answers. */
+  const asks = async (cases: readonly (readonly [string[], Record<string, string>])[]): Promise<void> => {
+    for (const [said, questions] of cases) for (const [question, verdict] of Object.entries(questions)) assert.equal(await ask(said, question), verdict, `${said.join(" ")} ? ${question}`);
+  };
+
+  it("each verb of a list, each member, each item of an *or* list and each of a set has the word's B", async () => {
+    await asks([
+      [["zazozon alam zalazun vowurol vozuyel val."], { "zalazun vowurol.": "yes", "zalazun vozuyel.": "yes", "zahelan vowurol.": "unknown" }],
+      [["zazozon vowurol vozuyel vael abam vezuvel."], { "zazozon vezuvel.": "yes", "zazozon vowurol.": "unknown", "zalazun vezuvel.": "unknown" }],
+      [["zazozon zal vowurol abam vozuyel."], { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "unknown" }],
+      [["zual vowurol abam vozuyel."], { "zazozon vozuyel.": "yes", "zazozon vezuvel.": "unknown" }],
+      [["zual gebayol vowurol abam vozuyel.", "zazozon gebayol."], { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "unknown" }],
+    ]);
+  });
+
+  it("words on two roles give each of the two people each of the two acts", async () => {
+    await asks([[["zazozon abam zalazun vowurol abam vozuyel."], { "zalazun vowurol.": "yes", "zazozon vozuyel.": "yes", "zalazun vozuyel.": "yes", "zahelan vozuyel.": "unknown" }]]);
+  });
+
+  it("the second clause of a hinge, a channel or a speech-act verb has it too, and the clause *so that* aims at does not", async () => {
+    await asks([
+      [["zazozon vowurol hahom blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "yes", "zahelan vowurol.": "unknown" }],
+      [["zazozon vowurol thahum blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "yes" }],
+      [["zazozon vowurol thezem blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "yes" }],
+      [["zazozon vowurol theyom blarl zazozon vozuyel abam vezuvel."], { "zazozon vezuvel.": "yes" }],
+      [["yal zuwen varn zazozon abam zalazun vowurol."], { "zalazun vowurol.": "yes" }],
+      [["zazozon vowurol thovam blarl zalazun alam zahelan vozuyel."], { "zahelan vozuyel.": "unknown" }],
+    ]);
+  });
+
+  it("*almost* is in the part the two share, so neither is reached (special-values.md#special-number-as-verb-and-adverb)", async () => {
+    await asks([
+      [["zazozon vowurol abam vozuyel hruwul."], { "zazozon vowurol.": "no", "zazozon vozuyel.": "no", "zalazun vozuyel.": "unknown" }],
+      [["zazozon vowurol abam vozuyel hrawul."], { "zazozon vowurol.": "yes", "zazozon vozuyel.": "yes" }],
+    ]);
+  });
+
+  it("*instead* denies A of the shared part alone, and an exception takes out each one it names (hooks.md#instead-el, hooks.md#discourse-hooks)", async () => {
+    await asks([
+      [["zazozon el zalazun abam zahelan vowurol."], { "zazozon vowurol.": "no", "zalazun vowurol.": "yes", "zahelan vowurol.": "yes" }],
+      [["zual vowurol.", "ul zazozon abam zalazun."], { "zazozon vowurol.": "unknown", "zalazun vowurol.": "unknown", "zahelan vowurol.": "yes" }],
+    ]);
+  });
+
+  it("two at a place are both in the set of whoever is there (hooked-joins.md#hooked-joins)", async () => {
+    await asks([[["zazozon abam zalazun el blohahal.", "zexual blohahar vowurol."], { "zazozon vowurol.": "yes", "zalazun vowurol.": "yes", "zahelan vowurol.": "unknown" }]]);
   });
 });
 

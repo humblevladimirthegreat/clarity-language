@@ -3,6 +3,7 @@ import { before, describe, it } from "node:test";
 
 import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
+import { clashes } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -115,8 +116,30 @@ describe("translate: *except* and *instead* before a sentence (hooks.md#discours
     const all = ["zual vowurol. ul zazozon zalazun zal."];
     assert.deepEqual(left(...all), []);
     assert.deepEqual([await ask(all, "zahelan vowurol."), await ask(all, "zazozon vowurol.")], ["yes", "unknown"]);
-    // *Everyone* is nobody of the turn, so *except me* takes none of its people out.
     assert.equal(await ask(["zual vowurol. ul zuwen."], "zahelan vowurol."), "yes");
+  });
+
+  it("*except* takes out a person of the turn, so the two sentences never contradict each other", async () => {
+    for (const who of ["zuwen", "zayam", "zayan", "zawan"]) {
+      const said = [`zual vowurol. ul ${who} vowurol vul.`];
+      const found = (await clashes(logOf(...said), { lexicon: tables })).clashes;
+      assert.deepEqual([left(...said), found, await ask(said, "zazozon vowurol.")], [[], [], "yes"], who);
+    }
+    const mine = async (said: string) => (await follows(logOf(said), readText("zuwen vowurol.", tables)[0]!, { lexicon: tables, asker: "a" })).verdict;
+    assert.deepEqual([await mine("zual vowurol."), await mine("zual vowurol. ul zuwen vowurol vul."), await mine("zual vowurol. ul zuwen.")], ["yes", "no", "unknown"]);
+    // Out of a list too, but not out of an *or* list, nor *we*, who may take in one of the list.
+    assert.equal(await ask(["zazozon zuwen zal vowurol. ul zuwen vowurol vul."], "zazozon vowurol."), "yes");
+    for (const said of ["zuwen zalazun zel vowurol. ul zuwen vowurol vul.", "zazozon zalazun zal vowurol. ul zayam vowurol vul."]) assert.deepEqual(left(said), ["noRow edge:hook"], said);
+  });
+
+  it("after an open *except* nothing follows for anyone else, who only could be (discourse-hooks.md#discourse)", async () => {
+    const of = (said: string, hook: string) => [`${said} ${hook} zazozon vowurol vul.`];
+    for (const said of ["zual vowurol.", "zazozon zalazun zahelan zal vowurol."]) {
+      assert.deepEqual(left(...of(said, "um")), [], said);
+      assert.deepEqual([await ask(of(said, "um"), "zalazun vowurol."), await ask(of(said, "um"), "zazozon vowurol.")], ["unknown", "no"], said);
+      assert.deepEqual([await ask(of(said, "ul"), "zalazun vowurol."), await ask(of(said, "ul"), "zazozon vowurol.")], ["yes", "no"], said);
+    }
+    assert.equal(await ask(["zalazun vowurol.", ...of("zual vowurol.", "um")], "zalazun vowurol."), "yes");
   });
 
   it("a claim has no row when more is taken out of it than names, or when its list has no rule for one", async () => {
@@ -188,9 +211,41 @@ describe("translate: a closed `zual` beside a list or a second set (rows 8, 11 a
 });
 
 describe("translate: a closed `zual` bounded by a role compound (row 89, universals-domains.md#kind-domains)", () => {
+  /** The first reading's rules but the set's label rule: what the claim says of each member. */
+  const members = (program: string) => rules(program, 0).filter((r) => !/ :- holds\(isa\(X,(?:kd\()?rw\(/.test(r));
+
+  it("has whoever the log calls by the set's own label in the set, `C[X]` from `L[X]`", async () => {
+    const label = 'isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",azozo,w))))';
+    assert.deepEqual(rules(tr("zual gwedanam blazozon vowurol.").program, 0), [`ana(z(azozo),d(X)) :- holds(${label})`, "owuro(z(X)) :- holds(ana(z(azozo),d(X)))"]);
+    const said = ["zual gwedanam blazozon vowurol.", "zalazun gwedanam blazozon."];
+    assert.equal(await ask(said, "zalazun vowurol."), "yes");
+    assert.equal(await ask(said, "zahelan vowurol."), "unknown");
+    assert.equal(await ask(["zual gwedanam blazozon vowurol.", "zalazun gwedanam blahelan."], "zalazun vowurol."), "unknown");
+    assert.equal(await ask(["zual gwuzowurol vozuyel.", "zalazun gwuzowurol."], "zalazun vozuyel."), "yes");
+  });
+
+  it("the label alone says the act, and no more (roles.md#saying-someone-does-it)", async () => {
+    for (const [said, asked, right] of [
+      ["zalazun gwuzowurol.", "zalazun vowurol.", "yes"],
+      ["zalazun gwuzowurol.", "zahelan vowurol.", "unknown"],
+      ["zalazun gwudayebel.", "zalazun vayebel.", "unknown"],
+      // A practiced role is not one act.
+      ["zalazun gwozowurol.", "zalazun vowurol.", "unknown"],
+    ] as const) assert.equal(await ask([said], asked), right, `${said} ? ${asked}`);
+    assert.equal((await clashes(logOf("zalazun gwuzowurol.", "zalazun vowurol vul."), { lexicon: tables })).clashes.length, 1);
+  });
+
+  it("is held by the same claim of everyone, and never the other way", async () => {
+    for (const narrower of ["zual gwedanam blazozon vowurol.", "zexual blohahal vowurol."]) {
+      assert.equal(await ask(["zual vowurol."], narrower), "yes", narrower);
+      assert.equal(await ask([narrower], "zual vowurol."), "unknown", narrower);
+      assert.equal(await ask(["zual vozuyel."], narrower), "unknown", narrower);
+    }
+  });
+
   it("covers the undergoers of the event whose doer is the `bl-` word, `C[X]` written as the plain claim is", async () => {
-    assert.deepEqual(rules(tr("zual gwedanam bluwen vezuvel.").program, 0), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X)))']);
-    assert.deepEqual(rules(tr("zazozon zual gwedanam bluwen vezuvel.").program, 0), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X))), X!=azozo']);
+    assert.deepEqual(members(tr("zual gwedanam bluwen vezuvel.").program), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X)))']);
+    assert.deepEqual(members(tr("zazozon zual gwedanam bluwen vezuvel.").program), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X))), X!=azozo']);
     const known = ["zuwen dahelan vanam.", "zuwen dazozon vanam."];
     assert.equal(await ask([...known, "zual gwedanam bluwen vezuvel."], "zahelan vezuvel."), "yes");
     assert.equal(await ask(["zual gwedanam bluwen vezuvel."], "zahelan vezuvel."), "unknown");
@@ -199,8 +254,8 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
   });
 
   it("reach `u` with no `bl-` word is *whoever* / *whatever*: the member alone on the compound's part (universals-domains.md#not-every)", async () => {
-    assert.deepEqual(rules(tr("zual gwuzowurol vezuvel.").program, 0), ["ezuve(z(X)) :- holds(owuro(z(X)))"]);
-    assert.deepEqual(rules(tr("zual gwudayebel vowurol.").program, 0), ["owuro(z(X)) :- holds(ayebe(d(X)))"]);
+    assert.deepEqual(members(tr("zual gwuzowurol vezuvel.").program), ["ezuve(z(X)) :- holds(owuro(z(X)))"]);
+    assert.deepEqual(members(tr("zual gwudayebel vowurol.").program), ["owuro(z(X)) :- holds(ayebe(d(X)))"]);
     assert.equal(await ask(["zazozon vowurol.", "zual gwuzowurol vezuvel."], "zazozon vezuvel."), "yes");
   });
 

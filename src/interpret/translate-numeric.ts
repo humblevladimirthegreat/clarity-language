@@ -19,9 +19,12 @@ import type { FormVowelSeriesJob } from "../grammar/sets.generated.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { BUILT_PARTS, type BuiltValues, labelReach, roleAbility } from "./built-kind.js";
 import { isNumericPrefix, keepsKind, type NumericValues } from "./numeric-kind.js";
-import { name, stemTerm, str } from "./translate-helpers.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { pool as poolClaim } from "./translate-conditions.js";
+import { detailRange, name, replaceTerm, stemTerm, str } from "./translate-helpers.js";
 import type { Translator } from "./translate.js";
-import type { Detail } from "./types.js";
+import type { Detail, Term } from "./types.js";
+import { detailNumber, inRange, wordValue } from "./value.js";
 
 /** The `head(px(B, K), K).` facts each translator wrote, in the order first written. */
 const heads = new WeakMap<Translator, Set<string>>();
@@ -87,4 +90,47 @@ export function detailKind(tr: Translator, detail: Detail): string | undefined {
 /** The `head(px(B, K), K).` facts for the bodies that keep the kind. */
 export function prefixHeads(tr: Translator): string[] {
   return [...(heads.get(tr) ?? [])];
+}
+
+/** Whether a thing's count is more than `most`: its number, or each number its range takes in. */
+function countsOver(t: Term, most: number): boolean {
+  if (t.kind !== "thing") return false;
+  return t.details.some((d) => {
+    const range = detailRange(d);
+    if (range) return Array.from({ length: most + 1 }, (_, n) => n).every((n) => inRange({ kind: "scalar", value: n }, range.range) === false);
+    const number = detailNumber(d);
+    const value = number && wordValue(number);
+    return value?.kind === "scalar" && !value.percent && value.value > most;
+  });
+}
+
+/**
+ * A set of more than a closed list lets in, shut out (joins.md#join-endings): *just Azozon walks* and *two police walk*
+ * clash, whoever the police are, and *exactly one of Azozon and Alazun, and nobody else* lets in one. A list with a word
+ * for a group in it (`-x`) names no number of people. A set of as many as an *and/or* list names is all of them: *Azozon
+ * and/or Alazun walks, and nobody else* and *two police walk* say that both do.
+ */
+export function shutOutCounts(tr: Translator): void {
+  for (const t of tr.templates) {
+    const { list } = t;
+    if (!t.named || t.sign > 0 || list.kind !== "list" || list.values["ending"] !== ENDING.concrete) continue;
+    if (list.members.some((m) => m.kind !== "thing" || m.head.plural)) continue;
+    const most = list.values["series"] === SERIES.orExactlyOne ? 1 : new Set(t.leftovers).size;
+    for (const [text, term] of [...tr.individuals]) {
+      const over = countsOver(term, most);
+      if (!text.startsWith("nm(") || !(over || (list.values["series"] === SERIES.andOr && countsOver(term, most - 1)))) continue;
+      const out: string[] = [];
+      const of = (who: { text: string; term: Term }): string => tr.claim(t.claim, { ...t.ctx, subst: new Map(t.ctx.subst).set(list, who), asserted: false });
+      const claim = of({ text, term });
+      if (!over) {
+        const premise = tr.w(t.ctx, claim);
+        list.members.forEach((m, i) => tr.rule({ ...t.ctx, out }, tr.w(t.ctx, of({ text: t.leftovers![i]!, term: m })), [{ atom: `holds(${premise})`, premise }]));
+        tr.lines.push(...out);
+        continue;
+      }
+      tr.rule({ ...t.ctx, out }, tr.w(t.ctx, `neg(${claim})`), []);
+      poolClaim(tr, t.ctx.reading, claim, replaceTerm(t.matched ?? t.claim, list, term), -1);
+      tr.lines.push(...out);
+    }
+  }
 }

@@ -24,9 +24,13 @@ export const grammar = {
           title: "Numbers",
           keys: "`wordFamily:number`, `lexReading:number`",
           anchors: "`numbers.md#counts`",
-          program: "`count(nm(Id, P), V)`; `less(V1, V2)` or `same(V1, V2)` from `compareValues` for each pair of values; `within(V, R)` for each value and each stated range or ray (`ranges.md#ranges`, `open-ranges.md#rays`). A number word with no value gets no facts",
+          program: "`count(nm(Id, P), V)`; `less(V1, V2)` or `same(V1, V2)` from `compareValues` for each pair of values; `within(V, R)` for each value and each stated range or ray (`ranges.md#ranges`, `open-ranges.md#rays`). A number word with no value gets no facts. A closed list denies its claim of a counted set larger than it lets in (`zazozon zal vowurol.`: *do two police walk?* is *no*)",
         },
       },
+      truth: [
+        { says: "{K:z}x gradol {P}.", truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { does: "P", who: "X" } }, cite: { anchor: "say-amounts.md#quantity-words", quote: "**A number** (*single*, *a dozen*, *exactly*, *several*, *secondary*): the plain number is exact, so `g+5` is already *exactly five*." } },
+        { says: "{K:z}x gradol vuzuvem.", truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { isA: "K", who: "X" } }, cite: { anchor: "numbers.md#counts", quote: "Keep `vuzuvem` when the English is about how many there are." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },

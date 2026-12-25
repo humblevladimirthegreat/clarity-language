@@ -187,14 +187,19 @@ export const grammar = {
       // src/interpret/read-terms.ts); its antecedent stays the event's predicate, which no engine reads it as.
       solve: {
         fn: "Translator.term",
+        rules: [{ head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" }],
         table: {
           row: 96,
           title: "An unsaid part: whoever filled it",
           keys: "`anaphor:pointer` (link) with `names` `part`, on a participant part (`zwuzur`, `dwudur`, `bwubur`)",
           anchors: "`pronouns.md#whoever-it-was`",
-          program: "The role's term is the one who filled the part, `filled(E, P)`: `E` the id of the reading that left the part unsaid, `P` the part consonant (`dugedel vayebel. zwuzur veruvol.`: `eruvo(z(filled(\"t:0.0\",z)))`). It is never the event's verb nor a share's `part(E, P)`, so *the seeing ran* is *unknown*; a later `-r` pointer that reaches it (`zwuzer`) is that term too, in whatever capacity its reach vowel gives. `match()` fits it only to the same part of the same event: in a log one reading, which a question's pointer reaches too, so whoever saw one cookie is not whoever saw the next; between two texts, a claim that fits",
+          program: "The role's term is the one who filled the part, `filled(E, P)`: `E` the id of the reading that left the part unsaid, `P` the part consonant (`dugedel vayebel. zwuzur veruvol.`: `eruvo(z(filled(\"t:0.0\",z)))`). It is never the event's verb nor a share's `part(E, P)`, so *the seeing ran* is *unknown*. Whoever filled a part of an event claimed as it stands did what it says, `holds(M) :- holds(T), on(E).`, `T` the event's term and `M` the same with them in the part (`dazozon vowurol. zwuzur vozuyel.`: `owuro(z(filled(\"t:0.0\",z)),d(azozo))`), and is one of the people *nobody* and *everyone* speak of, so *nobody sang* is *no*; a later `-r` pointer that reaches it (`zwuzer`) is that term too, in whatever capacity its reach vowel gives. Where a closed list of one, `M`, gives the event's act to nobody else, each claim of the filler holds of `M` too. `match()` fits it only to the same part of the same event: in a log one reading, which a question's pointer reaches too, so whoever saw one cookie is not whoever saw the next; between two texts, a claim that fits. A role compound on `-r` (`zwuzowuror`, the one who walks) is the participant of the event it resumes, and this term when no word fills the part",
         },
       },
+      truth: [
+        { says: "{A:d} {P}. zwuzur {Q}.", truth: { any: "X", of: "people", holds: { all: [{ does: "P", who: "X", to: "A" }, { does: "Q", who: "X" }] } }, cite: { anchor: "pronouns.md#whoever-it-was", quote: "Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who." } },
+        { says: "{A} {P}. zwudur {Q}.", truth: { any: "X", of: "people", holds: { all: [{ does: "P", who: "A", to: "X" }, { does: "Q", who: "X" }] } }, cite: { anchor: "pronouns.md#whoever-it-was", quote: "`zwudur` is *whatever it happened to*, when no sentence said what:" } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#whoever-it-was", quote: "Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who." },
@@ -296,6 +301,9 @@ export const grammar = {
           program: "The role's term is the part, `part(E, P)`: `E` the id of the reading whose claim the pointer reaches, `P` the part consonant, with the reach vowel after it for any but `u` (`dwozem` *their practice*: `part(E, P, o)`) (`zazozon dalazun vabuvul. zahelan dwuzem vayebel.`: `ayebe(z(ahela),d(part(\"t:0.0\",z)))`). It is never the participant's constant, so a claim about the part derives nothing about the person; two shares of one part of one event are one term, and a later `-r` pointer that reaches the share is that term too. `match()` fits a share only to a share of the same part and reach of the same event, as row 96 says",
         },
       },
+      truth: [
+        { says: "{A} {P}. {B} dwuzem {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "toDeed", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }, { open: { does: "Q", who: "B", to: "A" } }] }, cite: { anchor: "pronouns.md#share", quote: "A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#share", quote: "A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant." },

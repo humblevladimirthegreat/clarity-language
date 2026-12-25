@@ -16,6 +16,25 @@ export type Known = {
 };
 
 export const KNOWN: readonly Known[] = [
+  // No page says whether *everyone walks* says that there is anyone of a kind to walk: the solver takes the one the question speaks of to be there, and the user settles it.
+  {
+    says: "{K:z} {P}.",
+    where: "asked",
+    wrong: [{ count: "unknown", solver: "yes", cases: 7 }],
+    line: { said: "zual vowurol.", asked: "zebayol vowurol." },
+  },
+  {
+    says: "{K:z} zwal {P}.",
+    where: "asked",
+    wrong: [{ count: "unknown", solver: "yes", cases: 7 }],
+    line: { said: "zual vowurol.", asked: "zebayol zwal vowurol." },
+  },
+  {
+    says: "{K:z}x gradol {P}.",
+    where: "asked",
+    wrong: [{ count: "unknown", solver: "yes", cases: 8 }],
+    line: { said: "zual vowurol.", asked: "zebayolx gradol vowurol." },
+  },
 ];
 
 /** Whether a mark covers a difference. */

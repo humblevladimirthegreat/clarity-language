@@ -2,7 +2,7 @@
 import { oneOf, throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
 import { claimHolds, walkOwnText } from "./list-walk.js";
-import { wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
+import { listKey, wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
@@ -12,8 +12,10 @@ import { wrapOf } from "./translate-say.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
-import { conditionItems, itemRules, itemSlot, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
+import { conditionItems, itemRules, itemSlot, conditionWith, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
 import { closedLists } from "./translate-closed.js";
+import { marginRows } from "./translate-margin.js";
+import { memberRows } from "./translate-members.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/types.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -119,6 +121,33 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
   return { text, inner };
 }
 
+/**
+ * What a hinge's second clause says beside its own term `text`, where it is claimed as a statement is: the claims of its
+ * same-role words (row 76), what *almost* and *barely* leave of it (row 94), what its closed lists shut out
+ * (joins.md#join-endings), and each member's claim of a list (row 98). The members' terms, in order.
+ */
+export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx): string[] {
+  const own: Ctx = { ...ctx, reading: second, asserted: false };
+  memberRows(tr, second, text, second.claim, ctx);
+  marginRows(tr, second, text, second.claim, own);
+  closedLists(tr, second, second.claim, own, second.claim.verb);
+  const items = conditionItems(tr, second, true);
+  if (items) useItems(tr, second, items);
+  return (items?.claims ?? []).map((c) => {
+    const member = tr.claim(c, own);
+    tr.rule(ctx, tr.w(ctx, member), []);
+    pool(tr, second, member, c, 1);
+    memberRows(tr, second, member, c, ctx);
+    marginRows(tr, second, member, c, own);
+    return member;
+  });
+}
+
+/** {@link secondClause} for a *because*'s condition with no frame of its own. */
+function claimedCondition(tr: Translator, { cond, condFrames }: BecauseParts, text: string, ctx: Ctx): string[] {
+  return cond && !condFrames.length ? secondClause(tr, cond, text, ctx) : [];
+}
+
 /** The marker `-l` or `-r` adds to a *because*'s link: `fault(C, O)`, `share(C, O)`, or none. */
 function causeMarker(gloss: BecauseParts["gloss"], c: string, o: string): string | undefined {
   return gloss === "because.fault" ? `fault(${c},${o})` : gloss === "because.share" ? `share(${c},${o})` : undefined;
@@ -155,6 +184,8 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
   } else {
     pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
     tr.rule(ctx, condText, []);
+    claimedCondition(tr, parts, condText, ctx);
+    closedLists(tr, reading, h.claim, ctx, h.claim.verb === list ? list : undefined);
   }
   for (const it of its) {
     const [c, o] = orCond ? [it.text, out] : [condText, it.text];
@@ -167,13 +198,14 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
 }
 
 /** R4b-6 (D11): the hinge over MAY, a world cause of a possible outcome: the outcome is a choice, `may(O)`, and the link `cause(C, may(O))`. */
-function becausePossible(tr: Translator, gloss: BecauseParts["gloss"], condText: string, out: string, ctx: Ctx): void {
+function becausePossible(tr: Translator, parts: BecauseParts, condText: string, out: string, ctx: Ctx): void {
   const may = `may(${out})`;
   tr.rule(ctx, condText, []);
+  claimedCondition(tr, parts, condText, ctx);
   tr.rule({ ...ctx, choice: true }, out, []);
   tr.rule(ctx, may, []);
   tr.rule(ctx, `cause(${condText},${may})`, []);
-  const m = causeMarker(gloss, condText, may);
+  const m = causeMarker(parts.gloss, condText, may);
   if (m) tr.rule(ctx, m, []);
 }
 
@@ -181,8 +213,9 @@ function becausePossible(tr: Translator, gloss: BecauseParts["gloss"], condText:
  * R2-1 rows 5 to 8, R2-10 (because-and-iff.md#choosing-a-hinge, fault.md#fault, verb-and-stance-joins.md#stance-joins):
  * *because* claims its outcome, its condition, and the link `cause(C, O)`; `-l` adds `fault(C, O)` and `-r`
  * `share(C, O)`. *Not because* (`thul` on the hinge) claims the outcome and denies the link, leaving the condition
- * unstated. *Only because* (`thebem` over `thahum`) adds row 6 on the same condition. On a closed universal each rule
- * takes row 8's body, as a hinge does.
+ * unstated. *Only because* (`thebem` over `thahum`) adds row 6 on the same condition. On a closed universal the
+ * outcome and the link take row 8's body, as a hinge's rules do. A closed list in either clause shuts others out as in a
+ * statement (`closedLists`).
  *
  * R4b-2: inside a holder's view each term is wrapped. R4b-4 (D2): a condition with its own frame is its own term
  * (`becauseCondition`). R4b-5 (D3): MAY right before the hinge gates only the link and its marker, and claims
@@ -211,7 +244,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   if (!named) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, 1);
   if (!body.length) pool(tr, reading, h.text, h.claim, h.sign);
   if (mayOver === "outcome") {
-    becausePossible(tr, gloss, condText, out, ctx);
+    becausePossible(tr, parts, condText, out, ctx);
     return true;
   }
   if (parts.often) {
@@ -230,17 +263,10 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   const atoms: string[] = [out];
   tr.rule(ctx, w(out), body);
   if (!denied && !named) {
-    tr.rule(ctx, w(condText), body);
-    atoms.push(condText);
-    // Row 98: a list's claim is each member's, a closed list's too, as in a statement.
-    const items = cond && !parts.condFrames.length ? conditionItems(tr, cond, true) : undefined;
-    if (items) useItems(tr, cond!, items);
-    for (const c of items?.claims ?? []) {
-      const text = tr.claim(c, { ...ctx, reading: cond!, asserted: false });
-      tr.rule(ctx, w(text), body);
-      if (!body.length) pool(tr, cond!, text, c, 1);
-      atoms.push(text);
-    }
+    // On a universal the condition names no member, so it holds whether or not the set has one.
+    tr.rule(ctx, w(condText), []);
+    if (cond && parts.condFrames.length) memberRows(tr, cond, said.inner ?? condText, cond.claim, ctx);
+    atoms.push(condText, ...claimedCondition(tr, parts, condText, ctx));
   }
   if (mayOver === "link") {
     // R4b-5 (D3): MAY right before the hinge hedges only the link; the outcome and the condition stay claimed.
@@ -545,9 +571,30 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: Out
   if (mayCond) mayConditionRules(tr, ctx, parts, slots, gate, body);
   else if (mayOutcome) mayOutcomeRules(tr, ctx, parts, slots, gate, body);
   else plainHingeRules(tr, ctx, h, parts, slots, rules.filter((r) => !claims.includes(r)), member, [...gate, ...body], zone);
+  if (zone === undefined) definition(tr, ctx, h, parts, body);
   tr.use(frame, mayCond);
   for (const l of cond?.links ?? []) if (l.kind === "anaphor" && [...bound.keys()].some((t) => t.kind === "pronoun" && l.words.includes(t.word))) tr.used.add(l);
   return true;
+}
+
+/**
+ * A definition (usually-vs-must.md#how-things-work: "whatever has the property is that kind, and every member of the
+ * kind has it"): *a person is a K if and only if they do P* gives the general claim *every K does P* too, row 8's rule,
+ * so K's members need not be stated as persons. Only for a K the lexicon files under the word on the fence (*police*
+ * under *person*): of a quality anything may have, such as *sleepy*, the hinge says no more than the persons'.
+ */
+function definition(tr: Translator, ctx: Ctx, h: Outcome, { termName, condClaim, condText, every, bound, items, unless, denied, mayCond, mayGate, mayOutcome }: HingeParts, body: Literal[]): void {
+  const set = every?.length === 1 ? every[0]! : undefined;
+  if (termName !== "iff" || !set || items || unless || denied || mayCond || mayGate || mayOutcome || ctx.wrap || h.sign < 0) return;
+  const word = set.word?.family;
+  if (word?.kind !== "content" || set.kind !== name(word.roots[0]!) || body.length !== 1 || body[0]!.atom !== `holds(isa(X,${set.kind}))`) return;
+  const kind = h.claim.verb || h.claim.predicate.length !== 1 ? undefined : h.claim.predicate[0];
+  if (kind?.kind !== "thing" || h.text !== `isa(X,${name(kind.root)})`) return;
+  const published = tr.options.lexicon?.published;
+  const fence = published?.get(word.roots[0]!)?.concrete;
+  if (!fence || published!.get(kind.root)?.kind !== fence) return;
+  tr.fromRow(ctx, 8, { values: { "T[X]": condText }, lead: [{ atom: `holds(${h.text})`, premise: h.text }], leadFor: ["holds(isa(X, K))"] });
+  tr.templates.push({ ctx, list: set.list, claim: conditionWith(condClaim, undefined, (word) => (bound.has(word) ? set.list : undefined)), sign: 1 });
 }
 
 /** The translation row of each conditional's hinge rules: *if*, *only if*, *iff*. */
@@ -669,14 +716,14 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
 export function orList(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true | Why {
   const { series } = list.values;
   if (!orRow(list)) return { construction: `join.${series}`, key: `joinSeries:${series}`, reason: "noRow" };
-  orBounds(tr, list, listItems(tr, reading, claim, list, ctx), ctx);
+  orBounds(tr, list, listItems(tr, reading, claim, list, ctx), ctx, listKey(ctx, list));
   closedLists(tr, reading, claim, ctx, claim.verb === list ? list : undefined);
   return true;
 }
 
 /**
  * R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts), inside the reading's wrap.
- * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own for a nested clause list (row 62).
+ * `key` names the list in `some(..)` and `noneof(..)`: the reading's id, or its own beside a clause list's other lists (row 62).
  * An item with `sign` below 0 is a denied clause (row 62): its choice is its denial, and it is held when denied. `under`
  * is what the list is said under, a group's own term (row 62): the choices and the bounds hold only with it.
  */
@@ -702,11 +749,12 @@ export function orBounds(tr: Translator, list: ListTerm, items: { text: string; 
  */
 export function notOne(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx, none: boolean): true {
   const items = listItems(tr, reading, claim, list, ctx);
+  const key = listKey(ctx, list);
   // R4a-2: inside a holder's view, row 21 runs on the holder's views.
   const w = (t: string): string => tr.w(ctx, t);
   const rest = (k: number): Literal[] => items.flatMap((_, j) => (j === k ? [] : denied(items, j, w)));
-  items.forEach((_, k) => tr.rule(ctx, w(`notone(${ctx.id})`), [...held(items, k, w), ...rest(k)], "clash"));
-  if (none) tr.rule(ctx, w(`notone(${ctx.id})`), items.flatMap((_, j) => denied(items, j, w)), "clash");
+  items.forEach((_, k) => tr.rule(ctx, w(`notone(${key})`), [...held(items, k, w), ...rest(k)], "clash"));
+  if (none) tr.rule(ctx, w(`notone(${key})`), items.flatMap((_, j) => denied(items, j, w)), "clash");
   if (items.length === 2) {
     for (const [k, j] of [[0, 1], [1, 0]] as const) {
       tr.rule(ctx, w(items[j]!.text), held(items, k, w));
@@ -718,17 +766,19 @@ export function notOne(tr: Translator, reading: Reading, claim: Claim, list: Lis
 
 /** *Not neither* (`dul dul`, a `u` list denied as a whole): one of the items at least, as `aem` says (set-joins.md#and-or-and-denying-a-whole-list). */
 export function notNeither(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true {
-  orBounds(tr, { ...list, values: { ...list.values, series: SERIES.andOr, ending: ENDING.abstract } }, listItems(tr, reading, claim, list, ctx), ctx);
+  orBounds(tr, { ...list, values: { ...list.values, series: SERIES.andOr, ending: ENDING.abstract } }, listItems(tr, reading, claim, list, ctx), ctx, listKey(ctx, list));
   return true;
 }
 
 /** Each item of a list as the claim with that item, its slot `i(Id, K)`, and its term in the pool. */
 export function listItems(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): { text: string; slot: string }[] {
+  const key = listKey(ctx, list);
   return list.members.map((m, i) => {
     const item = tr.substituted(claim, list, m, { ...ctx, asserted: false });
-    const slot = `i(${ctx.id},${i + 1})`;
+    const slot = `i(${key},${i + 1})`;
     tr.slots.set(slot, { reading: reading.id, claim: item.claim });
     pool(tr, reading, item.text, item.claim, 1);
+    memberRows(tr, reading, item.text, item.claim, { ...ctx, asserted: false });
     return { text: item.text, slot };
   });
 }

@@ -14,11 +14,13 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { isMemberJob, membersOfText } from "../forms/set-jobs.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import type { LexWord, Series } from "../parse/types.js";
-import type { Claim, Reading, Term } from "./types.js";
+import type { Claim, Detail, Reading, Term } from "./types.js";
+import { type ClaimRole, isClaimRole } from "./claim-roles.js";
+import { phraseHookOf } from "./value.js";
 import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
-/** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
-export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
+/** The lexicon tables the step conditions read: dictionary compound rows and published roots, and the spelling of a word a step writes. */
+export type StepLexicon = Pick<ClassifyTables, "compounds" | "published"> & Partial<Pick<ClassifyTables, "inventory">>;
 
 export type ListTerm = Extract<Term, { kind: "list" }>;
 
@@ -50,6 +52,30 @@ function namesPart(term: PronounTerm): boolean {
   return !(term.values["part"] === ROLE.act && term.values["ending"] === ENDING.resume && term.antecedent?.kind === "clause");
 }
 
+/**
+ * Who or what a claim says in a role, or as its verb: beside *instead* the phrase that "really belongs in that role"
+ * (hooks.md#instead-el), so a word that points back at the walker of *Azozon, or instead Alazun, walks* means Alazun.
+ * Undefined where the claim has none there, or several stand in one's place and no one of them is meant.
+ */
+export function saidIn(claim: Claim, role: ClaimRole | typeof ROLE.verb): Term | undefined {
+  const own = role === ROLE.verb ? claim.verb : claim.roles[role];
+  const instead = [...claim.details, ...(own?.kind === "list" ? (own.sharedDetails ?? []) : [])].filter((d) => d.hosted && !d.frames?.length && d.values["part"] === role && phraseHookOf(d) === "instead");
+  return instead.length === 0 ? own : instead.length === 1 ? instead[0]!.hosted : undefined;
+}
+
+/**
+ * The event a role compound on `-r` resumes by its verb, whose participant in `values.part` it names ("names *this
+ * instance*", roles.md#the-extra-b-party-b), and the term in that role, if the event says one; undefined for any other
+ * term, and for a word that itself fills the role in its own event (`zalazun vayebel dwudayeber`), which points at nobody else.
+ */
+function participant(term: Term): { event: Reading; filler: Term | undefined } | undefined {
+  if (term.kind !== "pronoun" || term.bind?.kind !== "role" || !term.event) return undefined;
+  const role = term.values?.["part"];
+  if (!isClaimRole(role)) return undefined;
+  const filler = saidIn(term.event.claim, role);
+  return filler === term ? undefined : { event: term.event, filler };
+}
+
 /** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). */
 export type EventPart = { share: boolean; event: Reading; part: string; reach?: VowelJob };
 
@@ -63,7 +89,8 @@ export type EventPart = { share: boolean; event: Reading; part: string; reach?: 
 export function eventPart(term: Term): EventPart | undefined {
   if (term.kind !== "pronoun") return undefined;
   const { part, reach, ending } = term.values ?? {};
-  const event = term.share ? term.share.event : namesPart(term) && ending === ENDING.resume ? term.event : undefined;
+  const unsaid = participant(term);
+  const event = term.share ? term.share.event : (namesPart(term) || (unsaid && !unsaid.filler)) && ending === ENDING.resume ? term.event : undefined;
   if (!event || !part) return undefined;
   const person = part === ROLE.subject || part === ROLE.object || part === ROLE.extraNoun;
   return { share: !!term.share, event, part, ...(isMemberJob("form.vowelSeries", reach) && reach !== VOWEL.close && (term.share || !person) ? { reach } : {}) };
@@ -72,13 +99,15 @@ export function eventPart(term: Term): EventPart | undefined {
 /**
  * Follow a pronoun to the term it resumes, through a chain of pronouns (reader rule 6: the resolver's binding, never
  * re-derived). A pointer that names a part of its event ends the chain: it is neither the event's verb nor the person
- * whose state it is ({@link eventPart}). A noun recast on `/v/` is "the same action again"
+ * whose state it is ({@link eventPart}). A role compound on `-r` goes on to the event's participant, not to its verb
+ * ({@link participant}). A noun recast on `/v/` is "the same action again"
  * (resume-sense.md#resuming-in-a-different-role), so it resumes the verb of the reading its event is (read-recast.ts).
  */
 export function throughAntecedent(term: Term): Term {
   let out = term;
   for (let i = 0; i < 32; i++) {
-    const next = out.kind === "pronoun" ? (namesPart(out) ? undefined : out.antecedent) : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event?.claim.verb : undefined;
+    const party = participant(out);
+    const next = party ? party.filler : out.kind === "pronoun" ? (namesPart(out) ? undefined : out.antecedent) : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event && saidIn(out.recast.event.claim, ROLE.verb) : undefined;
     if (!next) break;
     out = next;
   }
@@ -263,7 +292,7 @@ export function universalInstance(target: Term, series: Series = SERIES.everythi
 export type UniversalSet = { leftovers: readonly Term[] } & (
   | { row: 8; kind: Term }
   | { row: 88 }
-  | { row: 89; word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined }
+  | { row: 89; word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined; label: Detail }
   | { row: 92; join: LexWord; relation: string; landmark: Term; anchor: string }
 );
 /** One row's set. */
@@ -299,7 +328,18 @@ function universalDomain(target: Term): UniversalSetOf<89> | undefined {
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   const shared = target.sharedDetails ?? [];
   const compound = shared[0];
-  if (shared.length !== 1 || !compound || compound.values["role"] !== "kind" || compound.values["built"] !== "role") return undefined;
+  if (shared.length !== 1 || !compound || compound.values["role"] !== "kind") return undefined;
+  const event = roleEvent(compound);
+  return event && { row: 89, ...event, label: compound, leftovers: target.members };
+}
+
+/**
+ * The event a role compound on `/ɡ/` puts someone in, and their part in it: *someone who walks* (`gwuzowurol`, reach `u`,
+ * part `z` or `d`), or *known to Azozon* (`gwedanam blazozon`, reach `e`, part `d`, the `bl-` word the event's doer).
+ * Undefined for any other compound or reach.
+ */
+export function roleEvent(compound: Detail): Pick<UniversalSetOf<89>, "word" | "root" | "part" | "party"> | undefined {
+  if (compound.values["built"] !== "role") return undefined;
   if (compound.words.length !== 1 || compound.details?.length || compound.frames?.length) return undefined;
   const word = compound.words[0]!;
   const family = word.family;
@@ -307,8 +347,8 @@ function universalDomain(target: Term): UniversalSetOf<89> | undefined {
   const { reach, part, root, ending } = compound.values;
   if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
-  if (reach === VOWEL.front && part === ROLE.object && party) return { row: 89, word, root, part, party, leftovers: target.members };
-  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { row: 89, word, root, part, party: undefined, leftovers: target.members };
+  if (reach === VOWEL.front && part === ROLE.object && party) return { word, root, part, party };
+  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { word, root, part, party: undefined };
   return undefined;
 }
 
