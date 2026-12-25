@@ -405,6 +405,27 @@ export function scanFileBatch(file: string, options: FindOptions, tables: Classi
   return (options.batch ?? []).map((query) => matchFile(parsed, batchQueryOptions(options, query), tables));
 }
 
+/** Writes a file's patched spans, and adds what the rewrite could not place or parse to the record. */
+function writePatches(parsed: ParsedFile, patches: { example: Example; nextSource: string }[], tables: ClassifyTables, checkAmbiguity: boolean, record: FileRecord): void {
+  const { file, rel, original } = parsed;
+  const out = file.endsWith(".md")
+    ? rewriteMarkdownSpans(original, patches, tables, checkAmbiguity)
+    : rewritePlainSpans(original, patches, tables, checkAmbiguity);
+  for (const error of out.parseErrors) {
+    record.parseErrors.push({ file: rel, line: error.line, reason: error.reason, span: error.span });
+  }
+  for (const gloss of out.unplacedGloss) {
+    record.reviews.push({ file: rel, line: gloss.line, raw: gloss.from, message: `unplaced gloss → ${gloss.to}` });
+  }
+  for (const pair of out.rejectedGloss) {
+    record.reviews.push({ file: rel, line: pair.line, raw: pair.ageben, message: "gloss pair not reglossed: the parser rejects its Ageben" });
+  }
+  if (out.text !== original) writeFileSync(file, out.text);
+  // A span that did not reparse was left as written: its gloss needs no check.
+  const failed = new Set(out.parseErrors.map((error) => error.line));
+  record.freeGlosses = record.freeGlosses.filter((gloss) => !failed.has(gloss.line));
+}
+
 /**
  * `scanFile` on a file already parsed: the record `options` give, and under `--write` the patched file.
  * `from` is the parser `parsed` came from (`--from` REV); `tables` are always the current ones, which
@@ -476,24 +497,7 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
     record.skips.push({ file: rel, line: 1, text: "test file; pass --tests" });
   }
   record.freeGlosses = freeGlosses;
-  if (write && editing && filePatches.length) {
-    const out = file.endsWith(".md")
-      ? rewriteMarkdownSpans(original, filePatches, tables, checkAmbiguity)
-      : rewritePlainSpans(original, filePatches, tables, checkAmbiguity);
-    for (const error of out.parseErrors) {
-      record.parseErrors.push({ file: rel, line: error.line, reason: error.reason, span: error.span });
-    }
-    for (const gloss of out.unplacedGloss) {
-      record.reviews.push({ file: rel, line: gloss.line, raw: gloss.from, message: `unplaced gloss → ${gloss.to}` });
-    }
-    for (const pair of out.rejectedGloss) {
-      record.reviews.push({ file: rel, line: pair.line, raw: pair.ageben, message: "gloss pair not reglossed: the parser rejects its Ageben" });
-    }
-    if (out.text !== original) writeFileSync(file, out.text);
-    // A span that did not reparse was left as written: its gloss needs no check.
-    const failed = new Set(out.parseErrors.map((error) => error.line));
-    record.freeGlosses = freeGlosses.filter((gloss) => !failed.has(gloss.line));
-  }
+  if (write && editing && filePatches.length) writePatches(parsed, filePatches, tables, checkAmbiguity, record);
   return record;
 }
 

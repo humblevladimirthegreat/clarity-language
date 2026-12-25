@@ -259,6 +259,172 @@ function printEnds(page: ProcedurePage, selection: Selection, core: boolean): Ma
   return ends;
 }
 
+/** What the pass over one transcript's calls keeps: each page's state, and the misses found so far. */
+type MissPass = {
+  mainRoot: string;
+  /** Parsed pages by repo-relative file; null for a file that is not there. */
+  pages: Map<string, ProcedurePage | null>;
+  states: Map<string, PageState | null>;
+  out: Miss[];
+};
+
+/** Leaves a section out, unless the transcript holds it. */
+function leave(state: PageState, k: number, by: string): void {
+  if (!state.held.has(k)) state.left.set(k, by);
+}
+
+/** Marks a section as held: no later call leaves it out. */
+function hold(state: PageState, k: number): void {
+  state.held.add(k);
+  state.left.delete(k);
+}
+
+/** A page as it stands, parsed once; null when the file is not there. */
+function loadPage({ mainRoot, pages }: MissPass, file: string): ProcedurePage | null {
+  if (!pages.has(file)) {
+    const full = path.join(mainRoot, file);
+    pages.set(file, !path.isAbsolute(file) && fs.existsSync(full) && fs.statSync(full).isFile() ? parsePage(file, fs.readFileSync(full, "utf8")) : null);
+  }
+  return pages.get(file)!;
+}
+
+/** The state of a page by its repo-relative file, started at its first call; null when the file is not there. */
+function stateOf(pass: MissPass, file: string): PageState | null {
+  let state = pass.states.get(file);
+  if (state === undefined) {
+    const page = loadPage(pass, file);
+    state = page ? { page, left: new Map(), held: new Set() } : null;
+    pass.states.set(file, state);
+  }
+  return state;
+}
+
+/** The state of a file a Read, `cat`, `head`, `tail`, `grep` or `sed` names: a page a call has named already, or a meta page. */
+function readState(pass: MissPass, written: string): PageState | null {
+  const file = repoPath(written, pass.mainRoot);
+  return pass.states.has(file) || (isMetaPage(file) && file.endsWith(".md")) ? stateOf(pass, file) : null;
+}
+
+/** The state of the page a resolver argument names. */
+const namedState = (pass: MissPass, name: string): PageState | null => stateOf(pass, repoPath(pageFile(pass.mainRoot, name), pass.mainRoot));
+
+/** A resolver call for tasks: each section it does not print, or prints past the cut, is left out, and the rest are held. */
+function taskCall(pass: MissPass, name: string, tasks: string[], noCore: boolean, cut: Cut | null): void {
+  const state = namedState(pass, name);
+  if (!state) return;
+  const selection = selectTasks(state.page, tasks, { core: !noCore });
+  if (isSelectionError(selection)) return;
+  const printed = new Set(selection.printed);
+  const by = `procedure ${name} ${tasks.join(" ")}${noCore ? " --no-core" : ""}`;
+  const ends = cut ? printEnds(state.page, selection, !noCore) : null;
+  const isCut = (k: number): boolean => ends !== null && cut !== null && (ends.get(k) ?? 0) > cut.lines;
+  for (let k = 0; k < state.page.sections.length; k++) {
+    if (!printed.has(k)) leave(state, k, by);
+    else if (isCut(k)) leave(state, k, `${by}, cut by ${cut!.how}`);
+    else hold(state, k);
+  }
+}
+
+/**
+ * A read of some of the page's lines (1-based, inclusive ranges): a miss for each left-out section it overlaps, under
+ * the topmost one. Each section counts its tokens in proportion to the lines of it the read took, rounded up.
+ */
+function readLines(pass: MissPass, state: PageState, ranges: readonly [number, number][], how: string, n: number): void {
+  const sections = state.page.sections;
+  const count = lineCount(state.page);
+  const taken = new Set<number>();
+  for (const [from, to] of ranges) for (let i = Math.max(1, from); i <= Math.min(count, to); i++) taken.add(i);
+  const share = sections.map((s) => {
+    let lines = 0;
+    for (let i = s.start; i <= s.end; i++) if (taken.has(i)) lines++;
+    return lines;
+  });
+  const hit = sections.flatMap((_, k) => (share[k]! > 0 ? [k] : []));
+  const missed = new Set(hit.filter((k) => state.left.has(k)));
+  const under = (k: number): boolean => {
+    for (let p = sections[k]!.parent; p !== null; p = sections[p]!.parent) if (missed.has(p)) return true;
+    return false;
+  };
+  // A page's last section ends on the empty string after its final line break, which no read takes.
+  const part = (j: number): number => Math.ceil((sections[j]!.tokens * share[j]!) / (Math.min(count, sections[j]!.end) - sections[j]!.start + 1));
+  for (const k of missed) {
+    if (under(k)) continue;
+    const end = subtreeEnd(state.page, k);
+    const tokens = [...missed].filter((j) => j >= k && j < end).reduce((sum, j) => sum + part(j), 0);
+    pass.out.push({ n, page: state.page.file, id: sections[k]!.id, heading: sections[k]!.heading, tokens, how, by: state.left.get(k)! });
+  }
+  for (const k of hit) hold(state, k);
+}
+
+/** A read of the whole page: one miss that names the page when any of it was left out. */
+function readWhole(pass: MissPass, state: PageState, how: string, n: number): void {
+  if (state.left.size > 0) pass.out.push({ n, page: state.page.file, id: null, heading: null, tokens: state.page.tokens, how, by: [...new Set(state.left.values())].join(", ") });
+  state.page.sections.forEach((_, k) => hold(state, k));
+}
+
+/** A Read call: the page whole, or the lines its offset and limit take. */
+function readCall(pass: MissPass, call: ToolCallRow, filePath: string): void {
+  const state = readState(pass, filePath);
+  if (!state) return;
+  const { offset, limit } = call.input as { offset?: unknown; limit?: unknown };
+  const count = lineCount(state.page);
+  const from = offset == null ? 1 : Number(offset);
+  const to = limit == null ? count : Math.min(count, from + Number(limit) - 1);
+  if (from <= 1 && to >= count) readWhole(pass, state, "Read whole", call.n);
+  else readLines(pass, state, [[from, to]], `Read lines ${from}-${to}`, call.n);
+}
+
+/** A resolver call by id: a read of each section it names. */
+function idsCall(pass: MissPass, ids: readonly { page: string; id: string }[], n: number): void {
+  for (const { page, id } of ids) {
+    const state = namedState(pass, page);
+    const found = state ? resolveSection(state.page.lines.join("\n"), id) : null;
+    if (state && found) readLines(pass, state, [[found.start + 1, found.end]], `procedure ${page}#${id}`, n);
+  }
+}
+
+/** A `head` or `tail` of files: a read of the lines it prints from each. */
+function headOrTail(pass: MissPass, words: string[], n: number): void {
+  for (const written of words.slice(1).filter((a) => a !== "" && !a.startsWith("-") && !/^\+?\d+$/.test(a))) {
+    const state = readState(pass, written);
+    if (!state) continue;
+    const count = lineCount(state.page);
+    const [from, to] = words[0] === "head" ? [1, Math.min(count, headLines(words))] : [tailFrom(words, count), count];
+    readLines(pass, state, [[from, to]], `${words[0]} lines ${from}-${to}`, n);
+  }
+}
+
+/** A `sed -n` that prints: a read of each print's lines from each file. */
+function sedCall(pass: MissPass, words: string[], n: number): void {
+  const prints = sedPrints(words);
+  for (const written of prints.length ? sedPrintPaths(words).filter(Boolean) : []) {
+    const state = readState(pass, written);
+    if (!state) continue;
+    for (const print of prints) readLines(pass, state, sedLines(print, state.page.lines, lineCount(state.page)), `sed -n ${print.script}`, n);
+  }
+}
+
+/** One simple command of a Bash call, `next` the one after it: a resolver call, or a read of files by the command's name. */
+function simpleCommand(pass: MissPass, words: string[], next: string[] | undefined, n: number): void {
+  const resolver = procedureCall(words);
+  if (resolver?.kind === "tasks") return taskCall(pass, resolver.page, resolver.tasks, resolver.noCore, cutOf(next));
+  if (resolver?.kind === "ids") return idsCall(pass, resolver.ids, n);
+  if (words[0] === "head" || words[0] === "tail") return headOrTail(pass, words, n);
+  if (words[0] === "cat") {
+    for (const written of words.slice(1).filter((a) => a !== "" && !a.startsWith("-"))) {
+      const state = readState(pass, written);
+      if (state) readWhole(pass, state, "cat", n);
+    }
+    return;
+  }
+  const grep = grepCall(words);
+  if (!grep) return sedCall(pass, words, n);
+  for (const written of grep.files) {
+    const state = readState(pass, written);
+    if (state) readLines(pass, state, grepLines(grep, state.page.lines, lineCount(state.page)), grep.how, n);
+  }
+}
+
 /**
  * The misses of one transcript, from its tool calls in order.
  *
@@ -275,144 +441,14 @@ function printEnds(page: ProcedurePage, selection: Selection, core: boolean): Ma
  * call whose result was an error is not read.
  */
 export function transcriptMisses(calls: readonly ToolCallRow[], opts: MissOptions): Miss[] {
-  const pages = opts.pages ?? new Map<string, ProcedurePage | null>();
-  const load = (file: string): ProcedurePage | null => {
-    if (!pages.has(file)) {
-      const full = path.join(opts.mainRoot, file);
-      pages.set(file, !path.isAbsolute(file) && fs.existsSync(full) && fs.statSync(full).isFile() ? parsePage(file, fs.readFileSync(full, "utf8")) : null);
-    }
-    return pages.get(file)!;
-  };
-
-  const out: Miss[] = [];
-  const states = new Map<string, PageState | null>();
-  const leave = (state: PageState, k: number, by: string): void => {
-    if (!state.held.has(k)) state.left.set(k, by);
-  };
-  const hold = (state: PageState, k: number): void => {
-    state.held.add(k);
-    state.left.delete(k);
-  };
-  const stateOf = (file: string): PageState | null => {
-    let state = states.get(file);
-    if (state === undefined) {
-      const page = load(file);
-      state = page ? { page, left: new Map(), held: new Set() } : null;
-      states.set(file, state);
-    }
-    return state;
-  };
-  /** The state of a file a Read, `cat`, `head`, `tail`, `grep` or `sed` names: a page a call has named already, or a meta page. */
-  const readState = (written: string): PageState | null => {
-    const file = repoPath(written, opts.mainRoot);
-    return states.has(file) || (isMetaPage(file) && file.endsWith(".md")) ? stateOf(file) : null;
-  };
-  /** The state of the page a resolver argument names. */
-  const namedState = (name: string): PageState | null => stateOf(repoPath(pageFile(opts.mainRoot, name), opts.mainRoot));
-
-  const taskCall = (name: string, tasks: string[], noCore: boolean, cut: Cut | null): void => {
-    const state = namedState(name);
-    if (!state) return;
-    const selection = selectTasks(state.page, tasks, { core: !noCore });
-    if (isSelectionError(selection)) return;
-    const printed = new Set(selection.printed);
-    const by = `procedure ${name} ${tasks.join(" ")}${noCore ? " --no-core" : ""}`;
-    const ends = cut ? printEnds(state.page, selection, !noCore) : null;
-    const isCut = (k: number): boolean => ends !== null && cut !== null && (ends.get(k) ?? 0) > cut.lines;
-    for (let k = 0; k < state.page.sections.length; k++) {
-      if (!printed.has(k)) leave(state, k, by);
-      else if (isCut(k)) leave(state, k, `${by}, cut by ${cut!.how}`);
-      else hold(state, k);
-    }
-  };
-
-  /**
-   * A read of some of the page's lines (1-based, inclusive ranges): a miss for each left-out section it overlaps, under
-   * the topmost one. Each section counts its tokens in proportion to the lines of it the read took, rounded up.
-   */
-  const readLines = (state: PageState, ranges: readonly [number, number][], how: string, n: number): void => {
-    const sections = state.page.sections;
-    const count = lineCount(state.page);
-    const taken = new Set<number>();
-    for (const [from, to] of ranges) for (let i = Math.max(1, from); i <= Math.min(count, to); i++) taken.add(i);
-    const share = sections.map((s) => {
-      let lines = 0;
-      for (let i = s.start; i <= s.end; i++) if (taken.has(i)) lines++;
-      return lines;
-    });
-    const hit = sections.flatMap((_, k) => (share[k]! > 0 ? [k] : []));
-    const missed = new Set(hit.filter((k) => state.left.has(k)));
-    const under = (k: number): boolean => {
-      for (let p = sections[k]!.parent; p !== null; p = sections[p]!.parent) if (missed.has(p)) return true;
-      return false;
-    };
-    // A page's last section ends on the empty string after its final line break, which no read takes.
-    const part = (j: number): number => Math.ceil((sections[j]!.tokens * share[j]!) / (Math.min(count, sections[j]!.end) - sections[j]!.start + 1));
-    for (const k of missed) {
-      if (under(k)) continue;
-      const end = subtreeEnd(state.page, k);
-      const tokens = [...missed].filter((j) => j >= k && j < end).reduce((sum, j) => sum + part(j), 0);
-      out.push({ n, page: state.page.file, id: sections[k]!.id, heading: sections[k]!.heading, tokens, how, by: state.left.get(k)! });
-    }
-    for (const k of hit) hold(state, k);
-  };
-
-  const readWhole = (state: PageState, how: string, n: number): void => {
-    if (state.left.size > 0) out.push({ n, page: state.page.file, id: null, heading: null, tokens: state.page.tokens, how, by: [...new Set(state.left.values())].join(", ") });
-    state.page.sections.forEach((_, k) => hold(state, k));
-  };
-
+  const pass: MissPass = { mainRoot: opts.mainRoot, pages: opts.pages ?? new Map(), states: new Map(), out: [] };
   for (const call of calls) {
     if (call.error) continue;
-    if (call.name === "Read" && typeof call.input.file_path === "string") {
-      const state = readState(call.input.file_path);
-      if (!state) continue;
-      const { offset, limit } = call.input as { offset?: unknown; limit?: unknown };
-      const count = lineCount(state.page);
-      const from = offset == null ? 1 : Number(offset);
-      const to = limit == null ? count : Math.min(count, from + Number(limit) - 1);
-      if (from <= 1 && to >= count) readWhole(state, "Read whole", call.n);
-      else readLines(state, [[from, to]], `Read lines ${from}-${to}`, call.n);
-    } else if (call.name === "Bash" && typeof call.input.command === "string") {
+    if (call.name === "Read" && typeof call.input.file_path === "string") readCall(pass, call, call.input.file_path);
+    else if (call.name === "Bash" && typeof call.input.command === "string") {
       const commands = bashSimpleCommands(call.input.command);
-      for (const [i, words] of commands.entries()) {
-        const resolver = procedureCall(words);
-        const grep = grepCall(words);
-        if (resolver?.kind === "tasks") taskCall(resolver.page, resolver.tasks, resolver.noCore, cutOf(commands[i + 1]));
-        else if (resolver?.kind === "ids") {
-          for (const { page, id } of resolver.ids) {
-            const state = namedState(page);
-            const found = state ? resolveSection(state.page.lines.join("\n"), id) : null;
-            if (state && found) readLines(state, [[found.start + 1, found.end]], `procedure ${page}#${id}`, call.n);
-          }
-        } else if (words[0] === "cat") {
-          for (const written of words.slice(1).filter((a) => a !== "" && !a.startsWith("-"))) {
-            const state = readState(written);
-            if (state) readWhole(state, "cat", call.n);
-          }
-        } else if (words[0] === "head" || words[0] === "tail") {
-          for (const written of words.slice(1).filter((a) => a !== "" && !a.startsWith("-") && !/^\+?\d+$/.test(a))) {
-            const state = readState(written);
-            if (!state) continue;
-            const count = lineCount(state.page);
-            const [from, to] = words[0] === "head" ? [1, Math.min(count, headLines(words))] : [tailFrom(words, count), count];
-            readLines(state, [[from, to]], `${words[0]} lines ${from}-${to}`, call.n);
-          }
-        } else if (grep) {
-          for (const written of grep.files) {
-            const state = readState(written);
-            if (state) readLines(state, grepLines(grep, state.page.lines, lineCount(state.page)), grep.how, call.n);
-          }
-        } else {
-          const prints = sedPrints(words);
-          for (const written of prints.length ? sedPrintPaths(words).filter(Boolean) : []) {
-            const state = readState(written);
-            if (!state) continue;
-            for (const print of prints) readLines(state, sedLines(print, state.page.lines, lineCount(state.page)), `sed -n ${print.script}`, call.n);
-          }
-        }
-      }
+      for (const [i, words] of commands.entries()) simpleCommand(pass, words, commands[i + 1], call.n);
     }
   }
-  return out;
+  return pass.out;
 }
