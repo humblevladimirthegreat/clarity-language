@@ -1,6 +1,6 @@
 # Handoff: claims-match-sentences
 
-**Status:** IN PROGRESS, 2026-12-25, phase 3 done.
+**Status:** IN PROGRESS, 2026-12-25, phase 4: every cluster is done, the last full `verify` is left.
 
 **Landable cut:** C5: D1, D2, D3, D4, D5, D6, D7, D8, D11, D13 and D15 hold through it.
 
@@ -14,12 +14,12 @@
 - D6 (every claim of the trial is on the new form, nothing narrowed another way): holds.
 - D7 (each claim false over its group is fixed in the wording or `pending`): holds; the readers found 4 false sentences, all reworded.
 - D8 (`--claims` prints each reading; a test holds one of each kind): holds.
-- D9 (stamps: a changed sentence, claim or group fails until confirmed, a new root fails nothing): the tests hold; `--check` reads no stamp until C8 writes the first ones, so C8, open.
-- D10 (a reader that wrote none of them compares every sentence and group; the differences listed here): two rounds done and settled, listed under **Facts**; what round two changed has not been read again, so C8, open.
+- D9 (stamps: a changed sentence, claim or group fails until confirmed, a new root fails nothing): the tests hold; `--check` reads the stamps since phase 4, when C8 wrote all 228: holds.
+- D10 (a reader that wrote none of them compares every sentence and group; the differences listed here): holds; they are under **Facts**.
 - D11 (a page edit runs no claim's words, a changed claim runs alone): holds.
-- D12 (time with no pass kept): C6, open.
+- D12 (time with no pass kept): holds, measured in the last full `verify`; the job takes 40 s alone where it took 101 s.
 - D13 (`docs/meta/grammar-tables.md`): holds.
-- D14 (`prose-claims.md#found`): C7, open.
+- D14 (`prose-claims.md#found`): holds.
 - D15 (`npm run engine-diff -- --diff`): held at C4's end; since then only cites and claims changed, and no file of `src/parse/` or `src/interpret/`. Run it once more at the landing, which rebases.
 - D16 (`npm run build`): C7, open.
 - D17 (`npm run verify -- --since origin/main`): C7, open.
@@ -100,7 +100,15 @@ Forecast: 4 phases, one more than the story's size. The readers of C5 found abou
 - *Claims that said less:* most tried one frame where the sentence has several, or one word where it has a group; the frames the sentence asks for were added. Four compared a sentence with itself (`knowing.md#may`, `intention.md#plan`, `try.md#trying`, `dated-channel.md#counting-from-now`). Where the missing part is a meaning no solver answers, an `untestable` line says which.
 - *Claims that said more:* limited to their sentence, or cut (`discourse-hooks.md#discourse`, `plurality.md#associative`, `special-values.md#special-number-as-verb-and-adverb`, `quote-contents.md#quote-acts`).
 
-**Differences settled without a change:**
+**What the last readers found, in phase 4** (four rounds, on what had changed since each sentence's or group's last reader):
+
+- *A false sentence, reworded:* `list-structure.md#a-word-for-the-whole-list` (a hook belongs to *one item the same way* as an adjective, though only the last item takes one; now *to the last item alone*).
+- *Claims that said less, widened:* `in-clause-hooks.md#hook-w` (nothing said that a `/w/` word needs a word after it), `stand-in-vowels.md#stand-in` (three role letters and three places of a stand-in on `-rl`), `questions.md#fill-ask` (numbers, and a yes/no question before it), `quote-contents.md#quote-acts` (tone marks), `spans-as-words.md#written-only` (`/th/`), `digitless-exponents.md#how-many` (six more letters), `digitless-exponents.md#how-big` (`/th/`, `/x/`, `/y/`), `resume-sense.md#how-english-approximates-r` (`/x/`, `/v/`, the as-of words, and a wrong reason for its `untestable` part), `holder.md#what-the-holder-covers` (CAUSE, and whose plan it is).
+- *A claim that said more, narrowed:* `compounds.md#two-roots-one-word` (a role compound is not two names).
+- *Groups:* `stance` got the joins, `closedRoot` the roots `eye`, `oda`, `uba`, `ego`, `oheve` and the place under `/x/`, `degreeWord` got `wemem`, `fixedStance` got CAUSE, and `compound` lost the role compounds, which are a group of their own.
+- *Settled without a change:* `degreeWord` keeps `wemem`, since `mood-on-one-adjective.md` calls it a degree word; `closedRoot` leaves out `ale`, since no page calls the topic pronoun's root a closed root and `zaler` is refused wherever it stands, and the sake roots, which the pages call that; `darn` and `darth` are already tried as other words beside `gohevem`; `wror` is left out before an adjective, where the sentence speaks of the letters other than `/w/`.
+
+**Differences settled without a change, in phase 3:**
 
 - `labelReachSlot` leaves `xagebethal` out of *any other content word under `/x/`*: the rule is about the reach vowel, which `label-seams.md#reach-vowels` gives six role letters, and `xagebel` works.
 - `hingeStack`: two hinges can't share one `blarl`, so a hinge with no pair of its own is no *other word about the whole claim*.
