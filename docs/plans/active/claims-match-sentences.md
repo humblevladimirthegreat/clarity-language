@@ -91,7 +91,7 @@ Forecast: 3 phases, as the story's size says. Phase 1 did C1 to C3, phase 2 take
 - It widens a fill on its own: the old limits on endings (`concrete`, `named`) and on plural are dropped wherever the group has more.
 - It asks the parser alone, never the solver: run `npm test -- src/grammar/claims-solved.test.ts` after `--write`.
 
-60 of the 163 sentences convert with nothing to settle. The other 103 are in `tmp/scratch/convert-2.txt`: about 60 limits with no quote, 31 group phrases with no fill of the group or no group, 22 forms that no wider word holds, and the rules to list for the first frames of the `worksIn` claims on `thWord`, `wWord`, `landmark` and `hook` (`numberResumeUnbound`, `resumeSenseName`, `asOfResumeUnbound`, `tagUnbound`, `topicUnbound`, `degreeNumber`, `blNoHost` and others).
+60 of the 163 sentences convert with nothing to settle. The other 103 are in `tmp/scratch/convert-2.txt`: 90 limits to settle (84 with no quote, 6 that leave no word out), 31 group phrases with no fill of the group or no group, 22 forms that no wider word holds, and the rules to list for the first frames of the `worksIn` claims on `thWord`, `wWord`, `landmark` and `hook` (`numberResumeUnbound`, `resumeSenseName`, `asOfResumeUnbound`, `tagUnbound`, `topicUnbound`, `degreeNumber`, `blNoHost` and others).
 
 **Phrases that still name no group:** *other range hooks* (#24), *any other word* (#69, #135), *any other root* (#75, #76, #77), *every other closed root* (#79), *each listed occasion* and *each takes* (#115), *any compound* (#158), *any displaced `-r`* (#162).
 
