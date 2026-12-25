@@ -13960,3 +13960,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook context-threshold`
 - **Status:** trial
 - **Runs:**
+
+### OPT-216 Split the truth check among processes with --jobs
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `3f84e1fc7`, `tips-from_solver-truth-pairs.md` #6
+- **Cause:** the truth check asked the solver in one process, and a change to the solver, or a rebase that changes the parser, asks all 26,736 questions again: in `solver-truth-pairs` it held the owners up for 3.3, 3.7, 2.8 and 2.8 minutes (high confidence)
+- **Change:** `scripts/truth-check.ts` (`--jobs N`), `scripts/lib/truth-check-shard.ts`, `scripts/lib/truth-check-run.test.ts`, `docs/meta/solver.md`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9 critical-path minutes per run of several phases that change the solver; with nothing kept, `--jobs 4` took 68 s where one process took 185 s, with the same log and kept answers
+- **Watch:** sessions that run `truth-check` after a solver change: whether they pass `--jobs 4`, and how long the run held them up
+- **Harm:** a log or kept answers that differ from one process's, a share's process that dies, or a machine short of memory while the processes run beside a build
+- **Probe:** `bash /npm run (?:-s )?truth-check/`
+- **Status:** trial
+- **Runs:**
