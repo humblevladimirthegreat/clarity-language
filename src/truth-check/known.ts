@@ -16,7 +16,7 @@ export type Known = {
 };
 
 export const KNOWN: readonly Known[] = [
-  // Whether *everyone walks* says that there is anyone of a kind to walk is the user's to settle (the fourth question of the idea `what-a-closed-list-and-instead-reach.md`).
+  // No page says whether *everyone walks* says that there is anyone of a kind to walk: the solver takes the one the question speaks of to be there, and the user settles it.
   {
     says: "{K:z} {P}.",
     where: "asked",
