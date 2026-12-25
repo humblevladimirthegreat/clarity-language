@@ -1,5 +1,5 @@
 // Fails on a string literal in engine code that equals a member of a spelling set
-// (docs/meta/grammar-tables.md#by-id): engine code names a closed form by its set and job, never by its spelling. The
+// (docs/meta/form-tables.md#by-id): engine code names a closed form by its set and job, never by its spelling. The
 // sets are every set of the default inventory (src/forms/inventory.ts): the data sets (`closed.*`, `overlay.*`) and the
 // form tables (`parser.*`, `form.*`). A member shorter than the shortest checked length also matches ordinary strings,
 // so it is left to `lint inventory sides` outside the spelling boundary (src/forms/boundary.ts) and to the drill
@@ -9,7 +9,7 @@
 // A regular expression that lists the letters of word endings (`/[lr]$/`, `(?:ln|l)`) tests an ending by its letter. Such a
 // list is a finding in every file of `src/` and `scripts/`, the engine folders or not, tests aside, with the same marker:
 // a class or a group of two or more, in a literal or in the text given to `RegExp`.
-// The word grammar (`src/forms/word.peggy`, docs/meta/grammar-tables.md#word-grammar) is read as a grammar: a literal or
+// The word grammar (`src/forms/word.peggy`, docs/meta/form-tables.md#word-grammar) is read as a grammar: a literal or
 // class of its rules that holds a letter, outside a generated block, is a finding unless its line carries
 // `// form: <reason>`, and so is a generated block that differs from what `npm run grammar-sets -- --write` writes.
 import { readdirSync, readFileSync } from "node:fs";
@@ -244,7 +244,7 @@ export function formLiteralsOutput(findings: readonly Finding[]): { lines: strin
   const n = findings.length;
   if (!n) return { lines: ["OK: no engine literal spells a closed form."], code: 0 };
   return {
-    lines: [...report(findings), `form literals: ${n} finding${n === 1 ? "" : "s"}; name each form by its job, or mark a line that must spell one \`// form: <reason>\` (docs/meta/grammar-tables.md#by-id)`],
+    lines: [...report(findings), `form literals: ${n} finding${n === 1 ? "" : "s"}; name each form by its job, or mark a line that must spell one \`// form: <reason>\` (docs/meta/form-tables.md#by-id)`],
     code: 1,
   };
 }

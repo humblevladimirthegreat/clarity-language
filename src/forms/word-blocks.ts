@@ -1,5 +1,5 @@
 /**
- * The generated blocks of the word grammar (`src/forms/word.peggy`; docs/meta/grammar-tables.md#word-grammar): each
+ * The generated blocks of the word grammar (`src/forms/word.peggy`; docs/meta/form-tables.md#word-grammar): each
  * rule or preamble table that lists spellings, written from the form tables of an inventory. A rule's alternatives are
  * its members' spellings in the inventory, longest first, and each returns its member's text, the tree's spelling
  * (`codeText`), so the grammar's actions read the same value under any inventory and `parseWord` (word.ts) finds each
@@ -92,7 +92,7 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
   {
     // Each word ending's job by its text, and by its spelling, for the hand-written helpers that read an ending off a
     // last letter (a hook's form, as text; a hook compound's citation, as written): a word's ending is its job
-    // (grammar-tables.md#code-table).
+    // (form-tables.md#code-table).
     name: "ENDING_JOBS",
     render: (inventory) => {
       const members = longestFirst(inventory, "parser.WORD_ENDING_CONSTRUCTIONS");
@@ -103,7 +103,7 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
   },
   {
     // Each role's job by its text, for the hand-written test of a body by the word's role (`bodyPosOk`): a word's role is
-    // its job (grammar-tables.md#code-table).
+    // its job (form-tables.md#code-table).
     name: "ROLE_JOBS",
     render: (inventory) => {
       const byText = longestFirst(inventory, "form.roleLetter").map(({ job }) => `${JSON.stringify(returned("form.roleLetter", job, "text"))}: ${JSON.stringify(job)}`);

@@ -1,5 +1,5 @@
 /**
- * Open decisions in Markdown (docs/meta/procedures/conducting.md#open-decisions): the one shape of an **Open
+ * Open decisions in Markdown (docs/meta/procedures/decisions.md#open-decisions): the one shape of an **Open
  * decisions** section, read into decisions and checked for each way it departs from the shape, and the user's answer
  * written back into a story body or an epic.
  */
@@ -8,8 +8,8 @@
 export type Confidence = "high" | "medium" | "low";
 
 /**
- * The decision classes of conducting.md#decision-classes, each with the bold names of the tests that put a decision in
- * it; blocking also holds the two tests only conducting.md#audited-runs names. A decision's **Class:** line names one
+ * The decision classes of decisions.md#decision-classes, each with the bold names of the tests that put a decision in
+ * it; blocking also holds the two tests only decisions.md#audited-runs names. A decision's **Class:** line names one
  * class and, for a blocking decision, one of its tests. A test checks this against the bold leads of both sections.
  */
 export const DECISION_CLASSES = {
@@ -282,7 +282,7 @@ export function parseDecisions(section: string): DecisionInput[] {
   return readSection(section.split("\n")).decisions.map(({ n, text, recommendation, confidence }) => ({ n, text, recommendation, confidence }));
 }
 
-/** Each way an **Open decisions** section's content departs from the shape (docs/meta/procedures/conducting.md#open-decisions); none when it keeps it. */
+/** Each way an **Open decisions** section's content departs from the shape (docs/meta/procedures/decisions.md#open-decisions); none when it keeps it. */
 export function sectionDepartures(section: string): Departure[] {
   return readSection(section.split("\n")).departures;
 }

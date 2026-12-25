@@ -60,7 +60,7 @@ To add a phrase or a term, edit its list in `src/lint/prose-style.ts` and add a 
 
 `scripts/cheat-sheet-blocks.ts` fails a stale generated table, on a stage page as on a cheat sheet: a table between `<!-- generated: SOURCE … -->` and `<!-- /generated -->` that differs from what its source writes now. A generated table lists an inventory and nothing else, so it needs no table-source marker and is not counted as unmarked. Never edit inside the markers: change the data, then run `npm run cheat-sheet-blocks -- --write`. In a mixed table (`hand=`), the build also fails an orphan cell, a hand-written cell whose form left the source, and a row whose hand-written cell is empty ([cheat sheets](procedures/cheat-sheets.md#cheat-sheets)).
 
-`npm run lint:form-literals` fails a string literal in engine code that spells a closed form, unless its line carries `// form: <reason>` ([naming a form by its job](grammar-tables.md#by-id)).
+`npm run lint:form-literals` fails a string literal in engine code that spells a closed form, unless its line carries `// form: <reason>` ([naming a form by its job](form-tables.md#by-id)).
 
 Two commands support a style review. Neither runs in the build, and each one's `--help` gives its arguments.
 

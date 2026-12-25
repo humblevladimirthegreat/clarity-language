@@ -1,13 +1,13 @@
 /**
  * The agent decisions ledger (`AGENT_DECISIONS_LEDGER`, docs/backlog/agent-decisions.tsv): one line per decision an agent
- * settled for the user's later review (docs/meta/procedures/backlog.md#agent-decisions). `npm run backlog -- review`
+ * settled for the user's later review (docs/meta/procedures/refinement.md#agent-decisions). `npm run backlog -- review`
  * lists and reviews it, and `npm test` checks it. The file merges by union (.gitattributes), so lines are only ever
  * appended or have their review cells filled, and their order carries no meaning.
  */
 
 /**
  * A decision's class: `review-later`, `autonomous` for a flagged autonomous decision, or `blocking` for one a phase owner
- * accepted at high confidence (conducting.md#decision-classes, conducting.md#high-confidence-blocking).
+ * accepted at high confidence (decisions.md#decision-classes, decisions.md#high-confidence-blocking).
  */
 export const DECISION_CLASSES = ["review-later", "autonomous", "blocking"] as const;
 export type DecisionClass = (typeof DECISION_CLASSES)[number];
@@ -30,7 +30,7 @@ export const NONE = "-";
 export const COMMIT_SEPARATOR = "; ";
 
 export const AGENT_DECISIONS_HEADER = [
-  "# Decisions an agent settled for the user's later review (docs/meta/procedures/backlog.md#agent-decisions).",
+  "# Decisions an agent settled for the user's later review (docs/meta/procedures/refinement.md#agent-decisions).",
   `# Cells, tab-separated, \`${NONE}\` for none: ${DECISION_COLUMNS.join(", ")}. List with \`npm run backlog -- review\`; \`npm test\` checks the file.`,
   "# Merges by union: append lines, never reorder or rewrite one; only `review <id> --ok|--revert` fills reviewed, verdict and note.",
 ];

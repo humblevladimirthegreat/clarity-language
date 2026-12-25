@@ -150,7 +150,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // The phase's start, for the runner UI's waits so far: a rest goes on with its phase's.
     tr.deps.phaseStart(id, rest);
     // The phase at the cap, its rest and its fix are told they are the last, so the owner cuts the story where the
-    // branch would merge (conducting.md#cap-cut).
+    // branch would merge (final-phase.md#cap-cut).
     if (cut !== null && cut.phase === undefined) {
       cut = { ...cut, phase };
       writeCut(tr.deps.root, id, cut);
@@ -192,7 +192,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     await dirtyCheck(tr, id, cwd, phase, stopEnded);
     if (outcome === null) return stopEnded(`the report of phase ${phase} has no outcome on its first line`);
     // A `- Split:` is taken only on a `DONE` from the final phase, naming a story file on the run branch whose `from`
-    // names this story; any other stops the story (conducting.md#cap-cut).
+    // names this story; any other stops the story (final-phase.md#cap-cut).
     const split = reportSplit(run.report);
     if (split !== null) {
       const refused = acceptSplit(tr, id, cwd, { phase, outcome, final: launch.final, split, cut: cut?.phase === phase ? cut : null });
@@ -367,7 +367,7 @@ export type PhaseLaunch = {
   rest: boolean;
   /** With `rest`, the phase ended partway, with no report, when its driver was lost or a pause now or an owed slot ended it (`--ended`, stops.md#an-ended-phase). */
   ended?: boolean | undefined;
-  /** The phase is the last the `phaseCap` allows, or a cut's (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
+  /** The phase is the last the `phaseCap` allows, or a cut's (`--final`), so it ends with its Definition of Done holding or at a landable cut (`final-phase.md#cap-cut`). */
   final: boolean;
   /** The reason of the user's cut (`backlog cut`), for the phase it makes final (`--cut`). */
   cut?: string | undefined;
@@ -537,14 +537,14 @@ const GATE_ENDED = "the gate was ended at once, before its test";
 
 /**
  * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held and
- * no landable cut reached (`conducting.md#cap-cut`). It parks with its handoff for the user, one decision naming what
+ * no landable cut reached (`final-phase.md#cap-cut`). It parks with its handoff for the user, one decision naming what
  * to do; the text quotes the handoff's **Landable cut:** line, which says why no cut was made.
  */
 async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number): Promise<never> {
   const handoff = planText(tr.deps.worktree(id), id);
   const cut = handoff === null ? null : landableCut(handoff);
   const why = cut === null ? "its handoff has no **Landable cut:** line" : `its handoff's **Landable cut:** line says: ${cut}`;
-  const text = `**Phase cap reached.** Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. No landable cut was reached, so nothing merged (\`conducting.md#cap-cut\`): ${why}. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
+  const text = `**Phase cap reached.** Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. No landable cut was reached, so nothing merged (\`final-phase.md#cap-cut\`): ${why}. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
   return park(tr, id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
 
@@ -780,7 +780,7 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: RunCheckout): Promis
 }
 
 /**
- * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/backlog.md, *Finished
+ * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/refinement.md, *Finished
  * epics*), as the changes the story's last commit on its run branch carries: its file deleted (`closeFinishedEpic`),
  * with a line for the runner's log. The epic is
  * read in the run worktree `cwd`, which holds the stories the run wrote (a carryover), and must be finished in the

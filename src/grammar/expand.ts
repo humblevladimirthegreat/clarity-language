@@ -22,12 +22,12 @@ export const MEMBER = "{member}";
 /** What a set row's `same` or `differ` pair writes where a second member's spelling goes: each member after the row's own, in the set's order. */
 export const OTHER = "{other}";
 
-/** The sets whose members are join series (the code table's `series` part, grammar-tables.md#code-table). */
+/** The sets whose members are join series (the code table's `series` part, form-tables.md#code-table). */
 const SERIES_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.part === "series").map((row) => row.set));
 
 /**
  * The closed sets a row names by job: those of the code table whose members are whole words, senses, pronouns or
- * hooks (grammar-tables.md#code-table), so a set that gains such a row is keyed by job with it. A member row's root, id and idKey, a `memberEntries` key and a slot's
+ * hooks (form-tables.md#code-table), so a set that gains such a row is keyed by job with it. A member row's root, id and idKey, a `memberEntries` key and a slot's
  * `root` hold the member's job (`question`), never its letters.
  * The degree words, whole words that every reader reads by job (`degreeJob`), are keyed so too.
  */

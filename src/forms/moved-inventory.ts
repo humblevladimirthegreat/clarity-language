@@ -1,5 +1,5 @@
 /**
- * What moves along with the members a trade moves (docs/meta/grammar-tables.md#forms-drill), by one rule: every member
+ * What moves along with the members a trade moves (docs/meta/forms-drill.md#forms-drill), by one rule: every member
  * made of a moved part, in every set, is spelled again from its parts. A form table states a member's parts
  * (`partsOfMember`, tables.ts); a closed word's are the parse of its spelling (`closedWordParts`), since its data file
  * spells it whole. A hook is one word whichever set lists it, so a move of one moves it in each hook set. The drill, a

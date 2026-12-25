@@ -1,5 +1,5 @@
 /**
- * The refinement report, `npm run backlog -- refine` (`docs/meta/procedures/backlog.md#refinement`): what a refinement sitting with
+ * The refinement report, `npm run backlog -- refine` (`docs/meta/procedures/refinement.md#refinement`): what a refinement sitting with
  * the user walks, one section per question. Git dates come from one `git log` call per file set: the stories' and the
  * epics' last edits, and the ideas' first commits (renames followed). Who set a priority, an epic's priority and what a
  * story spent come from the backlog's store. Read-only.
@@ -180,7 +180,7 @@ function phaseEfforts(lines: RunLine[], id: string): string {
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
 
 /**
- * The report's section on the agent decisions ledger (`backlog.md#agent-decisions`): how many lines are unreviewed, and
+ * The report's section on the agent decisions ledger (`refinement.md#agent-decisions`): how many lines are unreviewed, and
  * each line an agent marked reviewed, for the user to confirm, with its verdict and date. Throws when the checkout has
  * no ledger or a line of it does not parse.
  */
@@ -241,7 +241,7 @@ function agentSetLines(records: BacklogRecords, open: Story[]): string[] {
 }
 
 /**
- * The report's **shared causes** section's lines (`backlog.md#refinement`): each idea under {@link ROOT_CAUSE_DIR} that
+ * The report's **shared causes** section's lines (`refinement.md#refinement`): each idea under {@link ROOT_CAUSE_DIR} that
  * no epic names (by its file name, in its text or as its own), whatever its age, then each cluster of the follow-ups
  * epic's items (`followUpClusters`), with its item count and shared names.
  */

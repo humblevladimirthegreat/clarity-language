@@ -1,5 +1,5 @@
 /**
- * The interior's half of `lint inventory sides` (docs/meta/grammar-tables.md#boundary): fails where an engine module
+ * The interior's half of `lint inventory sides` (docs/meta/form-tables.md#boundary): fails where an engine module
  * outside the boundary (`BOUNDARY_PATHS`, src/forms/boundary.ts) could read a spelling, so that a trade of spellings
  * changes nothing the interior computes. An interior module holds codes and jobs; a word as written (`word.raw`) it may
  * hand on, print, or compare with another word as written, since a trade respells both alike. It is closed: what it does

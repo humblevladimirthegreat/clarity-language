@@ -34,7 +34,7 @@ An idea answers *what problem, roughly what fix, and what is still undecided*. I
 
 1. **Problem**: what a learner or editor cannot do now, or does badly.
 2. **Sketch**: the rough design. Enough that a reader can judge whether it is worth an epic; one or two worked examples beat a spec.
-3. **Open questions**: each states the question, lists the options, and ends with a **Recommendation:** when you have one, weighed by its effect on the learner, with its confidence (**high**, **medium** or **low**, as in [open decisions](conducting.md#open-decisions)). Say so when you have no basis to choose.
+3. **Open questions**: each states the question, lists the options, and ends with a **Recommendation:** when you have one, weighed by its effect on the learner, with its confidence (**high**, **medium** or **low**, as in [open decisions](decisions.md#open-decisions)). Say so when you have no basis to choose.
 
 Add **Non-goals** or **Not yet** only when they head off a likely misreading. Keep an idea short: under about 100 lines. Research that runs longer (measurements, library surveys) goes in its own section at the end, so a reader can stop before it.
 
@@ -49,5 +49,5 @@ Add **Non-goals** or **Not yet** only when they head off a likely misreading. Ke
 <a id="dropping-and-cutting-back"></a>
 <!-- when: task=move-document -->
 
-- To drop an idea, `git mv` it to `rejected/` and put `REJECTED`, the date, and the reason on its Status line. A reason beyond *no reading yet* is also logged per [open decisions](conducting.md#open-decisions).
+- To drop an idea, `git mv` it to `rejected/` and put `REJECTED`, the date, and the reason on its Status line. A reason beyond *no reading yet* is also logged per [open decisions](decisions.md#open-decisions).
 - When an epic or a story ends with part of it left for nobody to build ([a story that lands](conducting.md#a-plan-that-lands)), that part is cut back to an idea: it keeps Problem, Sketch, and Open questions ([what an idea holds](#what-an-idea-holds)) for what is left, and moves to `ideas/` with `git mv`. The landed part is owned by its grammar or meta doc; the idea keeps only the one Status clause naming it.

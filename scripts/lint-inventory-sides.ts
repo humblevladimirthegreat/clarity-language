@@ -1,5 +1,5 @@
 // Fails where the two types of a word part's letters, a `Spelling` and a `Code` (src/forms/spelling.ts;
-// docs/meta/grammar-tables.md#code-table), could be got round, over the program of tsconfig.json:
+// docs/meta/form-tables.md#code-table), could be got round, over the program of tsconfig.json:
 // - a `defaultFormInventory()` call under src/, outside src/forms/inventory.ts and the tests, with no
 //   `// default inventory: <reason>` on its line or the line above; the name used without a call, which would hide one;
 //   and a marker with no reason. A read against the default inventory is right under no trade, so each says why it is
@@ -22,7 +22,7 @@ import { bareMarkers, isMarked, lineMarkers } from "./lib/line-markers.ts";
 import { boundaryReader, type BoundaryRule, boundaryTypes, isInterior, PRINTED } from "./lib/spelling-boundary.ts";
 import { isTest, lintProgram } from "./lint-fallbacks.ts";
 
-const ANCHOR = "docs/meta/grammar-tables.md#code-table";
+const ANCHOR = "docs/meta/form-tables.md#code-table";
 
 const cli = defineCli({
   summary:

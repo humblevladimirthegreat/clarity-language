@@ -2,7 +2,7 @@
  * A cut and a pause of a story under way (`npm run backlog -- cut`, `pause`, stops.md#cutting-a-story): marks on the
  * story's record in the store (`cut`, `paused`, `backlog-record.ts`), outside its `life`, which the runner reads before
  * each phase. A cut's next fresh phase runs as the story's final phase (`conduct --final --cut`), whose owner lands the
- * branch at a landable cut and moves the rest into a new story, as at the phase cap (conducting.md#cap-cut). The runner
+ * branch at a landable cut and moves the rest into a new story, as at the phase cap (final-phase.md#cap-cut). The runner
  * writes the phase it cut at into the mark; a later phase, which the cut phase handed off to without reaching a
  * landable cut, stops the story. The mark goes once the cut phase reports `DONE`. A pause holds the story at its next
  * step boundary, its slot freed, until it is taken off; a pause with `now` ends the step under way at once first.

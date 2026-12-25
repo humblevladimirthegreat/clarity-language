@@ -1,5 +1,5 @@
 /**
- * The forms drill (docs/meta/grammar-tables.md#forms-drill): for one set, each member takes the next member's
+ * The forms drill (docs/meta/forms-drill.md#forms-drill): for one set, each member takes the next member's
  * spelling; every corpus text that uses the set is respelled, the engines run on it under the traded inventory and on
  * the original under the default, and the set is row-driven when every value is the same up to the respelling.
  */

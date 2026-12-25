@@ -1,6 +1,6 @@
 // test-process: own
 /**
- * A trade of two word endings committed to the tree (grammar-tables.md#code-table): `concrete` and `named` of
+ * A trade of two word endings committed to the tree (form-tables.md#code-table): `concrete` and `named` of
  * `parser.WORD_ENDING_CONSTRUCTIONS` trade spellings in the form table itself, before anything reads it, so the default
  * inventory is the traded one, as after a committed trade, and the word parser is built from it, as
  * `npm run generate:word` would write it, and the closed words and overlay senses are respelled with it (test-trades.ts).

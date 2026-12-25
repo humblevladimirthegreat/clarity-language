@@ -1,5 +1,5 @@
 /**
- * The front of a morph gloss leaf by job (grammar-tables.md#code-table): what a leaf names before its first hyphen
+ * The front of a morph gloss leaf by job (form-tables.md#code-table): what a leaf names before its first hyphen
  * (`z` of `z-swan`), a role letter, a left-bound `gl` or a hosted `bl`. An engine that builds or reads a leaf names its
  * front with these lookups (`ROLE.subject`, `HOSTED`), never by letters; the leaf's text holds the front as
  * the tree spells it, so the gloss a learner reads spells the letter the tree writes. A built word's front is a sequence of

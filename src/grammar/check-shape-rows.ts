@@ -1,4 +1,4 @@
-// The rows check of the word grammar's shape rows (grammar-tables.md#shape-rows), part of `checkGrammarFiles`
+// The rows check of the word grammar's shape rows (shape-rows.md#shape-rows), part of `checkGrammarFiles`
 // (check.ts): each row is a word shape whose sets, jobs, shape names and functions exist, a `shape` part naming a rule
 // of the rows (check-word-shape.ts); an id is `<rule>.<n>`, a rule's rows stand together and are numbered from 1; the
 // priorities a rule's rows state fall in their order; and two rows of one rule that can each be laid from the start of
@@ -63,7 +63,7 @@ export function checkShapeRows(rows: readonly ShapeRow[], add: (row: string, mes
         const both = texts.filter((text) => wordShapeEnds(a.shape, text, { shapes }).length > 0 && wordShapeEnds(b.shape, text, { shapes }).length > 0);
         if (both.length === 0) continue;
         const fix = pa !== undefined && pb !== undefined ? `both state priority ${pa}: give them different priorities` : "give both a priority, the higher on the row that comes first";
-        add(b.id, `${a.id} and ${b.id} can each be laid from the start of \`${shortest(both)}\`, and a PEG choice commits to the first that matches: ${fix} (grammar-tables.md#shape-rows)`);
+        add(b.id, `${a.id} and ${b.id} can each be laid from the start of \`${shortest(both)}\`, and a PEG choice commits to the first that matches: ${fix} (shape-rows.md#shape-rows)`);
       }
     }
   }

@@ -1,5 +1,5 @@
 /**
- * A form table's members as the word grammar writes them (docs/meta/grammar-tables.md#word-grammar): their spellings in
+ * A form table's members as the word grammar writes them (docs/meta/form-tables.md#word-grammar): their spellings in
  * an inventory, longest first, and the value each alternative returns. The generated blocks (word-blocks.ts) and the
  * generated shape rules (word-shape-rules.ts) both write a set's members with these, so the two write them alike.
  */

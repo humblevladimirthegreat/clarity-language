@@ -1,4 +1,4 @@
-// The readers of a role letter read it as the inventory spells it (grammar-tables.md#code-table): under a trade of the
+// The readers of a role letter read it as the inventory spells it (form-tables.md#code-table): under a trade of the
 // subject's and the adjective's letters, each still finds its word by the letter's code.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";

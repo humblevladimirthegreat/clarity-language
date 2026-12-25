@@ -1,6 +1,6 @@
 // test-process: own
 /**
- * A trade of an overlay-sense set and of the pronouns committed to the tree (grammar-tables.md#code-table): two members
+ * A trade of an overlay-sense set and of the pronouns committed to the tree (form-tables.md#code-table): two members
  * of each trade spellings, in the data sets themselves and in the overlay rows of lexicon-overlays.csv, before anything
  * reads them, so the default inventory is the traded one, as after a committed trade: `clues` and `deduced` of
  * `overlay.evidential` (`eyom`, `anam`), and `speaker` and `listener` (`uwen`, `awan`), and `topic` and `generic` (`alen`,

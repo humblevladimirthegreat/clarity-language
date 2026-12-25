@@ -43,7 +43,7 @@ export const storyFileSchema = z.strictObject({
   supersedes: z.array(z.string()).exactOptional(),
   /** The story a carryover came from. */
   from: z.string().nullable().exactOptional(),
-  /** `true` marks the story the runner split off its `from` at the phase cap (`conducting.md#cap-cut`), which writes it. */
+  /** `true` marks the story the runner split off its `from` at the phase cap (`final-phase.md#cap-cut`), which writes it. */
   capSplit: z.boolean().exactOptional(),
   /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); required on a story not done, which `validateFiles` checks. */
   effort: z.enum(EFFORTS).exactOptional(),

@@ -1,4 +1,4 @@
-// The shape rows of the word grammar (grammar-tables.md#shape-rows): each alternative of the 59 rules of
+// The shape rows of the word grammar (shape-rows.md#shape-rows): each alternative of the 59 rules of
 // src/forms/word.peggy that state a word's shape or its number body, as a row in the shape terms, in the rule's order.
 // Two choices whose order matters are rules of their own: `PlainRoot` (a cluster root before a plain one) and
 // `CitedCompound` (citation's compounds). A `shape` part names a rule of these rows, or a rule that stays hand-written

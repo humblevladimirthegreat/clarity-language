@@ -1,4 +1,4 @@
-# Decisions an agent settled for the user's later review (docs/meta/procedures/backlog.md#agent-decisions).
+# Decisions an agent settled for the user's later review (docs/meta/procedures/refinement.md#agent-decisions).
 # Cells, tab-separated, `-` for none: id, date, story, epic, class, topic, decision, confidence, marks, commits, reviewed, verdict, note. List with `npm run backlog -- review`; `npm test` checks the file.
 # Merges by union: append lines, never reorder or rewrite one; only `review <id> --ok|--revert` fills reviewed, verdict and note.
 build-job-cache-1	2026-12-14	build-job-cache	-	autonomous	tmp/cache reads as hashed inputs	a read under `tmp/cache/` is an input the key hashes by content, not a reason to always run as the story's *reads `tmp/`* said: the site config checks `tmp/cache/cmudict.dict`, so `docs:publish` and `lint sidebar` would otherwise never be cached; a cache the job table names as the job's own (`lint ageben`'s pages, `tsc runner-ui`'s build info) is no input, and any other `tmp/` read still makes the job always run.	medium	flagged	877954865	-	-	-

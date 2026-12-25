@@ -142,6 +142,9 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
     "docs/meta/mind-map.md",
     "docs/meta/argument-map.md",
     "docs/meta/grammar-tables.md",
+    "docs/meta/form-tables.md",
+    "docs/meta/shape-rows.md",
+    "docs/meta/forms-drill.md",
     "docs/meta/wizard-game.md",
   ],
   learner: [

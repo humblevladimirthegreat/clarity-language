@@ -26,7 +26,7 @@ A word on **-r** is glossed with the label of the word it resumes, whatever kind
 
 The realizer takes each leaf's English label from where the glosser takes it, so the two never label one shape two ways:
 
-- A word's root gloss comes from the gloss index (`src/realize/words.ts`). The realizer builds each word it looks up as a sequence of codes with their parts, from the codes the view holds, and the index glosses it under the code tables; the glosser spells the line, so the realizer never spells a part of a word ([where a built word is spelled](grammar-tables.md#forms-drill)).
+- A word's root gloss comes from the gloss index (`src/realize/words.ts`). The realizer builds each word it looks up as a sequence of codes with their parts, from the codes the view holds, and the index glosses it under the code tables; the glosser spells the line, so the realizer never spells a part of a word ([where a built word is spelled](forms-drill.md#forms-drill)).
 - A number word's label is the glosser's `numberLabel` (`src/parse/morph-gloss-labels.ts`), called with the stem the realizer rebuilds from the view's number and marker (`numberStem` in `src/realize/numbers.ts`). Its ending's suffix, a blank, a scale word and a fraction are the glosser's `numberEndingSuffix`, `numberBlankLabel`, `scaleLabel` and `fractionLabel` (`src/parse/morph-gloss-tables.ts`).
 - A hook's label is the glosser's lookup by its column and ending (`extraNounHookLabel`, `inClauseHookLabel`, `spanHookLabel`), a hooked join's hook is `hookedJoinHookLabel`, and a join's label is `fenceJoinLabel`.
 - A seam vowel's label is the glosser's table by its job: `REACH_VOWEL`, `ABILITY_STANCE`, `POINTER_VOWEL`, `GREETING_STANCE` (a talk length) and `TAG_NAME` (a tag's letter name).

@@ -240,7 +240,7 @@ export function landed(root: Checkout, epic: string): boolean {
 }
 
 /**
- * Whether epic `epic` is finished (`docs/meta/procedures/backlog.md`, *Finished epics*): false while a story naming it
+ * Whether epic `epic` is finished (`docs/meta/procedures/refinement.md`, *Finished epics*): false while a story naming it
  * is not done, apart from story `doneNow` (the one being merged), while no story names it, while its keyword is not
  * `READY`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
  */
@@ -261,7 +261,7 @@ function epicInfo(root: Checkout, epic: string): EpicInfo {
 }
 
 /**
- * Closes epic `epic` (`backlog.md#finished-epics`): deletes its file. Returns the changed paths from `root`: none when
+ * Closes epic `epic` (`refinement.md#finished-epics`): deletes its file. Returns the changed paths from `root`: none when
  * the epic has no file.
  */
 export function closeFinishedEpic(root: Checkout, epic: string): { files: string[] } {
@@ -368,7 +368,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   const blocks: Block[] = [];
   const byId = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   if (story.status !== "todo") blocks.push(block("status", `status ${story.status}`));
-  // A cap split's story whose parent had no priority waits on the user's (`conducting.md#cap-cut`): the block says so.
+  // A cap split's story whose parent had no priority waits on the user's (`final-phase.md#cap-cut`): the block says so.
   if (story.priority === null) blocks.push(block("priority", story.capSplit && story.from ? capSplitWaiting(story.from) : NO_PRIORITY));
   if (!hasDone(backlog.root, story)) blocks.push(block("incomplete", NO_DONE));
   for (const id of story.after) {

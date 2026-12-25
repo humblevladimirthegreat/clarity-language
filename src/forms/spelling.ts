@@ -1,5 +1,5 @@
 /**
- * The types a word part has (docs/meta/grammar-tables.md#code-table): a `Spelling` is letters, read against an
+ * The types a word part has (docs/meta/form-tables.md#code-table): a `Spelling` is letters, read against an
  * inventory (`ClassifyTables.inventory`); a `Code` names a set's member and is opaque, so no string operation takes
  * one and it passes where no `string` is wanted. Its value is its member's set and job (`closed.turn:command`), which
  * no inventory spells a member as. A code compares by `===` and keys a `Map`. Its letters in the tree's own spelling,

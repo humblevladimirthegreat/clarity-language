@@ -1,6 +1,6 @@
 /**
  * Job lists: the sets that spell nothing and pick out members of another set, by job, under the jobs they have there
- * ([grammar tables § Inventories](../../docs/meta/grammar-tables.md#inventories)). A list holds no spelling and no code:
+ * ([grammar tables § Inventories](../../docs/meta/form-tables.md#inventories)). A list holds no spelling and no code:
  * a reader tests the job in the set the list is of (`isMemberIn`, set-jobs.ts), so a trade of that set moves the
  * spellings and leaves the list as it is. The site bundles the parser, which reads these, so this module uses no Node API.
  */

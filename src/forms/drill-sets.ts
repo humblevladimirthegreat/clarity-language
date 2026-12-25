@@ -1,5 +1,5 @@
 /**
- * The forms drill's sets (docs/meta/grammar-tables.md#forms-drill): what each set's members are made of, measured from
+ * The forms drill's sets (docs/meta/forms-drill.md#forms-drill): what each set's members are made of, measured from
  * the parse of the corpus words; the members a row holds back from a trade; and the traded inventory, in which each
  * member takes the next member's spelling.
  */

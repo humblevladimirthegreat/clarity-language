@@ -1,6 +1,6 @@
 /**
  * The check that no form table spells whole a member other members spell together
- * (docs/meta/grammar-tables.md#inventories): a trade of a part moves each member made of it (`parts`), and leaves a
+ * (docs/meta/form-tables.md#inventories): a trade of a part moves each member made of it (`parts`), and leaves a
  * member written out as it was, so the language would then spell the part two ways. A literal member (`form`) that
  * equals two or more members of any set one after another is stated by its parts, or its line says why it is no join:
  * `// whole: <reason>`. The alphabet (`form.letter`) is left out, since every spelling is a join of letters.

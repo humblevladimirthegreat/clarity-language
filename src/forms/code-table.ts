@@ -1,5 +1,5 @@
 /**
- * The sets whose members a word spells (grammar-tables.md#code-table): one row each, saying which part of a word its
+ * The sets whose members a word spells (form-tables.md#code-table): one row each, saying which part of a word its
  * members spell. Every set is read by job, the role letters included: a word holds its member's job, never letters, and
  * rows, ids and keys name jobs, so a trade committed to a set's form table moves only spellings. Their lookups are
  * the one family of set-jobs.ts, by set and job (`memberCode("form.roleLetter", role)`), with the job constants generated

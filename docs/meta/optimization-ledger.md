@@ -167,7 +167,7 @@ Notified is none until the first notice.
 
 - **Cause:** no tool adds a D-row to `design-decisions.md`, so an owner that settles a rejection writes its own insert; in `rulings-numbers-special-values` the P1 owner's scratch insert put a new row out of numeric order twice, and each time it wrote another script to move it, at 157k–171k of context (low confidence that it recurs at this size)
 - **Estimate:** about 60k weighted tokens per run that settles two or more rejections, 1 retro, about 60k weighted tokens in total
-- **Fix size:** small, a flag on an existing script that writes a D-row at its numeric place given its id and cells, or a sentence in `conducting.md#settling-a-decision` on where a D-row goes
+- **Fix size:** small, a flag on an existing script that writes a D-row at its numeric place given its id and cells, or a sentence in `decisions.md#settling-a-decision` on where a D-row goes
 - **Source:** `tips-from_rulings-numbers-special-values.md`
 - **Notified:** none
 - **Status:** open
@@ -7622,7 +7622,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 
 - **Tier:** unattended
 - **Applied:** 2026-12-15, `d44ccc253`, `tips-from_rulings-roles-intention.md` #2
-- **Cause:** in `rulings-roles-intention` the P2 landing owner grepped the epics and `backlog.md` for the *Decided by agent* entry format (calls 18–20, ~36k), which `conducting.md#settling-a-decision` gives but the `land-story` stage left out (medium confidence)
+- **Cause:** in `rulings-roles-intention` the P2 landing owner grepped the epics and `backlog.md` for the *Decided by agent* entry format (calls 18–20, ~36k), which `decisions.md#settling-a-decision` gives but the `land-story` stage left out (medium confidence)
 - **Change:** `docs/meta/procedures/conducting.md` (`#settling-a-decision`'s `when:` tag adds `land-story`)
 - **Expected:** about 30k weighted tokens per landing phase that moves *Decided by agent* entries
 - **Watch:** landing phase owners that move *Decided by agent* entries: whether they write them from the delivered section without grepping the epics or `backlog.md` for the format
@@ -9409,12 +9409,12 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 
 - **Tier:** unattended
 - **Applied:** 2026-12-19, `3e04a7949`, `tips-from_forms-word-drill.md` #3
-- **Cause:** in `forms-word-drill` P1's second launch, after the user's decisions, needed `conducting.md#open-decisions`, which `own-phase resume` leaves out, and fetched it in a later call (under 10k weighted)
+- **Cause:** in `forms-word-drill` P1's second launch, after the user's decisions, needed `decisions.md#open-decisions`, which `own-phase resume` leaves out, and fetched it in a later call (under 10k weighted)
 - **Change:** `.claude/agents/phase-owner.md` (the *At the start* line: when the prompt says the user decided, also add `apply-user-decision`)
 - **Expected:** under 10k weighted tokens per resume after a park
-- **Watch:** phase owners resumed after the user's decisions: whether their first procedure call names `apply-user-decision`, and whether they still pull `conducting#open-decisions` on its own later
+- **Watch:** phase owners resumed after the user's decisions: whether their first procedure call names `apply-user-decision`, and whether they still pull `decisions#open-decisions` on its own later
 - **Harm:** owners that load `apply-user-decision` on a resume with no decisions, carrying sections they never use
-- **Probe:** `phase-owner: bash /conducting#open-decisions/` or `phase-owner: bash /apply-user-decision/`
+- **Probe:** `phase-owner: bash /decisions#open-decisions/` or `phase-owner: bash /apply-user-decision/`
 - **Status:** kept
 - **Runs:**
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
@@ -9422,9 +9422,9 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-idle-and-pause 2026-12-19: not exercised, probe matched nothing
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
-  - forms-role-letter-readers 2026-12-19: helped, the resume's first procedure call (call 2) named apply-user-decision, and it made no separate conducting#open-decisions pull
+  - forms-role-letter-readers 2026-12-19: helped, the resume's first procedure call (call 2) named apply-user-decision, and it made no separate decisions#open-decisions pull
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
-  - rulings-knowing-channels 2026-12-20: helped, the resumed owner's first procedure call named `apply-user-decision` (the story holds four **User decision** lines), and it never pulled `conducting#open-decisions` later
+  - rulings-knowing-channels 2026-12-20: helped, the resumed owner's first procedure call named `apply-user-decision` (the story holds four **User decision** lines), and it never pulled `decisions#open-decisions` later
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no resume after user decisions
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
@@ -9435,7 +9435,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
-  - fragment-tags-same-form-pass 2026-12-22: helped, the resumed owner's first procedure call named `apply-user-decision`, and it never pulled `conducting#open-decisions` on its own (call 10 loaded `settle-decision`, which prints that section again)
+  - fragment-tags-same-form-pass 2026-12-22: helped, the resumed owner's first procedure call named `apply-user-decision`, and it never pulled `decisions#open-decisions` on its own (call 10 loaded `settle-decision`, which prints that section again)
   - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
@@ -9999,7 +9999,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 
 - **Tier:** unattended
 - **Applied:** 2026-12-19, `94f08c97d`, `tips-from_forms-number-shapes.md` #4
-- **Cause:** in `forms-number-shapes` the C2 leaf ran the full `npm run forms -- --drill --compare` to compare six new sets, 8.5 min with the owner waiting on the leaf (about 7.5 critical-path minutes avoidable); `scripts/forms.ts` already compares only the named sets, but neither its help nor `grammar-tables.md#the-baseline` said so, nor how long a full drill takes
+- **Cause:** in `forms-number-shapes` the C2 leaf ran the full `npm run forms -- --drill --compare` to compare six new sets, 8.5 min with the owner waiting on the leaf (about 7.5 critical-path minutes avoidable); `scripts/forms.ts` already compares only the named sets, but neither its help nor `forms-drill.md#the-baseline` said so, nor how long a full drill takes
 - **Change:** `scripts/forms.ts` (the `--drill --compare` help line: with sets named, compares only those; a full drill takes about 8 minutes), `docs/meta/grammar-tables.md` (*The baseline* bullet, the same clause)
 - **Expected:** about 7 critical-path minutes per run that changes a few forms sets
 - **Watch:** workers that run the forms drill with `--compare`: whether they name the sets they changed, or run the full drill for a change to a few sets

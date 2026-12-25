@@ -1,4 +1,4 @@
-// The named functions of the word shapes (grammar-tables.md#shape-terms): what a shape's `check` part tests, a `fn`
+// The named functions of the word shapes (shape-rows.md#shape-terms): what a shape's `check` part tests, a `fn`
 // field value computes and a `rewrite` makes of an analysis, where no part or field can state it, and the rules of the
 // word grammar that stay hand-written, held as the functions that stay are (grammar-tables.md#functions-that-stay): a
 // key, its code, and one line on why it stays code. A shape names a key; the shape check

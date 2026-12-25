@@ -1,5 +1,5 @@
 /**
- * Words read by job (grammar-tables.md#code-table): a word of a set of the code table (`CODE_TABLE`, code-table.ts) is
+ * Words read by job (form-tables.md#code-table): a word of a set of the code table (`CODE_TABLE`, code-table.ts) is
  * found by its spelling in the given inventory and read as its *code*, which names its job, so a trade that respells
  * it changes no reading. `readCode` reads a code, and `spellCode` writes one as an inventory spells it, each
  * from its set's row.

@@ -1,5 +1,5 @@
 /**
- * What a closed word is made of, by its job (grammar-tables.md#code-table). An act, stance or polar word is its role
+ * What a closed word is made of, by its job (form-tables.md#code-table). An act, stance or polar word is its role
  * letter, a join series and an ending (`yel`, `yom`, `yaol`), and a list verb's or join relation's sense form a series
  * and an ending (`an`): the data files spell each whole, so its parts are the parse of that spelling, read once
  * (`partsOf`). A bare restrictor of `parser.TIME_JOINS` (`al`) states its series and its ending in

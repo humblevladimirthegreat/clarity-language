@@ -64,7 +64,7 @@ export const RETIRED_TERMS: readonly RetiredTerm[] = [
       { file: "scripts/lib/token-report-story.test.ts", why: FALLBACK },
       { file: "scripts/lib/git-scenes/token-report-story.ts", why: FALLBACK },
       { file: "scripts/token-report.mjs", why: FALLBACK },
-      { file: "docs/meta/procedures/backlog.md", why: "says what the token report reads of a story that still has a state file" },
+      { file: "docs/meta/procedures/backlog-store.md", why: "says what the token report reads of a story that still has a state file" },
       { file: epicRel(epicFile("optimization.md")), why: "its Status line logs what landed, in the words of the day" },
     ],
   },

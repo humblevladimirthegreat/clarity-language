@@ -1,5 +1,5 @@
 /**
- * Built words (grammar-tables.md#forms-drill): a word the glosser or the realizer builds is a sequence of codes, each
+ * Built words (forms-drill.md#forms-drill): a word the glosser or the realizer builds is a sequence of codes, each
  * with the part of the word it is, and one step spells the sequence under the tables' inventory (`spellBuilt`,
  * code-respell.ts). A builder never joins codes into text, so no step has to parse them apart again. Uses no Node API:
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).

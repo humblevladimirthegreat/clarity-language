@@ -1,5 +1,5 @@
 /**
- * `npm run forms`: the forms drill (docs/meta/grammar-tables.md#forms-drill), which trades the members of a set among
+ * `npm run forms`: the forms drill (docs/meta/forms-drill.md#forms-drill), which trades the members of a set among
  * themselves, respells the doc examples and row witnesses that use the set, and reports per set whether the engines
  * give the same values up to the respelling; the forms map (`--map REV`), which `retie-docs --forms` applies; and the
  * fragment tagger (`--tag-fragments`, src/forms/tag-fragments.ts).

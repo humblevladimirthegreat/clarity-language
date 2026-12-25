@@ -88,7 +88,7 @@ The witness checker itself is the exception: it runs inside the build's `lint ag
 
 A divergence is a witness the page calls for that does not hold: the page says a form is wrong and the parser accepts it, or the reverse. The worker that finds one does not write the witness. It logs the divergence, and the absolutes lint keeps reporting the clause until a ruling lands.
 
-Each divergence is logged with its section, the page's sentence, a reproduction line (`node scripts/parse.mjs --check-lexicon '<text>'` → the gloss or error printed), the two options (the page allows the form; the parser rejects it), and a **Recommendation:** with its confidence. Every one is a [blocking](../../meta/procedures/conducting.md#decision-classes) decision: tightening the parser restricts the language, and loosening the page goes against a grammar page. No sweep waits on a ruling. Rulings are applied by G units in the phase after the user gives them.
+Each divergence is logged with its section, the page's sentence, a reproduction line (`node scripts/parse.mjs --check-lexicon '<text>'` → the gloss or error printed), the two options (the page allows the form; the parser rejects it), and a **Recommendation:** with its confidence. Every one is a [blocking](../../meta/procedures/decisions.md#decision-classes) decision: tightening the parser restricts the language, and loosening the page goes against a grammar page. No sweep waits on a ruling. Rulings are applied by G units in the phase after the user gives them.
 
 ### Layer 2: the section block
 

@@ -1,5 +1,5 @@
 /**
- * The boundary between spellings and codes (docs/meta/grammar-tables.md#boundary): the paths that hold every function
+ * The boundary between spellings and codes (docs/meta/form-tables.md#boundary): the paths that hold every function
  * which turns a spelling into a code or a code into a spelling, the word grammar and its generated parser, and the
  * tables that state the spellings. This list is the one statement of it: `lint inventory sides`
  * (scripts/lib/spelling-boundary.ts) holds every engine module outside it to codes and jobs. A path ending in `/` is a

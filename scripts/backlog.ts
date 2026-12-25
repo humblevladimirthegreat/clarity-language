@@ -601,7 +601,7 @@ function cleanUpRun(root: Checkout, id: string, git: GitRun): string[] {
   return out;
 }
 
-/** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`), its record with its file; refuses one that is not finished. */
+/** Closes finished epic `epic` (`closeFinishedEpic`, `refinement.md#finished-epics`), its record with its file; refuses one that is not finished. */
 function closeEpic(root: Checkout, backlog: Backlog, epic: string, by: Who): string[] {
   if (findEpic(root, epicFile(epic)) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
   if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not \`READY\`, is standing, has no story, or has a story not done`);
@@ -793,7 +793,7 @@ function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who, git: Git
 const UNDER_WAY: readonly string[] = ["planned", "running", "finishing"];
 
 /**
- * Removes story `id`'s record from the store, as `by`, when neither story folder has its file (`backlog.md#the-doctor`).
+ * Removes story `id`'s record from the store, as `by`, when neither story folder has its file (`backlog-store.md#the-doctor`).
  * Refused (a throw) for a story with a file, one with no record, and one under way or claimed by a cloud or session build.
  */
 function forgetStory(root: Checkout, id: string, by: Who, git: GitRun): string[] {

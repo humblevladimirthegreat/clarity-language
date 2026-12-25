@@ -1,5 +1,5 @@
 /**
- * Words built in codes, spelled once (grammar-tables.md#forms-drill): the glosser's index and the realizer build each
+ * Words built in codes, spelled once (forms-drill.md#forms-drill): the glosser's index and the realizer build each
  * word as a sequence of codes, each with its part (built.ts), and gloss it under the code tables (`codeTables`); one
  * step, the respeller's word step (`spellSequence`, respell.ts), then writes it as the tables' inventory spells it
  * (`spellBuilt`). The respeller's inventory comes from the tables' `FormInventory` by the parts of

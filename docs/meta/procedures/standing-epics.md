@@ -75,7 +75,7 @@ After a [refill](#refill)'s phases, before the retro, the runner starts an **aud
 - A story that fails becomes `audit: "review"`, gets no priority, and gets one line saying why, in a commit whose message starts `audit <id>:`.
 - A story whose [`effort`](backlog.md#frontmatter-fields) does not fit its work by [choosing effort](planning.md#choosing-effort) gets the effort that fits when that is `medium` or `high`: the auditor sets it, in a commit whose message starts `audit <id>:`, and the story passes or fails on the rest. It sets `xhigh` too for a kind whose epic's `## Kinds` says so, as `agent-ideas.md#kinds` does for `ruling` and `root-cause`. When the effort that fits is any other `xhigh` or a `max`, which the user confirms, the story fails, its line naming the effort that fits.
 
-It never touches a `review` story: that one waits for the user at [refinement](backlog.md#refinement). What the runner records of the refill's outcome, and what an auditor that fails leaves, are in [the loop](queues.md#the-loop), step 6.
+It never touches a `review` story: that one waits for the user at [refinement](refinement.md#refinement). What the runner records of the refill's outcome, and what an auditor that fails leaves, are in [the loop](queues.md#the-loop), step 6.
 
 ## Kinds
 <a id="kinds"></a>
