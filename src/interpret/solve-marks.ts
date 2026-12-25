@@ -3,7 +3,7 @@
  * translate-marks.ts). A held atom answers *yes* only when one reading that states it carries each of them.
  */
 import { negOf, type Model } from "./solve-clingo.js";
-import { isClosing, shifts } from "./translate-marks.js";
+import { isClosing, isGist, shifts } from "./translate-marks.js";
 import type { Translation } from "./translate-types.js";
 import type { ReadingId } from "./types.js";
 
@@ -38,23 +38,26 @@ const concerns = (mark: string, atom: string): boolean => {
  * *no* but from a denial of the other time, or from a claim that lacks it where the question denies. A closed list
  * (`closed(P)`) is asked only of a *yes* that follows: the list denied as an open one is denied as a closed one too, and
  * what could be so (`could`) could be all there is. A reading measured from another now answers only a question that is
- * measured from it too ({@link shifts}). A claim that has lapsed, since a later turn says *no longer*, answers no question.
+ * measured from it too ({@link shifts}). A hinge's gist is asked of nothing, and denies the whole link's *yes* alone. A
+ * claim that has lapsed, since a later turn says *no longer*, answers no question.
  */
 export function marked<Hits extends { yes: string[]; by: string[]; no: string[] }>(model: Model, translation: Sources, question: ReadingId | undefined, hits: Hits, could = false): Hits {
   const asked = (question === undefined ? undefined : translation.marks.get(question)) ?? new Set<string>();
-  const now = (atom: string): boolean => {
+  /** Whether a reading measured from now, or from the question's own snapshot, states an atom; a *yes* that follows takes one that says more than the gist. */
+  const now = (yes: boolean) => (atom: string): boolean => {
     const plain = translation.terms.has(negOf(atom) ?? atom);
     const by = statedBy(model, translation, atom);
-    return !by.size || [...by].some((id) => ![...(translation.marks.get(id) ?? [])].some((m) => !asked.has(m) && shifts(m, plain)));
+    return !by.size || [...by].some((id) => ![...(translation.marks.get(id) ?? [])].some((m) => !asked.has(m) && shifts(m, plain) && (yes || !isGist(m))));
   };
   // Row 72: a claim that a later turn says is no longer so answers nothing about now.
   const lapsed = (atom: string): boolean => model.atoms.has(`lapsed(${atom})`);
   hits = { ...hits, yes: hits.yes.filter((a) => !lapsed(a)), no: hits.no.filter((a) => !lapsed(a)) };
-  hits = translation.marks.size ? { ...hits, yes: hits.yes.filter(now), no: hits.no.filter(now) } : hits;
+  const whole = (id: ReadingId): boolean => could || [...asked].some(isGist) || ![...(translation.marks.get(id) ?? [])].some(isGist);
+  hits = translation.marks.size ? { ...hits, yes: hits.yes.filter(now(!could)), by: hits.by.filter(whole), no: hits.no.filter(now(false)) } : hits;
+  const added = [...asked].filter((m) => !isClosing(m) && !isGist(m));
   if (!asked.size) return hits;
-  const added = [...asked].filter((m) => !isClosing(m));
   const carries = (marks: Iterable<string>, atom?: string) => (id: ReadingId): boolean => [...marks].every((m) => (atom !== undefined && !concerns(m, atom)) || translation.marks.get(id)?.has(m));
-  const all = could ? added : asked;
+  const all = could ? added : [...asked].filter((m) => !isGist(m));
   const from = (atom: string): ReadingId[] => [...statedBy(model, translation, atom)];
   const other = asked.has("past") ? "present" : asked.has("present") ? "past" : undefined;
   const apart = (atom: string): boolean => other !== undefined && from(atom).every((id) => translation.marks.get(id)?.has(other));

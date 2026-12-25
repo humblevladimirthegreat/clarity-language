@@ -49,6 +49,8 @@ describe("translate: a stand-in on `-rl` says the sentence is the whole content"
     await check("zazozon vezuyol darm zalazun vehohel.", { "zazozon vezuyol darl zalazun vehohel.": "unknown", "zazozon vezuyol darm zalazun vehohel.": "yes" });
     await check("zazozon vezuyol darl zalazun vehohel.", { "zazozon vezuyol darm zalazun vehohel.": "yes", "zazozon vezuyol dar.": "yes" });
     await check("zazozon vowurol thahum blarm zalazun vehohel.", { "zazozon vowurol thahum blarl zalazun vehohel.": "unknown", "zalazun vehohel.": "yes" });
+    // A link said in a sentence of its own is the whole of it.
+    await check("zalazun vehohel. xahom zazozon vowurol.", { "zazozon vowurol thahum blarl zalazun vehohel.": "yes", "zazozon vowurol thahum blarm zalazun vehohel.": "yes" });
   });
 
   it("each stand-in of a nested sentence closes its own content", async () => {

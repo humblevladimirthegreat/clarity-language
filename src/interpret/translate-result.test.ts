@@ -66,4 +66,20 @@ describe("translate: row 91, *whereas* `hezem` (dependents.md#hinges)", () => {
     assert.equal(await ask([text], "zalazun vezuvel."), "yes");
     assert.equal(await ask([text], "zazozon vowurol."), "yes");
   });
+
+  it("follows from its two facts, however they were said, and *although*, *because* and *result* do not", async () => {
+    for (const text of ["zazozon vowurol xan zalazun vezuvel.", "zazozon vowurol. zalazun vezuvel."]) {
+      assert.equal(await ask([text], "zazozon vowurol hezem blarl zalazun vezuvel."), "yes", text);
+      for (const hinge of ["thezem", "thahum", "hahom"]) assert.equal(await ask([text], `zazozon vowurol ${hinge} blarl zalazun vezuvel.`), "unknown", `${text} ${hinge}`);
+    }
+    assert.equal(await ask(["zazozon vowurol."], "zazozon vowurol hezem blarl zalazun vezuvel."), "unknown");
+  });
+});
+
+describe("translate: *therefore* claims the link of *because* and *result* (sentence-linkers.md#sentence-linkers)", () => {
+  it("answers both hinges, the one way round", async () => {
+    const said = ["zazozon vowurol. xahom zalazun vezuvel."];
+    for (const right of ["zalazun vezuvel thahum blarl zazozon vowurol.", "zalazun vezuvel thomam thahum blarl zazozon vowurol.", "zazozon vowurol hahom blarl zalazun vezuvel."]) assert.equal(await ask(said, right), "yes", right);
+    for (const turned of ["zazozon vowurol thahum blarl zalazun vezuvel.", "zalazun vezuvel hahom blarl zazozon vowurol."]) assert.equal(await ask(said, turned), "unknown", turned);
+  });
 });
