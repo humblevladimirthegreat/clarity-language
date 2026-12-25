@@ -16,7 +16,11 @@ export const grammar = {
       // Row 89 reads the shared word's shape: a role compound in the kind's place names the set by its event.
       solve: {
         fn: "Translator.body",
-        rules: [{ head: "holds(T[X])", body: ["holds(C[X])", "on(Id)"], kind: "holds" }],
+        rules: [
+          { when: "member", head: "holds(T[X])", body: ["holds(C[X])", "on(Id)"], kind: "holds" },
+          // Whoever the log calls by the same label is in the set: "Once the set is named, the listener can name someone in it".
+          { when: "label", head: "holds(C[X])", body: ["holds(L[X])", "on(Id)"], kind: "holds" },
+        ],
         table: {
           row: 89,
           title: "*Everyone we know*: closed every bounded by a role compound",

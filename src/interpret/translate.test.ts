@@ -184,6 +184,14 @@ describe("translate: encoding", () => {
     assert.equal(sees("dwuver"), "eruvo", "the event pointer is the event");
   });
 
+  it("roles.md#the-extra-b-party-b: a role compound on `-r` is the participant of the event it resumes, or what filled that part unsaid", () => {
+    const doer = (...texts: string[]): string => /^holds\(ozuye\(z\((.*)\)\)\) :- /m.exec(program(...texts).program)![1]!;
+    assert.equal(doer("zazozon vowurol.", "zwuzowuror vozuyel."), "azozo");
+    assert.equal(doer("zazozon dalazun vayebel.", "zwudayeber vozuyel."), "alazu");
+    assert.equal(doer("zazozon vayebel.", "zwudayeber vozuyel."), 'filled("t:0.0",d)');
+    assert.notEqual(doer("zazozon vowurol.", "zwuzowurol vozuyel."), "azozo", "on `-l` it is anyone who walks");
+  });
+
   it("here-there.md#deixis: *I* outside a quote, after `darl` too, is the turn's speaker, which its `speaker` link uses", () => {
     const darl = program("zalazun vezuyol darl zodozel vehohel em bluwen.");
     assert.deepEqual(darl.left, []);

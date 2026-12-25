@@ -43,6 +43,14 @@ describe("translate: a recast resume (rows 82 and 83, resume-sense.md#resuming-i
     assert.deepEqual(heads(t.program, "sameevent"), ["sameevent(isa(azozo,owuro),owuro(z(alazu)))"]);
   });
 
+  it("row 83: *is walking* gives *walks*, and *walks* does not give *is walking*", async () => {
+    const said = ["zazozon vowurol. zalazun gowuror."];
+    assert.equal(await ask(said, "zalazun vowurol."), "yes");
+    assert.equal(await ask(said, "zalazun vowurol vul."), "no");
+    assert.equal(await ask(said, "zazozon gowurol."), "unknown");
+    assert.equal(await ask(said, "zahelan vowurol."), "unknown");
+  });
+
   it("a same-role resume is neither", () => {
     const t = tr("zazozon vehohel. zalazun vehoher.");
     assert.deepEqual([...heads(t.program, "involving"), ...heads(t.program, "sameevent")], []);

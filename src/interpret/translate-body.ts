@@ -122,6 +122,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
   const premise = setPremise(tr, ranged, k, list, ctx);
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
+  if (ranged?.row === 89) tr.fromRow({ ...ctx, choice: false, gate: undefined }, 89, { when: "label", values: { "C[X]": premise, "L[X]": domainLabel(tr, ranged, list, ctx) } });
   // Row 88: with no kind the set is everyone, named or not (`everyone`).
   if (ranged?.row === 88) body.push({ atom: "any(X)" });
   else body.push({ atom: `holds(${isa})`, premise: isa });
@@ -287,6 +288,17 @@ function domainClaim(tr: Translator, domain: UniversalSetOf<89>, list: Term | un
   const verb: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, details: [] };
   const roles: Claim["roles"] = { ...(domain.party ? { subject: domain.party } : {}), ...(list ? { [domain.part]: list } : {}) };
   return tr.claim({ verb, roles, predicate: [], details: [] }, { ...ctx, asserted: false });
+}
+
+/**
+ * Row 89's `L[X]`: the claim that says the set's own label of X (`zalazun gwedanam blazozon.`, with `X` for the name),
+ * written as the translator writes it stated plainly. A role compound on `/ɡ/` "says only that they do it"
+ * (roles.md#saying-someone-does-it), so whoever has the label is in the event the set is named by, `C[X]`.
+ */
+function domainLabel(tr: Translator, domain: UniversalSetOf<89>, list: Term, ctx: Ctx): string {
+  const { role: _role, ...values } = domain.label.values;
+  const kind: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, values, details: [{ ...domain.label, values }] };
+  return tr.claim({ roles: { subject: list }, predicate: [kind], details: [] }, { ...ctx, asserted: false });
 }
 
 /**

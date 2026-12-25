@@ -1103,7 +1103,7 @@ export class Translator {
     const pairs = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : reciprocalOf(claim);
     if (pairs) reciprocalRows(this, reading, pairs, heads[0]!.text, ctx);
     // Rows 82 and 83: a recast's involvement and its same event (resume-sense.md#resuming-in-a-different-role).
-    const recast = recastRows(this, claim, heads[0]?.text, ctx, !(denial || ranked || frames.universal || ctx.wrap || ctx.deny));
+    const recast = recastRows(this, reading, claim, heads[0]?.text, ctx, !(denial || ranked || frames.universal || ctx.wrap || ctx.deny));
     if (recast !== true) return recast;
     // Row 94: what *almost* and *barely* leave of the claim, wherever it holds; a universal's per member, for fits too.
     for (const h of heads) {

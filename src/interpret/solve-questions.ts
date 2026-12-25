@@ -558,6 +558,12 @@ function brought(goal: Goal): Set<string> {
   return out;
 }
 
+/** Whether a rule of the goal only says who is in the set another one speaks of: row 89's label rule, which claims nothing of them. */
+function namesSet(rule: string, goal: Goal): boolean {
+  const head = rule.slice(0, rule.indexOf(" :- "));
+  return /^holds\(isa\(X,/.test(bodyOf(rule)[0] ?? "") && goal.rules.some((r) => bodyOf(r)[0] === head);
+}
+
 /**
  * One rule of the goal, as its parts; a list's rules are the list's ({@link andListHits}, {@link orListHits}).
  * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial, `clash(notall(Qid)) :- …`, asks about
@@ -573,11 +579,13 @@ function brought(goal: Goal): Set<string> {
 function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
   if (READING_DATA.some((f) => rule.startsWith(`${f}(${JSON.stringify(p.qid)},`))) return [];
-  if (at.brought.has(rule)) return [];
+  if (at.brought.has(rule) || namesSet(rule, at.goal)) return [];
   const qid = JSON.stringify(p.qid);
   const always = p.ownMay ? /^always\((.*)\) :- (.*)$/.exec(rule) : null;
-  // *Everyone walks* says that every person does: the same rule over everyone (row 88) holds one over a kind (row 8).
-  const everyone = rule.replace(/^(holds\(.*\)) :- holds\(isa\(X,[^ ]*\)\),/, "$1 :- any(X),");
+  // *Everyone walks* says that every person does: the same rule over everyone (row 88) holds one over a narrower set, a
+  // kind (row 8), whoever is in an event (row 89) or whoever is somewhere (row 92).
+  const [set] = bodyOf(rule);
+  const everyone = set && /^holds\(.*\bX\b/.test(set) ? rule.replace(` :- ${set},`, () => " :- any(X),") : rule;
   // *Always* says *always except when it rains* too (restrictors.md#always-hual), and *always* and *never* say the same
   // of any stretch of time (hooked-joins.md#hooked-joins-time).
   const part = /^(always)\((except\(.*\))\) :- (.*)$/.exec(rule) ?? /^(always|never)\((within\(.*\))\) :- (.*)$/.exec(rule);

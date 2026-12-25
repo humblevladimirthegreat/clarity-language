@@ -218,7 +218,8 @@ export type Term =
        * The event of a role pointer that names a part of it (`values.names` `part`: pronouns.md#whoever-it-was,
        * role-parts.md#content-of-the-event): the reading whose claim holds the bound word, found as a share's is. The
        * pointer keeps its `antecedent`, the event's predicate or the participant whose state it is, but never stands for
-       * it (`eventPart`, steps.ts).
+       * it (`eventPart`, steps.ts). Of a role compound on `-r` (`zwuzowuror`, roles.md#the-extra-b-party-b), the reading
+       * whose verb it resumes: it names that event's participant in `values.part`.
        */
       event?: Reading;
       /**

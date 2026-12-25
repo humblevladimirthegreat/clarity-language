@@ -70,7 +70,11 @@ export const grammar = {
         },
         {
           fn: "recastUnderwayOf",
-          rules: [{ head: "holds(sameevent(T, E))", body: ["holds(T)", "on(Id)"], kind: "holds" }],
+          rules: [
+            { when: "event", head: "holds(sameevent(T, E))", body: ["holds(T)", "on(Id)"], kind: "holds" },
+            // "On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it" (predication.md#in-progress).
+            { when: "act", head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" },
+          ],
           table: {
             row: 83,
             title: "A verb recast on `/ɡ/` is in the middle of that same event",

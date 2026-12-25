@@ -14,7 +14,8 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { isMemberJob, membersOfText } from "../forms/set-jobs.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import type { LexWord, Series } from "../parse/types.js";
-import type { Claim, Reading, Term } from "./types.js";
+import type { Claim, Detail, Reading, Term } from "./types.js";
+import { isClaimRole } from "./claim-roles.js";
 import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
@@ -50,6 +51,16 @@ function namesPart(term: PronounTerm): boolean {
   return !(term.values["part"] === ROLE.act && term.values["ending"] === ENDING.resume && term.antecedent?.kind === "clause");
 }
 
+/**
+ * The event a role compound on `-r` resumes by its verb, whose participant in `values.part` it names ("names *this
+ * instance*", roles.md#the-extra-b-party-b), and the term in that role, if the event says one; undefined for any other term.
+ */
+function participant(term: Term): { event: Reading; filler: Term | undefined } | undefined {
+  if (term.kind !== "pronoun" || term.bind?.kind !== "role" || !term.event) return undefined;
+  const role = term.values?.["part"];
+  return isClaimRole(role) ? { event: term.event, filler: term.event.claim.roles[role] } : undefined;
+}
+
 /** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). */
 export type EventPart = { share: boolean; event: Reading; part: string; reach?: VowelJob };
 
@@ -63,7 +74,8 @@ export type EventPart = { share: boolean; event: Reading; part: string; reach?: 
 export function eventPart(term: Term): EventPart | undefined {
   if (term.kind !== "pronoun") return undefined;
   const { part, reach, ending } = term.values ?? {};
-  const event = term.share ? term.share.event : namesPart(term) && ending === ENDING.resume ? term.event : undefined;
+  const unsaid = participant(term);
+  const event = term.share ? term.share.event : (namesPart(term) || (unsaid && !unsaid.filler)) && ending === ENDING.resume ? term.event : undefined;
   if (!event || !part) return undefined;
   const person = part === ROLE.subject || part === ROLE.object || part === ROLE.extraNoun;
   return { share: !!term.share, event, part, ...(isMemberJob("form.vowelSeries", reach) && reach !== VOWEL.close && (term.share || !person) ? { reach } : {}) };
@@ -72,13 +84,15 @@ export function eventPart(term: Term): EventPart | undefined {
 /**
  * Follow a pronoun to the term it resumes, through a chain of pronouns (reader rule 6: the resolver's binding, never
  * re-derived). A pointer that names a part of its event ends the chain: it is neither the event's verb nor the person
- * whose state it is ({@link eventPart}). A noun recast on `/v/` is "the same action again"
+ * whose state it is ({@link eventPart}). A role compound on `-r` goes on to the event's participant, not to its verb
+ * ({@link participant}). A noun recast on `/v/` is "the same action again"
  * (resume-sense.md#resuming-in-a-different-role), so it resumes the verb of the reading its event is (read-recast.ts).
  */
 export function throughAntecedent(term: Term): Term {
   let out = term;
   for (let i = 0; i < 32; i++) {
-    const next = out.kind === "pronoun" ? (namesPart(out) ? undefined : out.antecedent) : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event?.claim.verb : undefined;
+    const party = participant(out);
+    const next = party ? party.filler : out.kind === "pronoun" ? (namesPart(out) ? undefined : out.antecedent) : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event?.claim.verb : undefined;
     if (!next) break;
     out = next;
   }
@@ -263,7 +277,7 @@ export function universalInstance(target: Term, series: Series = SERIES.everythi
 export type UniversalSet = { leftovers: readonly Term[] } & (
   | { row: 8; kind: Term }
   | { row: 88 }
-  | { row: 89; word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined }
+  | { row: 89; word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined; label: Detail }
   | { row: 92; join: LexWord; relation: string; landmark: Term; anchor: string }
 );
 /** One row's set. */
@@ -307,8 +321,8 @@ function universalDomain(target: Term): UniversalSetOf<89> | undefined {
   const { reach, part, root, ending } = compound.values;
   if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
-  if (reach === VOWEL.front && part === ROLE.object && party) return { row: 89, word, root, part, party, leftovers: target.members };
-  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { row: 89, word, root, part, party: undefined, leftovers: target.members };
+  if (reach === VOWEL.front && part === ROLE.object && party) return { row: 89, word, root, part, party, label: compound, leftovers: target.members };
+  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { row: 89, word, root, part, party: undefined, label: compound, leftovers: target.members };
   return undefined;
 }
 
