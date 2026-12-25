@@ -14314,3 +14314,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /record-git -- --all --check/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-220 Let the full verify meet a Done item that names the scoped check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `700bb2e36`, `tips-from_hygiene-reword-queue-pages.md` #1 (sketch 2)
+- **Cause:** a last cluster takes no scoped check before the full `verify`, but a Done item that names `verify -- --changed` made the owner run one anyway; in `hygiene-reword-queue-pages` call 24 ran it for 2.6 minutes just before the full `verify` of call 26 (medium confidence)
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: a last cluster takes no `--changed` even when a Done item names it, since the full `verify`'s pass meets the item)
+- **Expected:** about 2.6 critical-path minutes per run whose story names `verify -- --changed` in its Definition of Done
+- **Watch:** phase owners whose story has a Done item naming `verify -- --changed`: whether the last cluster goes straight to the full `verify`
+- **Harm:** a cluster that is not the last, or that runs `engine-diff` or a drill first, committed with no scoped check, or a full `verify` that fails on an error the scoped check would have shown sooner
+- **Probe:** `phase-owner: bash /verify -- --changed/`
+- **Status:** trial
+- **Runs:**
