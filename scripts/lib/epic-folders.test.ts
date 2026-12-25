@@ -1,5 +1,5 @@
 /**
- * Under `scripts/`, only `plan-paths.ts` names an epic folder, old or new (`backlog-store.md#moving-the-files`): every
+ * Under `scripts/`, only `plan-paths.ts` names an epic folder, old or new (`conducting.md#folder-and-links`): every
  * other reader asks `findEpic`, `epicFiles` or `epicPath`, and an epic's state comes from its **Status:** keyword
  * (`epic-status.ts`), never its folder. Exempt are tests and fixtures, which build the old layout on purpose; the
  * readers of older layouts; and the upgrade step that moves the files. The doctor, which stops on a run branch that

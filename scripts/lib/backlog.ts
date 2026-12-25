@@ -240,7 +240,7 @@ export function landed(root: Checkout, epic: string): boolean {
 }
 
 /**
- * Whether epic `epic` is finished (`docs/meta/procedures/backlog.md`, *Finished epics*): false while a story naming it
+ * Whether epic `epic` is finished (`docs/meta/procedures/refinement.md`, *Finished epics*): false while a story naming it
  * is not done, apart from story `doneNow` (the one being merged), while no story names it, while its keyword is not
  * `READY`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
  */
@@ -261,7 +261,7 @@ function epicInfo(root: Checkout, epic: string): EpicInfo {
 }
 
 /**
- * Closes epic `epic` (`backlog.md#finished-epics`): deletes its file. Returns the changed paths from `root`: none when
+ * Closes epic `epic` (`refinement.md#finished-epics`): deletes its file. Returns the changed paths from `root`: none when
  * the epic has no file.
  */
 export function closeFinishedEpic(root: Checkout, epic: string): { files: string[] } {

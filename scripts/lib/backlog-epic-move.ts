@@ -1,5 +1,5 @@
 /**
- * The store's checkout step from version 4 (`backlog-store.md#moving-the-files`): every epic in the old folders
+ * The store's checkout step from version 4: every epic in the old folders
  * `docs/backlog/epics/ready/` and `docs/backlog/epics/refining/` moves to `docs/backlog/epics/<name>.md`, in one commit
  * on `main` whose subject is `EPIC_MOVE_SUBJECT`. Its **Status:** keyword is set from the folder it was in, so the move
  * changes no epic's readiness from what the folder said. A tree with no epic in an old folder gets no commit.

@@ -1,0 +1,43 @@
+# The backlog store (editors)
+
+What **the store** holds, where it lives and how it is read, written, backed up, restored and upgraded, and the doctor that compares it with the disk and git. The story files, and the rules for what goes in a record, are [backlog.md](backlog.md)'s.
+
+| Task | Load it with `npm run -s procedure -- backlog-store <task>` when you |
+|------|------|
+| `change-store` | change the store's code, its schema or its version |
+| `repair-store` | settle a line the doctor prints, or back up, restore or upgrade the store |
+
+## The store
+<a id="story-state-files"></a>
+<!-- when: task=change-store, repair-store; edits=scripts/lib/backlog-store*.ts, scripts/lib/backlog-schemas.ts; runs=run-queue -->
+
+**The store** holds what no tracked file does: each story's record (its status, its priority with who set it and when, `skipRetro`, `last`, the user's `cut`, `paused` and `abort` marks ([cutting a story](stops.md#cutting-a-story)), and what the runner records while the story runs: its phases, each step's cost, its sessions, a hold, a stop, a park), each epic's priority and park, and the [runner's settings](queues.md#the-settings), one row per key. `scripts/lib/backlog-record.ts` has the record's fields.
+
+- **Where a story is built.** A record holds at most one of two parts. Its `cloud` part is there while the story runs [in the cloud](cloud-runs.md#a-story-in-the-cloud) or waits for a held launch. Its `sessionBuild` part is there while a session build has claimed the story ([session builds](session-builds.md)). While either part is there, that session owns the story's run fields: the store takes a command that changes them only from the cloud's watcher or the claim's own commands (the writer `session`), and refuses it from anyone else, the runner and `backlog` included.
+
+- **Parks.** A park's decisions and their answers are in the store. The runner parks a story on a phase's `PARKED` or at the phase cap ([a parked story](stops.md#a-parked-story)). An epic with a park stays `READY`, and none of its stories is ready while the park has an open decision. No park writes a file. `decide` writes each answer into the story file, or the epic with a clause on its **Status:** line, commits that file alone on `main`, and then records the answer in the store; the last answer lifts a story's park and removes an epic's ([lifting a park](stops.md#lifting-a-park)).
+
+- **Resizes.** `npm run backlog -- resize <id> <n> --reason TEXT [--after STORY] [--by WHO]` changes the story's `size` line alone, commits the file alone on `main`, and records one `resize` event: the old and the new size, who, the reason, the `--after` story with its size and phases ran, and the phase when it came from the story's own run. For the story whose run the caller is in, it commits on the run branch instead; it refuses any other story under way, a done story, and a file not on `main`. The record keeps the `sizes` history, oldest first, which `show` prints under size, a phase-1 resize marked as the *map forecast*; the doctor's `size` check reports a file whose size differs from the last resize's ([sizing a story](planning.md#phases)).
+
+The runner makes no commit on `main` for a story's state, a park's included. What a run changes in the backlog's files (the stories a refill writes, the story file's move to `done/`, a closed epic) is committed on its run branch and reaches `main` with the merge. Every other story and every epic stay yours to edit while the runner runs.
+
+### The database
+
+- **Where.** It is one database, `backlog/store.db` under the folder `git rev-parse --git-common-dir` prints. That folder is outside every working tree, so git tracks none of it, and the main checkout and every worktree of the clone share the one store. The store runs in SQLite's WAL mode: a commit goes into `store.db-wal` first and reaches `store.db` only at a checkpoint, so `store.db` alone is not the whole database. A copy made by hand is made with `VACUUM INTO`, which reads through the WAL, never with `cp`.
+- **One module.** Only `scripts/lib/backlog-store.ts` opens the database for writing; the run-queue hook (`scripts/hooks/deny-run-queue.mjs`) reads a claim read-only. Every other reader and every writer gets the store from `storeFor(root)` (`scripts/lib/backlog-store-for.ts`). A write is a command that names who made it, is checked by the backlog's rules, and is logged as one event. Never change the database any other way.
+- **Reading it.** `npm run backlog -- show <id>` prints a story with its record, and `state-log` prints the events. No commit records a status or a priority, so the events are where to find who changed one and when. The token report (`npm run token-report -- --story`) reads a story's costs from the store, and from the state file of a story that still has one.
+- **No record.** A story file with no record reads as `todo` with no priority, and its record is made at its first write. So a new story file needs no command, and no record exists for a file `main` does not have.
+
+### Backup, restore and versions
+
+- **Backup and restore.** `backup` commits the store as a snapshot on `refs/backlog/state` and pushes it to `origin`, never forced; the runner does the same after each push of `main`, and `backup` refuses while the clone has no store. Nothing reads the snapshot but `restore`, which builds the store from it, only when asked by name and only in a clone that has none. One clone writes: a second clone that restores and then writes has diverged, nothing merges the two, and its backup push is refused as not a fast-forward.
+- **A missing store.** A command that needs the store and finds no database stops with one line that names what to run: `migrate --write` while the story files still hold their state, `restore` when the clone or `origin` has a snapshot, and `migrate --write` for an empty store when neither holds.
+- **Versions.** The store's version is the number in `scripts/lib/backlog-store-version.json`. A change to the record's schema or to the tables raises it and adds an upgrade step. Code that meets a store at another version writes nothing and prints both versions: a checkout behind the store is rebased onto `main`. Only the runner upgrades a store, at startup with no story in flight; when a merge raises the version, it starts no new story, lets those under way merge, reloads and upgrades. With no runner alive, `migrate --write` upgrades it by hand. A `backlog` command that only reads (`next`, `ready`, `show`, `graph`, `state-log`, `doctor`, `refine`, `resize-candidates`, `size-hint`, `areas` without `--set`, `follow-ups-prune` without `--write`; `readsOnly` in `scripts/backlog.ts`) reads an older store from an upgraded copy, as the runner's status does, and says so in one line on stderr. Before `migrate --write`, and before landing a story that raises the version, run `npm run backlog -- migrate`, a dry run on a copy that writes nothing and so runs beside a live runner.
+
+## The doctor
+<a id="the-doctor"></a>
+<!-- when: task=repair-store; edits=scripts/backlog.ts, scripts/lib/backlog*.ts, scripts/lib/run-queue-doctor.ts; runs=backlog, run-queue -->
+
+`npm run backlog -- doctor` (`scripts/lib/backlog-doctor.ts`) compares the store with what is on disk, in git, on `origin` and in the store's backup, down to a session claim idle for 6 hours. It prints each mismatch with the command that settles it, and nothing on a clean backlog. A backup that only trails the store is a mismatch once it lacks 50 events or its oldest missing event is a day old (`BACKUP_EVENTS_BEHIND`, `BACKUP_HOURS_BEHIND` in `scripts/lib/backlog-store-backup.ts`), since each push to main backs the store up and a few dozen events between pushes are normal. The runner's status line and the runner UI's `backup` row hold `origin`'s copy of the snapshot to the same limits. A record whose story file neither folder has, and which is not under way, is a `note` with two fixes: restore the file, or, when the story was deleted on purpose (folded into another, say), `npm run backlog -- forget <id>`, which removes the record and is refused for a story that has a file, is under way, or is claimed by a cloud run or session build. A line is a `stop` or a `note`; the doctor exits 1 when any is a `stop`. It writes nothing.
+
+The runner runs it at each start and resume, before it takes a story. A line that carries a store command the runner may apply itself, as when a file holds an answer the store lacks, it applies as `runner`; it logs each `note`, and it stops on any other `stop` line until you settle it and launch again.

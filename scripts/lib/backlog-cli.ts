@@ -454,7 +454,7 @@ export const cli = defineCli({
     "close-epic": {
       summary:
         "Closes a finished epic.\n" +
-        "Deletes its file and its record (`backlog.md#finished-epics`).",
+        "Deletes its file and its record (`refinement.md#finished-epics`).",
       args: [{ name: "name", help: "the epic's file name; `.md` may be left off" }],
       exits: { 0: "the epic closed", 2: ["a bad argument", "no such epic, or one not finished", STORE_REFUSED] },
     },
@@ -647,7 +647,7 @@ export const cli = defineCli({
         "medium and high confidence, each commit subject with the hash it has here. With an id and --ok or --revert, fills\n" +
         "that line's reviewed, verdict and note cells; --revert also adds a follow-up to undo it to the `follow-ups.md`\n" +
         "epic's **Source:** file, and runs no `git revert`. Commits those files alone on `main`\n" +
-        "(`backlog.md#agent-decisions`).",
+        "(`refinement.md#agent-decisions`).",
       args: [{ name: "id", optional: true, help: "a line's id, `<story>-<n>`, to review with --ok or --revert" }],
       flags: {
         all: { type: "boolean", help: "with no id: lists every line, reviewed ones too" },

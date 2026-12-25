@@ -1,5 +1,5 @@
 /**
- * An epic's state, from the keyword on its **Status:** line (`backlog-store.md#epics-in-one-folder`): `READY` when no
+ * An epic's state, from the keyword on its **Status:** line (`conducting.md#folder-and-links`): `READY` when no
  * user decision is open, `REFINING` while one is. The one parser of that keyword: `next --explain`, the refinement
  * report and the runner UI read an epic's block through it, and none reads a folder for it.
  */
