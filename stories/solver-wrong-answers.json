@@ -347,6 +347,19 @@
         "id": "runner-13",
         "step": "rebase",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "id": "runner-14",
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",
