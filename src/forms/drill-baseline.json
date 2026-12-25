@@ -54,16 +54,16 @@
       "held": []
     },
     "form.roleLetter": {
-      "verdict": "differs",
+      "verdict": "row-driven",
       "texts": 8540,
-      "differ": 2,
+      "differ": 0,
       "madeOf": "slot pos 10/10, shared with parser.WORD_FAMILY_CONSTRUCTIONS",
       "held": []
     },
     "form.vowelSeries": {
-      "verdict": "differs",
+      "verdict": "row-driven",
       "texts": 5803,
-      "differ": 2,
+      "differ": 0,
       "madeOf": "slot seamVowel 10/10",
       "held": []
     },
@@ -320,9 +320,9 @@
       "held": []
     },
     "parser.JOIN_JOB_STANDALONE": {
-      "verdict": "differs",
+      "verdict": "row-driven",
       "texts": 2480,
-      "differ": 2,
+      "differ": 0,
       "madeOf": "slot series 5/5, shared with parser.JOIN_SERIES, parser.STAND_IN_CONSTRUCTIONS",
       "held": []
     },
@@ -334,9 +334,9 @@
       "held": []
     },
     "parser.JOIN_SERIES": {
-      "verdict": "differs",
+      "verdict": "row-driven",
       "texts": 3163,
-      "differ": 2,
+      "differ": 0,
       "madeOf": "slot series 10/10, shared with parser.JOIN_JOB_STANDALONE, parser.STAND_IN_CONSTRUCTIONS",
       "held": []
     },
@@ -432,9 +432,9 @@
       "held": []
     },
     "parser.STAND_IN_CONSTRUCTIONS": {
-      "verdict": "differs",
+      "verdict": "row-driven",
       "texts": 2587,
-      "differ": 2,
+      "differ": 0,
       "madeOf": "slot series 4/4, shared with parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES",
       "held": []
     },
@@ -446,9 +446,9 @@
       "held": []
     },
     "parser.WORD_ENDING_CONSTRUCTIONS": {
-      "verdict": "differs",
+      "verdict": "row-driven",
       "texts": 8577,
-      "differ": 2,
+      "differ": 0,
       "madeOf": "slot ending 9/9",
       "held": [
         "ln",

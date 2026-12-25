@@ -118,6 +118,9 @@ describe("forms drill", () => {
     // A realized text holds forms, and its gloss after ` = ` labels; a reading holds forms.
     assert.equal(forward("realized zalazun vehohel on blehohel. = z-Alazun | on.it", text, trade, to), "realized zalazul vehohen ol blehohen. = z-Alazul | on.it");
     assert.equal(forward("detail place on of blehohel", text, trade, to), "detail place ol of blehohen");
+    // The denial `xul` puts on its own clause prints as a label, though the text writes a `vul` of its own.
+    const denied = "zahelan vehohel vul. xul zazozon vowurol.";
+    assert.equal(forward("claim verb list vul(vehohel) | verb list (vul)(vowurol)", denied, wordTrade(denied, to), to), "claim verb list vun(vehohen) | verb list (vul)(vowuron)");
   });
 
   it("counts the texts that use a set and those whose values differ", async () => {
