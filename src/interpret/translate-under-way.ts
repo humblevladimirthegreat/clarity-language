@@ -10,6 +10,7 @@
  * verb recast on `/ɡ/` is row 83's.
  */
 import type { PublishedRow } from "../lexicon-search.js";
+import { invariant } from "../assert.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { splitAtom } from "./solve-clingo.js";
@@ -50,8 +51,9 @@ function actUnderWay(claim: Claim, published: ReadonlyMap<string, PublishedRow>)
 function actTerm(text: string): string {
   const { name: functor, args } = splitAtom(text);
   const [doer, state] = [ROLE.subject, ROLE.adjective].map((r) => memberText("form.roleLetter", r));
-  const own = args.find((a) => a.startsWith(`${state}(`));
-  const kind = functor === "isa" ? args[1]! : own!.slice(state!.length + 1, -1);
+  const own = args.find((a) => splitAtom(a).name === state);
+  const kind = functor === "isa" ? args[1] : own && splitAtom(own).args[0];
+  invariant(kind, `translate-under-way: a verbless claim's term with no kind: ${text}`);
   const rest = functor === "isa" ? [`${doer}(${args[0]})`] : args.filter((a) => a !== own);
   return name(kind) === kind ? `${kind}(${rest.join(",")})` : `act(${[kind, ...rest].join(",")})`;
 }
