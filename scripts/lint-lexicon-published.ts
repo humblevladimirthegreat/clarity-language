@@ -18,7 +18,8 @@ const publishedPath = dataPath("lexicon-published.csv");
 
 const cli = defineCli({
   summary:
-    "Validates data/lexicon-published.csv: each row's concrete and abstract senses differ, and every root + ending\n" +
+    "Validates data/lexicon-published.csv: each row's concrete and abstract senses differ, its event column says which of\n" +
+    "them name an event (docs/meta/procedures/lexicon.md § Event senses), and every root + ending\n" +
     "glosses to its own label, which no other root and no closed word has (docs/meta/glosses.md § Round trip).",
   flags: {
     json: {

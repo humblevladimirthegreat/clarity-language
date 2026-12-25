@@ -7,6 +7,7 @@ Editors only. How root spellings are made and changed in the lexicon CSVs. What 
 | `add-root` | add a published root row: its seed, label, senses, tail columns and spelling |
 | `retitle-root` | change a row's concrete label |
 | `edit-senses` | change a row's abstract sense or its aliases |
+| `set-event-senses` | fill or change a row's `event` cell |
 | `set-root-tail` | fill or change a row's `kind`, `shape`, `size` or `onset` cell |
 | `respell-root` | respell a placed root, change its length, or rerun placement |
 | `add-compound` | add a dictionary compound or a tail-suffix row, or choose a compound's head |
@@ -75,6 +76,18 @@ Never a seed:
 - **Abstract senses:** never repeat another row's concrete or abstract. When a new row takes over a sense, move it off the old row.
 - **No unstated mind, no bare verdict:** no sense, lemma or alias states someone else's unstated mind or adds only a verdict to a describable act or kind ([D-75](../design-decisions.md#by-design)).
 - **Aliases may repeat:** an `english_aliases` cue may also be another row's alias or sense. A cue that fits several roots lists all of them, so lexicon search finds each one. Within a row, an alias still never repeats that row's own concrete or abstract.
+
+### Event senses {#event-senses}
+<!-- when: task=add-root, retitle-root, edit-senses, set-event-senses -->
+
+The `event` column of [`lexicon-published.csv`](../../../data/lexicon-published.csv) says which of a root's senses name an event: `none`, `concrete` (the sense on **-l**), `abstract` (on **-m**) or `both`. On `/ɡ/` such a sense is [under way](/predication#in-progress), so the [solver](../solver.md) takes *is walking* to say *walks*. The cell is never empty: a new or changed sense is judged with its row, and the parser of the CSV throws on an empty cell.
+
+A sense is an event when both hold:
+
+- **Its label names something that its doer does or goes through**, and that can be under way: a verb (*walk*, *hatch*) or a noun for doing it (*theft*, *waiting*).
+- **The root's verb reports that same event.** *Robbery* with the verb *rob* does. *Eye* with the verb *see* does not.
+
+These are not events: a thing or its maker (*trick*, *guard*), a state (*in-bed*, *isolation*), a trait (*curiosity*), a feeling (*rage*), a result (*loss*), a field or a named game (*warfare*, *tennis*), and an occasion (*wedding*). When in doubt, write `none`: a wrong *event* makes the solver answer *yes* where nobody said so, and a wrong `none` only leaves it at *unknown*.
 
 ### No English puns
 <!-- when: task=add-root, edit-senses, add-compound -->

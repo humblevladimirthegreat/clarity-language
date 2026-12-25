@@ -11,8 +11,8 @@ import { defineScenes } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 
 /** A lexicon CSV's header, a row of it, a whole file, and the base each test merges onto: shared with the test. */
-export const HEADER = "emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,english_aliases,core";
-export const row = (root: string, concrete: string, core = "") => `😀,${concrete},${root},mind,holds,,g,${concrete} sense,"${concrete}, a mnemonic",,,${core}`;
+export const HEADER = "emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos,english_aliases,core";
+export const row = (root: string, concrete: string, core = "") => `😀,${concrete},${root},mind,holds,,g,${concrete} sense,none,"${concrete}, a mnemonic",,,${core}`;
 export const csv = (...rows: string[]) => [HEADER, ...rows].join("\n") + "\n";
 export const BASE = csv(row("agebe", "glasses"), row("ugoma", "grin"), row("babe", "ball"));
 

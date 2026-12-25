@@ -53,7 +53,7 @@ describe("lexicon-csv mergeLexicon", () => {
     assert.equal(mergeLexicon("a,b\n1,2\n", "a,b\n1,3\n", "a,b\n1,2\n"), null);
     // A short row is no fallback: it throws, naming the side and line.
     const short = csv(row("agebe", "glasses"), "😀,grin,ugoma");
-    assert.throws(() => mergeLexicon(BASE, short, BASE), /lexicon CSV \(ours\) line 3: 3 fields, but the header has 12/);
+    assert.throws(() => mergeLexicon(BASE, short, BASE), /lexicon CSV \(ours\) line 3: 3 fields, but the header has 13/);
   });
 
   it("keys the overlays by sense_form and pos together, the compounds by stem", () => {

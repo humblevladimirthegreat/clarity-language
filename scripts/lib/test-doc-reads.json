@@ -4446,7 +4446,7 @@
     "tracked": true
   },
   "scripts/merge-drivers/lexicon-csv.test.ts": {
-    "hash": "0975c138a1bd",
+    "hash": "7bd70f79401c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5435,7 +5435,7 @@
     "tracked": true
   },
   "src/english-helper/lexicon.test.ts": {
-    "hash": "75cfb5076bce",
+    "hash": "c5a7e8ec2430",
     "reads": [
       "tsconfig.json"
     ],
@@ -5556,7 +5556,7 @@
     "tracked": true
   },
   "src/find/english.test.ts": {
-    "hash": "b9b51b8ef8dd",
+    "hash": "921e6c1a5049",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9320,7 +9320,7 @@
     "tracked": true
   },
   "src/lexicon-published-lint.test.ts": {
-    "hash": "604a6eab9d8b",
+    "hash": "a1884bdf98d6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
