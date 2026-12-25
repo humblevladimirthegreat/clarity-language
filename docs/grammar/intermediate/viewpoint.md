@@ -25,7 +25,7 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
-- #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #the-eight-arrow-roots: 7 grammar row cites (src/grammar/)
 - #gravity: 11 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 15 grammar row cites (src/grammar/)
