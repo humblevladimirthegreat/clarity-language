@@ -18,7 +18,7 @@ Makes it impossible for a word of an accepted sentence to vanish with nothing to
 
 **Design authority:** none. It adds no form and changes no taught reading. A clause join right after a sentence linker or a topic word gets the reading the pages give a sentence that opens with that join (`sentence-linkers.md#sentence-linkers`), since the row `choiceJoinOpens` (`src/grammar/dependents/linkers.ts`) says it still opens the sentence there.
 
-**The follow-up it answers:**
+**Items:**
 
 - 2026-12-24 (`page-parser-differences`, phase 5): **urgent:** the reader drops a word of the sentence with no error. A clause join right after a sentence linker or a topic word (`zazozon vehohel. xahom xan zazozor vowurol.`) reads as `xahom` alone, with no link and no `unread` entry for `xan`. The parser keeps the word as `joinAfterLinker` of `BodyClause` (`src/parse/types.ts`), which `enforceResult` checks and nothing else visits (`src/parse/ast-walk.ts`, `src/interpret/read.ts`). Read it as the sequence it says, or report it as unread.
 
