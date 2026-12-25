@@ -719,9 +719,10 @@ describe("solve: a list asked by its parts (solver-jobs.md#how-a-question-is-ans
     ]],
     ["a denied member", ["zazozon vowurol.", "zalazun vowurol vul."], [["zazozon zalazun zal vowurol.", "no"], ["zazozon zalazun zaem vowurol.", "yes"]]],
     ["respectively keeps its pairs, and without it the pairs are not said", ["zazozon dogozel vayebel.", "zalazun dodozel vayebel."], [
-      ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "yes"],
-      ["zazozon zalazun zal dodozel dogozel wubam dal vayebel.", "unknown"],
-      ["zazozon zalazun zal dogozel dodozel dal vayebel.", "unknown"],
+      ["zazozon zalazun zam dogozel dodozel wubam dam vayebel.", "yes"],
+      ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "unknown"],
+      ["zazozon zalazun zam dodozel dogozel wubam dam vayebel.", "unknown"],
+      ["zazozon zalazun zam dogozel dodozel dam vayebel.", "unknown"],
     ]],
     ["pick one says at least one and at most one; at least one does not say pick one", ["zazozon zalazun zel vowurol."], [
       ["zalazun zazozon zel vowurol.", "yes"],

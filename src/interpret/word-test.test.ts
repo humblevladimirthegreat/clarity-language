@@ -15,17 +15,24 @@ const tables = loadDefaultTables();
 const run = (...texts: string[]) => runWordTest(texts.map((text) => ({ file: "fixture.md", text })), tables).unnoticed;
 const swaps = (text: string) => run(text).filter((u) => u.change === "swap").map((u) => `${u.word.raw} > ${u.to?.raw}`);
 
-const AND = "zazozon zalazun zam vowurol.";
+const DENIED = "zazozon zalazun zul vowurol.";
 /** Covers every word of any sentence, so a test of one list is not failed by the other. */
 const anyWord = { slot: {}, change: "both" } as const;
 const quotes: HarmlessWord["quotes"] = [{ anchor: "joins.md#joins", quote: "A quote." }];
 
 describe("word test: what goes unnoticed (docs/meta/solver.md#word-test)", () => {
-  it("catches zar for zam, and haxal for hal", () => {
-    assert.ok(swaps(AND).includes("zam > zar"));
-    assert.ok(swaps("zazozon vozuyel hal blozulul.").includes("hal > haxal"));
-    const line = wordTestProblems(run(AND), [], [], tables).find((p) => p.includes("zam swapped for zar"));
-    assert.equal(line, `fixture.md: ${AND}: the solver does not notice zam swapped for zar (zazozon zalazun zar vowurol.)`);
+  it("catches zum for zul, and not zar for zam", () => {
+    assert.deepEqual(swaps(DENIED), ["zul > zum"]);
+    assert.deepEqual(swaps("zazozon zalazun zam vowurol."), []);
+    assert.deepEqual(wordTestProblems(run(DENIED), [], [], tables), [`fixture.md: ${DENIED}: the solver does not notice zul swapped for zum (zazozon zalazun zum vowurol.)`]);
+  });
+
+  it("covers a word only before the one its entry names", () => {
+    const before = (root: string): HarmlessWord => ({ slot: { set: "parser.JOIN_SERIES", root: "and" }, change: "both", next: { set: "parser.JOIN_SERIES", root }, why: "denied whole", quotes });
+    const found = run("vowurol veruvol val vul.").filter((u) => u.word.raw === "val");
+    assert.ok(found.length);
+    assert.deepEqual(wordTestProblems(found, [before("not")], [], tables), []);
+    assert.equal(wordTestProblems(found, [before("and")], [], tables).length, found.length + 1);
   });
 
   it("notices a word that changes the program, and leaves out a sentence not taken whole", () => {
@@ -46,7 +53,7 @@ describe("word test: what goes unnoticed (docs/meta/solver.md#word-test)", () =>
 });
 
 describe("word test: the lists", () => {
-  const found = run(AND);
+  const found = run(DENIED);
 
   it("fails on a harmless entry that covers nothing", () => {
     const idle: HarmlessWord = { slot: { roles: ["verb"], set: "overlay.want" }, change: "both", why: "idle", quotes };
@@ -54,8 +61,8 @@ describe("word test: the lists", () => {
   });
 
   it("fails on a known mark whose line came right, and asks the known marks before the harmless list", () => {
-    const known: KnownWord = { ...anyWord, statement: AND };
-    assert.deepEqual(wordTestProblems([], [], [known], tables), [`known line came right, take its mark off: ${AND}`]);
+    const known: KnownWord = { ...anyWord, statement: DENIED };
+    assert.deepEqual(wordTestProblems([], [], [known], tables), [`known line came right, take its mark off: ${DENIED}`]);
     assert.deepEqual(wordTestProblems(found, [{ ...anyWord, why: "all", quotes }], [known], tables), ["harmless entry covers nothing: {} (all)"]);
   });
 
@@ -70,7 +77,7 @@ describe("word test: the lists", () => {
 
   it("reads a hook's job in an entry's slot", () => {
     const hook = run("zazozon varuyol xam al zalazun vehohel.").filter((u) => u.word.family.kind === "hook");
-    const covered = (job: HookJob) => wordTestProblems(hook, [], [{ slot: { kind: "hook", job: [job] }, change: "both", statement: AND }], tables);
+    const covered = (job: HookJob) => wordTestProblems(hook, [], [{ slot: { kind: "hook", job: [job] }, change: "both", statement: DENIED }], tables);
     assert.deepEqual(covered("discourse"), []);
     assert.equal(covered("extraNoun").length, hook.length + 1);
   });

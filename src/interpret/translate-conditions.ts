@@ -1,5 +1,5 @@
 /** Translator conditions (docs/meta/solver.md): hinges, *because*, noun conditions, *or* lists and the fits pool, as functions taking the translator. */
-import { throughAntecedent, type ListTerm } from "./steps.js";
+import { oneOf, throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
 import { claimHolds, walkOwnText } from "./list-walk.js";
 import { wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
@@ -660,7 +660,7 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
  * R3-1 row 8 and R3-3: an *or* list (joins.md#choice-e, set-joins.md#and-or-and-denying-a-whole-list). Each item
  * is a choice; `el`, `ael` and `aem` need at least one (`clash(noneof(Id))`, and the last item when the rest are
  * denied: "even `-m` still needs at least one of the listed items"); `el` and `em` allow at most one (one held denies
- * the rest). Joined on `fits(i(Id, K), P)`. Inside a holder's plain view (Holders row 4) every term is wrapped,
+ * the rest). *One of these* (`zazozon zalazun zar`) needs at least one, as `aem` does. Joined on `fits(i(Id, K), P)`. Inside a holder's plain view (Holders row 4) every term is wrapped,
  * `view(H, T)` and `clash(view(H, noneof(Id)))`; `some(Id)` stays bare, since it is keyed by the reading.
  */
 export function orList(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true | Why {
@@ -680,7 +680,7 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
 export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string; sign?: number }[], ctx: Ctx, key: string = ctx.id, under: Literal[] = []): void {
   const { series, ending } = list.values;
   const w = (t: string): string => tr.w(ctx, t);
-  const atLeast = ending === ENDING.concrete || series === SERIES.andOr;
+  const atLeast = ending === ENDING.concrete || series === SERIES.andOr || oneOf(list);
   const atMost = series === SERIES.orExactlyOne;
   const said = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? `neg(${it.text})` : it.text);
   const unsaid = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? it.text : `neg(${it.text})`);
@@ -710,6 +710,12 @@ export function notOne(tr: Translator, reading: Reading, claim: Claim, list: Lis
       tr.rule(ctx, w(`neg(${items[j]!.text})`), denied(items, k, w));
     }
   }
+  return true;
+}
+
+/** *Not neither* (`dul dul`, a `u` list denied as a whole): one of the items at least, as `aem` says (set-joins.md#and-or-and-denying-a-whole-list). */
+export function notNeither(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true {
+  orBounds(tr, { ...list, values: { ...list.values, series: SERIES.andOr, ending: ENDING.abstract } }, listItems(tr, reading, claim, list, ctx), ctx);
   return true;
 }
 

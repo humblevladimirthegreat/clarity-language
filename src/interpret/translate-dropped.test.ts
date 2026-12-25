@@ -34,15 +34,14 @@ describe("translate: a part the program does not hold is reported, and its readi
       ["zodozel growal vowurol.", ['detail lexReading:number "growal"']],
       ["zual gaham blanaham vowurol.", ['detail overlay:of_relation:adjective "gaham blanaham"']],
       // A list no row reads the members of, its hook's landmark with it.
-      ["zazozon dal vayebel.", ['list joinSeries:and "dal"']],
+      ["zazozon dam vayebel.", ['list joinSeries:and "dam"']],
       ["zazozon zexal blohahal vowurol.", ['list joinSeries:and "zazozon zexal blohahal"']],
       ["zalazun hedam bledavol blezahol bal vehohel.", ['list joinSeries:and "bledavol blezahol bal"']],
       // A denial with no items denies no member, so nothing of the claim is written.
       ["zazozon dur vayebel.", ['claim joinSeries:not "zazozon dur vayebel"']],
       // A join whose job the rows read as another's.
       ["zazozon zalazun zom gamahum.", ['join joinSeries:rankMore "zom"']],
-      ["vowurol veruvol vol vul.", ['join joinSeries:not "vol vul"']],
-      ["zazedal gerulol gamezem gul gelazem gal.", ['join joinSeries:and "gul gal"']],
+      ["zazedal gerulol gamezem gul gelazem gel.", ['join joinSeries:orExactlyOne "gul gel"']],
     ];
     for (const [text, parts] of cases) assert.deepEqual(dropped(text), parts, text);
   });
@@ -59,6 +58,8 @@ describe("translate: a part the program does not hold is reported, and its readi
       "zazozon vowurol wruwul hual.",
       "zazozon zalazun zol gamahum.",
       "vowurol veruvol val vul.",
+      "zazozon dal vayebel.",
+      "zazedal gerulol gamezem gul gelazem gal.",
       "zahelan wohevem thomam vagamul.",
       "glegol z[odoze] gamezem.",
     ])

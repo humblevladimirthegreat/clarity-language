@@ -1,7 +1,7 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
 import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
-import { type ListTerm } from "./steps.js";
+import { type ListTerm, oneOf, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { boundRange, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
@@ -25,7 +25,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
-  "mark", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated",
+  "mark", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -117,10 +117,10 @@ export function detailRange(detail: Detail): { values: [string, NumberValue][]; 
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
-/** R3-1 row 8: an *or* list with a row: `e` or `ae`, ending `-l` or `-m`. */
+/** R3-1 row 8: an *or* list with a row: `e` or `ae`, ending `-l` or `-m`, or *one of these* ({@link oneOf}). */
 export function orRow(list: ListTerm): boolean {
   const { series, ending } = list.values;
-  return (series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract);
+  return oneOf(list) || ((series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract));
 }
 
 /**
@@ -317,15 +317,15 @@ export function joinOf(word: LexWord | undefined): { series: string; ending: str
   return word?.family.kind === "joinMarker" ? { series: word.family.series, ending: word.ending ?? "" } : undefined;
 }
 
-/** An *or* list (R3-1 row 8): one `e` or `ae` part, no frame on it. */
 /** A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`), when every SHARED detail is one. */
 export function sharedAdjectives(list: ListTerm): Detail[] | undefined {
   const shared = list.sharedDetails ?? [];
   return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === "distribute" && !d.hosted && !d.details?.length) ? shared : undefined;
 }
 
+/** An *or* list (R3-1 row 8): one `e` or `ae` part, no frame on it; or *one of these* ({@link oneOf}), which needs one of its items as `ae` does. With no items (`zel`, *no options*) there is nothing to choose. */
 export function isOrList(term: Term): term is ListTerm {
-  return term.kind === "list" && (term.values["series"] === SERIES.orExactlyOne || term.values["series"] === SERIES.andOr) && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return oneOf(term) || term.kind === "list" && (term.values["series"] === SERIES.orExactlyOne || term.values["series"] === SERIES.andOr) && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
 export function termFrames(term: Term): Frame[] {
@@ -358,6 +358,16 @@ export function deniableTerms(claim: Claim): Term[] {
   const place = firstPlace(claim);
   const landmark = claim.verb && place?.key !== "hookJob:extraNoun" ? undefined : place?.hosted;
   return [...claimTerms(claim, false), ...(landmark ? [landmark] : [])];
+}
+
+/**
+ * The landmark of *somewhere other than X* in a claim that says only where someone is (`zazozon el blohahal blur.`):
+ * they are not at X (hooks.md#extra-noun, "somewhere else, not at the house"). Beside a verb or a quality it denies
+ * nothing, as someone who walks elsewhere may walk at X too.
+ */
+export function elsewhere(claim: Claim): ListTerm | undefined {
+  const landmark = claim.verb || claim.predicate.length ? undefined : firstPlace(claim)?.hosted;
+  return landmark && unnamedMember(landmark) && landmark.members.length ? landmark : undefined;
 }
 
 /**

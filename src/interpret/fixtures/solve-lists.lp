@@ -126,6 +126,10 @@ holds(isa(nm("t:0.1",d2),odoze)) :- on("t:0.1").
 fired("t:0.1",isa(nm("t:0.1",d2),odoze)) :- on("t:0.1").
 holds(ayebe(z(X1),d(X2))) :- member(ls("t:0.1",z),X1,G), member(ls("t:0.1",d),X2,G), on("t:0.1").
 fired("t:0.1",ayebe(z(X1),d(X2))) :- member(ls("t:0.1",z),X1,G), member(ls("t:0.1",d),X2,G), on("t:0.1").
+mark("t:0.1",closed(z)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",closed(z))) :- on("t:0.1").
+mark("t:0.1",closed(d)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",closed(d))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(ayebe(z(ls("t:0.2",z)),d(ls("t:0.2",d)))) :- on("t:0.2").
@@ -238,6 +242,8 @@ fired("t:0.18",most(dt("slot:adj","gelazem"),ahela)) :- on("t:0.18").
 on("t:0.19").
 holds(neg(ozeda(z(alazu),d(obode)))) :- on("t:0.19").
 fired("t:0.19",neg(ozeda(z(alazu),d(obode)))) :- on("t:0.19").
+mark("t:0.19",rest) :- on("t:0.19").
+fired("t:0.19",mark("t:0.19",rest)) :- on("t:0.19").
 % t:0.20
 on("t:0.20").
 holds(neg(ayebe(z(azozo),d(odoze)))) :- on("t:0.20").
@@ -268,6 +274,8 @@ fired("t:0.21",only(owuro(z(ls("t:0.21",z))))) :- on("t:0.21").
 on("t:0.22").
 holds(isa(ls("t:0.22",z),arole)) :- on("t:0.22").
 fired("t:0.22",isa(ls("t:0.22",z),arole)) :- on("t:0.22").
+mark("t:0.22",closed(z)) :- on("t:0.22").
+fired("t:0.22",mark("t:0.22",closed(z))) :- on("t:0.22").
 
 % Fits, from match().
 fits(ayebe(z(azozo),d(ogoze)),ayebe(z(azozo),d(nm("t:0.1",d1)))).

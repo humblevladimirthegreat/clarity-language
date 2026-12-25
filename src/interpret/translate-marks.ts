@@ -15,11 +15,12 @@
  */
 import { frontText, HOSTED } from "../forms/leaf-front.js";
 import { hookVowelsText } from "../forms/hook-members.js";
-import { ENDING, VOWEL } from "../grammar/jobs.generated.js";
+import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
 import { throughAntecedent } from "./steps.js";
-import { ZONE_INTENTIONS, claimTerms, termDetails } from "./translate-helpers.js";
+import { ZONE_INTENTIONS, claimTerms, elsewhere, termDetails } from "./translate-helpers.js";
+import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { stageOf } from "./translate-phase.js";
 import type { Ctx, Frames } from "./translate-types.js";
@@ -61,6 +62,21 @@ function termsOf(tr: Translator, reading: Reading): Term[] {
   return [...claimTerms(reading.claim, false).flatMap(ofTerm), ...[...reading.claim.details, ...resumedDetails(tr, reading.claim, reading)].flatMap(ofDetail), ...reading.frames.flatMap(ofFrame)];
 }
 
+/** The mark of a list that no rule closes to the rest, at its place in the claim. */
+export const closedMark = (place: string): string => `closed(${place})`;
+/** Whether a mark is a {@link closedMark}, which only a question on what follows asks for. */
+export const isClosing = (mark: string): boolean => mark.startsWith("closed(");
+
+/**
+ * What a list's join says beside the claims of its items: `phrase` for a set phrase said as one (`-n`,
+ * set-joins.md#named-phrase-n), and `rest` for the free choice `ue` offers outside the items it denies (*anything
+ * but*, rank-joins.md#invert-u-stacks).
+ */
+function joinMark(t: Term): string[] {
+  if (t.kind !== "list" || !t.members.length) return [];
+  return [...(t.values["ending"] === ENDING.named ? ["phrase"] : []), ...(t.values["series"] === SERIES.anythingBut ? ["rest"] : [])];
+}
+
 /** The marks of a reading's words, `own` the channel on your own claim. */
 function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own: Frame | undefined): string[] {
   // Your own channel, a holder's or another inside the holder's view (row 53); with none stated, the one carried here.
@@ -81,6 +97,10 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     return anchor ? [`with(${tr.term(anchor, frontText(HOSTED), { ...ctx, reading: v, asserted: false })})`] : [];
   }));
   return [
+    ...(ctx.deny ? [] : leftOpen(tr, reading)).map(closedMark),
+    ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
+    // *Not at X* leaves open where they are, and *somewhere else* does not.
+    elsewhere(reading.claim) && "elsewhere",
     time,
     intention && gradeOf(frames.intention!, intention),
     stage && gradeOf(frames.phase!, stage),
@@ -94,7 +114,11 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
 
 /** Row 100: a reading's marks, written beside its claim and kept for a question ({@link Translator.marks}). */
 export function markRows(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own?: Frame): void {
-  const marks = new Set(marksOf(tr, reading, frames, ctx, own));
+  writeMarks(tr, reading, ctx, new Set(marksOf(tr, reading, frames, ctx, own)));
+}
+
+/** A reading's marks as row 100's rules, kept for a question. */
+export function writeMarks(tr: Translator, reading: Reading, ctx: Ctx, marks: ReadonlySet<string>): void {
   if (!marks.size) return;
   tr.marks.set(reading.id, marks);
   for (const M of marks) tr.fromRow({ ...ctx, gate: undefined, choice: false }, 100, { values: { Id: ctx.id, M } });

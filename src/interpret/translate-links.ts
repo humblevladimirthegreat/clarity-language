@@ -19,11 +19,12 @@ import { orBounds, pool as poolClaim } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
 import { readingFrames } from "./translate-frames.js";
+import { closedMark, writeMarks } from "./translate-marks.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { extraNounMembers, hookMemberOfParts, hookParts } from "../forms/hook-members.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
@@ -413,6 +414,12 @@ function clauseLeaves(node: ClauseNode): Reading[] {
   return node.kind === "clause" ? [node.reading] : node.members.flatMap(clauseLeaves);
 }
 
+/** Whether a list of `node` that is not denied is an *and* list closed on `-l`. */
+function closedClauses(node: ClauseNode): boolean {
+  if (node.kind === "clause" || node.job === "deny") return false;
+  return (node.list.values["series"] === SERIES.and && node.list.values["ending"] === ENDING.concrete) || node.members.some(closedClauses);
+}
+
 /** The list terms of `node`, outermost first. */
 function clauseLists(node: ClauseNode): ListTerm[] {
   return node.kind === "clause" ? [] : [node.list, ...node.members.flatMap(clauseLists)];
@@ -471,6 +478,8 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
     tr.leave(outer, ok);
     return true;
   }
+  // A closed join says that nothing else happened (joins.md#join-endings), which only a question with one asks for.
+  if (closedClauses(root)) writeMarks(tr, outer, { reading: outer, id, subst: new Map(), asserted: false, out }, new Set([closedMark(memberText("form.roleLetter", ROLE.joiner))]));
   tr.use(...clauseLists(root), ...outer.frames);
   tr.useSharedLinks();
   const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));

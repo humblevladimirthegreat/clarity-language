@@ -50,6 +50,7 @@ import { ABILITY_TITLE, abilityDetail, abilityOf, abilitySection, abilityTermFra
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone } from "./translate-closed.js";
+import { nobody, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
 import { exceptAnchor, gradeOf, markRows, timeRules } from "./translate-marks.js";
 import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
@@ -66,7 +67,7 @@ import {
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
-import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
+import { deniedLists, nestedHeads, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
@@ -129,7 +130,7 @@ export type Head = { text: string; claim: Claim; sign: 1 | -1; unasked?: true; b
 /** A head of a rank or tie list ({@link Translator.ranked}). */
 type RankHead = { text: string; claim: Claim; unasked?: true };
 /** The heads a rank or tie list, a verb join or members as one give the body, and what row 11 still writes for them. */
-export type Ranked = { heads: { text: string; claim: Claim; unasked?: true; body?: Literal[] }[]; acts?: ListTerm; one?: true; verbs?: true; paired?: true };
+export type Ranked = { heads: { text: string; claim: Claim; sign?: -1; unasked?: true; body?: Literal[] }[]; acts?: ListTerm; one?: true; verbs?: true; paired?: true };
 /** A join word's series and ending ({@link joinOf}). */
 export type Join = NonNullable<ReturnType<typeof joinOf>>;
 /** A claim's denial lists: the first, a second (R4c-4), the join the first denies as a whole, and whether it does (row 4). */
@@ -179,6 +180,9 @@ export class Translator {
   /** Each verb a claim is written with, by its functor, and the closed verb lists that deny the others. */
   readonly verbs = new Map<string, Term>();
   readonly closedVerbs: ClosedVerb[] = [];
+  /** The closed lists whose rules shut out the others, and whoever a claim leaves unnamed (translate-unnamed.ts). */
+  readonly closed = new Set<Term>();
+  readonly unnamed: Unnamed[] = [];
   /** Each phrase a hook adds beside another of its role (row 99), with what tells its constant's place from that one's. */
   readonly beside = new Map<Term, string>();
   /** The reading and id each noun written as its kind with details was first written in ({@link described}). */
@@ -385,8 +389,11 @@ export class Translator {
         }
         return `pro(${ctx.id},${str(t.word.raw)})`;
       }
-      case "blank":
-        return "blank";
+      case "blank": {
+        // A join blank asks its own vowel's question (fill-ask-roles.md#fill-ask-arity), `zar` the plain one.
+        const series = t.values?.["series"];
+        return series && series !== SERIES.and ? `blank(${memberText("parser.JOIN_SERIES", memberJob("parser.JOIN_SERIES", series))})` : "blank";
+      }
       case "literal": {
         // A mentioned loan is its spelling, or its name's (spans-as-words.md#mention), and not what it means.
         const mention = t.details?.find((d) => d.key === "lexReading:mention");
@@ -991,6 +998,10 @@ export class Translator {
     const denied = deniedLists(this, claim, ctx, frames);
     if ("reason" in denied) return denied;
     const { denial, second, inner, whole } = denied;
+    const none = nobody(this, reading, claim, frames, ctx);
+    if (none) return none;
+    const someone = unnamed(this, reading, claim, frames, ctx, !!denial);
+    if (someone !== true) return someone;
     const gated = orGate(this, reading, claim, frames, ctx, denied, givenMayOver);
     if (gated === true || "reason" in gated) return gated;
     const { mayOver } = gated;
@@ -1008,12 +1019,14 @@ export class Translator {
     if (soft && "reason" in soft) return soft;
     // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
     // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
-    const ranked: Ranked | undefined = denial ? undefined : (this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx));
+    const nested = denial ? undefined : nestedHeads(this, claim, frames, ctx);
+    if (nested && "reason" in nested) return nested;
+    const ranked: Ranked | undefined = denial ? undefined : nested ?? (this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx));
     const heads: Head[] = second
       ? denial!.members.flatMap((a) => second.members.map((b) => ({ ...this.substitutedAll(claim, [[denial!, a], [second, b]], { ...ctx, asserted: false }), sign: -1 as const })))
       : denial
       ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
-      : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : sign }));
+      : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : (h.sign ?? sign) }));
     if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
@@ -1038,6 +1051,8 @@ export class Translator {
     const zone = bodyZone(this, reading, frames, ctx, open);
     if (zone && "reason" in zone) return zone;
     if (frames.hinge) {
+      // An open *every* only could be (row 10), and a hinge's rules would say it of each member outright.
+      if (open) return { construction: frames.universal!.construction, key: frames.universal!.key, reason: "noRow" };
       // R4b-15 (D14): the earlier covers the later; a zone first marks the conditional (R4e decision 3).
       const first = zone && (over(reading, frames.zone!, frames.hinge) ? true : over(reading, frames.hinge, frames.zone!) ? false : undefined);
       if (zone && first === undefined) return zoneNoRow(frames);
@@ -1452,6 +1467,7 @@ export class Translator {
   finish(): string {
     templateClaims(this);
     closedVerbs(this);
+    shutOut(this);
     everyHingeMembers(this);
     const fits = fitLines(this);
     const heads = headLines(this);

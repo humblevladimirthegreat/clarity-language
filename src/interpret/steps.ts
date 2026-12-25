@@ -113,9 +113,27 @@ export function compoundHeads(term: Term, lexicon: StepLexicon): string[] {
 
 // ── Inference ───────────────────────────────────────────────────────────────
 
-/** A list a member may stand for: an `a` (*and*) list, flat, with members, no list frame and no bound. */
+/**
+ * A list a member may stand for: an `a` (*and*) list, flat, with members, no list frame and no bound. On `-r` it is
+ * *one of these* ({@link oneOf}), so only a list of one, *some X*, is its member.
+ */
 export function memberList(term: Term): term is ListTerm {
-  return term.kind === "list" && term.values["series"] === SERIES.and && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return term.kind === "list" && term.values["series"] === SERIES.and && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound && !(term.values["ending"] === ENDING.resume && (term.members.length > 1 || term.values["plural"]));
+}
+
+/** *One of these*: an *and* list on `-r` with more than one item stands for a member it leaves unnamed (joins.md#unspecified-member-r-phrase), so one of them at least. */
+export function oneOf(term: Term): boolean {
+  return term.kind === "list" && term.values["series"] === SERIES.and && term.values["ending"] === ENDING.resume && term.members.length > 1 && term.parts.length === 1 && !term.values["plural"] && !term.frames?.length && !term.bound;
+}
+
+/**
+ * Someone or something a join on `-r` leaves unnamed (joins.md#unspecified-member-r-phrase): `zar` with no items,
+ * *someone*, or `zur` after its items, someone who is none of them (*something other than X*,
+ * set-joins.md#set-joins-with-one-item-or-none).
+ */
+export function unnamedMember(term: Term): term is ListTerm {
+  if (term.kind !== "list" || term.values["ending"] !== ENDING.resume || term.parts.length !== 1 || term.bound || term.sharedDetails?.length || term.values["plural"]) return false;
+  return term.values["series"] === SERIES.and ? !term.members.length : term.values["series"] === SERIES.not && term.members.length > 0;
 }
 
 /**

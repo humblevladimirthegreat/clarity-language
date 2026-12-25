@@ -197,18 +197,24 @@ holds(say(rules,v,close,open,concrete,owuro(z(ls("t:0.17",z))))) :- on("t:0.17")
 fired("t:0.17",say(rules,v,close,open,concrete,owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
 holds(say(rules,v,close,open,concrete,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
 fired("t:0.17",say(rules,v,close,open,concrete,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
+mark("t:0.17",closed(z)) :- on("t:0.17").
+fired("t:0.17",mark("t:0.17",closed(z))) :- on("t:0.17").
 % t:0.18
 on("t:0.18").
 holds(say(rules,v,close,close,concrete,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
 fired("t:0.18",say(rules,v,close,close,concrete,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
 holds(say(rules,v,close,close,concrete,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
 fired("t:0.18",say(rules,v,close,close,concrete,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
+mark("t:0.18",closed(z)) :- on("t:0.18").
+fired("t:0.18",mark("t:0.18",closed(z))) :- on("t:0.18").
 % t:0.19
 on("t:0.19").
 holds(say(ls("t:0.19",b),b,close,open,resume,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
 fired("t:0.19",say(ls("t:0.19",b),b,close,open,resume,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
 holds(say(X,b,close,open,resume,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
 fired("t:0.19",say(X,b,close,open,resume,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
+mark("t:0.19",closed(b)) :- on("t:0.19").
+fired("t:0.19",mark("t:0.19",closed(b))) :- on("t:0.19").
 % t:0.20
 on("t:0.20").
 clash(say(rules,v,close,back,concrete,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,close,back,concrete,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,close,back,concrete,P2)), on("t:0.20").

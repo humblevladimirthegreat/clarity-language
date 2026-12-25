@@ -1,8 +1,9 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, throughAntecedent, universalInstance, universalSet, verbPlaceList } from "./steps.js";
+import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
 import { closedLists } from "./translate-closed.js";
-import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
-import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
+import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
+import { notOnly } from "./translate-unnamed.js";
+import { bareFrames, claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
@@ -28,7 +29,9 @@ import type { LexWord } from "../parse/types.js";
 export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Frames): Denials | Why {
   // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule. Row 75: a `u`
   // join on a verbless place claim's landmark denies the place claim, as one on a role or a predicate does.
-  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:not") || denies(t, "joinSeries:anythingBut")));
+  // *Something else* (`zur` after its items) denies none of them ({@link unnamedMember}) but where someone is
+  // ({@link elsewhere}), nor does a denied list inside an *and* list deny the rest of it ({@link nestedDenial}).
+  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:not") || denies(t, "joinSeries:anythingBut")) && (!unnamedMember(t) || t === elsewhere(claim)) && !nestedDenial(t));
   // R4c-4 (D9): two `u` lists in one clause deny every pairing, on a plain claim only.
   const second = denials[1];
   const listedOnly = (t: ListTerm): boolean => denies(t, "joinSeries:not") && !(t.parts.length > 1 && t.parts.at(-1)!.members.length === 0);
@@ -40,6 +43,8 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
   const denial = denials[0];
   for (const d of denials) tr.use(...(d.frames ?? []).filter((f) => f.key === "joinSeries:anythingBut"));
   // R3-1 row 7: the list a whole-list denial denies; `vael vul` denies each item, as a plain denial does.
+  // A list denied with `-r` is *something other than both*, which no row writes.
+  if (denial && (denial.parts.length > 2 || (denial.parts.length > 1 && denial.values["ending"] === ENDING.resume))) return noJoinRow("joinSeries:not");
   const inner = denial && denial.parts.length > 1 && denial.parts.at(-1)!.members.length === 0 ? joinOf(denial.parts[0]!.join) : undefined;
   // R4b-24: `vaem vul` as `vael vul` ("On `ae`, even `-m` still needs at least one of the listed items").
   const whole = !!inner && !(inner.series === SERIES.andOr && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract));
@@ -305,6 +310,30 @@ function named(m: Term): boolean {
   return x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["ending"] !== ENDING.nameInstance && x.values?.["reading"] !== "kind");
 }
 
+/**
+ * A denied list inside an *and* list (`gerulol gamezem gul gelazem gal`, *big, and neither red nor small*;
+ * list-structure.md#fence-nesting): the items its `u` join closes, which are denied where the rest are claimed.
+ * Undefined for any other list.
+ */
+export function nestedDenial(list: ListTerm): ReadonlySet<Term> | undefined {
+  const plain = (p: ListTerm["parts"][number], series: string): boolean => p.values?.["series"] === series && (p.values["ending"] === ENDING.concrete || p.values["ending"] === ENDING.abstract);
+  if (list.parts.length < 2 || list.bound || !list.parts.every((p) => p.members.length)) return undefined;
+  const last = list.parts.at(-1)!;
+  if (!plain(last, SERIES.and) || !list.parts.every((p) => plain(p, SERIES.and) || plain(p, SERIES.not))) return undefined;
+  const denied = list.parts.filter((p) => plain(p, SERIES.not)).flatMap((p) => p.members);
+  return denied.length ? new Set(denied) : undefined;
+}
+
+/** The heads of a claim over such a list, each item claimed or denied; or why it has no row beside a frame or another list. */
+export function nestedHeads(tr: Translator, claim: Claim, frames: Frames, ctx: Ctx): Ranked | Why | undefined {
+  const lists = claimTerms(claim, false).filter((t): t is ListTerm => t.kind === "list");
+  const list = lists.find(nestedDenial);
+  if (!list) return undefined;
+  const denied = nestedDenial(list)!;
+  if (lists.length > 1 || !bareFrames(frames, ctx) || list.sharedDetails?.length) return noJoinRow("joinSeries:not");
+  return { one: true, heads: list.members.map((m) => ({ ...tr.substituted(claim, list, m, denied.has(m) ? { ...ctx, asserted: false } : ctx), ...(denied.has(m) ? { sign: -1 as const } : {}) })) };
+}
+
 /** Whole-list denial (row 4): the items cannot all hold. */
 export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, denial: ListTerm, inner: Join): true | Why {
   // R4a-2: inside a holder's view, the items are the holder's views. A say word reaches the whole denied list as one
@@ -312,7 +341,10 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   // (permission-consent.md#say-reach).
   if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
   if (inner.series === SERIES.orExactlyOne && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notOne(tr, reading, claim, denial, ctx, inner.ending === ENDING.abstract);
-  if (inner.series === SERIES.orExactlyOne || inner.series === SERIES.andOr) return noJoinRow("joinSeries:not");
+  // *Not neither*, one of them at least; and a list of one, *not just X*.
+  if (inner.series === SERIES.not && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notNeither(tr, reading, claim, denial, ctx);
+  if (inner.series === SERIES.and && inner.ending === ENDING.concrete && denial.members.length === 1) return notOnly(tr, reading, claim, denial, ctx);
+  if (inner.series !== SERIES.and || inner.ending === ENDING.resume) return noJoinRow("joinSeries:not");
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
     tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim, text: item.text });

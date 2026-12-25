@@ -27,8 +27,6 @@ const STATEMENT_ACT: Slot = { roles: ["act"], set: "parser.JOIN_SERIES", root: "
 const LIST_ROLES = ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "joiner"] as const satisfies Slot["roles"];
 /** A list's join of these series, on these endings. */
 const list = (series: readonly string[], ...endings: NonNullable<Slot["endings"]>): Slot => ({ roles: [...LIST_ROLES], set: "parser.JOIN_SERIES", roots: [...series], endings });
-/** The joins a set is listed with. A rank join is no wrong answer here: the solver says *unknown* to another ending of it. */
-const SET_SERIES = ["and", "not", "everythingBut", "andOr", "anythingBut"];
 /** A stand-in's vowel says what the next sentence is, and its ending how much of the content that is. */
 const STAND_IN: Slot = { roles: ["subject", "object", "extraNoun"], set: "parser.JOIN_SERIES" };
 const IFF = members("overlay.clauseHinge", "iff", "iffEnough", "iffNeeded");
@@ -70,6 +68,9 @@ export const HARMLESS_WORDS: readonly HarmlessWord[] = [
   { slot: { family: ["writingSpan"], bracket: ["("] }, change: "removal", why: "an aside is a remark apart from the sentence", quotes: [{ anchor: "spans.md#asides-th", quote: "That’s why you can drop the aside and the sentence means the same." }] },
   { slot: members("closed.pronoun", "topic"), change: "swap", to: members("closed.pronoun", "speaker", "listener"), why: "the topic pronoun is that person where the topic is; elsewhere the program changes", quotes: [{ anchor: "topic.md#topic", quote: "The topic is fixed to that person (or the address set) at the moment it is set, so it is still the same person when the other speaker takes a turn." }] },
   // ── Inside a phrase ──
+  { ...among(list(["not", "anythingBut"], "concrete", "abstract")), why: "the listed items are denied either way, and the open ending leaves room for more", quotes: [{ anchor: "joins.md#join-endings", quote: "Open `-m`: the same claim, with exactness or completeness dropped, so other items may exist: *(and possibly more)*." }] },
+  { ...among({ roles: ["adjective"], set: "parser.JOIN_SERIES", root: "and", endings: ["concrete", "abstract"] }), why: "the bare row leaves room for more qualities, and closed `gal` claims what it does", quotes: [{ anchor: "joins.md#join-endings", quote: "Without `gal`, `zodozel gonumul gelazem vowurol.` says the same, and `gam` in place of `gal` adds *(and possibly more)*." }] },
+  { ...among(list(["and"], "concrete", "abstract", "named")), next: { set: "parser.JOIN_SERIES", root: "not" }, why: "a list denied as a whole is *not both*, whichever ending closes it", quotes: [{ anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it." }] },
   { slot: members("parser.DEGREE_WORDS", "quite", "very", "extremely"), change: "removal", why: "the quality is claimed with the degree word or without it", quotes: [{ anchor: "very-and-slightly.md#grading-a-quality", quote: "With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English angry does." }, { anchor: "very-and-slightly.md#grading-a-quality", quote: "A degree word keeps that claim and adds how strongly." }] },
   { slot: { family: ["tag"], endings: ["concrete"] }, change: "removal", why: "a tag names the phrase before it for later sentences", quotes: [{ anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." }] },
   { slot: { set: "overlay.pairing" }, change: "removal", why: "one of the two markers pairs the lists", quotes: [{ anchor: "list-structure.md#respectively", quote: "`wubam` can go on either list." }, { anchor: "list-structure.md#respectively", quote: "`wubam` on both lists means the same: `zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`" }] },
@@ -84,14 +85,6 @@ const between = (one: Slot, other: Slot): Omit<KnownWord, "statement">[] => [{ s
 
 /** The known wrong answers the word test meets, each by the statement that shows it. */
 export const KNOWN_WORDS: readonly KnownWord[] = [
-  // ── A join's ending and vowel ──
-  // One unnamed member, and the whole list; with no items (`dal`, `dar`) *nothing* and *something*.
-  ...known("zazozon zalazun zar vowurol.", ...between(list(["and"], "concrete", "abstract", "named"), list(["and"], "resume"))),
-  ...known("zazozon vowurol vur.", ...between(list(["not"], "concrete", "abstract", "named"), list(["not"], "resume"))),
-  ...known("zazozon zalazun zam vowurol.", ...between(list(SET_SERIES, "concrete"), list(SET_SERIES, "abstract"))),
-  ...known("zalazun zahelan zan dedal vozedal.", ...between(list(["and", "not", "anythingBut"], "concrete", "abstract"), { roles: ["subject", "object", "extraNoun"], set: "parser.JOIN_SERIES", endings: ["named"] })),
-  ...known("zazozon vowurol vul.", ...between(list(["not"], "concrete"), list(["anythingBut"], "concrete"))),
-  ...known("zazozon vanam derl zar vowurol.", among({ roles: ["subject"], set: "parser.JOIN_SERIES", endings: ["resume"] })),
   // ── A stand-in ──
   ...known("zazozon vowurol thovam blarl zalazun vehohel.", among({ bl: true, set: "parser.JOIN_SERIES", endings: ["standInLocked"] })),
   ...known("gagugom zerl zalazun vezuyol.", among({ ...STAND_IN, endings: ["standInLocked"] }), among({ ...STAND_IN, endings: ["standInOpen"] })),

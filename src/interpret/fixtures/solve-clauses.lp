@@ -144,6 +144,8 @@ used("t:0.0",neg(grp("t:0.0",2)),P1) :- fits(i("t:0.0",1),P1), holds(P1), on("t:
 holds(neg(owuro(z(azozo)))) :- fits(i("t:0.0",2),P2), holds(P2), on("t:0.0").
 fired("t:0.0",neg(owuro(z(azozo)))) :- fits(i("t:0.0",2),P2), holds(P2), on("t:0.0").
 used("t:0.0",neg(owuro(z(azozo))),P2) :- fits(i("t:0.0",2),P2), holds(P2), on("t:0.0").
+mark("t:0.0",closed(x)) :- on("t:0.0").
+fired("t:0.0",mark("t:0.0",closed(x))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
 holds(eruvo(z(alazu))) :- holds(grp("t:0.1",1)), on("t:0.1").
@@ -194,6 +196,8 @@ used("t:0.1",neg(owuro(z(azozo))),P1) :- fits(i("t:0.1",1),P1), holds(P1), on("t
 holds(neg(grp("t:0.1",1))) :- fits(i("t:0.1",2),P2), holds(P2), on("t:0.1").
 fired("t:0.1",neg(grp("t:0.1",1))) :- fits(i("t:0.1",2),P2), holds(P2), on("t:0.1").
 used("t:0.1",neg(grp("t:0.1",1)),P2) :- fits(i("t:0.1",2),P2), holds(P2), on("t:0.1").
+mark("t:0.1",closed(x)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",closed(x))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(ehohe(z(azozo))) :- holds(grp("t:0.2",1)), on("t:0.2").

@@ -57,8 +57,17 @@ describe("solve: a denied landmark beside a verb (hooks.md#extra-noun, row 75)",
     assert.equal(await verdict(["zazozon vowurol el blohahal blul."], "zazozon vowurol el blohahal."), "no");
   });
 
-  it("blur and another hook deny their landmark too, and a join before blul is not both", async () => {
-    assert.equal(await verdict(["zazozon vowurol el blohahal blur."], "zazozon vowurol el blohahal."), "no");
+  it("blur denies where someone is, and beside a verb leaves the act at the landmark open", async () => {
+    for (const [stated, asked, answer] of [
+      ["zazozon el blohahal blur.", "zazozon el blohahal.", "no"],
+      ["zazozon el blohahal blur.", "zazozon el blohahal blul.", "yes"],
+      ["zazozon el blohahal blur.", "zazozon el blohahal blur.", "yes"],
+      ["zazozon el blohahal blul.", "zazozon el blohahal blur.", "unknown"],
+      ["zazozon vowurol el blohahal blur.", "zazozon vowurol el blohahal.", "unknown"],
+    ] as const) assert.equal(await verdict([stated], asked), answer, `${stated} ? ${asked}`);
+  });
+
+  it("another hook denies its landmark too, and a join before blul is not both", async () => {
     assert.equal(await verdict(["zazozon vowurol ol blalazun blul."], "zazozon vowurol ol blalazun."), "no");
     const both = ["zazozon vowurol el blohahal blezahol blal blul."];
     assert.equal(await verdict(both, "zazozon vowurol el blohahal."), "unknown");

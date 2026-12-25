@@ -1,6 +1,7 @@
 // A closed list shuts out everyone and everything it does not name (joins.md#join-endings: "Azozon and Alazun, and
 // nobody else"), and the constants the rules of *nobody else* and *everyone* run over.
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { type ListTerm, compoundHeads } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
@@ -17,8 +18,12 @@ const ELSE = "else";
 /** The functor of an act the log does not name, as {@link ELSE} is a person it does not name. */
 const ELSE_ACT = "elseact";
 
-/** A closed verb list, whose other verbs are known only once every reading is written ({@link closedVerbs}). */
-export type ClosedVerb = { ctx: Ctx; reading: Reading; claim: Claim; verbs: readonly Term[] };
+/**
+ * A closed verb list, whose other verbs are known only once every reading is written ({@link closedVerbs}): a list of no
+ * verbs (`val`, does *nothing*) has `like`, a term of the shape its verbs would have. `unless` is the literal of a
+ * denied list of one (*not just walks*, `notOnly`), whose other verbs are not denied but asked for.
+ */
+export type ClosedVerb = { ctx: Ctx; reading: Reading; claim: Claim; verbs: readonly Term[]; like?: Term; unless?: Literal };
 
 /** {@link ELSE} as a term for `match()`, which tells two things apart by their roots; none in a log that names nothing. */
 export function elseTerm(tr: Translator): [string, Term][] {
@@ -29,20 +34,20 @@ export function elseTerm(tr: Translator): [string, Term][] {
 /** Whether a term's text names someone or an act the log does not name, which no answer lists. */
 export const namesElse = (text: string): boolean => /\b(else|elseact)\b/.test(text.replace(/"(?:[^"\\]|\\.)*"/g, ""));
 
-/** Whether a constant is one the log names, so that it is no other than a second one named: a first mention may be anyone. */
-const isNamed = (tr: Translator, text: string): boolean => tr.individuals.has(text) && !/^(nm|kind)\(/.test(text);
+/** Whether a constant is one the log names, so that it is no other than a second one named: a first mention, or someone left unnamed, may be anyone. */
+export const isNamed = (tr: Translator, text: string): boolean => tr.individuals.has(text) && !/^(nm|kind|ls)\(/.test(text);
 
 const closes = (t: Term | undefined): t is ListTerm => t?.kind === "list" && t.values["ending"] === ENDING.concrete && t.members.length > 0 && t.parts.length === 1 && !t.bound && ([SERIES.and, SERIES.orExactlyOne, SERIES.andOr] as unknown[]).includes(t.values["series"]);
 
 /** The claim's lists in a role, each with the text of its members. */
-const roleLists = (tr: Translator, claim: Claim, ctx: Ctx): { role: ClaimRole; list: ListTerm; members: string[] }[] =>
+export const roleLists = (tr: Translator, claim: Claim, ctx: Ctx): { role: ClaimRole; list: ListTerm; members: string[] }[] =>
   CLAIM_ROLES.flatMap((role) => {
     const list = claim.roles[role];
     return list?.kind === "list" ? [{ role, list, members: list.members.map((m, i) => tr.term(m, `${placeOf(claim, list)}${i + 1}`, { ...ctx, asserted: false })) }] : [];
   });
 
 /** Every way to put one member in the place of each list. */
-const ways = (lists: ReturnType<typeof roleLists>): { subst: [Term, { text: string; term: Term }][] }[] =>
+export const ways = (lists: ReturnType<typeof roleLists>): { subst: [Term, { text: string; term: Term }][] }[] =>
   lists.reduce<{ subst: [Term, { text: string; term: Term }][] }[]>((all, { list, members }) => all.flatMap(({ subst }) => members.map((text, i) => ({ subst: [...subst, [list, { text, term: list.members[i]! }] as [Term, { text: string; term: Term }]] }))), [{ subst: [] }]);
 
 /**
@@ -50,12 +55,14 @@ const ways = (lists: ReturnType<typeof roleLists>): { subst: [Term, { text: stri
  * named one, `holds(neg(T[X])) :- named(X), X != m, on(Id).`, beside each member of the claim's other lists. A member
  * no name tells apart (*a dog*, *I*) may be any named one, so the list keeps only its mark, `holds(only(T)) :- on(Id).`,
  * which a question that closes the same list needs. A verb list's others are written at the end ({@link closedVerbs}).
+ * A list none of this closes (paired by *respectively*, a hook's landmarks, one act together) has a mark instead ({@link leftOpen}).
  */
 export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx, verbs?: Term): void {
   if (ctx.deny || ctx.choice || (ctx.wrap && (ctx.wrap.kind !== "view" || ctx.wrap.say)) || reading.links.some((l) => l.kind === "pairing")) return;
   const lists = roleLists(tr, claim, ctx);
   for (const { list, members } of lists) {
     if (!closes(list)) continue;
+    tr.closed.add(list);
     if (!members.every((m) => isNamed(tr, m))) {
       const whole = tr.claim(claim, ctx);
       poolClaim(tr, reading, whole, claim, 1);
@@ -72,26 +79,53 @@ export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx:
     }
   }
   if (closes(verbs) && claim.verb) for (const { subst } of ways(lists)) {
+    tr.closed.add(verbs);
     const rest = subst.reduce((c, [l, { term }]) => replaceTerm(c, l, term), claim);
     tr.closedVerbs.push({ ctx: { ...ctx, subst: new Map([...ctx.subst, ...subst]) }, reading, claim: rest, verbs: verbs.members });
   }
 }
 
-/** Each other verb of the log, denied of a closed verb list's subject; a kind of a listed verb, or one it is a kind of, is no other. */
+/** The places of the closed lists a reading's claim has that no rule closes: a hook's landmarks, two lists paired, an act done together. A row of adjectives says as much with its join as without (joins.md#join-endings), and a denial takes in its whole list. */
+export function leftOpen(tr: Translator, reading: Reading): string[] {
+  const { claim } = reading;
+  const lists: [string, Term | undefined][] = [
+    ...CLAIM_ROLES.map((r): [string, Term | undefined] => [memberText("form.roleLetter", r), claim.roles[r]]),
+    [memberText("form.roleLetter", ROLE.verb), claim.verb],
+    [memberText("form.roleLetter", ROLE.joiner), claim.clauses],
+    ...claim.details.map((d): [string, Term | undefined] => [d.kind, d.hosted]),
+  ];
+  return lists.flatMap(([place, t]) => (t?.kind === "list" && !tr.closed.has(t) && t.members.length && closing(t) ? [place] : []));
+}
+
+/** Whether the fence that closes a list closes it to anyone else, a list inside it aside. A hook's list has no parts, its join in its own values. */
+const closing = (t: ListTerm): boolean => {
+  const last = t.parts.at(-1) ?? t;
+  return last.members.length > 0 && last.values?.["ending"] === ENDING.concrete && last.values["series"] === SERIES.and && !t.bound;
+};
+
+/**
+ * Each other verb of the log, denied of a closed verb list's subject; a kind of a listed verb, or one it is a kind of, is
+ * no other. An act a claim leaves unnamed is another when the list names nothing but what that act is not.
+ */
 export function closedVerbs(tr: Translator): void {
   const kinds = (t: Term): string[] => (t.kind === "thing" ? [name(t.root), ...(tr.options.lexicon ? compoundHeads(t, tr.options.lexicon).map(name) : [])] : []);
   const others = [...tr.verbs.values()];
-  for (const { ctx, reading, claim, verbs } of tr.closedVerbs) {
+  for (const { ctx, reading, claim, verbs, like, unless } of tr.closedVerbs) {
     const out: string[] = [];
     const at = { ...ctx, out, asserted: false as const };
     const listed = verbs.flatMap((v) => (v.kind === "clause" ? kinds(v.reading.claim.verb!) : kinds(v)));
-    const first = verbs[0]!.kind === "clause" ? verbs[0]!.reading.claim.verb! : verbs[0]!;
+    const first = like ?? (verbs[0]!.kind === "clause" ? verbs[0]!.reading.claim.verb! : verbs[0]!);
     // The act the log does not name is one more verb, so a question's first mention still fits the statement's.
     const unnamed: Term[] = first.kind === "thing" ? [{ ...first, root: ELSE_ACT, details: [] }] : [];
-    for (const verb of [...others, ...unnamed]) {
+    const unsaid = tr.unnamed.filter((u) => u.list === u.claim.verb && listed.every((k) => u.others.includes(k))).map((u) => u.list);
+    for (const verb of [...others, ...unnamed, ...unsaid]) {
       if (kinds(verb).some((k) => listed.includes(k))) continue;
       const other = replaceTerm(claim, claim.verb!, verb);
       const text = tr.claim(other, at);
+      if (unless) {
+        tr.rule(at, `other(${ctx.id})`, [unless, { atom: `not holds(${tr.w(ctx, `neg(${text})`)})` }], "some");
+        continue;
+      }
       tr.rule(at, tr.w(ctx, `neg(${text})`), []);
       poolClaim(tr, reading, text, other, -1);
     }

@@ -6,6 +6,7 @@
  */
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord } from "../parse/types.js";
+import { nestedDenial } from "./translate-body.js";
 import { claimTerms, raws, termDetails } from "./translate-helpers.js";
 import type { ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
@@ -17,7 +18,7 @@ const KEEPS_CLAIM: ReadonlySet<string | undefined> = new Set(["quite", "very", "
 
 /** The joins a rank's rows read by their ending alone, and those whose denial as a whole list has rows (3 and 4). */
 const RANKS: ReadonlySet<string | undefined> = new Set([SERIES.rankMore, SERIES.inOrder]);
-const DENIED_WHOLE: ReadonlySet<string | undefined> = new Set([SERIES.and, SERIES.orExactlyOne, SERIES.andOr]);
+const DENIED_WHOLE: ReadonlySet<string | undefined> = new Set([SERIES.and, SERIES.orExactlyOne, SERIES.andOr, SERIES.not]);
 
 /** The words a term is said with: its own, its members', and its details'. */
 export function termWords(term: Term): LexWord[] {
@@ -49,6 +50,7 @@ export function droppedLine(reading: Reading, kind: string, key: string, words: 
 function unreadJoins(list: ListTerm): LexWord[] {
   const joins = list.parts.flatMap((p) => (p.join ? [p.join] : []));
   if (joins.length > 1) {
+    if (nestedDenial(list)) return [];
     const denied = !list.parts.at(-1)!.members.length && list.parts.length === 2;
     return denied && DENIED_WHOLE.has(list.parts[0]!.values?.["series"]) ? [] : joins;
   }

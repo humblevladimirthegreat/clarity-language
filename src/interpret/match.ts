@@ -21,7 +21,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, eventPart, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
@@ -407,6 +407,8 @@ export function shapesQuestion(d: Detail): boolean {
  * (`u`) never holds a detail as a whole: its items come back denied ({@link deniedMember}).
  */
 function blankMatch(blank: Extract<Term, { kind: "blank" }>, targetTerm: Term, state: State, at: string): boolean {
+  // A blank asks its own vowel's question (fill-ask-roles.md#fill-ask-arity): *who walks* is not *who else walks*.
+  if (targetTerm.kind === "blank" && targetTerm.values?.["series"] !== blank.values?.["series"]) return false;
   const own = blank.details ?? [];
   const standIn = state.standIns.has(blank);
   const skip = (d: Detail): boolean => d.kind === "aside" || (!standIn && state.moved.has(d)) || (shapesQuestion(d) && !state.asked.has(d));
@@ -547,10 +549,11 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
             target.kind === "list" &&
             target.values["series"] === query.values["series"] &&
             target.members.length === query.members.length &&
+            (target.values["ending"] === ENDING.resume) === (query.values["ending"] === ENDING.resume) &&
             sameRank(query, target) &&
             query.members.every((m, i) => termMatch(m, target.members[i]!, state, `${at}/${i}`)) &&
             sharedMatch(query.sharedDetails ?? [], target.sharedDetails ?? [], state, `${at}/shared`),
-        ) || tryIn(state, () => inverseRatio(query, target, state, at))
+        ) || tryIn(state, () => inverseRatio(query, target, state, at)) || leftUnnamed(query, target, state)
       );
     case "clause": {
       // An `-rn` noun's clause fits only a clause the same word names (`daorn` a confirmation, never `duorn` or `darl`).
@@ -571,13 +574,33 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
 }
 
 /**
+ * A query's *someone* or *something* (`zar`, `var`; joins.md#unspecified-member-r-phrase) fits whoever or whatever the
+ * target has in its place, and *someone other than X* a name that is not X's. A thing said by its kind may be X, and an
+ * act may be a kind of X's (`widen`'s heads), so without the lexicon *something other* fits no act.
+ */
+function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state: State): boolean {
+  if (!unnamedMember(query) || target.kind === "blank") return false;
+  // *Something else* is something too; a list's own members are claims of their own.
+  if (target.kind === "list") return !query.members.length && unnamedMember(target);
+  const { lexicon } = state.options;
+  const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])];
+  return query.members.every((m) => {
+    const x = throughAntecedent(m);
+    if (x.kind !== "thing" || target.kind !== "thing" || x.named !== target.named) return false;
+    if (x.named) return x.root !== target.root;
+    return query.join?.pos === ROLE.verb && !!lexicon && !heads(x).includes(target.root) && !heads(target).includes(x.root);
+  });
+}
+
+/**
  * A `u` list in the target (*not X*, *neither A nor B*, joins.md#negation-u): the denial reaches only its items, so the
  * claim still stands about each item, denied. A query term that is not a list matches an item as said, and the list's
  * frames go with the match ({@link Binding.listFrames}), as *never paid* answers *did Lee pay?* with the denial on the
- * path. Not a switch: nothing is widened or inferred, and the matcher never decides the claim holds.
+ * path. Not a switch: nothing is widened or inferred, and the matcher never decides the claim holds. On `-r` it is
+ * *something else*, which says nothing of its items ({@link leftUnnamed}).
  */
 function deniedMember(query: Term, target: Term, state: State, at: string): boolean {
-  if (query.kind === "list" || target.kind !== "list" || target.values["series"] !== SERIES.not || target.bound) return false;
+  if (query.kind === "list" || target.kind !== "list" || target.values["series"] !== SERIES.not || target.values["ending"] === ENDING.resume || target.bound) return false;
   return target.members.some((member, i) =>
     tryIn(state, () => {
       if (!termMatch(query, asMember(member, target), state, `${at}/${i}`)) return false;

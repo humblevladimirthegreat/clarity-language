@@ -449,6 +449,10 @@ holds(owuro(z(X))) :- member(ls("t:26.3",z),X,1), on("t:26.3").
 fired("t:26.3",owuro(z(X))) :- member(ls("t:26.3",z),X,1), on("t:26.3").
 holds(eruvo(z(X))) :- member(ls("t:26.3",z),X,2), on("t:26.3").
 fired("t:26.3",eruvo(z(X))) :- member(ls("t:26.3",z),X,2), on("t:26.3").
+mark("t:26.3",closed(z)) :- on("t:26.3").
+fired("t:26.3",mark("t:26.3",closed(z))) :- on("t:26.3").
+mark("t:26.3",closed(v)) :- on("t:26.3").
+fired("t:26.3",mark("t:26.3",closed(v))) :- on("t:26.3").
 % t:26.4
 on("t:26.4").
 holds(owuro(z(azozo))) :- on("t:26.4").

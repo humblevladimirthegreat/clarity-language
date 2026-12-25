@@ -20,13 +20,13 @@ import { leftWhole } from "./translate-types.js";
 export type WordChange = "removal" | "swap";
 
 /** A changed sentence that gives the program of the sentence as written: the word that went unnoticed, the word put in for a swap, and the change as a message says it (`said`); `job` is the word's when it is a hook, and `toJob` the put-in word's (hook-jobs.ts). */
-export type Unnoticed = { file: string; text: string; word: LexWord; job?: HookJob; change: WordChange; to?: LexWord; toJob?: HookJob; said: string; edited: string };
+export type Unnoticed = { file: string; text: string; word: LexWord; /** The word right after it. */ next?: LexWord; job?: HookJob; change: WordChange; to?: LexWord; toJob?: HookJob; said: string; edited: string };
 
 /** One page's whole sentences, quoted as a row's cite quotes them. */
 export type PageQuote = { anchor: string; quote: string };
 
-/** Which unnoticed words an entry covers: the word, the change (either, when it is `both`), and for a swap the word put in, any when left out. */
-export type Covers = { slot: Slot; change: WordChange | "both"; to?: Slot };
+/** Which unnoticed words an entry covers: the word, the change (either, when it is `both`), for a swap the word put in, any when left out, and the word right after it where the page speaks only of the two together. */
+export type Covers = { slot: Slot; change: WordChange | "both"; to?: Slot; next?: Slot };
 
 /** A word whose loss or swap may leave the program as it is, with the page sentences that say why. */
 export type HarmlessWord = Covers & { why: string; quotes: readonly [PageQuote, ...PageQuote[]] };
@@ -87,7 +87,8 @@ export function runWordTest(examples: readonly { file: string; text: string }[],
         if (next.text !== base.text || !next.whole) continue;
         const to = change === "swap" ? next.words.find((w) => w.position === at.position) : undefined;
         invariant(change === "removal" || to, () => `${edited}: no word at ${at.position}`);
-        out.unnoticed.push({ file, text, word: at.word, ...jobOf(at, "job"), change, ...(to && { to: to.word, ...jobOf(to, "toJob") }), said, edited });
+        const after = base.words.find((w) => w.position === at.position + 1);
+        out.unnoticed.push({ file, text, word: at.word, ...(after && { next: after.word }), ...jobOf(at, "job"), change, ...(to && { to: to.word, ...jobOf(to, "toJob") }), said, edited });
       }
     }
   }
@@ -98,6 +99,7 @@ export function runWordTest(examples: readonly { file: string; text: string }[],
 export function covers(entry: Covers, one: Unnoticed, tables: ClassifyTables): boolean {
   if (entry.change !== "both" && entry.change !== one.change) return false;
   if (!slotMatches(entry.slot, one.word, one.job, undefined, tables)) return false;
+  if (entry.next && !(one.next && slotMatches(entry.next, one.next, undefined, undefined, tables))) return false;
   return entry.to === undefined || (one.to !== undefined && slotMatches(entry.to, one.to, one.toJob, undefined, tables));
 }
 

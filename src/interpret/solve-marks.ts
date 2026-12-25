@@ -3,6 +3,7 @@
  * translate-marks.ts). A held atom answers *yes* only when one reading that states it carries each of them.
  */
 import { negOf, type Model } from "./solve-clingo.js";
+import { isClosing } from "./translate-marks.js";
 import type { Translation } from "./translate-types.js";
 import type { ReadingId } from "./types.js";
 
@@ -34,19 +35,23 @@ const concerns = (mark: string, atom: string): boolean => {
 
 /**
  * One part's answers with what the question asks beside its claim: a *yes* from a reading that carries it all, and a
- * *no* but from a denial of the other time, or from a claim that lacks it where the question denies.
+ * *no* but from a denial of the other time, or from a claim that lacks it where the question denies. A closed list
+ * (`closed(P)`) is asked only of a *yes* that follows: the list denied as an open one is denied as a closed one too, and
+ * what could be so (`could`) could be all there is.
  */
-export function marked<Hits extends { yes: string[]; by: string[]; no: string[] }>(model: Model, translation: Sources, question: ReadingId | undefined, hits: Hits): Hits {
+export function marked<Hits extends { yes: string[]; by: string[]; no: string[] }>(model: Model, translation: Sources, question: ReadingId | undefined, hits: Hits, could = false): Hits {
   const asked = question === undefined ? undefined : translation.marks.get(question);
   if (!asked) return hits;
-  const carries = (atom?: string) => (id: ReadingId): boolean => [...asked].every((m) => (atom !== undefined && !concerns(m, atom)) || translation.marks.get(id)?.has(m));
+  const added = [...asked].filter((m) => !isClosing(m));
+  const carries = (marks: Iterable<string>, atom?: string) => (id: ReadingId): boolean => [...marks].every((m) => (atom !== undefined && !concerns(m, atom)) || translation.marks.get(id)?.has(m));
+  const all = could ? added : asked;
   const from = (atom: string): ReadingId[] => [...statedBy(model, translation, atom)];
   const other = asked.has("past") ? "present" : asked.has("present") ? "past" : undefined;
   const apart = (atom: string): boolean => other !== undefined && from(atom).every((id) => translation.marks.get(id)?.has(other));
   return {
     ...hits,
-    yes: hits.yes.filter((atom) => from(atom).some(carries(atom))),
-    by: hits.by.filter(carries()),
-    no: hits.no.filter((atom) => !apart(atom) && (negOf(atom) !== undefined || from(atom).some(carries(atom)))),
+    yes: hits.yes.filter((atom) => from(atom).some(carries(all, atom))),
+    by: hits.by.filter(carries(all)),
+    no: added.length ? hits.no.filter((atom) => !apart(atom) && (negOf(atom) !== undefined || from(atom).some(carries(added, atom)))) : hits.no,
   };
 }
