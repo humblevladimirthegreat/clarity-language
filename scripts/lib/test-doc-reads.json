@@ -4361,7 +4361,7 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "2cbbf75b8092",
+    "hash": "5e14c2e0ecb8",
     "reads": [
       "src/forms/word.peggy",
       "tsconfig.json"
@@ -5884,7 +5884,7 @@
     "tracked": true
   },
   "src/forms/ending-trade.test.ts": {
-    "hash": "04b129421bb0",
+    "hash": "3c0cbf1aeae5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6129,6 +6129,13 @@
     "reads": [
       "package.json",
       "src/forms/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/word-endings.test.ts": {
+    "hash": "1d5fcfbcb089",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -10893,7 +10900,7 @@
     "tracked": true
   },
   "src/round-trip/variants.test.ts": {
-    "hash": "b33579fc008e",
+    "hash": "c8a8722df8c9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
