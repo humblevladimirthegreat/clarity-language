@@ -405,12 +405,12 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a`{d
 ### Whoever it was (`u`{data-form=form.vowelSeries.close}) {#whoever-it-was}
 <!-- Agent summary: pointer vowel `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.vowelSeries.front} rule turned around: `e`{data-form=form.vowelSeries.front} skips a sentence with nobody in that part, `u`{data-form=form.vowelSeries.close} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whoever-it-was | rows 4903eed47112 | prose 5ee829e7a899 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #whoever-it-was | rows 526c0a4e60a4 | prose 5ee829e7a899 | confirmed by agent 2026-12-25, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.close | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  solve: fn Translator.term
+  solve: fn Translator.term | holds(M) :- holds(T), on(Id).
   also cites: pronouns.md#whoever-it-was
   accept: dugedel vayebel. zwuzur veruvol.
   teach: dugedel vayebel. zwuzur veruvol. ; zazozon vowurol. dugedel vayebel. zwuzur veruvol. ; zazozon vayebel. zwudur veruvol.
