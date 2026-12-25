@@ -14933,3 +14933,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /solver-laws -- [^;&|]*--law differ/` or `phase-owner: bash /logs\/solver-laws\.txt/`
 - **Status:** deferred: a later retro finds another owner that printed over 100 law breaks pair by pair more than once
 - **Runs:**
+
+### OPT-227 Run an engine-diff --forms oracle in the background beside other work
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `b9248cebe`, `tips-from_forms-tree-trade-trial-2.md` #2
+- **Cause:** in `forms-tree-trade-trial-2` the owner ran `engine-diff -- --forms` twice in the foreground with other work left: call 19 held it 7.5 minutes on an untraded tree the retie did not touch, and hid the results of the two calls sent beside it, and call 43 held it 10.7 minutes before reading and drafts that did not need the tree; `conducting.md` and the `engine-diff` warning, written for `--diff`, both said the foreground (high confidence on the cause, medium on the amount)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `engine-diff-forms` warning, in place of the `engine-diff` one for `--forms`), `scripts/hooks/guard-wait-loop.mjs` (exports its wait loop as `WAIT_LOOP`), `docs/meta/procedures/conducting.md` (*Running with subagents*), `docs/meta/procedures/retie.md` (*Closed forms*), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7 critical-path minutes per run that judges a trade with the oracle twice
+- **Watch:** phase owners that run `engine-diff -- --forms`: whether the run goes to the background while other work is left, started before a retie in another worktree, and whether the owner waits for it in one foreground call before its turn ends
+- **Harm:** an oracle run whose tree was edited before it ended, an owner whose turn ended before it read the result, or a build held up longer behind the oracle than the background run saved
+- **Probe:** `phase-owner: bash /engine-diff -- --forms/`
+- **Status:** trial
+- **Runs:**
