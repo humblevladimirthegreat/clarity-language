@@ -184619,5 +184619,349 @@
       "id": "hygiene-test-cost-env-lookup",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-25T08:23:02.865Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers",
+      "kind": "phase-started"
+    },
+    "seq": 9332,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:23:04.423Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "8",
+        "units": 0,
+        "usd": 6.89
+      },
+      "finished": "8",
+      "id": "solver-wrong-answers",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "cells": {
+          "opus/session": 6.84,
+          "sonnet/session": 0.06
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 8",
+        "usd": 6.89
+      }
+    },
+    "seq": 9333,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:23:04.676Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers",
+      "kind": "finishing"
+    },
+    "seq": 9334,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:23:04.725Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:23:04.707Z",
+      "id": "solver-wrong-answers",
+      "kind": "step-begun",
+      "main": "8ce313e4fe3c29ba6a20b3bb2a3ab3cabb3af90c",
+      "step": "retro",
+      "tip": "f1a51bff92d2745a37aa7b4bb571b9c7e5ca77aa"
+    },
+    "seq": 9335,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:29:33.634Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "solver-wrong-answers",
+        "phases": 8,
+        "size": 5
+      },
+      "from": 2,
+      "id": "solver-truth-pairs",
+      "kind": "resize",
+      "phase": null,
+      "reason": "sorts every difference among pairs of rules to its cause against the pages, and fixes the small ones; in solver-wrong-answers each cause of a wrong solver answer took a phase of its own",
+      "to": 3
+    },
+    "seq": 9336,
+    "subject": {
+      "id": "solver-truth-pairs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:29:34.484Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "solver-wrong-answers",
+        "phases": 8,
+        "size": 5
+      },
+      "from": 2,
+      "id": "every-day-and-per-day",
+      "kind": "resize",
+      "phase": null,
+      "reason": "settles solver encodings for a time after a restrictor and beside a divider, then teaches them on several pages with drills and helper cases; the like cluster C5 of solver-wrong-answers took a phase for the solver part alone",
+      "to": 4
+    },
+    "seq": 9337,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:30:38.105Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "cells": {
+          "opus/session": 3.25
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 3.25
+      }
+    },
+    "seq": 9338,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:30:38.140Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:30:38.127Z",
+      "id": "solver-wrong-answers",
+      "kind": "step-begun",
+      "main": "68bdc7d25383be8c840c0e8ee331075f95359a1f",
+      "step": "rebase",
+      "tip": "63d1ece2e28394cdc8c2069b7042370a0e89a9fe"
+    },
+    "seq": 9339,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:30:38.254Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:30:38.241Z",
+      "id": "solver-wrong-answers",
+      "kind": "step-begun",
+      "main": "68bdc7d25383be8c840c0e8ee331075f95359a1f",
+      "step": "rebase",
+      "tip": "40f00afc5c09999afb1a9c6fe3f6003c274a0846"
+    },
+    "seq": 9340,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:30:40.288Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:30:40.275Z",
+      "id": "solver-wrong-answers",
+      "kind": "step-begun",
+      "main": "68bdc7d25383be8c840c0e8ee331075f95359a1f",
+      "step": "verify",
+      "tip": "ec315383bf4afb7ec45c0447a8e149259dd2f7bf"
+    },
+    "seq": 9341,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:32:45.512Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 46
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9342,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:32:45.572Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:32:45.557Z",
+      "id": "solver-wrong-answers",
+      "kind": "step-begun",
+      "main": "68bdc7d25383be8c840c0e8ee331075f95359a1f",
+      "step": "merge",
+      "tip": "ec315383bf4afb7ec45c0447a8e149259dd2f7bf"
+    },
+    "seq": 9343,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:32:45.919Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:32:45.905Z",
+      "id": "solver-wrong-answers",
+      "kind": "step-begun",
+      "main": "5498c73e5c810c03920675284674c9d46890ccf0",
+      "step": "fold",
+      "tip": "ec315383bf4afb7ec45c0447a8e149259dd2f7bf"
+    },
+    "seq": 9344,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:32:46.320Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:32:46.302Z",
+      "id": "solver-wrong-answers",
+      "kind": "step-begun",
+      "main": "5498c73e5c810c03920675284674c9d46890ccf0",
+      "step": "cleanup",
+      "tip": "ec315383bf4afb7ec45c0447a8e149259dd2f7bf"
+    },
+    "seq": 9345,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:32:46.767Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 41,
+        "files_changed": 141,
+        "lines": {
+          "backlog": {
+            "added": 214,
+            "moved": 0,
+            "removed": 80
+          },
+          "code": {
+            "added": 1914,
+            "moved": 4,
+            "removed": 303
+          },
+          "data": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 31,
+            "moved": 0,
+            "removed": 26
+          },
+          "meta": {
+            "added": 30,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 114,
+            "moved": 0,
+            "removed": 13
+          },
+          "test": {
+            "added": 1479,
+            "moved": 1,
+            "removed": 264
+          }
+        },
+        "lines_added": 3784,
+        "lines_modified": 541,
+        "lines_removed": 693
+      },
+      "id": "solver-wrong-answers",
+      "kind": "done"
+    },
+    "seq": 9346,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
   }
 ]

@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 4
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "solver-wrong-answers",
+        "phases": 8,
+        "size": 5
+      },
+      "at": "2026-12-25T08:29:33.634Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "sorts every difference among pairs of rules to its cause against the pages, and fixes the small ones; in solver-wrong-answers each cause of a wrong solver answer took a phase of its own",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

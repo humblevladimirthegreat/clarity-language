@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 9
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "solver-wrong-answers",
+        "phases": 8,
+        "size": 5
+      },
+      "at": "2026-12-25T08:29:34.484Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "settles solver encodings for a time after a restrictor and beside a divider, then teaches them on several pages with drills and helper cases; the like cluster C5 of solver-wrong-answers took a phase for the solver part alone",
+      "to": 4
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
