@@ -484,7 +484,7 @@
     "tracked": true
   },
   "scripts/hooks/fail-closed.test.ts": {
-    "hash": "75abd38808d4",
+    "hash": "df2e606c02e0",
     "reads": [
       "tsconfig.json"
     ],
@@ -801,6 +801,13 @@
       "docs/meta/wizard-game.md",
       "package.json",
       "scripts/lib/git-answers/procedure-at-edit.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/hooks/shell-read.test.ts": {
+    "hash": "006b22a28935",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
