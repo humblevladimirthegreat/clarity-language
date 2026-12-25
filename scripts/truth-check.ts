@@ -12,13 +12,14 @@ import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { askSolver } from "../src/truth-check/ask.js";
-import { foundText, type Found } from "../src/truth-check/compare.js";
+import { foundText, type Ask, type Found } from "../src/truth-check/compare.js";
 import { KNOWN, againstKnown } from "../src/truth-check/known.js";
 import { pairText, type PairFound } from "../src/truth-check/pair-check.js";
 import { pairsOf, rowsInTextOrder } from "../src/truth-check/pairs.js";
 import { truthRules } from "../src/truth-check/rules.js";
 import { readJson, writeJson } from "./lib/test-cache.ts";
 import { runPairs, runTruthCheck, solverKey, type Kept } from "./lib/truth-check-run.ts";
+import { forkShare, inShares } from "./lib/truth-check-shard.ts";
 
 /** Where the solver's answers are kept. */
 const ANSWERS_FILE = tmpRel("cache", "truth-check.json");
@@ -36,7 +37,10 @@ const cli = defineCli({
     "reach rule no page settles is a question, listed in the log and never a failure.\n" +
     `${tmpRel("logs", ...LOG)} has the known differences and the gaps too. Asks the solver only what\n` +
     `${ANSWERS_FILE} does not hold. Exits 1 on a new difference or a mark to change.`,
-  flags: { "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" } },
+  flags: {
+    "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
+    jobs: { type: "string", value: "N", default: "1", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many processes ask the solver; the log and the kept answers are the same" },
+  },
 });
 
 async function main(): Promise<number> {
@@ -47,14 +51,16 @@ async function main(): Promise<number> {
   const file = join(REPO_ROOT, ANSWERS_FILE);
   const before = flags["no-cache"] ? {} : readJson<Kept>(file, {}, (value) => typeof value === "object" && value !== null);
   const [ask, solver] = [askSolver(tables), solverKey(REPO_ROOT, GRAMMAR_FILES, tables)];
-  const { asked, kept, differences, gaps, answers } = await runTruthCheck(rules, ask, solver, before);
   const pairs = pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
   const outcome = parserOutcome(tables);
   const parse = (text: string) => {
     const read = outcome(text);
     return read.ok ? undefined : read.why;
   };
-  const paired = await runPairs(pairs, parse, ask, solver, before);
+  const run = async (by: Ask) => ({ truth: await runTruthCheck(rules, by, solver, before), paired: await runPairs(pairs, parse, by, solver, before) });
+  const jobs = Number(flags.jobs);
+  const { truth, paired } = await (jobs > 1 ? inShares(run, jobs, forkShare) : run(ask));
+  const { asked, kept, differences, gaps, answers } = truth;
   writeJson(file, { ...answers, ...paired.answers });
   const { fresh, stale } = againstKnown(differences, KNOWN);
   const known = differences.filter((found) => !fresh.includes(found));

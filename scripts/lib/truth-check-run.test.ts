@@ -4,11 +4,13 @@ import { GRAMMAR_FILES } from "../../src/grammar/index.js";
 import type { GrammarFile } from "../../src/grammar/types.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
+import type { Ask } from "../../src/truth-check/compare.js";
 import type { FiledRule } from "../../src/truth-check/rules.js";
 import { pairsOf } from "../../src/truth-check/pairs.js";
 import type { Truth } from "../../src/truth-check/truth.js";
 import { rowsKey } from "./claims-run.ts";
 import { runPairs, runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
+import { answerShare, inShares, type Said } from "./truth-check-shard.ts";
 
 const rule = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite: { anchor: "clause.md#x", quote: "A." }, says, truth } });
 const AP: Truth = { does: "P", who: "A" };
@@ -57,6 +59,19 @@ test("a changed rule runs only the pairs it is in", async () => {
   assert.equal((await pairs([PLAIN, { ...NOT, rule: { ...NOT.rule, truth: AP } }, third], first.answers)).asked, 0);
   // A refused sentence is counted by its rejection and never asked.
   assert.equal((await pairs([rule("{A} zul {P}.", { not: AP }), NOT], {})).refused.get("refused"), 2);
+});
+
+test("two shares give the result of one process, and ask only what is not kept", async () => {
+  const rules = [PLAIN, NOT, rule("{A} {P} {Q} vam.", { all: [AP, { does: "Q", who: "A" }] })];
+  // A reply that turns on the statement and the question, so a reply put back in the wrong place shows.
+  const ask: Ask = async (said, asked) => ({ verdict: (["yes", "no", "unknown"] as const)[(said.length * 7 + asked.length) % 3]!, left: [`${said} ? ${asked}`] });
+  const before = (await runTruthCheck([PLAIN], ask, "s", {})).answers;
+  const check = async (by: Ask) => ({ truth: await runTruthCheck(rules, by, "s", before), paired: await runPairs(pairsOf(rules, new Set()), () => undefined, by, "s", before) });
+  const shares: Said[][] = [];
+  const split = await inShares(check, 2, async (share) => (shares.push(share), answerShare(share, ask)));
+  assert.deepEqual(split, await check(ask));
+  assert.ok(split.truth.kept > 0 && split.truth.differences.length > 0);
+  assert.ok(shares.length === 2 && shares.every((share) => share.length > 0));
 });
 
 test("the solver's key follows the rows and the words the check says, and not a truth", () => {

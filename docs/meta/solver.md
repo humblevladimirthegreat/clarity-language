@@ -92,7 +92,7 @@ A sentence two pairs build runs once. The world check of `src/truth-check/world.
 ### When to run it
 <a id="truth-run"></a>
 
-`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about three minutes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
+`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about three minutes, or in about one with `npm run truth-check -- --jobs 4`, which splits them among four processes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
 
 ## Dropped parts
 <a id="dropped-parts"></a>
