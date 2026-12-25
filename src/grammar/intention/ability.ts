@@ -410,7 +410,7 @@ export const grammar = {
     pending: [],
   },
   claims: [
-    { cite: { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead." }, works: "zazozon ….", fill: [{ group: "abilityWord", only: [{ said: "the special word `oda`", leftRoots: ["oda"] }] }] },
+    { cite: { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead." }, works: "zazozon ….", fill: [{ group: "abilityWord", as: "verb", only: [{ said: "the special word `oda`", leftRoots: ["oda"] }] }] },
   ],
   summaries: {
     texts: [

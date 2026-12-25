@@ -280,9 +280,9 @@ export const grammar = {
   },
   claims: [
     { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, worksIn: "zuwen thagom ….", soWorksIn: "zuwen ….", fill: [{ group: "verb" }] },
-    { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, given: "zuwen ….", follows: "zuwen ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, untestable: "That it is reported as happening is what the sentence itself says, and that the longer one does not say so is what does not follow from it." },
     { cite: { anchor: "try.md#trying", quote: "Take `howam` out, and the same words report the writing itself:" }, worksIn: "zazozon howam ….", soWorksIn: "zazozon ….", fill: [{ group: "verb" }] },
-    { cite: { anchor: "try.md#trying", quote: "Take `howam` out, and the same words report the writing itself:" }, given: "zazozon ….", follows: "zazozon ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "try.md#trying", quote: "Take `howam` out, and the same words report the writing itself:" }, untestable: "That it is reported as happening is what the sentence itself says, and that the longer one does not say so is what does not follow from it." },
     { cite: { anchor: "want-and-decide.md#want", quote: "Like any `/th/` word with nothing else marked, the want is yours, the speaker's, and that holds here even though Azozon does the walking." }, works: "zazozon … vowurol.", fill: [{ group: "want" }] },
     { cite: { anchor: "want-and-decide.md#want", quote: "Like any `/th/` word with nothing else marked, the want is yours, the speaker's, and that holds here even though Azozon does the walking." }, works: "zazozon … vowurol.", fill: [{ group: "thWord" }], leftOut: ["stackedJoinResume", "asOfIntroduceBound", "asOfResumeUnbound", "numberResumeUnbound", "resumeSenseName"] },
     { cite: { anchor: "want-and-decide.md#want", quote: "Like any `/th/` word with nothing else marked, the want is yours, the speaker's, and that holds here even though Azozon does the walking." }, untestable: "Whose the want is: no question of the solver asks it." },

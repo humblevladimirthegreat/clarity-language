@@ -3,7 +3,7 @@
 // *every*, *all*, *each*, *no* or *other* of a group has a fill of that group (word-groups.ts), and what narrows a group
 // is in the sentence: its words quoted, or its forms named in backticks. `sentenceProblems` gives all of it.
 import { claimOptions, fillTries, framesOf, isTried, picksOf, wordsIn, type TriedClaim } from "./claims.js";
-import { frameWord, isGroupPick, kindsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
+import { frameWord, isGroupPick, wordsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
 import { normalizeQuote } from "./check.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import type { LexWord } from "../parse/types.js";
@@ -110,9 +110,6 @@ export function groupPhrases(sentence: string): GroupPhrase[] {
   return out;
 }
 
-/** The words a pick finds. */
-const wordsFound = (pick: WordPick, options: KindOptions) => [...kindsFor(pick, options).values()].flat();
-
 /** What backs no limit of a pick: a quote that is not in the sentence, a limit with no quote that leaves a word the sentence doesn't name, and one that leaves no word out. */
 function limitProblems(pick: GroupPick, quote: string, options: KindOptions): string[] {
   const { only = [], ...whole } = pick;
@@ -123,9 +120,9 @@ function limitProblems(pick: GroupPick, quote: string, options: KindOptions): st
     const says = (what: string) => problems.push(`limits the group ${pick.group} to ${JSON.stringify(limit)}, ${what}`);
     if (limit.said !== undefined && !normalizeQuote(quote).includes(normalizeQuote(limit.said))) says(`and the sentence does not say "${limit.said}"`);
     const without = { ...whole, only: only.filter((other) => other !== limit) } as GroupPick;
-    if (wordsFound(without, options).length === wordsFound(pick, options).length) says("which leaves no word out");
+    if (wordsFor(without, options).length === wordsFor(pick, options).length) says("which leaves no word out");
     else if (limit.said === undefined) {
-      const unnamed = wordsFound(pick, options).filter((entry) => !named(entry));
+      const unnamed = wordsFor(pick, options).filter((entry) => !named(entry));
       if (unnamed.length) says(`and neither quotes the words that say so nor leaves only forms the sentence names (${unnamed.slice(0, 3).map((w) => w.text).join(", ")})`);
     }
   }
@@ -135,7 +132,7 @@ function limitProblems(pick: GroupPick, quote: string, options: KindOptions): st
 /** What is wrong with one pick: a limit nothing backs, or a slot that is no word of the frame but a group of its own. */
 function pickProblems(pick: WordPick, quote: string, options: KindOptions): string[] {
   if (isGroupPick(pick)) return limitProblems(pick, quote, options);
-  const words = wordsFound(pick, options);
+  const words = wordsFor(pick, options);
   return words.length > 1 ? [`fills a gap with ${JSON.stringify(pick)}, ${words.length} words: a slot stands for one word, so name a group`] : [];
 }
 

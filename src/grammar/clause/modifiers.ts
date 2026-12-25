@@ -625,6 +625,7 @@ export const grammar = {
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A span on `/ɡ/` follows its noun, like any adjective." }, works: "… g<rouge> vowurol.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A span on `/ɡ/` follows its noun, like any adjective." }, works: "zodozel g[…] vowurol.", fill: [{ group: "noun", as: "bare" }] },
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A span on `/ɡ/` follows its noun, like any adjective." }, works: "zodozel … vowurol.", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A span on `/ɡ/` follows its noun, like any adjective." }, works: "zodozel g(…) vowurol.", fill: [{ group: "noun", as: "bare" }] },
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A cite goes before the noun the same way, and so does a noun aside (`gl(…)`)." }, works: "gl[azozon] … vowurol.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A cite goes before the noun the same way, and so does a noun aside (`gl(…)`)." }, works: "gl[…] zodozel vowurol.", fill: [{ group: "noun", as: "bare" }] },
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A cite goes before the noun the same way, and so does a noun aside (`gl(…)`)." }, works: "gl(…) zodozel gamezem vowurol.", fill: [{ group: "adjective", as: "adjective" }] },

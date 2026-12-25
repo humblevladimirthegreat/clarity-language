@@ -444,6 +444,11 @@ export const grammar = {
   claims: [
     { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "zazozon …. yel alazun.", fill: [{ group: "verb" }] },
     { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "zazozon …. yem alazun.", fill: [{ group: "verb" }] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "zazozon vowurol. yel ….", fill: [{ group: "contentWord", as: "bare" }], leftOut: ["resumeSenseName"] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "zazozon vowurol. yem ….", fill: [{ group: "contentWord", as: "bare" }], leftOut: ["resumeSenseName"] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "zodozel gelazem. yel ….", fill: [{ group: "contentWord", as: "bare" }] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "yol vowurol. yel ….", fill: [{ group: "contentWord", as: "bare" }] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, untestable: "That it checks the word you heard: a question states nothing the solver could answer from." },
     { cite: { anchor: "questions.md#fill-ask", quote: "A `/b/` blank takes a reply on `/b/` the same way." }, works: "yel bar zazozon vezuyol. ….", fill: [{ group: "noun", as: "extraNoun" }] },
     { cite: { anchor: "questions.md#fill-ask", quote: "A `/b/` blank takes a reply on `/b/` the same way." }, works: "yel bar zazozon vezuyol. … bal.", fill: [[{ group: "noun", as: "extraNoun" }, { group: "noun", as: "extraNoun" }]] },
   ],

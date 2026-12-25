@@ -63,12 +63,12 @@ test("a claim holds, or names the words that break it, by what refuses them", ()
 
 test("a rule the claim lists leaves its words out, another breaks the claim, and one that refuses no word fails", () => {
   const claim = (leftOut?: TriedClaim["leftOut"]): TriedClaim => ({ cite: cite("Any other content word under `/x/` is a topic word."), works: "x… zalazun vezuyol.", fill: [{ group: "contentWord", as: "bare", only: [{ said: "other", plural: false }] }], ...(leftOut ? { leftOut } : {}) });
-  const holds = run(claim(["linkerNoSentence", "topicOfTopic"]));
-  assert.equal(runProblem(claim(["linkerNoSentence", "topicOfTopic"]), holds), undefined);
+  const holds = run(claim(["linkerNoSentence", "topicOfTopic", "labelReachSlot"]));
+  assert.equal(runProblem(claim(["linkerNoSentence", "topicOfTopic", "labelReachSlot"]), holds), undefined);
   assert.deepEqual(holds.leftOut["linkerNoSentence"], { count: 2, words: ["ahol", "ahom"] });
   assert.ok(holds.leftOut["topicOfTopic"]!.words.includes("aler") && holds.tried > 50);
-  assert.match(runProblem(claim(["linkerNoSentence"]), run(claim(["linkerNoSentence"])))!, /by topicOfTopic, as `xaler zalazun vezuyol\.`/);
-  const idle = claim(["linkerNoSentence", "topicOfTopic", "predicateBeforeNoun"]);
+  assert.match(runProblem(claim(["linkerNoSentence", "labelReachSlot"]), run(claim(["linkerNoSentence", "labelReachSlot"])))!, /by topicOfTopic, as `xaler zalazun vezuyol\.`/);
+  const idle = claim(["linkerNoSentence", "topicOfTopic", "labelReachSlot", "predicateBeforeNoun"]);
   assert.match(runProblem(idle, run(idle))!, /`leftOut` lists predicateBeforeNoun, which leaves no word out/);
 });
 
@@ -129,7 +129,7 @@ test("a limit is in the sentence, and leaves a word out", () => {
   assert.deepEqual(limited("Any noun on `-n` goes first.", [{ ...named, endings: ["named"] }]), []);
   assert.match(limited("Any noun goes first.", [{ ...named, endings: ["named"] }])[0]!, /the sentence does not say "on `-n`"/);
   assert.match(limited("Any noun goes first.", [{ endings: ["named"] }])[0]!, /neither quotes the words that say so nor leaves only forms the sentence names/);
-  assert.match(limited("Any noun on `-n` goes first.", [{ said: "goes first", family: ["content"] }])[0]!, /which leaves no word out/);
+  assert.match(limited("Any noun on `-n` goes first.", [{ said: "goes first", notEndings: ["resume"] }])[0]!, /which leaves no word out/);
   // Forms the sentence names need no quote.
   assert.deepEqual(limited("`zodozel` goes first.", [{ roots: ["odoze"], endings: ["concrete"], plural: false }]), []);
   // A slot stands for one word of the frame, never a group with no name.

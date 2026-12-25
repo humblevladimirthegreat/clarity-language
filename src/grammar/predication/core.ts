@@ -37,7 +37,7 @@ export const grammar = {
         { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." },
         { anchor: "predication.md#classification", quote: "A kind word followed by a quality is the case above: the last `/ɡ/` word is the predicate, so the kind word only describes the noun." },
         { anchor: "predication.md#existence", quote: "A new noun, such as a common noun on `-l`, also introduces its thing, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:" },
-        { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any `/ɡ/` word after a noun is:" },
+        { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any adjective after a noun is:" },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "You already say what kind something is by putting the kind on `/ɡ/` after the name." },
       ],
       agentText: [

@@ -452,7 +452,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
-        { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any `/y/` word on `-n`; only `-l` and `-m` under `/y/` give a reaction." },
+        { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any name on `/y/`; only `-l` and `-m` under `/y/` give a reaction." },
         { anchor: "proper-names.md#proper-name--n", quote: "A brand, a product line, a work, or a yearly event counts as one named thing, even though it has many units, copies, or runnings. To mean one of those, use `-ln`." },
       ],
       agentText: [
@@ -577,12 +577,12 @@ export const grammar = {
   },
   claims: [
     { cite: { anchor: "word-endings.md#greeting", quote: "Since the greeting doesn't name the other person, it works the same for a stranger whose name you don't know and for a whole room: `SELFn.` said to a group is *hi, all*." }, untestable: "Whether a greeting is said to a stranger, a friend or a room is no part of the text." },
-    { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any `/y/` word on `-n`; only `-l` and `-m` under `/y/` give a reaction." }, works: "… zalazun vezuyol.", fill: [{ group: "nameInstance", as: "act" }, { group: "yWord", only: [{ said: "any `/y/` word on `-n`", endings: ["named"] }] }], leftOut: ["turnSeriesCall"] },
-    { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any `/y/` word on `-n`; only `-l` and `-m` under `/y/` give a reaction." }, refused: "…x zalazun vezuyol.", by: "pluralInterjection", fill: [{ group: "noun", as: "act", only: [{ said: "only `-l` and `-m` under `/y/` give a reaction", endings: ["concrete", "abstract"] }] }] },
-    { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any `/y/` word on `-n`; only `-l` and `-m` under `/y/` give a reaction." }, works: "…x zalazun vezuyol.", fill: [{ group: "noun", as: "act", only: [{ said: "on `-n`", endings: ["named"] }] }] },
+    { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any name on `/y/`; only `-l` and `-m` under `/y/` give a reaction." }, works: "… zalazun vezuyol.", fill: [{ group: "nameInstance", as: "act" }, { group: "name", as: "act" }] },
+    { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any name on `/y/`; only `-l` and `-m` under `/y/` give a reaction." }, refused: "…x zalazun vezuyol.", by: "pluralInterjection", fill: [{ group: "noun", as: "act", only: [{ said: "only `-l` and `-m` under `/y/` give a reaction", endings: ["concrete", "abstract"] }] }] },
+    { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any name on `/y/`; only `-l` and `-m` under `/y/` give a reaction." }, works: "…x zalazun vezuyol.", fill: [{ group: "name", as: "act" }] },
     { cite: { anchor: "proper-names.md#titled-phrases-hook-join-span", quote: "Change the hook’s ending to `-n`, and the same words are a name:" }, worksIn: "zazozon dedudal el … vayebel.", soWorksIn: "zazozon dedudal en … vayebel.", fill: [{ group: "noun", as: "object" }] },
-    { cite: { anchor: "proper-names.md#multipart-names", quote: "A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*)." }, worksIn: "zalon … vezuyol.", soWorksIn: "yalon ….", fill: [{ group: "adjective", as: "adjective" }, { roles: ["adjective"], root: "olowo", endings: ["named"], plural: false, notGl: true }] },
-    { cite: { anchor: "proper-names.md#multipart-names", quote: "A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*)." }, works: "… golowon.", fill: [{ group: "noun", as: "act" }] },
+    { cite: { anchor: "proper-names.md#multipart-names", quote: "A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*)." }, worksIn: "zalon … vezuyol.", soWorksIn: "yalon ….", fill: [{ group: "name", as: "adjective" }, { roles: ["adjective"], root: "olowo", endings: ["named"], plural: false, notGl: true }] },
+    { cite: { anchor: "proper-names.md#multipart-names", quote: "A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*)." }, works: "… golowon.", fill: [{ group: "name", as: "act" }] },
   ],
   summaries: {
     texts: [

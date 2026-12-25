@@ -59,6 +59,11 @@ const DIGITS: readonly (readonly string[])[] = [[], ["zero"], ["one"], ["three"]
 /** Each string of `items`, joined to each of `others`. */
 const pairs = (items: readonly string[], others: readonly string[]): string[] => items.flatMap((a) => others.map((b) => a + b));
 
+/** One string of each list, joined: every string of each list once, beside the first of the others. */
+const oneAtATime = (...lists: readonly (readonly string[])[]): string[] => [...new Set(lists.flatMap((list, at) => list.map((item) => lists.map((other, k) => (k === at ? item : other[0]!)).join(""))))];
+/** One string of each list, joined, in every combination. */
+const everyWay = (...lists: readonly (readonly string[])[]): string[] => lists.reduce<string[]>((made, list) => pairs(made, list), [""]);
+
 /** The roots the parser's code reads by a job, whatever a row's slot says: the pronouns' and the ability word's. */
 const jobRoots = (() => {
   const kept = new WeakMap<ClassifyTables, ReadonlySet<string>>();
@@ -107,7 +112,7 @@ function partsOf(tables: ClassifyTables, roles: readonly Pos[] | undefined) {
 function numberBodies({ forms, form }: ReturnType<typeof partsOf>): string[] {
   const digits = DIGITS.map((jobs) => jobs.map((job) => form("form.digit", job)).join(""));
   const word = (job: string) => form("form.numberWord", job);
-  const tails = [word("exponentUp"), word("exponentUp") + form("form.digit", "three"), word("exponentDown"), form("form.digit", "zero") + word("exponentUp"), word("percent"), word("percentagePoints")];
+  const tails = [word("exponentUp"), word("exponentUp") + form("form.digit", "three"), word("exponentDown"), form("form.digit", "zero") + word("exponentUp"), form("form.digit", "zero") + word("exponentDown"), word("percent"), word("percentagePoints")];
   const markers = forms("form.numberMarker");
   // An exponent with its own digits comes first and `ya` ends it (`+3e3`, `+0e-1`).
   const digit = (job: string) => form("form.digit", job);
@@ -118,13 +123,16 @@ function numberBodies({ forms, form }: ReturnType<typeof partsOf>): string[] {
 /** A root after each number body as a numeric prefix (numeric-derivation.md). */
 const prefixedSpellings = (root: string, parts: ReturnType<typeof partsOf>): string[] => pairs(pairs(pairs(parts.fronts, numberBodies(parts)), [`x${root}`]), parts.plain);
 
-/** The words of a root in each shape that takes one: plain, a compound of two (`other` on its other side), a lateral that `other` faces, with a reach or an ability vowel, and a role compound. */
-function* rootSpellings(root: string, other: string, { fronts, facing, plain, endings, vowels, letter }: ReturnType<typeof partsOf>): Generator<string> {
+/** The parts a role compound's stem may stand in (roles.md#role-compounds, role-parts.md). */
+const ROLE_PARTS = Object.values(ROLE).filter((role) => role !== ROLE.verb);
+
+/** The words of a root in each shape that takes one: plain, a compound of two (`other` on its other side), a lateral that `other` faces, with a reach or an ability vowel, and a role compound. `join` says how many of a word's vowels, parts and endings are tried together. */
+function* rootSpellings(root: string, other: string, join: typeof everyWay, { fronts, facing, plain, endings, vowels, letter }: ReturnType<typeof partsOf>): Generator<string> {
   yield* pairs(pairs(fronts, [root]), endings);
   yield* pairs(pairs(fronts, [`${root}x${other}`, `${other}x${root}`]), plain);
   yield* pairs(pairs(facing, [`${root}th${other}`]), plain);
-  yield* pairs(pairs(fronts, pairs([`${root}th`, `${root}x`], vowels)), plain);
-  yield* pairs(pairs(fronts, pairs(pairs(["w"], vowels), [`${letter(ROLE.subject)}${root}`, `${letter(ROLE.object)}${root}`, root])), plain);
+  for (const seam of ["th", "x"]) yield* pairs(fronts, join([`${root}${seam}`], vowels, plain));
+  yield* pairs(fronts, join(["w"], vowels, [...ROLE_PARTS.map((part) => `${letter(part)}${root}`), root], plain));
 }
 
 /** The spellings a pool is made of, after the role letters of `roles` alone; most open-ended ones are no word. */
@@ -143,14 +151,17 @@ function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonl
   yield* pairs(pairs(fronts, numberBodies(parts)), plain);
   // The open-ended shapes: a name and a common root on either side of each seam, and each sake with its stance and its urge.
   const common = roots[0]!;
-  yield* rootSpellings(common, NAME_ROOT, parts);
-  yield* rootSpellings(NAME_ROOT, NAME_ROOT, parts);
+  yield* rootSpellings(common, NAME_ROOT, oneAtATime, parts);
+  yield* rootSpellings(NAME_ROOT, NAME_ROOT, oneAtATime, parts);
   yield* pairs(pairs(fronts, pairs([senseFormRoot(form("overlay.ability", "ability")) + "x"], vowels)), endings);
   const sakes = [...tables.sakeRoots].map((root) => `${root}th`);
   yield* pairs(pairs(fronts, pairs(sakes, vowels)), plain);
-  const met = [form("form.vowelSeries", "open"), form("form.vowelSeries", "close")];
+  // A feeling word: met, unmet or motive, the sake word's ending, the urge, and how long it lasts; the last two of each are tried on one sake.
+  const [open, close, back] = (["open", "close", "back"] as const).map((job) => form("form.vowelSeries", job)) as [string, string, string];
   const abstract = form("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
-  yield* pairs(pairs(fronts, pairs(pairs(sakes, met), pairs(pairs(plain, vowels), [abstract]))), [""]);
+  const tails = pairs(plain, vowels);
+  yield* pairs(pairs(fronts, pairs(pairs(sakes, [open, close]), tails)), [abstract]);
+  yield* pairs(pairs(fronts, pairs(pairs(sakes.slice(0, 1), [open, close, back]), tails)), plain);
 }
 
 /** The root of the cast's first name (grammar-docs.md#house-cast), which a compound of names is made with. */
@@ -246,15 +257,17 @@ function readWord(text: string, tables: ClassifyTables): LexWord | undefined {
 const SHOWN = new Set(["raw", "at", "rootGloss", "potentialCompounds", "senseForm", "gloss", "definition", "mnemonic", "anchor", "payload"]);
 
 /** What tells the kinds of a claim apart: the pool's options, and the roots its frames and fills name, kept by their letters. `beforeX`: a frame writes `-x` right after its gap, so no word that has one of its own fits. */
-export type KindOptions = PoolOptions & { claimRoots?: ReadonlySet<string>; beforeX?: boolean };
+export type KindOptions = PoolOptions & { claimRoots?: ReadonlySet<string> | undefined; beforeX?: boolean };
 
 /**
  * The kind of a word: all the parser knows of it, with an open root's letters left out. Two open roots of one word keep
  * whether they are the same, and a sake root and a holder's roots their letters, since each is read by its host.
+ * Each root it meets is added to `seen`.
  */
-export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions): string {
+export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions, seen?: Set<string>): string {
   const open = new Map<string, string>();
   const rootName = (root: string): string => {
+    seen?.add(root);
     const roles = roots.get(root);
     if (claimRoots?.has(root) || jobRoots(tables).has(root) || roles?.has("any") || (word.pos !== undefined && roles?.has(word.pos))) return root;
     if (word.family.kind === "x" && (tables.sakeRoots.has(root) || word.family.xFamily === "holder")) return root;
@@ -274,7 +287,7 @@ export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions
 /** The words of the roots a slot names, which the pool may lack: each in every shape, and each left root joined to each right one. */
 function ownWords(slot: WordSlot, { tables }: PoolOptions): PoolWord[] {
   const parts = partsOf(tables, rolesOf(slot));
-  const texts = new Set(slotRoots(slot).flatMap((root) => [...rootSpellings(root, NAME_ROOT, parts)]));
+  const texts = new Set(slotRoots(slot).flatMap((root) => [...rootSpellings(root, NAME_ROOT, everyWay, parts)]));
   for (const left of (slot.leftRoots ?? []).filter((root) => typeof root === "string"))
     for (const right of (slot.rightRoots ?? []).filter((root) => typeof root === "string"))
       for (const text of [...pairs(pairs(parts.fronts, [`${left}x${right}`]), parts.plain), ...pairs(pairs(parts.facing, [`${left}th${right}`]), parts.plain)]) texts.add(text);
@@ -288,16 +301,47 @@ const hookedJoinAsked = (slot: WordSlot, word: LexWord): boolean => !(word.famil
 /** Whether a word matches a slot of a claim. */
 export const matchesSlot = (slot: WordSlot, word: LexWord, tables: ClassifyTables): boolean => slotMatches(slot as Slot, word, undefined, undefined, tables);
 
-/** The words a pick finds in the pool, by kind, in pool order. */
-export function kindsFor(pick: WordPick, options: KindOptions): Map<string, PoolWord[]> {
+const picked = new WeakMap<ClassifyTables, Map<string, PoolWord[]>>();
+
+/** The words a pick finds in the pool, in pool order; found once per tables object, since every check of a claim asks for them again. */
+export function wordsFor(pick: WordPick, options: KindOptions): PoolWord[] {
+  const byPick = picked.get(options.tables) ?? new Map<string, PoolWord[]>();
+  picked.set(options.tables, byPick);
   const { all, none } = pickSlots(pick);
+  const key = JSON.stringify([all, none, options.every ?? false, options.beforeX ?? false]);
+  const kept = byPick.get(key);
+  if (kept) return kept;
   for (const slot of [...all, ...none]) checkSlot("of a claim", slot as Slot);
   const matches = (slot: WordSlot, word: LexWord): boolean => matchesSlot(slot, word, options.tables);
-  const out = new Map<string, PoolWord[]>();
   const words = new Map([...all.flatMap((slot) => ownWords(slot, options)), ...wordPool(options, rolesOf(all[0]!))].map((entry) => [entry.text, entry]));
-  for (const entry of words.values()) {
-    if (!all.every((slot) => matches(slot, entry.word)) || none.some((slot) => matches(slot, entry.word)) || !all.some((slot) => hookedJoinAsked(slot, entry.word)) || (options.beforeX && entry.word.plural)) continue;
-    const kind = kindOf(entry.word, options);
+  const out = [...words.values()].filter(
+    ({ word }) => all.every((slot) => matches(slot, word)) && !none.some((slot) => matches(slot, word)) && all.some((slot) => hookedJoinAsked(slot, word)) && !(options.beforeX && word.plural),
+  );
+  byPick.set(key, out);
+  return out;
+}
+
+/** What a word's kind is in a claim that holds none of its roots, and those roots, by the roots the rows name. */
+const plainKinds = new WeakMap<NamedRoots, WeakMap<LexWord, { kind: string; roots: Set<string> }>>();
+
+/** The kind of a word of the pool ({@link kindOf}), kept for every claim that holds none of its roots, where it is the same. */
+function poolKind(word: LexWord, options: KindOptions): string {
+  const byWord = plainKinds.get(options.roots) ?? new WeakMap<LexWord, { kind: string; roots: Set<string> }>();
+  plainKinds.set(options.roots, byWord);
+  let plain = byWord.get(word);
+  if (!plain) {
+    const roots = new Set<string>();
+    byWord.set(word, (plain = { kind: kindOf(word, { ...options, claimRoots: undefined }, roots), roots }));
+  }
+  const own = options.claimRoots;
+  return own && [...plain.roots].some((root) => own.has(root)) ? kindOf(word, options) : plain.kind;
+}
+
+/** The words a pick finds in the pool, by kind, in pool order. */
+export function kindsFor(pick: WordPick, options: KindOptions): Map<string, PoolWord[]> {
+  const out = new Map<string, PoolWord[]>();
+  for (const entry of wordsFor(pick, options)) {
+    const kind = poolKind(entry.word, options);
     const kept = out.get(kind);
     if (kept) kept.push(entry);
     else out.set(kind, [entry]);

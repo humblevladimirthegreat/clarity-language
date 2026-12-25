@@ -503,6 +503,7 @@ export const grammar = {
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, worksIn: "zobeval … gohamul.", soWorksIn: "zobeval … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal wodetham ….", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal … gohamul.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, untestable: "That the sake word is about the one property: the solver has no reading of one under `/w/` yet." },
   ],
   summaries: {
     texts: [

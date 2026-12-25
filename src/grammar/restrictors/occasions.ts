@@ -225,7 +225,7 @@ export const grammar = {
     pending: [],
   },
   claims: [
-    { cite: { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A time hinge on `/h/` takes its sentence the same way." }, works: "zahelan vozuyel … blarl zazozon vowurol.", fill: [{ group: "timeHinge" }] },
+    { cite: { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A time hinge on `/h/` takes its sentence the same way." }, works: "zahelan vozuyel … blarl zazozon vowurol.", fill: [{ group: "timeHinge", as: "adverb" }] },
     { cite: { anchor: "more-occasions.md#ranked-with-listed-occasions", quote: "On `/w/` the same words limit the next adjective (`wuol` / `wuom`)." }, works: "zazozon weyaham wanurul … gelazem vowurol.", fill: [{ group: "restrictor", as: "nextDescriber", only: [{ said: "the same words", set: "parser.JOIN_SERIES", roots: ["rankMore", "inOrder", "equalRank", "rankLess"] }] }] },
   ],
   summaries: {
