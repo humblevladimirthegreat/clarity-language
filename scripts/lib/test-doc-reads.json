@@ -8057,6 +8057,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/match-ranges.test.ts": {
+    "hash": "5935b30b6e6b",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/match.test.ts": {
     "hash": "628dc545c386",
     "reads": [
