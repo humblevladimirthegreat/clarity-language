@@ -1346,6 +1346,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1548,6 +1549,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1745,6 +1747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2193,6 +2196,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2373,6 +2377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2552,6 +2557,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2799,6 +2805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2974,6 +2981,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3214,6 +3222,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: helped, 2 `diagnose-background` fires (P1 at call 60, P4 at call 25); neither owner ran `ps` or a second copy of the check, though P4 slept once (call 30); 0 `deny-stdin-read` fires, and no heredoc call hung
   - forms-trade-ending-tests 2026-12-25: not exercised, about 14 heredoc Bash calls by the owner, none hung or ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - solver-truth-pairs 2026-12-25: helped, 1 `deny-stdin-read` fire in P1 (call 15) on a `cat > FILE` with nothing feeding it, which would have hung, and the next call wrote the file with Write; 1 `diagnose-background` fire on P1's full `verify` (call 56), after which the owner ran no `ps` and no second copy
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 11 heredoc calls, none hung
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3602,6 +3611,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, the owners only appended to `follow-ups.md`; none ran `--stale`
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3802,6 +3812,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4037,6 +4048,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: no effect, 2 fires (P3 and P6); P3 made no later chain, but P6 made one of three one-lookup turns after its fire (calls 92 to 95, 67k)
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4202,6 +4214,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4450,6 +4463,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4637,6 +4651,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: no effect, P6's later chain (calls 92 to 95, 67k) drew no second nudge
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4798,6 +4813,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4809,7 +4825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions and workers that time a test file before and after a speed-up: whether they run `npm run test-times -- --compare` or still copy the old file by hand with `git show` and loop over it
 - **Harm:** a `.compare-old` copy left in the tree after a run, a compare whose medians misreport a test, or a target set from the alone time against the printed full-run line
 - **Probe:** `bash /git show HEAD:scripts\/\S+\.test\.ts >/` or `bash /test-times -- --compare/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - simplify-hooks-relations-landmarks 2026-12-11: not exercised, probe matched nothing
   - simplify-speech-spans-turn-words 2026-12-11: not exercised, probe matched nothing
@@ -4959,6 +4975,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: helped, the owner timed old against new with `test-times -- --compare` (call 28 on all five files, call 33 on `sweep.test.ts` again), with no copy made by hand and none left in the tree
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5119,6 +5136,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5279,6 +5297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5534,6 +5553,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5691,6 +5711,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: helped, P4's second owner found the lost session's 14 uncommitted files, read their diff (calls 13 and 16) and only then ran a test (call 25); nothing ran away
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5848,6 +5869,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -6005,6 +6027,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, the guard stopped no job; the matched line is about the word test crashing on code not yet type-checked
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, the guard stopped no job; the one crash, a mutation of `src/retie/tokens.ts`, ran into the test shard's own heap cap after 49 s
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -6160,6 +6183,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -6315,6 +6339,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -6470,6 +6495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -6624,6 +6650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -6779,6 +6806,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6933,6 +6961,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -7086,6 +7115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -7293,6 +7323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -7439,6 +7470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: no effect, 1 deny (P4 call 14, a saved diff); the owner read the same file again with `limit: 870` (call 16, 19k tokens, 111k of carry)
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -7584,6 +7616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -7728,6 +7761,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -7868,6 +7902,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -8007,6 +8042,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -8146,6 +8182,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -8296,6 +8333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, no phase parked; the probe matched a `git log` in P1's preflight call 26
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -8444,6 +8482,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -8575,6 +8614,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -8745,6 +8785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, no wave of leaves; each owner numbered its own rows
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -8873,6 +8914,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -9023,6 +9065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -9150,6 +9193,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -9277,6 +9321,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -9634,6 +9679,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -9810,6 +9856,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -9946,6 +9993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, no owner past 150k made 10 one-search lookup turns
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -10064,6 +10112,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -10182,6 +10231,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -10552,6 +10602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -10665,6 +10716,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, the 1 deny was for a saved tool output, not a page
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -10777,6 +10829,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -10884,6 +10937,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -11124,6 +11178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -11226,6 +11281,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -11483,6 +11539,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -11651,6 +11708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -11837,6 +11895,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -11916,6 +11975,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, no call hung on an empty file list
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -11994,6 +12054,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: no effect, the machine restarted during P4 (its last call was at 04:55 UTC, then 5.1 minutes in no transcript), and the pack has no *Machine stops* section
   - forms-trade-ending-tests 2026-12-25: not exercised, no *Machine stops* section; the heavy lock waited 0.0 min, and both gaps over 2 minutes match runs in `heavy-runs.jsonl`
   - solver-truth-pairs 2026-12-25: not exercised, no *Machine stops* section, and both lock waits of P1 (7.7 and 5.4 min) match builds of `forms-trade-ending-tests` in `heavy-runs.jsonl`
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, no *Machine stops* section, and each gap over 2 minutes was a check or the owner's own `--compare` run
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -12005,7 +12066,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions the `grammar-markdown` warning reached that write a foreign-word fence: whether they escape it on the first draft and run `lint-md-balance.mjs` before the scoped verify, and whether a scoped verify still fails on `lint md balance`
 - **Harm:** `lint-md-balance.mjs` runs that found nothing on edits with no fence or HTML, costing more than the verifies they save
 - **Probe:** `bash /&lt;|lint-md-balance/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
@@ -12073,6 +12134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -12152,6 +12214,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: no effect, P3 ran `--changed --lints` first (call 98), fixed what it found, and its scoped check then failed on no lint; but P6 and P8 ran no lint round, and their full `verify` failed only on `lint inventory sides` (P8 ran it again, 3.6 min)
   - forms-trade-ending-tests 2026-12-25: harm, by its **Harm:** line: `--changed --lints` (call 51, 92 s) passed after an edit to `follow-ups.md` alone, right before the full `verify`, which passed too, so it caught nothing; C1 to C3 were committed on typecheck and named tests, with no scoped check
   - solver-truth-pairs 2026-12-25: harm, by its **Harm:** line: `--changed --lints` in P1 (call 61, 79 s, after the full `verify`) and P3 (call 11, 74 s, right before it) caught nothing; C1, which added files, ran its scoped check with no lint round first, and it passed
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, the one cluster added no source file and edited no docs page; its scoped check (call 37, 160 s) passed at once
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -12355,6 +12418,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, the story's findings were single tests over the test budget, which it had already timed alone, not a file over its budget only in a full run
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -12478,6 +12542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, no full `verify` failed on a test the recording step had named
   - forms-trade-ending-tests 2026-12-25: not exercised, trigger not met: the recording step (call 42) named no failing test, and the full `verify` passed
   - solver-truth-pairs 2026-12-25: not exercised, trigger not met: no full `verify` failed
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, trigger not met: the recording step (call 34) named no failing test, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -12557,6 +12622,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -12813,6 +12879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: no effect, 1 `cut-search` fire (call 11 printed 90 of 702 hits); the owner did not count hits per folder, and swept again with three narrower patterns (calls 17 to 19); the full `verify` passed first time
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -12937,6 +13004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, no test or probe turned on a question's *we*
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -12996,6 +13064,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -13090,6 +13159,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -13182,6 +13252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -13228,6 +13299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -13287,6 +13359,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -13330,6 +13403,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -13367,6 +13441,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-185 Warn a timing batch to run old and new source in turn
 
@@ -13403,6 +13478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -13436,6 +13512,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -13468,6 +13545,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, trigger not met: the owner added the allow row for `moves.test.ts` in the same edit as its set-up change, with no tuning round after it
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -13528,6 +13606,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-190 Stop timing slow solver code at the first slow size
 
@@ -13559,6 +13638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, trigger not met: no owner timed solver code on growing sizes
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, trigger not met: four short profiling scripts (calls 19 to 25), none that timed solver code for over 2 minutes
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -13683,6 +13763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, no owner printed a list of over 100 examples to sort by hand
   - forms-trade-ending-tests 2026-12-25: not exercised, trigger not met: no list of over 100 examples was printed to sort by hand
   - solver-truth-pairs 2026-12-25: not exercised, trigger not met: the lists P1 and P2 sorted were the solver's own answers
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, trigger not met: no list of over 100 examples was sorted
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -13709,6 +13790,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, no full `verify` went out beside a commit that failed
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -13733,6 +13815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -13757,6 +13840,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -13781,6 +13865,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -13805,6 +13890,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -13845,6 +13931,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-203 Print a failed build job's last lines while recording
 
@@ -13866,6 +13953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, `build-job-reads -- --write "lint form literals"` (call 42) named no failed job
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -13902,6 +13990,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -13920,6 +14009,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -13938,6 +14028,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: harm, by its **Harm:** line: it fired in P4 (call 25), P6 (call 57) and P7 (call 56) on calls whose later commands only read the log or the diff; the cost was only the warning's text. P7 call 67 then still joined `npm test`, the sweep and the scoped check with `;`; not reverted: `git revert` of `d2f2eafc9` conflicts in `scripts/hooks/procedure-at-edit.mjs`, its test and `scripts/lib/test-doc-reads.json`
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -13955,6 +14046,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -13972,6 +14064,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers 2026-12-25: not exercised, probe matched nothing
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -13987,6 +14080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-trade-ending-tests 2026-12-25: no effect, 1 `start-baseline` fire (call 5), then `verify -- --wait` (call 23) blocked 7.4 min before a `round-trip` that needs no baseline; the next 8.5 min of work (calls 24 to 43) needed none either
   - solver-truth-pairs 2026-12-25: no effect, P3 blocked 5.6 min in `verify -- --wait` (call 11) and only then ran its truth check (call 12, 2.8 min), which needs no baseline; P1 worked through its 8 min baseline
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-211 Say that verify --wait waits for no scoped check
 
@@ -14002,6 +14096,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-trade-ending-tests 2026-12-25: not exercised, the one `verify -- --wait` (call 23) was on the start baseline; no scoped check went to the background, and none was polled
   - solver-truth-pairs 2026-12-25: helped, all scoped checks (P1 calls 54 and 61, P2 call 62, P3 call 11) ran in the foreground in one call each, and none was polled
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-212 Name the background sweep diff at the first engine edit, against HEAD
 
@@ -14017,6 +14112,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: helped, P2's one sweep diff (call 55) ran in the background beside two calls of reads, then 2.4 min of `sweep -- --wait`; it compared with the fork, which hid nothing, since P1 changed no engine file
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-213 Name the word test, the inventory lint and the solved claims at an interpreter edit
 
@@ -14032,6 +14128,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -14045,6 +14142,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /only the landing/i`
 - **Status:** trial
 - **Runs:**
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -14058,6 +14156,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook context-threshold`
 - **Status:** trial
 - **Runs:**
+  - hygiene-test-cost-slow-tests-2 2026-12-25: no effect, the warning fired at 13:30 (call 35), and call 37 still ran `verify -- --changed` (160 s) right before the full `verify` (155 s); the story's Definition of Done asked for it
 
 ### OPT-216 Split the truth check among processes with --jobs
 
@@ -14071,6 +14170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /npm run (?:-s )?truth-check/`
 - **Status:** trial
 - **Runs:**
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-217 Start no baseline for a phase with only docs edits left
 
@@ -14084,6 +14184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /only the landing/i`
 - **Status:** deferred: a later retro finds a phase with only docs edits left that waited on its start baseline
 - **Runs:**
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -14097,3 +14198,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /outline -- --summaries/`
 - **Status:** deferred: a later retro finds another agent that dumped the summaries of three or more pages to find a few sections
 - **Runs:**
+  - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
