@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../../../src/forms/word-endings.js";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { treeDesign } from "./cost.js";
 import { fixtureDesign } from "./fixture-design.js";
 import { checkTable, departures, DIMENSION_TABLES, familyDimensions, inferFromJobs, ruleVariants } from "./dimensions.js";
 
 const design = treeDesign();
+const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
 
 describe("a paradigm's dimensions", () => {
   it("reads a dimension off the jobs a set's members share a suffix in, and names the members that depart", () => {
     const set = new Map([["in", "al"], ["inNamed", "an"], ["at", "el"], ["atNamed", "en"], ["from", "ul"], ["around", "un"], ["amid", "am"]]);
     const [p] = inferFromJobs("fixture", "closed.fixture", set);
     assert.equal(p!.name, "closed.fixture by ending");
-    assert.deepEqual(Object.fromEntries(Object.entries(p!.dimensions[1]!.values).map(([k, v]) => [k, v.english])), { l: "plain", n: "named" });
+    assert.deepEqual(Object.fromEntries(Object.entries(p!.dimensions[1]!.values).map(([k, v]) => [k, v.english])), { [concrete]: "plain", [named]: "named" });
     assert.deepEqual(Object.fromEntries(Object.entries(p!.dimensions[0]!.values).map(([k, v]) => [k, v.job])), { a: "in", e: "at", u: "from" });
     assert.deepEqual(p!.departs, ["closed.fixture.around"]);
   });
@@ -26,7 +29,7 @@ describe("a paradigm's dimensions", () => {
     assert.deepEqual(count([["in", "an"], ["inNamed", "al"]]).members, ["closed.fixture.in", "closed.fixture.inNamed", "closed.fixture.around"]);
     const swapped = count([["in", "an"], ["inNamed", "al"], ["at", "en"], ["atNamed", "el"], ["from", "un"], ["around", "ul"]]);
     assert.deepEqual(swapped.members, ["closed.fixture.around"]);
-    assert.deepEqual(swapped.variant.swap, { dimension: 1, keys: ["l", "n"] });
+    assert.deepEqual(swapped.variant.swap, { dimension: 1, keys: [concrete, named].sort() });
   });
 
   it("finds the tree's own rules the best description of each paradigm", () => {

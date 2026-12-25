@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { formOfJob } from "../../../src/forms/inventory.js";
+import { onEnding } from "../../../src/forms/word-endings.js";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { call } from "../../../src/interpret/solve-clingo.js";
 import { treeDesign, type Candidate } from "./cost.js";
@@ -20,8 +22,9 @@ const file = {
     row({ id: "fixture.um", status: "closed", decision: "D-1", rejection: "sentenceEndMark", reject: ["um zalazun."] }),
   ],
 } as GrammarFile;
-const design = fixtureDesign([file], { "closed.fixture": { in: "al", amid: "am", at: "el", kept: "ul" } });
-const options = { parses: (t: string) => /^(al|am|el|ul|ol) /.test(t), table: treeRates(), stems: new Map<string, string>(), keys: { keys: new Map(), bands: new Map() } };
+const forms = { in: "al", amid: "am", at: "el", kept: "ul" };
+const design = fixtureDesign([file], { "closed.fixture": forms });
+const options = { parses: (t: string) => new RegExp(`^(${["al", "am", "el", "ul", "ol"].join("|")}) `).test(t), table: treeRates(), stems: new Map<string, string>(), keys: { keys: new Map(), bands: new Map() } };
 const pins: Pinned = { rules: new Set(["phonotactics", "orthography", "closed"]), jobs: [{ set: "closed.fixture", job: "kept", why: "fixture pin" }], forms: [{ form: "oel", why: "fixture form" }] };
 const trade = (byJob: Record<string, string>): Candidate => ({ name: "probe", trade: { "closed.fixture": byJob } });
 
@@ -35,10 +38,11 @@ describe("the hard constraints", () => {
     assert.deepEqual(await refused({ in: "at" }), ["closed.fixture.in: orthography (t)", "closed.fixture.in: phonotactics (ending)"]);
     assert.deepEqual(await refused({ in: "aal" }), ["closed.fixture.in: phonotactics (vowels not a stack)"]);
     assert.deepEqual(await refused({ in: "aok" }), ["closed.fixture.in: orthography (k)", "closed.fixture.in: phonotactics (ending)"]);
-    assert.deepEqual(await refused({ in: "ol" }), ["closed.fixture.in: taken (the parser accepts ol zalazun.)"]);
-    const rooted = { ...options, stems: new Map([["ol", "root ol (fixture)"]]) };
-    assert.deepEqual((await checkCandidate(design, trade({ in: "ol" }), pins, rooted)).map(refusalLine), ["closed.fixture.in: taken (root ol (fixture))"]);
-    assert.deepEqual(await refused({ in: "el" }), ["closed.fixture.in: collision (el)"]);
+    const taken = "ol";
+    assert.deepEqual(await refused({ in: taken }), [`closed.fixture.in: taken (the parser accepts ${taken} zalazun.)`]);
+    const rooted = { ...options, stems: new Map([[taken, "root ol (fixture)"]]) };
+    assert.deepEqual((await checkCandidate(design, trade({ in: taken }), pins, rooted)).map(refusalLine), ["closed.fixture.in: taken (root ol (fixture))"]);
+    assert.deepEqual(await refused({ in: forms.at }), [`closed.fixture.in: collision (${forms.at})`]);
     assert.deepEqual(await refused({ kept: "uel" }), ["closed.fixture.kept: pin (fixture pin)"]);
     assert.deepEqual(await refused({ in: "oel" }), ["closed.fixture.in: pin (fixture form)"]);
     assert.deepEqual(await refused({ in: "um" }), ["closed.fixture.in: blocked by D-1"]);
@@ -67,7 +71,7 @@ describe("the hard constraints", () => {
 
   it("refuses no overlay sense or pronoun its own host root when the word endings trade", async () => {
     const tree = treeDesign();
-    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: "n", named: "l" } } };
+    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: onEnding("", ENDING.named), named: onEnding("", ENDING.concrete) } } };
     const moved = movedBy(tree, endings).trade!;
     assert.ok(moved["overlay.phasal"]?.["alreadyLasting"] === "aven" && moved["closed.pronoun"]?.["speaker"] === "uwel");
     assert.deepEqual((await checkCandidate(tree, endings, resolvePins(tree, readPins()), { table: treeRates() })).map(refusalLine), []);

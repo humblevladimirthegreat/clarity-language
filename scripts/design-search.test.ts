@@ -46,11 +46,12 @@ describe("design-search --facts, --holes and --check lines", () => {
 
   it("prints each hole under its paradigm with its reading, job, terms and rate", () => {
     const hole: Hole = { family: "hooks", paradigm: "closed.fixture by ending", set: "closed.fixture", spelling: "un", position: "word", state: "free", reading: "from, named", job: "fromNamed", terms: { exceptions: 0, rules: 0, inventory: 0, speaker: 6 }, rate: 6 };
-    assert.deepEqual(holesLines([hole, { ...hole, spelling: "on", state: "open", row: "fixture.on", reading: "on, named", job: "onNamed" }]), [
+    const open: Hole = { ...hole, spelling: "on", state: "open", row: "fixture.on", reading: "on, named", job: "onNamed" };
+    assert.deepEqual(holesLines([hole, open]), [
       "2 holes",
       "hooks closed.fixture by ending:",
-      '  un (free, word): "from, named" (fromNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set\'s',
-      '  on (open fixture.on, word): "on, named" (onNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set\'s',
+      `  ${hole.spelling} (free, word): "from, named" (fromNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set's`,
+      `  ${open.spelling} (open fixture.on, word): "on, named" (onNamed); exceptions +0, rules +0, inventory +0, speaker +6; rate 6, its set's`,
     ]);
   });
 
@@ -109,7 +110,8 @@ describe("design-search --moves lines", () => {
   });
 
   it("counts a member's doc examples by where its set sits", () => {
-    const queries = [exampleQuery("overlay.phasal", "afterLetter:h", "avem"), exampleQuery("parser.JOIN_SERIES", "middle:v", "ua"), exampleQuery("parser.HOOK_EXTRA_NOUN", "ending", "al"), exampleQuery("closed.pronoun", "afterLetter:z", "uwen"), exampleQuery("closed.polar", "word", "yael")];
-    assert.deepEqual(queries, ["--word overlay=avem", "--word series=ua", "--word form=al", "--word raw=zuwen", "--word raw=yael"]);
+    const hook = "al";
+    const queries = [exampleQuery("overlay.phasal", "afterLetter:h", "avem"), exampleQuery("parser.JOIN_SERIES", "middle:v", "ua"), exampleQuery("parser.HOOK_EXTRA_NOUN", "ending", hook), exampleQuery("closed.pronoun", "afterLetter:z", "uwen"), exampleQuery("closed.polar", "word", "yael")];
+    assert.deepEqual(queries, ["--word overlay=avem", "--word series=ua", `--word form=${hook}`, "--word raw=zuwen", "--word raw=yael"]);
   });
 });

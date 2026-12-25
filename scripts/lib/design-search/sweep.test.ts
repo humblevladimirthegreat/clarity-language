@@ -16,17 +16,18 @@ const files = [
   { file: "src/grammar/partner/core.ts", constructions: [row({ id: "partner.row", partner: { side: "before", need: "required", adjacent: true, slot: set }, accept: ["zalazun el."] })] },
   { file: "src/grammar/other/core.ts", constructions: [row({ id: "other.row", accept: ["al zalazun."] })] },
 ] as GrammarFile[];
-const design = fixtureDesign(files, { "closed.fixture": { in: "al", amid: "am", at: "el", kept: "ul" } });
-const swap = new Map([["closed.fixture", new Map([["al", "el"], ["el", "al"]])]]);
+const forms = { in: "al", amid: "am", at: "el", kept: "ul" };
+const design = fixtureDesign(files, { "closed.fixture": forms });
+const swap = new Map([["closed.fixture", new Map([[forms.in, forms.at], [forms.at, forms.in]])]]);
 
 describe("the sweep", () => {
   it("puts each moved member's old spelling wherever a member of its set stands in a witness of a family naming the set", () => {
     const texts = sweepPlacements(design, swap).map((p) => `${p.row}: ${p.text} (${p.from} → ${p.to})`);
     assert.deepEqual(texts, [
-      "fixture.hook: al zalazun. (al → el)",
-      "fixture.hook: el zalazun. (el → al)",
-      "partner.row: zalazun al. (al → el)",
-      "partner.row: zalazun el. (el → al)",
+      `fixture.hook: ${forms.in} zalazun. (${forms.in} → ${forms.at})`,
+      `fixture.hook: ${forms.at} zalazun. (${forms.at} → ${forms.in})`,
+      `partner.row: zalazun ${forms.in}. (${forms.in} → ${forms.at})`,
+      `partner.row: zalazun ${forms.at}. (${forms.at} → ${forms.in})`,
     ]);
   });
 

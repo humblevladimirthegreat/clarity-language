@@ -17,27 +17,30 @@ const hook = (form: string, job?: string): ClosedWordRow => ({ form, english: ""
 const join_ = (senseForm: string, pos: string, gloss: string, job?: string): OverlayRow =>
   ({ senseForm: asSpelling(senseForm), pos, emoji: "", kind: "join_relation", gloss, definition: "", mnemonic: "", anchor: "", ...(job ? { job } : {}) }) as OverlayRow;
 
+/** The fixture rows' forms, by job. */
+const FORMS = { add: "al", reword: "ol", include: "an", against: "un" };
+
 describe("renderInventoryJobs", () => {
   it("writes each table sorted by key, from the rows with a job", () => {
-    const text = renderInventoryJobs([hook("ol", "reword"), hook("al", "add"), hook("an")], [join_("un", "h", "refusing", "against"), join_("un", "g", "against", "against"), join_("an", "g", "including", "include")]);
+    const text = renderInventoryJobs([hook(FORMS.reword, "reword"), hook(FORMS.add, "add"), hook("an")], [join_(FORMS.against, "h", "refusing", "against"), join_(FORMS.against, "g", "against", "against"), join_(FORMS.include, "g", "including", "include")]);
     // The code lines, without the header and the doc comments.
     const code = text.split("\n").filter((line) => line && !line.startsWith("//") && !line.startsWith("/**"));
     assert.deepEqual(code, [
       "export const HOOK_JOBS = {",
-      '  "al": "add",',
-      '  "ol": "reword",',
+      `  "${FORMS.add}": "add",`,
+      `  "${FORMS.reword}": "reword",`,
       "} as const;",
       "export const HOOK_JOB_FORMS = {",
-      '  "add": "al",',
-      '  "reword": "ol",',
+      `  "add": "${FORMS.add}",`,
+      `  "reword": "${FORMS.reword}",`,
       "} as const;",
       "export const HOOK_JOB_GLOSSES = {",
       '  "add": "additionally",',
       '  "reword": "in.other.words",',
       "} as const;",
       "export const JOIN_RELATION_JOBS = {",
-      '  "an": "include",',
-      '  "un": "against",',
+      `  "${FORMS.include}": "include",`,
+      `  "${FORMS.against}": "against",`,
       "} as const;",
       "export const JOIN_RELATION_GLOSSES = {",
       '  "against": { adjective: "against", adverb: "refusing" },',

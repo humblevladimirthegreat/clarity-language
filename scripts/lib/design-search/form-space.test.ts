@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../../../src/forms/word-endings.js";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { tryParse } from "../../../src/parse/index.js";
 import { treeDesign } from "./cost.js";
@@ -15,7 +17,7 @@ const table = treeRates();
 describe("the form space", () => {
   it("splits a spelling into its letter, its vowels and its ending", () => {
     assert.deepEqual(splitForm("thevum"), { letter: "th", vowels: "evu", ending: "m" });
-    assert.deepEqual(splitForm("uwenx"), { letter: "", vowels: "uwe", ending: "nx" });
+    assert.deepEqual(splitForm("uwenx"), { letter: "", vowels: "uwe", ending: `${onEnding("", ENDING.named)}x` });
     assert.deepEqual(splitForm("ua"), { letter: "", vowels: "ua", ending: "" });
     assert.equal(splitForm("#-"), undefined);
   });
@@ -30,7 +32,7 @@ describe("the form space", () => {
       ],
     } as GrammarFile;
     const design = fixtureDesign([file], { "closed.fixture": { in: "al", amid: "am", at: "el" } });
-    const parses = (t: string) => /^(al|am|el|ol) /.test(t);
+    const parses = (t: string) => new RegExp(`^(${["al", "am", "el", "ol"].join("|")}) `).test(t);
     const space = familySpace(design, "fixture", { parses, table, stems: new Map([["aol", "root aol (fixture)"]]), keys: { keys: new Map(), bands: new Map() } });
     const state = new Map(space[0]!.cells.map((c) => [c.spelling, c]));
     assert.equal(space[0]!.position, "word");

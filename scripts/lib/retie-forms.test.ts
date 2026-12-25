@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { FormsMap } from "../../src/forms/map.js";
+import { onEnding } from "../../src/forms/word-endings.js";
+import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { FORMS_REGENERATE, headingIdMoves, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
 
 describe("retie-forms", () => {
@@ -46,20 +48,23 @@ describe("retie-forms", () => {
   });
 
   it("respells a morph line's name labels as a trade of concrete and named moves the named ending, and nothing else", () => {
+    const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
     const map: FormsMap = {
       rev: "HEAD",
       commit: "0".repeat(40),
       sets: [{
         set: "parser.WORD_ENDING_CONSTRUCTIONS",
         madeOf: { kind: "slot", slot: "ending" },
-        moved: [{ job: "concrete", from: "l", to: "n" }, { job: "named", from: "n", to: "l" }],
+        moved: [{ job: "concrete", from: concrete, to: named }, { job: "named", from: named, to: concrete }],
         added: [],
         removed: [],
       }],
     };
-    const page = '# Page\n\nAzozon walks.\n\n> `zazozol vowuron.`\n>\n> z-Azozon | v-walk\n>\n> "Azozon walks."\n';
+    /** The page as a trade leaves it for this step: its sentence respelled, its English not, its morph line's name on `ending`. */
+    const pageWith = (ending: string): string => `# Page\n\nAzozon walks.\n\n> \`zazozo${concrete} vowuro${named}.\`\n>\n> z-Azozo${ending} | v-walk\n>\n> "Azozon walks."\n`;
+    const page = pageWith(named);
     const { text, changes, missed } = respellMorphNameLabels(page, map);
-    assert.equal(text, '# Page\n\nAzozon walks.\n\n> `zazozol vowuron.`\n>\n> z-Azozol | v-walk\n>\n> "Azozon walks."\n');
+    assert.equal(text, pageWith(concrete));
     assert.deepEqual([changes, missed], [1, 0]);
     assert.equal(respellMorphNameLabels(page, { ...map, sets: [] }).text, page);
   });
