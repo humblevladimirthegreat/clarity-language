@@ -409,10 +409,9 @@ function runCheck(names: string[]): boolean {
   printList("claims and word groups to compare with what the pages say, by a reader that did not write them, then `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`:", unstamped);
   const own = GRAMMAR_SOURCES.filter(({ file }) => files.some((f) => f.file === file));
   const truths = truthRules(own);
-  const { wrong, neither } = lineFindings(own);
-  const truthsWrong = [...truthFindings(truths, parserOutcome(tables), readPage), ...wrong];
-  console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s); ${neither.length} solver line(s) with neither a truth nor a reason`);
-  printList("truth rules that do not hold together (docs/meta/solver.md#truth-check):", truthsWrong);
+  const truthsWrong = [...truthFindings(truths, parserOutcome(tables), readPage), ...lineFindings(own)];
+  console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s)`);
+  printList("truth rules that do not hold together, and solver lines with no rule and no reason (docs/meta/solver.md#truth-rules):", truthsWrong);
   return findings.length === 0 && quotesWrong.length === 0 && unstamped.length === 0 && truthsWrong.length === 0;
 }
 

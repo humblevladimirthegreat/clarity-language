@@ -53,12 +53,15 @@ function namesPart(term: PronounTerm): boolean {
 
 /**
  * The event a role compound on `-r` resumes by its verb, whose participant in `values.part` it names ("names *this
- * instance*", roles.md#the-extra-b-party-b), and the term in that role, if the event says one; undefined for any other term.
+ * instance*", roles.md#the-extra-b-party-b), and the term in that role, if the event says one; undefined for any other
+ * term, and for a word that itself fills the role in its own event (`zalazun vayebel dwudayeber`), which points at nobody else.
  */
 function participant(term: Term): { event: Reading; filler: Term | undefined } | undefined {
   if (term.kind !== "pronoun" || term.bind?.kind !== "role" || !term.event) return undefined;
   const role = term.values?.["part"];
-  return isClaimRole(role) ? { event: term.event, filler: term.event.claim.roles[role] } : undefined;
+  if (!isClaimRole(role)) return undefined;
+  const filler = term.event.claim.roles[role];
+  return filler === term ? undefined : { event: term.event, filler };
 }
 
 /** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). */

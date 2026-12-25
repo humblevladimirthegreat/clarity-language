@@ -116,14 +116,15 @@ test("each line a row's solve gives has a rule or a reason, and a row says which
   const rule = (says: string, line?: number): TruthRule => ({ ...PLAIN.rule, says, ...(line === undefined ? {} : { line }) });
   const file = (row: object): GrammarFile => ({ file: "x.ts", constructions: [{ id: "x", ...row }] }) as unknown as GrammarFile;
   const one = { fn: "f", table: table(1) };
-  assert.deepEqual(lineFindings([file({ solve: one })]), { wrong: [], neither: ["x.ts x (row 1 of the table)"] });
-  assert.deepEqual(lineFindings([file({ solve: one, truth: [rule("a")] }), file({ solve: one, noTruth: [{ why: "w" }] }), file({ truth: [rule("a")] })]), { wrong: [], neither: [] });
+  assert.deepEqual(lineFindings([file({ solve: one })]), ["x.ts x: row 1 of the table has neither a truth rule nor a reason it has none (`truth`, `noTruth`)"]);
+  const every = { file: "x.ts", everyProgram: [{ id: "p", rule: { kind: "clash" }, table: table(9) }] } as unknown as GrammarFile;
+  assert.match(lineFindings([every])[0]!, /^x\.ts p \(clash\): row 9 of the table has neither/);
+  assert.deepEqual(lineFindings([file({ solve: one, truth: [rule("a")] }), file({ solve: one, noTruth: [{ why: "w" }] }), file({ truth: [rule("a")] })]), []);
   const two = [one, { fn: "f", table: table(2) }];
-  assert.deepEqual(lineFindings([file({ solve: two, truth: [rule("a", 1)], noTruth: [{ why: "w", line: 2 }] })]), { wrong: [], neither: [] });
-  const { wrong, neither } = lineFindings([file({ solve: two, truth: [rule("a"), rule("b", 3), rule("c", 1)], noTruth: [{ why: "w", line: 1 }] })]);
-  assert.deepEqual(neither, ["x.ts x (row 2 of the table)"]);
-  assert.match(wrong.join("\n"), /`a`: the row gives 2 rows .*\n.*`b`: the row does not give row 3 .*\n.*row 1 of the table has a truth rule and a reason/);
-  assert.match(lineFindings([file({ noTruth: [{ why: "w" }] })]).wrong[0]!, /no `solve`/);
+  assert.deepEqual(lineFindings([file({ solve: two, truth: [rule("a", 1)], noTruth: [{ why: "w", line: 2 }] })]), []);
+  const wrong = lineFindings([file({ solve: two, truth: [rule("a"), rule("b", 3), rule("c", 1)], noTruth: [{ why: "w", line: 1 }] })]);
+  assert.match(wrong.join("\n"), /`a`: the row gives 2 rows .*\n.*`b`: the row does not give row 3 .*\n.*row 1 of the table has a truth rule and a reason.*\n.*row 2 of the table has neither/);
+  assert.match(lineFindings([file({ noTruth: [{ why: "w" }] })])[0]!, /no `solve`/);
 });
 
 test("a question asks of the members the statement names, and of one of each it does not", () => {

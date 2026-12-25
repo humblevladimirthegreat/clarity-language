@@ -31,15 +31,15 @@ export function truthFindings(rules: readonly FiledRule[], parse: (text: string)
 const lineText = (line: number | undefined): string => (line === undefined ? "its solve" : `row ${line} of the table`);
 
 /**
- * How the rows' `truth` and `noTruth` cover what their `solve` gives: `wrong`, a rule or a reason of a line the row does not
- * give, one that names no line where the row gives several, and a line with both; and `neither`, each line with no rule and
- * no reason. A rule on a row with no `solve` covers nothing and needs nothing.
+ * What is wrong with how the rows' `truth` and `noTruth` cover what their `solve` gives, a line each: a rule or a reason of a
+ * line the row does not give, one that names no line where the row gives several, a line with both, and a line with neither.
+ * A rule on a row with no `solve` covers nothing and needs nothing.
  */
-export function lineFindings(files: readonly GrammarFile[]): { wrong: string[]; neither: string[] } {
+export function lineFindings(files: readonly GrammarFile[]): string[] {
   const wrong: string[] = [];
-  const neither: string[] = [];
+  const neither = (at: string, line: string) => wrong.push(`${at}: ${line} has neither a truth rule nor a reason it has none (\`truth\`, \`noTruth\`)`);
   for (const file of files) {
-    for (const { id, rule, table, noTruth } of file.everyProgram ?? []) if (table && !noTruth) neither.push(`${file.file} ${id} (${lineText(table.row)}, ${rule.kind})`);
+    for (const { id, rule, table, noTruth } of file.everyProgram ?? []) if (table && !noTruth) neither(`${file.file} ${id} (${rule.kind})`, lineText(table.row));
     for (const row of file.constructions ?? []) {
       const lines = solvesOf(row).map(({ table }) => table?.row);
       const only = lines.length === 1 ? lines[0] : undefined;
@@ -54,9 +54,9 @@ export function lineFindings(files: readonly GrammarFile[]): { wrong: string[]; 
       if (row.noTruth && !lines.length) wrong.push(`${at}: a reason for no truth on a row with no \`solve\``);
       for (const line of lines) {
         if (ruled.has(line) && reasoned.has(line)) wrong.push(`${at}: ${lineText(line)} has a truth rule and a reason it has none`);
-        if (!ruled.has(line) && !reasoned.has(line)) neither.push(`${at} (${lineText(line)})`);
+        if (!ruled.has(line) && !reasoned.has(line)) neither(at, lineText(line));
       }
     }
   }
-  return { wrong, neither };
+  return wrong;
 }

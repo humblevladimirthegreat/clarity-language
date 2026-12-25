@@ -190,6 +190,8 @@ describe("translate: encoding", () => {
     assert.equal(doer("zazozon dalazun vayebel.", "zwudayeber vozuyel."), "alazu");
     assert.equal(doer("zazozon vayebel.", "zwudayeber vozuyel."), 'filled("t:0.0",d)');
     assert.notEqual(doer("zazozon vowurol.", "zwuzowurol vozuyel."), "azozo", "on `-l` it is anyone who walks");
+    // One that points at its own clause's verb names nobody else, and never a part of its own reading, whose id no question shares (say-people-places.md).
+    assert.match(program("zalazun vayebel dwudayeber").program, /^holds\(ayebe\(z\(alazu\),d\(ayebe\)\)\) :- /m);
   });
 
   it("here-there.md#deixis: *I* outside a quote, after `darl` too, is the turn's speaker, which its `speaker` link uses", () => {
