@@ -98,6 +98,12 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
    **Class:** blocking, Weaker checks. **Confidence:** high.
    **Pick:** (a), settled by the phase owner of phase 2. Each hook's header says what it denies and what it passes, and every change follows it; (b) would write the old readers' faults into the rules the story frees of them.
+5. **Who installs the package in the main checkout before an applier starts through the driver session.** The driver session and its subagents run the main checkout's hooks, which block their Bash calls from this story's merge until `unbash` is installed there. The reload installs it, but comes only after the optimize step.
+   - (a) The optimize launcher runs `npm ci` in the main checkout first, only when its hooks cannot load the parser, and even with a slot busy.
+   - (b) The driver session and the applier each run the `npm ci` the hooks name.
+
+   **Class:** blocking, Process (an exception to `queues.md#dependency-sync`, which never installs there while a slot is busy). **Confidence:** high.
+   **Pick:** (a), settled by the phase owner of phase 3. Under (b) the two would run `npm ci` in one folder at once. A busy slot loses nothing more by (a): under that transport its agent is blocked by the same hooks.
 
 ## Open decisions
 
