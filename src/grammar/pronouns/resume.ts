@@ -65,7 +65,7 @@ export const grammar = {
             keys: "`anaphor:content`, a `/v/` resume whose antecedent is a noun",
             anchors: "`resume-sense.md#resuming-in-a-different-role`",
             program:
-              "The claim's functor is the verb of the reading whose claim holds the noun, so T is that action with this clause's own roles (`zazozon vehohel. zalazun vazozor.`: `ehohe(z(alazu))`), and `holds(involving(T, E)) :- holds(T), on(Id).`, E the noun's referent (`azozo`), in no role, since the page names none (*do the same to / with it*). Left: an antecedent sentence with no verb, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+              "The claim's functor is the verb of the reading whose claim holds the noun, so T is that action with this clause's own roles (`zazozon vehohel. zalazun vazozor.`: `ehohe(z(alazu))`), and `holds(involving(T, E)) :- holds(T), on(Id).`, E the noun's referent (`azozo`), in no role, since the page names none (*do the same to / with it*). An action that is an *and* list of plain verbs is taken again verb by verb, on an open join, and after *instead* the verb is the one after the hook. Left: an antecedent sentence with no verb, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
           },
         },
         {
@@ -81,7 +81,7 @@ export const grammar = {
             keys: "`anaphor:content`, a `/ɡ/` resume whose antecedent is a verb",
             anchors: "`resume-sense.md#resuming-in-a-different-role`",
             program:
-              "T stays the event root on `/ɡ/`, `isa(X, K)` (predication.md#in-progress), and `holds(sameevent(T, E)) :- holds(T), on(Id).`, E the resumed verb's own plain claim term (`zalazun vowurol. zazozon gowuror.`: `sameevent(isa(azozo,owuro),owuro(z(alazu)))`). `holds(M) :- holds(T), on(Id).` beside it, `M` the act with this clause's doer (`owuro(z(azozo))`): who is in the middle of it does it, unless a word grades the `/ɡ/` word. Left: a resumed reading with no plain claim term, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+              "T stays the event root on `/ɡ/`, `isa(X, K)` (predication.md#in-progress), and `holds(sameevent(T, E)) :- holds(T), on(Id).`, E the resumed verb's own plain claim term (`zalazun vowurol. zazozon gowuror.`: `sameevent(isa(azozo,owuro),owuro(z(alazu)))`). `holds(M) :- holds(T), on(Id).` beside it, `M` the act with this clause's doer (`owuro(z(azozo))`): who is in the middle of it does it, unless a word grades the `/ɡ/` word. With a list of people each member has both rules, and a list closed on `-l` denies the act of everyone else. Left: a resumed reading with no plain claim term, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
           },
         },
       ],

@@ -211,7 +211,7 @@ export const grammar = {
           title: "*While*: a time hinge's content, inline or the next sentence",
           keys: "`overlay:clause_hinge:*:while` (detail:time) with a hosted clause, or its `grounds` link",
           anchors: "`dependents.md#time-hinges`",
-          program: "Row 1 on the claim without the hinge, row 1 on the content (inline; the next sentence writes its own), and the data `holds(while(E1, E2)) :- on(Id).` (`zazozon vozuyel herom blarl zalazun vowurol.`: `while(ozuye(z(azozo)), owuro(z(alazu)))`), kept apart from `cause`, on a plain claim with no list. The other time hinges' next-sentence link has no row",
+          program: "Row 1 on the claim without the hinge, row 1 on the content (inline; the next sentence writes its own), and the data `holds(while(E1, E2)) :- on(Id).` (`zazozon vozuyel herom blarl zalazun vowurol.`: `while(ozuye(z(azozo)), owuro(z(alazu)))`), kept apart from `cause`, on a plain claim with no list. Beside *always*, a list, *everyone*, your own channel, a motive or an ability, or with a list or a denial in the content, the hinge stays a detail and the content is claimed beside it (`whileBeside`). The other time hinges' next-sentence link has no row",
         },
       },
       truth: [
