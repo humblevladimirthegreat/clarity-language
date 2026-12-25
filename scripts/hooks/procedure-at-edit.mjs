@@ -193,7 +193,8 @@ export const WARNINGS = [
     text:
       "runner-git: a changed git call in a module that others call (such as `land-branch.ts`) changes the recording of every scene that reaches it, " +
       "through other modules too: before the scoped check, run `npm run record-git -- --all --check` once (about 2.5 min), record each module your " +
-      "change explains, and grep the tests for the old arguments. A new scene in one module needs only that module.",
+      "change explains, and grep the tests for the old arguments. A new scene in one module needs only that module. Read the check's result before a " +
+      "full verify, or chain them as `npm run record-git -- --all --check && npm run verify` with no pipe between, never as two calls of one message.",
   },
   {
     id: "git-scene",
