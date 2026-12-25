@@ -17,7 +17,7 @@ import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
 import { memberJob } from "../../src/forms/set-jobs.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
-import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
+import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
 import { respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
@@ -144,6 +144,9 @@ export function respellMorphNameLabels(markdown: string, map: FormsMap): { text:
 }
 
 /** Where the walk prints its lines. */
+/** A conversation file's witness lines (`+ abodun heard, ahelan saw`), English around bare names, which no sentence reading covers. */
+const respellWitnessLines = (text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>): string => text.replace(/^\+ .*$/gm, (line) => respellTextForms(line, ctx, names).text);
+
 export type FormsRetieOut = { log: (line: string) => void; warn: (line: string) => void; error: (line: string) => void };
 
 /** What a map respells over some inputs, nothing written: each file's new text, the respellings in them, the heading ids they move, and the lines by weight. */
@@ -207,7 +210,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     if (english.changes > 0) out.log(`${rel(file)}  ${english.changes} names in its English respelled`);
     total += english.changes;
     const changed = result.changes.length > 0 || labels.changes > 0 || english.changes > 0;
-    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(english.text, raw) : english.text });
+    if (changed) written.push({ file, text: fixtures.has(file) ? respellWitnessLines(fixtureFromMarkdown(english.text, raw), ctx, names) : english.text });
     if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: english.text });
   }
   // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.

@@ -11,9 +11,10 @@
  * English, is none of these (`isCommandText`). Any other span that would change is listed for review, never rewritten.
  * Emphasised prose is not walked. Source files and JSON are retie-source.ts's.
  */
+import { invariant } from "../assert.js";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { classifyAgebenSpan, LINT_MARKER_RE } from "../lint/ageben-docs.js";
-import { fillSelf } from "../learner-name.js";
+import { fillSelf, hasSelfSlot, unfillSelfChange } from "../learner-name.js";
 import { NOT_NAMES } from "../lint/stale-names.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { followProse } from "../retie/follow.js";
@@ -58,8 +59,8 @@ export type FormsRetieContext = {
 
 export const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);
 
-/** The context for `map`; `english` is the common English list a source literal is checked against, `tree` the tree's parser (the generated one). */
-export function formsRetieContext(map: FormsMap, english: ReadonlySet<string>, tree: WordParser = DEFAULT_WORD_PARSER): FormsRetieContext {
+/** The context for `map`; `english` is the common English list a source literal is checked against, `tree` the tree's parser (the generated one), `source` that of the inventory the map moves from, for a map whose new spellings are not the tree's. */
+export function formsRetieContext(map: FormsMap, english: ReadonlySet<string>, tree: WordParser = DEFAULT_WORD_PARSER, source?: WordParser): FormsRetieContext {
   const moved = new Map<MemberRef, { from: string; to: string }>();
   const removed = new Map<MemberRef, string>();
   const movedBySpelling = new Map<string, MemberRef[]>();
@@ -71,7 +72,7 @@ export function formsRetieContext(map: FormsMap, english: ReadonlySet<string>, t
     }
     for (const member of change.removed) removed.set(`${change.set}.${member.job}`, member.from);
   }
-  const inventory = mapInventory(map, tree);
+  const inventory = mapInventory(map, tree, source);
   return { inventory, source: sourceParser(inventory), tree, moved, removed, movedBySpelling, english };
 }
 
@@ -127,7 +128,10 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
   let from = 0;
   const latest = new Map<string, string>(); // each stem as the trade spells it, for a resume (`respellTextWord`)
   for (const { word, start } of textWords(text, undefined, ctx.source.inventory).map((one) => quotedWord(one, ctx))) {
-    const parsed = tryParseWord(word, ctx.source);
+    // A learner-name slot (`zSELFn`) is read and spelled as the name that fills it, then given back.
+    const slot = text.slice(start, start + word.length);
+    const filled = hasSelfSlot(slot) ? fillSelf(slot) : undefined;
+    const parsed = tryParseWord(filled ?? word, ctx.source);
     if (!parsed) {
       const detail = lines && unreadLine(word, ctx);
       if (detail) lines.push({ level: "review", index: at + start, text: word, detail });
@@ -142,6 +146,11 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
       continue;
     }
     if (next === parsed.raw) continue;
+    if (filled !== undefined) {
+      const back = unfillSelfChange(slot, filled, next);
+      invariant(back !== null, () => `a respelled name slot keeps its slot: ${slot} (${next})`);
+      next = back;
+    }
     changes.push({ from: text.slice(start, start + word.length), to: next, index: at + start });
     out += text.slice(from, start) + next;
     from = start + word.length;
@@ -207,8 +216,8 @@ function respellFragment(page: string, span: string, letters: string, index: num
  */
 export const TOOL_WORDS: ReadonlySet<string> = new Set([...SOURCE_IDENTIFIERS, "global", "run", "then"]);
 
-/** Text in a span that is not the sentence's own: an opaque payload, a cite, and an aside or a call with what fronts it. */
-export const PAYLOAD_RES = [/<[^<>]*>/g, /\[[^[\]]*\]/g, /(?<![a-z])(?:gl|bl|th|[a-z])[~@^]*\([^()]*\)/g];
+/** Text in a span that is not the sentence's own: an opaque payload with the `gl` or `bl` before it, a cite, and an aside or a call with what fronts it. */
+export const PAYLOAD_RES = [/(?<![a-z])(?:gl|bl)[~@^]*(?:<[^<>]*>|\[[^[\]]*\])/g, /<[^<>]*>/g, /\[[^[\]]*\]/g, /(?<![a-z])(?:gl|bl|th|[a-z])[~@^]*\([^()]*\)/g];
 
 /**
  * Whether a span or fence line is a command or English, though the body test may read it as Ageben (a placeholder makes

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { readRequired } from "../fs-required.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { hashOf, HASH_VERSION } from "./hash.js";
+import { hashOf, HASH_VERSION, hexOf } from "./hash.js";
 import { toolHash } from "./names.js";
 import { loadPack } from "./pack.js";
 import { packFolder, readPack } from "./read-pack.js";
@@ -72,7 +72,7 @@ describe("rehashing", () => {
     const open = tool("g-openness");
     const { next: now } = await rehash(none, [open], tables, { version: 1 });
     const { open: row } = now.tools["p"]!;
-    assert.equal(row![0], await toolHash(open.entries, tables));
+    assert.equal(hexOf(row![0]), hexOf(await toolHash(open.entries, tables)));
     // The canonical form before this one gave a line, and so the tool, another hash.
     const stored: StoredHashes = { ...now, packs: { p: { ...now.packs["p"], "open.call": [`1.${other}`, now.packs["p"]!["open.call"]![1]] } }, tools: { p: { open: [`1.${hex}`, row![1]] } } };
     const { next, tools } = await rehash(stored, [open], tables, { version: 2 });

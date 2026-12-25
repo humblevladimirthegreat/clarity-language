@@ -179,6 +179,15 @@ class LiteralReader {
     return this.statementHolds(node, (word) => this.isClosed(word));
   }
 
+  /** Whether a JSON string, a field or in a field's list, is a form that another string of its object uses in an Ageben sentence (`"form": "en"` beside `"sentence": "en zalazul vowuron."`). */
+  usedBeside(literal: SourceLiteral, value: string): boolean {
+    let parent = this.nodes.get(literal.index)?.parent;
+    while (parent && ts.isArrayLiteralExpression(parent)) parent = parent.parent;
+    if (!this.file.endsWith(".json") || !parent || !ts.isPropertyAssignment(parent)) return false;
+    const whole = (text: string): string => ` ${text.replace(/[^a-z]+/g, " ").trim()} `;
+    return parent.parent.properties.some((one) => ts.isPropertyAssignment(one) && one !== parent && ts.isStringLiteralLike(one.initializer) && this.readings.get(one.initializer)?.kind === "ageben" && whole(one.initializer.text).includes(whole(value)));
+  }
+
   /**
    * Whether a test's literal that is one ending alone (`"l"`) is that ending: a word beside it, in the same call, list or
    * object, ends in it (`tag("zwal", "l")`, `{ raw: "azozon", ending: "n" }`).
@@ -304,7 +313,7 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
       const inSpan = reader.startsInSpan(literal);
       const md = inSpan ? respellCutSpan(value, ctx) : respellMarkdownForms(value, ctx);
       // In a tool's own text `on` is a setting's value, not the hook.
-      if (!isTest && !isGrammar && md.changes.length > 0 && md.changes.every((change) => ENGLISH_HOOKS.has(change.from))) {
+      if (!isTest && !isGrammar && !fileName.endsWith(".json") && md.changes.length > 0 && md.changes.every((change) => ENGLISH_HOOKS.has(change.from))) {
         listed([{ level: "review", index: 0, text: value, detail: "a hook spelled like English in a tool's text; not respelled" }]);
         continue;
       }
@@ -322,7 +331,7 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
       const reading = readingOf(value, ctx);
       if (reading?.words.length === 1 && ENGLISH_HOOKS.has(reading.words[0]!) && reader.namesJob(literal)) continue;
       const own = isTest || isGrammar || !SHORT_HOOK_RE.test(value);
-      const ageben = reading ? (reading.kind === "ageben" && own) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) : rewritableClass(value, isTest, ctx, ctx.source) !== undefined;
+      const ageben = reading ? (reading.kind === "ageben" && own) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) || reader.usedBeside(literal, value) : rewritableClass(value, isTest, ctx, ctx.source) !== undefined;
       if (ageben) {
         const unspelled: FormsRetieLine[] = [];
         place.value = respellWords(value, ctx, 0, place.local, unspelled);

@@ -308,7 +308,7 @@ const ROUND_TRIPS = [
   "dexual blohahal vezuvel.",
   "dagayul vayebel zerl dalazun vebumol.",
   "dazozon dalazun dal zogozel zodozel zal vayebel.",
-].map(written);
+].map((text) => written(text));
 
 describe("a trade of z and d committed to the tree", () => {
   it("spells subject as d and object as z, and reads each spelling back as its job", () => {

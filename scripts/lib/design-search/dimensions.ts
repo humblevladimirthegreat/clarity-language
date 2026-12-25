@@ -5,8 +5,11 @@
  * each checked against the family's accept witnesses. A family with neither is *not searchable*.
  */
 import { membersByJob } from "../../../src/forms/inventory.js";
+import { memberText } from "../../../src/forms/set-jobs.js";
+import { onEnding } from "../../../src/forms/word-endings.js";
 import { expandFiles } from "../../../src/grammar/expand.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import type { DimensionTable } from "../../../src/grammar/types.js";
 import { dimensions as pluralityDimensions } from "../../../src/grammar/plurality-dimensions.js";
 import type { Design } from "./cost.js";
@@ -116,9 +119,16 @@ export function inferFromJobs(family: string, set: string, byJob: ReadonlyMap<st
   return out;
 }
 
+/** A table's value in the letters {@link keyOf} reads: an ending is named there by its job (`named`, `named plural`), any other value by its letters. A name that is no job stays, for {@link checkTable} to report. */
+function valueKey({ exponents }: DimensionTable["dimensions"][number], name: string): string {
+  const [, job, plural] = /^(\w+)( plural)?$/.exec(name) ?? []; // fallback: letters
+  if (exponents.join() !== "ending" || !job || !Object.hasOwn(ENDING, job)) return name;
+  return onEnding("", ENDING[job as keyof typeof ENDING]) + (plural ? memberText("form.pluralMark", "plural") : "");
+}
+
 /** A literal table as a paradigm: its dimensions, and the live members of its sets that some dimension gives no value. */
 export function tableParadigm(design: Design, family: string, table: DimensionTable): Paradigm {
-  const dimensions: Dimension[] = table.dimensions.map((d) => ({ name: d.name, exponents: [...d.exponents], values: Object.fromEntries(Object.entries(d.values).map(([k, english]) => [k, { english }])) }));
+  const dimensions: Dimension[] = table.dimensions.map((d) => ({ name: d.name, exponents: [...d.exponents], values: Object.fromEntries(Object.entries(d.values).map(([k, english]) => [valueKey(d, k), { english }])) }));
   const departs: string[] = [];
   const names: Record<string, string> = {};
   for (const set of table.sets) {
@@ -201,9 +211,10 @@ export function checkTable(design: Design, family: string, table: DimensionTable
   }
   for (const d of table.dimensions) {
     for (const value of Object.keys(d.values)) {
+      const key = valueKey(d, value);
       const borne = [...witnessed].some((form) => {
         const parts = splitForm(form);
-        return parts !== undefined && keyOf(parts, d.exponents) === value;
+        return parts !== undefined && keyOf(parts, d.exponents) === key;
       });
       if (!borne) issues.push(`${family} ${table.paradigm}: ${d.name} \`${value}\` is spelled by no member in an accept witness of the family's rows`);
     }

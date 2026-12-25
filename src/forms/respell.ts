@@ -286,8 +286,8 @@ export function respellWord(raw: string, from: Inventory, to: Inventory): string
 
 /**
  * One word as `to` spells it, read by its parser (`Inventory.parsers`), by every rule a text's word takes that
- * reads the word alone ({@link respelledWords}): its parts (`spellParts`), else a holder compound's traded host
- * (`spellHolder`), else a holder's or a lateral's traded anchor (`spellAnchor`). A resume, which reads the words before
+ * reads the word alone ({@link respelledWords}): a holder compound's traded host with its anchor (`spellHolder`), else
+ * its parts (`spellParts`), else a holder's or a lateral's traded anchor (`spellAnchor`). A resume, which reads the words before
  * it, keeps its parts' spelling. Throws as {@link respellWord} does.
  */
 export function respellWordAlone(raw: string, from: Inventory, to: Inventory): string {
@@ -299,8 +299,8 @@ export function respellWordAlone(raw: string, from: Inventory, to: Inventory): s
 function spellAlone(parsed: MorphWord, to: Inventory): string {
   const parts = respellerParts(parsed, to.isRoot, sourceParser(to));
   const { prefix } = splitWord(parts);
-  let next = spellParts(parts, to);
-  if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
+  // A holder's host first: its anchor, the word's end, is spelled with it, where the parts would move the end alone.
+  let next = spellHolder(parsed.raw, prefix, to) ?? spellParts(parts, to);
   if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
   return next;
 }
@@ -396,8 +396,8 @@ export function resumeOnStem(word: BuiltWord, moved: ReadonlyMap<string, string>
 /**
  * A holder compound (holder.md#naming-whose-view-a-sentence-gives) as `to` spells it: a host the inventory trades
  * (role letter + sense form, by `hosts` when the inventory gives them, else the sense rule) whose own last letter is
- * followed by the holder as its noun would be written without a role letter (`theyom` + `azozon`). Undefined for a
- * word that opens with no traded host.
+ * followed by the holder as its noun would be written without a role letter (`theyom` + `azozon`), which is spelled
+ * as that noun is. Undefined for a word that opens with no traded host.
  */
 function spellHolder(raw: string, prefix: string, to: Inventory): string | undefined {
   // Only a `/th/` overlay hosts a holder, and the holder opens on a vowel other than `i` (`seamHosts`, classify.ts).
@@ -410,7 +410,7 @@ function spellHolder(raw: string, prefix: string, to: Inventory): string | undef
     const sense = hosts.get(host);
     const next = sense !== undefined ? prefix + sense : undefined;
     if (next === undefined || next === host) continue;
-    if (tryParseWord(`z${raw.slice(k)}`, parser)) return next + raw.slice(k);
+    if (tryParseWord(`z${raw.slice(k)}`, parser)) return next + (spellAnchorNoun(raw.slice(k), to) ?? raw.slice(k));
   }
   return undefined;
 }
@@ -435,12 +435,17 @@ function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string
     }
   }
   for (const anchor of anchors) {
-    // An anchor is a noun on one root (`ayan`), never a join word its letters may also spell (`oxal` in `thowuroxal`).
-    const noun = tryParseWord(`z${anchor}`, parser);
-    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot, parser), to) : undefined;
-    if (next && next !== `z${anchor}`) return raw.slice(0, raw.length - anchor.length) + next.slice(1);
+    const next = spellAnchorNoun(anchor, to);
+    if (next !== undefined && next !== anchor) return raw.slice(0, raw.length - anchor.length) + next;
   }
   return undefined;
+}
+
+/** An anchor as `to` spells its noun, less the role letter. It is a noun on one root (`ayan`), never a join word its letters may also spell (`oxal` in `thowuroxal`): undefined for any other. */
+function spellAnchorNoun(anchor: string, to: Inventory): string | undefined {
+  const parser = sourceParser(to);
+  const noun = tryParseWord(`z${anchor}`, parser);
+  return noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot, parser), to).slice(1) : undefined;
 }
 
 /** One word of a text and its spelling under `to`. */

@@ -102,9 +102,7 @@ function contextFor(words: readonly string[], trades: readonly JobTrade[]): Form
   const found = endsAfter(trades);
   if (!found) return undefined;
   const { from, to, source, tree } = found;
-  const ctx = formsRetieContext(formsMap("the tests' spelling", "", from, to, () => partIndex([...words, ...sampleWords(from.sets)], source)), new Set(), tree);
-  // works around: src/forms/map.ts#sourceParserOf: takes the map's old spellings to be the tree's with the moves undone, which a traded end's are not
-  return { ...ctx, source, inventory: { ...ctx.inventory, parsers: { from: source, to: tree } } };
+  return formsRetieContext(formsMap("the tests' spelling", "", from, to, (parser) => partIndex([...words, ...sampleWords(from.sets)], parser), source), new Set(), tree, source);
 }
 
 const byText = new Map<string, string>();

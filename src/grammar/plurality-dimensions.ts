@@ -9,7 +9,7 @@ export const dimensions = [
     sets: ["closed.pronoun"],
     dimensions: [
       { name: "person", exponents: ["vowels"], values: { uwe: "speaker", awa: "listener", aya: "speaker and listener" } },
-      { name: "set", exponents: ["ending"], values: { n: "the person", nx: "the set built on the person" } },
+      { name: "set", exponents: ["ending"], values: { named: "the person", "named plural": "the set built on the person" } },
     ],
   },
 ] satisfies readonly DimensionTable[];

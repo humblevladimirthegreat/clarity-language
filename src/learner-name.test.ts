@@ -64,7 +64,7 @@ describe("suggestedNames", () => {
 
 describe("fillSelf", () => {
   it("fills words with the default speaker root", () => {
-    assert.equal(fillSelf("zSELFn vowurol."), `z${CLOSED.microphone}n vowurol.`);
+    assert.equal(fillSelf("zSELFn vowurol."), `${onEnding(`z${CLOSED.microphone}`, ENDING.named)} vowurol.`);
   });
 
   it("fills gloss slots with the gloss English", () => {
@@ -82,7 +82,7 @@ describe("fillSelf", () => {
     const root = DEFAULT_SELF_ROOT;
     const named = (stem: string) => onEnding(stem, ENDING.named);
     assert.equal(unfillSelfChange(named("SELFxe"), named(`${root}xe`), named(`${root}xo`)), named("SELFxo"));
-    assert.equal(unfillSelfChange(`zSELFn`, `z${root}n`, `z${root}n`), "zSELFn");
+    assert.equal(unfillSelfChange(named("zSELF"), named(`z${root}`), named(`z${root}`)), named("zSELF"));
     assert.equal(unfillSelfChange(named("SELFxe"), named(`${root}xe`), "vuzunoxol"), null);
     assert.equal(unfillSelfChange(named("uwexe"), named(`${root}xe`), named(`${root}xo`)), null);
   });

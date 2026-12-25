@@ -1552,6 +1552,7 @@ export type JobList =
  * of one file; docs/meta/design-search.md#dimensions):
  * a paradigm over the members of some sets of the family's rows, and for each dimension the exponents of a spelling it
  * reads (`letter`, `vowels`, `ending`) and the English of each value they spell, where the sets' jobs do not show it.
+ * A value of the ending alone is named by the ending's job (`named`), with ` plural` for the plural mark after it.
  */
 export type DimensionTable = {
   paradigm: string;

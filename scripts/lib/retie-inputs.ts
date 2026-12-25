@@ -17,6 +17,8 @@ const markdownDirs = [
   join(REPO_ROOT, "docs", "grammar"),
   join(REPO_ROOT, "docs", "examples"),
   join(REPO_ROOT, "docs", "meta"),
+  // The pages the tests of the doc finder read.
+  join(REPO_ROOT, "src", "find", "fixtures"),
   ...NOTE_DIRS,
 ];
 
@@ -89,6 +91,9 @@ export function markdownInputs(say: (line: string) => void = console.log): strin
   });
 }
 
+/** Where the closed-form retie looks for JSON and text files: the data, the source, and the guess test's items, whose sentences the audit reports beside them hold too. */
+const DATA_DIRS = [join(REPO_ROOT, "data"), join(REPO_ROOT, "src"), join(REPO_ROOT, "docs", "backlog", "ideas", "unassigned-audit")];
+
 /** Data the closed-form retie leaves: what a tool writes from the tree (it is written again after the retie), the ratchets and the append-only rulings. */
 const DATA_SKIP = [
   join(REPO_ROOT, "src", "generated"),
@@ -101,7 +106,7 @@ const DATA_SKIP = [
 /** The JSON and the text files under `data/` and `src/` that spell a form or a name: manifests, a pack's `.gloss` files, an engine's cases and fixtures. */
 export function dataInputs(): { jsonFiles: string[]; textFiles: string[] } {
   const read = new Set(fixtureInputs());
-  const files = [join(REPO_ROOT, "data"), join(REPO_ROOT, "src")]
+  const files = DATA_DIRS
     .flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).map((name) => join(dir, name)))
     .filter((file) => !read.has(file) && !DATA_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`)))
     .sort();

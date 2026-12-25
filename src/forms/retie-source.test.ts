@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import type { FormsMap } from "./map.js";
 import { quotesOf } from "./moved-text.js";
-import { formsRetieContext } from "./retie.js";
+import { formsRetieContext, respellWords } from "./retie.js";
 import { respellSourceForms, respellTextForms } from "./retie-source.js";
 
 // `concrete` and `named` of the word endings trade places: `l` ↔ `n`.
@@ -138,9 +138,22 @@ describe("respellSourceForms by the kind of literal", () => {
   });
 });
 
+describe("a word with more than its last ending to move", () => {
+  it("moves a name slot's ending, a holder's host with its anchor, and the words before a hosted payload", () => {
+    assert.equal(respellWords("zSELFn vowurol. SELFxan.", ctx), "zSELFl vowuron. SELFxal.");
+    assert.equal(respellWords("zahelan thebalazozon theyomazozon vudurul.", ctx), "zahelal thebanazozol theyomazozol vudurun.");
+    moves("a.test.ts", [['const a = "zazozon dual gwedovonal bl<src> varuyol.";', 'const a = "zazozol duan gwedovonan bl<src> varuyon.";']]);
+  });
+});
+
 describe("respellTextForms", () => {
   it("moves a pack's glosses by their names, and a TSV's Ageben cell by its words", () => {
     const { text } = respellTextForms("z-Azozon | v-walk\n= Azozon walks.\nAzozon walks.\tzazozon vowurol.\n", ctx, NAMES);
     assert.equal(text, "z-Azozol | v-walk\n= Azozol walks.\nAzozol walks.\tzazozol vowuron.\n");
+  });
+
+  it("moves a JSON form with the sentence of its object that uses it, and a hook alone in backticks", () => {
+    const { text } = respellSourceForms('[{ "row": "`on …`", "form": "on", "sentence": "on zalazun vowurol.", "spellings": ["on"] }, { "form": "on" }]', "items.json", ctx, NAMES);
+    assert.equal(text, '[{ "row": "`ol …`", "form": "ol", "sentence": "ol zalazul vowuron.", "spellings": ["ol"] }, { "form": "on" }]');
   });
 });
