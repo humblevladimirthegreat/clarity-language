@@ -8,6 +8,9 @@ import { describe, it } from "node:test";
 import { readCode, spellCode } from "./word-codes.js";
 import { codeOfJob, codesByJob, defaultFormInventory, formOfJob, membersByJob, jobOfCodeIn, jobOfFormIn, movedFormInventory, defaultSpelling, heldSpelling, codeText, codesIn, jobOfText } from "./inventory.js";
 import { asSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
+import { memberText } from "./set-jobs.js";
+import { written } from "./test-spelling.js";
+import { onEnding } from "./word-endings.js";
 
 const SET = "overlay.joinRelation";
 const base = defaultFormInventory();
@@ -38,7 +41,7 @@ describe("a spelling and a code", () => {
   });
 
   it("start on text of no known side, never on a value already typed", () => {
-    const [spelled, code] = [asSpelling("al"), codeOfJob("closed.discourseHook", "add")];
+    const [spelled, code] = [asSpelling(written("al")), codeOfJob("closed.discourseHook", "add")];
     // @ts-expect-error a code is not relabelled as a spelling
     asSpelling(code);
     // @ts-expect-error a plain string has no side yet
@@ -91,8 +94,8 @@ describe("a spelling and a code", () => {
 
   it("build a longer value of the side its lookup reads", () => {
     const held: Spelling = heldSpelling("uwe", codeOfJob("parser.WORD_ENDING_CONSTRUCTIONS", "named"), base, true);
-    assert.deepEqual([held, heldSpelling("uwe", undefined, base)], ["uwenx", "uwe"]);
+    assert.deepEqual([held, heldSpelling("uwe", undefined, base)], [`${onEnding("uwe", "named")}${memberText("form.roleLetter", "joiner")}`, "uwe"]);
     // @ts-expect-error a held member's ending is a code
-    assert.throws(() => heldSpelling("uwe", asSpelling("n"), base));
+    assert.throws(() => heldSpelling("uwe", asSpelling(onEnding("", "named")), base));
   });
 });

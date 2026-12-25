@@ -8,6 +8,17 @@ import { partIndex } from "./drill-sets.js";
 import { DEFAULT_INVENTORY, respellText } from "./respell.js";
 import type { FormTable } from "../grammar/types.js";
 import { formTableOfSource, formsMap, mapChanges, mapInventory, parseFormsMap, serializeFormsMap, spellingInventory, type SpellingInventory } from "./map.js";
+import { memberText } from "./set-jobs.js";
+import { written } from "./test-spelling.js";
+import { onEnding } from "./word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+
+// The two inventories below give invented jobs (`a`, `lasting`) the tree's own spellings, since the map reads its texts with the tree's parser.
+const [STATEMENT, QUESTION] = [memberText("closed.turn", "statement"), memberText("closed.turn", "question")];
+const [COMMAND, PROHIBITION] = [memberText("closed.turn", "command"), memberText("closed.turn", "prohibition")];
+const [LASTING, THESE_DAYS] = [memberText("overlay.want", "wantLasting"), memberText("overlay.want", "wantTheseDays")];
+const [CONCRETE, ABSTRACT, NAMED] = [onEnding("", ENDING.concrete), onEnding("", ENDING.abstract), onEnding("", ENDING.named)];
+const STANCE = memberText("form.roleLetter", "stance");
 
 describe("forms map", () => {
   it("reads a revision's form tables from their text and resolves them against its own tables and data", () => {
@@ -48,23 +59,23 @@ describe("forms map", () => {
   const overlay = (senseForm: string, pos: string): OverlayRow => ({ senseForm: asSpelling(senseForm), pos, kind: "want" }) as OverlayRow;
   const from: SpellingInventory = {
     sets: {
-      "closed.turn": { a: "yal", b: "yel", c: "yol" },
-      "overlay.want": { lasting: "alol", theseDays: "alom" },
-      "parser.ENDINGS": { concrete: "l", abstract: "m", named: "n" },
+      "closed.turn": { a: STATEMENT, b: QUESTION, c: COMMAND },
+      "overlay.want": { lasting: LASTING, theseDays: THESE_DAYS },
+      "parser.ENDINGS": { concrete: CONCRETE, abstract: ABSTRACT, named: NAMED },
       "parser.SAME": { one: "da" },
     },
-    overlays: [overlay("alol", "th"), overlay("alom", "th"), overlay("alom", "cite")],
+    overlays: [overlay(LASTING, STANCE), overlay(THESE_DAYS, STANCE), overlay(THESE_DAYS, "cite")],
   };
   const to: SpellingInventory = {
     sets: {
-      "closed.turn": { a: "yel", b: "yal", d: "yul" },
-      "overlay.want": { lasting: "alom", theseDays: "alol" },
-      "parser.ENDINGS": { concrete: "m", abstract: "l", named: "n" },
+      "closed.turn": { a: QUESTION, b: STATEMENT, d: PROHIBITION },
+      "overlay.want": { lasting: THESE_DAYS, theseDays: LASTING },
+      "parser.ENDINGS": { concrete: ABSTRACT, abstract: CONCRETE, named: NAMED },
       "parser.SAME": { one: "da" },
     },
     overlays: [],
   };
-  const map = formsMap("HEAD", "abc", from, to, () => partIndex(["yel zazozon vowurol.", "yal zanal walom zazozon vowurol."]));
+  const map = formsMap("HEAD", "abc", from, to, () => partIndex(["yel zazozon vowurol.", "yal zanal walom zazozon vowurol."].map((text) => written(text))));
 
   it("maps each moved job, apart from the jobs only one side has, with each set's made-of", () => {
     assert.deepEqual(map.sets.map((s) => [s.set, s.madeOf]), [
@@ -72,32 +83,33 @@ describe("forms map", () => {
       ["overlay.want", { kind: "senses" }],
       ["parser.ENDINGS", { kind: "slot", slot: "ending" }],
     ]);
-    assert.deepEqual(map.sets[0]!.added, [{ job: "d", to: "yul" }]);
-    assert.deepEqual(map.sets[0]!.removed, [{ job: "c", from: "yol" }]);
+    assert.deepEqual(map.sets[0]!.added, [{ job: "d", to: PROHIBITION }]);
+    assert.deepEqual(map.sets[0]!.removed, [{ job: "c", from: COMMAND }]);
     assert.deepEqual(map.sets[1]!.moved, [
-      { job: "lasting", from: "alol", to: "alom", roles: ["th"] },
-      { job: "theseDays", from: "alom", to: "alol", roles: ["th"] },
+      { job: "lasting", from: LASTING, to: THESE_DAYS, roles: [STANCE] },
+      { job: "theseDays", from: THESE_DAYS, to: LASTING, roles: [STANCE] },
     ]);
-    assert.deepEqual(mapChanges(map).slice(0, 2), [["closed.turn", "a", "yal", "yel"], ["closed.turn", "b", "yel", "yal"]]);
+    assert.deepEqual(mapChanges(map).slice(0, 2), [["closed.turn", "a", STATEMENT, QUESTION], ["closed.turn", "b", QUESTION, STATEMENT]]);
     assert.deepEqual(parseFormsMap(serializeFormsMap(map)), map);
     assert.deepEqual(formsMap("HEAD", "abc", from, from, () => assert.fail("no index for an empty map")).sets, []);
   });
 
   it("gives the respeller's inventory: whole words, an ending slot, overlay senses keyed by role letter", () => {
     const inventory = mapInventory(map);
-    assert.deepEqual([...inventory.words], [["yal", "yel"], ["yel", "yal"]]);
-    assert.deepEqual([...inventory.slots.ending!], [["l", "m"], ["m", "l"]]);
-    assert.deepEqual([...inventory.senses], [["thalol", "alom"], ["thalom", "alol"]]);
-    const clash = { ...map, sets: [...map.sets, { ...map.sets[0]!, set: "closed.other", moved: [{ job: "a", from: "yal", to: "yul" }] }] };
-    assert.throws(() => mapInventory(clash), /closed\.turn moves the word yal to yel, closed\.other to yul/);
+    assert.deepEqual([...inventory.words], [[STATEMENT, QUESTION], [QUESTION, STATEMENT]]);
+    assert.deepEqual([...inventory.slots.ending!], [[CONCRETE, ABSTRACT], [ABSTRACT, CONCRETE]]);
+    assert.deepEqual([...inventory.senses], [[STANCE + LASTING, THESE_DAYS], [STANCE + THESE_DAYS, LASTING]]);
+    const clash = { ...map, sets: [...map.sets, { ...map.sets[0]!, set: "closed.other", moved: [{ job: "a", from: STATEMENT, to: PROHIBITION }] }] };
+    assert.throws(() => mapInventory(clash), new RegExp(`closed\\.turn moves the word ${STATEMENT} to ${QUESTION}, closed\\.other to ${PROHIBITION}`));
   });
 
   it("moves a hook in a hook compound too, for a set that spells its hooks and for one that names them", () => {
+    const [from, awayFrom] = [memberText("parser.HOOK_EXTRA_NOUN", "from"), memberText("parser.HOOK_EXTRA_NOUN", "awayFrom")];
     for (const set of ["parser.HOOK_EXTRA_NOUN", "parser.HOOK_IN_CLAUSE"]) {
-      const moved = [{ job: "leave", from: "ul", to: "um" }, { job: "recede", from: "um", to: "ul" }];
+      const moved = [{ job: "leave", from, to: awayFrom }, { job: "recede", from: awayFrom, to: from }];
       const inventory = mapInventory({ rev: "HEAD", commit: "abc", sets: [{ set, madeOf: { kind: "words" }, moved, added: [], removed: [] }] });
-      assert.deepEqual([...inventory.slots.hook!], [["ul", "um"], ["um", "ul"]], set);
-      assert.equal(respellText("zazozon vowurol ul blohahal. zazozon dezahol vowurolul.", DEFAULT_INVENTORY, inventory), "zazozon vowurol um blohahal. zazozon dezahol vowurolum.", set);
+      assert.deepEqual([...inventory.slots.hook!], [[from, awayFrom], [awayFrom, from]], set);
+      assert.equal(respellText(written("zazozon vowurol ul blohahal. zazozon dezahol vowurolul."), DEFAULT_INVENTORY, inventory), written("zazozon vowurol um blohahal. zazozon dezahol vowurolum."), set);
     }
     assert.deepEqual(mapInventory(map).slots.hook, undefined);
   });
