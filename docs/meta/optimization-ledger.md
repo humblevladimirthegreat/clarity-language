@@ -1350,6 +1350,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, C9 (calls 39 to 43) and C20 read the verify log for failed jobs and stale stamps, not for a `no verdict` sentence
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1556,6 +1557,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1757,6 +1759,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2209,6 +2212,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2393,6 +2397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2404,7 +2409,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers whose checks name `sweep --diff`: whether they ran `sweep --save` before their first edit, and whether any reran `--diff`, read `scripts/sweep.ts` or set edits aside to resave
 - **Harm:** a worker that saves `sweep` after its first edit, so its `--diff` hides its own moves, or a sweep save that adds a long wait at the unit's start
 - **Probe:** `worker: bash /npm run (-s )?sweep -- --(diff|save)/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
@@ -2576,6 +2581,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: no effect, no worker ran `sweep --save`; D3 ran `--diff` against `HEAD`, against the fork and against `HEAD` again, and C18's second round ran it twice
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2827,6 +2833,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3006,6 +3013,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3250,6 +3258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 12 heredoc calls, none hung
   - hygiene-reword-queue-pages 2026-12-25: not exercised, 4 heredoc calls (16, 22, 23, 27), none timed out; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - forms-trade-page-spans 2026-12-25: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 20 heredoc calls, none timed out
+  - solver-truth-rest 2026-12-25: harm, by its **Harm:** line: 2 `deny-stdin-read` fires, one (C16) on `grep … $F` for an unquoted variable the command had set, one (C4) on a `cat` with no file; 6 `diagnose-background` fires, after which C17 waited in calls of about 26k and none reran its check
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3642,6 +3651,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, no follow-ups refill; owners only read or added to the file
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3846,6 +3856,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4085,6 +4096,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: no effect, 3 owner fires (P2 once, P4 twice); after P4's first (call 41) it made another chain of three one-lookup turns (calls 55 to 57, 55k)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4254,6 +4266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4506,6 +4519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4697,6 +4711,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, the second nudge came in P4 at that later chain (call 57), and no flagged chain followed it
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4862,6 +4877,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5027,6 +5043,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5191,6 +5208,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5355,6 +5373,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5614,6 +5633,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5775,6 +5795,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5936,6 +5957,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -6097,6 +6119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -6256,6 +6279,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -6415,6 +6439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, at most 6 leaves ran at once under a leaf cap of 8, and no nudge fired
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -6574,6 +6599,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -6732,6 +6758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -6891,6 +6918,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6902,7 +6930,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners that merge a leaf after rebasing the story's branch: whether `unit-worktree merge` picks only the leaf's commits, with no `cherry-pick --abort` and no hand-made cherry-pick
 - **Harm:** a leaf commit left unpicked (one made before the fork that the branch lacks), or `remove` dropping a unit whose branch held work nobody merged
 - **Probe:** `bash /cherry-pick --abort/` or `bash /unit-worktree -- remove .*--force/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - lean-tests-shard-load 2026-12-14: not exercised, probe matched nothing
   - token-report-story-sessions 2026-12-14: not exercised, probe matched nothing
@@ -7049,6 +7077,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, `unit-worktree merge` picked only the leaves' commits in P2 (6 leaves); the one `cherry-pick --abort` (P3 call 33) was a real conflict in `solve-marks.ts`
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -7206,6 +7235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -7417,6 +7447,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -7567,6 +7598,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -7716,6 +7748,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -7864,6 +7897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -8008,6 +8042,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, no wave held more leaves than the cap of 8
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -8151,6 +8186,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, no leaf rewrote or trimmed tests; the leaves that stopped at the threshold were fixing the solver
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -8294,6 +8330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -8448,6 +8485,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -8600,6 +8638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -8735,6 +8774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -8909,6 +8949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -9041,6 +9082,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -9195,6 +9237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, the store version was not raised; the `record-git -- --all --check` of call 47 followed a changed ledger header
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -9326,6 +9369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -9457,6 +9501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -9818,6 +9863,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -9998,6 +10044,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -10138,6 +10185,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, the longest one-lookup chain of an owner past 150k was 3 turns (55k), under the trigger's 10 turns and 200k
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -10260,6 +10308,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -10382,6 +10431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -10756,6 +10806,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -10873,6 +10924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -10989,6 +11041,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, C20's `engine-diff` computed its base record in 1.4 minutes; the 277k rewrite after it came from the 10.4-minute truth check in the same turn
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -11000,7 +11053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that map a cluster over the 100k split size: whether they give it to a leaf whole, split it, or keep it for an owner with a fresh context, and whether any leaf stopped at its context threshold with no edit
 - **Harm:** a cluster a leaf could have finished kept for a later phase, adding more critical-path minutes than the failed leaf would have cost
 - **Probe:** `report /leaf .*context threshold/i`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
@@ -11100,6 +11153,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: no effect, 5 of the 14 solver leaves stopped at their context threshold, each after some edits
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -11344,6 +11398,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -11450,6 +11505,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -11711,6 +11767,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -11883,6 +11940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -12073,6 +12131,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -12156,6 +12215,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -12238,6 +12298,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, no *Machine stops* section, and `machine-load.jsonl` has a sample about every 33 s through the run's waits
   - hygiene-reword-queue-pages 2026-12-25: not exercised, no *Machine stops* section; the gaps of 8.2 and 8.0 min are a `verify -- --wait` with a scoped check (call 24) and the full `verify` (call 26)
   - forms-trade-page-spans 2026-12-25: not exercised, the pack has no *Machine stops* section, and the heavy lock was waited on for 0.0 min
+  - solver-truth-rest 2026-12-25: not exercised, the pack has no *Machine stops* section and no long wait went unexplained
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -12321,6 +12382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, the matched calls (40 and 43) edited code and tests, and no foreign-word fence was written on a page
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -12404,6 +12466,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: no effect, C1 edited docs and ran no `--lints` round, and its scoped check (call 30, 147 s, 85 test files) failed only on `lint anchors`
   - hygiene-reword-queue-pages 2026-12-25: no effect, C1 edited docs and the owner ran no `--changed --lints`; its one scoped check (call 24, 152 s) passed at once, so no scoped check failed on a lint job
   - forms-trade-page-spans 2026-12-25: not exercised, C1 added no file and edited no docs page; its scoped check (call 45, about 2 min) passed at once
+  - solver-truth-rest 2026-12-25: no effect, the full `verify` of P3 (4.0 min) and P4 (4.1 min) failed only on a lint, with no `--changed --lints` round before either
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -12611,6 +12674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -12738,6 +12802,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, trigger not met: the recording steps (calls 30, 36 and 46) named no failing test, and no full `verify` failed on one
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, trigger not met: no recording step named a failing test, and the one full `verify` passed
+  - solver-truth-rest 2026-12-25: not exercised, P1's full `verify` failed on `expand-rows.test.ts`, which the recording step (call 51) had not named
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -12821,6 +12886,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -13081,6 +13147,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: helped, the `cut-search` warning fired once, at calls 18 and 19; the owner then counted the walk log's hits per folder as the warning says (call 22) before its first edit, and the full `verify` passed first time
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -13153,7 +13220,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that probe or test a question with *we*: whether the first test asks it as a turn, and whether a probe's *unknown* for *we* still leads to more probes or test rounds
 - **Harm:** an owner that takes a real missing reading of *we* for the probe's limit and leaves it unfixed
 - **Probe:** `phase-owner: bash /asker: \{ turn/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
@@ -13209,6 +13276,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, P4's one probe of *we* (`we.ts`) asked each question as a turn from its first version
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -13220,7 +13288,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run a one-off script over a long set: whether a few cases come out right first, and whether the full set runs in the background beside the scoped check, with no `sleep` turns
 - **Harm:** a scoped check that fails or slows down because the script runs beside it, or an owner that ends its turn or commits before it has read the script's result
 - **Probe:** `phase-owner: bash /\bsleep \d{3,}/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - store-admission 2026-12-23: not exercised, probe matched nothing
   - store-hash 2026-12-23: not exercised, probe matched nothing
@@ -13272,6 +13340,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: no effect, P4 ran the full pair set in the background but spent 4 turns on sleeps of 100 to 420 s (calls 63, 70, 71 and 86)
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -13370,6 +13439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -13466,6 +13536,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -13516,6 +13587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -13579,6 +13651,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -13626,6 +13699,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -13667,6 +13741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: no effect, 7 fires, and 3 of the 7 leaves (C9, C10, C17) wrote their context again after it (831k)
 
 ### OPT-185 Warn a timing batch to run old and new source in turn
 
@@ -13707,6 +13782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -13744,6 +13820,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -13780,6 +13857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -13844,6 +13922,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, the briefs of P3 and P5 name the scoped check as a call of its own, and `guard-long-output` denied one call in the 14 solver leaves (C9)
 
 ### OPT-190 Stop timing slow solver code at the first slow size
 
@@ -13879,6 +13958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, P4 timed the pairs and sped up the slow one (49 s to 57 ms) before the full run
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -14007,6 +14087,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, trigger not met: the scratch scripts split and compared meta pages; no list of examples was sorted
   - hygiene-reword-queue-pages 2026-12-25: not exercised, trigger not met: no list of examples was sorted, and the scratch script (call 22) reworded pages
   - forms-trade-page-spans 2026-12-25: not exercised, trigger not met: scripts asked the engine about the spans (calls 22, 23 and 30) before the owner judged them
+  - solver-truth-rest 2026-12-25: not exercised, the long lists the owners printed were the engine's own differences, already grouped by a script
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -14037,6 +14118,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -14065,6 +14147,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -14076,7 +14159,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and workers that write repo files with `write_text` or `write_bytes`: whether the edit-time warnings for those paths reach them, and whether a check still fails on what a warning names
 - **Harm:** warnings or sections shown for a path the script only reads, which then use up their one showing or add context for nothing
 - **Probe:** `phase-owner: bash /\.write_(?:text|bytes)\(/` or `worker: bash /\.write_(?:text|bytes)\(/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
@@ -14093,6 +14176,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, P2 wrote its files with `write_text` in 6 scripts, the edit-time hook fired 12 times in that phase, and its full `verify` passed
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -14121,6 +14205,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -14149,6 +14234,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -14216,6 +14302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -14245,7 +14332,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** runs whose readers compare word groups with claims: whether the input file holds the full words, the roots left out and the summaries, how many weighted tokens each group reader costs (about 200k expected), and how many rounds follow the first
 - **Harm:** a reader that judges wrongly since its input file missed something it could have looked up, or an owner that spends more on the input file than the readers save
 - **Probe:** `agent researcher`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
   - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
@@ -14256,6 +14343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -14267,7 +14355,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners whose story has a cluster that makes a check or a job faster: whether it comes before the clusters that rerun that check
 - **Harm:** a speed-up cluster put before the types or modules it builds on, or speed work the story did not ask for
 - **Probe:** `report /takes? \d+ (?:to \d+ )?s\b/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hook-shell-reader 2026-12-25: not exercised, probe matched nothing
   - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
@@ -14278,6 +14366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, no cluster of the story was there to make a check faster
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -14300,6 +14389,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: no effect, P1 (call 53) still followed a piped `npm test` with `;` and a longer check; that test had passed, so nothing was lost
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -14321,6 +14411,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -14342,6 +14433,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, P2 (call 66) joined a commit to a piped `npm test`, but nothing shows that the test had failed
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -14360,6 +14452,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: helped, the owner read, wrote its handoff and made every edit (calls 6 to 23) while the baseline built, and ran `verify -- --wait` (call 24) only with a scoped check next; the 5.6 min it still blocked is finding 1
+  - solver-truth-rest 2026-12-25: not exercised, P2's `verify -- --wait` (call 69) was for its full `verify`, not the start baseline
 
 ### OPT-211 Say that verify --wait waits for no scoped check
 
@@ -14371,7 +14464,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners under the driver session: whether each scoped check runs in one foreground call, and whether any polls for one with `sleep`, `tail` or `--wait`
 - **Harm:** an owner that blocks on a scoped check in the foreground with work for the next cluster it could have done and that fits its context
 - **Probe:** `phase-owner: bash /sleep \d+; *tail/` or `phase-owner: bash /verify -- --wait/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - forms-trade-ending-tests 2026-12-25: not exercised, the one `verify -- --wait` (call 23) was on the start baseline; no scoped check went to the background, and none was polled
   - solver-truth-pairs 2026-12-25: helped, all scoped checks (P1 calls 54 and 61, P2 call 62, P3 call 11) ran in the foreground in one call each, and none was polled
@@ -14379,6 +14472,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: helped, the one scoped check (call 24) ran in the foreground in one call, and none was polled
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, the owners' scoped checks in P3 and P4 each ran in one foreground call; the `sleep` and `tail` turns were for the truth check
 
 ### OPT-212 Name the background sweep diff at the first engine edit, against HEAD
 
@@ -14398,6 +14492,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, weakly: P3 and P5 each compared with the fork from `main` once, near the landing, and P5 wrote its diff to a file; P5 ran it in the foreground, chained with its wait for the truth check (call 73)
 
 ### OPT-213 Name the word test, the inventory lint and the solved claims at an interpreter edit
 
@@ -14417,6 +14512,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -14434,6 +14530,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -14451,6 +14548,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, the 7 `context-threshold` fires were the size note after a commit, none a warning (255k at most, under the 300k threshold)
   - hygiene-reword-queue-pages 2026-12-25: not exercised, the 3 `context-threshold` fires were no threshold warning (context 137k at most, under the 300k threshold)
   - forms-trade-page-spans 2026-12-25: not exercised, the 4 `context-threshold` fires were no threshold warning (context 281k at most, under the 300k threshold)
+  - solver-truth-rest 2026-12-25: helped, 36 `context-threshold` fires, and each warned owner's last cluster went to the full `verify`; 3 of the 5 then failed on one small fault, and none repeated the full run
 
 ### OPT-216 Split the truth check among processes with --jobs
 
@@ -14468,6 +14566,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: helped, the owners ran the full plain check with `--jobs` 6 to 9 in the background; no leaf passed `--jobs`, and theirs ran up to 10.4 minutes (finding 1)
 
 ### OPT-217 Start no baseline for a phase with only docs edits left
 
@@ -14485,6 +14584,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -14502,6 +14602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, P3 asked for sections by id and P4 printed one page's summaries at a time
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -14517,6 +14618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
+  - solver-truth-rest 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
