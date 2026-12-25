@@ -18,12 +18,13 @@
  * (special-values.md#zero-exponent), so it has no point value. `+0eK` is the scalar `0`, zero to the 10^K place.
  */
 import { numberMarkerIdentity } from "../parse/resolve.js";
+import { hookColumnOfText } from "../forms/hook-members.js";
 import { type KinNumber } from "../forms/number-body.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
 
 export type NumberValue =
@@ -313,3 +314,13 @@ const RANGE_HOOKS: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeeps][] 
   ["outOfThere", "outside"],
 ];
 const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map(RANGE_HOOKS.map(([job, keeps]) => [memberText("parser.HOOK_EXTRA_NOUN", job), keeps] as const));
+
+/** What a hook between two phrases says of B, by its vowel (hooks.md#closed-open). */
+const PHRASE_HOOKS: Readonly<Partial<Record<string, "add" | "reword" | "instead" | "except">>> = { [VOWEL.open]: "add", [VOWEL.back]: "reword", [VOWEL.front]: "instead", [VOWEL.close]: "except" };
+
+/** What a detail that is a hook between two phrases (`A HOOK B`) says of B; undefined for any other detail, a name's hook (`-n`) and a same-role word (`alam`, *before*). */
+export function phraseHookOf(d: Detail): "add" | "reword" | "instead" | "except" | undefined {
+  if (d.kind !== "hook" || d.key !== "hookJob:clause" || d.values["ending"] === ENDING.named || d.values["role"] === "member") return undefined;
+  const column = hookColumnOfText(d.values["series"] ?? "");
+  return column && PHRASE_HOOKS[column];
+}

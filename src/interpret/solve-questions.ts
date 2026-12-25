@@ -503,7 +503,9 @@ type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link b
  * (a hinge's rules read its conditional; a universal hinge's, each member's conditional, which its template brings).
  */
 function brought(goal: Goal): Set<string> {
-  const terms = new Set(goal.atoms.map((a) => `holds(${a})`));
+  // A restrictor's marker (`always(..)`, row 15) is no atom, and brings the clashes that read it.
+  const markers = goal.rules.flatMap((r) => (/^(?:always|never)\(/.test(r) && bodyOf(r).length === 1 ? [r.slice(0, r.indexOf(" :- "))] : []));
+  const terms = new Set([...goal.atoms.map((a) => `holds(${a})`), ...markers]);
   const out = new Set<string>();
   for (let size = -1; size !== out.size; ) {
     size = out.size;
@@ -536,7 +538,9 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   const always = p.ownMay ? /^always\((.*)\) :- (.*)$/.exec(rule) : null;
   // *Everyone walks* says that every person does: the same rule over everyone (row 88) holds one over a kind (row 8).
   const everyone = rule.replace(/^(holds\(.*\)) :- holds\(isa\(X,[^ ]*\)\),/, "$1 :- any(X),");
-  const said = [rule, ...(everyone === rule ? [] : [everyone]), ...(always ? [`always(may(${always[1]})) :- ${always[2]}`] : [])];
+  // *Always* says *always except when it rains* too (restrictors.md#always-hual).
+  const listed = /^always\((except\(.*\))\) :- (.*)$/.exec(rule);
+  const said = [rule, ...(everyone === rule ? [] : [everyone]), ...(listed ? [`always(${splitAtom(listed[1]!).args[0]}) :- ${listed[2]}`] : []), ...(always ? [`always(may(${always[1]})) :- ${always[2]}`] : [])];
   const states = (id: string): boolean => said.some((r) => statesRule(id, r));
   const statesRule = (id: string, asked: string): boolean => {
     const name = JSON.stringify(id);

@@ -13,6 +13,7 @@ import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
+import { phraseHookOf } from "./value.js";
 import { assertNever } from "../assert.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
@@ -337,9 +338,13 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   const v = restrictor.values;
   // R4d-6 (restrictors.md#only-when-never-hal): an occasion clause (`huxal blarl …`) is listed, in the marker's data.
   const occasion = restrictor.hosted?.kind === "clause" ? restrictor.hosted : undefined;
-  const listed = !!restrictor.occasions?.length || !!occasion;
+  const stand = occasion ? reading.links.find((l) => l.kind === "standIn" && l.to === occasion.reading.id) : undefined;
+  const clause: Detail[] = occasion && stand ? [{ kind: "occasion", construction: stand.key, key: stand.key, anchor: stand.anchor, words: stand.words, values: {}, hosted: occasion }] : [];
+  const after = exceptedOccasion(reading.claim, restrictor);
+  const listed = !!restrictor.occasions?.length || !!occasion || !!after.length;
   const always = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
-  const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete;
+  // *Never except at night* leaves the night open, which no marker says (hooks.md#except-ul).
+  const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   const margin = restrictorMargin(restrictor);
@@ -377,7 +382,10 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
   if (usually) {
     open(tr, ctx, h.text, [], "huam");
-  } else restrictorMark(tr, reading, ctx, h, always, listed, occasion);
+  } else {
+    const occasions = [...(restrictor.occasions ?? []), ...clause, ...after.slice(1)];
+    restrictorMark(tr, reading, ctx, h, always, occasions, [...occasions, ...after]);
+  }
   // R4b-14 (restrictors.md#always-hual): `hual` marks its act against the zone, the marker too; `hal` has no event to mark.
   if (zone && always) {
     tr.rule(ctx, `against(${h.text},${zone.term})`, []);
@@ -387,18 +395,37 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   return true;
 }
 
-/** `hual` / `hal`'s row 15 rule, unless the occasions are listed, and its marker, inside a holder's view wrapped too. */
-function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, listed: boolean, occasion: Extract<Term, { kind: "clause" }> | undefined): void {
+/**
+ * The occasion an exception after `hual` names (`zazozon vowurol hual ul hanurul.`, *always except at night*;
+ * hooks.md#except-ul): the hook and the `/h/` word after it, which say what `hanurul hual` does.
+ */
+function exceptedOccasion(claim: Claim, restrictor: Frame): Detail[] {
+  const i = claim.details.findIndex((d) => phraseHookOf(d) === "except" && !d.hosted && d.words[0]?.at === (restrictor.words[0]?.at ?? NaN) + 1);
+  const next = i < 0 ? undefined : claim.details[i + 1];
+  return next?.kind === "adverb" ? [claim.details[i]!, next] : [];
+}
+
+/**
+ * `hual` / `hal`'s row 15 rule and its marker, inside a holder's view wrapped too. With occasions listed the marker
+ * holds the claim without them, `except(T, O)`: *always* but at O, *never* but at O. There is always another time, so
+ * *only when it rains* clashes with *always* and with *never*, and *always except when it rains* with *never*. The
+ * clashes are written outside a view only, since `fits` relates bare terms.
+ */
+function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, occasions: readonly Detail[], listed: readonly Detail[]): void {
   const wrap = (t: string): string => tr.w(ctx, t);
-  if (!listed) tr.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
-  const stand = occasion ? reading.links.find((l) => l.kind === "standIn" && l.to === occasion.reading.id) : undefined;
-  let marked = h.text;
-  if (occasion && stand) {
-    const mark: Detail = { kind: "occasion", construction: stand.key, key: stand.key, anchor: stand.anchor, words: stand.words, values: {}, hosted: occasion };
-    marked = tr.claim({ ...h.claim, details: [...h.claim.details, mark] }, ctx);
+  if (!listed.length) {
+    tr.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
+    return tr.fromRow(ctx, 15, { when: always ? "hualMark" : "halMark", values: { T: h.text }, wrap });
   }
-  // The marker: row 38's when an occasion clause stands in, else row 15's.
-  tr.fromRow(ctx, occasion && stand ? 38 : 15, { when: always ? "hualMark" : "halMark", values: { T: marked }, wrap });
+  const claim = { ...h.claim, details: h.claim.details.filter((d) => !listed.includes(d)) };
+  const T = tr.claim(claim, ctx);
+  const O = `w(${occasions.map((d) => tr.detail(d, ctx)).join(",")})`;
+  const row = listed.some((d) => d.hosted?.kind === "clause") ? 38 : 15;
+  tr.write(...listed);
+  tr.fromRow(ctx, row, { when: always ? "hualListed" : "halListed", values: { T, O }, wrap });
+  if (ctx.wrap) return;
+  tr.fromRow(ctx, 15, { when: always ? "hualListedClash" : "halListedClash", values: { T, O } });
+  poolClaim(tr, reading, T, claim, -1);
 }
 
 /**

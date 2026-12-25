@@ -17,6 +17,7 @@ import { type Translator } from "./translate.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
+import { termWords } from "./translate-dropped.js";
 import { readingFrames } from "./translate-frames.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
@@ -72,11 +73,28 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
       const t = r.claim.roles[role];
       for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
         const x = throughAntecedent(m);
-        if (x.kind === "thing" && x.named) out.push(name(x.root));
+        if (x.kind !== "thing" || !x.named) continue;
+        out.push(name(x.root));
+        // The log names them, though a sentence that only names them claims nothing (namesException), so *everyone* asks of them.
+        tr.individuals.set(name(x.root), x);
       }
     }
   }
   return out;
+}
+
+/**
+ * Whether a reading only names an exception (`zual vowurol. ul zazozon.`): a short sentence after `ul` or `um` whose verb
+ * or predicate is the sentence before's own words. It takes out whom it names, and says nothing of them (hooks.md#except-ul:
+ * "Whether it also holds for B is left open, so if you mean that it doesn't, say that too").
+ */
+export function namesException(tr: Translator, reading: Reading): boolean {
+  const hook = reading.links.find((l) => discourseHook(l) && !!l.to && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""));
+  const prior = hook?.to ? tr.byId.get(hook.to)?.claim : undefined;
+  if (!prior) return false;
+  const heads = (claim: Claim) => [claim.verb, ...claim.predicate].flatMap((t) => (t ? termWords(t) : []));
+  const [own, before] = [heads(reading.claim), new Set(heads(prior))];
+  return own.length > 0 && own.every((w) => before.has(w));
 }
 
 // ── Who *you* is ────────────────────────────────────────────────────────────

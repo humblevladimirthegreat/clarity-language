@@ -543,7 +543,7 @@ export const grammar = {
           title: "*Except* keeps the claim before it, minus the members it names (R4d decision O-3)",
           keys: "`edge:hook` (link) on `ul`, `um` (job `except`, `exceptOpen`: the rows whose `solve` is the function `excepted`), with the reader's `to`",
           anchors: "`hooks.md#discourse-hooks`",
-          program: "Row 1 on the body; the hook goes to the notes. Each named individual in a role of the exception whose role in the `to` reading is a universal or a list (rows 8, 10) is skipped there: the universal or member rule takes `X != M` (`holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on(Id).`), the template, member and universal-hinge terms skip M. The two never clash through M. With a first mention in that role (`zuvayal vowurol. ul zalazun vowurol vul.`) nothing is skipped, and the exception's own claim answers",
+          program: "Row 1 on the body; the hook goes to the notes. Each named individual in a role of the exception whose role in the `to` reading is a universal or a list (rows 8, 10) is skipped there: the universal or member rule takes `X != M` (`holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on(Id).`), the template, member and universal-hinge terms skip M. The two never clash through M. With a first mention in that role (`zuvayal vowurol. ul zalazun vowurol vul.`) nothing is skipped, and the exception's own claim answers. A sentence that only names its exception (`zual vowurol. ul zazozon.`) claims nothing of them, since its verb is the sentence before's (`namesException`)",
         },
       },
       truth: [

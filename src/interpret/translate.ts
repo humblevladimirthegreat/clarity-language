@@ -37,7 +37,7 @@ import { isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.j
 import { readingFrames } from "./translate-frames.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
-import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
+import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, only, zoneParts } from "./translate-holder.js";
@@ -51,6 +51,7 @@ import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone } from "./translate-closed.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
+import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
@@ -152,7 +153,7 @@ export type Zone = Exclude<ReturnType<typeof zoneOf>, Why>;
 /** What the body writes each head's rule with ({@link Translator.headRules}). */
 export type HeadShape = { open: boolean; list: Term | undefined; row?: UniversalSet["row"] | undefined; leftovers?: readonly string[] | undefined; kind?: string | undefined; too?: SetVariable | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
 /** One reading as `reading` checked it, for the steps that write it (`claimReading`, `closeReading`). */
-type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[] };
+type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[]; /** What its hooks between phrases claim beside it (row 99). */ hooked: readonly HookedClaim[] };
 
 
 /** Where a member list sits in its claim: its role or predicate place, or the kind of the place detail that hosts it. */
@@ -177,6 +178,8 @@ export class Translator {
   /** Each verb a claim is written with, by its functor, and the closed verb lists that deny the others. */
   readonly verbs = new Map<string, Term>();
   readonly closedVerbs: ClosedVerb[] = [];
+  /** Each phrase a hook adds beside another of its role (row 99), with what tells its constant's place from that one's. */
+  readonly beside = new Map<Term, string>();
   /** The reading and id each noun written as its kind with details was first written in ({@link described}). */
   readonly homes = new Map<Term, Pick<Ctx, "reading" | "id">>();
   /** O-2: the readings a withdrawing hook took back, whose `on(Id)` facts finish() drops. */
@@ -320,6 +323,7 @@ export class Translator {
     if (sub) return sub.text;
     const known = this.consts.get(t);
     if (known) return known;
+    place += this.beside.get(t) ?? "";
     switch (t.kind) {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
@@ -485,7 +489,9 @@ export class Translator {
   }
 
   detail(detail: Detail, ctx: Ctx): string {
-    for (const part of [detail, ...(detail.frames ?? [])]) this.wrote.add(part);
+    // A hook that brings claims of its own is written by them (row 99): as a detail of the claim it says nothing of its B.
+    if (!bringsClaims(detail)) this.wrote.add(detail);
+    for (const f of detail.frames ?? []) this.wrote.add(f);
     const number = detailNumber(detail);
     // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`, by its plain word
     // (`dogozel guzemexal` and `dogozel wodaxal guzemel` write `able(open, "guzemel")`).
@@ -743,6 +749,10 @@ export class Translator {
     if (lone) return loneSakeRow(this, reading, lone);
     // R4d-1: a topic word alone writes nothing; R4d-2, R4d-3: a bare polar word claims only its verdict, if any.
     if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) return this.talkReading(reading, acts, talk);
+    if (namesException(this, reading)) {
+      this.use(...reading.frames.filter((f) => f.key === "slot:newMember"));
+      return this.talkReading(reading, acts, talk);
+    }
     this.framedReading(reading, acts, talk);
   }
 
@@ -791,7 +801,16 @@ export class Translator {
       const likely = this.likely(frames.likely, ctx);
       if (likely !== true) return this.leave(reading, likely);
     }
-    this.claimReading({ reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional, askers });
+    // Row 99: with a hook between two phrases the reading makes the first of its claims, and the others beside it.
+    const said = reading.claim;
+    const [first, ...hooked] = hookedClaims(this, reading, frames, ctx) ?? [];
+    if (first) reading.claim = first.claim;
+    ctx.marks = first?.marks;
+    try {
+      this.claimReading({ reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional, askers, hooked });
+    } finally {
+      reading.claim = said;
+    }
   }
 
   /** A reading's new-member frames are used, and what each brings in (a list's members too) joins `newMembers`. */
@@ -870,6 +889,19 @@ export class Translator {
       done = this.body(reading, withoutUsual(frames, usual), ctx, r.mayOver);
       // Rules 6 and 7: each further say word wraps the same claim with its own say term, as a lone say word does.
       for (const say of ctx.says ?? []) if (done === true) done = this.body(reading, frames, { ...ctx, wrap: say }, r.mayOver);
+      const mark = (marks: readonly string[] | undefined): void => {
+        for (const m of new Set(marks)) this.rule(ctx, this.w(ctx, `${m}(${this.claim(reading.claim, ctx)})`), []);
+      };
+      if (done === true) mark(ctx.marks);
+      if (r.hooked.length) {
+        const first = reading.claim;
+        for (const { claim, denied, marks } of r.hooked) if (done === true) {
+          reading.claim = claim;
+          mark(marks);
+          done = this.body(reading, frames, { ...ctx, subst: new Map(), ...(denied ? { deny: true, asserted: false } : {}) }, r.mayOver);
+        }
+        reading.claim = first;
+      }
       if (done === true && during) duringRules(this, during, this.claim(reading.claim, ctx), ctx);
     } finally {
       reading.claim.details = details;
@@ -930,7 +962,7 @@ export class Translator {
     else if (carriedNotional && this.used.has(carriedNotional)) this.notes.push({ reading: reading.id, frame: { ...carriedNotional, construction: carriedNotional.key } });
     talk.used.forEach((l) => this.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
     // R4d decision O-1: a plain claim keeps its term for a later *therefore*.
-    const plain = bareFrames(frames, ctx) && !ctx.choice && bare && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
+    const plain = bareFrames(frames, ctx) && !ctx.choice && bare && !r.hooked.length && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
     if (plain) this.plainTerms.set(reading.id, this.claim(existenceClaim(reading) ?? reading.claim, ctx));
     talkRules(this, reading, talk, r.out);
     this.readings.push(reading.id);

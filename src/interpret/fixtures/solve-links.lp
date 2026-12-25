@@ -320,8 +320,24 @@ holds(eruvo(z(alazu))) :- on("t:21.0").
 fired("t:21.0",eruvo(z(alazu))) :- on("t:21.0").
 % t:21.1
 on("t:21.1").
-never(eba(z(listener(24)),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))) :- on("t:21.1").
-fired("t:21.1",never(eba(z(listener(24)),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- on("t:21.1").
+never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))) :- on("t:21.1").
+fired("t:21.1",never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- on("t:21.1").
+clash(never(eba(z(listener(24))))) :- never(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+fired("t:21.1",never(eba(z(listener(24))))) :- never(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",never(eba(z(listener(24)))),never(eba(z(listener(24))))) :- never(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",never(eba(z(listener(24)))),never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- never(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+clash(never(P)) :- never(P), fits(P,eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+fired("t:21.1",never(P)) :- never(P), fits(P,eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",never(P),never(P)) :- never(P), fits(P,eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",never(P),never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- never(P), fits(P,eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+clash(always(eba(z(listener(24))))) :- always(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+fired("t:21.1",always(eba(z(listener(24))))) :- always(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",always(eba(z(listener(24)))),always(eba(z(listener(24))))) :- always(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",always(eba(z(listener(24)))),never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- always(eba(z(listener(24)))), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+clash(always(P)) :- always(P), fits(eba(z(listener(24))),P), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+fired("t:21.1",always(P)) :- always(P), fits(eba(z(listener(24))),P), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",always(P),always(P)) :- always(P), fits(eba(z(listener(24))),P), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
+used("t:21.1",always(P),never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w))))) :- always(P), fits(eba(z(listener(24))),P), never(except(eba(z(listener(24))),w(dt("lexReading:standIn","blarl",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))), on("t:21.1").
 % t:21.2
 on("t:21.2").
 holds(ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))) :- on("t:21.2").

@@ -16,16 +16,6 @@ export type Known = {
 };
 
 export const KNOWN: readonly Known[] = [
-  { says: "{A} el {B} {P}.", where: "asked", wrong: [{ count: "no", solver: "unknown", cases: 48 }, { count: "yes", solver: "no", cases: 4 }, { count: "unknown", solver: "no", cases: 15 }], line: { said: "zazozon vowurol.", asked: "zazozon el zalazun vowurol." } },
-  { says: "{A} {P} el {Q}.", where: "asked", wrong: [{ count: "yes", solver: "no", cases: 3 }, { count: "no", solver: "unknown", cases: 48 }, { count: "unknown", solver: "no", cases: 16 }], line: { said: "zazozon vowurol.", asked: "zazozon vowurol el vozuyel." } },
-  { says: "{A} el {B} {P}.", where: "said", wrong: [{ count: "no", solver: "unknown", cases: 38 }, { count: "unknown", solver: "no", cases: 16 }, { count: "no", solver: "yes", cases: 2 }, { count: "yes", solver: "unknown", cases: 10 }, { count: "yes", solver: "no", cases: 2 }, { count: "unknown", solver: "yes", cases: 2 }], line: { said: "zazozon el zalazun vowurol.", asked: "zazozon vowurol." } },
-  { says: "{A} {P} el {Q}.", where: "said", wrong: [{ count: "no", solver: "unknown", cases: 39 }, { count: "unknown", solver: "no", cases: 16 }, { count: "no", solver: "yes", cases: 2 }, { count: "yes", solver: "unknown", cases: 10 }, { count: "yes", solver: "no", cases: 2 }, { count: "unknown", solver: "yes", cases: 2 }], line: { said: "zazozon vowurol el vozuyel.", asked: "zazozon vowurol." } },
-  { says: "zual {P}. ul {A}.", where: "said", wrong: [{ count: "unknown", solver: "no", cases: 11 }, { count: "unknown", solver: "yes", cases: 6 }, { count: "no", solver: "unknown", cases: 3 }], line: { said: "zual vowurol. ul zazozon.", asked: "zazozon vowurol." } },
-  { says: "zual {K} {P}. ul {A}.", where: "said", wrong: [{ count: "unknown", solver: "no", cases: 15 }, { count: "unknown", solver: "yes", cases: 4 }], line: { said: "zual gebayol vowurol. ul zazozon.", asked: "zazozon vowurol." } },
-  { says: "{A} {P} {T} hal.", where: "said", wrong: [{ count: "no", solver: "unknown", cases: 3 }], line: { said: "zazozon vowurol herulal hal.", asked: "zazozon vowurol hal." } },
-  { says: "{A} {P} {T} hal.", where: "asked", wrong: [{ count: "no", solver: "unknown", cases: 3 }], line: { said: "zazozon vowurol hal.", asked: "zazozon vowurol herulal hal." } },
-  { says: "{A} {P} {T} hual.", where: "asked", wrong: [{ count: "no", solver: "unknown", cases: 2 }, { count: "yes", solver: "unknown", cases: 1 }], line: { said: "zazozon vowurol hal.", asked: "zazozon vowurol herulal hual." } },
-  { says: "{A} {P} {T} hual.", where: "said", wrong: [{ count: "no", solver: "unknown", cases: 2 }], line: { said: "zazozon vowurol herulal hual.", asked: "zazozon vowurol hal." } },
 ];
 
 /** Whether a mark covers a difference. */
