@@ -13934,3 +13934,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
+
+### OPT-214 End the last building cluster with the landing and the closing text
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `885fd0d18`, `tips-from_solver-truth-pairs.md` #1
+- **Cause:** in `solver-truth-pairs` P1's map made the epic's paragraph, the last checks and the landing a cluster of their own, and P2, past the context threshold as the cluster before it ended, could start no new cluster, so a third phase ran for 3 added lines (medium confidence)
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: the landing and the story's closing text end the last cluster that builds something)
+- **Expected:** about 200k weighted tokens and 16 critical-path minutes per run that would hand off only its closing text
+- **Watch:** runs of two phases or more: whether a map or a handoff's *Clusters left* holds a cluster of only the landing or the story's closing text, and whether a phase ran for it alone
+- **Harm:** an owner past the context warning that starts building work of another cluster as closing text, or an epic's line written before the work it describes holds
+- **Probe:** `phase-owner: report /only the landing/i`
+- **Status:** trial
+- **Runs:**
