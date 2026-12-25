@@ -20,10 +20,19 @@ const HOOKS: Record<string, string> = {
   "deny-pattern-kill": "git status",
   "grant-run-queue": "git status",
   "inject-run-story-session": "git status",
+  "deny-stdin-read": "cat <<< x",
+  "procedure-at-edit": "git status",
+  "context-threshold": "git status",
+  "count-calls": "git status",
+  "deny-prettier": "git status",
+  "guard-long-output": "git status",
+  "guard-wait-loop": "git status",
+  "guard-worktree-cd": "git status",
+  "nudge-read-before-edit": "git status",
 };
 
 /** The hooks that read no command from a lone `npm ci`, and so leave it to the others, through a link too. */
-const PASSES_NPM_CI = new Set(["deny-merge-main"]);
+const PASSES_NPM_CI = new Set(["deny-merge-main", "deny-stdin-read"]);
 
 type Run = { status: number | null; stdout: string; stderr: string };
 
@@ -38,7 +47,7 @@ function run(hook: string, input: object): Promise<Run> {
     child.stderr.on("data", (chunk) => (out.stderr += chunk));
     child.on("error", reject);
     child.on("close", (status) => resolve({ status, ...out }));
-    child.stdin.end(JSON.stringify({ session_id: "s1", hook_event_name: "PreToolUse", ...input }));
+    child.stdin.end(JSON.stringify({ session_id: "s1", agent_id: "a1", hook_event_name: "PreToolUse", ...input }));
   });
 }
 
