@@ -81,6 +81,10 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P}. {B} {A:v:r}.", line: 82, truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "involves", who: "A", claim: { does: "P", who: "B" } }] }, cite: { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "English uses a longer phrase for this (*do the same with him*, *of that kind*) instead of *he* / *him*." } },
+        { says: "{A} {P}. {B} {P:g:r}.", line: 83, truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { fact: "underWay", claim: { does: "P", who: "B" } }] }, cite: { anchor: "predication.md#in-progress", quote: "On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },

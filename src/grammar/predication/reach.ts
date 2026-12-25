@@ -22,6 +22,9 @@ export const grammar = {
           program: "Where the root's kind `K` is written, write the kind the word is built as: `rc(V, K)` for a label's reach V (`zalazun gonumuthal.`: `isa(alazu,rc(a,onumu))`), `rw(P, V, K)` for a role word's part P and reach V (`dwuduvuvul`: `rw(d,u,uvuvu)`), with `able(A)` for its ability, and `bw(.., K)` for a hook prefix or an anchor; a verb so built is `act(rc(V, K), ..)`. No rule relates two builds of one root: `match()` does. A label on `/ɡ/`, `/h/` or a verb that holds in one scene, one relationship or a practiced role says the plain label, a type says it on a verb alone, and the plain label says no reach. A role word of a practice or toward one person says the same word on `u`",
         },
       },
+      truth: [
+        { says: "{A} {P:v:thul}.", truth: { all: [{ does: "P", who: "A" }, { fact: "thisOnce", claim: { does: "P", who: "A" } }] }, cite: { anchor: "label-seams.md#reach-vowels", quote: "The word keeps its usual role letter, so a label on `/ɡ/` is still *is ADJ*, and a verb is still the verb." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "label-seams.md#reach-vowels", quote: "The reach vowel says how much of a person's scenes a label such as *angry* covers, where a scene is one situation the person is in." },

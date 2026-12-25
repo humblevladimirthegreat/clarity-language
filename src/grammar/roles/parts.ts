@@ -134,6 +134,9 @@ export const grammar = {
           program: "The role's term is the quality, `filled(E, P)` as in row 96, with the reach vowel after it for any but `u` (`zazozon veruvol. zahelan dwuger vayebel.`: `ayebe(z(ahela),d(filled(\"t:0.0\",g)))`). A `g` pointer is bound to the participant whose state it is, and `E` is the event that participant is in. So the state is never the person, nor the way the event. A pointer to a word the clause has (`dwuher` after `hadurom`) is that word. Another one, on `-l` (`dwuhel` *another way*), is a constant of its own, `pro(E, Word)`, which nothing else fits",
         },
       },
+      truth: [
+        { says: "{A} {P}. {B} dwuher {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "toManner", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }, { open: { does: "Q", who: "B", to: "A" } }] }, cite: { anchor: "role-parts.md#content-of-the-event", quote: "If that clause named no manner word, `dwuher` is the event's own manner: how walking went, unnamed." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
@@ -154,6 +157,9 @@ export const grammar = {
       summary: "pointer to the resulting state",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       solve: { fn: "Translator.term" },
+      truth: [
+        { says: "{A} {P}. {B} dwuger {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "toState", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }, { open: { does: "Q", who: "B", to: "A" } }] }, cite: { anchor: "role-parts.md#content-of-the-event", quote: "A `g` pointer is the `/d/` participant's state when the event has one, and the `/z/` participant's otherwise." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
@@ -174,6 +180,9 @@ export const grammar = {
       summary: "pointer to the stance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       solve: { fn: "Translator.term" },
+      truth: [
+        { says: "{A} {P}. {B} dwuther {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "toReason", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }, { open: { does: "Q", who: "B", to: "A" } }] }, cite: { anchor: "role-parts.md#content-of-the-event", quote: "With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
@@ -193,6 +202,9 @@ export const grammar = {
       summary: "pointer to the extent",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       solve: { fn: "Translator.term" },
+      truth: [
+        { says: "{A} {P}. {B} dwuwer {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "toExtent", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }, { open: { does: "Q", who: "B", to: "A" } }] }, cite: { anchor: "role-parts.md#content-of-the-event", quote: "`w` always reads the event's own extent: a `/w/` word grades the next adjective, never the event, so `dwuwer` is *that much*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },

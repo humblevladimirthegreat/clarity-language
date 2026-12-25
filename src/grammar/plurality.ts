@@ -301,6 +301,9 @@ export const grammar = {
           program: "`holds(isa(ls(Id, z), K)) :- on(Id).` (`zobonol zadorol zal garolemx.`): the list as one unit, with no `member` facts and no `isa` per member, as row 11 for a collective verb",
         },
       },
+      truth: [
+        { says: "{A} {B} zal {K}x.", truth: { all: [{ fact: "together", claim: { all: [{ isA: "K", who: "A" }, { isA: "K", who: "B" }] } }, { fact: "together", claim: { all: [{ isA: "K", who: "B" }, { isA: "K", who: "A" }] } }] }, cite: { anchor: "collectives.md#adjectives-g", quote: "With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "collectives.md#adjectives-g", quote: "With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*." },
@@ -342,6 +345,10 @@ export const grammar = {
             "A derived claim M holds wherever the claim's own term T does, as row 76's do. After a joined subject of names, with a verb and no object: `hewul` (`zazozon zalazun zahelan zal vayebel hewul.`) gives, for each ordered pair A ≠ B, M the clause with A as its subject and B as its object, without the word (`zazozon dalazun vayebel.`); `hewum` gives the same for two members (`zazozon zalazun zal vayebel hewum.`) and no pair for three or more, whose claim keeps the word in its term. Not written under a denial, a universal, a holder's view or a say word, or for a rank list or a verb join",
         },
       },
+      truth: [
+        { says: "{A} {B} zam {P} hewum.", truth: { all: [{ does: "P", who: "A", to: "B" }, { does: "P", who: "B", to: "A" }] }, cite: { anchor: "collectives.md#reciprocal", quote: "`-m` is the everyday *each other* / *one another*, where it only has to go both ways in general." } },
+        { says: "{A} {B} zam {P} hewul.", truth: { all: [{ does: "P", who: "A", to: "B" }, { does: "P", who: "B", to: "A" }] }, cite: { anchor: "collectives.md#reciprocal", quote: "With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "collectives.md#reciprocal", quote: "For *each other*, join the people in `/z/` and add **`hewum`** after the verb." },
@@ -419,6 +426,9 @@ export const grammar = {
           program: "The claim is written with the speaker's own term in the place of *we*, by the row that writes it with `zuwen`, and `may(T)` stands beside it, `T` the claim with *we* as `zayan` writes it (`zayam vowurol.`, said by `a` to Azozon: `owuro(z(sp(\"a\")))` and `may(owuro(z(we(azozo,sp(\"a\")))))`). So *do I walk?* is *yes* and *do we walk?* is *unknown*. A denied claim is denied of the speaker, `neg(T)` in both. In a question the word is `zayan`. Left, as `noRow word:softWe`: the word beside a frame other than MAY, under a holder or a say word, and in a sentence that is a term (after `darl`, in an *or* sentence)",
         },
       },
+      truth: [
+        { says: "zayam {P}.", truth: { does: "P", who: "S" }, cite: { anchor: "collectives.md#addressing-several-people", quote: "It's a claim about you and a guess about the listener: you do walk, and whether they walk too stays open." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "collectives.md#addressing-several-people", quote: "It's a claim about you and a guess about the listener: you do walk, and whether they walk too stays open." },

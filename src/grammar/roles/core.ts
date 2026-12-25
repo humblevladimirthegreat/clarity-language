@@ -20,6 +20,9 @@ export const grammar = {
       // `-n` names no one: like `-l` and `-m` it is any such participant (`ywozebebun` calls the doctor).
       reads: { class: "label", classKey: "xFamily:role", named: false },
       solve: { fn: "builtKind" },
+      truth: [
+        { says: "{A} {P}. zwuz{P::r} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, cite: { anchor: "roles.md#the-extra-b-party-b", quote: "`-r` points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*; with nothing earlier to match, it names the participant of an event the listener already knows." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "roles.md#role-compounds", quote: "Ageben builds that name as one content word, a **role compound**, which you can use as a participant." },
