@@ -356,7 +356,8 @@ export const WARNINGS = [
     applies: (path) => /^src\/(?:interpret|truth-check)\/.*(?<!\.test)\.ts$/.test(path),
     text:
       "interpret-tests: before the cluster's first scoped verify, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts " +
-      "src/interpret/solve-fns.test.ts` (about 15 s) and the test file beside each other file you changed. A new translation-table row also raises " +
+      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts` (about 15 s) and the test file beside each other file you changed; before " +
+      "each commit, `npm run -s lint:inventory-sides` (about 10 s); and once before the full `verify`, `src/grammar/claims-solved.test.ts` (about 100 s). A new translation-table row also raises " +
       "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` may import one call of the solver (in `ask.ts`) and no more. " +
       "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait " +
       "for the baseline or a check, since it takes no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground. In a phase after " +

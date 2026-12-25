@@ -307,7 +307,9 @@ describe("procedure-at-edit", () => {
     assert.ok(warning.applies("src/truth-check/ask.ts"));
     assert.ok(!warning.applies("src/interpret/solve-fns.test.ts"));
     assert.ok(!warning.applies("src/realize/realize.ts"));
-    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts`/);
+    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts`/);
+    assert.match(warning.text, /before each commit, `npm run -s lint:inventory-sides`/);
+    assert.match(warning.text, /once before the full `verify`, `src\/grammar\/claims-solved\.test\.ts`/);
     const key = "warning:interpret-tests";
     const call = { root: repoRoot, edits: ["src/interpret/translate-speech-acts.ts"], runs: [] };
     assert.ok(warningsFor(call, new Set()).keys.includes(key));
