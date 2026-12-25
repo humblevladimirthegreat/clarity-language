@@ -156,6 +156,18 @@ export const WARNINGS = [
       "output to compare. A batch on a cold worktree is not comparable.",
   },
   {
+    id: "start-baseline",
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const run = npmCall(c);
+        return run?.script === "verify" && run.args.includes("--baseline") && run.args.includes("--snapshot");
+      }),
+    text:
+      "start-baseline: the baseline builds a snapshot, so work on while it builds: edit, commit, and run scripts, `build-job-reads`, " +
+      "`npm run typecheck`, `npm test -- FILE` and timings that compare user CPU in pairs run in turn (hold back a comparison of wall time). " +
+      "Run `npm run verify -- --wait` only when the next call is a scoped check, `engine-diff -- --diff` or the full `verify`.",
+  },
+  {
     id: "store",
     applies: (path) => path === STORE_SCHEMAS,
     text:

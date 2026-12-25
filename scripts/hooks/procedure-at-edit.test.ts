@@ -461,6 +461,24 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due("grep -rn TIMEFORMAT scripts"), [], "a search for the name is no batch");
   });
 
+  it("warns once at the start baseline's snapshot what to do while it builds, not at a wait or a scoped check", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:start-baseline";
+    const start = "npm run verify -- --baseline --reuse --snapshot";
+    assert.deepEqual(due(start), [key]);
+    assert.deepEqual(due(`${start} --harness`), [key]);
+    assert.deepEqual(due(start, new Set([key])), []);
+    assert.deepEqual(due("npm run verify -- --baseline --reuse"), [], "with no snapshot it builds the working tree");
+    assert.deepEqual(due("npm run verify -- --wait"), []);
+    assert.deepEqual(due("npm run verify -- --changed"), []);
+    assert.deepEqual(due(`echo '${start}'`), [], "quoted text is no call");
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "start-baseline");
+    assert.match(warning.text, /Run `npm run verify -- --wait` only when the next call is a scoped check/);
+  });
+
   it("warns once at the first reading.mjs probe, before any edit, which names are safe", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
