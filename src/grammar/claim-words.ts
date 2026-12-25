@@ -243,8 +243,18 @@ export function wordPool(options: PoolOptions, roles?: readonly Pos[]): PoolWord
   return out;
 }
 
-/** A word read alone, or undefined for text that is no word of the dictionary, or a word no sentence takes: one that breaks a rule on its own, whatever its place (a retired root in its old role, an ending it has no reading for). A hooked join is read as one after a hook when it needs to be. */
+const readWords = new WeakMap<ClassifyTables, Map<string, LexWord | undefined>>();
+
+/** A word read alone ({@link readAlone}); read once per tables object, since the picks that name a root each spell its words again. */
 function readWord(text: string, tables: ClassifyTables): LexWord | undefined {
+  const byText = readWords.get(tables) ?? new Map<string, LexWord | undefined>();
+  readWords.set(tables, byText);
+  if (!byText.has(text)) byText.set(text, readAlone(text, tables));
+  return byText.get(text);
+}
+
+/** A word read alone, or undefined for text that is no word of the dictionary, or a word no sentence takes: one that breaks a rule on its own, whatever its place (a retired root in its old role, an ending it has no reading for). A hooked join is read as one after a hook when it needs to be. */
+function readAlone(text: string, tables: ClassifyTables): LexWord | undefined {
   const word = unlessRejected(() => {
     const read = classify(parseWord(text, tables.wordParser), tables);
     enforceWord(read, tables, read.family.kind === "joinMarker" && read.family.hook !== undefined);
