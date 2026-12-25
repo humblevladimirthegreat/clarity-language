@@ -100,6 +100,8 @@ Some words add to a claim and change nothing the claim's term holds: when the ev
 - **Two times never clash.** LIVE writes `present` and MEMORY `past`, and `apart(Q, P)` keeps the clash rules from setting a claim of one time against a denial of the other. A reading with no channel may be of either time, so it clashes with both, and it answers no question about one.
 - **The middle of a scale writes no mark.** `-m` is what a speaker who is not sure uses, so a question on `-m` takes any of the three endings for a *yes*.
 - **A word that takes something back is no mark.** *Sort of*, an error bound, *almost* and the mention marker change what is claimed, so they are in the term, and `hedgeOf` (`src/interpret/value.ts`) names them for `match()`.
+- **A closed list no rule closes has a mark**, `closed(P)` at its place P: two lists paired by *respectively*, a hook's landmarks, a closed clause join. A question asks for it only where it follows. An open claim that is denied denies the closed one too, and what could be so could be all there is, so a *no* and `couldBe` pass it by.
+- **What a join's ending or vowel adds** is a mark too: `phrase` for a fixed phrase on `-n`, `rest` for the free choice `ue` leaves outside its items, and `elsewhere` for *somewhere other than X*.
 
 ## Encoding
 
@@ -107,6 +109,11 @@ Some words add to a claim and change nothing the claim's term holds: when the ev
 - **Denial is `holds(neg(T))`**, not `-holds(T)`: Clingo's strong negation forbids `holds(P), -holds(P)` in every world, so no `clash` atom could be derived.
 - **Readings.** Every translated reading gets a fact `on(Id)` and every rule carries its `on(Id)`, so a job re-solves without a reading by swapping the fact for a choice.
 - **A speaker is who their label names.** A turn's speaker whose label spells a name word (`ahelan`) is written as that name in a role is (`ahela`), so `ahelan: zuwen vowurol.` answers *does Ahelan walk?*, clashes with a later *Ahelan doesn't walk*, and a rule about *me* covers Ahelan. Any other label (`policy`, `a`, `Bea`) names no one and only keeps speakers apart, `sp("a")` (`speakerId`, `src/interpret/log.ts`).
+- **A closed list shuts out the rest.** A list on `-l` in a role, with every member named, denies the claim of each other named one, and one of verbs denies each other act of the log (`src/interpret/translate-closed.ts`). `else` and `elseact` stand for whoever and whatever the log does not name, so *everyone* and *nobody else* clash, and no answer lists them. A member that may be anyone (*a dog*) shuts nobody out, and the list keeps `only(T)` for a question that closes it too.
+- **Someone left unnamed.** A join on `-r` puts `ls(Id, P)` in the place P (`src/interpret/translate-unnamed.ts`). It is nobody the log names, and whoever its list does name is not it, so *someone else walks* says nothing of them. *One of these* (`oneOf`, `src/interpret/steps.ts`) is an *or* list that needs one of its items at least.
+- **Nobody and not just X.** A closed *and* with no items denies the claim of everyone. A denied list of one writes `neg(only(T))` and clashes only where X does it and everyone else is denied, so whether X does it stays open.
+- **A hook between two phrases** makes one claim for each phrase (row 99, `src/interpret/translate-phrase-hooks.ts`): both stand after *and also*, and after *instead* or *except* one of them is denied. Inside a term (a hinge, a say word, MAY, a denial) no row writes the hook, and it is reported dropped.
+- **Listed times.** *Always but at O* and *never but at O* are `always(except(T, O))` and `never(except(T, O))` (row 15), T the claim without the times. A bare `always(T)` holds the first for a question, since it leaves out no time.
 - **Provenance.** Each rule has a twin `fired(Id, C)` with the same body, and a `used(Id, C, Premise)` for each `holds` literal in its body, so *why* is a walk over the answer set from a conclusion back to the readings.
 - **Size.** The jobs refuse a program text too large for `clingo-wasm`, whose fixed WebAssembly stack the text is copied onto (`src/interpret/solve.test.ts`).
 
