@@ -13579,3 +13579,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /npm test -- [^;&]*(?:2>&1)?[^;&]*\|[^;]*&& git commit/`
 - **Status:** deferred: a later retro finds another commit joined to a piped check that had failed
 - **Runs:**
+
+### OPT-210 Warn at the start baseline what to do while it builds
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `5f01e929c`, `tips-from_lint-ageben-seed-lookahead.md` #2
+- **Cause:** in `lint-ageben-seed-lookahead` P1 the owner blocked 10.4 min in `verify -- --wait` (call 23) with C1's edits made, then recorded the job's reads, compared outputs, took timings, ran the named tests, the typecheck and the commit (calls 24 to 34), none of which needs the baseline; the wording of OPT-178 in `conducting.md` already said so and was not followed (medium confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `start-baseline` command warning, on `verify` with `--baseline` and `--snapshot`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 6.6 critical-path minutes per run whose owner has work left that does not need the baseline
+- **Watch:** phase owners that run `verify -- --wait` on the start baseline: whether the next call is a scoped check, `engine-diff -- --diff` or the full `verify`, or work that could have run during the wait
+- **Harm:** an owner that starts a scoped check or polls the log in place of `--wait` and loses the call to the Bash timeout, timings the build beside them made useless, or a test run beside the baseline that runs the machine short of memory
+- **Probe:** `phase-owner: bash /verify -- --wait/`
+- **Status:** trial
+- **Runs:**
