@@ -509,3 +509,4 @@ named(else).
 named(alazu).
 named(azozo).
 named(ahela).
+any(sp("a")).

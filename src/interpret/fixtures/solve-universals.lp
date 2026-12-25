@@ -207,4 +207,5 @@ named(alazu).
 named(ahela).
 named(lit("src/b.ts")).
 named(lit("src/a.ts")).
+any(sp("a")).
 named(lit("src")).

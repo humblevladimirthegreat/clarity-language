@@ -694,6 +694,7 @@ any(nm("t:6.0",d)).
 any(nm("t:6.1",z)).
 any(nm("t:16.0",z)).
 named(ahela).
+any(we(24)).
 any(nm("t:21.6",d)).
 any(nm("t:23.1",z)).
 any(nm("t:26.1",d)).
