@@ -50,6 +50,10 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P} thohem blarl {B} {Q}.", line: 5, truth: { if: { does: "Q", who: "B" }, then: { does: "P", who: "A" } }, cite: { anchor: "because-and-iff.md#choosing-a-hinge", quote: "With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun sleeps:" } },
+        { says: "zual {K} {P} thohem blarl {K:z:r} {Q}.", line: 22, truth: { every: "X", of: "K", holds: { if: { does: "Q", who: "X" }, then: { does: "P", who: "X" } } }, cite: { anchor: "universals-domains.md#not-every", quote: "In the sentence after a `blarl` on a general claim, a resume of the kind means the same member, one at a time: `zual gogozel vezuvel thohem blarl zogozer guzemel.` is *every cat sleeps if it is sleepy*, each cat with its own sleepiness." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "causation.md#if", quote: "Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**." },
@@ -127,6 +131,9 @@ export const grammar = {
           program: "The outcome is the existence claim `isa(nm(Id, z), K)`, the condition `isa(nm(Id, bl), K2)`, each matched as `zerulal.` is. *If*: row 5's term and forward rule, no back rule (the encoding has no denied existence term); *only if*: the term and the back rule only; *iff*: both. *Because* (`gahum`): row 10 with both `isa` claims and `cause(..)`. A name as the outcome (`zazozon gohem blerulal.`) stays left",
         },
       },
+      truth: [
+        { says: "{K:z} gohem {J:bl}.", truth: { if: { any: "X", of: "people", holds: { isA: "J", who: "X" } }, then: { any: "X", of: "people", holds: { isA: "K", who: "X" } } }, cite: { anchor: "causation.md#if", quote: "In the next example the noun names rain and the hinge says when there is rain, so a noun outcome reads *there is X if there is Y*." } },
+      ],
       status: "allowed",
       cite: [{ anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." }],
       agentText: [
@@ -158,6 +165,9 @@ export const grammar = {
           program: "`holds(onlyif(c(Id), o(Id))) :- on(Id).`, then `holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id).` and back, `holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).` A separate name, so a stated *needs* never answers a question about *enough*",
         },
       },
+      truth: [
+        { says: "{A} {P} thebem blarl {B} {Q}.", truth: { if: { does: "P", who: "A" }, then: { does: "Q", who: "B" } }, cite: { anchor: "causation.md#only-if", quote: "English *only if* (or *needs*) says the outcome can't hold without the condition." } },
+      ],
       status: "allowed",
       cite: [{ anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it rains*, which leaves open whether it's raining." }],
       agentText: [
@@ -213,6 +223,10 @@ export const grammar = {
           program: "`holds(iff(c(Id), o(Id))) :- on(Id).` and the rules of rows 5 and 6 with `holds(iff(c(Id), o(Id)))` in their body",
         },
       },
+      truth: [
+        { says: "{A} {P} thewum blarl {B} {Q}.", truth: { all: [{ if: { does: "Q", who: "B" }, then: { does: "P", who: "A" } }, { if: { does: "P", who: "A" }, then: { does: "Q", who: "B" } }] }, cite: { anchor: "because-and-iff.md#choosing-a-hinge", quote: "That rules out a walk while Alazun is awake, and it rules out Alazun asleep with no walk." } },
+        { says: "zual geyel {K} thewum blarl zeyer {Q}.", truth: { every: "X", of: "people", holds: { all: [{ if: { does: "Q", who: "X" }, then: { isA: "K", who: "X" } }, { if: { isA: "K", who: "X" }, then: { does: "Q", who: "X" } }] } }, cite: { anchor: "usually-vs-must.md#how-things-work", quote: "A **definition** works both ways: whatever has the property is that kind, and every member of the kind has it." } },
+      ],
       status: "allowed",
       cite: [{ anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` goes in the same place as `thohem`. It says the link runs both ways, and it doesn't claim the condition either:" }, { anchor: "usually-vs-must.md#how-things-work", quote: "A **definition** works both ways: whatever has the property is that kind, and every member of the kind has it. Write it on a closed fence with `thewum`, the hinge for *if and only if* ([choosing the hinge](/because-and-iff#choosing-a-hinge))." }],
       agentText: [
@@ -252,6 +266,11 @@ export const grammar = {
             program: "The clause is the plain claim, as row 1 writes it (`zalazun vezuyol thewom blazozon.`: `holds(ezuyo(z(alazu)))`), and row 100's mark names the causer, `make(azozo)`. CAUSE hosting a clause with no hinge, or beside any other frame, stays left",
           },
         },
+      ],
+      truth: [
+        { says: "{A} {P} thewom thahum blarl {B} {Q}.", line: 84, truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "reason", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }, { fact: "produces", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "cause.md#mechanism", quote: "The hinge still names the condition, and CAUSE says that condition is how the result is produced." } },
+        { says: "{A} {P} thewom thohem blarl {B} {Q}.", line: 84, truth: { if: { does: "Q", who: "B" }, then: { all: [{ does: "P", who: "A" }, { fact: "produces", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] } }, cite: { anchor: "cause.md#make", quote: "For *if Azozon speaks, that is what makes Alazun speak*, say what Azozon does after `blarl`: `zalazun vezuyol thewom thohem blarl zazozon vezuyol.`" } },
+        { says: "{A} {P} thewom {B:bl}.", line: 85, truth: { all: [{ does: "P", who: "A" }, { fact: "makes", who: "B", claim: { does: "P", who: "A" } }] }, cite: { anchor: "cause.md#make", quote: "In English *Azozon makes Alazun speak*, the subject is Azozon, who makes it happen, and Alazun does the speaking." } },
       ],
       status: "allowed",
       cite: [

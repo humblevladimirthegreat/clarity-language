@@ -20,6 +20,8 @@ export const FACTS = {
   reason: { of: ["from", "claim"], says: "the one claim is why the other holds" },
   against: { of: ["from", "claim"], says: "the one claim is an obstacle to the other" },
   makes: { of: ["who", "claim"], says: "the person makes the claim come about" },
+  produces: { of: ["from", "claim"], says: "the one claim is how the other comes about" },
+  during: { of: ["from", "claim"], says: "the one claim holds at the time of the other" },
   aim: { of: ["from", "claim"], says: "the speaker's aim for the one is that the other come about" },
 
   // What backs a claim, and whose it is (src/grammar/knowing/, src/grammar/residue/contrary.ts)

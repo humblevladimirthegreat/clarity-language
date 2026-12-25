@@ -29,6 +29,10 @@ export const grammar = {
           program: "Rows 5 to 7 and 10 with the noun as its kind K, matched as *there is K* (`zazozon vowurol thahum blerulal.`: `holds(erula)`, `holds(cause(erula, owuro(z(azozo))))`). A `bl-` name is the named event, as row 59's obstacle: the outcome and `cause(C, O)` with the name as C, and no claim that the name is there (`zazozon vowurol thahum blalazun.`: `holds(cause(alazu, owuro(z(azozo))))`)",
         },
       },
+      truth: [
+        { says: "{A} {P} thahum blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "reason", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "because-and-iff.md#choosing-a-hinge", quote: "With `thahum`, you state that Alazun sleeps and give it as the reason:" } },
+        { says: "{A} {P} thomam thahum blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { may: { fact: "reason", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } } }] }, cite: { anchor: "word-reach.md#earlier-covers-later", quote: "MAY right before a *because* or *although* hinge covers less than *text* order gives it: only the link, and not the two claims the hinge joins." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
@@ -89,6 +93,10 @@ export const grammar = {
           program: "`holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).` and the marker `holds(although(Cond, Out)) :- on(Id).`, your expectation that the obstacle `Cond` (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes it) would normally have stopped `Out`; no rule derives anything from the marker, and it clashes with nothing. *Even if … not* (`thezem thohem blurl`) has `although(neg(Cond), Out)`. A `bl-` name is the named one as `Cond` (`zazozon vowurol thezem blalazun.`: `although(alazu, owuro(z(azozo)))`), with no `holds(Cond)`, since no row claims that a name is there. A holder wraps all three wherever its seam word sits, as *Holders* row 1 does. MAY right before `thezem` (its frame marked `values.reach: \"expectation\"` in `copyScope`; the `stance.may` × `hinge.although` pair exception) hedges only the marker, as MAY right before *because* hedges only the link: `holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).`, the gate `{ maybe(Id) } :- on(Id).`, `holds(although(Cond, Out)) :- maybe(Id), on(Id).` and `holds(may(although(Cond, Out))) :- on(Id).`. MAY earlier in the clause (the second `stance.may` × `hinge.although` pair exception) covers the whole: the same gate takes `Out`, `Cond` and the marker, and each is also claimed as `may(..)`. *Even if*, `thezem` right before `thohem` on one condition (the `hinge.although` over `hinge.if` pair in hinge.ts), claims `Out` and the marker and not `Cond` (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`: `holds(owuro(z(azozo)))` and `holds(although(ezuve(z(alazu)), owuro(z(azozo))))`); under a holder or MAY it stays left. MAY after the hinge, MAY earlier in the clause beside a holder, a denied or universal claim, any other frame beside it, a carried holder and a say word after it stay left. A say word before `thezem` is row 5's `say` term over the whole, as data: `although(Cond, Out)` in it, or `evenif(Cond, Out)` for *even if*, with no part claimed (`zazozon vowurol hwovol thezem blerulal.`: `holds(say(rules,v,back,back,concrete,although(erula,owuro(z(azozo)))))`)",
         },
       },
+      truth: [
+        { says: "{A} {P} thezem blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "against", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "because-and-iff.md#unless-and-even-if", quote: "On its own, `thezem blarl` is *although*, and it takes the obstacle as a fact:" } },
+        { says: "{A} {P} thomam thezem blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { may: { fact: "against", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } } }] }, cite: { anchor: "contrary-to.md#contrary-to-holder", quote: "Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go." },
@@ -134,6 +142,9 @@ export const grammar = {
           program: "`holds(Out) :- on(Id).` and the marker `holds(aim(Out, Res)) :- on(Id).`, your own aim that the event `Out` bring about the outcome `Res`, the clause after `blarl`, which is not claimed (\"Unlike `thahum`, it does not claim the outcome happened\"; `zazozon vowurol thovam blarl zalazun vehohel.`: `holds(owuro(z(azozo)))` and `holds(aim(owuro(z(azozo)),ehohe(z(alazu))))`). After `blurl`, *so that … not*, the marker is `aim(Out, neg(Res))`. No rule derives anything from the marker, and it clashes with nothing. A `bl-` word in place of `blarl`, a question's blank, and what row 79 leaves stay left",
         },
       },
+      truth: [
+        { says: "{A} {P} thovam blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { fact: "aim", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }] }, cite: { anchor: "dependents.md#so-that", quote: "Unlike *because*, this doesn't claim the outcome happened." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*so that* is your own aim for the event" },
@@ -172,6 +183,9 @@ export const grammar = {
           program: "`holds(Out) :- on(Id).` and `holds(Res) :- on(Id).`, the event and the clause after `blarl`, with no marker, since *whereas* \"expects nothing either way\" (`zazozon vowurol hezem blarl zalazun vezuvel.`: `holds(owuro(z(azozo)))` and `holds(ezuve(z(alazu)))`). A `bl-` word in place of `blarl` and what row 79 leaves stay left",
         },
       },
+      truth: [
+        { says: "{A} {P} hezem blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }] }, cite: { anchor: "dependents.md#hinges", quote: "**Compare with:** *whereas* sets two facts side by side and expects nothing either way." } },
+      ],
       status: "allowed",
       cite: [{ anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." }],
       agentText: [
@@ -200,6 +214,9 @@ export const grammar = {
           program: "Row 1 on the claim without the hinge, row 1 on the content (inline; the next sentence writes its own), and the data `holds(while(E1, E2)) :- on(Id).` (`zazozon vozuyel herom blarl zalazun vowurol.`: `while(ozuye(z(azozo)), owuro(z(alazu)))`), kept apart from `cause`, on a plain claim with no list. The other time hinges' next-sentence link has no row",
         },
       },
+      truth: [
+        { says: "{A} {P} herom blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "during", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "dependents.md#time-hinges", quote: "*Before*, *after*, *while*, and *until* place this event in time relative to the `bl-` noun or, with `blarl`, to the next sentence." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
@@ -309,6 +326,9 @@ export const grammar = {
           program: "Row 10's terms with the event as the cause: `holds(Out) :- on(Id).`, `holds(Res) :- on(Id).` and `holds(cause(Out, Res)) :- on(Id).`, the result `Res` the clause after `blarl` (`zazozon vowurol hahom blarl zalazun veruvol.`: `holds(eruvo(z(alazu)))`, `holds(cause(owuro(z(azozo)), eruvo(z(alazu))))`) or a `bl-` noun as its kind, as row 21 writes a condition (`zazozon welazem gadamul hahom blezuvel.`: `holds(cause(isa(azozo, adamu), ezuve))`). A degree word stays on the event's term. Any other frame beside the hinge, a denial, an *or* list, a `bl-` name as the result and a result clause with frames of its own stay left",
         },
       },
+      truth: [
+        { says: "{A} {P} hahom blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "reason", from: { does: "P", who: "A" }, claim: { does: "Q", who: "B" } }] }, cite: { anchor: "more-hinges.md#result-hinge", quote: "Without one, `hahom` is a plain result in the same sentence: the first event led to the second, and the degree word, when you add it, says only that it did so by being *so much*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "more-hinges.md#result-hinge", quote: "Without one, `hahom` is a plain result in the same sentence: the first event led to the second, and the degree word, when you add it, says only that it did so by being *so much*." },
