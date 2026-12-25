@@ -227,6 +227,22 @@ describe("translate: a set join between clauses (joins.md#clause-joins)", () => 
     assert.equal(await ask([said], "zazozon vowurol."), "unknown");
   });
 
+  it("a first mention in an item is written as its kind, and brings no such thing in", async () => {
+    const neither = "zodozel vodozel xul zazozon vozuyel.";
+    assert.deepEqual(program(neither).left, []);
+    assert.equal(await ask([neither], `yel ${neither}`), "yes");
+    assert.equal(await ask([neither], "yel zazozon vozuyel."), "no");
+    assert.equal(await ask([neither], "yel zodozel vodozel."), "no");
+    assert.equal(await ask([`zahelan vowurol vul. ${neither}`], "yel zazozon vozuyel."), "no");
+    const either = "zodozel vodozel xel zazozon vozuyel.";
+    assert.deepEqual(program(either).left, []);
+    assert.equal(await ask([either], `yel ${either}`), "yes");
+    assert.equal(await ask([either], "yel zazozon vozuyel."), "unknown");
+    assert.equal(await ask([either, "zazozon vozuyel vul."], "yel zodozel vodozel."), "yes");
+    assert.equal(await ask([either, "zodozel vodozel."], "yel zazozon vozuyel."), "no");
+    assert.doesNotMatch(program(either).program, /(isa|nm)\(.*on\("t:0\.0"\)/);
+  });
+
   it("`xen` stays left", () => {
     assert.deepEqual(program("zazozon vowurol xen zazozor veruvol.").left.map((l) => l.construction), ["clauseJoin"]);
   });

@@ -440,12 +440,27 @@ export class Translator {
    * Row 1 (longer-chains.md): a plain `/ɡ/` adjective on a named thing in an asserted role is its property, written
    * as the verbless claim `isa(Name, Adj)` is, once per reading, and pooled as a first mention's kind is. In a held
    * clause it is the holder's, `view(H, isa(Name, Adj))` (holder.md#what-the-holder-covers), also under a say word in
-   * the view. Under a say word alone it describes the person and is no part of what is said, so it writes nothing.
+   * the view. Under a say word alone it describes the person and is no part of what is said, so it writes nothing. Whose
+   * it is (`zahelan godozel om blazozon.`, *Ahelan is Azozon's dog*) is its `detail(Name, D)`, which a set of
+   * Azozon's dogs takes as its premise.
    */
   namedAdjectives(t: Extract<Term, { kind: "thing" }>, text: string, ctx: Ctx): void {
     const view = ctx.asserted === "held" && ctx.wrap?.kind === "view" ? ctx.wrap.holder : undefined;
     if (ctx.asserted !== true && !view) return;
+    // With no verb and no predicate the adjective is what the sentence says (social-ties.md#genitive: `zodozel gelazem om
+    // bluwen.`, *my dog is big*), so a question asks it and never brings it.
+    const { verb, predicate, roles } = ctx.reading.claim;
+    const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === t;
     for (const d of t.details) {
+      // Whose it is (social-ties.md#genitive), as a first mention's own detail is written: a fact of the thing, which no
+      // view holds.
+      if (d.key === "hookJob:genitive" && !view) {
+        const owner: string[] = [];
+        const head = `detail(${text},${this.detail(d, ctx)})`;
+        this.rule({ ...ctx, out: owner }, head, [], "detail");
+        if (!ctx.out.includes(owner[0]!)) this.witness(ctx, head, "detail");
+        continue;
+      }
       if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values["role"] || d.words.length !== 1) continue;
       // Row 72: an adjective that is not yet or no longer so (`welom`, `wuvum`) is no property of the name, nor (row 61)
       // one the name only can or can't be (`dalazun wodaxul guzemel`, `dalazun guzemexul`).
@@ -459,7 +474,8 @@ export class Translator {
       const probe: string[] = [];
       this.rule({ ...ctx, out: probe }, head, []);
       if (ctx.out.includes(probe[0]!)) continue;
-      this.witness(ctx, head);
+      if (says) this.rule(ctx, head, []);
+      else this.witness(ctx, head);
       if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate: [adj], details: [] } });
     }
   }

@@ -324,8 +324,9 @@ function plainSteps(node: ClauseNode): boolean {
 /**
  * The list `t` as a {@link ClauseNode}, or undefined when a part has no row. Each member has a row, nested clauses
  * aside, and no frame but first mentions and a statement act word (row 52). An item of an *or* list or a denial, and
- * each clause of a list that is such an item (`grouped`), is a plain clause, with no first mention or link and no
- * list but a denial on its verb ({@link verbDenial}). A clause with an ability has a row in an *and* list alone. A list that is an item is a group of any job, which
+ * each clause of a list that is such an item (`grouped`), is a plain clause, with no link and no list but a denial on
+ * its verb ({@link verbDenial}); a first mention in it is written as its kind, since the list claims no such thing by
+ * itself (*a dog sleeps or Azozon sings* does not say that there is a dog). A clause with an ability has a row in an *and* list alone. A list that is an item is a group of any job, which
  * {@link groupItem} gives a term (row 62); a sequence in a group steps between clauses only ({@link plainSteps}).
  */
 function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false): ClauseNode | undefined {
@@ -337,7 +338,7 @@ function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false)
     if (m.claim.clauses || tr.unrowed(m, !!able) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
     if (!strict) return { kind: "clause", reading: m };
     const denial = verbDenial(m.claim);
-    if (m.frames.some((f) => f.key === "slot:newMember") || m.links.length || (!denial && claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
+    if (m.links.length || (!denial && claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
     return { kind: "clause", reading: m, ...(denial ? { denial } : {}) };
   }
   if (t.kind !== "list") return undefined;

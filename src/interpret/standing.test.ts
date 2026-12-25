@@ -302,7 +302,8 @@ describe("standing: whose the content of a telling is, and what a clause join sa
       ["zuwen vaorn zodozel vodozel.", EATS, "yes"],
       ["zuwen varn zodozel vodozel.", EATS, "yes"],
       ["zuwen vuorn. zodozel vodozel.", EATS, "denial"],
-      // A clause join, over named people: the solver has no row for a first mention in an *or* list or a denial.
+      ["zodozel vodozel xel zazozon vozuyel.", EATS, "no"],
+      ["zodozel vodozel xul zazozon vozuyel.", EATS, "denial"],
       ["zalazun vehohel xal zazozon vozuyel.", SITS, "yes"],
       ["zalazun vehohel xel zazozon vozuyel.", SITS, "no"],
       ["zalazun vehohel xael zazozon vozuyel.", SITS, "no"],

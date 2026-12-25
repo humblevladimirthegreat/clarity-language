@@ -138,6 +138,22 @@ describe("solve: who a say word names, an adjective on a named thing under a wra
     assert.equal(await verdict(["zazozon gelazem vowurol theyomalazun."], "zazozon gelazem."), "unknown");
   });
 
+  it("whose a named thing is stays with it, a fact a set of the owner's takes (social-ties.md#genitive)", async () => {
+    const his = "zahelan godozel om blazozon.";
+    const all = "zual godozel om blazozon vowurol.";
+    assert.deepEqual(translate(said([his]), base).left, []);
+    assert.equal(await verdict([his, all], "yel zahelan vowurol."), "yes");
+    assert.equal(await verdict(["zahelan godozel om blalazun.", all], "yel zahelan vowurol."), "unknown");
+    assert.equal(await verdict(["zahelan godozel.", all], "yel zahelan vowurol."), "unknown");
+  });
+
+  it("a verbless question about a named thing with an owner asks its property, never brings it", async () => {
+    const ASKED = "yel zahelan godozel om blazozon.";
+    assert.equal(await verdict(["zahelan godozel om blazozon."], ASKED), "yes");
+    assert.equal(await verdict(["zahelan godozel om blazozon vowurol."], ASKED), "yes");
+    for (const other of ["zalazun vehohel.", "zahelan godozel.", "zahelan godozel om blalazun."]) assert.equal(await verdict([other], ASKED), "unknown", other);
+  });
+
   it("an empty verb list is left out, not kept writing nothing", () => {
     const t = translate(said(["zazozon godozel vul."]), base);
     assert.deepEqual(t.readings, []);
