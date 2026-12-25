@@ -14,6 +14,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
 import type { WholeExample } from "./self-answer.js";
 import { normalize } from "./normalize.js";
+import { allReadings } from "./read.js";
 import { translate } from "./translate.js";
 import { leftWhole } from "./translate-types.js";
 import type { Frame, Reading, Term } from "./types.js";
@@ -102,9 +103,11 @@ export function walkAccounting(tables: ClassifyTables, view?: PageView): Walk {
       walk.silent.push(`${file}: ${example.text}: translate() threw ${message}`);
       return;
     }
+    // What an aside states is a reading of the program too (row 65), nested in its sentence.
+    const byId = new Map(allReadings(readings).map((r) => [r.id, r]));
     for (const id of t.readings) {
       walk.kept++;
-      const reading = readings.find((r) => r.id === id);
+      const reading = byId.get(id);
       const account = t.accounting.get(id);
       if (!reading || !account) {
         walk.silent.push(`${file}: ${example.text}: ${id} has no accounting`);

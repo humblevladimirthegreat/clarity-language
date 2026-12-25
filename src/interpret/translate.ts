@@ -206,7 +206,7 @@ export class Translator {
   readonly wraps = new Map<ReadingId, Wrap>();
   readonly holders = new Map<string, string>();
   readonly witnesses = new Map<ReadingId, Map<string, number>>();
-  /** Each top-level reading's turn and its place in the log's entries, when they are given. */
+  /** Each top-level reading's turn, and each aside's that states something (row 65), and its place in the log's entries, when they are given. */
   readonly turnOf = new Map<ReadingId, { entry: LogEntry; turn: number }>();
   /** The log's readings by id, for a link that names one (a backward stand-in's sentence). */
   readonly byId = new Map<ReadingId, Reading>();
@@ -1618,7 +1618,8 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself,
   // unless its hinge says it as so and has no row for the rest.
   const { stoodFor, restore } = fillStandIns(readings);
-  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
+  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note,
+  // and what an aside states is a reading of the same turn after its sentence. The question's own asides ask nothing.
   const dropped = dropAsides(readings);
   let program: string;
   try {
@@ -1629,8 +1630,13 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
         t.leave(reading, { construction: held.link.key, key: held.link.key, reason: "noRow" });
         continue;
       }
-      t.top = reading.id;
-      t.reading(reading);
+      const remarks = reading.id === options.asked ? [] : (dropped.stated.get(reading.id) ?? []);
+      const turn = t.turnOf.get(reading.id);
+      if (turn) for (const remark of remarks) t.turnOf.set(remark.id, turn);
+      for (const said of [reading, ...remarks]) {
+        t.top = said.id;
+        t.reading(said);
+      }
     }
     t.top = undefined;
     for (const id of t.readings) for (const frame of dropped.asides.get(id) ?? []) t.notes.push({ reading: id, frame });
