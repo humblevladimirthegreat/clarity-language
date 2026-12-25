@@ -7,12 +7,12 @@
  * the processes it starts, the entries esbuild bundles, the directories it reads whole, and its reads of git, `tmp/` and
  * the network. Of the reads, the record keeps those outside the entry's import closure (which the key hashes already)
  * and outside the job's outputs: each file, and each directory it listed, which the key hashes by the names in it.
- * The result goes to scripts/lib/build-job-reads.json. A job that fails is still recorded, and named. Only a person runs
- * this; a build never records.
+ * The result goes to scripts/lib/build-job-reads.json. A job that fails is still recorded, and named with
+ * the last lines it printed. Only a person runs this; a build never records.
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
@@ -59,16 +59,22 @@ export function recordOf(job: BuildJob & { cache: { entry: string; outputs?: rea
   return record;
 }
 
-function recordOne(job: (typeof RECORDED)[number], dir: string): Promise<{ readLines: string[]; eventLines: string[]; ok: boolean }> {
+/** How many of a failed job's last lines are printed. */
+const FAILED_LINES = 15;
+
+/** Runs a job under the preload. What it prints, stdout and stderr, goes to the file `output`, beside its read log. */
+function recordOne(job: (typeof RECORDED)[number], dir: string): Promise<{ readLines: string[]; eventLines: string[]; ok: boolean; output: string }> {
   const base = join(dir, job.label.replace(/[^\w-]+/g, "_"));
   const reads = `${base}.reads.txt`;
   const events = `${base}.events.txt`;
+  const output = `${base}.output.txt`;
   rmSync(reads, { force: true });
   rmSync(events, { force: true });
+  const out = openSync(output, "w");
   return new Promise((resolve) => {
     const child = spawn(commandPath(job.command), [...job.args], {
       cwd: REPO_ROOT,
-      stdio: "ignore",
+      stdio: ["ignore", out, out],
       env: {
         ...process.env,
         FORCE_COLOR: "0",
@@ -79,9 +85,10 @@ function recordOne(job: (typeof RECORDED)[number], dir: string): Promise<{ readL
         NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim(),
       },
     });
+    closeSync(out);
     child.on("close", (code) => {
       const lines = (file: string) => (existsSync(file) ? readFileSync(file, "utf8").split("\n") : []);
-      resolve({ readLines: lines(reads), eventLines: lines(events), ok: code === 0 });
+      resolve({ readLines: lines(reads), eventLines: lines(events), ok: code === 0, output });
     });
   });
 }
@@ -104,7 +111,7 @@ const cli = defineCli({
       help: "with --write: record only these jobs, by their build labels",
     },
   ],
-  exits: { 0: "the list printed, or the jobs recorded (a job that fails is still recorded, and named)" },
+  exits: { 0: "the list printed, or the jobs recorded (a job that fails is still recorded, and named with its last lines)" },
 });
 
 async function main(): Promise<void> {
@@ -139,14 +146,14 @@ async function main(): Promise<void> {
   };
   const dir = tmpPath("scratch", "build-job-reads");
   mkdirSync(dir, { recursive: true });
-  const failed: string[] = [];
+  const failed: { label: string; output: string }[] = [];
   let next = 0;
   const worker = async () => {
     while (next < todo.length) {
       const job = todo[next++]!;
       const result = await recordOne(job, dir);
       records[job.label] = recordOf(job, result.readLines, result.eventLines, closureOf(job.cache.entry), source(job.cache.entry), !result.ok);
-      if (!result.ok) failed.push(job.label);
+      if (!result.ok) failed.push({ label: job.label, output: result.output });
     }
   };
   await Promise.all(Array.from({ length: Number(flags.jobs) }, worker));
@@ -159,7 +166,10 @@ async function main(): Promise<void> {
     const reason = recordedReason(sorted[job.label]!, job.cache);
     if (reason) console.log(`  always runs: ${job.label}: ${reason}`);
   }
-  for (const label of failed.sort()) console.log(`  failed while recording (record kept): ${label}`);
+  for (const { label, output } of failed.sort((a, b) => (a.label < b.label ? -1 : 1))) {
+    console.log(`  failed while recording (record kept): ${label}; its last lines, from ${relative(REPO_ROOT, output)}:`);
+    for (const line of readFileSync(output, "utf8").trimEnd().split("\n").slice(-FAILED_LINES)) console.log(`    ${line}`);
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();
