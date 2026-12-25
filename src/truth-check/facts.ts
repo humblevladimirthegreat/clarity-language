@@ -44,9 +44,13 @@ export const FACTS = {
   // How things stand with a claim, and what is meant to come (src/grammar/residue/, src/grammar/intention/)
   pictured: { of: ["claim"], says: "the speaker pictures it" },
   planned: { of: ["claim"], says: "the speaker plans it" },
+  wanted: { of: ["claim"], says: "the speaker wants it to be so" },
+  decided: { of: ["claim"], says: "the speaker has decided on it" },
+  expected: { of: ["claim"], says: "someone expects it to come about" },
   lasting: { of: ["claim"], says: "its outcome is still in effect" },
   usual: { of: ["claim"], says: "it was the usual pattern earlier" },
   able: { of: ["who", "claim"], says: "the person is able to" },
+  forNow: { of: ["who", "claim"], says: "how things stand with the person's being able to is only for now" },
 
   // What is said and asked (src/grammar/hooks/discourse.ts, src/grammar/dependents/stand-in-vowels.ts, src/grammar/fill-ask.ts)
   says: { of: ["who", "claim"], says: "the person says that it is so" },

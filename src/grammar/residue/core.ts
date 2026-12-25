@@ -26,6 +26,9 @@ export const grammar = {
           program: "Row 1's `holds(T) :- on(Id).`, the event, and `holds(residue(T)) :- on(Id).` beside it (`zalazun haram vudurul.`: `uduru(z(alazu))` and `residue(uduru(z(alazu)))`). A question without the word is answered by the event (*did Alazun leave?* is *yes*); a question with it is asked inside `residue(..)`, so the plain claim `zalazun vudurul.` leaves it *unknown*, as the page says of the sentence without `haram`. A channel of your own that covers the word (`zalazun thevum haram vudurul.`) goes to the notes as row 30's does. Any other frame beside it, a channel it covers, grounds after `blarl`, a carried holder or supposition, an ability vowel and a list claim stay left",
         },
       },
+      truth: [
+        { says: "{A} {P} haram.", truth: { all: [{ does: "P", who: "A" }, { fact: "lasting", claim: { does: "P", who: "A" } }] }, cite: { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now, as with an unpaid tab or a door that is still locked." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now" },
@@ -89,6 +92,10 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P} hual helam.", line: 68, truth: { all: [{ does: "P", who: "A", when: "earlier" }, { fact: "usual", claim: { does: "P", who: "A" } }] }, cite: { anchor: "residue-and-former.md#former-climate", quote: "It says a usual pattern held, and that you aren't claiming it holds now: *Azozon always sings* as a past habit." } },
+        { says: "{A} helam zol guzemel.", line: 69, truth: { more: "A", than: "A", when: "plain", thanWhen: "earlier" }, cite: { anchor: "residue-and-former.md#former-climate", quote: "FORMER also works as a [comparison bar](bars.md#bars), the value the comparison ranks against: `helam` right before the rank word ranks against how it used to be, *than it used to be*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "residue-and-former.md#former-climate", quote: "FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now" },
@@ -141,6 +148,10 @@ export const grammar = {
           program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question (told by its force frame, which `prepare` passes on as `TranslateOptions.question` before stripping it) under NOTIONAL asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder seam ([holder](../grammar/intermediate/holder.md#naming-a-holder)), and a holder elsewhere in the clause is row 70",
         },
       },
+      truth: [
+        { says: "{A} {P} theyum.", truth: { fact: "pictured", claim: { does: "P", who: "A" } }, cite: { anchor: "notional.md#notional-as-if-framing", quote: "The sentence now describes an imagined scene and makes no claim that it happens, so a pretend walk still uses the ordinary verb *walk*." } },
+        { says: "{A} theyum {P}. {B} {Q}.", truth: { all: [{ fact: "pictured", claim: { does: "P", who: "A" } }, { fact: "pictured", claim: { does: "Q", who: "B" } }] }, cite: { anchor: "notional.md#notional-as-if-framing", quote: "It is a **world frame**: your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "notional.md#follow-up-endings-notional", quote: "The ending on NOTIONAL says it." },
