@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { inventoryMovedBy } from "./moved-inventory.js";
 import { defaultFormInventory, movedFormInventory } from "./inventory.js";
 import { blockSpans, fillWordGrammar, WORD_BLOCKS } from "./word-blocks.js";
+import { memberText } from "./set-jobs.js";
 import { spellingMoves } from "./spelling.js";
+import { inventoryTraded } from "./test-spelling.js";
 
 const grammar = readFileSync(join(import.meta.dirname, "word.peggy"), "utf8");
 
@@ -16,6 +17,7 @@ function blockOf(text: string, name: string): string[] {
   return text.split("\n").slice(span.open + 1, span.close);
 }
 
+// The letters of the alphabet are written out here: they spell the roots, so no trade of closed forms moves one.
 describe("word grammar blocks", () => {
   it("writes the tree's grammar back unchanged from the default inventory", () => {
     assert.equal(fillWordGrammar(grammar, defaultFormInventory()), grammar);
@@ -37,14 +39,14 @@ describe("word grammar blocks", () => {
   });
 
   it("writes a hooked join's hooks by their endings under a trade of the endings, the seam standing for the concrete one", () => {
-    const swap = spellingMoves([["l", "n"], ["n", "l"]]);
-    const traded = inventoryMovedBy(defaultFormInventory(), new Map([["parser.WORD_ENDING_CONSTRUCTIONS", swap]]), "traded");
+    const traded = inventoryTraded(defaultFormInventory(), ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"]);
     const [before, after] = [grammar, fillWordGrammar(grammar, traded)].map((text) => blockOf(text, "HookedJoinHook"));
-    // `in` is spelled `an` and written `a`, `in there` stays `ar`, and no join takes `inNamed`, spelled `al`.
+    // `in` takes the spelling of `inNamed` and is written as its vowel, `in there` stays, and no join takes `inNamed`.
     assert.deepEqual(after, before);
-    const [open, zone] = [spellingMoves([["m", "l"], ["l", "m"]]), '"al" { return "am"; }'];
-    const zones = blockOf(fillWordGrammar(grammar, inventoryMovedBy(defaultFormInventory(), new Map([["parser.WORD_ENDING_CONSTRUCTIONS", open]]), "zones")), "HookedJoinHook");
-    assert.ok(zones.some((line) => line.endsWith(zone)) && zones.some((line) => line.endsWith('"a" { return "al"; }')), zones.join("\n"));
+    // With the concrete and the abstract endings traded, `amid` is spelled as `in` was, and `in` is again its vowel alone.
+    const zones = blockOf(fillWordGrammar(grammar, inventoryTraded(defaultFormInventory(), ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "abstract"])), "HookedJoinHook");
+    const [inside, amid, open] = [memberText("parser.HOOK_EXTRA_NOUN", "in"), memberText("parser.HOOK_EXTRA_NOUN", "amid"), memberText("form.vowelSeries", "open")];
+    for (const line of [`"${inside}" { return "${amid}"; }`, `"${open}" { return "${inside}"; }`]) assert.ok(zones.some((zone) => zone.endsWith(line)), `${line}\n${zones.join("\n")}`);
   });
 
   it("refuses a block with no markers, a close with no open, an unknown block, and one left open", () => {

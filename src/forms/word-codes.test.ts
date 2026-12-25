@@ -4,12 +4,14 @@ import { describe, it } from "node:test";
 import { placedAfter } from "./drill-sets.js";
 import { codeOfJob, defaultFormInventory, type FormInventory } from "./inventory.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
-import { inventoryMovedBy } from "./moved-inventory.js";
 import { codeMember, codeSets, readCode, spellCode } from "./word-codes.js";
-import { memberOfText, membersOfCode, membersOfSpelling } from "./set-jobs.js";
+import { memberOfText, membersOfCode, memberSpelling, membersOfSpelling, type MemberJob } from "./set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS } from "./hook-members.js";
 import { asSetForms, asSpelling } from "./spelling.js";
+import { inventoryTraded, written, type JobTrade } from "./test-spelling.js";
+
+const ENDINGS = ["parser.WORD_ENDING_CONSTRUCTIONS", "abstract", "named"] as const satisfies JobTrade;
 
 /** The default inventory with `set`'s members moved: each job of `moves` takes its value. */
 function moved(set: string, moves: Readonly<Record<string, string>>): FormInventory {
@@ -33,26 +35,28 @@ describe("the code table", () => {
   it("reads and spells a fixture set's words from its row alone", () => {
     // A fixture row: the linkers as whole words after `x`, which no engine reads by code.
     const table: readonly CodeSetRow[] = [...CODE_TABLE, { set: "closed.linker", part: "word", after: [ROLE.joiner] }];
-    const traded = moved("closed.linker", { but: "xezem", however: "xugohum" });
-    assert.equal(readCode("closed.linker", asSpelling("xezem"), traded, { pos: ROLE.joiner }, table), codeOfJob("closed.linker", "but"));
-    assert.equal(readCode("closed.linker", asSpelling("xezem"), traded, { pos: ROLE.subject }, table), undefined);
-    assert.equal(readCode("closed.linker", asSpelling("xahol"), traded, undefined, table), codeOfJob("closed.linker", "itFollows"));
-    assert.equal(spellCode("closed.linker", codeOfJob("closed.linker", "but"), traded, { pos: ROLE.joiner }, table), "xezem");
-    assert.equal(spellCode("closed.linker", codeOfJob("closed.linker", "itFollows"), traded, undefined, table), "xahol");
-    assert.throws(() => readCode("closed.linker", asSpelling("xezem"), traded), /no set closed\.linker/);
+    const [but, however, itFollows] = [written("xugohum"), written("xezem"), written("xahol")];
+    const traded = moved("closed.linker", { but: however, however: but });
+    assert.equal(readCode("closed.linker", asSpelling(however), traded, { pos: ROLE.joiner }, table), codeOfJob("closed.linker", "but"));
+    assert.equal(readCode("closed.linker", asSpelling(however), traded, { pos: ROLE.subject }, table), undefined);
+    assert.equal(readCode("closed.linker", asSpelling(itFollows), traded, undefined, table), codeOfJob("closed.linker", "itFollows"));
+    assert.equal(spellCode("closed.linker", codeOfJob("closed.linker", "but"), traded, { pos: ROLE.joiner }, table), however);
+    assert.equal(spellCode("closed.linker", codeOfJob("closed.linker", "itFollows"), traded, undefined, table), itFollows);
+    assert.throws(() => readCode("closed.linker", asSpelling(however), traded), /no set closed\.linker/);
   });
 
   it("writes a pronoun as the inventory spells it, its ending with it, and reads its plural from its code", () => {
-    const endings = inventoryMovedBy(defaultFormInventory(), new Map([["parser.WORD_ENDING_CONSTRUCTIONS", new Map([["m", "n"], ["n", "m"]])]]), "endings");
-    assert.equal(codeMember("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), endings)?.member, "uwem");
-    assert.equal(spellCode("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), endings), "uwem");
-    const plural = moved("closed.pronoun", { speaker: "uwenx" });
-    assert.equal(readCode("closed.pronoun", asSpelling("uwenx"), plural), codeOfJob("closed.pronoun", "speaker"));
+    const endings = inventoryTraded(defaultFormInventory(), ENDINGS);
+    assert.equal(codeMember("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), endings)?.member, written("uwem", ENDINGS));
+    assert.equal(spellCode("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), endings), written("uwem", ENDINGS));
+    const plural = moved("closed.pronoun", { speaker: written("uwenx") });
+    assert.equal(readCode("closed.pronoun", asSpelling(written("uwenx")), plural), codeOfJob("closed.pronoun", "speaker"));
   });
 
   it("spells a code whose set an inventory does not hold as the tree does, its ending as the inventory spells it", () => {
-    const { "closed.pronoun": _, ...sets } = moved("parser.WORD_ENDING_CONSTRUCTIONS", { abstract: "n", named: "m" }).sets;
-    assert.equal(spellCode("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), { name: "no pronouns", sets }), "uwem");
+    const ending = (job: MemberJob<"parser.WORD_ENDING_CONSTRUCTIONS">) => memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", job, defaultFormInventory());
+    const { "closed.pronoun": _, ...sets } = moved("parser.WORD_ENDING_CONSTRUCTIONS", { abstract: ending("named"), named: ending("abstract") }).sets;
+    assert.equal(spellCode("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), { name: "no pronouns", sets }), written("uwem", ENDINGS));
   });
 
   it("finds a hook in every set that spells it, by its code in any of them", () => {
@@ -63,7 +67,8 @@ describe("the code table", () => {
   });
 
   it("reads a role letter back to its code", () => {
-    const roles = moved("form.roleLetter", { subject: "d", object: "z", stance: "h", adverb: "th" });
-    assert.equal(readCode("form.roleLetter", asSpelling("d"), roles), codeOfJob("form.roleLetter", "subject"));
+    const letter = (job: MemberJob<"form.roleLetter">) => memberSpelling("form.roleLetter", job, defaultFormInventory());
+    const roles = moved("form.roleLetter", { subject: letter("object"), object: letter("subject"), stance: letter("adverb"), adverb: letter("stance") });
+    assert.equal(readCode("form.roleLetter", letter("object"), roles), codeOfJob("form.roleLetter", "subject"));
   });
 });
