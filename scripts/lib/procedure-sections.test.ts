@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { tokensOf } from "../outline.ts";
+import { tokensOf } from "./cluster-size.ts";
 import { type ProcedurePage, type Selection, isSelectionError, joinSelections, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./procedure-sections.ts";
 
 const PAGE = [

@@ -11,7 +11,8 @@ import { posix } from "node:path";
 
 import { headingText } from "../../src/lint/grammar-anchors.ts";
 import { githubSlug } from "../lint-anchors.ts";
-import { outline, tokensOf } from "../outline.ts";
+import { tokensOf } from "./cluster-size.ts";
+import { outline } from "./markdown-outline.ts";
 import { resolveSection } from "./page-section.ts";
 
 /** The keys a tag may carry, each at most once. */

@@ -20,7 +20,7 @@ import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
-import { tokensOf } from "./outline.ts";
+import { tokensOf } from "./lib/cluster-size.ts";
 
 // PAGE and --edits are paths from the repo root (a bare page name is no path at all), so neither is marked `path`.
 export const cli = defineCli({

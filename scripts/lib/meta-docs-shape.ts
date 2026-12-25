@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { blankCode } from "../lint-anchors.ts";
-import { tokensOf } from "../outline.ts";
+import { tokensOf } from "./cluster-size.ts";
 import { clip } from "./build-output.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 

@@ -7,7 +7,7 @@ import { after, describe, it } from "node:test";
 import type { GitRun } from "./lib/git-run.ts";
 import { replay } from "./lib/git-replay.ts";
 import { PAGES, PLAIN, SCENES, THINGS, THINGS_FILE } from "./lib/git-scenes/procedure.ts";
-import { tokensOf } from "./outline.ts";
+import { tokensOf } from "./lib/cluster-size.ts";
 import { deliver, runProcedure } from "./procedure.ts";
 
 const root = mkdtempSync(join(tmpdir(), "procedure-"));

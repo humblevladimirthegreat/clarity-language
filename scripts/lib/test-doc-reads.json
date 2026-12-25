@@ -722,7 +722,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "2ba597967fec",
+    "hash": "009542a12c7d",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -2815,7 +2815,7 @@
     "tracked": true
   },
   "scripts/lib/procedure-sections.test.ts": {
-    "hash": "780f2c86e70f",
+    "hash": "0c64c2b07d6b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4475,7 +4475,7 @@
     "tracked": true
   },
   "scripts/procedure.test.ts": {
-    "hash": "a68f2ec87136",
+    "hash": "c6aa788d1d1a",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/procedure.json",
