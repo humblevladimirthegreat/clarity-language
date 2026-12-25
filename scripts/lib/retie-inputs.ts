@@ -89,8 +89,28 @@ export function markdownInputs(say: (line: string) => void = console.log): strin
   });
 }
 
-/** The walk of the closed-form retie (retie-forms.ts): the pages, the fixtures read as pages, and the source files. */
-export function formsRetieInputs(say?: (line: string) => void): { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[] } {
+/** Data the closed-form retie leaves: what a tool writes from the tree (it is written again after the retie), the ratchets and the append-only rulings. */
+const DATA_SKIP = [
+  join(REPO_ROOT, "src", "generated"),
+  join(REPO_ROOT, "src", "forms"),
+  join(REPO_ROOT, "src", "round-trip"),
+  join(REPO_ROOT, "src", "grammar"),
+  join(REPO_ROOT, "data", "packs", "hashes.json"),
+];
+
+/** The JSON and the text files under `data/` and `src/` that spell a form or a name: manifests, a pack's `.gloss` files, an engine's cases and fixtures. */
+export function dataInputs(): { jsonFiles: string[]; textFiles: string[] } {
+  const read = new Set(fixtureInputs());
+  const files = [join(REPO_ROOT, "data"), join(REPO_ROOT, "src")]
+    .flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).map((name) => join(dir, name)))
+    .filter((file) => !read.has(file) && !DATA_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`)))
+    .sort();
+  return { jsonFiles: files.filter((file) => file.endsWith(".json")), textFiles: files.filter((file) => /\.(?:gloss|tsv|txt)$/.test(file)) };
+}
+
+/** The walk of the closed-form retie (retie-forms.ts): the pages, the fixtures read as pages, the source files with the JSON, and the other text files. */
+export function formsRetieInputs(say?: (line: string) => void): { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[]; textFiles: string[] } {
   const fixtureFiles = fixtureInputs();
-  return { markdownFiles: [...markdownInputs(say), ...fixtureFiles], fixtureFiles, sourceFiles: sourceDirs.flatMap((dir) => listSource(dir)) };
+  const { jsonFiles, textFiles } = dataInputs();
+  return { markdownFiles: [...markdownInputs(say), ...fixtureFiles], fixtureFiles, sourceFiles: [...sourceDirs.flatMap((dir) => listSource(dir)), ...jsonFiles], textFiles };
 }

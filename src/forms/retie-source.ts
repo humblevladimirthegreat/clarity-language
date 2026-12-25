@@ -1,0 +1,304 @@
+/**
+ * The closed-form retie of source files and JSON (retie.ts has the pages'): each string literal and pattern respelled by
+ * what it is.
+ *
+ * - **Markdown** in a string, as a page.
+ * - **Ageben:** a literal whose every word the old word grammar reads, when one of them is no common English word: a
+ *   sentence (`zazozon zol dal.`) or one word (`"yel"`, `"azozon"`), in a test, a row or an engine list alike.
+ * - **Ageben spelled as English** (`"hal"`, `"al"`): only in a test or a grammar row, by the Ageben around it
+ *   ({@link LiteralReader.byContext}).
+ * - **Text that quotes another:** a row's `quote` of a page and a test's pattern on a row's message move as what they
+ *   quote moved (moved-text.ts), and a heading id as its heading did.
+ * - **Endings in a row's message** (`takes -l / -m / -r`), which carry no tag, by the word endings.
+ *
+ * Names move in the English and the glosses of every literal, and so does an Ageben word that a text of another kind
+ * quotes ({@link respellLoneWords}). A literal that would change and is none of these is listed
+ * for review, never rewritten. Comments and object keys are not walked.
+ */
+import ts from "typescript";
+
+import { fillSelf } from "../learner-name.js";
+import { classifyAgebenSpan } from "../lint/ageben-docs.js";
+import { tryParseWord } from "../parse/try-parse.js";
+import { headingIdRenames } from "../retie/anchors.js";
+import { followNames, followProse } from "../retie/follow.js";
+import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals, type SourceLiteral } from "../retie/source.js";
+import { nameMoves, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
+
+/** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), and the rows' messages. */
+export type MovedQuotes = {
+  /** A quote of the page moved with the page, or undefined when it stays. */
+  page: (page: string, quote: string) => string | undefined;
+  /** Text a row's message holds, moved with the message. */
+  message: (text: string) => string | undefined;
+};
+
+/** A respelled source file, with each row message it changed, before and after. */
+export type SourceFormsResult = FormsRetieResult & { messages: { before: string; after: string }[] };
+
+const NO_QUOTES: MovedQuotes = { page: () => undefined, message: () => undefined };
+/** An overlay construction id (`overlay.soThat.adverb`): it names the row's job, which no trade moves. */
+const OVERLAY_ID_RE = /^overlay\.([A-Za-z]+)\.([a-z]+)$/;
+/** Names in code that read as an Ageben word but are none: a tool's words, a tone, the solver's say test, a manifest's function. */
+const CODE_WORDS: ReadonlySet<string> = new Set([...TOOL_WORDS, "warn", "ban", "burn", "bunx", "eval"]);
+/** The two hooks that are English function words as well: a file that holds Ageben may hold them as English. */
+const ENGLISH_HOOKS: ReadonlySet<string> = new Set(["on", "an"]); // form: the English words, whatever hook they spell
+/** The hooks of two letters are HTML tags and settings in code (`ul`, `ol`, `on`), so outside a test or a row one alone is only listed. */
+const SHORT_HOOK_RE = /^[aeou][ln]$/; // form: the shape of such a name in code, whatever hook it spells
+/** A field that holds jobs. */
+const JOB_FIELD_RE = /^(?:job|jobs|notJobs|kind|id)$/;
+/** The fields of a grammar row whose text names endings bare. */
+const MESSAGE_FIELDS: ReadonlySet<string> = new Set(["message", "advice"]);
+const ENDING_SET = "parser.WORD_ENDING_CONSTRUCTIONS.";
+
+const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
+const isGrammarFile = (file: string): boolean => /(?:^|\/)src\/grammar\//.test(file);
+
+/** What a text's words say of it: `ageben` when the old grammar reads each and one is no English word, `spelledSo` when it reads each and all are English too. */
+type Reading = { kind: "ageben" | "spelledSo"; words: string[] } | undefined;
+
+function readingOf(value: string, ctx: FormsRetieContext): Reading {
+  if (!REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(value)))) return undefined;
+  const own = PAYLOAD_RES.reduce((rest, payload) => rest.replace(payload, " "), fillSelf(value)).replace(/\{[^{}]*\}/g, " ");
+  if (/[A-Z][a-z]/.test(own)) return undefined;
+  const words = (own.match(/(?<![A-Za-z])[a-z][a-z']+(?![A-Za-z])/g) ?? []).filter((word) => word !== "th");
+  if (words.length === 0 || words.some((word) => CODE_WORDS.has(word) || tryParseWord(word, ctx.source) === undefined)) return undefined;
+  return { kind: words.some((word) => !ctx.english.has(word)) ? "ageben" : "spelledSo", words };
+}
+
+/** The literals of one file, each read by itself and by what stands around it. */
+class LiteralReader {
+  private readonly nodes = new Map<number, ts.Node>();
+  private readonly readings = new Map<ts.Node, Reading>();
+  /** Whether the file holds Ageben: a literal of several words, or one word, that is not English. */
+  private readonly holdsAgeben: boolean;
+
+  constructor(
+    source: string,
+    private readonly file: string,
+    private readonly ctx: FormsRetieContext,
+  ) {
+    // The literals of a Vue file's scripts are read by themselves alone.
+    if (!file.endsWith(".vue")) {
+      const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+      const visit = (node: ts.Node): void => {
+        if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) {
+          this.nodes.set(node.getStart(tree) + 1, node);
+          this.readings.set(node, readingOf(node.text, ctx));
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(tree);
+    }
+    this.holdsAgeben = [...this.readings.values()].some((reading) => reading?.kind === "ageben");
+  }
+
+  /** The field a literal is the value of (`quote`), and the string its sibling field `other` holds. */
+  field(literal: SourceLiteral): { name: string; sibling: (other: string) => string | undefined } | undefined {
+    const parent = this.nodes.get(literal.index)?.parent;
+    if (!parent || !ts.isPropertyAssignment(parent)) return undefined;
+    const sibling = (other: string): string | undefined => {
+      for (const property of parent.parent.properties) {
+        if (ts.isPropertyAssignment(property) && property.name.getText() === other && ts.isStringLiteralLike(property.initializer)) return property.initializer.text;
+      }
+      return undefined;
+    };
+    return { name: parent.name.getText(), sibling };
+  }
+
+  /** Whether a template's text starts inside a code span that an earlier part of it opened (`` `…${a}` on `${b}` ``). */
+  startsInSpan(literal: SourceLiteral): boolean {
+    const node = this.nodes.get(literal.index);
+    if (!node || !ts.isTemplateMiddleOrTemplateTail(node)) return false;
+    const template = node.parent.parent as ts.TemplateExpression;
+    const before = [template.head, ...template.templateSpans.map((span) => span.literal)].filter((part) => part.pos < node.pos);
+    return before.reduce((ticks, part) => ticks + (part.text.match(/`/g)?.length ?? 0), 0) % 2 === 1; // fallback: a part with no tick
+  }
+
+  /** Whether a literal names a job, not a form (`jobs: ["on"]`, the first of a pair `["on", "ol"]`): a job may be spelled as a hook is. */
+  namesJob(literal: SourceLiteral): boolean {
+    const node = this.nodes.get(literal.index);
+    if (!node) return false;
+    let list: ts.Node = node;
+    while (ts.isArrayLiteralExpression(list.parent)) list = list.parent;
+    if (ts.isPropertyAssignment(list.parent) && list.parent.initializer === list && JOB_FIELD_RE.test(list.parent.name.getText())) return true;
+    const pair = node.parent;
+    return ts.isArrayLiteralExpression(pair) && pair.elements.length === 2 && pair.elements[0] === node && (this.readings.get(pair.elements[1]!)?.words.length === 1);
+  }
+
+  /**
+   * Whether a literal whose every word is an English word too is Ageben, told by what is around it, in a test or a
+   * grammar row alone. A word of the closed grammar (`hal`, `ul`) is, in a file that holds other Ageben; a root's word
+   * (`barrel`) or one of the two {@link ENGLISH_HOOKS} only when its own statement holds other Ageben.
+   */
+  byContext(literal: SourceLiteral, words: readonly string[]): boolean {
+    if (!isTestFile(this.file) && !isGrammarFile(this.file)) return false;
+    const node = this.nodes.get(literal.index);
+    if (!node) return false;
+    const closed = (word: string): boolean => !ENGLISH_HOOKS.has(word) && tryParseWord(word, this.ctx.source)?.family.kind !== "content";
+    if (words.some(closed)) return this.holdsAgeben || this.statementHolds(node, closed);
+    return this.statementHolds(node, closed);
+  }
+
+  /** Whether the statement around `node`, inside its own function, holds another literal that is Ageben, or a closed word. */
+  private statementHolds(node: ts.Node, closed: (word: string) => boolean): boolean {
+    let top = node;
+    while (top.parent && !ts.isBlock(top.parent) && !ts.isSourceFile(top.parent)) top = top.parent;
+    const holds = (one: ts.Node): boolean => {
+      if (ts.isBlock(one)) return false;
+      const reading = one === node ? undefined : this.readings.get(one);
+      return reading?.kind === "ageben" || reading?.words.some(closed) || (ts.forEachChild(one, holds) ?? false);
+    };
+    return holds(top);
+  }
+}
+
+/** A row message's bare endings (`-l / -m / -r`, `` `-n` ``) as the map moves the word endings; the text holds no tag to read them by. */
+function respellBareEndings(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
+  const moves = new Map([...ctx.moved].flatMap(([ref, { from, to }]) => (ref.startsWith(ENDING_SET) ? [[from, to]] : [])));
+  return text.replace(/(?<![A-Za-z0-9-])-([a-z]+)(?![A-Za-z{-])/g, (whole, letters: string, index: number) => {
+    const next = moves.get(letters);
+    if (next === undefined) return whole;
+    changes.push({ from: whole, to: `-${next}`, index });
+    return `-${next}`;
+  });
+}
+
+/**
+ * The Ageben words of a text that is not Ageben (a gloss, a table row a test expects, `zwuzer→zazozon`), each read alone:
+ * a word of `least` letters or more that the old grammar reads and that is no English word. A foreign payload stays, and so does a heading id (`only-when-never-hal`),
+ * which moves with its heading.
+ */
+function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[]): string {
+  return text.replace(/<[^<>\n]*>|(?<![A-Za-z'#/-])[a-z]+(?![A-Za-z'-])/g, (word, index: number) => {
+    if (word.startsWith("<") || word.length < least || CODE_WORDS.has(word) || ctx.english.has(word) || !tryParseWord(word, ctx.source)) return word;
+    return respellWords(word, ctx, index, changes);
+  });
+}
+
+/** A template's text that starts inside a code span and ends inside another (`` ` on ` ``), read with both spans given an end. */
+function respellCutSpan(value: string, ctx: FormsRetieContext): FormsRetieResult {
+  const [lead, tail] = ["`0", "0`"];
+  const { text, changes, lines } = respellMarkdownForms(`${lead}${value}${tail}`, ctx);
+  const back = <T extends { index: number }>(place: T): T => ({ ...place, index: place.index - lead.length });
+  return { text: text.slice(lead.length, -tail.length), changes: changes.map(back), lines: lines.map(back) };
+}
+
+/**
+ * A source or JSON file's literals respelled, as the module says. Row witnesses under `src/grammar/` are literals too.
+ * `names` holds each name the walk moved on the pages; the file's own words add theirs.
+ */
+export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string> = new Map(), quotes: MovedQuotes = NO_QUOTES): SourceFormsResult {
+  const isTest = isTestFile(fileName);
+  const isGrammar = isGrammarFile(fileName);
+  const lines: FormsRetieLine[] = [];
+  const messages: SourceFormsResult["messages"] = [];
+  const reader = new LiteralReader(source, fileName, ctx);
+  const headingIds = new Map<string, string>();
+
+  type Place = { literal: SourceLiteral; decoded: NonNullable<ReturnType<typeof decodeLiteral>>; value: string; local: FormsRetieChange[]; settled: boolean };
+  const places: Place[] = [];
+  for (const literal of fileName.endsWith(".vue") ? vueLiterals(source) : sourceLiterals(source, fileName)) {
+    if (!/[a-z]/.test(literal.body)) continue;
+    const decoded = literal.regex ? decodeRegexLiteral(literal.body) : decodeLiteral(literal.body);
+    if (!decoded || OVERLAY_ID_RE.test(decoded.value)) continue;
+    const place: Place = { literal, decoded, value: decoded.value, local: [], settled: false };
+    places.push(place);
+    const { value } = place;
+    const listed = (own: readonly FormsRetieLine[]): void => void lines.push(...own.map((l) => ({ ...l, index: literal.index + (decoded.at[l.index] ?? l.index) })));
+
+    const field = isGrammar ? reader.field(literal) : undefined;
+    const quoted = field?.name === "quote" ? quotes.page(field.sibling("anchor")?.split("#")[0] ?? "", value) : isTest && /\s/.test(value.trim()) ? quotes.message(value) : undefined; // fallback: a quote with no anchor quotes no page
+    if (quoted !== undefined) {
+      place.value = quoted;
+      place.local.push({ from: value, to: quoted, index: 0 });
+      place.settled = true;
+      continue;
+    }
+    if (isMarkdown(value)) {
+      const inSpan = reader.startsInSpan(literal);
+      const md = inSpan ? respellCutSpan(value, ctx) : respellMarkdownForms(value, ctx);
+      // In a tool's own text `on` is a setting's value, not the hook.
+      if (!isTest && !isGrammar && md.changes.length > 0 && md.changes.every((change) => ENGLISH_HOOKS.has(change.from))) {
+        listed([{ level: "review", index: 0, text: value, detail: "a hook spelled like English in a tool's text; not respelled" }]);
+        continue;
+      }
+      place.value = md.text;
+      place.local.push(...md.changes);
+      for (const [from, to] of headingIdRenames(value, md.text)) headingIds.set(from, to);
+      // A message's untagged endings are respelled below.
+      listed(field && MESSAGE_FIELDS.has(field.name) ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
+    } else {
+      const reading = readingOf(value, ctx);
+      if (reading?.words.length === 1 && ENGLISH_HOOKS.has(reading.words[0]!) && reader.namesJob(literal)) continue;
+      const own = isTest || isGrammar || !SHORT_HOOK_RE.test(value);
+      const ageben = reading ? (reading.kind === "ageben" && own) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) : rewritableClass(value, isTest, ctx, ctx.source) !== undefined;
+      if (ageben) {
+        const unspelled: FormsRetieLine[] = [];
+        place.value = respellWords(value, ctx, 0, place.local, unspelled);
+        listed(unspelled);
+      } else {
+        if (!reading) place.value = respellLoneWords(value, ctx, isTest ? 2 : 4, place.local);
+        const probe: FormsRetieChange[] = [];
+        respellWords(place.value === value ? value : "", ctx, 0, probe);
+        // In a text no grammar reads whole, an English word is English.
+        const words = probe.filter((change) => !CODE_WORDS.has(change.from) && (reading || !ctx.english.has(change.from)));
+        if (words.length > 0 && REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(value)))) {
+          lines.push({ level: "review", index: literal.index, text: value, detail: `literal not read as Ageben (English, or a word spelled like it); not respelled (${words.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+        }
+      }
+    }
+    if (field && MESSAGE_FIELDS.has(field.name)) {
+      place.value = respellBareEndings(place.value, ctx, place.local);
+      if (place.value !== value) messages.push({ before: value, after: place.value });
+    }
+  }
+
+  // The names the file's own words move, with the pages'.
+  const moved = new Map([...names, ...nameMoves(places.flatMap(({ local }) => local), ctx)]);
+  const changes: FormsRetieChange[] = [];
+  let out = source;
+  // From the last literal back, so each one's offset still holds.
+  for (const place of [...places].sort((a, b) => b.literal.index - a.literal.index)) {
+    const { literal, decoded, local } = place;
+    const id = /^(.*#)?([a-z0-9-]+)$/.exec(place.value);
+    const nextId = id ? headingIds.get(id[2]!) : undefined;
+    if (nextId !== undefined && !place.settled) {
+      place.value = `${id![1] ?? ""}${nextId}`; // fallback: an id with no page before it
+      local.push({ from: id![2]!, to: nextId, index: 0 });
+    } else if (!place.settled) {
+      const followed = isMarkdown(place.value) ? followProse(place.value, { names: moved, words: new Map() }) : followNames(place.value, moved);
+      place.value = followed.text;
+      local.push(...followed.changes);
+    }
+    if (local.length === 0) continue;
+    const body = encodeValue(decoded, place.value);
+    if (body === null) {
+      lines.push({ level: "review", index: literal.index, text: decoded.value, detail: `its escapes cannot be written back; respell it by hand (${local.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+      continue;
+    }
+    out = out.slice(0, literal.index) + body + out.slice(literal.index + literal.body.length);
+    changes.push(...local.map((c) => ({ ...c, index: literal.index + (decoded.at[c.index] ?? c.index) })));
+  }
+  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index), messages };
+}
+
+/**
+ * A text file's lines respelled, a TSV's by cell (a pack's `.gloss`, an engine's cases): a line or cell that reads as
+ * Ageben by its words, and in any other the names, which a gloss writes as they are spelled (`z-Azozon | v-walk`).
+ */
+export function respellTextForms(text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>): FormsRetieResult {
+  const changes: FormsRetieChange[] = [];
+  let index = 0;
+  const cells = text.split(/([\t\n])/).map((cell) => {
+    const at = index;
+    index += cell.length;
+    if (readingOf(cell, ctx)?.kind === "ageben") return respellWords(cell, ctx, at, changes);
+    const own: FormsRetieChange[] = [];
+    const followed = followNames(respellLoneWords(cell, ctx, 4, own), names);
+    changes.push(...own.map((change) => ({ ...change, index: at + change.index })));
+    changes.push(...followed.changes.map((change) => ({ ...change, index: at + change.index })));
+    return followed.text;
+  });
+  return { text: cells.join(""), changes, lines: [] };
+}

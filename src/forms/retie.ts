@@ -7,17 +7,17 @@
  *
  * What is read as Ageben is what the lexicon retie reads (retie/markdown.ts, retie/source.ts): a code span or fence
  * line the doc lint classes as a sentence, phrase, word or template, an HTML `<code>` body read the same way, a number
- * word cited alone (`ragel`), a span after a `<!-- lint: fragment -->` marker, an agent summary's spans, and a source
- * literal `rewritableClass` admits. A command, or English, is none of these (`isCommandText`). Any other span that would
- * change is listed for review, never rewritten. Emphasised prose and comments in source are not walked.
+ * word cited alone (`ragel`), a span after a `<!-- lint: fragment -->` marker, and an agent summary's spans. A command, or
+ * English, is none of these (`isCommandText`). Any other span that would change is listed for review, never rewritten.
+ * Emphasised prose is not walked. Source files and JSON are retie-source.ts's.
  */
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { classifyAgebenSpan, LINT_MARKER_RE } from "../lint/ageben-docs.js";
 import { fillSelf } from "../learner-name.js";
 import { NOT_NAMES } from "../lint/stale-names.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { followNames, followProse } from "../retie/follow.js";
-import { decodeHtmlCode, decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, SOURCE_IDENTIFIERS, sourceLiterals, vueLiterals } from "../retie/source.js";
+import { followProse } from "../retie/follow.js";
+import { decodeHtmlCode, encodeValue, SOURCE_IDENTIFIERS } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
 import { tagParts } from "./form-tag.js";
 import { fragmentLetters, hasNativeLetters, isBareRoot, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
@@ -56,9 +56,7 @@ export type FormsRetieContext = {
   english: ReadonlySet<string>;
 };
 
-const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);
-/** An overlay construction id (`overlay.soThat.adverb`): it names the row's job, which no trade moves. */
-const OVERLAY_ID_RE = /^overlay\.([A-Za-z]+)\.([a-z]+)$/;
+export const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);
 
 /** The context for `map`; `english` is the common English list a source literal is checked against, `tree` the tree's parser (the generated one). */
 export function formsRetieContext(map: FormsMap, english: ReadonlySet<string>, tree: WordParser = DEFAULT_WORD_PARSER): FormsRetieContext {
@@ -200,10 +198,10 @@ function respellFragment(page: string, span: string, letters: string, index: num
  * `then`. Each is spelled like an Ageben word, but none is a word a page could cite: `then` and `global` do not stand
  * alone, and `run` names no digit.
  */
-const TOOL_WORDS: ReadonlySet<string> = new Set([...SOURCE_IDENTIFIERS, "global", "run", "then"]);
+export const TOOL_WORDS: ReadonlySet<string> = new Set([...SOURCE_IDENTIFIERS, "global", "run", "then"]);
 
 /** Text in a span that is not the sentence's own: an opaque payload, a cite, and an aside or a call with what fronts it. */
-const PAYLOAD_RES = [/<[^<>]*>/g, /\[[^[\]]*\]/g, /(?<![a-z])(?:gl|bl|th|[a-z])[~@^]*\([^()]*\)/g];
+export const PAYLOAD_RES = [/<[^<>]*>/g, /\[[^[\]]*\]/g, /(?<![a-z])(?:gl|bl|th|[a-z])[~@^]*\([^()]*\)/g];
 
 /**
  * Whether a span or fence line is a command or English, though the body test may read it as Ageben (a placeholder makes
@@ -338,55 +336,4 @@ export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieC
 export function respellEnglishNames(page: string, names: ReadonlyMap<string, string>): { text: string; changes: number } {
   const { text, changes } = followProse(page, { names: new Map(names), words: new Map() });
   return { text, changes: changes.length };
-}
-
-/**
- * A source file's literals respelled: a literal `rewritableClass` admits (a sentence, phrase or template with no
- * English word, or in a test one word with a role letter) by its words, and Markdown in a string as a page; an overlay
- * construction id (`overlay.soThat.adverb`) names a job and stays. Row witnesses under `src/grammar/` are literals too.
- * Each name in `names` moves in a literal's English and glosses, as it does on the page a row quotes.
- */
-export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string> = new Map()): FormsRetieResult {
-  const isTest = /\.test\.[mc]?ts$/.test(fileName);
-  const changes: FormsRetieChange[] = [];
-  const lines: FormsRetieLine[] = [];
-  const literals = fileName.endsWith(".vue") ? vueLiterals(source) : sourceLiterals(source, fileName);
-  let out = source;
-  // From the last literal back, so each one's offset still holds.
-  for (const literal of [...literals].sort((a, b) => b.index - a.index)) {
-    if (!/[a-z]/.test(literal.body)) continue;
-    const decoded = literal.regex ? decodeRegexLiteral(literal.body) : decodeLiteral(literal.body);
-    if (!decoded) continue;
-    const local: FormsRetieChange[] = [];
-    let value = decoded.value;
-    if (OVERLAY_ID_RE.test(value)) continue;
-    if (isMarkdown(value)) {
-      const md = respellMarkdownForms(value, ctx);
-      value = md.text;
-      local.push(...md.changes);
-      lines.push(...md.lines.map((l) => ({ ...l, index: literal.index + (decoded.at[l.index] ?? l.index) })));
-    } else if (rewritableClass(value, isTest, ctx, ctx.source)) {
-      const unspelled: FormsRetieLine[] = [];
-      value = respellWords(value, ctx, 0, local, unspelled);
-      lines.push(...unspelled.map((l) => ({ ...l, index: literal.index + (decoded.at[l.index] ?? l.index) })));
-    } else {
-      const probe: FormsRetieChange[] = [];
-      respellWords(value, ctx, 0, probe);
-      if (probe.length > 0 && REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(value)))) {
-        lines.push({ level: "review", index: literal.index, text: value, detail: `literal not read as Ageben (one word, or English in it); not respelled (${probe.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
-      }
-    }
-    const followed = isMarkdown(value) ? followProse(value, { names: new Map(names), words: new Map() }) : followNames(value, names);
-    value = followed.text;
-    local.push(...followed.changes);
-    if (local.length === 0) continue;
-    const body = encodeValue(decoded, value);
-    if (body === null) {
-      lines.push({ level: "review", index: literal.index, text: decoded.value, detail: `its escapes cannot be written back; respell it by hand (${local.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
-      continue;
-    }
-    out = out.slice(0, literal.index) + body + out.slice(literal.index + literal.body.length);
-    changes.push(...local.map((c) => ({ ...c, index: literal.index + (decoded.at[c.index] ?? c.index) })));
-  }
-  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index) };
 }

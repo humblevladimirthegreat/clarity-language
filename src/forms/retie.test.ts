@@ -5,7 +5,8 @@ import { describe, it } from "node:test";
 import { lintWordBankMarkdown } from "../lint/word-bank-docs.js";
 import { drillContext, tradedTables } from "./drill.js";
 import type { FormsMap } from "./map.js";
-import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, respellSourceForms, respellWords } from "./retie.js";
+import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, respellWords } from "./retie.js";
+import { respellSourceForms } from "./retie-source.js";
 
 // The concrete and abstract endings trade places: `l` ↔ `m`.
 const MAP: FormsMap = {
@@ -116,9 +117,9 @@ describe("respellMarkdownForms on sequence tags", () => {
 });
 
 describe("respellSourceForms", () => {
-  it("respells a sentence literal and, in a test, a one-word literal with a role letter", () => {
+  it("respells a sentence literal and a one-word literal, in a test and out of one", () => {
     const source = 'const a = "vawalal";\nconst b = "zazawan vawalal.";\n';
-    assert.equal(respellSourceForms(source, "x.ts", CTX).text, 'const a = "vawalal";\nconst b = "zazawan vawalam.";\n');
+    assert.equal(respellSourceForms(source, "x.ts", CTX).text, 'const a = "vawalam";\nconst b = "zazawan vawalam.";\n');
     assert.equal(respellSourceForms(source, "x.test.ts", CTX).text, 'const a = "vawalam";\nconst b = "zazawan vawalam.";\n');
   });
 
@@ -175,7 +176,7 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     // A tool's word is nothing to read; any other word that would move is listed.
     assert.deepEqual(result.lines.map((line) => [line.level, line.text]), [["review", "the story goes on at run"]]);
     const source = `const usage = ${JSON.stringify("Next: `npm run forms -- --map REV`, then `npm run build`.")};\n`;
-    assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [] });
+    assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [], messages: [] });
   });
 
   it("lists an Ageben word a command holds, and leaves it", () => {
