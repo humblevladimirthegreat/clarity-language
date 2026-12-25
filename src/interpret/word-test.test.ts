@@ -15,17 +15,17 @@ const tables = loadDefaultTables();
 const run = (...texts: string[]) => runWordTest(texts.map((text) => ({ file: "fixture.md", text })), tables).unnoticed;
 const swaps = (text: string) => run(text).filter((u) => u.change === "swap").map((u) => `${u.word.raw} > ${u.to?.raw}`);
 
-const AND = "zazozon zalazun zal vowurol.";
+const AND = "zazozon zalazun zam vowurol.";
 /** Covers every word of any sentence, so a test of one list is not failed by the other. */
 const anyWord = { slot: {}, change: "both" } as const;
 const quotes: HarmlessWord["quotes"] = [{ anchor: "joins.md#joins", quote: "A quote." }];
 
 describe("word test: what goes unnoticed (docs/meta/solver.md#word-test)", () => {
-  it("catches zar for zal, and haxal for hal", () => {
-    assert.ok(swaps(AND).includes("zal > zar"));
+  it("catches zar for zam, and haxal for hal", () => {
+    assert.ok(swaps(AND).includes("zam > zar"));
     assert.ok(swaps("zazozon vozuyel hal blozulul.").includes("hal > haxal"));
-    const line = wordTestProblems(run(AND), [], [], tables).find((p) => p.includes("zal swapped for zar"));
-    assert.equal(line, `fixture.md: ${AND}: the solver does not notice zal swapped for zar (zazozon zalazun zar vowurol.)`);
+    const line = wordTestProblems(run(AND), [], [], tables).find((p) => p.includes("zam swapped for zar"));
+    assert.equal(line, `fixture.md: ${AND}: the solver does not notice zam swapped for zar (zazozon zalazun zar vowurol.)`);
   });
 
   it("notices a word that changes the program, and leaves out a sentence not taken whole", () => {

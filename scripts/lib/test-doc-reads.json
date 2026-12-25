@@ -8840,7 +8840,7 @@
     "tracked": true
   },
   "src/interpret/word-test.test.ts": {
-    "hash": "0463c5dd23c0",
+    "hash": "5ee2b4e4815c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
