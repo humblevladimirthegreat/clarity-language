@@ -423,7 +423,7 @@ export const grammar = {
           title: "Soft *we* claims your own part",
           keys: "`word:softWe` (label), the `we` term with `values.hedge` `share` (`zayam`, `dayam`, `bayam`)",
           anchors: "`collectives.md#addressing-several-people`",
-          program: "The claim is written with the speaker's own term in the place of *we*, by the row that writes it with `zuwen`, and `may(T)` stands beside it, `T` the claim with *we* as `zayan` writes it (`zayam vowurol.`, said by `a` to Azozon: `owuro(z(sp(\"a\")))` and `may(owuro(z(we(azozo,sp(\"a\")))))`). So *do I walk?* is *yes* and *do we walk?* is *unknown*. A denied claim is denied of the speaker, `neg(T)` in both. In a question the word is `zayan`. Left, as `noRow word:softWe`: the word beside a frame other than MAY, under a holder or a say word, and in a sentence that is a term (after `darl`, in an *or* sentence)",
+          program: "The claim is written with the speaker's own term in the place of *we*, by the row that writes it with `zuwen`, and `may(T)` stands beside it, `T` the claim with *we* as `zayan` writes it (`zayam vowurol.`, said by `a` to Azozon: `owuro(z(sp(\"a\")))` and `may(owuro(z(we(azozo,sp(\"a\")))))`). So *do I walk?* is *yes* and *do we walk?* is *unknown*. A denied claim is denied of the speaker, `neg(T)` in both. In a question the word is `zayan`, and it is denied where the act is denied of the speaker. Left, as `noRow word:softWe`: the word beside a frame other than MAY, under a holder or a say word, and in a sentence that is a term (after `darl`, in an *or* sentence)",
         },
       },
       truth: [

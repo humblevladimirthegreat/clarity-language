@@ -24,7 +24,7 @@ export const grammar = {
           title: "Numbers",
           keys: "`wordFamily:number`, `lexReading:number`",
           anchors: "`numbers.md#counts`",
-          program: "`count(nm(Id, P), V)`; `less(V1, V2)` or `same(V1, V2)` from `compareValues` for each pair of values; `within(V, R)` for each value and each stated range or ray (`ranges.md#ranges`, `open-ranges.md#rays`). A number word with no value gets no facts",
+          program: "`count(nm(Id, P), V)`; `less(V1, V2)` or `same(V1, V2)` from `compareValues` for each pair of values; `within(V, R)` for each value and each stated range or ray (`ranges.md#ranges`, `open-ranges.md#rays`). A number word with no value gets no facts. A closed list denies its claim of a counted set larger than it lets in (`zazozon zal vowurol.`: *do two police walk?* is *no*)",
         },
       },
       truth: [

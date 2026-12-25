@@ -16,6 +16,7 @@ export const FACTS = {
   with: { of: ["claim"], says: "someone or something is in the claim beside its people, left unstated" },
   like: { of: ["who", "to"], says: "the person resembles the other" },
   pairwise: { of: ["who", "to", "claim"], says: "the person does what the claim says to the other strictly, not only in general" },
+  restFree: { of: ["claim"], says: "of everyone but the person, whichever one you pick is offered to do what the claim says" },
 
   // Links between claims (src/grammar/causation/, src/grammar/dependents/hinges.ts, src/grammar/speech/)
   reason: { of: ["from", "claim"], says: "the one claim is why the other holds" },

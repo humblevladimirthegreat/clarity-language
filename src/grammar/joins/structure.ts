@@ -457,7 +457,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} zuel {P}.", truth: { not: { does: "P", who: "A" } }, cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "`ue` also rules the listed items out, while `ua` says nothing about them: after *anything but tea and coffee*, neither tea nor coffee will do." } },
+        { says: "{A} zuel {P}.", truth: { all: [{ not: { does: "P", who: "A" } }, { fact: "restFree", claim: { does: "P", who: "A" } }] }, cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "`ue` also rules the listed items out, while `ua` says nothing about them: after *anything but tea and coffee*, neither tea nor coffee will do." } },
       ],
       status: "allowed",
       cite: [
