@@ -29,8 +29,17 @@ export const FACTS = {
   remembered: { of: ["claim"], says: "the speaker perceived it and remembers" },
   told: { of: ["claim"], says: "the speaker was told so" },
   clues: { of: ["claim"], says: "the speaker has clues for it" },
+  deduced: { of: ["claim"], says: "the speaker knows it by deduction" },
+  gut: { of: ["claim"], says: "the speaker has a gut sense of it" },
+  source: { of: ["who", "claim"], says: "the speaker has the claim from the person" },
   holds: { of: ["who", "claim"], says: "in the person's view it is so" },
-  unexpected: { of: ["claim"], says: "it goes against what the sentence names" },
+  perceives: { of: ["who", "claim"], says: "in the person's view it is so, because the person perceives it now" },
+  intends: { of: ["who", "claim"], says: "the person plans it" },
+  imagines: { of: ["who", "claim"], says: "the person pictures it" },
+  unexpected: { of: ["claim"], says: "the speaker did not expect it" },
+  againstPlan: { of: ["claim"], says: "it goes against the speaker's plan" },
+  againstReport: { of: ["claim"], says: "it goes against what the speaker was told" },
+  againstClues: { of: ["claim"], says: "it goes against what the speaker worked out from clues" },
 
   // How things stand with a claim, and what is meant to come (src/grammar/residue/, src/grammar/intention/)
   pictured: { of: ["claim"], says: "the speaker pictures it" },

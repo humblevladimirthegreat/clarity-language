@@ -60,6 +60,12 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P} theyom{B:}.", truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }] }, cite: { anchor: "holder.md#what-the-holder-covers", quote: "It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view." } },
+        { says: "{A} {P} thomam{B:}.", truth: { may: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }, cite: { anchor: "holder.md#naming-a-holder", quote: "With REPORTED you heard about their view, and with MAY you're guessing at it:" } },
+        { says: "{A} {P} thebam{B:} thagom.", line: 57, truth: { all: [{ fact: "intends", who: "B", claim: { does: "P", who: "A" } }, { fact: "told", claim: { fact: "intends", who: "B", claim: { does: "P", who: "A" } } }] }, cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a seam word in the clause, the plan is the holder's, and the seam word says how you know what they plan." } },
+        { says: "{A} {P} theyom{B:} theyum.", line: 70, truth: { all: [{ fact: "imagines", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "imagines", who: "B", claim: { does: "P", who: "A" } } }] }, cite: { anchor: "notional.md#follow-up-endings-notional", quote: "The holder's view covers the imagined scene, so the imagining is theirs:" } },
+      ],
       status: "allowed",
       cite: [
         {

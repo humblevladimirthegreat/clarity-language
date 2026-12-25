@@ -161,6 +161,10 @@ export const grammar = {
           program: "Alone: row 1 and `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the claim's term, the root, stance vowel and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethom.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,\"o\",m)`). Under a holder's plain view, stated with a seam channel or carried: *Holders* row 1 and `holds(view(H, sake(T, Who, S, V, E))) :- on(Id).`, `Who` the party, else `H`, never `holds(T)`; the seam channel stays `via` data. Your attitude (row 54) or MIRATIVE (row 71) beside your own motive word goes to the notes, and `uom` and its stance beside it mark the claim as row 63 does (`zazozon vowurol uom thagom thudathum blalazun.`). Prescription (`the`, row 77 alone), `hual` after the motive word, a sake word in a list or with details, MAY or a hinge beside it, MAY as the seam word, a say word, your own channel, and a list claim stay left. A lone met or unmet word with no claim (thanks `thawetham.`, sorry `thawethum blawan.`, thanks-and-sorry.md): `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the plain term of the sentence its `link:sakeAct` link points to, `Who` as above; with no sentence before, it claims nothing and goes to the notes, and after a sentence with no plain term it stays left",
         },
       },
+      truth: [
+        { says: "{A} {P} thawethom.", truth: { does: "P", who: "A" }, cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "A motive describes the act and isn't a *should*." } },
+        { says: "{A} {P} thawethom theyom{B:}.", truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }] }, cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a holder, the motive is the holder's, before or after the seam word, and the seam word says how you know their reason." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "sakes.md#word-shape", quote: "The same word goes in two places." },
@@ -249,6 +253,9 @@ export const grammar = {
           program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, open, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
         },
       },
+      truth: [
+        { says: "{A} guwatham {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "sakes.md#word-shape", quote: "On `/ɡ/` after `zazozon`, the sake word would describe Azozon instead." } },
+      ],
       status: "allowed",
       cite: [{ anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." }, { anchor: "sakes.md#word-shape", quote: "The stance vowel is `a` when the thing pays the sake off and `u` when it subtracts from it." }],
       agentText: [

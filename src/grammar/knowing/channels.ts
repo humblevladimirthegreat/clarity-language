@@ -78,6 +78,18 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P} thebam.", line: 30, truth: { all: [{ does: "P", who: "A" }, { fact: "told", claim: { does: "P", who: "A" } }] }, cite: { anchor: "evidentiality.md#evidence-clause", quote: "A channel is not part of what you claim, only what backs it." } },
+        { says: "{A} {P} thabem.", line: 30, truth: { all: [{ does: "P", who: "A" }, { fact: "gut", claim: { does: "P", who: "A" } }] }, cite: { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." } },
+        { says: "{A} {P} theyom blarl {A} {Q}.", line: 31, truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }, { fact: "clues", claim: { does: "P", who: "A" } }] }, cite: { anchor: "evidentiality.md#evidence-clause", quote: "You assert the grounds, the way you assert a cause." } },
+        { says: "{A} {P} thanam thohem blarl {A} {Q}.", line: 31, truth: { all: [{ if: { does: "Q", who: "A" }, then: { does: "P", who: "A" } }, { fact: "deduced", claim: { if: { does: "Q", who: "A" }, then: { does: "P", who: "A" } } }] }, cite: { anchor: "evidentiality.md#deduction", quote: "DEDUCED says you know that link by deduction, and the link is all you assert." } },
+        { says: "{A} {P} thebam{B:} thugem.", line: 53, truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "told", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }, { fact: "perceives", who: "B", claim: { does: "P", who: "A" } }] }, cite: { anchor: "holder.md#what-the-holder-covers", quote: "The seam word is how you know, and the other channel is how Azozon knows:" } },
+        { says: "{A} {P} thebam{B:} theyom blarl {A} {Q}.", line: 53, truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "told", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }, { fact: "holds", who: "B", claim: { does: "Q", who: "A" } }] }, cite: { anchor: "holder.md#what-the-holder-covers", quote: "Under a holder, the grounds on a second channel are what the holder goes by, and you do not assert them:" } },
+        { says: "{A} {P} thebam {B:bl}.", line: 93, truth: { all: [{ does: "P", who: "A" }, { fact: "told", claim: { does: "P", who: "A" } }, { fact: "source", who: "B", claim: { does: "P", who: "A" } }] }, cite: { anchor: "evidentiality.md#source", quote: "Because its host is the channel, the `bl-` word is the source, not someone who receives anything." } },
+        { says: "{A} {P} thebam blrul.", line: 93, truth: { all: [{ does: "P", who: "A", when: "earlier" }, { fact: "told", claim: { does: "P", who: "A", when: "earlier" } }] }, cite: { anchor: "evidentiality.md#forecast", quote: "The opposite of `blral`, **`blrul`**, is *some time before now*, for a past claim with no measured amount." } },
+        { says: "{A} {P} thugem.", line: 100, truth: { all: [{ does: "P", who: "A" }, { fact: "watched", claim: { does: "P", who: "A" } }] }, cite: { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." } },
+        { says: "{A} {P} thevum.", line: 100, truth: { all: [{ does: "P", who: "A", when: "earlier" }, { fact: "remembered", claim: { does: "P", who: "A", when: "earlier" } }] }, cite: { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." } },
+      ],
       // The realizer writes a channel's source or offset as its `bl-` word right after it, an unnamed source's join on
       // **-r** on `bl-` too (`sourceOf`, frames-stance.ts; evidentiality.md#source, #forecast), and does not write a
       // carried channel again (`carry:channel`, `CARRIED_FRAME_LINKS`, link-carried.ts).
@@ -348,6 +360,9 @@ export const grammar = {
           program: "*Holders* row 1 with the seam word's `via(Id, Channel)`, row 1 on the grounds, and the data `holds(grounds(E, view(H, T))) :- on(Id).` (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`: `grounds(ozumu(z(ahela)), view(azozo, abuvu(z(alazu))))`): the grounds are yours and asserted, as row 31's are. Grounds after another channel under the holder, the seam word with any other frame, and MAY as the seam word stay left",
         },
       },
+      truth: [
+        { says: "{A} {P} theyom{B:} blarl {A} {Q}.", truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }, { does: "Q", who: "A" }] }, cite: { anchor: "holder.md#what-the-holder-covers", quote: "Grounds on the seam word itself are yours." } },
+      ],
       // The realizer writes a channel with grounds last in the body, right before its clause (`placeStanceWords`,
       // frames-stance.ts), and a forecast's offset then the stand-in word as one `bl-` pair (`offsetGroundsOf`).
       prefer: { preferSlot: "grounds", realize: "offsetGroundsOf" },

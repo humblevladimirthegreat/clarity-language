@@ -117,6 +117,10 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P} thawethamem blawan.", line: 54, truth: { does: "P", who: "A" }, cite: { anchor: "feelings.md#speaker-attitude", quote: "Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed." } },
+        { says: "{A} {P} thawethamem blawan theyom{B:}.", line: 55, truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }] }, cite: { anchor: "holder.md#what-the-holder-covers", quote: "It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "feelings.md#feeling-whose-stake", quote: "After a directed urge it is the landmark, so it cannot also name whose stake it is." },
