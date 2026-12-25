@@ -254,6 +254,8 @@ describe("sameReadings: the default tables", () => {
       // A tag pair names both tags, not the first alone (tag-pronouns.md#tag-pairs).
       [`${tagged} zwaor veruvol.`, `${tagged} zwar veruvol.`, "different"],
       [`${tagged} zwaor veruvol.`, `${tagged} zwaor veruvol.`, "same"],
+      [`${tagged} zwaor veruvol.`, `${tagged} zwar zwor zam veruvol.`, "same"],
+      [`${tagged} zwaor veruvol.`, `${tagged} zwaorx veruvol.`, "different"],
       // wubam on either list or both pairs the same lists (list-structure.md#respectively).
       [second, "zazozon zalazun wubam zal dogozel dodozel dal vayebel.", "same"],
       [second, "zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.", "same"],

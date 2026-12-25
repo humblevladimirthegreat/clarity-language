@@ -205,6 +205,8 @@ export type Term =
       bind?: AnaphorBind;
       /** The term already read from the bound word; never bound here (reader rule 6). */
       antecedent?: Term;
+      /** Of a tag pair on `-r` or `-n` (`zwaor`, tag-pronouns.md#tag-pairs), the term of each tag it names, in its vowels' order. */
+      antecedents?: Term[];
       /**
        * A share, a role pointer on `-m` (pronouns.md#share): the participant's part in the event, a term of its own and
        * never the participant, so a share has no `antecedent`. `of` is the term read from the word the resolver's bind

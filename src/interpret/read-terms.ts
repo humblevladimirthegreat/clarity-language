@@ -45,11 +45,14 @@ export function pronoun(word: LexWord, here: Here): Term {
   const outer = here.ctx.options.outerTerm;
   // A person topic word's topic is the person it named when it was set (`personTopicTerm`, topic.md#topic).
   const person = at && bind?.kind === "topic" ? personTopicTerm(at, here.ctx) : undefined;
-  const bound = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? person ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
+  const read = (to: LexWord): Term => here.ctx.terms.get(to) ?? here.ctx.lists.get(to) ?? person ?? (outer ? outerAntecedent(outer(to), to) : thing(to));
+  const bound = at ? read(at) : undefined;
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = bind?.kind === "pointer" && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
   const antecedent = share ? undefined : bound;
+  // A tag pair recalls two at once (tag-pronouns.md#tag-pairs), and keeps the term of each.
+  const pair = bind?.kind === "tag" && word.ending !== ENDING.abstract ? bind.antecedents?.map(read) : undefined;
   const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
   // A bound pronoun's ending and pinned sense say which one it names (pronouns.md#a-new-one, resume-sense.md); a role
   // pointer's part and pointer vowel say which earlier part it names, and how far back (pronouns.md#role-pointers), and
@@ -102,6 +105,7 @@ export function pronoun(word: LexWord, here: Here): Term {
     ...(sort ? { sort } : {}),
     ...(bind ? { bind } : {}),
     ...(antecedent ? { antecedent } : {}),
+    ...(pair ? { antecedents: pair } : {}),
     ...(share ? { share } : {}),
     ...(values ? { values } : {}),
   };

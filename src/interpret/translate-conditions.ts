@@ -1,7 +1,6 @@
 /** Translator conditions (docs/meta/solver.md): hinges, *because*, noun conditions, *or* lists and the fits pool, as functions taking the translator. */
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
-import type { LexWord } from "../parse/types.js";
 import { claimHolds, walkOwnText } from "./list-walk.js";
 import { wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
 import { readingFrames } from "./translate-frames.js";
@@ -523,14 +522,11 @@ function write(tr: Translator, ctx: Ctx, r: RowRule): void {
 
 /**
  * The sets whose member a word of the condition may name (R4b-16, usually-vs-must.md#how-things-work): the one a tag names
- * (`zual gogozel zwal … zwar`, universals-domains.md#bound-tags), each of the ones a pair of tags does (`zwaor`), or each
- * of the kind a **-r** word resumes, whichever earlier word of the kind the parser gave it (universals-domains.md#not-every).
+ * (`zual gogozel zwal … zwar`, universals-domains.md#bound-tags), or each of the kind a **-r** word resumes, whichever
+ * earlier word of the kind the parser gave it (universals-domains.md#not-every).
  */
 function setsOf(sets: readonly HingeSet[], term: Term): readonly HingeSet[] {
   if (term.kind !== "pronoun") return [];
-  const binds = (s: HingeSet, w: LexWord): boolean => w === s.word || (s.list.kind === "list" && s.list.parts.some((p) => p.join === w));
-  const pair = term.bind?.antecedents ?? [];
-  if (pair.length > 1) return sets.filter((s) => pair.some((w) => binds(s, w)));
   const t = throughAntecedent(term);
   const tagged = sets.filter((s) => s.list === t);
   if (tagged.length || t.kind !== "thing") return tagged;
@@ -540,8 +536,9 @@ function setsOf(sets: readonly HingeSet[], term: Term): readonly HingeSet[] {
 
 /**
  * The words of a hinge's condition that name a member of a set it runs over, each with its set, or undefined when one has
- * no row: a pair of tags (`zwaor`), a resume of the kind two sets share, which "could not tell them apart"
- * (universals-domains.md#bound-tags), and a word below the condition's own roles, where no member can take its place.
+ * no row: a resume of the kind two sets share, which "could not tell them apart" (universals-domains.md#bound-tags), and
+ * a word below the condition's own roles, a list's member (`zwaor`, the list of its two) among them, where no member can
+ * take its place.
  */
 function memberWords(sets: readonly HingeSet[], cond: Reading | undefined): ReadonlyMap<Term, HingeSet> | undefined {
   const bound = new Map<Term, HingeSet>();
@@ -551,7 +548,7 @@ function memberWords(sets: readonly HingeSet[], cond: Reading | undefined): Read
   walkOwnText(claimHolds(cond), (part) => {
     const of = part.kind === "term" ? setsOf(sets, part.term) : [];
     if (part.kind !== "term" || !of.length) return;
-    if (of.length > 1 || !placed.has(part.term) || (part.term.kind === "pronoun" && (part.term.bind?.antecedents?.length ?? 0) > 1)) rowed = false;
+    if (of.length > 1 || !placed.has(part.term)) rowed = false;
     else bound.set(part.term, of[0]!);
   });
   return rowed ? bound : undefined;
