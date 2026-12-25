@@ -31,6 +31,18 @@
         "phase": "5",
         "units": 0,
         "usd": 6.67
+      },
+      {
+        "model": "opus",
+        "phase": "6",
+        "units": 0,
+        "usd": 5.75
+      },
+      {
+        "model": "opus",
+        "phase": "7",
+        "units": 0,
+        "usd": 5.66
       }
     ],
     "finished": [
@@ -38,16 +50,20 @@
       "2",
       "3",
       "4",
-      "5"
+      "5",
+      "6",
+      "7"
     ],
-    "phase": "6",
+    "phase": "8",
     "phases": [
       "1",
       "2",
       "3",
       "4",
       "5",
-      "6"
+      "6",
+      "7",
+      "8"
     ],
     "rest": false,
     "sessions": [
@@ -177,6 +193,56 @@
         "shared": true,
         "step": "phase 5",
         "usd": 6.67
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "cells": {
+          "opus/session": 5.75
+        },
+        "id": "runner-8",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 5.75
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "id": "runner-9",
+        "shared": true,
+        "step": "rebase before phase 7",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "cells": {
+          "opus/session": 5.66
+        },
+        "id": "runner-10",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 5.66
       }
     ],
     "status": "running",
