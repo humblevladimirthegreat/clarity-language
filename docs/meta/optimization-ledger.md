@@ -13749,11 +13749,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that follow `npm test` or `grammar-rows -- --check` with `;` or a pipe: whether their later checks are joined with `&&` and redirected, and whether a long check still runs after a short one failed
 - **Harm:** the warning on calls whose later commands only read the log or the git status and start no check, or a worker that chains two long checks on its advice and is refused
 - **Probe:** `phase-owner: bash /npm test -- (?:[^;&\n]|>&)*;[^\n]*npm run (?:-s )?verify/` or `phase-owner: bash /grammar-rows -- [^;&|]*--check[^;&|]*(?:2>&1)?;/`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - hook-shell-reader 2026-12-25: no effect, the warning came in P2 before call 69, which still piped `npm test` and went on with `&&`; the test had failed, and the commit and a full `verify` ran on (3 min with its lock wait); P3's later test runs were mostly redirected and joined with `&&`
   - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
-  - solver-wrong-answers 2026-12-25: harm, by its **Harm:** line: it fired in P4 (call 25), P6 (call 57) and P7 (call 56) on calls whose later commands only read the log or the diff; the cost was only the warning's text. P7 call 67 then still joined `npm test`, the sweep and the scoped check with `;`
+  - solver-wrong-answers 2026-12-25: harm, by its **Harm:** line: it fired in P4 (call 25), P6 (call 57) and P7 (call 56) on calls whose later commands only read the log or the diff; the cost was only the warning's text. P7 call 67 then still joined `npm test`, the sweep and the scoped check with `;`; not reverted: `git revert` of `d2f2eafc9` conflicts in `scripts/hooks/procedure-at-edit.mjs`, its test and `scripts/lib/test-doc-reads.json`
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
