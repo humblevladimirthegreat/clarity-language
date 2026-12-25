@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
 import { atString, BLOCK_END, BLOCK_START, countString, failureString, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, wordRuleLines, type Inventory } from "./render.js";
+import { ENDING } from "./jobs.generated.js";
 import type { BindCondition, ConstructionRow, GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -11,6 +13,14 @@ const inventory: Inventory = {
     { member: "un", form: "gun", english: "against", job: "against" },
   ],
 };
+
+const [INCLUDING, ALSO_INCLUDING] = inventory["overlay.joinRelation"]!;
+const HOSTED = "zugedal gan bluwedal.";
+const TAUGHT = "zugedal gan.";
+const NO_HOST = "zugedal gal bluwedal.";
+const LISTED = "zazozon han blalazun bal vowurol.";
+const CONCRETE = onEnding("-", ENDING.concrete);
+const NAMED = onEnding("-", ENDING.named);
 
 const file: GrammarFile = {
   file: "src/grammar/fixture.ts",
@@ -25,8 +35,8 @@ const file: GrammarFile = {
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       status: "allowed",
       cite: { anchor: "fixture.md#ends", quote: "q" },
-      accept: ["zugedal gan bluwedal.", { text: "zugedal gan.", teach: true }],
-      reject: [{ text: "zugedal gal bluwedal.", rejection: "blNoHost" }],
+      accept: [HOSTED, { text: TAUGHT, teach: true }],
+      reject: [{ text: NO_HOST, rejection: "blNoHost" }],
     },
     {
       id: "placement.fixture",
@@ -42,7 +52,7 @@ const file: GrammarFile = {
       },
       status: "allowed",
       cite: { anchor: "other.md#elsewhere", quote: "q" },
-      accept: ["zazozon han blalazun bal vowurol."],
+      accept: [LISTED],
       reject: [],
     },
   ],
@@ -62,16 +72,16 @@ describe("grammar block render", () => {
     assert.deepEqual(blocks[0]!.lines, [
       BLOCK_START,
       "rows: 2 (src/grammar/fixture.ts)",
-      "form gan / han = including | job include | set overlay.joinRelation",
+      `form ${INCLUDING!.form} / ${ALSO_INCLUDING!.form} = including | job include | set overlay.joinRelation`,
       "row token.fixture | word | allowed",
-      "  slot: g|h root include {overlay.joinRelation} -n",
+      `  slot: g|h root include {overlay.joinRelation} ${NAMED}`,
       "  partner: after b [optional, adjacent, max 1]",
-      "  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | -n / -ln marks no name",
+      `  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | ${NAMED} / ${onEnding("-", ENDING.nameInstance)} marks no name`,
       "  prefer: slot detailsBefore",
       "  solve: takes lexReading:joinRelation | no rule of its own",
-      "  accept: zugedal gan bluwedal.",
-      "  teach: zugedal gan.",
-      "  reject: zugedal gal bluwedal. (blNoHost)",
+      `  accept: ${HOSTED}`,
+      `  teach: ${TAUGHT}`,
+      `  reject: ${NO_HOST} (blNoHost)`,
       "pair holder over sake: no solver row",
       BLOCK_END,
     ]);
@@ -80,7 +90,7 @@ describe("grammar block render", () => {
       "rows: 1 (src/grammar/fixture.ts)",
       "row placement.fixture | placement | allowed",
       "  template: [list] host:h|th members:b* join:(b {parser.JOIN_SERIES}) body:…*",
-      "  accept: zazozon han blalazun bal vowurol.",
+      `  accept: ${LISTED}`,
       BLOCK_END,
     ]);
   });
@@ -129,14 +139,14 @@ describe("grammar block render", () => {
   it("writes a slot and a template as one string each", () => {
     assert.equal(slotString({}), "*");
     assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
-    assert.equal(slotString({ roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", endings: ["concrete", "abstract", "resume"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
-    assert.equal(slotString({ roles: ["subject"], roots: ["azo", "ulo"], endings: ["concrete"], plural: true }), "z root azo|ulo -l plural");
+    assert.equal(slotString({ roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", endings: ["concrete", "abstract", "resume"], seam: "x" }), `th {parser.HOLDER_HOST_KINDS} ${CONCRETE}|m|r +x`);
+    assert.equal(slotString({ roles: ["subject"], roots: ["azo", "ulo"], endings: ["concrete"], plural: true }), `z root azo|ulo ${CONCRETE} plural`);
     assert.equal(slotString({ roles: ["object"], bracket: ["[", "("], plural: false }), "d span [|( !plural");
     assert.equal(slotString({ roles: ["joiner"], landmark: true, body: {} }), "x landmark body");
     assert.equal(slotString({ roles: ["stance"], stanceVowel: ["open"], horizon: false }), "th stance a !horizon");
     assert.equal(slotString({ stanceVowel: 2 }), "stance 2 letters");
-    assert.equal(slotString({ roles: ["stance"], seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true }), "th -n plural +x right eye");
-    assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["named"] }), "-n left uwe|awa");
+    assert.equal(slotString({ roles: ["stance"], seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true }), `th ${NAMED} plural +x right eye`);
+    assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["named"] }), `${NAMED} left uwe|awa`);
     assert.equal(slotString({ roles: ["joiner"], root: { pronoun: "topic" }, rightRoots: [{ pronoun: "generic" }], leftRoots: [{ pronoun: "speaker" }, "awa"] }), "x root ale left uwe|awa right eye");
     assert.equal(slotString({ roles: ["extraNoun"], bl: true }), "b bl");
     assert.equal(slotString({ roles: ["stance"], family: ["content"], reading: ["overlay"], overlayKind: ["plan", "want"] }), "th family content reading overlay overlay plan|want");
@@ -146,7 +156,7 @@ describe("grammar block render", () => {
     assert.equal(slotString({ roles: ["nextDescriber"], endings: ["resume"], body: { groupCount: { max: 0 }, tails: [] } }), "w -r body(tails none, groups ..0)");
     assert.equal(slotString({ endings: ["abstract"], pointerVowel: ["back"] }), "-m pointer o");
     assert.equal(slotString({ roles: ["adverb"], part: ["adjective", "nextDescriber"] }), "h part g|w");
-    assert.equal(slotString({ endings: ["concrete"], tagVowels: 2 }), "-l 2 tags");
+    assert.equal(slotString({ endings: ["concrete"], tagVowels: 2 }), `${CONCRETE} 2 tags`);
     assert.equal(slotString({ tagVowels: 1 }), "1 tag");
     assert.equal(slotString({ unit: ["predicate"], hosts: false }), "unit predicate !hosts");
     assert.equal(slotString({ unit: ["adverb", "predicate"], hosts: true, roles: ["adjective"] }), "unit h|predicate hosts g");
@@ -172,7 +182,7 @@ describe("grammar block render", () => {
     ];
     assert.equal(
       templateString({ scope: "sentence", positions }),
-      "[sentence] (hook:{closed.discourseHook} | (act:y hook:{closed.discourseHook})) (act:y)? (hook:{closed.discourseHook})+ (act:y){0,2} (hook:{closed.discourseHook} - -n)",
+      `[sentence] (hook:{closed.discourseHook} | (act:y hook:{closed.discourseHook})) (act:y)? (hook:{closed.discourseHook})+ (act:y){0,2} (hook:{closed.discourseHook} - ${NAMED})`,
     );
   });
 
@@ -212,7 +222,7 @@ describe("grammar block render", () => {
           accept: [],
           reject: [],
         },
-        { id: "closed.fixture", shape: "word", rejection: "blNoHost", status: "closed", decision: "ruled-out", accept: [], reject: ["zugedal gal bluwedal."] },
+        { id: "closed.fixture", shape: "word", rejection: "blNoHost", status: "closed", decision: "ruled-out", accept: [], reject: [NO_HOST] },
         {
           id: "open.fixture",
           shape: "word",
@@ -260,7 +270,7 @@ describe("grammar block render", () => {
       "pair stance.may|stance.channel (seam) over holder: data-driven",
       BLOCK_END,
     ]);
-    assert.deepEqual(blocks[1]!.lines.slice(2, -1), ["row closed.fixture | word | closed | rejects blNoHost", "  decision: ruled-out", "  reject: zugedal gal bluwedal."]);
+    assert.deepEqual(blocks[1]!.lines.slice(2, -1), ["row closed.fixture | word | closed | rejects blNoHost", "  decision: ruled-out", `  reject: ${NO_HOST}`]);
     assert.deepEqual(blocks[2]!.lines.slice(2, -1), [
       "row open.fixture | word | open | rejects blNoHost",
       "  shape: [word] NUM:body(markers ru, groups ..0, exponent sign - value 3..) seam:x",
@@ -312,7 +322,7 @@ describe("grammar block render", () => {
     assert.deepEqual(blocks.map((b) => [b.anchor, b.rows]), [["fixture.md#ends", 2]]);
     assert.deepEqual(blocks[0]!.lines.slice(2, -1), [
       "row at.fixture | partner | open | rejects blNoHost",
-      "  slot: hook vowels openFront|backFront -n job discourse !bl",
+      `  slot: hook vowels openFront|backFront ${NAMED} job discourse !bl`,
       "  partner: both act [forbidden, not adjacent, skipping w, sides agree in letter] in clause",
       "  at: afterJoin (run max 1), afterLinker (run; when after b [forbidden, adjacent])",
       "  count: 0 to 1 of * perRole in unitList",

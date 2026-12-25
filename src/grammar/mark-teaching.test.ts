@@ -3,18 +3,21 @@ import { describe, it } from "node:test";
 
 import { adoptTeaching, markTeaching } from "./mark-teaching.js";
 
+const MARKED = "zazozon gexohahal.";
+const TAUGHT = "zugedal gan.";
+
 const source = `export const grammar = {
   constructions: [
-    { id: "one", accept: ['zazozon gexohahal.', "zazozon guoxuvuvul."], reject: ["zazozon."] },
-    { id: "two", accept: ["zazozon gexohahal."] },
+    { id: "one", accept: ['${MARKED}', "zazozon guoxuvuvul."], reject: ["zazozon."] },
+    { id: "two", accept: ["${MARKED}"] },
   ],
 } as const;
 `;
 
 describe("markTeaching", () => {
   it("marks the named witness of one row, keeps its quoting, and leaves the other row as written", () => {
-    const result = markTeaching("fixture.ts", source, new Map([["one", new Set(["zazozon gexohahal."])]]));
-    assert.equal(result.source, source.replace(`['zazozon gexohahal.',`, `[{ text: 'zazozon gexohahal.', teach: true },`));
+    const result = markTeaching("fixture.ts", source, new Map([["one", new Set([MARKED])]]));
+    assert.equal(result.source, source.replace(`['${MARKED}',`, `[{ text: '${MARKED}', teach: true },`));
     assert.deepEqual([result.marked, result.unfound], [1, []]);
   });
 
@@ -30,14 +33,14 @@ describe("markTeaching", () => {
     id: "one",
     accept: [
       "zazozon vowurol.",
-      { text: "zugedal gan.", teach: true },
+      { text: "${TAUGHT}", teach: true },
     ],
   },
   { id: "two", accept: ["zazozon gexohahal."] },
 ];
 `;
     const adoptions = new Map([
-      ["one", { witnesses: ["zazozon vowurol.", "zugedal gan.", "zalazun vowurol."], reasons: new Map([["a.md#x", "a rule"]]) }],
+      ["one", { witnesses: ["zazozon vowurol.", TAUGHT, "zalazun vowurol."], reasons: new Map([["a.md#x", "a rule"]]) }],
       ["two", { witnesses: ["zodozel vowurol."] }],
       ["none", { witnesses: ["x."] }],
     ]);
@@ -46,7 +49,7 @@ describe("markTeaching", () => {
       result.source,
       multi
         .replace(`    accept: [\n      "zazozon vowurol.",`, `    noTeaching: {\n      "a.md#x": "a rule",\n    },\n    accept: [\n      { text: "zazozon vowurol.", teach: true },`)
-        .replace(`{ text: "zugedal gan.", teach: true },`, `{ text: "zugedal gan.", teach: true },\n      { text: "zalazun vowurol.", teach: true },`)
+        .replace(`{ text: "${TAUGHT}", teach: true },`, `{ text: "${TAUGHT}", teach: true },\n      { text: "zalazun vowurol.", teach: true },`)
         .replace(`["zazozon gexohahal."]`, `["zazozon gexohahal.", { text: "zodozel vowurol.", teach: true }]`),
     );
     assert.deepEqual([result.added, result.reasons, result.unfound], [3, 1, ["none"]]);

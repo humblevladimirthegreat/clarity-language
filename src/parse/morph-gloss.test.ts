@@ -6,11 +6,16 @@ import { describe, it } from "node:test";
 
 import { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, morphRedundantWithLoose, normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { morphGlossLine } from "./morph-gloss.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { isParseRejection } from "./try-parse.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = loadDefaultTables();
+
+/** The hyphenated name `yaloxezalan` gives, as a gloss spells it. */
+const ALO_EZALAN = onEnding("Alo-x-Ezala", ENDING.named);
 
 // Each row: an Ageben line and its morph gloss. A comment names what the rows after it teach.
 const LINES: [string, string][] = [
@@ -157,7 +162,7 @@ const LINES: [string, string][] = [
   // inclusive we
   ["zahelan veruvol. yaol xahom zayan thagor vowurol vul.", "z-Ahelan | v-run . y-yes | x-therefore | z-interlocutors | th-plan-sketch | [v-walk | v-not]"],
   // resume with in-text antecedent
-  ["yaloxezalan. xezem zaloxezalar thevum verulal.", "y-Alo-x-Ezalan . x-however | z-←Alo-x-Ezalan | th-MEMORY | v-rain"],
+  ["yaloxezalan. xezem zaloxezalar thevum verulal.", `y-${ALO_EZALAN} . x-however | z-←${ALO_EZALAN} | th-MEMORY | v-rain`],
   // act words with -r are just formed or for now
   ["yar zazozon vowurol.", "y-provisional-statement | z-Azozon | v-walk"],
   // hor is the first-ranked occasion; under a question it asks when is best (restrictors.md)
@@ -291,7 +296,7 @@ const LINES: [string, string][] = [
   // Inside an item it splits the item's words, so no bracket holds them: the line stays flat.
   ["zazozon dabedal thevemem vugudol vozedal val.", "z-Azozon | d-popcorn | th-doubt | v-cooking | v-eat | v-and"],
   // reads ul X oel Y as one unit, wherever it sits
-  ["zazozon vowurol ul bl_9 oel bl_17 veruvol val.", "z-Azozon | [v-walk | [[from | bl-_9 | toward | bl-_17] | v-run] | v-and]"],
+  [`zazozon vowurol ul bl_9 oel bl_17 veruvol ${onEnding("va", ENDING.concrete)}.`, "z-Azozon | [v-walk | [[from | bl-_9 | toward | bl-_17] | v-run] | v-and]"],
   // keeps time hinges and restrictors on /h/
   ["habam blarl zazozon vehohel.", "[h-before | bl-that-clause] | z-Azozon | v-sit"],
   // does not read an in-clause hook as discourse because an earlier sentence opened with the same spelling

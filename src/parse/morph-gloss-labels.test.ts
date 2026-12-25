@@ -5,7 +5,7 @@ import { loadDefaultTables } from "./default-tables.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
-import { membersOfText } from "../forms/set-jobs.js";
+import { membersOfText, memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
@@ -24,7 +24,8 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
   });
 
   it("a hook with no row for its job throws", () => {
-    assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, "al"), { hookJob: "span" }), /no range hook gloss label for "al"/);
+    const add = memberText("closed.discourseHook", "add");
+    assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, add), { hookJob: "span" }), new RegExp(`no range hook gloss label for "${add}"`));
     assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, "oel"), { hookJob: "bogus" as never }), /hook job/);
     assert.throws(() => hookedJoinHookLabel(undefined, ROLE.subject), /hooked-join hook/);
   });

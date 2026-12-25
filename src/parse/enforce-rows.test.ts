@@ -11,7 +11,8 @@ import type { ConstructionRow, Ending, NumberBody, Partner, Slot } from "../gram
 import { classify } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { isMemberJob, memberOfText, membersOfText, memberText } from "../forms/set-jobs.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { enforceAfterRow, enforceHosted, hostedJobsOf, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
@@ -977,6 +978,7 @@ describe("enforce-rows: an ending letter the word has no reading for", () => {
       }
       return undefined;
     };
+    const rank = onEnding("g@#2e-1", ENDING.concrete);
     const cases = {
       "zodozern vowurol.": "zodozern (write zodozen or zodozer)",
       "zodozernx vowurol.": "zodozernx (write zodozenx or zodozerx)",
@@ -984,7 +986,7 @@ describe("enforce-rows: an ending letter the word has no reading for", () => {
       "zazozon thagorm vowurol.": "thagorm (write thagor or thagom)",
       // A holder is a compound to the word grammar, which reads its pin as one.
       "zalazun theyomazozorl vudurul.": "theyomazozorl (write theyomazozor or theyomazozol)",
-      "zodozel g@#2e-1l.": "g@#2e-1l (write g@#2e-1)",
+      [`zodozel ${rank}.`]: `${rank} (write g@#2e-1)`,
       "zodozel g~ragel.": "g~ragel (write gragem)",
       "zazozon vowurol. xahom zalazun vezuvel. xahorx zahelan vehohel.": "xahorx (write xahor)",
       // A code's letters after a mark are its own, and a compound or a content word takes a pin.

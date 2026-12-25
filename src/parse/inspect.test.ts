@@ -5,19 +5,22 @@ import type { WordShape } from "../grammar/types.js";
 import { inspectErrorFrom, inspectText } from "./inspect.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { type WordShapeRow, withWordShapeRows } from "../forms/word-shape-rows.js";
+import { onEnding } from "../forms/word-endings.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 
 // Roots are picked from the lexicon, so a retie that respells them leaves these cases standing.
 const FIVE = /^[aeou][^aeou][aeou][^aeou][aeou]$/;
 const fives = [...tables.published.keys()].filter((root) => FIVE.test(root) && tables.published.get(root)!.concrete);
-/** A stem `left + l + right` that is no lexicon word and has only that split: no other join letter follows a published prefix. */
+/** The join letter of an unlisted stem. */
+const CONCRETE = onEnding("", ENDING.concrete);
+/** A stem `left + CONCRETE + right` that is no lexicon word and has only that split: no other join letter follows a published prefix. */
 function unlistedStem(): { left: string; right: string; stem: string } {
   for (const left of fives) {
     for (const right of fives) {
-      const stem = `${left}l${right}`;
+      const stem = `${left}${CONCRETE}${right}`;
       if (tables.published.has(stem) || tables.compounds.has(stem)) continue;
       const otherSplit = [...stem].some((letter, i) => i !== left.length && "lmnr".includes(letter) && tables.published.has(stem.slice(0, i)));
       if (!otherSplit) return { left, right, stem };
@@ -33,7 +36,7 @@ describe("inspectText", () => {
     assert.ok(first?.kind === "word");
     assert.deepEqual(
       { pos: first.word.pos, ending: first.word.ending, gloss: first.gloss, chips: first.chips, punct: result.tokens.at(-1), sentenceWarning: result.sentenceWarning },
-      { pos: ROLE.subject, ending: "named", gloss: "Azozon", chips: ["/z/", "-n named", "stem azozo", "ordinary"], punct: { kind: "punct", raw: ".", start: 15, end: 16, punct: "period" }, sentenceWarning: undefined },
+      { pos: ROLE.subject, ending: "named", gloss: "Azozon", chips: ["/z/", `${onEnding("-", ENDING.named)} named`, "stem azozo", "ordinary"], punct: { kind: "punct", raw: ".", start: 15, end: 16, punct: "period" }, sentenceWarning: undefined },
     );
   });
 
@@ -52,15 +55,15 @@ describe("inspectText", () => {
 
   it("shows potential dictionary compounds for an unlisted stem", () => {
     const { left, right, stem } = unlistedStem();
-    const token = inspectText(`z${stem}l.`, tables).tokens[0];
+    const token = inspectText(`z${onEnding(stem, ENDING.concrete)}.`, tables).tokens[0];
     assert.ok(token?.kind === "word");
-    // A split on -l glosses each root by its concrete sense.
+    // A split on the concrete ending glosses each root by its concrete sense.
     assert.deepEqual(
       [token.word.reading, token.word.potentialCompounds?.map(({ left, join, right }) => [left, join, right]), token.gloss, token.chips.includes("potential compound")],
-      ["unknown", [[left, "l", right]], `unknown root (maybe ${tables.published.get(left)!.concrete}-l ${tables.published.get(right)!.concrete})`, true],
+      ["unknown", [[left, CONCRETE, right]], `unknown root (maybe ${tables.published.get(left)!.concrete}-${CONCRETE} ${tables.published.get(right)!.concrete})`, true],
     );
 
-    const listed = inspectText(`z${[...tables.compounds.keys()][0]}l.`, tables).tokens[0];
+    const listed = inspectText(`z${onEnding([...tables.compounds.keys()][0]!, ENDING.concrete)}.`, tables).tokens[0];
     assert.ok(listed?.kind === "word");
     assert.equal(listed.word.potentialCompounds, undefined);
   });

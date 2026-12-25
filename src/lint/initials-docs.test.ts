@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { parseWord } from "../forms/word.js";
+import { endsOn } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { grammarFile } from "../repo-paths.js";
 
 const page = grammarFile("initials.md");
@@ -23,7 +25,7 @@ describe("initials examples (initials.md#initials)", () => {
     const spans = [...section.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
     let pairs = 0;
     spans.forEach((span, i) => {
-      if (!/^z[aeou][a-z]*x[a-z]*n$/.test(span)) return;
+      if (!/^z[aeou][a-z]*x[a-z]*$/.test(span) || !endsOn(span, [ENDING.named])) return;
       const handle = spans.slice(i + 1).find((s) => s.startsWith("z@_"));
       assert.equal(handle, `z@_${initials(span)}`, `initials of ${span}`);
       pairs++;

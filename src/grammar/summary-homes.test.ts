@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "./jobs.generated.js";
 import { registryOf } from "./registry.js";
 import { adviceText, nearText } from "./summary-homes.js";
 import { ownedSentences, renderedSummaries, summaryTextProblems } from "./summary-text.js";
@@ -13,10 +15,11 @@ const AT = "fixture.md#ends";
 const STAGE = new Set(["fixture.md"]);
 
 const row = (over: Partial<ConstructionRow>): ConstructionRow => ({ id: "end", shape: "word", status: "allowed", cite: { anchor: AT, quote: "q" }, accept: [], reject: [], ...over });
+const ADVICE = "Write `-l`.";
 const HOMES: ConstructionRow[] = [
   row({ summary: "an end", reader: { prompt: "`END` closes.", says: [{ anchor: AT, says: "It closes the claim." }] } }),
   row({ id: "pick", choose: [{ anchor: AT, picks: [{ form: "`-l`", when: "it is settled" }, { form: "`-m`", when: "it may change" }], unsure: "`-m`" }] }),
-  row({ id: "bad", status: "closed", rejection: "bad" as never, advice: "Write `-l`." }),
+  row({ id: "bad", status: "closed", rejection: "bad" as never, advice: ADVICE }),
 ];
 const files = (summaries: SummaryTexts): GrammarFile[] => [{ file: FILE, constructions: HOMES, summaries }];
 const owned = (home: string): UnbackedText => ({ anchor: AT, says: "By hand.", kind: "noise", about: "reading", why: "a reading", home });
@@ -30,7 +33,7 @@ describe("the words of a home", () => {
   });
 
   it("give a rejection row's advice as a near miss, and throw on a row with none", () => {
-    assert.equal(nearText("bad", files({ texts: [], order: [] })), "Near miss: Write `-l`.");
+    assert.equal(nearText("bad", files({ texts: [], order: [] })), `Near miss: ${ADVICE}`);
     assert.throws(() => nearText("end", files({ texts: [], order: [] })), /no one rejection row with an `advice`/);
   });
 });
@@ -41,7 +44,7 @@ describe("a section rendered from homes", () => {
     assert.deepEqual(problems({ texts: [], order: [{ anchor: AT, order }] }), []);
     assert.equal(
       renderedSummaries("fixture.md", files({ texts: [], order: [{ anchor: AT, order }] }), say, STAGE)!.get("ends"),
-      "<!-- Agent summary: It closes the claim. Near miss: Write `-l`. It is settled → `-l`; it may change → `-m`; unsure → `-m`. -->",
+      `<!-- Agent summary: It closes the claim. Near miss: ${ADVICE} It is settled → \`${onEnding("-", ENDING.concrete)}\`; it may change → \`-m\`; unsure → \`-m\`. -->`,
     );
   });
 
