@@ -259,8 +259,13 @@ export type End = { value?: NumberValue | undefined; infinite?: 1 | -1 | undefin
 export function numberRange(detail: Detail): { ends: [LexWord, LexWord]; range: Range } | undefined {
   const first = detailNumber(detail);
   const span = detail.details?.find((d) => d.kind === "range");
-  const second = span?.hosted?.kind === "number" ? span.hosted.word : undefined;
-  if (!first || !span || !second || span.words.length !== 1) return undefined;
+  return first && span && rangeFrom(first, span);
+}
+
+/** The range from a number word to the number a range detail's hook hosts. */
+function rangeFrom(first: LexWord, span: Detail): { ends: [LexWord, LexWord]; range: Range } | undefined {
+  const second = span.hosted?.kind === "number" ? span.hosted.word : undefined;
+  if (!second || span.words.length !== 1) return undefined;
   const end = (w: LexWord): End => ({ value: wordValue(w), infinite: infinity(w) });
   return { ends: [first, second], range: { first: end(first), second: end(second), hook: span.words[0]!.raw } };
 }
@@ -350,14 +355,45 @@ const RANGE_HOOKS: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeeps][] 
 ];
 const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map(RANGE_HOOKS.map(([job, keeps]) => [memberText("parser.HOOK_EXTRA_NOUN", job), keeps] as const));
 
+/** Which ends a range detail's hook keeps, whatever its ending; undefined for a detail with no range hook of the catalog, such as one on **-n**. */
+function rangeKeeps(d: Detail): RangeKeeps | undefined {
+  const family = d.kind === "range" ? d.words[0]!.family : undefined;
+  return family?.kind === "hook" ? RANGE_HOOKS.find(([job]) => job === family.members.extraNoun)?.[1] : undefined;
+}
+
+/** Whether what is said of a range is said of each thing in it: not of one member not named (**-r**), nor of a title (**-n**). */
+const saysOfEach = (range: Detail): boolean => range.words[0]!.ending === ENDING.concrete || range.words[0]!.ending === ENDING.abstract;
+
+/** Whether an exact number is one of those a range from the number `first` takes in, so what is said of the range is said of it. */
+export function liesBetween(number: LexWord, first: LexWord, range: Detail): boolean {
+  const value = number.ending === ENDING.concrete ? wordValue(number) : undefined;
+  const stated = saysOfEach(range) ? rangeFrom(first, range) : undefined;
+  return !!value && !!stated && inRange(value, stated.range) === true;
+}
+
+/**
+ * What a range between two phrases (`zazozon oel zahelan`) says of each end by itself, the one said first and the one
+ * its hook hosts (ranges.md#ranges): `oel` and `aol` keep both, `uel` "A and everything between, B left out", `uol` and
+ * `ual` neither. On **-r** it is one member not named, and on **-n** "the name belongs to the range, not to each member".
+ */
+export function keptEnds(range: Detail): readonly [boolean, boolean] {
+  const keeps = saysOfEach(range) ? rangeKeeps(range) : undefined;
+  return [keeps === "both" || keeps === "first", keeps === "both"];
+}
+
+/** The ranges whose two ends are treated alike, by their hook's vowels: "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members" (ranges.md#ranges). */
+const EVEN_RANGES: ReadonlySet<string | undefined> = new Set([VOWEL.backFront, VOWEL.closeBack, VOWEL.closeOpen]);
+
+/** Whether a detail is a range whose hook hosts its second end and treats the two alike; `uel` and `aol` keep their order. */
+export const isEvenRange = (detail: { kind: string; values: Record<string, string>; hosted?: unknown }): boolean => detail.kind === "range" && detail.hosted !== undefined && EVEN_RANGES.has(hookColumnOfText(detail.values["series"] ?? ""));
+
 /**
  * The number words a range between two of them (`h_9 oer h_17`) leaves unsaid: an end its hook leaves out, and both on
  * **-r**, which "stands in for one member you are not naming" (ranges.md#ranges).
  */
 export function unsaidEnds(details: readonly Detail[]): ReadonlySet<Detail> {
   return new Set(details.flatMap((d, i) => {
-    const family = d.kind === "range" && !d.hosted ? d.words[0]!.family : undefined;
-    const keeps = family?.kind === "hook" ? RANGE_HOOKS.find(([job]) => job === family.members.extraNoun)?.[1] : undefined;
+    const keeps = d.hosted ? undefined : rangeKeeps(d);
     if (!keeps) return [];
     const one = d.words[0]!.ending === ENDING.resume;
     const left = [one || keeps === "neither" || keeps === "outside", one || keeps !== "both"];

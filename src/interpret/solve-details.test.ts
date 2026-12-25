@@ -163,6 +163,14 @@ describe("solve: who a say word names, an adjective on a named thing under a wra
   });
 });
 
+describe("solve: an adjective before its noun", () => {
+  it("says what the one after it does (left-bound-adjectives.md#left-bound-adjectives)", async () => {
+    assert.equal(await verdict(["glonumul zodozel vowurol."], "zodozel gonumul vowurol."), "yes");
+    assert.equal(await verdict(["zodozel gonumul gelazem vowurol."], "glonumul glelazem zodozel vowurol."), "yes");
+    assert.equal(await verdict(["glonumul zodozel vowurol."], "zodozel gelazem vowurol."), "unknown");
+  });
+});
+
 describe("solve: what a question asks beside a held claim", () => {
   it("a holder's view that is held could be so, and nothing else could (holder.md#naming-a-holder)", async () => {
     const asked = "yel zazozon vowurol thomamalazun.";

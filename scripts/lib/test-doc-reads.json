@@ -8199,7 +8199,7 @@
     "tracked": true
   },
   "src/interpret/match-ranges.test.ts": {
-    "hash": "5935b30b6e6b",
+    "hash": "c54c7278cf3d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8444,7 +8444,7 @@
     "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "9fe67b2444f9",
+    "hash": "12f81ae902f2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8851,7 +8851,7 @@
     "tracked": true
   },
   "src/interpret/translate-numeric.test.ts": {
-    "hash": "4e3ae751a6d0",
+    "hash": "eb950339039a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -57,6 +57,13 @@ describe("translate: a numeric prefix on a kind (row 60, numeric-derivation.md#n
     assert.equal(await ask("n1", "zazozon dragexezuyol vayebel.", false), "yes");
   });
 
+  it("a part count is one count however it is written (numeric-derivation.md#part-count-with-exponent)", async () => {
+    const verdict = async (said: string, asked: string) => (await follows(logOf(said), readText(asked, tables)[0]!, { lexicon: tables })).verdict;
+    assert.equal(await verdict("zrawubayadozaxonom vayebel.", "zradoyezaxonom vayebel."), "yes");
+    assert.equal(await verdict("zalazun dragethemomomoxobeval vayebel.", "zalazun drawageyagexobeval vayebel."), "yes");
+    assert.equal(await verdict("zalazun dragethemomomoxobeval vayebel.", "zalazun dragexobeval vayebel."), "unknown");
+  });
+
   it("a body that keeps the kind answers for its root only with widen", async () => {
     assert.equal(await ask("n1", "zazozon dezuyol vayebel.", false), "unknown");
     assert.equal(await ask("n1", "zazozon dezuyol vayebel.", true), "yes");

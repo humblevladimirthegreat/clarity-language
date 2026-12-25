@@ -8,7 +8,6 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [];
 
 /** The wrong answers the laws have found and nobody has fixed yet, each under a story of the epic. */
 export const KNOWN_BREAKS: readonly KnownBreak[] = [
-  { law: "same", rows: ["hookJob.span", "numeric.body.partsExponent", "word.gl"], line: ["zazozon oel zahelan vowurol.", "zahelan oel zazozon vowurol."], story: "solver-laws" },
   // Not sorted yet: which of these a page makes alike, and which the solver takes for alike.
   {
     law: "differ",

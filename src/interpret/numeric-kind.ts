@@ -8,6 +8,8 @@
  * `approx` (the `mx` seam) leaves the kind as the body has it: about three parts is still a count of parts.
  */
 
+import { numberValue, type NumberValue } from "./value.js";
+
 /** The values a prefixed term carries (`builtValues` in `read-context.ts`); only `built`, `number` and `approx` count here. */
 export type NumericValues = { built?: string; number?: string; approx?: string };
 
@@ -67,10 +69,44 @@ export function keepsKind(values: NumericValues | undefined): boolean {
 }
 
 /**
- * Whether two terms agree on their numeric prefix: neither has one, or both do with the same body and seam (`number`,
- * `approx`). A prefixed and a bare term never agree; `widen` alone lets a prefix that keeps the kind answer for its root.
+ * A count's shorthand body as its value where it has one (`numberValue`): a free count's `number` with its `marker` `+`
+ * or `-`, and a numeric prefix's `number`, whose first character is its marker. "`Ne0` = the same number" and "a group
+ * with an exponent adds as written" (digitless-exponents.md#exponents, #group-separator), so `g+3e0`, `g+3` and
+ * `gragel` compare alike, as `g+5e3,860`, `g+5,860` and `g+5860` do. A part count with an exponent is "the same part
+ * count its plain digits give" (numeric-derivation.md#part-count-with-exponent), so the bodies `+3e3` and `+3,000`
+ * compare alike, as `+25e-1` and `+2.5` do; the prefix keeps its marker beside the value, as a free count does, so a
+ * privative stays apart. A written exponent is no precision the reading keeps, except on a prefix's zero count: `+0e-1`
+ * measures the kind as zero to the tenths (numeric-derivation.md#zero-exponent-derivation), so a `±0eK` body keeps its
+ * writing. A rank, a code, a digitless or hyperbole body and the ending (`gragem` *about*) keep what they had.
+ */
+export function countValues(values: Record<string, string | undefined>): Record<string, string | undefined> {
+  const prefix = isNumericPrefix(values);
+  const body = values["number"];
+  const marker = prefix ? body?.[0] : values["marker"];
+  if (body === undefined || (marker !== "+" && marker !== "-") || !body.startsWith(marker)) return values;
+  const parts = body.slice(1).split(",").map((group) => group.match(/^(\d+(?:\.\d+)?)(?:e(-?)(\d+))?(yo|yu)?$/));
+  if (parts.some((part) => !part)) return values;
+  const groups = parts.map((part) => {
+    const [, mantissa, minus, exponentDigits, percent] = part!;
+    return { mantissa: mantissa!, ...(exponentDigits ? { exponentSign: minus ? ("wu" as const) : ("wa" as const), exponentDigits } : {}), ...(percent ? { percent: percent as "yo" | "yu" } : {}) };
+  });
+  if (prefix && groups.some((group) => Number(group.mantissa) === 0 && group.exponentDigits)) return values;
+  const number = scalarText(numberValue({ marker, groups }));
+  if (number === undefined) return values;
+  return prefix ? { ...values, marker, number } : { ...values, number };
+}
+
+/** A scalar value as `countValues` and a number term compare it (`5860`, `70 percent`); undefined for any other value. */
+export const scalarText = (value: NumberValue | undefined): string | undefined =>
+  value?.kind === "scalar" ? `${value.value}${value.percent ? ` ${value.percent}` : ""}` : undefined;
+
+/**
+ * Whether two terms agree on their numeric prefix: neither has one, or both do with the same body, by its value ({@link countValues}), and
+ * the same seam (`approx`). A prefixed and a bare term never agree; `widen` alone lets a prefix that keeps the kind answer for its root.
  */
 export function samePrefix(a: NumericValues | undefined, b: NumericValues | undefined): boolean {
   if (!isNumericPrefix(a) && !isNumericPrefix(b)) return true;
-  return isNumericPrefix(a) && isNumericPrefix(b) && a!.number === b!.number && a!.approx === b!.approx;
+  if (!isNumericPrefix(a) || !isNumericPrefix(b) || a!.approx !== b!.approx) return false;
+  const [one, other] = [countValues({ ...a }), countValues({ ...b })];
+  return one["number"] === other["number"] && one["marker"] === other["marker"];
 }
