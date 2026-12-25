@@ -12991,3 +12991,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --wait/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-202 Warn when record-git runs on named modules
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `1a156b549`, `tips-from_one-reader-per-command.md` #1
+- **Cause:** in `one-reader-per-command` P1 the owner changed how shared modules call `git status` and picked the scenes to record again by hand (calls 32 to 35), which missed `optimize`: it reaches `scripts/lib/land-branch.ts` through `scripts/optimize.ts`. The scoped check of C2 and C3 then ran three times (calls 43 to 45), about 65k weighted tokens avoidable (medium confidence). `tips-from_runner-follow-ups-2026-12-23.md` #1 is the same cause, and its sketch 1 (a warning on an edit of a runner module) is not applied; if it is, widen this warning rather than add a second
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `runner-git` warning: a `record-git` call that names modules, with no `--all`, is told once to run `record-git -- --all --check` before the scoped check, record what the change explains, and grep the tests for the old arguments), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 65k weighted tokens per run that changes a git call in a shared module
+- **Watch:** phase owners that run `record-git` on named modules after changing a git call: whether they run `record-git -- --all --check` before the scoped check, and whether a scoped or full verify still fails on a stale recording
+- **Harm:** a full check (about 2.5 min) run for a new scene in one module, or one that repeats with no git call changed since
+- **Probe:** `phase-owner: bash /record-git -- /`
+- **Status:** trial
+- **Runs:**
