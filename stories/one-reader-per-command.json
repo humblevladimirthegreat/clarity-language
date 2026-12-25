@@ -1,13 +1,126 @@
 {
   "created": "2026-12-24T18:47:48.612Z",
   "life": {
-    "finished": [],
-    "phase": "1",
+    "changes": {
+      "commits": 7,
+      "files_changed": 42,
+      "lines": {
+        "backlog": {
+          "added": 140,
+          "moved": 0,
+          "removed": 4
+        },
+        "code": {
+          "added": 946,
+          "moved": 2,
+          "removed": 60
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 13,
+          "moved": 0,
+          "removed": 2
+        },
+        "other": {
+          "added": 443,
+          "moved": 30,
+          "removed": 117
+        },
+        "test": {
+          "added": 225,
+          "moved": 1,
+          "removed": 12
+        }
+      },
+      "lines_added": 1767,
+      "lines_modified": 140,
+      "lines_removed": 195
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.87
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": false,
-    "status": "running",
+    "sessions": [
+      "ab543c89-f918-4830-bf17-21ee470beccb"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "opus/process": 5.87
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.87
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "cells": {
+          "opus/process": 1.26
+        },
+        "exit": 0,
+        "id": "runner-2",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.26
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "id": "runner-3",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-24T23:10:29.670Z"
   },
   "priority": {

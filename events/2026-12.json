@@ -181134,5 +181134,377 @@
       "id": "page-parser-differences",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T23:48:37.077Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9175,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:48:38.737Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:48:38.720Z",
+      "id": "solver-interpreter-follow-ups-2026-12-24-2",
+      "kind": "taken-up"
+    },
+    "seq": 9176,
+    "subject": {
+      "id": "solver-interpreter-follow-ups-2026-12-24-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:48:39.907Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-interpreter-follow-ups-2026-12-24-2",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9177,
+    "subject": {
+      "id": "solver-interpreter-follow-ups-2026-12-24-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:48:39.974Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-interpreter-follow-ups-2026-12-24-2",
+      "kind": "run-started"
+    },
+    "seq": 9178,
+    "subject": {
+      "id": "solver-interpreter-follow-ups-2026-12-24-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:50:54.565Z",
+    "by": "runner",
+    "command": {
+      "id": "one-reader-per-command",
+      "kind": "phase-started",
+      "session": "ab543c89-f918-4830-bf17-21ee470beccb"
+    },
+    "seq": 9179,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:50:56.892Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.87
+      },
+      "finished": "1",
+      "id": "one-reader-per-command",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "opus/process": 5.87
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.87
+      }
+    },
+    "seq": 9180,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:50:57.373Z",
+    "by": "runner",
+    "command": {
+      "id": "one-reader-per-command",
+      "kind": "finishing"
+    },
+    "seq": 9181,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:50:57.478Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:50:57.444Z",
+      "id": "one-reader-per-command",
+      "kind": "step-begun",
+      "main": "098fb8490250d34c10417bd6880497b7f30a2380",
+      "step": "retro",
+      "tip": "e35edce35fbcac55c3a7e1118bac36863081b0d9"
+    },
+    "seq": 9182,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:55:32.912Z",
+    "by": "runner",
+    "command": {
+      "id": "one-reader-per-command",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "cells": {
+          "opus/process": 1.26
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.26
+      }
+    },
+    "seq": 9183,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:55:33.031Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:55:32.977Z",
+      "id": "one-reader-per-command",
+      "kind": "step-begun",
+      "main": "098fb8490250d34c10417bd6880497b7f30a2380",
+      "step": "rebase",
+      "tip": "fb9392842bf0de1e1d747b9f7e9a4d9ea6912a63"
+    },
+    "seq": 9184,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:55:33.292Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:55:33.262Z",
+      "id": "one-reader-per-command",
+      "kind": "step-begun",
+      "main": "098fb8490250d34c10417bd6880497b7f30a2380",
+      "step": "rebase",
+      "tip": "74da3e0dfd26e22cc059b751a21fee87f70b8374"
+    },
+    "seq": 9185,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:55:35.696Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:55:35.672Z",
+      "id": "one-reader-per-command",
+      "kind": "step-begun",
+      "main": "098fb8490250d34c10417bd6880497b7f30a2380",
+      "step": "verify",
+      "tip": "a0d029df0fd160a2652973ec8d20114f5a4e921b"
+    },
+    "seq": 9186,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T00:02:31.922Z",
+    "by": "runner",
+    "command": {
+      "id": "one-reader-per-command",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9187,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T00:02:31.987Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T00:02:31.971Z",
+      "id": "one-reader-per-command",
+      "kind": "step-begun",
+      "main": "098fb8490250d34c10417bd6880497b7f30a2380",
+      "step": "merge",
+      "tip": "a0d029df0fd160a2652973ec8d20114f5a4e921b"
+    },
+    "seq": 9188,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T00:02:32.310Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T00:02:32.295Z",
+      "id": "one-reader-per-command",
+      "kind": "step-begun",
+      "main": "23c7f6f43d077ffa0c21148e125630f6518fa525",
+      "step": "fold",
+      "tip": "a0d029df0fd160a2652973ec8d20114f5a4e921b"
+    },
+    "seq": 9189,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T00:02:32.789Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T00:02:32.771Z",
+      "id": "one-reader-per-command",
+      "kind": "step-begun",
+      "main": "23c7f6f43d077ffa0c21148e125630f6518fa525",
+      "step": "cleanup",
+      "tip": "a0d029df0fd160a2652973ec8d20114f5a4e921b"
+    },
+    "seq": 9190,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T00:02:33.232Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 42,
+        "lines": {
+          "backlog": {
+            "added": 140,
+            "moved": 0,
+            "removed": 4
+          },
+          "code": {
+            "added": 946,
+            "moved": 2,
+            "removed": 60
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 13,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 443,
+            "moved": 30,
+            "removed": 117
+          },
+          "test": {
+            "added": 225,
+            "moved": 1,
+            "removed": 12
+          }
+        },
+        "lines_added": 1767,
+        "lines_modified": 140,
+        "lines_removed": 195
+      },
+      "id": "one-reader-per-command",
+      "kind": "done"
+    },
+    "seq": 9191,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
   }
 ]
