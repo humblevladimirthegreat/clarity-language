@@ -350,6 +350,20 @@ const RANGE_HOOKS: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeeps][] 
 ];
 const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map(RANGE_HOOKS.map(([job, keeps]) => [memberText("parser.HOOK_EXTRA_NOUN", job), keeps] as const));
 
+/**
+ * The number words a range between two of them (`h_9 oer h_17`) leaves unsaid: an end its hook leaves out, and both on
+ * **-r**, which "stands in for one member you are not naming" (ranges.md#ranges).
+ */
+export function unsaidEnds(details: readonly Detail[]): ReadonlySet<Detail> {
+  return new Set(details.flatMap((d, i) => {
+    const keeps = d.kind === "range" && !d.hosted ? RANGE_KEEPS.get(d.words[0]!.raw) : undefined;
+    if (!keeps) return [];
+    const one = d.words[0]!.ending === ENDING.resume;
+    const left = [one || keeps === "neither" || keeps === "outside", one || keeps !== "both"];
+    return [details[i - 1], details[i + 1]].filter((end, at) => left[at] && end && detailNumber(end)) as Detail[];
+  }));
+}
+
 /** What a hook between two phrases says of B, by its vowel (hooks.md#closed-open). */
 const PHRASE_HOOKS: Readonly<Partial<Record<string, "add" | "reword" | "instead" | "except">>> = { [VOWEL.open]: "add", [VOWEL.back]: "reword", [VOWEL.front]: "instead", [VOWEL.close]: "except" };
 

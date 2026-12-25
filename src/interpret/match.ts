@@ -20,7 +20,7 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -237,6 +237,10 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   if (query.key !== target.key || !sameDetailWords(query, target)) return false;
   // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
   if (graded(target) && !graded(query)) return false;
+  // Nor does a rank among some fit the rank alone (*first in the morning*), or a count's range an end of it (*three to five cats*).
+  const count = detailNumber(target);
+  if (count && target.hosted && !query.hosted && wordValue(count)?.kind === "rank") return false;
+  if (numberRange(target) && !numberRange(query)) return false;
   // An adjective that is not yet or no longer so does not say the adjective, and a stage asked for is the stage stated.
   const [asked, stated] = [stage(query), stage(target)];
   if (asked !== stated && (asked || stated === "not-yet" || stated === "no-longer")) return false;
@@ -298,12 +302,14 @@ function meetsRange(query: Detail, target: Detail, state: State, at: string): bo
 /**
  * Every query detail has a matching target detail. An aside asks nothing (spans.md#asides-th: "you can drop the aside
  * and the sentence means the same"), so a query's aside needs no match. A target's hedge ({@link hedgesAsked})
- * says only what is asked with it too, and so does what a hook takes something from ({@link takesFrom}).
+ * says only what is asked with it too, and so does what a hook takes something from ({@link takesFrom}). An end a range
+ * leaves unsaid ({@link unsaidEnds}) fits only a question with a range.
  */
 function detailsSubset(query: readonly Detail[], target: readonly Detail[], state: State, at: string, skip?: (q: Detail) => boolean): boolean {
   if (!hedgesAsked(query, target)) return false;
   if (!target.filter(takesFrom).every((t) => query.some((q) => tryIn(state, () => detailMatch(q, t, state, at))))) return false;
-  return query.every((q, i) => q.kind === "aside" || skip?.(q) || target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
+  const unsaid: ReadonlySet<Detail> = query.some((q) => q.kind === "range") ? new Set() : unsaidEnds(target);
+  return query.every((q, i) => q.kind === "aside" || skip?.(q) || target.some((t) => !unsaid.has(t) && tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
 }
 
 /**
