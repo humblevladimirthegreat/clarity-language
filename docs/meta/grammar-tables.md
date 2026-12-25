@@ -350,7 +350,7 @@ A claim that covers less than its group says why, in one of three ways:
 
 `data/claim-stamps.csv` has a line for each claimed sentence and each group: who compared it and when, and a hash of the sentence and its claims, or of the group's phrases, places and slots. `npm run grammar-rows -- --check` fails on one that has changed since. The words tried are in no hash, so a new root changes none, and a changed group is compared once and not in every claim.
 
-**Who compares.** A reader that did not write the claim: a subagent with a fresh context, given the sentences and their readings and nothing else. It answers *the same*, *the claim says less*, *the claim says more* or *they say different things*, with the words that differ. Fix the claim or the wording, give a changed one to a reader again, then stamp it with `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`.
+**Who compares.** A reader that did not write the claim: a subagent with a fresh context, given the sentences and their readings and nothing else. For a group, its input file also gives every word or root of a closed group, the roots of the same set that the group leaves out, and the agent summary of the section that defines each phrase; its brief forbids `src/`, other scratch files and a search of the pages. It answers *the same*, *the claim says less*, *the claim says more* or *they say different things*, with the words that differ. Fix the claim or the wording, and settle every difference with a probe of what the group picks and leaves out; then give all that changed to a reader again in one round, and stamp each with `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`.
 
 ### When a sentence is `untestable`
 <a id="claims-untestable"></a>
