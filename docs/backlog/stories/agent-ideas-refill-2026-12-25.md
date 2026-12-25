@@ -13,4 +13,4 @@
 ---
 A refill of standing epic `agent-ideas.md`: its work is the epic's `## Refill` section, with `{story}` read as this story's id.
 
-**Design authority:** the grammar rows and the page that teaches each (`docs/grammar/`, `src/grammar/`); a reading no page states is settled as [settling a decision](../../meta/procedures/conducting.md#settling-a-decision) says, for the user to look over afterwards
+**Design authority:** the grammar rows and the page that teaches each (`docs/grammar/`, `src/grammar/`); a reading no page states is settled as [settling a decision](../../meta/procedures/decisions.md#settling-a-decision) says, for the user to look over afterwards

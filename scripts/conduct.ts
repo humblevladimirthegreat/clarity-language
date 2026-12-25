@@ -148,7 +148,7 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "the last phase the runner's `phaseCap` allows: the owner ends it with the Definition of Done holding or at a\n" +
-        "landable cut (`conducting.md#cap-cut`); it combines with --rest, --fix-handoff and --fix-gate",
+        "landable cut (`final-phase.md#cap-cut`); it combines with --rest, --fix-handoff and --fix-gate",
     },
     cut: {
       type: "string",
@@ -156,7 +156,7 @@ export const cli = defineCli({
       check: (text) => text.trim() !== "" || "a reason that is not empty",
       help:
         "the user cut the story (`npm run backlog -- cut`), for REASON: with --final, the prompt has the owner land\n" +
-        "the branch at a landable cut and move the rest into a new story (`conducting.md#cap-cut`)",
+        "the branch at a landable cut and move the rest into a new story (`final-phase.md#cap-cut`)",
     },
     "cut-rest": {
       type: "string",
@@ -337,9 +337,9 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
   const story = `${STORIES_DIR}/${args.name}.md`;
   const handoff = handoffRel(args.name);
   const final = args.cut
-    ? ` The user cut this story (\`npm run backlog -- cut\`): ${args.cut}. This is its final phase, whatever the \`phaseCap\`: start no new cluster, and end the phase at a landable cut (the one the handoff's **Landable cut:** line names, or the end of the cluster under way when that is nearer), ${cutRestText(args.cutRest)} When the Definition of Done already holds, report \`DONE\` with no split. The cut is taught in \`conducting.md#cap-cut\` (\`npm run -s procedure -- conducting cap-cut --no-core\`).`
+    ? ` The user cut this story (\`npm run backlog -- cut\`): ${args.cut}. This is its final phase, whatever the \`phaseCap\`: start no new cluster, and end the phase at a landable cut (the one the handoff's **Landable cut:** line names, or the end of the cluster under way when that is nearer), ${cutRestText(args.cutRest)} When the Definition of Done already holds, report \`DONE\` with no split. The cut is taught in \`final-phase.md#cap-cut\` (\`npm run -s procedure -- final-phase cap-cut --no-core\`).`
     : args.final
-    ? " This is the last phase the runner's `phaseCap` allows: plan it so that it ends either with the Definition of Done holding or at a landable cut, and keep enough context for the cut. The cut is taught in `conducting.md#cap-cut` (`npm run -s procedure -- conducting cap-cut --no-core`)."
+    ? " This is the last phase the runner's `phaseCap` allows: plan it so that it ends either with the Definition of Done holding or at a landable cut, and keep enough context for the cut. The cut is taught in `final-phase.md#cap-cut` (`npm run -s procedure -- final-phase cap-cut --no-core`)."
     : "";
   const report = `Your session id is \`${session}\`; write your report to \`${reportPath}\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at ${started.toISOString()}.`;
   if (args.fixHandoff) {

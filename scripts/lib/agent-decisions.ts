@@ -7,7 +7,7 @@
 
 /**
  * A decision's class: `review-later`, `autonomous` for a flagged autonomous decision, or `blocking` for one a phase owner
- * accepted at high confidence (conducting.md#decision-classes, conducting.md#high-confidence-blocking).
+ * accepted at high confidence (decisions.md#decision-classes, decisions.md#high-confidence-blocking).
  */
 export const DECISION_CLASSES = ["review-later", "autonomous", "blocking"] as const;
 export type DecisionClass = (typeof DECISION_CLASSES)[number];

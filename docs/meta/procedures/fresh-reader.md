@@ -30,7 +30,7 @@ A mismatch is a place to look, not a verdict. The prose is wrong, the engine is 
 - **The engine disagrees with a rule the page states plainly.** That is an engine bug: fix the engine to match the page, never the page to match the engine.
 - **The model misread a clear sentence.** Nothing to fix. Several misreads of one sentence still point at wording a learner may trip on.
 
-A finding that changes what the grammar accepts or rejects is a design question and goes to the user ([open decisions](conducting.md#open-decisions)).
+A finding that changes what the grammar accepts or rejects is a design question and goes to the user ([open decisions](decisions.md#open-decisions)).
 
 ## Running the guess test
 <a id="guess-test"></a>

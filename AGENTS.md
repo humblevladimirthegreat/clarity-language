@@ -137,7 +137,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 | Write or top up a checkpoint or level review, edit the drill allowlist | `drill-generation.md` |
 | Write down an idea: a loose spec nobody has designed yet | `ideas.md` |
 | Epics and stories: what each holds, the Definition of Ready and of Done, sizing in phases, the leaf cap | `planning.md` |
-| Owning a phase of a story, in a run or as the session the user talks to: the work map, leaves, open decisions, checks, commits, the handoff, resuming. A leaf's worker skips it; its prompt is complete | `conducting.md` |
+| Owning a phase of a story, in a run or as the session the user talks to: the work map, leaves, open decisions, checks, commits, the handoff, resuming. A leaf's worker skips it; its prompt is complete | `conducting.md`, with `decisions.md` (open decisions, their classes) and `final-phase.md` (the cut at the phase cap) |
 | A whole story in one session, only when the user asks: launching each phase owner, phase reports | `runs.md` |
 | A whole story built in this session's own context, with no phases (a session build), only when the user asks: everything the runner does for it | `session-builds.md` |
 | The product backlog: stories, priorities, which story is next, refinement, turning down, follow-ups | `backlog.md` |

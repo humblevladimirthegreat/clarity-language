@@ -210,7 +210,7 @@ export function reportField(report: string, name: string): string | null {
 }
 
 /**
- * A phase report's *Split* field (`conducting.md#cap-cut`): the id of the story a final phase cut the rest of its story
+ * A phase report's *Split* field (`final-phase.md#cap-cut`): the id of the story a final phase cut the rest of its story
  * into, every backtick dropped; empty when the field names nothing, null when the report has no such line.
  */
 export function reportSplit(report: string): string | null {

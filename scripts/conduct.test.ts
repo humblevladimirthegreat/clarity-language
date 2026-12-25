@@ -115,7 +115,7 @@ describe("conduct arguments", () => {
 
   it("adds the last phase's note under --final, to a fresh phase, a rest and either fix, before the report line", () => {
     const started = new Date("2026-11-25T18:03:19.490Z");
-    const note = /This is the last phase the runner's `phaseCap` allows: .* `conducting\.md#cap-cut` \(`npm run -s procedure -- conducting cap-cut --no-core`\)\. Your session id/;
+    const note = /This is the last phase the runner's `phaseCap` allows: .* `final-phase\.md#cap-cut` \(`npm run -s procedure -- final-phase cap-cut --no-core`\)\. Your session id/;
     for (const flags of [[], ["--rest"], ["--fix-handoff"], ["--fix-gate"]]) {
       assert.match(buildPrompt(parseArgs(["x", "2", ...flags, "--final"]), UUID, started), note, flags.join(" "));
       assert.doesNotMatch(buildPrompt(parseArgs(["x", "2", ...flags]), UUID, started), /phaseCap|cap-cut/, flags.join(" "));
@@ -155,7 +155,7 @@ describe("conduct arguments", () => {
     assert.match(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /write your report to `\/r\/\.claude\/worktrees\/x\/tmp\/state\/full-runs\/x-phase-2\.md`/);
     assert.doesNotMatch(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /cap-cut/);
     const last = { ...args, final: true };
-    assert.match(phaseRequest(last, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /This is the last phase the runner's `phaseCap` allows: .* `conducting\.md#cap-cut`/);
+    assert.match(phaseRequest(last, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /This is the last phase the runner's `phaseCap` allows: .* `final-phase\.md#cap-cut`/);
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {

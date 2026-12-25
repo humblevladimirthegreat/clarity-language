@@ -327,7 +327,7 @@ export const cli = defineCli({
     cut: {
       summary:
         "Cuts a story under way (`stops.md#cutting-a-story`): its next phase runs as its final one, whose owner lands\n" +
-        "the branch at a landable cut and moves the rest into a new story, as at the phase cap (`conducting.md#cap-cut`).\n" +
+        "the branch at a landable cut and moves the rest into a new story, as at the phase cap (`final-phase.md#cap-cut`).\n" +
         "Writes a mark the runner reads before each phase; a phase under way runs on to its end first, unless --now.",
       args: [
         { name: "id", help: "the story's id" },

@@ -1,5 +1,5 @@
 /**
- * The runner's side of the cut at the phase cap (docs/meta/procedures/conducting.md#cap-cut), and of a user's cut
+ * The runner's side of the cut at the phase cap (docs/meta/procedures/final-phase.md#cap-cut), and of a user's cut
  * (stops.md#cutting-a-story): a final phase's `DONE` with a `- Split:` field taken or refused, the split's story
  * marked `capSplit` and its priority staged, the split added to the `after` of each story that waits on its parent
  * before the merge, and the merge's note. Their log lines and commits say *cut by the user* for a split of a user's cut,
@@ -67,8 +67,8 @@ export function acceptSplit(tr: QueueRun, id: string, cwd: RunCheckout, claim: S
   const { phase, outcome, final, split, cut } = claim;
   const cause = cut === null ? CAUSE.cap : CAUSE.user;
   const field = split === "" ? "a `- Split:` field that names no story" : `a \`- Split: ${split}\` field`;
-  if (outcome !== "DONE") return `phase ${phase} reports ${outcome} with ${field}: a split comes only with DONE (conducting.md#cap-cut)`;
-  if (!final) return `phase ${phase} is not the last the phaseCap allows, but its report has ${field}: only the phase cap cuts a story (conducting.md#cap-cut)`;
+  if (outcome !== "DONE") return `phase ${phase} reports ${outcome} with ${field}: a split comes only with DONE (final-phase.md#cap-cut)`;
+  if (!final) return `phase ${phase} is not the last the phaseCap allows, but its report has ${field}: only the phase cap cuts a story (final-phase.md#cap-cut)`;
   if (cut !== null && cut.rest !== "story") return `phase ${phase}'s report has ${field}, but the user's cut ${cut.rest === "idea" ? "cuts the rest back to an idea" : "drops the rest"} in place of a new story (\`backlog cut --rest ${cut.rest}\`)`;
   if (split === "") return `phase ${phase}'s report has ${field}`;
   if (split === id) return `phase ${phase}'s report has ${field}, which names the story itself`;

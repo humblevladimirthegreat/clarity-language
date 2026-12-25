@@ -278,7 +278,7 @@ describe("run-queue loop", () => {
     const park = parkOf(w.run("alpha").life)!;
     assert.deepEqual([park.by, park.phase], ["phase", "3"]);
     assert.match(park.decisions[0]!.text, /^\*\*Phase cap reached\.\*\* Story `alpha` ran 2 phase\(s\), the runner's `phaseCap`/);
-    assert.match(park.decisions[0]!.text, /No landable cut was reached, so nothing merged \(`conducting\.md#cap-cut`\): its handoff's \*\*Landable cut:\*\* line says: none \(no cluster's commits are on the branch yet\)\. Raise/);
+    assert.match(park.decisions[0]!.text, /No landable cut was reached, so nothing merged \(`final-phase\.md#cap-cut`\): its handoff's \*\*Landable cut:\*\* line says: none \(no cluster's commits are on the branch yet\)\. Raise/);
   });
 
   it("launches the phase at phaseCap, its rest and its fix with --final, under both transports", async () => {

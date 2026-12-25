@@ -368,7 +368,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   const blocks: Block[] = [];
   const byId = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   if (story.status !== "todo") blocks.push(block("status", `status ${story.status}`));
-  // A cap split's story whose parent had no priority waits on the user's (`conducting.md#cap-cut`): the block says so.
+  // A cap split's story whose parent had no priority waits on the user's (`final-phase.md#cap-cut`): the block says so.
   if (story.priority === null) blocks.push(block("priority", story.capSplit && story.from ? capSplitWaiting(story.from) : NO_PRIORITY));
   if (!hasDone(backlog.root, story)) blocks.push(block("incomplete", NO_DONE));
   for (const id of story.after) {

@@ -18,14 +18,14 @@ You are the phase owner of one phase of an Ageben story, during a run. `npm run 
 
 ## Stages
 
-Load `docs/meta/procedures/conducting.md` a stage at a time, when you reach it:
+Load `docs/meta/procedures/conducting.md`, with `decisions.md` and `final-phase.md` beside it, a stage at a time, when you reach it:
 
-- At the start: `npm run -s procedure -- conducting own-phase`, never chained with `cat` or `git log`. On a resumed phase (the prompt says *the rest of phase N*), add `resume`, and when the prompt says the user decided, also `apply-user-decision`. The whole print is longer than Bash shows, so run it as two calls in one message, one ending in `| sed -n '1,90p'` and one in `| sed -n '91,$p'`.
+- At the start: `npm run -s procedure -- conducting own-phase`, never chained with `cat` or `git log`. On a resumed phase (the prompt says *the rest of phase N*), add `resume`, and when the prompt says the user decided, also run `npm run -s procedure -- decisions apply-user-decision --no-core`. The whole print is longer than Bash shows, so run it as two calls in one message, one ending in `| sed -n '1,90p'` and one in `| sed -n '91,$p'`.
 - When a leaf or specialist would help: `npm run -s procedure -- conducting run-leaf --no-core`.
 - Before your first commit: `npm run -s procedure -- conducting commit --no-core`.
-- When an open decision comes up: `npm run -s procedure -- conducting settle-decision --no-core`; when the story's epic says **Decisions:** *audited*, `settle-decision audited-epic --no-core` at the start instead.
+- When an open decision comes up: `npm run -s procedure -- decisions settle-decision --no-core`; when the story's epic says **Decisions:** *audited*, `settle-decision audited-epic --no-core` at the start instead.
 - At the phase's end: `npm run -s procedure -- conducting hand-off --no-core`, or `land-story --no-core` when the Definition of Done holds.
-- **The final phase.** When your prompt says this is the last phase the runner's `phaseCap` allows, load `npm run -s procedure -- conducting cap-cut --no-core` (`conducting.md#cap-cut`) at the start: the phase closes with every Done item met or at a cut, never mid-cluster, so keep context for the cut.
+- **The final phase.** When your prompt says this is the last phase the runner's `phaseCap` allows, load `npm run -s procedure -- final-phase cap-cut --no-core` (`final-phase.md#cap-cut`) at the start: the phase closes with every Done item met or at a cut, never mid-cluster, so keep context for the cut.
 
 Those sections win over this file if they disagree; report the mismatch under **Incidents**.
 
@@ -55,7 +55,7 @@ The handoff is `docs/plans/active/<id>.md` on the run branch. Git keeps no empty
 Write the report to the path your prompt names as your last tool call, after your last commit, then return it as your final message (under a driver worktree, only its first lines: **Harness**). A missing report fails the phase. It holds these lines, in about 150 words, and on `PARKED` the section below, which the limit does not count:
 
 - the first line: `DONE` (the Definition of Done holds and the handoff is deleted), `HANDOFF` (a next phase goes on from your handoff) or `PARKED` (a decision is the user's, or a Bash failure stopped you);
-- after a cut at the phase cap, `- Split: <new-id>`, the story that took the rest (`conducting.md#cap-cut`);
+- after a cut at the phase cap, `- Split: <new-id>`, the story that took the rest (`final-phase.md#cap-cut`);
 - `- Incidents:` each leaf that failed or was started again, each handoff you had to fix, each closed file you fixed, any mismatch, or `none`; the line is required;
 - `- Checks:` your final `verify` line;
 - `- Inefficient:` anything wasteful in the phase, or `none`;
@@ -63,7 +63,7 @@ Write the report to the path your prompt names as your last tool call, after you
 - `- Approach check:` what the approach check found, in the words `conducting.md#approach-check` gives, or `none`;
 - `- Resized:` in phase 1, what you resized and why, or `none`, with any stories of the epic like this one (`runs.md#phase-report`).
 
-On `PARKED` the report ends with an `## Open decisions` section in the shape of `conducting.md#open-decisions`: each decision a numbered item with a bold title, its options lettered (`   - (a) …`), a **Class:** line, and a **Recommendation (confidence):** line naming one option. The runner parses it into the story's park; a section that departs from the shape parks nothing and stops the story with the check's reasons.
+On `PARKED` the report ends with an `## Open decisions` section in the shape of `decisions.md#open-decisions`: each decision a numbered item with a bold title, its options lettered (`   - (a) …`), a **Class:** line, and a **Recommendation (confidence):** line naming one option. The runner parses it into the story's park; a section that departs from the shape parks nothing and stops the story with the check's reasons.
 
 ## Repo rules
 

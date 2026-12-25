@@ -302,7 +302,7 @@
     "tracked": true
   },
   "scripts/conduct.test.ts": {
-    "hash": "c1fe13219d8d",
+    "hash": "450679fe110d",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -944,9 +944,9 @@
     "tracked": true
   },
   "scripts/lib/backlog-decisions.test.ts": {
-    "hash": "5e56936d13b5",
+    "hash": "f4ad6d54810a",
     "reads": [
-      "docs/meta/procedures/conducting.md",
+      "docs/meta/procedures/decisions.md",
       "package.json",
       "tsconfig.json"
     ],
@@ -4549,7 +4549,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "2d0f497f2b7b",
+    "hash": "77b2d7776aca",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
