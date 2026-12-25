@@ -19236,7 +19236,7 @@
     "net": []
   },
   "lint ageben": {
-    "hash": "2eb49151e518",
+    "hash": "948af1405e53",
     "command": "tsx scripts/lint-ageben-docs.ts",
     "reads": [
       "data/lexicon-compounds.csv",
@@ -19694,6 +19694,7 @@
       "src/grammar/word-reach.js",
       "src/interpret/claim-roles.js",
       "src/interpret/classes.js",
+      "src/interpret/coverage.js",
       "src/interpret/equal.js",
       "src/interpret/inventory-jobs.generated.js",
       "src/interpret/inventory-jobs.js",
@@ -19783,6 +19784,7 @@
       "src/parse/hook-jobs.js",
       "src/parse/kin-number.js",
       "src/parse/linkers.js",
+      "src/parse/lookahead-cache.js",
       "src/parse/mark-context.js",
       "src/parse/morph-gloss-blocks.js",
       "src/parse/morph-gloss-labels.js",
@@ -19807,6 +19809,7 @@
       "src/parse/stance-joins.js",
       "src/parse/stock-units.js",
       "src/parse/tokens.js",
+      "src/parse/tree-words.js",
       "src/parse/try-parse.js",
       "src/parse/types.js",
       "src/parse/verb-items.js",
@@ -19828,13 +19831,12 @@
       "tsconfig.json"
     ],
     "bundles": [],
-    "spawns": [
-      "esbuild"
-    ],
+    "spawns": [],
     "trees": [],
     "git": false,
     "tmp": [
-      "tmp/cache/lint-ageben-pages.json"
+      "tmp/cache/lint-ageben-pages.json",
+      "tmp/cache/lookahead.json"
     ],
     "net": []
   },
