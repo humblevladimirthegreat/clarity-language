@@ -37,12 +37,12 @@ import { isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.j
 import { readingFrames } from "./translate-frames.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
-import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, resumedDetails, talkOf, talkRules, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
+import { clauseList, duringOf, duringRules, excepted, linkedListener, namesException, openlyExcepted, resumedDetails, talkOf, talkRules, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, only, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
-import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow, usualOf, withoutUsual } from "./translate-sake.js";
+import { askersSakeParts, askersSakes, loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow, usualOf, withoutUsual } from "./translate-sake.js";
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
@@ -851,7 +851,8 @@ export class Translator {
     // R4c-8 (D8): a channel on your own claim, with any stance number, is row 1; the frames go to the notes.
     const own = ownChannel(reading);
     // Row 63 in a question (contrary-to.md#contrary-to-stance): `uom` and what follows it stay the asker's, in the notes.
-    const askers = this.options.asked === reading.id ? reading.frames.filter((f) => f.key === "hookJob:zone") : [];
+    // So does a sake word on the clause (for-a-sake.md#whose-stake).
+    const askers = this.options.asked === reading.id ? [...reading.frames.filter((f) => f.key === "hookJob:zone"), ...askersSakes(reading)] : [];
     const frames = readingFrames(reading, new Set([...(own?.frames ?? []), ...askers]), true);
     // Row 6: *no longer* over a say word (the phase rows' pair exception); any other unrowed frame has no row.
     if (frames.other) return frames.other.family === "phase" && frames.say ? sayNoLonger(this, reading, frames.other) : this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
@@ -1015,7 +1016,7 @@ export class Translator {
     this.use(r.carriedChannel);
     const denied = mayDenied(reading);
     this.use(frames.may, frames.mayHost, frames.likely, frames.cause, ...frames.standalone, ...noteFrames(frames));
-    for (const zone of r.askers) this.use(...zoneParts(reading, zone));
+    for (const f of r.askers) this.use(...zoneParts(reading, f), ...askersSakeParts(this, reading, f));
     if (denied) this.useDenied(reading, denied);
     this.useSharedLinks();
     // R1-3: a first mention in a nested reading is written as its kind, as one under a hinge is.
@@ -1356,7 +1357,8 @@ export class Translator {
       return { heads, verbs: true };
     }
     const l = pairing.partners?.find((t): t is ListTerm => others.includes(t) && memberList(t) && t.members.length === v.members.length && !claim.predicate.includes(t));
-    if (!l || others.length !== 1) return undefined;
+    // An open exception (`um`) to paired lists has no row.
+    if (!l || others.length !== 1 || openlyExcepted(this, reading.id, l)) return undefined;
     mention();
     const place = placeOf(claim, l);
     const ls = this.term(l, place, ctx);
@@ -1480,7 +1482,9 @@ export class Translator {
       // R4a-11: a list in the say word's own part is its `Who` too.
       const own = say && CLAIM_ROLES.find((r) => r === claimRoleOfCodeIn(say.part) && group.includes(claim.roles[r] as ListTerm));
       const wrap = own ? { ...say, who: subst.get(claim.roles[own]!)!.text } : ctx.wrap;
-      this.rule(ctx, wrapText(wrap, this.claim(claim, { ...ctx, subst })), body);
+      // After an open exception (`um`) each member only could be: others may be excepted too.
+      const open = group.some((l) => openlyExcepted(this, reading.id, l));
+      this.rule(open ? { ...ctx, choice: true } : ctx, wrapText(wrap, this.claim(claim, { ...ctx, subst })), body);
       // Each member place as a ground term, for fits.
       const size = group[0]!.members.length;
       for (let j = 0; j < size; j++) {

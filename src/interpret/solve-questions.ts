@@ -34,10 +34,12 @@ export const framesBesideAsk = (reading: Reading): Reading["frames"] => reading.
 
 /**
  * R4b-28 (D6, knowing.md#may): a question's own MAY (`yel zazozon vabuvul thomal dalazun.`) asks whether it could be so.
- * The question runs without it, as {@link couldBe}, whichever job is called. A holder's MAY stays the holder's (R3-6).
+ * The question runs without it, as {@link couldBe}, whichever job is called. A holder's MAY stays the holder's (R3-6), and
+ * one right before a hinge hedges only the link (`values.reach`, contrary-to.md#contrary-to-holder), so both are asked as
+ * the `may(T)` they write ({@link possibleHits}).
  */
 export function questionMay(reading: Reading, f: Reading["frames"][number]): boolean {
-  return f.key === "overlay:may:stance" && !f.holderHost && !reading.frames.some((g) => g.key === "xFamily:holder");
+  return f.key === "overlay:may:stance" && !f.holderHost && !f.values["reach"] && !reading.frames.some((g) => g.key === "xFamily:holder");
 }
 
 const mayQuestion = (question: Reading | Claim): question is Reading =>
@@ -230,14 +232,15 @@ export function hits(model: Model, p: Ready, could = false): GoalHits {
 /**
  * An *and* list of the goal (row 11), whose terms only the question's own id keys: held as stated, by a claim that says
  * the list and a reading with the same member rule, else when each member's claim is. Two lists that say nothing of who
- * goes with whom have no member rule, so members never answer them (list-structure.md#respectively). A member that is
+ * goes with whom have no member rule, so members never answer them (list-structure.md#respectively). Lists that
+ * *respectively* pairs have no claim over the whole list, and the rule alone names no member, so each pair is asked. A member that is
  * denied rules the list out by its clash ({@link ruledOut}), so a member adds no *no* of its own.
  */
 function andListHits(model: Model, p: Ready, list: MemberRule, at: RuleSite): Hits[] {
   const own = at.goal.atoms.includes(list.whole) ? [atomHits(model, p, list.whole, at.wrap)] : [];
   const stated = [...own, ...ruleHits(model, p, list.rule, at)];
   const members = memberTerms(list, p.lines);
-  if (stated.every(isHeld) || !members.length) return stated;
+  if ((own.length && stated.every(isHeld)) || !members.length) return stated;
   const no = own.flatMap((h) => h.no);
   return members.map((m) => ({ ...atomHits(model, p, m, at.wrap), no }));
 }
@@ -361,7 +364,19 @@ function atomHits(model: Model, p: Ready, atom: string, wrap: Wrap | undefined):
   const source = p.translation.asked.get(term) ?? p.translation.terms.get(term);
   if (source) return sign(claimHits(model, p, source, asWrap));
   if (term.startsWith("then(")) return sign(stepHits(model, p, term, asWrap));
+  const possible = mayOf(term);
+  if (possible !== undefined) return sign(possibleHits(model, p, term, possible, wrap));
   return sign(shapeHits(model, p, term, asWrap));
+}
+
+/**
+ * What a MAY of the goal says is possible (knowing.md#may), `may(T)`: held as a MAY says it, or by T itself, since what
+ * is so could be so; ruled out by what rules T out. T is asked in the question's wrap, which is inside the MAY on a
+ * holder's word (`thomamalazun`, a guess at their view).
+ */
+function possibleHits(model: Model, p: Ready, term: string, inner: string, wrap: Wrap | undefined): Hits {
+  const [said, so] = [shapeHits(model, p, term, undefined), atomHits(model, p, inner, wrap)];
+  return { yes: [...said.yes, ...so.yes], by: so.by, no: [...said.no, ...so.no], switches: [...said.switches, ...so.switches] };
 }
 
 /** R4e-4: a conditional of the goal, matched through the R4e-2 fits between conditionals. */
@@ -384,6 +399,9 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
   const no: string[] = [];
   const switches = new Set<SolveSwitch>();
   const askedSite = p.translation.site(asked.reading);
+  // A term no statement wrote (a universal's, of a member the question names) stands for the question's own claim: with a
+  // part of it dropped (docs/meta/solver.md#dropped-parts), the term holding says less than the question asks.
+  const lacks = p.translation.left.some((l) => l.reading === p.qid && l.reason === "dropped");
   for (const held of model.holds) {
     const wrap = questionWrap(asWrap, p.qid, held);
     // A wrapped denial, `neg(say(..))` (a ban's denied permission), rules out the question inside the same wrap; R4a-13,
@@ -397,7 +415,7 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
     const source = p.translation.terms.get(inner ?? atom);
     // fallback: only an atom some reading states has a claim to fit; the rules' own atoms (`if`, `cause`, `may`, `against`,
     // a witness's `isa`) have none, and a claim is never asked of them.
-    if (!source) continue;
+    if (!source || (lacks && !inner && source.reading === p.qid)) continue;
     // A denial rules the question out when the question says at least the denied claim.
     const stated = p.translation.site(source.reading);
     const fit = inner
@@ -505,6 +523,9 @@ const NOT_ALL = /^clash\(notall\(("(?:[^"\\]|\\.)*")\)\) :- (.*)\.$/;
 /** The facts a channel writes on the asked reading (rows 57 and 93), which no question asks for, and its marks (row 100), which `marked` asks. */
 const READING_DATA = ["via", "source", "at", "mark"];
 
+/** T of a term `may(T)`. */
+const mayOf = (term: string): string | undefined => (term.startsWith("may(") ? splitAtom(term).args[0] : undefined);
+
 /** What a rule of the goal is asked beside: the goal, the question's wrap, and the log's program lines. */
 type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link brought}). */ brought: ReadonlySet<string>; wrap: Wrap | undefined; lines: ReadonlySet<string> };
 
@@ -513,10 +534,19 @@ type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link b
  * (a hinge's rules read its conditional; a universal hinge's, each member's conditional, which its template brings).
  */
 function brought(goal: Goal): Set<string> {
+  const out = new Set<string>();
   // A restrictor's marker (`always(..)`, row 15) is no atom, and brings the clashes that read it.
+  // What a MAY of the goal leaves open is asked as its `may(T)`: the choice of T, or T behind the gate `maybe(Qid)`, asks
+  // nothing more.
+  const possible = new Set(goal.atoms.flatMap((a) => mayOf(a) ?? []));
+  const open = goal.rules.filter((r) => {
+    const t = /^(?:\{ holds\((.*)\) \}|holds\((.*)\)) :- (.*)$/.exec(r);
+    return !!t && possible.has(t[1] ?? t[2]!) && (t[1] !== undefined || t[3]!.startsWith("maybe("));
+  });
+  const gated = (r: string): boolean => bodyOf(r).some((b) => b.startsWith("maybe("));
+  if (open.length) for (const r of goal.rules) if (open.includes(r) || (/^(?:\{ )?maybe\(/.test(r) && goal.rules.every((g) => !gated(g) || open.includes(g)))) out.add(r);
   const markers = goal.rules.flatMap((r) => (/^(?:always|never)\(/.test(r) && bodyOf(r).length === 1 ? [r.slice(0, r.indexOf(" :- "))] : []));
   const terms = new Set([...goal.atoms.map((a) => `holds(${a})`), ...markers]);
-  const out = new Set<string>();
   for (let size = -1; size !== out.size; ) {
     size = out.size;
     for (const rule of goal.rules) {

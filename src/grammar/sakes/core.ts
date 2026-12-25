@@ -163,7 +163,7 @@ export const grammar = {
       },
       truth: [
         { says: "{A} {P} thawethom.", truth: { does: "P", who: "A" }, cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "A motive describes the act and isn't a *should*." } },
-        { says: "{A} {P} thawethom theyom{B:}.", truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }] }, cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a holder, the motive is the holder's, before or after the seam word, and the seam word says how you know their reason." } },
+        { says: "{A} {P} thawethom theyom{B:}.", truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }] }, asks: { truth: { fact: "holds", who: "B", claim: { does: "P", who: "A" } }, cite: { anchor: "evidentiality.md#forecast", quote: "In a [question](/questions#question), the channel asks what the listener's answer rests on: *going by the pattern you see, will it rain?* The listener answers with that channel or names a different one." } }, cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a holder, the motive is the holder's, before or after the seam word, and the seam word says how you know their reason." } },
       ],
       status: "allowed",
       cite: [

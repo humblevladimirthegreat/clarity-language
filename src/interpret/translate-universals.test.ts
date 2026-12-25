@@ -119,6 +119,16 @@ describe("translate: *except* and *instead* before a sentence (hooks.md#discours
     assert.equal(await ask(["zual vowurol. ul zuwen."], "zahelan vowurol."), "yes");
   });
 
+  it("after an open *except* nothing follows for anyone else, who only could be (discourse-hooks.md#discourse)", async () => {
+    const of = (said: string, hook: string) => [`${said} ${hook} zazozon vowurol vul.`];
+    for (const said of ["zual vowurol.", "zazozon zalazun zahelan zal vowurol."]) {
+      assert.deepEqual(left(...of(said, "um")), [], said);
+      assert.deepEqual([await ask(of(said, "um"), "zalazun vowurol."), await ask(of(said, "um"), "zazozon vowurol.")], ["unknown", "no"], said);
+      assert.deepEqual([await ask(of(said, "ul"), "zalazun vowurol."), await ask(of(said, "ul"), "zazozon vowurol.")], ["yes", "no"], said);
+    }
+    assert.equal(await ask(["zalazun vowurol.", ...of("zual vowurol.", "um")], "zalazun vowurol."), "yes");
+  });
+
   it("a claim has no row when more is taken out of it than names, or when its list has no rule for one", async () => {
     for (const out of ["ul zual gebayol.", "ul zual gebayol vowurol vul.", "ul zazozon el zalazun.", "ul zodozel."]) {
       const said = `zual vowurol. ${out}`;

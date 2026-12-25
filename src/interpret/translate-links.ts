@@ -7,7 +7,8 @@
  * - R4d decision O-3: *except* (`ul`, `um`) keeps the general claim before it, minus the members the exception names in
  *   the same role: the prior reading's universal or member rule takes `X != M` for each named member `M`, and its
  *   per-member pool terms skip `M`. An exception with no universal or list in that role (a first mention) skips nothing,
- *   and the two readings never clash through it.
+ *   and the two readings never clash through it. After an open one (`um`) the claim only could be so of the members it
+ *   does not name, as an open *every* (row 10).
  */
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
@@ -74,9 +75,7 @@ export function exceptionsTo(tr: Translator, prior: ReadingId): { hook: Link; re
  * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`.
  */
 export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm): string[] {
-  const claim = tr.byId.get(prior)?.claim;
-  if (!claim) return [];
-  const roles = CLAIM_ROLES.filter((r) => claim.roles[r] === list);
+  const roles = rolesOf(tr, prior, list);
   const out: string[] = [];
   for (const { reading } of exceptionsTo(tr, prior)) {
     for (const role of roles) {
@@ -91,6 +90,21 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
     }
   }
   return out;
+}
+
+/** The roles `list` fills in the claim of `prior`. */
+function rolesOf(tr: Translator, prior: ReadingId, list: Term | ListTerm): (typeof CLAIM_ROLES)[number][] {
+  const claim = tr.byId.get(prior)?.claim;
+  return claim ? CLAIM_ROLES.filter((r) => claim.roles[r] === list) : [];
+}
+
+/**
+ * Whether an exception against `list` is open (`um`): "`um …` gives one exception among others"
+ * (discourse-hooks.md#discourse), so of anyone it does not name the claim only could be so, as an open *every* says (row 10).
+ */
+export function openlyExcepted(tr: Translator, prior: ReadingId, list: Term | ListTerm): boolean {
+  const roles = rolesOf(tr, prior, list);
+  return exceptionsTo(tr, prior).some(({ hook, reading }) => hook.values?.["job"] === "exceptOpen" && roles.some((r) => reading.claim.roles[r]));
 }
 
 /** The joins of a list whose items an exception takes out, whichever of them the list means. */

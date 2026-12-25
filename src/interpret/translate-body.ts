@@ -4,7 +4,7 @@ import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
-import { excepted, resumedDetails } from "./translate-links.js";
+import { excepted, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
@@ -100,7 +100,8 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (!list || (!instance && !ranged) || (instance && instance.kind !== "thing")) return { construction: f.construction, key: f.key, reason: "noRow" };
   const owners = instance ? kindOwners(claim, instance, frames, ctx) : [];
   if (!owners) return { construction: f.construction, key: f.key, reason: "noRow" };
-  const open = !closed && !ranged;
+  // Row 42: after an open exception (`um`) to a set, others may be excepted too, so of the rest it only could be.
+  const open = (!closed && !ranged) || [list, frames.universalToo?.hosted].some((l) => l && openlyExcepted(tr, reading.id, l));
   // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
   if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
