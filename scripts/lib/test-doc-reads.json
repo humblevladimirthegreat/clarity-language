@@ -5848,7 +5848,7 @@
     "tracked": true
   },
   "src/forms/hook-compound-trade.test.ts": {
-    "hash": "7d8b740bab71",
+    "hash": "7e3b2b8677c8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5934,6 +5934,20 @@
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/retie-committed.test.ts": {
+    "hash": "6dd85ef924bc",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true

@@ -9,7 +9,8 @@ import { lowerNative, scanWordTokens } from "./span-scan.js";
 import { defaultFormInventory, type FormInventory } from "./inventory.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS, hookParts, hookSetsText } from "./hook-members.js";
-import { memberOfText, membersOfSpelling, membersOfText } from "./set-jobs.js";
+import { memberOfText, memberSpelling, membersOfSpelling } from "./set-jobs.js";
+import { asSpelling, type Spelling } from "./spelling.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 
@@ -113,13 +114,21 @@ function readResumeSense(word: MorphWord): MorphWord {
   return { ...word, ending: ENDING.resume, resumeSense };
 }
 
+/** A hooked join's hook as `inventory` spells it whole: the letters between the word's front and its `x` seam, with the concrete ending the seam stands for when they end in a vowel (hooked-joins.md#hooked-joins). */
+function joinedHookSpelling(word: MorphWord, inventory: FormInventory): Spelling {
+  const front = (word.pos ? memberSpelling("form.roleLetter", word.pos, inventory).length : 0) + (word.gl || word.bl ? 1 : 0);
+  const written = word.raw.slice(front, word.raw.indexOf("x", front));
+  return asSpelling(/[aeou]$/.test(written) ? written + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete, inventory) : written);
+}
+
 /**
  * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), and its first
  * member's ending (`hookParts`), so every rule, gloss and reader of a hook reads the member of the set its position
  * reads, and a trade of one set changes no reading of another. The hook sets spell a hook word whole, so its members are
  * found by the word as written in the parser's inventory, not by the letters the word grammar gives (`HookForm`), whose
  * ending a trade of the endings has already turned into the tree's (`al` as `ar` when **-r** is written **-l**). A hook in
- * no set holds no member and keeps the ending its letters spell.
+ * no set holds no member and keeps the ending its letters spell. A hooked join's hook is found so too, by the letters
+ * before its seam ({@link joinedHookSpelling}).
  */
 function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
   const family = word.family;
@@ -129,10 +138,10 @@ function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
     // The ending is the member's, not the letters': a trade within a set may move it.
     return { ...word, family: { kind: "hook", members }, ...(known ? { ending: hookParts(members).ending } : {}) };
   }
-  // A hooked join's hook, a hook prefix's and a hook compound's, as the word grammar gives them: as the tree spells them.
+  // A hook prefix's and a hook compound's hook, as the word grammar gives them: as the tree spells them.
   const text = (family as { hook?: unknown }).hook;
   if (typeof text !== "string") return word;
-  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: membersOfText(HOOK_MEMBER_SETS, text) } };
+  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: membersOfSpelling(HOOK_MEMBER_SETS, joinedHookSpelling(word, inventory), inventory) } };
   if (family.kind === "x" || family.kind === "hookCompound") return { ...word, family: { ...family, hook: memberOfText("parser.HOOK_EXTRA_NOUN", text) } };
   throw new Error(`a hook on a ${family.kind} word: ${word.raw}`);
 }

@@ -23,7 +23,11 @@ import { REPO_ROOT } from "../repo-paths.js";
 import { isTreeRoot } from "../parse/default-tables.js";
 import { measureSets, movedInventory, senseRoles, type MadeOf, type PartIndex } from "./drill-sets.js";
 import type { Inventory, TradeSlot } from "./respell.js";
+import { defaultFormInventory, type FormInventory } from "./inventory.js";
+import { asSpelling, type SetForms } from "./spelling.js";
 import { memberForm } from "./tables.js";
+import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
+import { wordParserFor } from "./word-grammar.js";
 
 // ── Inventories ──
 
@@ -177,11 +181,11 @@ const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 
 
 /**
  * The map from inventory `from` (the revision's) to `to` (the tree's). Each changed set's made-of is measured on
- * `indexOf()` (built only when a set changed) over the spellings both sides give its members, since the corpus is still
+ * `indexOf(parser)` (built only when a set changed, over the corpus as `parser` reads it, {@link sourceParserOf}) over the spellings both sides give its members, since the corpus is still
  * spelled as `from` spells it; a sense set's roles come from `from`'s overlay rows for an overlay set, from the corpus
  * for any other.
  */
-export function formsMap(rev: string, commit: string, from: SpellingInventory, to: SpellingInventory, indexOf: () => PartIndex): FormsMap {
+export function formsMap(rev: string, commit: string, from: SpellingInventory, to: SpellingInventory, indexOf: (parser: WordParser) => PartIndex): FormsMap {
   const changes: Omit<SetChange, "madeOf">[] = [];
   for (const set of [...new Set([...Object.keys(from.sets), ...Object.keys(to.sets)])].sort(byCodePoint)) {
     const was = from.sets[set] ?? {};
@@ -196,7 +200,7 @@ export function formsMap(rev: string, commit: string, from: SpellingInventory, t
     if (change.moved.length || change.added.length || change.removed.length) changes.push(change);
   }
   if (changes.length === 0) return { rev, commit, sets: [] };
-  const index = indexOf();
+  const index = indexOf(sourceParserOf(changes));
   const spellings = (set: string): string[] => [...new Set([...Object.values(from.sets[set] ?? {}), ...Object.values(to.sets[set] ?? {})])];
   const measured = new Map(measureSets(index, Object.fromEntries(changes.map(({ set }) => [set, { members: spellings(set) }]))).map((m) => [m.set, m]));
   return {
@@ -261,12 +265,49 @@ function mergeMoves(into: Map<string, string>, entries: ReadonlyMap<string, stri
   }
 }
 
+/** What {@link sourceParserOf} reads of a changed set. */
+type SetMoves = Pick<SetChange, "set" | "moved" | "added">;
+
+/**
+ * The inventory a map moves from, as the text it respells is still spelled: the tree's, with each member it spells as
+ * the map moves it to put back to its old spelling. On a tree the moves are not made in (a design-search candidate's
+ * map, scripts/lib/design-search/landing.ts) that is the tree's own inventory. A member the move adds is set before the
+ * others, so that the old spelling of a moved member it now has still names the moved one; a removed member is left
+ * out, since no code of the tree names its job.
+ */
+function sourceInventory(changes: readonly SetMoves[]): FormInventory {
+  // default inventory: the tree's spellings are what the map's moves are undone in
+  const tree = defaultFormInventory();
+  const sets: Record<string, SetForms> = { ...tree.sets };
+  let undone = false;
+  for (const { set, moved, added } of changes) {
+    const forms = Object.hasOwn(tree.sets, set) ? tree.sets[set]! : {};
+    const back = new Map(moved.filter(({ job, to }) => Object.hasOwn(forms, job) && forms[job] === to).map(({ job, from }) => [job, asSpelling(from)]));
+    if (back.size === 0) continue;
+    undone = true;
+    const isNew = new Set(added.map(({ job }) => job));
+    const jobs = Object.keys(forms);
+    sets[set] = Object.fromEntries([...jobs.filter((job) => isNew.has(job)), ...jobs.filter((job) => !isNew.has(job))].map((job) => [job, back.get(job) ?? forms[job]!]));
+  }
+  return undone ? { name: "the map's old spellings", sets } : tree;
+}
+
+/** The word parser of the inventory a map moves from ({@link sourceInventory}), which reads the text the map respells. */
+export function sourceParserOf(changes: readonly SetMoves[]): WordParser {
+  const inventory = sourceInventory(changes);
+  // default inventory: whether the map's moves are made in the tree
+  if (inventory === defaultFormInventory()) return DEFAULT_WORD_PARSER;
+  // A grammar's parser is shared by the inventories that spell its words alike, so it takes this one's other sets.
+  return { ...wordParserFor(inventory), inventory };
+}
+
 /**
  * The respeller's inventory the map gives: each changed set's moved members in the place its made-of names (a sense
  * set's keys are each stored role letter plus the old sense form, and a set of hooks moves the `hook` slot too). A set
  * no word spells adds nothing; two sets that move one spelling in one place to two spellings throw.
+ * Its text is read by the parser of the inventory the map moves from, and what it spells by `tree`, the tree's parser.
  */
-export function mapInventory(map: FormsMap): Inventory {
+export function mapInventory(map: FormsMap, tree: WordParser = DEFAULT_WORD_PARSER): Inventory {
   const words = new Map<string, string>();
   const senses = new Map<string, string>();
   const slots: Partial<Record<TradeSlot, Map<string, string>>> = {};
@@ -283,5 +324,5 @@ export function mapInventory(map: FormsMap): Inventory {
       mergeMoves((slots[slot] ??= new Map()), moved, ownerOf(`slot:${slot}`), change.set, `the ${slot} value`);
     }
   }
-  return { name: `forms map ${map.rev}`, words, senses, slots, isRoot: isTreeRoot };
+  return { name: `forms map ${map.rev}`, words, senses, slots, isRoot: isTreeRoot, parsers: { from: sourceParserOf(map.sets), to: tree } };
 }

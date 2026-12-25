@@ -147,7 +147,7 @@ function writeMap(rev: string, out: string | undefined): void {
     execFileSync("npm", ["run", "--silent", "forms", "--", "--map", rev, ...(out === undefined ? [] : ["--out", out])], { cwd: REPO_ROOT, stdio: "inherit" });
     return;
   }
-  const map = formsMap(rev, commit, readSpellingInventory(rev), readSpellingInventory(), () => partIndex(formsCorpus().map((item) => item.text)));
+  const map = formsMap(rev, commit, readSpellingInventory(rev), readSpellingInventory(), (parser) => partIndex(formsCorpus().map((item) => item.text), parser));
   const path = out ?? tmpPath("state", ...MAP);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, serializeFormsMap(map));

@@ -1,11 +1,13 @@
 /**
  * Whether a text ends in a word ending, asked by the ending's job (grammar-tables.md#by-id): code that holds a word's
  * letters and no parse of them (a flashcard form, an English helper row, a compound's join letter) names the ending it
- * looks for, never its letter. Every letter is the tree's own (`memberText`). Uses no Node API, since the site bundles
+ * looks for, never its letter. Every letter is the tree's own (`memberText`), but where a caller gives the inventory its
+ * text is spelled in. Uses no Node API, since the site bundles
  * its readers.
  */
 import { ENDING } from "../grammar/jobs.generated.js";
-import { memberText } from "./set-jobs.js";
+import type { FormInventory } from "./inventory.js";
+import { memberSpelling, memberText } from "./set-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 /** The endings of one letter each, in the set's order: a compound's join is one, and the two-letter endings are made of them. */
@@ -16,9 +18,9 @@ export const SENSE_FORM_ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resu
 
 const lettersOf = (ending: Ending): string => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
 
-/** Whether `text` ends in the letters of one of `endings`. */
-export function endsOn(text: string, endings: readonly Ending[]): boolean {
-  return endings.some((ending) => text.endsWith(lettersOf(ending)));
+/** Whether `text` ends in the letters of one of `endings`, as `inventory` spells them (the tree when none is given). */
+export function endsOn(text: string, endings: readonly Ending[], inventory?: FormInventory): boolean {
+  return endings.some((ending) => text.endsWith(inventory ? memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory) : lettersOf(ending)));
 }
 
 /** Whether `letters` are a plain ending and nothing more, as a compound's join letter is. */

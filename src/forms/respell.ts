@@ -2,7 +2,7 @@
  * The respeller: writes a text as a second inventory spells it, word by word, by parsing each word under the first
  * inventory and spelling its located parts (parts.ts) under the second.
  */
-import { memberText } from "./set-jobs.js";
+import { memberSpelling, memberText } from "./set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
 import { hookSpellingParts } from "./hook-members.js";
@@ -10,12 +10,12 @@ import { writtenHookForm } from "../parse/written-forms.js";
 import { lowerNative, spanFrontAt, writingSpanEnd } from "./span-scan.js";
 import { segmentUtterance } from "./tokenize.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import type { MorphWord } from "../parse/types.js";
-import { parseWord } from "./word.js";
+import type { Ending, MorphWord } from "../parse/types.js";
+import { DEFAULT_WORD_PARSER, parseWord, type WordParser } from "./word.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";
-import { defaultFormInventory } from "./inventory.js";
+import { defaultFormInventory, type FormInventory } from "./inventory.js";
 import { asSpelling } from "./spelling.js";
 import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
 
@@ -45,7 +45,18 @@ export type Inventory = {
    * caller with no lexicon (the code inventories, whose words a trade does not respell).
    */
   readonly isRoot?: (root: string) => boolean;
+  /**
+   * The parser of the text to respell (`from`), whose inventory spells it and so the keys of the maps above, and the
+   * parser of what it is respelled to (`to`): a forms map read on the tree it was made for moves words the tree no longer
+   * spells (`mapInventory`, map.ts). Both are the tree's when not given.
+   */
+  readonly parsers?: { readonly from: WordParser; readonly to: WordParser };
 };
+
+/** The parser of the text an inventory respells (`Inventory.parsers`). */
+export function sourceParser(to: Inventory): WordParser {
+  return to.parsers?.from ?? DEFAULT_WORD_PARSER;
+}
 
 /** The default inventory: every spelling is its own. */
 export const DEFAULT_INVENTORY: Inventory = Object.freeze({ name: "default", words: new Map(), senses: new Map(), slots: Object.freeze({}) });
@@ -56,7 +67,7 @@ export function isDefaultInventory(inventory: Inventory): boolean {
   return same(inventory.words) && same(inventory.senses) && same(inventory.hosts ?? new Map()) && Object.values(inventory.slots).every((map) => same(map));
 }
 
-/** The parser reads the default inventory only (a later story runs it on a given one), so `from` must be it. */
+/** A text is read by the parser its new spelling names (`Inventory.parsers`), the default inventory's when none, so `from` must be the default inventory. */
 function requireDefault(from: Inventory): void {
   if (!isDefaultInventory(from)) {
     throw new Error(`respell: the parser reads only the default inventory, not "${from.name}"`);
@@ -115,18 +126,18 @@ export function slotSpelledAs(slot: TradeSlot): TradeSlot {
  * ending not at all; laid out by its parts, the cited ending goes by the ending map and the hook by the hook map
  * (`owuro` + `l` + `ul`). The split is by shape, as the lexicon's reading is (`hookCompoundFromMorph`); under the
  * default inventory the word spells back as written either way. With `isRoot` (the inventory's, `Inventory.isRoot`) the
- * split also takes the lexicon's check: its left root is a dictionary root and the whole stem is not.
+ * split also takes the lexicon's check: its left root is a dictionary root and the whole stem is not. `parser` is the one
+ * that read the word (`wordParts`).
  */
-export function respellerParts(word: MorphWord, isRoot?: (root: string) => boolean): WordPart[] {
-  const parts = wordParts(word);
+export function respellerParts(word: MorphWord, isRoot?: (root: string) => boolean, parser: WordParser = DEFAULT_WORD_PARSER): WordPart[] {
+  const parts = wordParts(word, parser);
   const at = parts.findIndex((part, i) => part.slot === "root" && parts[i + 1]?.slot === "ending");
   if (at < 0) return parts;
   const cite = parts[at]!.letters + parts[at + 1]!.letters;
-  // default inventory: the word is the tree's, read before it is respelled
-  const hooked = parseHookCompoundCite(cite, defaultFormInventory());
+  const hooked = parseHookCompoundCite(cite, parser.inventory);
   if (!hooked) return parts;
   if (isRoot && (!isRoot(hooked.leftRoot) || isRoot(parts[at]!.letters))) return parts;
-  const left = memberText("parser.WORD_ENDING_CONSTRUCTIONS", hooked.leftEnding);
+  const left = memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", hooked.leftEnding, parser.inventory);
   const hook = cite.slice(hooked.leftRoot.length + left.length);
   const split: WordPart[] = [
     { slot: "root", letters: hooked.leftRoot, value: hooked.leftRoot },
@@ -145,7 +156,7 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
 }
 
 /**
- * The hook the tree spells `hook` as `to` spells it, where it stands in a word. A hooked join's (`join`) is a hook word,
+ * The hook the respelled text spells `hook` as `to` spells it, where it stands in a word. A hooked join's (`join`) is a hook word,
  * so the whole-word rule trades it (`al` → `am` makes `zaxual` `zamxual`), and it and a hook compound's (`whole`) take the
  * hook map. A hook is its column's vowels and its ending (hooks.md#extra-noun), so one no map trades whole is spelled by
  * the maps of those parts (`vowurolul` → `vowuronun` when **-l** is written **-n**). A hook prefix's (`prefix`) is always
@@ -155,15 +166,18 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
  */
 function spellHook(hook: string, to: Inventory, place: "join" | "prefix" | "whole"): string {
   const whole = place === "prefix" ? undefined : ((place === "join" ? to.words.get(hook) : undefined) ?? to.slots.hook?.get(hook));
-  const endingAs = (ending: string): string => to.slots.ending?.get(ending) ?? ending;
+  const { inventory } = sourceParser(to);
+  const endingAs = (job: Ending): string => {
+    const ending = memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", job, inventory);
+    return to.slots.ending?.get(ending) ?? ending;
+  };
   let spelled = whole;
   if (spelled === undefined) {
-    // default inventory: the word is the tree's, read before it is respelled
-    const parts = hookSpellingParts(asSpelling(hook), defaultFormInventory());
-    const vowels = memberText("form.vowelSeries", parts.vowels);
-    spelled = (to.slots.seamVowel?.get(vowels) ?? vowels) + endingAs(memberText("parser.WORD_ENDING_CONSTRUCTIONS", parts.ending));
+    const parts = hookSpellingParts(asSpelling(hook), inventory);
+    const vowels = memberSpelling("form.vowelSeries", parts.vowels, inventory);
+    spelled = (to.slots.seamVowel?.get(vowels) ?? vowels) + endingAs(parts.ending);
   }
-  return place === "whole" ? spelled : writtenHookForm(spelled, endingAs(memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)));
+  return place === "whole" ? spelled : writtenHookForm(spelled, endingAs(ENDING.concrete));
 }
 
 /**
@@ -261,29 +275,29 @@ function hookedJoinJoin(parts: readonly WordPart[], to: Inventory): string | und
 }
 
 /**
- * One word as `to` spells it, parsed under `from` (the default inventory). Throws the parser's `WordParseError` for a
+ * One word as `to` spells it, read by its parser (`Inventory.parsers`). Throws the parser's `WordParseError` for a
  * word that does not parse, and `UnspelledWord` for one whose parts cannot be placed.
  */
 export function respellWord(raw: string, from: Inventory, to: Inventory): string {
   requireDefault(from);
-  const word = parseWord(raw);
-  return spellParts(respellerParts(word, to.isRoot), to);
+  const word = parseWord(raw, sourceParser(to));
+  return spellParts(respellerParts(word, to.isRoot, sourceParser(to)), to);
 }
 
 /**
- * One word as `to` spells it, parsed under `from` (the default inventory), by every rule a text's word takes that
+ * One word as `to` spells it, read by its parser (`Inventory.parsers`), by every rule a text's word takes that
  * reads the word alone ({@link respelledWords}): its parts (`spellParts`), else a holder compound's traded host
  * (`spellHolder`), else a holder's or a lateral's traded anchor (`spellAnchor`). A resume, which reads the words before
  * it, keeps its parts' spelling. Throws as {@link respellWord} does.
  */
 export function respellWordAlone(raw: string, from: Inventory, to: Inventory): string {
   requireDefault(from);
-  return spellAlone(parseWord(raw), to);
+  return spellAlone(parseWord(raw, sourceParser(to)), to);
 }
 
 /** A parsed word as `to` spells it by the rules that read it alone, as {@link respellWordAlone} gives them. */
 function spellAlone(parsed: MorphWord, to: Inventory): string {
-  const parts = respellerParts(parsed, to.isRoot);
+  const parts = respellerParts(parsed, to.isRoot, sourceParser(to));
   const { prefix } = splitWord(parts);
   let next = spellParts(parts, to);
   if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
@@ -302,10 +316,9 @@ export type TextWord = { word: string; start: number; inSpan?: true };
  * span-nesting.md#close-forms-complete-editorial-close-all) and an aside the close mark ends unclosed (`th(hugowul |`),
  * whose front goes to `fronts`, as each nested span's does.
  */
-function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
-  return textWords(text, fronts).flatMap(({ word, start }) => {
-    // default inventory: the text respelled is the tree's
-    const front = spanFrontAt(word, 0, defaultFormInventory());
+function spanWords(text: string, fronts: TextWord[] | undefined, inventory: FormInventory): TextWord[] {
+  return textWords(text, fronts, inventory).flatMap(({ word, start }) => {
+    const front = spanFrontAt(word, 0, inventory);
     const open = (front === undefined ? 0 : front.length) + (/^[@~]*\(/.exec(word.slice(front?.length ?? 0))?.[0].length ?? 0);
     const unclosed = open > 0 && word[open - 1] === "(";
     if (unclosed && front !== undefined) fronts?.push({ word: front, start, inSpan: true });
@@ -318,17 +331,17 @@ function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
  * The words of a text as the parser splits it (`segmentUtterance`, tokenize.ts), each with its offset: an opaque span
  * (`<…>`) is one word, a cite or aside span's words (`d[ zalazun … ]`, spans.md#writing, spans.md#asides-th) are
  * words of the text, and island braces, tone marks and a trailing end mark are not part of any word. A cite or aside
- * span's front (its role letter, or `gl` / `bl`: the `d` of `d[…]`, spans.md#pos) is no word: each goes to `fronts`.
+ * span's front (its role letter, or `gl` / `bl`: the `d` of `d[…]`, spans.md#pos) is no word: each goes to `fronts`. The text
+ * is spelled in `inventory`, the tree's when none is given.
  */
-export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
+// default inventory: a text with no inventory named is the tree's
+export function textWords(text: string, fronts?: TextWord[], inventory: FormInventory = defaultFormInventory()): TextWord[] {
   const lowered = lowerNative(text);
   const words: TextWord[] = [];
-  // default inventory: the text respelled is the tree's
-  for (const segment of segmentUtterance(text, defaultFormInventory())) {
+  for (const segment of segmentUtterance(text, inventory)) {
     if (segment.kind !== "word") continue;
     const { text: word, start } = segment;
-    // default inventory: the text respelled is the tree's
-    const spanEnd = writingSpanEnd(lowered, start, defaultFormInventory());
+    const spanEnd = writingSpanEnd(lowered, start, inventory);
     if (spanEnd === undefined) {
       words.push({ word, start });
       continue;
@@ -337,11 +350,10 @@ export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
     const open = start + word.search(/[[(<]/);
     if (lowered[open] === "<") words.push({ word, start });
     else {
-      // default inventory: the text respelled is the tree's
-      const front = spanFrontAt(lowered, start, defaultFormInventory());
+      const front = spanFrontAt(lowered, start, inventory);
       if (front !== undefined) fronts?.push({ word: front, start });
       const inner: TextWord[] = [];
-      for (const inWord of spanWords(lowered.slice(open + 1, spanEnd - 1), inner)) words.push({ ...inWord, start: open + 1 + inWord.start });
+      for (const inWord of spanWords(lowered.slice(open + 1, spanEnd - 1), inner, inventory)) words.push({ ...inWord, start: open + 1 + inWord.start });
       for (const inWord of inner) fronts?.push({ ...inWord, start: open + 1 + inWord.start, inSpan: true });
     }
   }
@@ -363,10 +375,10 @@ function splitWord(parts: readonly WordPart[]): { prefix: string; stem: string; 
   return { prefix: join(parts.slice(0, open)), stem: join(parts.slice(open, close)), tail: join(parts.slice(close)), ending };
 }
 
-/** The stem of a spelled word as the parser reads it, or undefined when the spelling is no word. */
-export function stemOf(raw: string): string | undefined {
-  const parsed = tryParseWord(raw);
-  return parsed ? splitWord(wordParts(parsed)).stem : undefined;
+/** The stem of a spelled word as `parser` reads it (the tree's when none is given), or undefined when the spelling is no word. */
+export function stemOf(raw: string, parser: WordParser = DEFAULT_WORD_PARSER): string | undefined {
+  const parsed = tryParseWord(raw, parser);
+  return parsed ? splitWord(wordParts(parsed, parser)).stem : undefined;
 }
 
 /**
@@ -391,13 +403,14 @@ function spellHolder(raw: string, prefix: string, to: Inventory): string | undef
   // Only a `/th/` overlay hosts a holder, and the holder opens on a vowel other than `i` (`seamHosts`, classify.ts).
   if (prefix !== "th") return undefined;
   const hosts = to.hosts ?? to.senses;
+  const parser = sourceParser(to);
   for (let k = raw.length - 1; k > prefix.length; k--) {
     const host = raw.slice(0, k);
-    if (!endsOn(host, SENSE_FORM_ENDINGS) || !/^[aeou]/.test(raw.slice(k))) continue;
+    if (!endsOn(host, SENSE_FORM_ENDINGS, parser.inventory) || !/^[aeou]/.test(raw.slice(k))) continue;
     const sense = hosts.get(host);
     const next = sense !== undefined ? prefix + sense : undefined;
     if (next === undefined || next === host) continue;
-    if (tryParseWord(`z${raw.slice(k)}`)) return next + raw.slice(k);
+    if (tryParseWord(`z${raw.slice(k)}`, parser)) return next + raw.slice(k);
   }
   return undefined;
 }
@@ -411,19 +424,20 @@ function spellHolder(raw: string, prefix: string, to: Inventory): string | undef
  */
 function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string, to: Inventory): string | undefined {
   const raw = word.raw;
+  const parser = sourceParser(to);
   const anchors: string[] = [];
   if (word.family.kind === "x" && word.family.xFamily === "lateral") {
     const seam = parts.findIndex((part) => part.slot === "seam" && part.letters === "th");
     if (seam >= 0) anchors.push(parts.slice(seam + 1).map((part) => part.letters).join(""));
   } else if (prefix === "th") {
     for (let k = raw.length - 1; k > prefix.length; k--) {
-      if (endsOn(raw.slice(0, k), SENSE_FORM_ENDINGS) && /^[aeou]/.test(raw.slice(k))) anchors.push(raw.slice(k));
+      if (endsOn(raw.slice(0, k), SENSE_FORM_ENDINGS, parser.inventory) && /^[aeou]/.test(raw.slice(k))) anchors.push(raw.slice(k));
     }
   }
   for (const anchor of anchors) {
     // An anchor is a noun on one root (`ayan`), never a join word its letters may also spell (`oxal` in `thowuroxal`).
-    const noun = tryParseWord(`z${anchor}`);
-    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot), to) : undefined;
+    const noun = tryParseWord(`z${anchor}`, parser);
+    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot, parser), to) : undefined;
     if (next && next !== `z${anchor}`) return raw.slice(0, raw.length - anchor.length) + next.slice(1);
   }
   return undefined;
@@ -433,7 +447,7 @@ function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string
 export type RespelledWord = TextWord & { next: string };
 
 /**
- * The words of a text that parse, each with its spelling under `to`, parsed under `from` (the default inventory). A
+ * The words of a text that parse, each with its spelling under `to`, read by its parser (`Inventory.parsers`). A
  * word is spelled by the inventory's rules (`spellParts`); one they leave as it is takes, when it is a holder compound
  * whose host is traded, the host's spelling (`spellHolder`), when it is a holder or a lateral whose anchor is traded,
  * the anchor's spelling (`spellAnchor`), and when it is a resume (`-r`, pronouns.md#resume-with-r),
@@ -446,8 +460,9 @@ export function respelledWords(text: string, from: Inventory, to: Inventory): Re
   requireDefault(from);
   const out: RespelledWord[] = [];
   const latest = new Map<string, string>();
-  for (const { word, start } of textWords(text)) {
-    const parsed = tryParseWord(word);
+  const parser = sourceParser(to);
+  for (const { word, start } of textWords(text, undefined, parser.inventory)) {
+    const parsed = tryParseWord(word, parser);
     if (!parsed) continue;
     out.push({ word, start, next: respellTextWord(parsed, to, latest) });
   }
@@ -461,17 +476,18 @@ export function respelledWords(text: string, from: Inventory, to: Inventory): Re
  * latest of each kind; the word's own stem is set in both. Throws `UnspelledWord` for a word whose parts cannot be placed, leaving `latest` as it was.
  */
 export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<string, string>): string {
-  const parts = wordParts(parsed);
+  const { inventory } = sourceParser(to);
+  const parts = wordParts(parsed, sourceParser(to));
   const { prefix, stem, tail, ending } = splitWord(parts);
   const content = parsed.family.kind === "content";
   let next = spellAlone(parsed, to);
   const kind = `${resumeKind(parsed.pos)} ${stem}`;
-  if (next === parsed.raw && ending === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume) && stem && content) {
+  if (next === parsed.raw && ending === memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume, inventory) && stem && content) {
     const resumed = latest.get(kind) ?? latest.get(stem);
     if (resumed !== undefined) next = prefix + resumed + tail;
   }
   if (stem && content) {
-    const spelled = next === parsed.raw ? stem : (stemOf(next) ?? stem);
+    const spelled = next === parsed.raw ? stem : (stemOf(next, to.parsers?.to) ?? stem);
     latest.set(stem, spelled);
     latest.set(kind, spelled);
   }
@@ -499,13 +515,13 @@ function spellSpanFront(front: string, to: Inventory): string {
 }
 
 /**
- * The text as `to` spells it, parsed under `from` (the default inventory): each word respelled (`respelledWords`), and
+ * The text as `to` spells it, read by its parser (`Inventory.parsers`): each word respelled (`respelledWords`), and
  * each cite or aside span's front (`spellSpanFront`), everything between words kept as written. A word that does not parse (a fragment, a letter named in prose) is kept
  * as written.
  */
 export function respellText(text: string, from: Inventory, to: Inventory): string {
   const fronts: TextWord[] = [];
-  textWords(text, fronts);
+  textWords(text, fronts, sourceParser(to).inventory);
   const spelled = [...respelledWords(text, from, to), ...fronts.map((front) => ({ ...front, next: spellSpanFront(front.word, to) }))].sort((a, b) => a.start - b.start);
   let out = "";
   let at = 0;
