@@ -99,7 +99,7 @@ const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js
  * The index of the word that runs script `name` on a package manager's line (`words[at]` is the manager), or -1: the
  * bare name in the script's place, after the run word (`npm run x`, `npm run-script x`) or, with none, in the
  * shorthand's (`yarn x`, `bun x`). Which of a manager's flags take a value is not known, so the search leans to
- * denying: a word after a flag (`--prefix .`, `-w x`, but not `--loglevel=silent`) may be that flag's value and is
+ * denying: a word after a flag (`--prefix .`, `-w x`, but not `--loglevel=silent` or `-s`) may be that flag's value and is
  * passed over, unless it is the name or the run word, which count where they stand. After `--` no word is a flag or
  * a value (`npm run -- x` runs `x`). Any other word ends the search: another command (`npm test`) or another script
  * (`npm run build`), whose arguments the words after it are. On yarn's line, `workspace <name>` and `workspaces
@@ -123,7 +123,7 @@ function managerScriptIndex(words, at, name) {
     }
     const runWord = !ran && RUN_SUBCOMMANDS.has(word);
     if (runWord) ran = true;
-    const value = options && /^-[^=]*$/.test(words[j - 1]);
+    const value = options && mayTakeValue(words[j - 1]);
     if (!runWord && !value) return -1;
   }
   return -1;
@@ -135,8 +135,11 @@ function plainWordAfter(words, at) {
   return -1;
 }
 
+/** The flags that take no value under every package manager, so the word after one is the next word of the line. */
+const VALUELESS_FLAGS = new Set(["-s", "--silent", "-q", "--quiet", "--if-present"]);
+
 /** True when a word is a flag with no `=value` in it, so the word after it may be its value (`--prefix .`, `-w x`). */
-const mayTakeValue = (word) => /^-[^=]*$/.test(unquote(word));
+const mayTakeValue = (word) => /^-[^=]*$/.test(word) && !VALUELESS_FLAGS.has(word);
 
 /**
  * The index of a package manager's `exec` or `x` on its line (`words[at]` the manager), or -1. Its flags are passed

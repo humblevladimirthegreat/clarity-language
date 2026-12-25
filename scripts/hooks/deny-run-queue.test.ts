@@ -86,6 +86,9 @@ describe("deny-run-queue", () => {
       "npm --prefix . test -- scripts/run-queue.test.ts",
       "npm run -w x build -- run-queue",
       "npm --prefix=. run run-queue-report",
+      // `-s` takes no value, so the script is the word after it.
+      "npm run -s record-git -- runner-ui",
+      "npm -s run --silent build run-queue",
     ]) {
       assert.equal(denial({ tool_input: { command } }), null, command);
     }
