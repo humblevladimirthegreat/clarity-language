@@ -53,7 +53,7 @@ Clusters:
 
 ## Clusters left
 
-1. C4 (D6, D7): `docs/backlog/epics/solver-testing.md`, then the landing. About 10k. In the epic: the Status line gains that `solver-truth-pairs.md` landed, and *Known wrong answers* gains one line saying that the pairs found 66 sentences answered wrong, all fixed with tests, and which idea file holds the three questions. Then `npm run -s procedure -- conducting land-story --no-core`.
+1. C4 (D6, D7): `docs/backlog/epics/solver-testing.md`, then the landing. About 10k. In the epic: the Status line gains that `solver-truth-pairs.md` landed, and *Known wrong answers* gains one line saying that the pairs first showed 66 sentences that differ: most were the solver's and are fixed with tests, some were faults of the check (K4, K5, K7 and the lists of names under K2, below), and four are now the third question of the idea file. Then `npm run -s procedure -- conducting land-story --no-core`.
 
 ## Open files
 
