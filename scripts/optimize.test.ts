@@ -76,7 +76,7 @@ describe("optimize", () => {
       "wt: merge-base main HEAD",
       "root: rev-parse main",
       "wt: rebase main",
-      "wt: status --porcelain -- scripts/lib/test-doc-reads.json",
+      "wt: status --porcelain=v1 -z -- scripts/lib/test-doc-reads.json",
       "root: merge --ff-only opt/alpha",
       `root: worktree remove ${wt}`,
       "root: branch -d opt/alpha",

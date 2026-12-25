@@ -26,6 +26,7 @@
     "lint:load-order": "tsx scripts/lint-load-order.ts",
     "lint:fallbacks": "tsx scripts/lint-fallbacks.ts",
     "lint:inventory-sides": "tsx scripts/lint-inventory-sides.ts",
+    "lint:command-readers": "tsx scripts/lint-command-readers.ts",
     "lint:test-hooks": "tsx scripts/lint-test-hooks.ts",
     "lint:test-children": "tsx scripts/lint-test-children.ts",
     "lint:test-git": "tsx scripts/lint-test-git.ts",

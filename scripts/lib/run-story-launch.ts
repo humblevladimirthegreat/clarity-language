@@ -36,6 +36,7 @@ import { claimIds, claimOf } from "./run-story-claim.ts";
 import type { SessionBuildArgs } from "./run-story-session.ts";
 import { cloudHeldBy, cloudIds, cloudOf, isHeld } from "./run-story-cloud.ts";
 import { git as gitRun } from "./git-run.ts";
+import { readStatus } from "./git-status.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { cloudLogPath, landingLive, liveWatchers, removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
@@ -209,9 +210,9 @@ export type LaunchDeps = {
  */
 export function uncommittedStory(root: Checkout, id: string, git: GitRun): string | null {
   const file = relative(root, storyFile(root, id));
-  const status = git(root, "status", "--porcelain", "--", file);
+  const status = readStatus(root, git, "--", file);
   if (!status.ok) return `git status -- ${file} failed: ${status.out}`;
-  if (status.out === "") return null;
+  if (!status.entries.length) return null;
   return `${file} has uncommitted changes, which the cloud would not see: commit it, then launch again`;
 }
 

@@ -221,10 +221,19 @@ export function lintProgram(project: ts.ParsedCommandLine): ts.Program {
   return ts.createProgram(projectFiles(project), { ...project.options, incremental: false, noEmit: true });
 }
 
+/** The key of {@link jsProgram}'s program among those already built. */
+export const JS_PROGRAM = "js";
+
+/** A program over the JavaScript files of `dirs`, with the options of `root`'s `project` (a tsconfig path). */
+export function jsProgram(root: string, dirs: readonly string[], project = PROJECTS[0]!): ts.Program {
+  const { options } = readProject(resolve(root, project));
+  return ts.createProgram(dirs.flatMap((dir) => jsFiles(resolve(root, dir))), { ...options, allowJs: true, checkJs: false, incremental: false, noEmit: true });
+}
+
 /**
  * Every finding under `root`, from `projects` (tsconfig paths) and the JS files of `jsDirs`. `built` holds programs
- * already made by {@link lintProgram}, by project path, so a caller that shares one with another lint builds it once
- * (scripts/lint-typed.ts).
+ * already made by {@link lintProgram}, by project path, and by {@link jsProgram}, so a caller that shares one with another
+ * lint builds it once (scripts/lint-typed.ts).
  */
 export function fallbacks(root: string, projects = PROJECTS, jsDirs = JS_DIRS, built: ReadonlyMap<string, ts.Program> = new Map()): Finding[] {
   root = resolve(root);
@@ -234,11 +243,8 @@ export function fallbacks(root: string, projects = PROJECTS, jsDirs = JS_DIRS, b
     const program = built.get(path) ?? lintProgram(project);
     programs.push({ program, files: new Set(projectFiles(project).map((f) => resolve(f))) });
   }
-  const js = jsDirs.flatMap((dir) => jsFiles(resolve(root, dir)));
-  if (js.length) {
-    const options = readProject(resolve(root, projects[0]!)).options;
-    programs.push({ program: ts.createProgram(js, { ...options, allowJs: true, checkJs: false, incremental: false, noEmit: true }), files: new Set(js) });
-  }
+  const js = built.get(JS_PROGRAM) ?? jsProgram(root, jsDirs, projects[0]!);
+  programs.push({ program: js, files: new Set(js.getRootFileNames()) });
   const out: Finding[] = [];
   for (const { program, files } of programs) {
     const checker = program.getTypeChecker();

@@ -44,6 +44,7 @@ import { lineTransport, parseRunLine, phaseLabel, readRunLines } from "./lib/ful
 import { lineCells } from "./lib/calculated-points.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { git, type GitRun } from "./lib/git-run.js";
+import { readStatus } from "./lib/git-status.js";
 import { handoffIssues } from "./lib/handoff-check.js";
 import { gateRel } from "./lib/phase-gate.js";
 import { parseStoryFile } from "./lib/backlog-files.ts";
@@ -298,9 +299,9 @@ export function leftWorktrees(root: string, name: string, run: GitRun = git): Le
   return parseWorktrees(list.out)
     .filter((entry) => !entry.prunable && entry.branch?.startsWith(`unit/${name}.`))
     .map((entry) => {
-      const status = run(entry.path, "status", "--porcelain");
+      const status = readStatus(entry.path, run);
       if (!status.ok) throw new Error(`git status failed in ${entry.path}: ${status.out}`);
-      return { path: entry.path, branch: entry.branch!, changed: status.out.trim() !== "" };
+      return { path: entry.path, branch: entry.branch!, changed: status.entries.length > 0 };
     });
 }
 

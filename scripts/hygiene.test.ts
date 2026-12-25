@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { CHECKS, deadExports, hasBanner, summaryLines, type HygieneFinding } from "./hygiene.ts";
+import { CHECKS, deadExports, hasBanner, manyReaders, summaryLines, type HygieneFinding } from "./hygiene.ts";
 
 describe("hygiene", () => {
   it("counts a `// ── Title ──` line comment as a banner and nothing else", () => {
@@ -23,7 +23,17 @@ describe("hygiene", () => {
       "  … 2 more",
       "hygiene: 7 finding(s), every one in tmp/logs/hygiene.txt",
     ]);
-    assert.deepEqual(summaryLines(CHECKS.slice(0, 1), [], "x"), ["source-size: 0 finding(s)", "hygiene: 0 finding(s)"]);
+    assert.deepEqual(summaryLines(CHECKS.slice(0, 1), [], "x", new Map([["source-size", "2 files unread"]])), ["source-size: 0 finding(s); 2 files unread", "hygiene: 0 finding(s)"]);
+  });
+
+  it("finds a command three files take apart, naming each place, and passes one with an owner, one used whole and one that prints a file", () => {
+    const place = (file: string, line: number, command: string | null, apart = true) => ({ file, line, command, text: "", apart });
+    const three = (command: string, apart = true) => ["a.ts", "b.ts", "c.ts"].map((file) => place(file, 9, command, apart));
+    const places = [place("a.ts", 1, "git ls-files"), place("a.ts", 2, "git ls-files"), place("b.ts", 3, "git ls-files …"), place("c.ts", 4, "git ls-files")];
+    const passed = [...three("git status --short"), ...three("git show"), ...three("git rev-parse", false), place("a.ts", 5, "git tag"), place("b.ts", 6, "git tag"), place("c.ts", 7, null)];
+    assert.deepEqual(manyReaders([...places, ...passed]), [
+      { check: "many-readers", file: "a.ts", line: 1, message: "`git ls-files` is taken apart in 3 files (a.ts:2, b.ts:3, c.ts:4): give it one reader" },
+    ]);
   });
 
   it("finds an export nothing imports and its own file never uses, and only that one", () => {

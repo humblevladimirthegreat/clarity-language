@@ -17,7 +17,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/a.md"
           ],

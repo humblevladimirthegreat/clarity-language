@@ -9,6 +9,8 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
+import { runsCommand, shownName } from "./lib/command-names.ts";
+import { COMMAND_OWNERS, type CommandPlace, commandPlaces } from "./lib/command-readers.ts";
 import {
   aliasTargets,
   analyze,
@@ -49,7 +51,7 @@ export interface HygieneCheck {
   name: string;
   /** What a finding of the check is, for `--help` and the summary. */
   finds: string;
-  run: (root: string) => HygieneFinding[] | Promise<HygieneFinding[]>;
+  run: (root: string, note: (text: string) => void) => HygieneFinding[] | Promise<HygieneFinding[]>;
 }
 
 /** Whether `text` holds a `// ── Title ──` section banner. */
@@ -189,6 +191,29 @@ export function testCost(root: string): HygieneFinding[] {
   return [...stale, ...found.filter((f) => existsSync(join(root, f.file))).map((f) => ({ check: "test-cost", ...f }))];
 }
 
+/** How many files may take one command's output apart before it is a finding. */
+const MANY_READERS = 3;
+/** The commands that print a file of the repo as it is: what is taken apart is that file's own format, not git's. */
+const PRINTS_A_FILE: ReadonlySet<string> = new Set(["git show", "git cat-file"]);
+
+/** A `many-readers` finding per command with no owner whose output {@link MANY_READERS} or more files take apart, naming each place. */
+export function manyReaders(places: readonly CommandPlace[]): HygieneFinding[] {
+  const byCommand = new Map<string, CommandPlace[]>();
+  for (const place of places) {
+    const command = place.command === null ? null : shownName(place.command);
+    if (command === null || !place.apart || PRINTS_A_FILE.has(command) || Object.keys(COMMAND_OWNERS).some((owned) => runsCommand(command, owned))) continue;
+    byCommand.set(command, [...(byCommand.get(command) ?? []), place]);
+  }
+  const out: { files: number; finding: HygieneFinding }[] = [];
+  for (const [command, [first, ...others]] of byCommand) {
+    const files = new Set([first!, ...others].map((place) => place.file)).size;
+    if (files < MANY_READERS) continue;
+    const at = others.map((place) => `${place.file}:${place.line}`).join(", ");
+    out.push({ files, finding: { check: "many-readers", file: first!.file, line: first!.line, message: `\`${command}\` is taken apart in ${files} files (${at}): give it one reader` } });
+  }
+  return out.sort((a, b) => b.files - a.files).map(({ finding }) => finding);
+}
+
 /** Every check, in the order the summary prints them. */
 export const CHECKS: readonly HygieneCheck[] = [
   { name: "source-size", finds: `a hand-written .ts or .mjs file under src/ or scripts/ over ${CEILING} lines`, run: sourceSize },
@@ -200,6 +225,16 @@ export const CHECKS: readonly HygieneCheck[] = [
     run: metaSize,
   },
   { name: "meta-content", finds: "a history, tool-output or restated finding of the meta-docs lint on a page other than AGENTS.md and an agent definition", run: metaContent },
+  {
+    name: "many-readers",
+    finds: "an outside command whose output three or more files take apart, each in its own way",
+    run: (root, note) => {
+      const places = commandPlaces(root);
+      const unnamed = places.filter((place) => place.command === null).length;
+      note(`${unnamed} of ${places.length} calls run a command it cannot name: \`npm run lint:command-readers -- --list\` marks them \`?\``);
+      return manyReaders(places);
+    },
+  },
   { name: "copies", finds: "a stretch of code repeated elsewhere, found by jscpd (test files and grammar rows left out)", run: copies },
   {
     name: "test-cost",
@@ -215,12 +250,13 @@ export function findingLine(f: HygieneFinding): string {
   return `${f.check}: ${f.file}:${f.line}: ${f.message}`;
 }
 
-/** The stdout summary: per check, its count and its first {@link SHOWN} findings, then the total and where the list is. */
-export function summaryLines(ran: readonly HygieneCheck[], findings: readonly HygieneFinding[], listRel: string): string[] {
+/** The stdout summary: per check, its count, its note in `notes` and its first {@link SHOWN} findings, then the total and where the list is. */
+export function summaryLines(ran: readonly HygieneCheck[], findings: readonly HygieneFinding[], listRel: string, notes: ReadonlyMap<string, string> = new Map()): string[] {
   const out: string[] = [];
   for (const check of ran) {
     const own = findings.filter((f) => f.check === check.name);
-    out.push(`${check.name}: ${own.length} finding(s)`);
+    const note = notes.get(check.name);
+    out.push(`${check.name}: ${own.length} finding(s)${note === undefined ? "" : `; ${note}`}`);
     for (const f of own.slice(0, SHOWN)) out.push(`  ${clip(`${f.file}:${f.line}: ${f.message}`)}`);
     if (own.length > SHOWN) out.push(`  … ${own.length - SHOWN} more`);
   }
@@ -247,11 +283,12 @@ async function main(): Promise<void> {
   const ran = flags.check === undefined ? CHECKS : CHECKS.filter((c) => c.name === flags.check);
   if (!ran.length) cli.refuse(`unknown check: ${flags.check}; checks: ${CHECKS.map((c) => c.name).join(", ")}`);
   const findings: HygieneFinding[] = [];
-  for (const check of ran) findings.push(...(await check.run(REPO_ROOT)));
+  const notes = new Map<string, string>();
+  for (const check of ran) findings.push(...(await check.run(REPO_ROOT, (note) => notes.set(check.name, note))));
   mkdirSync(tmpPath("logs"), { recursive: true });
   writeFileSync(tmpPath("logs", "hygiene.txt"), findings.map((f) => `${findingLine(f)}\n`).join(""));
   if (flags.json) writeFileSync(tmpPath("logs", "hygiene.json"), `${JSON.stringify(findings, null, 2)}\n`);
-  for (const line of summaryLines(ran, findings, tmpRel("logs", "hygiene.txt"))) console.log(line);
+  for (const line of summaryLines(ran, findings, tmpRel("logs", "hygiene.txt"), notes)) console.log(line);
   if (flags.json) console.log(`json: ${tmpRel("logs", "hygiene.json")}`);
 }
 

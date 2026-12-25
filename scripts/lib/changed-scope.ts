@@ -73,6 +73,7 @@ const PART_SCRIPTS: Readonly<Record<string, string>> = {
   "lint unused results": "scripts/lint-unused-results.ts",
   "lint load order": "scripts/lint-load-order.ts",
   "lint inventory sides": "scripts/lint-inventory-sides.ts",
+  "lint command readers": "scripts/lint-command-readers.ts",
 };
 
 function partJob(label: string): ScopedJob {

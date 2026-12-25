@@ -95,7 +95,8 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -234,7 +235,8 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -435,7 +437,8 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -535,7 +538,8 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -839,7 +843,8 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -942,7 +947,8 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -1110,7 +1116,8 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -1262,12 +1269,13 @@
           "cwd": "<root>/.claude/worktrees/opt-alpha",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
           "ok": true,
-          "out": " M scripts/lib/test-doc-reads.json",
+          "out": " M scripts/lib/test-doc-reads.json\u0000",
           "tree": "8687fc2e30110dd6"
         },
         {

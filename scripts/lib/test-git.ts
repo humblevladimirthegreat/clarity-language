@@ -89,15 +89,15 @@ export function valueImports(file: string, source: string, has: (path: string) =
   return out;
 }
 
+/** Each source's relative value imports ({@link valueImports}), by its path. */
+const importsByFile = (files: ReadonlyMap<string, string>): Map<string, ValueImport[]> =>
+  new Map([...files].map(([path, text]) => [path, valueImports(path, text, (p) => files.has(p))]));
+
 /**
- * The git starts each test file takes from the test-side files it imports, keyed by the test's path, from `files`
- * (every source under `scripts/`, by repo path). A test-side file is a git scene, or a file that is not a test, not a
- * starter module, not a script (it reads no `process.argv`), and is imported only by tests and test-side files: a
- * helper like a repo builder of its own. Its starts, its own and those of the test-side files it imports, count as the
- * importing test's, on the import's line; a module under test is not test-side, as the scripts import it too.
+ * The test-side files of `files` (sources by repo path): a git scene, or a file that is not a test, not a starter module,
+ * not a script (it reads no `process.argv`), and is imported only by tests and test-side files, as a repo builder is.
  */
-export function inheritedStarts(files: ReadonlyMap<string, string>): Map<string, TestGitFinding[]> {
-  const imports = new Map([...files].map(([path, text]) => [path, valueImports(path, text, (p) => files.has(p))]));
+export function testSideFiles(files: ReadonlyMap<string, string>, imports = importsByFile(files)): Set<string> {
   const importers = new Map<string, string[]>();
   for (const [from, list] of imports) for (const { path } of list) importers.set(path, [...(importers.get(path) ?? []), from]);
   const side = new Set([...files.keys()].filter((path) => path.startsWith(SCENES_DIR)));
@@ -111,6 +111,18 @@ export function inheritedStarts(files: ReadonlyMap<string, string>): Map<string,
         grew = true;
       }
   }
+  return side;
+}
+
+/**
+ * The git starts each test file takes from the test-side files it imports, keyed by the test's path, from `files`
+ * (every source under `scripts/`, by repo path). A test-side file's ({@link testSideFiles}) starts, its own and those of
+ * the test-side files it imports, count as the importing test's, on the import's line; a module under test is not
+ * test-side, as the scripts import it too.
+ */
+export function inheritedStarts(files: ReadonlyMap<string, string>): Map<string, TestGitFinding[]> {
+  const imports = importsByFile(files);
+  const side = testSideFiles(files, imports);
   const starts = new Map<string, string | null>();
   const startOf = (path: string): string | null => {
     if (starts.has(path)) return starts.get(path)!;

@@ -18,12 +18,13 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/edited.md"
           ],
           "ok": true,
-          "out": " M docs/backlog/stories/edited.md",
+          "out": " M docs/backlog/stories/edited.md\u0000",
           "tree": "2e1e2cadd3bfd029"
         },
         {
@@ -31,12 +32,13 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/fresh.md"
           ],
           "ok": true,
-          "out": "?? docs/backlog/stories/fresh.md",
+          "out": "?? docs/backlog/stories/fresh.md\u0000",
           "tree": "2e1e2cadd3bfd029"
         },
         {
@@ -44,7 +46,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/clean.md"
           ],
@@ -265,7 +268,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/x.md"
           ],
@@ -464,7 +468,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/a.md"
           ],
@@ -477,7 +482,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/g.md"
           ],
@@ -641,7 +647,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "docs/backlog/stories/a.md"
           ],

@@ -41,7 +41,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -98,7 +99,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -159,7 +161,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -216,7 +219,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -265,7 +269,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -322,7 +327,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -411,7 +417,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -498,7 +505,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -555,7 +563,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -644,7 +653,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -731,7 +741,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -836,10 +847,11 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
-          "out": "?? new.md",
+          "out": "?? new.md\u0000",
           "tree": "ad0776d3ea079220"
         }
       ]
@@ -883,7 +895,8 @@
           "cwd": "<root>/.claude/worktrees/topic",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",

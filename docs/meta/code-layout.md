@@ -48,7 +48,17 @@ Code shaped around what a function of ours does to its caller (it trims, drops, 
 - **Fix the function, or log it, before you commit.** Fix it when it needs no decision and lies in a file you may change. Otherwise add an item to `docs/backlog/follow-ups.md` that names it as `<file>#<name>` ([follow-ups](procedures/backlog.md#follow-ups)), urgent when the next caller could get a wrong answer with no error.
 - **Mark the workaround** `// works around: <file>#<name>: <what it does>`, the file from the repo's root. The fix takes out the marker and the workaround.
 - **The lint** (`scripts/lint-workarounds.ts`, run by the build as `npm run lint:workarounds`) fails on a marker of another shape, one whose file declares no such name, one no file under `docs/backlog/` names, and on a second marker for the same function: the second time, change the function. It sees only what is marked.
-- **Code that is not ours** (Node, git, a package) takes no marker. Put what it needs in one function every caller uses, as `scripts/lib/git-status.ts` reads git's status.
+- **Code that is not ours** (Node, git, a package) takes no marker. Put what it needs in one function every caller uses, as `scripts/lib/git-status.ts` reads git's status, and give the command [one reader](#one-reader).
+
+## One reader for a command
+<a id="one-reader"></a>
+<!-- when: edits=scripts/lib/command-readers.ts,scripts/lint-command-readers.ts; runs=lint:command-readers -->
+
+Two pieces of code that each take one command's output apart come to disagree, and one of them is then wrong. So a command with an owner is run only in the module that owns it, and every other file calls that module's functions. `COMMAND_OWNERS` in `scripts/lib/command-readers.ts` lists the owners.
+
+- **The lint** (`npm run lint:command-readers`, run by the build in `lint typed`) fails on any other file that runs an owned command, whether or not it takes the output apart, and on a row whose module no longer runs its command. It has no exception: a caller that needs something else gets a function in the owning module. It leaves out test files and what only they import.
+- **Giving a command an owner.** Move every run of it into one module, with a function for each thing the callers ask. First run the old readers on the same recorded output and settle each case where they disagree. Then add the command's row: its name as `npm run lint:command-readers -- --list` prints it, the module, and the functions to call. A row covers the command with more flags too.
+- **What it cannot see.** `--list` prints every place that runs a command, among them those whose command it cannot name, since a variable holds it. A command run there passes the lint.
 
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/lib/cli-entry-lint.ts -->

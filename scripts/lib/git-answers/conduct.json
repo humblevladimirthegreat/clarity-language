@@ -61,10 +61,11 @@
           "cwd": "<root>/tmp/worktrees/a.C1",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
-          "out": " M a.md",
+          "out": " M a.md\u0000",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -72,7 +73,8 @@
           "cwd": "<root>/tmp/worktrees/a.C2",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
