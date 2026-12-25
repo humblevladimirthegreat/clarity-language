@@ -193,6 +193,10 @@ function pointingBack({ rule: { says, truth } }: FiledRule, gap: Gap, sort: Phra
   return { truth: { all: [own!, ...rest.map((part) => (names(part, gap) ? renamed(part, gap, other) : part))] }, also };
 }
 
+/** A hinge with its clause in the next sentence, and the one whose clause is a reason. */
+const HINGE = / blarl /;
+const BECAUSE = / thahum blarl /;
+
 /** The sentence of an outer rule with an inner rule's phrase in one of its gaps, its members in the order they are said, and the truths it may have; undefined where the words would not keep together. */
 function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, phrase: RulePhrase, inTextOrder: ReadonlySet<string>): Built | undefined {
   const seats: Seats = { T: 0, K: 0 };
@@ -219,7 +223,12 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const back = pointingBack(outer, gap, sort, inner, phrase);
   if (back === "noTruth") return "noTruth";
   const filling = (truth: Truth, deniesEach = false): Phrase => ({ truth, seats: innerSeats, hole: HOLE[sort], deniesEach, ...denied });
-  const outerTruth = framedAfter(outer, gap, phrase, back?.truth ?? outer.rule.truth);
+  // An adverb of how or how much "never takes part" in what covers what (`clause.md#which-covers-which`), so it is about its own
+  // act, and the sentence after a hinge is as claimed as beside any act: "after *Azozon almost sits* it is *no*"
+  // (`special-values.md#special-number-as-verb-and-adverb`). *Hardly ever* (`wrawul har`) says how often, and covers the clause.
+  const { truth: ownTruth } = outer.rule;
+  const ownAct = sort === "act" && !phrase.adverb && !phrase.words.includes(" w") && VERB_AND_ADVERBS.test(phrase.words) && HINGE.test(outer.rule.says) && "event" in ownTruth;
+  const outerTruth = ownAct ? { all: ownTruth.event } : framedAfter(outer, gap, phrase, back?.truth ?? ownTruth);
   const outerCovers = (truth: Truth, deniesEach = false): Said => ({ truth: outerTruth, seats: { ...seats, ...(back ? { [OTHER[gap as "A"]]: filling(back.also) } : {}), [gap]: filling(truth, deniesEach) } });
   if (own?.adverb) {
     // The adverb comes after the inner act phrase, so the inner words come first, and each act they name may be what the adverb is about.
@@ -231,6 +240,10 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     // An adverb of how or how much is about the act right where it is, and the one that says how often covers it (`word-reach.md#order`).
     // "Two kinds of word are never item words, wherever they sit: a stance `/th/` word, which says how you stand toward the
     // whole claim" (`verb-and-stance-joins.md#vp-clause-forms`): so it covers the whole list it stands in.
+    return { said, readings: [{ truth: inner.rule.truth, seats: { ...innerSeats, P: { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats.P }, hole: "A", deniesEach: false }, A: seats.A! } }], settled: true };
+  }
+  // "A *because* clause stays last, so the words before it cover it" (`because-and-iff.md#choosing-a-hinge`): a stance on the outcome covers the reason too.
+  if (sort === "act" && VERB_AND_STANCE.test(phrase.words) && outer.rule.says.startsWith(`{A} {${gap}} `) && BECAUSE.test(outer.rule.says)) {
     return { said, readings: [{ truth: inner.rule.truth, seats: { ...innerSeats, P: { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats.P }, hole: "A", deniesEach: false }, A: seats.A! } }], settled: true };
   }
   const place = own ? undefined : itemPlace(outer.rule.says, gap);

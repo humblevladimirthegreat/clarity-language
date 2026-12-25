@@ -119,6 +119,13 @@ test("a stance covers the list it stands in, and a word on the act or on the nou
   assert.deepEqual(right(sentence("zazozon zul vowurol han.", "{A} zul {P}.", "{A} {P} han."), "zazozon vowurol."), ["unknown"]);
 });
 
+test("almost is about its own act and leaves the while clause claimed, and an imagined scene covers the reason after it", () => {
+  assert.deepEqual(all(sentence("zazozon vowurol hruwul herom blarl zalazun vozuyel.", "{A} {P} herom blarl {B} {Q}.", "{A} {P} hruwul."), "zazozon vowurol.", "zalazun vozuyel."), [["no"], ["yes"]]);
+  const because = "{A} {P} thahum blarl {B} {Q}.";
+  assert.deepEqual(right(sentence("zazozon vowurol theyum thahum blarl zalazun vozuyel.", because, "{A} {P} theyum."), "zalazun vozuyel."), ["unknown"]);
+  assert.deepEqual(right(sentence("zazozon vowurol thebam thahum blarl zalazun vozuyel.", because, "{A} {P} thebam."), "zalazun vozuyel."), ["yes"]);
+});
+
 test("whoever says *we* is named, so a list closed after it does not shut the speaker out", () => {
   assert.deepEqual(right(sentence("zayam zal vowurol.", "{A} zal {P}.", "zayam {P}."), "zazozon vowurol."), ["no"]);
   assert.deepEqual(all(sentence("zayam zazozon zal vowurol.", "{A} {B} zal {P}.", "zayam {P}."), "zazozon vowurol.", "zalazun vowurol."), [["yes"], ["no"]]);
