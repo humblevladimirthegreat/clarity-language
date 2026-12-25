@@ -22,6 +22,7 @@ export interface ContentAllow {
 const RESEARCHER = ".claude/agents/researcher.md";
 const RETRO = ".claude/agents/retro.md";
 const WORKER = ".claude/agents/worker.md";
+const DRIVER_SESSION = "docs/meta/procedures/driver-session.md";
 const OPTIMIZATIONS = "docs/meta/procedures/optimizations.md";
 
 /** Values a rule states, not history markers and not quoted output. Add an entry only for such a value. */
@@ -50,6 +51,9 @@ export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "tool-output", span: "optimization-ledger: deferred and watch from <tips file>", files: [OPTIMIZATIONS], why: "a commit-message format of the applier" },
   { rule: "tool-output", span: "optimization-ledger: OPT-NNN <new status>", files: [OPTIMIZATIONS], why: "a commit-message format of the applier" },
   { rule: "tool-output", span: "optimization-ledger: opportunities from <tips file>", files: [OPTIMIZATIONS], why: "a commit-message format of the applier" },
+  { rule: "tool-output", span: "launch-driver: no request in 50 min; run wait again", files: [DRIVER_SESSION], why: "the exact line the driver session picks its next step by" },
+  { rule: "tool-output", span: "launch-driver: the runner is not running; end the session once no agent you started is running", files: [DRIVER_SESSION], why: "the exact line the driver session picks its next step by" },
+  { rule: "tool-output", span: "launch-driver: no request in 50 min; the runner is not running; end the session once no agent you started is running", files: [DRIVER_SESSION], why: "the exact line the driver session picks its next step by" },
 ];
 
 /** Whether an allowlist entry matches the finding. */

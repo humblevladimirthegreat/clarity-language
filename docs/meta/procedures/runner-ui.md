@@ -59,7 +59,7 @@ Each slot's card shows its phase **live**, refreshed on the status poll and read
 - **now**: what the phase owner is doing, on what, and for how long: for its open call, one word from the table of `scripts/lib/live-activity.ts`, then the call's label (`callLabel`), then its age (`tests: shape tests of C1 40s`; seconds under a minute). The label is a Bash call's `description` when it has one, else its first command on one line; the file's base name for Read, Edit and Write; the pattern for Grep and Glob; the agent type and description for Agent. With no call open it shows the last closed call, `after <word>: <label>`, then `✓` or `✗` (a check's verdict as the **last check** row reads it; for any other call `✗` when its result is an error, else no mark), then the age since it closed. A subagent's call shows the same way after `subagent (<type>):`. The lock it waits on takes the row's place. `—` when no transcript is found.
 - **step**: the owner's last line of text, clipped to one line, with its age, and its whole text as the row's title; `—`, muted, when the phase has written none yet. The phase owner writes one line when it starts a cluster and when a failure changes its next step (`.claude/agents/phase-owner.md`).
 - **last check**: its latest finished scoped verify, full verify, tests or build, passed or failed (red), and how long ago, a subagent's marked with its type. The verdict comes from the check's output, not its exit code, since a check piped into `tail` exits 0: a failure line (verify's `FAIL`, the memory guard's stop, `build FAILED`, a test footer) means failed and a pass line means passed. With neither the row says `ended`, muted.
-- **quiet**: `quiet for 18m` in orange once none of the story's transcripts has been written for 15 minutes, unless one of its checkouts holds or waits on a lock.
+- **quiet**: `quiet for 18m` in orange once none of the story's transcripts has been written for `QUIET_MS` (`scripts/lib/live-stats.ts`), unless one of its checkouts holds or waits on a lock.
 - **context**: its owner's context against the context hook's threshold (`142k / 180k`), orange once the hook has warned it.
 - **memory**: the memory of its run worktree and of each unit worktree whose `unit-owner.json` names it, in the load log's latest sample; `—` with no sample in the last two minutes.
 - **lock waits**: this phase's heavy-lock and test-slot waits so far, from the heavy-run log since the phase's start in the runner lock; none when both are zero.
@@ -73,7 +73,7 @@ They read the owner's transcript, wherever the **Live log** fold finds its sessi
 
 ### What a start costs
 
-Measured on 2026-12-19 after the first `/api/status`: the plain start leaves the server's `node` (298 MB) and the esbuild service that built the page (23 MB), 321 MB in all; the npm start adds `npm` (68 MB) and its shell (1 MB), 390 MB in all.
+The plain start leaves the server's `node` and the esbuild service that built the page. The npm start adds `npm` and its shell, which hold memory for as long as the server runs, so the plain start is the cheaper one.
 
 ### Its code and tests
 
