@@ -1,14 +1,14 @@
 # Handoff: solver-wrong-answers
 
-**Status:** IN PROGRESS, 2026-12-25, phase 5 done (C1, C2, C3, C4, C5).
-**Landable cut:** C5: D5 holds through it, and the truth check marks nothing as known; the word test still marks the three lines of C8.
+**Status:** IN PROGRESS, 2026-12-25, phase 6 done (C8, and C9, the first slice of C6).
+**Landable cut:** C9: D2 and D5 hold through it; neither check marks a line as known.
 
 ## Work map
 
-- D1 (every line of `solver-testing.md#known` answers as its *Should be*, is off the list with a page sentence, or is with the user): C1, C2, C3, C4 and C5 done, C8 and C6 open. C7 takes the lines off the epic's table.
-- D2 (neither check marks a line as known): the truth check marks none since C2; C8 takes the lines left of `KNOWN_WORDS`. Open.
-- D3 (a word the solver cannot use is reported left out): each cluster, for its own words; holds for the words of C2, C3, C4 and C5. Open.
-- D4 (a solver test for each fix; `npm run sweep -- --diff` loses no right answer): holds for C1, C2, C3, C4 and C5; each cluster left. Open.
+- D1 (every line of `solver-testing.md#known` answers as its *Should be*, is off the list with a page sentence, or is with the user): C1, C2, C3, C4, C5, C8 and C9 done, so every line of the epic's table answers right; C6 and C10, the audit's lines, are open. C7 takes the lines off the epic's table.
+- D2 (neither check marks a line as known): holds since C8: `KNOWN` and `KNOWN_WORDS` are both empty.
+- D3 (a word the solver cannot use is reported left out): each cluster, for its own words; holds for the words of C2, C3, C4, C5, C8 and C9. Open.
+- D4 (a solver test for each fix; `npm run sweep -- --diff` loses no right answer): holds for C1, C2, C3, C4, C5, C8 and C9; each cluster left. Open.
 - D5 (the full truth check prints no difference): holds since C2.
 - D6 (`npm run build`): C7. Open.
 - D7 (`npm run verify -- --since origin/main`): C7. Open.
@@ -20,17 +20,20 @@ Clusters:
 - C3 (D1, D2, D3): landable. Done in phase 3: words that add to a claim (marks), hedges, likelihoods beside a channel, error bounds, and a person with their people.
 - C4 (D1, D2, D3): landable. Done in phase 4: join endings and vowels, *nobody*, *not just*, and a denied list inside an *and* list.
 - C5 (D1, D2, D3): landable. Done in phase 5: a hook that bounds *always* or *never*, a noun's join or a clause; *before that*; a word measured from a snapshot.
-- C8 (D1, D2): landable. Stand-ins: `darm` against `darl`, `blarl` against `blurl`, `zerl` against `zarl`. About 60k by slices.
-- C6 (D1, D3): landable. The audit's **Solver** lines that still answer wrong with nothing reported. About 100k by slices.
+- C8 (D1, D2): landable. Done in phase 6: a stand-in's vowel is the kind of content, and `-rl` says the sentence is all of it.
+- C9 (D1): landable. Done in phase 6: a rank among some (*first in the morning*) and a range's unsaid end do not answer for the bare number.
+- C6 (D1, D3): landable. The audit's lines about one word of a claim: reach, role compounds, a rate, an offset, *always at nine*, fault. About 60k by slices.
+- C10 (D1, D3): landable. The audit's lines about short replies and people. About 60k by slices.
 - C7 (D6, D7): landable. The epic's table, `solver.md`, the full checks. About 40k.
 
-Forecast: C8 with C6 in one phase if both fit by slices, else one each, then C7: 7 or 8 in all. C1 to C5 each took a whole phase.
+Forecast: C6 and C10 in one phase if both fit by slices, else one each, then C7: 8 or 9 in all.
 
 ## Done items that hold
 
-- D5: `npm run truth-check` at the end of phase 2: 7532 questions, 0 differences, `KNOWN` empty.
+- D2: `npm run word-test` in phase 6: 0 failures with `KNOWN_WORDS` empty; `KNOWN` has been empty since phase 2.
+- D5: `npm run truth-check` at the end of phase 6: 7532 questions, 0 differences.
 
-D1's lines of C1 to C5, and their part of D4, hold too (`src/interpret/translate-closed.test.ts`, `src/interpret/translate-phrase-hooks.test.ts`, `src/interpret/translate-marks.test.ts`, `src/interpret/translate-unnamed.test.ts`, `src/interpret/translate-time-bound.test.ts`). At the end of phase 5: `npm run word-test` 0 failures, `npm run truth-check` 0 differences (75 gaps), `sweep -- --diff` loses no right answer, and the full `verify` passes.
+D1's lines of C1 to C5, C8 and C9, and their part of D4, hold too (`src/interpret/translate-stand-in.test.ts`, `src/interpret/match-ranges.test.ts`, `src/interpret/translate-closed.test.ts`, `src/interpret/translate-phrase-hooks.test.ts`, `src/interpret/translate-marks.test.ts`, `src/interpret/translate-unnamed.test.ts`, `src/interpret/translate-time-bound.test.ts`). At the end of phase 6: `npm run word-test` 0 failures, `npm run truth-check` 0 differences (75 gaps), `sweep -- --diff` loses no right answer, and the full `verify` passes.
 
 ## Closed files
 
@@ -65,18 +68,27 @@ D1's lines of C1 to C5, and their part of D4, hold too (`src/interpret/translate
 - `src/grammar/every-program.ts`
 - `src/interpret/translate-time-bound.test.ts`
 - `src/interpret/translate-helpers.ts`
+- `src/interpret/translate-stand-in.test.ts`
+- `src/interpret/match-ranges.test.ts`
+- `src/interpret/word-test-lists.ts`
+- `src/interpret/translate-next-sentence.ts`
+- `src/interpret/translate-result.ts`
+- `src/interpret/translate-although.ts`
+- `src/interpret/translate-marks.ts`
+- `src/grammar/dependents/stand-in-vowels.ts`
+- `src/grammar/dependents/hinges.ts`
+- `src/grammar/fill-ask.ts`
 
 ## Clusters left
 
-1. C8 (D1, D2, D4): `src/interpret/translate.ts` (`term`, its `case "clause"`), `src/interpret/translate-next-sentence.ts` (`filled`), `src/interpret/match.ts` (`structural`, its `case "clause"`), `src/interpret/translate-marks.ts` (`marksOf`), `src/interpret/word-test-lists.ts` (`KNOWN_WORDS`, all of it).
-2. C6 (D1, D3, D4): `src/interpret/translate-links.ts`, `src/interpret/reply-clause.ts`, `src/interpret/match.ts`, `src/interpret/value.ts`.
+1. C6 (D1, D3, D4): `src/interpret/match.ts` (`structural`, its `case "thing"`; `detailMatch`), `src/interpret/value.ts` (`hedgeOf`), `src/interpret/translate.ts` (`term`, `detail`), `src/interpret/translate-body.ts` for a restrictor beside a clock time.
+2. C10 (D1, D3, D4): `src/interpret/reply-clause.ts`, `src/interpret/read-reply.ts`, `src/interpret/translate-links.ts`.
 3. C7 (D6, D7): `docs/backlog/epics/solver-testing.md`, `docs/backlog/ideas/unassigned-audit/bugs-met.md`.
 
 ## Open files
 
-- `src/interpret/word-test-lists.ts`: `KNOWN_WORDS` holds one block, *A stand-in* (C8). Once it is empty, `known` and `between` have no caller.
-- `docs/meta/solver.md`, `docs/meta/solver-jobs.md`: all of C1 to C5 is written. C8 and C6 add only a rule of their own that a reader needs.
-- `src/interpret/match.ts`, `src/interpret/value.ts`, `src/interpret/translate.ts`, `src/interpret/translate-links.ts`, `src/interpret/translate-marks.ts`: the edits of C3 to C5 are done; the clusters left that name them add their own.
+- `docs/meta/solver.md`, `docs/meta/solver-jobs.md`: all of C1 to C5 and C8 is written. C6 and C10 add only a rule of their own that a reader needs.
+- `src/interpret/match.ts`, `src/interpret/value.ts`, `src/interpret/translate.ts`, `src/interpret/translate-links.ts`: the edits of C3 to C5, C8 and C9 are done; the clusters left that name them add their own.
 
 ## Facts
 
@@ -109,12 +121,17 @@ D1's lines of C1 to C5, and their part of D4, hold too (`src/interpret/translate
 - **C5's encoding.** Row 38 (`boundMark`, `timeBound`, `translate-body.ts`): the marker `within(T, O)` in `always(..)` or `never(..)` brings the claim with the hook free on it. `ruleHits` (`solve-questions.ts`) lets a plain *always* or *never* hold it. `resumedDetails` (`translate-links.ts`) adds a detail to the claim's term and to the claim the pool keeps, as `beforeThat` does for `xuon`; it adds nothing to a claim whose `details` array is a copy, so a caller that copies them adds it itself.
 - `boundMember(term)` (`steps.ts`) is *someone* in a hook's bound (`zexar blohahal`); its bound is the fact `detail(ls(..), D)`, and `sameBound` (`match.ts`) compares it. `zexal blohahal` and a list before a hooked join stay reported `dropped`.
 - **Marks that ask the other way round**: `shifts(mark, plain)` (`translate-marks.ts`) keeps a statement's `asof(H)` or `would(H)` from a question that lacks it, in `marked`. Every other mark is asked by the question. `replaced(T)` is an ordinary one, which the clause list writes for `A xam el B`.
-- **C8's lines as they stand** (`node scripts/reading.mjs probe`): all three still say *yes* where the epic's table says *unknown*, and so does each the other way round (`darl` ? `darm`, `zarl` ? `zerl`). The clause term `cl(..)` holds neither the stand-in's vowel nor its ending; the reading's `standIn` link holds both (`values.series`, `values.ending`), and `l.to` is the clause's id. What the page says (`stand-in-vowels.md#stand-in`): the vowel is the kind of content (`a` statement, `o` instruction, `e` question, `u` something to avoid), `-rl` says the next sentence is the whole content and `-rm` that it is the gist or not the only thing. After a hinge, `thovam blurl` is *so that … not* and `thohem blurl` is *unless*. A stand-in's vowel changes what is said, so it belongs in the term or in `match()`; whether a question on `darm` is answered by `darl` is C8's to settle from the page.
+- **C8's encoding.** A clause term has `content` (`types.ts`), the job of its stand-in's vowel for an instruction, a question or something to avoid, and none for a statement; `contentKind(word)` (`steps.ts`) gives it, and `contentText` (`translate-speech-acts.ts`) writes `cl(V, T)`, `V` `o`, `e` or `u`. `match()` compares it. `heldOff(frame)` (`translate-conditions.ts`) is *unless*, *so that … not* and *even if … not*, whose marker holds `neg(..)`. A pinned stand-in writes the mark `closed(P)`, P the letters of the stand-ins down to it (`d`, `bl`, `dd` for one inside another).
+- A denied `darl` sentence denies `darm` too, and clashes with it: a denial takes in the whole sentence, as C4 has it of lists.
+- **C9** (`match.ts`): `detailMatch` keeps a rank with a `bl-` word, and a count with a range, from fitting a question with the bare number; `unsaidEnds` (`value.ts`) gives the number words a range between two of them leaves unsaid, and `detailsSubset` skips them.
 - `src/grammar/claims-solved.test.ts` (35 s) asks the solver every claim of the grammar rows, and a changed rule can fail one: run it before the full `verify`.
+- The verify's own logs: `verify -- --changed` takes about five minutes on a change under `src/interpret/`.
 - `npm run word-test` runs in no `verify -- --changed`; run it after each change to the translator.
 - `npm run grammar-rows -- --check` exits 1 on `topic.md#topic-return` alone, a stale claim stamp in the branch's baseline and not this story's (logged in the follow-ups). A changed claim needs an `Explore` reader with `effort: low` before `--confirm-claims`.
 - A `sweep -- --diff` line `self … asserted:unknown` that rises is a sentence that no longer answers itself: the question's rule is not matched by the statement's.
-- The audit's **Solver** lines were run once on 2026-12-24, before C1. Nothing reported left out and the answer looks wrong, so C6 reads the page of each: `zazozon gelazem huwen.` ? `zazozon gelazem.`; `zalazun gonumuthal gul.` ? `zalazun gonumuthul.` and `zalazun venumuthal vul.` ? `zalazun venumuthul.` (*no* to the other reach); `zadurum gahul bludurum.` (no cause); after `yel zazozon vowurol.` the replies `yuol tholezem.`, `yuol hanurul.`, `yuol thahum blerulal.`, `yuol thebam.`, `yuol thugem.` clash with themselves, and `theguyom.` says yes; `zazozon vowurol thomam thul.` ? `zazozon vowurol.`; `zalazun vudurul thebam blugorum womam grugel.` ? `zalazun vudurul thebam blugorum.`; `azozon: yom vowurol.` / `alazun: thelom.` (*no* for everyone); `zahelan dwuduvuvul vayebel.` ? `zahelan dwuzuvuvul vayebel.`; `zazozon glegol d^@[odoze] varuyol.` ? the same without `glegol` (settled by C3's `mention` hedge: *unknown* both ways, so it is off the list); `zahelan vozuyel hrobal blomurol.` ? `zahelan vozuyel hrobal.`; `zahelan grodol bluzahal.` ? `zahelan grodol.`; `zahelan vudurul h_9 oer h_17.` and `… h_9 ual h_17.` ? `zahelan vudurul h_9.`; `zahelan veruvol bunobam grazal hrubal blugorum.` ? the bare distance; `zahelan vowurol hual h_9. zahelan vowurol vul.` (clash); `azozon: zuwen vowurol.` / `alazun: zwuzer vezuvel.` (both unknown).
+- **C6's lines**, each run again in phase 6 with nothing reported left out. `zalazun gonumuthal gul.` ? `zalazun gonumuthul.` and `zalazun venumuthal vul.` ? `zalazun venumuthul.`: *no*, should be *unknown*, since `label-seams.md` makes them two reaches; "A label with no reach vowel says nothing about how far it reaches", so `gonumuthal` does answer `gonumul`. `zahelan dwuduvuvul vayebel.` ? `zahelan dwuzuvuvul vayebel.`: *yes*, should be *unknown* (whom someone fought, and who fought). `zalazun vudurul thebam blugorum womam grugel.` ? the same without `womam`: *yes*, should be *unknown*. `zahelan veruvol bunobam grazal hrubal blugorum.` ? `zahelan veruvol bunobam grazal.`: *yes*, should be *unknown* (per hour); mind that `hrubal bleyel` is *each* (`number-roles.md#number-as-adverb-by-marker`). `zahelan vowurol hual h_9. zahelan vowurol vul.`: clash; compare row 38, C5's `haxual`. `zadurum gahul bludurum.` ? `zadurum gahum bludurum.`: *unknown*, and a fault may bring its cause. `zazozon gelazem huwen.` ? `zazozon gelazem.`: *yes*; no page found yet that teaches a person on `/h/` alone.
+- **C10's lines.** After `yel zazozon vowurol.`, the replies `yuol tholezem.`, `yuol hanurul.`, `yuol thahum blerulal.`, `yuol thebam.`, `yuol thugem.` each clash with themselves. `fill-ask-jobs.md#short-replies`: a reply "says that sentence again without the words that were its speaker's own, then puts its own words in", a polar word is skipped, and `yel zodozel gelazem. yuol wamezem.` is *Is the dog big? No, slightly.* So with a word that narrows (`hanurul`) the *no* is about the question as asked; what *No, luckily* claims, no page read so far says, and that may be the user's. `theguyom.` (*hopefully*) as a reply answers *yes*, should be *unknown*: `feelings.md` has hope as "you want it, and it is still open". `azozon: yom vowurol.` / `alazun: thelom.` (*not yet*): *no* for everyone, should be *no* for Alazun alone. `azozon: zuwen vowurol.` / `alazun: zwuzer vezuvel.`: ? `zalazun vezuvel.` *yes* and ? `zazozon vezuvel.` *unknown*, the wrong way round, since `zwuzer` is whoever walked. `azozon: yel zawan vowurol.` / `alazun: vul.` leaves both *unknown*.
+- Off the audit's list: `zazozon vowurol thomam thul.` ? `zazozon vowurol.` is *yes*, which `verb-and-stance-joins.md#stance-join-reach` allows: "Azozon walks, and not just maybe." So is `zazozon glegol d^@[odoze] varuyol.`, *unknown* since C3.
 - Reported now, so off the audit's list: `welazem` after `wamezem`, `yul xazozon.`, `yel zar vowurol. zal.`, `yemel …`, `!vowurol`, `zazozon zalazun zal gavunam.`, `zual om bluwen …`, `henam blal`, `wal gonumul`, `thahur blar`, `wodetham`, `thalom thul`, `zanal weyomazozon …`. Not a wrong answer: `zazozon vowurol. zazozorn vezuvel.` (a parse error now), `zazozon zalazun zol wal gonumul.` (*unknown*), `yel zawan vowurol.` / `vul.` (both *unknown*), `zodozel gadahom blebuvum gradol.` ? `zodozel gradol.` (*unknown*).
 - The epic's line `zazozon zalazun zam vowurol.` ? `zahelan zual vowurol.` had *yes* as its *Should be*, from the check's three-person world. The right answer is *unknown*, by `joins.md#and-lists-a`: "Open `-m` means there may be others". C7 takes it off with that sentence.
 
@@ -134,3 +151,5 @@ D1's lines of C1 to C5, and their part of D4, hold too (`src/interpret/translate
 - *Never during the storm* denies the storm alone, and *always during the storm* says it happened then (autonomous, *Following the grammar*): `hooked-joins.md#hooked-joins-time` says the hook gives the stretch and the restrictor how often.
 - A sentence after `xuon` is bounded by the time before the one it links to, and one after `xun` is not (autonomous, *Following the grammar*): the epic's table asks *no* for `xezem xun zazozor vowurol.` ? `zazozon vowurol.`, and the later act is how things stand.
 - A real snapshot (`henam`) keeps the event claimed, and one nobody claims (`hunom`) does not (autonomous, *Following the grammar*): `as-of.md#as-of` says "it leaves the moment unclaimed".
+- A stand-in on `-rl` closes its content as a closed list does (autonomous, *Following the grammar*): `stand-in-vowels.md#stand-in` says it "is the whole content", and `-rm` "only the gist or is not the only thing", so `darl` answers `darm` and not the other way round.
+- A range on `-r` names neither of its ends (autonomous, *Following the grammar*): `ranges.md` says it "stands in for one member you are not naming".
