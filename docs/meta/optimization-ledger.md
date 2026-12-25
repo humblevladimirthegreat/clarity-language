@@ -1321,6 +1321,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1516,6 +1517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1706,6 +1708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2147,6 +2150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2320,6 +2324,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2492,6 +2497,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2732,6 +2738,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2900,6 +2907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3133,6 +3141,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call was flagged as timed out
   - one-reader-per-command 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call hung
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call hung
+  - no-silent-word-drops 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3514,6 +3523,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, no refill ran; the reads of `follow-ups.md` were to add items
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, no follow-ups refill; the owner read `follow-ups.md` (call 34) only to add items
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3707,6 +3717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3935,6 +3946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: helped, weakly: 2 fires (P4 and P7, both near the phase's end); P4's next lookups came in shared or chained calls, and P7 had only its last commit and report left
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: helped, 1 fire (P1 call 54, after five lookup turns in a row, 166k); the later lookups went out together or beside other work (calls 60 and 61, 65 beside the scoped check)
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4093,6 +4105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4334,6 +4347,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4514,6 +4528,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, one fire in each of two phases and no later chain
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, one fire and no later chain, so the second nudge never came due
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4668,6 +4683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4822,6 +4838,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4975,6 +4992,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5128,6 +5146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5376,6 +5395,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5526,6 +5546,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, no phase crashed; the reports' *crashed* is the edit-time hook
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5676,6 +5697,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5826,6 +5848,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, the memory guard stopped no job; P3's shard ran out of its own heap
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5974,6 +5997,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -6122,6 +6146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -6270,6 +6295,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -6417,6 +6443,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -6565,6 +6592,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6712,6 +6740,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -6858,6 +6887,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -7058,6 +7088,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -7197,6 +7228,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -7335,6 +7367,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -7472,6 +7505,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -7605,6 +7639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -7737,6 +7772,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, the run had no leaves; the probe matched only a report's words on the context threshold
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -7869,6 +7905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -8012,6 +8049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, no phase parked
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, no owner parked; the matched `git log` (call 12) was in an ordinary preflight
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -8153,6 +8191,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -8277,6 +8316,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -8440,6 +8480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, no leaves; P3 added one row and raised `TABLE_ROWS` once
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -8561,6 +8602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -8704,6 +8746,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, no store version raised; the owner ran `record-git -- --all --check` (call 44) after a scoped check failed on a recording that a changed git call made stale
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -8824,6 +8867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -8944,6 +8988,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -9175,6 +9220,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -9291,6 +9337,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -9460,6 +9507,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -9589,6 +9637,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, trigger not met: P4's lookups past 150k (calls 47 to 75) held several searches each
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, trigger not met: the longest run of lookup turns past 150k was five (P1 calls 50 to 54), several searches each
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -9700,6 +9749,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -9811,6 +9861,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -10174,6 +10225,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -10280,6 +10332,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -10385,6 +10438,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -10485,6 +10539,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -10718,6 +10773,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -10813,6 +10869,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -11063,6 +11120,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -11224,6 +11282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -11403,6 +11462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -11475,6 +11535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, trigger not met: the one matched call (P3 call 43) held no heredoc and did not hang
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -11546,6 +11607,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, the pack has no *Machine stops* section, and `runner.log` explains the 50.6 min gap
   - one-reader-per-command 2026-12-24: not exercised, the pack has no *Machine stops* section, and the longest gap (5.3 min) was the full `verify` (313 s)
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, the pack has no *Machine stops* section, and the longest gap (6.4 min) was a scoped check (377 s)
+  - no-silent-word-drops 2026-12-24: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -11618,6 +11680,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: helped, P5 wrote its foreign-word fences escaped, and no failed verify named `lint md balance`
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -11690,6 +11753,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: no effect, the scoped verifies of P2 (175 s) and P6 (306 s) failed on three and four lint-type jobs with no `--lints` run before them; P3 used it once, after its scoped check
   - one-reader-per-command 2026-12-24: no effect, C1 added files and the owner ran no `--lints` first; its scoped check (call 31, 97 s) failed only on `lint meta docs`, fixed with that lint alone (call 32). The two failed checks of C2 and C3 failed on tests, not lint
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: no effect, P3's C7 edited docs and ran no `--lints` first; its scoped check (call 62, 377 s) failed on `page readers` and `grammar rows`, and on tests too
+  - no-silent-word-drops 2026-12-24: no effect, C1 and C2 added files and edited docs, but the owner ran only `lint:fallbacks` and `lint:meta-docs` by name before the full scoped check (call 41, 177 s), which failed only on `lint inventory sides`; `--changed --lints` came after the fix (call 46, 87 s, passed), and C1 and C2 were committed on it and one named test file, the scoped check's tests having passed before the fix; the full `verify` then passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -11886,6 +11950,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, no test file was over its budget; the probe matched a grep of `test-cost-allow.tsv` (call 23)
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -12002,6 +12067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, trigger not met: the full verifies of P1 and P2 failed on lints and stale blocks, on no test the recording step had named
   - one-reader-per-command 2026-12-24: not exercised, its trigger was not met: the recorded tests passed, and so did the full `verify`
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, trigger not met: the one failed full `verify` (P1) failed on `truth-check.test.ts`, which no recording step had named
+  - no-silent-word-drops 2026-12-24: not exercised, trigger not met: neither recording step (calls 40 and 50) named a failing test, and the one full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -12074,6 +12140,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -12323,6 +12390,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -12440,6 +12508,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -12492,6 +12561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -12579,6 +12649,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -12664,6 +12735,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -12703,6 +12775,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, P2 ran `--since main --lints` (98 s, passed) only after its full `verify`, for the handoff's commit
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -12755,6 +12828,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -12791,6 +12865,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -12821,6 +12896,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-185 Warn a timing batch to run old and new source in turn
 
@@ -12850,6 +12926,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -12876,6 +12953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -12901,6 +12979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -12925,6 +13004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, no owner fixed a wrong solver answer; the probes checked new forms
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: helped, P2 printed the readings (calls 9 and 11) before C1's first edit (call 15) and ran `engine-diff` only at the phase's end
+  - no-silent-word-drops 2026-12-24: not exercised, no owner fixed a wrong solver answer; the probes checked parser and reader fixes
 
 ### OPT-189 Name a leaf's two checks as two calls in its brief
 
@@ -12949,6 +13029,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-190 Stop timing slow solver code at the first slow size
 
@@ -12973,6 +13054,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -13006,7 +13088,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `engine-diff -- --diff`: whether they run it once, after the last cluster and before the full `verify`, and whether an earlier run had a next cluster that builds on the engine change
 - **Harm:** a difference found at the phase's end that took longer to trace to its cluster than an early run would have cost, or a phase that ended with no diff its Definition of Done names
 - **Probe:** `phase-owner: bash /engine-diff -- --diff/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - solver-word-test 2026-12-24: not exercised, probe matched nothing
   - form-guess-test 2026-12-24: not exercised, probe matched nothing
@@ -13017,6 +13099,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: helped, six of seven phases ran the diff once, P4 after its two clusters; P2 ran it three times for one cluster (53 to 59 s each)
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: helped, P2 and P3 each ran `engine-diff -- --diff` once, after the last cluster and before the full `verify`; P3's ran before C7's last small fixes
+  - no-silent-word-drops 2026-12-24: helped, `engine-diff -- --diff` ran once (call 46, 77 s), after the last code cluster and before the full `verify`; only follow-up items and an `AGENTS.md` line came after it
 
 ### OPT-193 Print only the matching sentences of a section with outline --prose --grep
 
@@ -13037,6 +13120,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, P1 printed page sections to settle forms, not to find a sentence to quote
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-194 Run a sweep diff beside the baseline or full verify, its output in a file
 
@@ -13057,6 +13141,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: helped, two of three sweeps (P2 call 61, P3 call 39) ran in the background with their output in a file, and none was rerun for cut output; P3 call 59 ran one in the foreground
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-195 Ask the engine about a long list before sorting it by hand
 
@@ -13077,6 +13162,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, trigger not met: P5 had a script ask the engine about the word endings
   - one-reader-per-command 2026-12-24: not exercised, its trigger was not met: the lists were of code that runs commands, not examples the engine can judge
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, trigger not met: no list of over 100 examples was sorted
+  - no-silent-word-drops 2026-12-24: not exercised, trigger not met: scripts sorted the 1,167 differences and asked the parser about each (calls 48 and 49, about 0k result tokens)
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -13096,6 +13182,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, trigger not met: no commit sent beside a full `verify` failed
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, trigger not met: P1 sent its commit and full `verify` in one message (calls 74 and 75), and the commit went through
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -13113,6 +13200,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -13130,6 +13218,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -13147,6 +13236,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -13164,6 +13254,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - page-parser-differences 2026-12-24: not exercised, probe matched nothing
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -13178,6 +13269,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: no effect, P1 read for C1 at 270k of context while its scoped check ran (call 69, 35k), then left C1 to P2, which read that code again; P2's read for C3 (calls 30 to 40) did fit
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-202 Warn when record-git runs on named modules
 
@@ -13192,6 +13284,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-203 Print a failed build job's last lines while recording
 
@@ -13206,6 +13299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -13219,3 +13313,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/interpret/*.ts` or `worker: edit src/interpret/*.ts` or `phase-owner: edit src/truth-check/*.ts`
 - **Status:** trial
 - **Runs:**
+  - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
