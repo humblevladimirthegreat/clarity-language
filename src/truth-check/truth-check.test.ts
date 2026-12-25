@@ -106,7 +106,7 @@ test("the solver agrees with a true rule, and a rule wrong on purpose is printed
   assert.deepEqual(wrong.gaps, []);
 });
 
-test("the checker is built from nothing of the solver but the one call", () => {
+test("the checker is built from nothing of the solver but its two calls", () => {
   const read = (path: string) => readFileSync(join(REPO_ROOT, path), "utf8");
   const reach = (entries: string[]) => [...scanGraph(entries, (path) => scanImports(read(path)), (path) => existsSync(join(REPO_ROOT, path))).keys()];
   const solver = (path: string) => /^src\/interpret\/(?:translate|solve)/.test(path);
@@ -114,9 +114,9 @@ test("the checker is built from nothing of the solver but the one call", () => {
   const checker = files.filter((path) => path !== "src/truth-check/ask.ts");
   assert.ok(checker.length >= 5, checker.join(", "));
   assert.deepEqual(reach(checker).filter(solver), []);
-  // The call's own file imports the solver's one question, and no other file of the check imports it.
+  // The calls' own file imports what follows and what clashes, and no other file of the check imports it.
   const named = [...read("src/truth-check/ask.ts").matchAll(/^import (.*) from "(.*)";$/gm)].filter((m) => solver(`src/interpret/${m[2]!.split("/").pop()!}`));
-  assert.deepEqual(named.map((m) => m[1]), ["{ follows }"]);
+  assert.deepEqual(named.map((m) => m[1]), ["{ clashes }", "{ follows }"]);
   // Type imports too, which the graph leaves out.
   for (const path of checker) assert.doesNotMatch(read(path), /from "\.\.\/interpret\/(?:translate|solve)|from "\.\/ask/, path);
 });

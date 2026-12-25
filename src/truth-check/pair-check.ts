@@ -46,12 +46,16 @@ export async function checkPair(pair: PairSentence, ask: Ask): Promise<PairAnswe
   // A reading no world makes true is not what a sentence means when another reading holds somewhere.
   const contradicts = found.every(({ right }) => right.length === 1 && right[0] === "clash");
   if (contradicts) {
-    // The clash is on one of the facts: an answer about another one may stand, so one question that shows it is enough.
-    if (found.some(({ reply }) => reply.verdict === "clash")) return out;
+    // The clash is on one of the facts, or on when they hold: an answer about another one may stand, so it is enough that
+    // the solver reports the clash, or that one question shows it.
+    if (found.some(({ reply }) => reply.clash || reply.verdict === "clash")) return out;
     const left = found.find(({ reply }) => reply.left.length);
     out[left ? "gaps" : "differences"].push(left ?? found[0]!);
     return out;
   }
+  // A clash the solver reports of a statement that some world makes true.
+  const [first] = found;
+  if (first?.reply.clash && !found.some(({ right, reply }) => right.includes("clash") || reply.verdict === "clash")) out.differences.push({ ...first, reply: { ...first.reply, verdict: "clash" } });
   for (const one of found) {
     const how = one.right.filter((verdict) => verdict !== "clash").map((verdict) => compare(verdict, one.reply));
     if (how.every((each) => each === "agrees")) continue;

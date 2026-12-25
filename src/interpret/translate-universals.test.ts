@@ -110,6 +110,31 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
   });
 });
 
+describe("translate: *except* and *instead* before a sentence (hooks.md#discourse-hooks)", () => {
+  it("*except* takes out whom it names, in a list too", async () => {
+    const all = ["zual vowurol. ul zazozon zalazun zal."];
+    assert.deepEqual(left(...all), []);
+    assert.deepEqual([await ask(all, "zahelan vowurol."), await ask(all, "zazozon vowurol.")], ["yes", "unknown"]);
+    // *Everyone* is nobody of the turn, so *except me* takes none of its people out.
+    assert.equal(await ask(["zual vowurol. ul zuwen."], "zahelan vowurol."), "yes");
+  });
+
+  it("a claim has no row when more is taken out of it than names, or when its list has no rule for one", async () => {
+    for (const out of ["ul zual gebayol.", "ul zual gebayol vowurol vul.", "ul zazozon el zalazun.", "ul zodozel."]) {
+      const said = `zual vowurol. ${out}`;
+      assert.ok(left(said).includes("noRow edge:hook"), said);
+      assert.equal(await ask([said], "zalazun vowurol."), "unknown", said);
+    }
+    assert.equal(await ask(["zazozon zalazun zul vowurol. ul zalazun."], "zalazun vowurol."), "unknown");
+  });
+
+  it("*instead* takes back the claim before it, whether or not a row reads the new one", async () => {
+    const said = "zazozon vowurol. el zual gebayol zul vowurol.";
+    assert.deepEqual(left(said), ["noRow joinSeries:everythingBut"]);
+    assert.equal(await ask([said], "zazozon vowurol."), "unknown");
+  });
+});
+
 describe("translate: a closed `zual` beside a list or a second set (rows 8, 11 and 88, permission-consent.md#say-reach)", () => {
   const file = "z<src/a.ts> gavonal.";
   const other = "z<src/b.ts> gavonal.";

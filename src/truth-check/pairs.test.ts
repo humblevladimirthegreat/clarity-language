@@ -42,8 +42,13 @@ test("a pair's truth is the outer rule's with the inner rule's in the gap", () =
   assert.deepEqual(right(sentence("zual vowurol vul.", "zual {P}.", "{A} {P} vul."), "zazozon vowurol."), ["no"]);
   // Two denials are one, and deny every pairing.
   assert.deepEqual(right(sentence("zazozon zalazun zul vowurol vozuyel vul.", "{A} {B} zul {P}.", "{A} {P} {Q} vul."), "zalazun vozuyel."), ["no"]);
-  // Two and-lists do not say who goes with what.
-  assert.deepEqual(right(sentence("zazozon zalazun zam vowurol vozuyel vam.", "{A} {B} zam {P}.", "{A} {P} {Q} vam."), "zazozon vowurol."), ["unknown"]);
+  // Two and-lists do not say who goes with what, and no page says whether a list of acts is one of them.
+  assert.deepEqual(right(sentence("zazozon zalazun zam vowurol vozuyel vam.", "{A} {B} zam {P}.", "{A} {P} {Q} vam."), "zazozon vowurol."), ["unknown", "yes"]);
+  // *Except* takes out whom a list names, and nobody the list shuts out.
+  assert.deepEqual(right(sentence("zual vowurol. ul zazozon zalazun zal.", "zual {P}. ul {A}.", "{A} {B} zal {P}."), "zahelan vowurol."), ["yes"]);
+  // A list of two acts denied as a whole is *neither of them* or *not both*, with no word of another act.
+  const denied = sentence("zual vowurol vozuyel vael. ul zazozon vowurol vozuyel vael vul.", "zual {P}. ul {A} {P} vul.", "{A} {P} {Q} vael.");
+  assert.deepEqual(["zazozon vowurol.", "zazozon vezuvel.", "zalazun vezuvel."].map((asked) => right(denied, asked)), [["no"], ["unknown"], ["no"]]);
   // An inner list closes itself alone, and a kind comes with no time.
   assert.deepEqual(right(sentence("zazozon zalazun zal zahelan zam vowurol.", "{A} {B} zal {P}.", "{A} {B} zam {P}."), "zahelan vowurol."), ["yes"]);
   assert.equal(pairs("{A} {K}.", "{A} {P} hal.").noTruth, 1);
@@ -81,4 +86,9 @@ test("a statement no world makes true needs one question that shows the clash", 
   const clash: Reply = { verdict: "clash", left: [] };
   assert.deepEqual((await checkPair(pair, says(UNKNOWN, { "zazozon vowurol.": clash }))).differences, []);
   assert.equal((await checkPair(pair, says(UNKNOWN))).differences.length, 1);
+  // The solver may report the clash and not show it in an answer, and may report one where there is none.
+  const reported: Reply = { ...UNKNOWN, clash: true };
+  assert.deepEqual((await checkPair(pair, says(reported))).differences, []);
+  const open = sentence("zazozon vowurol. zazozon zalazun zam vowurol.", "{A} {P}.", "{A} {B} zam {P}.");
+  assert.deepEqual((await checkPair(open, says({ verdict: "yes", left: [], clash: true }))).differences.map(({ reply }) => reply.verdict)[0], "clash");
 });

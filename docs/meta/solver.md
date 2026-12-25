@@ -53,7 +53,7 @@ The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answ
 | true in some | `unknown` |
 | asked where there are none | `clash` |
 
-A statement and its question name at most three people and three acts between them (`NAMED` in `src/truth-check/world.ts`), so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the one call that asks it (`src/truth-check/ask.ts`), and a test holds that.
+A statement and its question name at most three people and three acts between them (`NAMED` in `src/truth-check/world.ts`), so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the calls in `src/truth-check/ask.ts`, what follows and what clashes, and a test holds that.
 
 ### Writing a `truth`
 <a id="truth-rules"></a>
@@ -78,7 +78,7 @@ The full run then builds every pair of rules (`src/truth-check/pairs.ts`) and as
 - **What is left out** is counted: a sentence the parser refuses, by its rejection; a pair whose words would group another way, such as a list after another item; and a kind said of a time.
 - **Which word covers which** is settled by the rows: of two words in text order that reach the clause, the earlier covers the later. The other settled cases are in the code, each beside the page sentence that settles it. Where no page does, the sentence keeps both truths.
 - **A question of reach** is an answer that only one of a sentence's truths gives. The log lists it apart. It is the user's to settle, and it never fails the run.
-- **A clash** is noticed when one question of the statement shows it.
+- **A clash** is noticed when the solver reports it of the statement, or one question shows it. A clash reported of a statement that some world makes true is a difference.
 
 A sentence two pairs build runs once. The world check of `src/truth-check/world.ts` looks for a world rather than listing them all, since a pair can speak of too many facts to list.
 

@@ -3,7 +3,7 @@ import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
-import { bareFrames, claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
+import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
 import { excepted, resumedDetails } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
@@ -31,8 +31,8 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
   // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule. Row 75: a `u`
   // join on a verbless place claim's landmark denies the place claim, as one on a role or a predicate does.
   // *Something else* (`zur` after its items) denies none of them ({@link unnamedMember}) but where someone is
-  // ({@link elsewhere}), nor does a denied list inside an *and* list deny the rest of it ({@link nestedDenial}).
-  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:not") || denies(t, "joinSeries:anythingBut")) && (!unnamedMember(t) || t === elsewhere(claim)) && !nestedDenial(t));
+  // ({@link elsewhere}).
+  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:not") || denies(t, "joinSeries:anythingBut")) && (!unnamedMember(t) || t === elsewhere(claim)));
   // R4c-4 (D9): two `u` lists in one clause deny every pairing, on a plain claim only.
   const second = denials[1];
   const listedOnly = (t: ListTerm): boolean => denies(t, "joinSeries:not") && !(t.parts.length > 1 && t.parts.at(-1)!.members.length === 0);
@@ -309,30 +309,6 @@ function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, set: Unive
 function named(m: Term): boolean {
   const x = throughAntecedent(m);
   return x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["ending"] !== ENDING.nameInstance && x.values?.["reading"] !== "kind");
-}
-
-/**
- * A denied list inside an *and* list (`gerulol gamezem gul gelazem gal`, *big, and neither red nor small*;
- * list-structure.md#fence-nesting): the items its `u` join closes, which are denied where the rest are claimed.
- * Undefined for any other list.
- */
-export function nestedDenial(list: ListTerm): ReadonlySet<Term> | undefined {
-  const plain = (p: ListTerm["parts"][number], series: string): boolean => p.values?.["series"] === series && (p.values["ending"] === ENDING.concrete || p.values["ending"] === ENDING.abstract);
-  if (list.parts.length < 2 || list.bound || !list.parts.every((p) => p.members.length)) return undefined;
-  const last = list.parts.at(-1)!;
-  if (!plain(last, SERIES.and) || !list.parts.every((p) => plain(p, SERIES.and) || plain(p, SERIES.not))) return undefined;
-  const denied = list.parts.filter((p) => plain(p, SERIES.not)).flatMap((p) => p.members);
-  return denied.length ? new Set(denied) : undefined;
-}
-
-/** The heads of a claim over such a list, each item claimed or denied; or why it has no row beside a frame or another list. */
-export function nestedHeads(tr: Translator, claim: Claim, frames: Frames, ctx: Ctx): Ranked | Why | undefined {
-  const lists = claimTerms(claim, false).filter((t): t is ListTerm => t.kind === "list");
-  const list = lists.find(nestedDenial);
-  if (!list) return undefined;
-  const denied = nestedDenial(list)!;
-  if (lists.length > 1 || !bareFrames(frames, ctx) || list.sharedDetails?.length) return noJoinRow("joinSeries:not");
-  return { one: true, heads: list.members.map((m) => ({ ...tr.substituted(claim, list, m, denied.has(m) ? { ...ctx, asserted: false } : ctx), ...(denied.has(m) ? { sign: -1 as const } : {}) })) };
 }
 
 /** Whole-list denial (row 4): the items cannot all hold. */

@@ -16,9 +16,10 @@ export const IS_KIND = "kind";
 /**
  * A gap filled with a phrase of another rule's sentence (pairs.ts): its truth with one gap, the `hole`, left for what the
  * sentence around it gives. An act phrase leaves the person who acts (`A`), a person phrase the act (`P`). With `deniesEach`, a
- * denial around the phrase is said of each member the phrase names, and not of the phrase as a whole.
+ * denial around the phrase is said of each member the phrase names, and not of the phrase as a whole. `denied` is what a
+ * denial of the phrase denies, where that is not the whole of its truth.
  */
-export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: boolean };
+export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: boolean; denied?: Truth };
 
 /** What each gap of a pattern stands for: a member of the world, or a phrase. `{T}` and `{K}` have one member each. */
 export type Seats = Partial<Record<Gap, number | typeof IS_KIND | Phrase>>;
@@ -131,9 +132,11 @@ function ground(truth: Truth, seats: Seats, plain: number, facts: Facts, bound: 
   if ("not" in truth) {
     const denied = truth.not;
     if ("does" in denied) {
-      const [who, act, at] = [seat(denied.who), seat(denied.does), time(denied.when ?? "plain")];
+      const [who, said, at] = [seat(denied.who), seat(denied.does), time(denied.when ?? "plain")];
+      const act = typeof said === "object" && said.denied ? { ...said, truth: said.denied } : said;
       if (typeof who === "object" && who.deniesEach) return does(who, { truth: DOES_NOT, seats: { P: act }, hole: "A", deniesEach: false }, at);
       if (typeof act === "object" && act.deniesEach) return does({ truth: DOES_NOT, seats: { A: who }, hole: "P", deniesEach: false }, act, at);
+      if (act !== said) return not(does(who, act, at));
     }
     return not(each([denied])[0]!);
   }

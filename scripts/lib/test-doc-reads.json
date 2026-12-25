@@ -4198,6 +4198,7 @@
       "src/interpret/translate-margin.ts",
       "src/interpret/translate-marks.ts",
       "src/interpret/translate-members.ts",
+      "src/interpret/translate-nested.ts",
       "src/interpret/translate-next-sentence.ts",
       "src/interpret/translate-numeric.ts",
       "src/interpret/translate-pairs.ts",
@@ -8614,7 +8615,7 @@
     "tracked": true
   },
   "src/interpret/translate-dropped.test.ts": {
-    "hash": "db137383e468",
+    "hash": "3197c2f1f11d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8838,7 +8839,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "32fbcd192390",
+    "hash": "680b0c5ad6d7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8849,7 +8850,7 @@
     "tracked": true
   },
   "src/interpret/translate-unnamed.test.ts": {
-    "hash": "475aa39a2936",
+    "hash": "3f210026f401",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11107,14 +11108,14 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "5308e757adc9",
+    "hash": "3794484a98e8",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/truth-check/truth-check.test.ts": {
-    "hash": "9189675c38ea",
+    "hash": "d5fbc71dd7e8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

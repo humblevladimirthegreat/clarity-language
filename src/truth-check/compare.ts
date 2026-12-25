@@ -6,8 +6,8 @@ import { NAMED_TIME, rightAnswer, type RightAnswer, type World } from "./world.j
 
 /** An answer to a question after a statement; `clash` is a statement no world makes true. */
 export type Verdict = RightAnswer["verdict"];
-/** What the solver says, and the parts it reports left out. */
-export type Reply = { verdict: Verdict; left: string[] };
+/** What the solver says, the parts it reports left out, and `clash` where it reports that the statement clashes with itself, whatever is asked. */
+export type Reply = { verdict: Verdict; left: string[]; clash?: true };
 /** The one call that asks the solver: a statement said in one turn, then a question. */
 export type Ask = (said: string, asked: string) => Promise<Reply>;
 

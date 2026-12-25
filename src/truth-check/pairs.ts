@@ -37,6 +37,9 @@ const sortOf = (gap: Gap): PhraseSort | undefined => ((GAPS.person as readonly s
 /** The row of the hooks between two phrases of one role (*instead*, *except*). */
 const HOOK_ROW = "hookJob.clause";
 
+/** The row of a sentence after *except*, which "takes out only the people or things it names" (`hooks.md#discourse-hooks`), so whom a closed list shuts out it does not name. */
+const EXCEPT_ROW = "hook.except";
+
 /** The rows of the lists that add their items and of those that deny them. */
 const AND_ROW = "joinSeries.and";
 const NOT_ROW = "joinSeries.not";
@@ -114,21 +117,30 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const pattern = putIn(outer, own, gap, phrase, fillPattern(phrase.words, innerSeats));
   if (pattern === undefined) return undefined;
   const said = fillPattern(pattern, seats);
-  const outerCovers = (truth: Truth, deniesEach = false): Said => ({ truth: outer.rule.truth, seats: { ...seats, [gap]: { truth, seats: innerSeats, hole: HOLE[sort], deniesEach } } });
+  // A list of two acts closed and then denied is that list denied, *both, or neither* and *not both*
+  // (`set-joins.md#and-or-and-denying-a-whole-list`), and it shuts out no other act; one act so closed is *just that*.
+  const denied = outer.row === EXCEPT_ROW && sort === "act" && itemsOf(phrase, gap) > 1 ? { denied: bareOf(inner, sort) } : {};
+  const outerCovers = (truth: Truth, deniesEach = false): Said => ({ truth: outer.rule.truth, seats: { ...seats, [gap]: { truth, seats: innerSeats, hole: HOLE[sort], deniesEach, ...denied } } });
   if (own?.adverb) {
     // The adverb comes after the inner act phrase, so the inner words come first, and each act they name may be what the adverb is about.
     const each = Object.fromEntries(gapsOf(phrase.words).filter(sortOf).map((name) => [name, { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats[name] }, hole: "A", deniesEach: false } satisfies Phrase]));
     const innerCovers: Said = { truth: inner.rule.truth, seats: { ...innerSeats, ...each, A: seats.A! } };
     return { said, readings: phrase.adverb ? [innerCovers] : [innerCovers, outerCovers(inner.rule.truth)], settled: true };
   }
-  const whole = outerCovers(inner.rule.truth);
+  const whole = outerCovers(outer.row === EXCEPT_ROW && sort === "person" ? bareOf(inner, sort) : inner.rule.truth);
   if (!own) {
     const crossed = twoLists(outer, inner, seats, innerSeats);
-    if (crossed) return { said, readings: crossed, settled: true };
+    // The page's lists are two of things. A list of acts takes the same *respectively*, but there "one clause holds several acts
+    // by one subject" (`verb-and-stance-joins.md#vp-clause-forms`), so each person doing each act is a reading too.
+    if (crossed) return { said, readings: [...crossed, whole], settled: true };
     // "With two `u` lists in one clause, you deny every pairing" (`joins.md#negation-u`): the two denials are one.
     const deniedAfter = sort === "person" && !isOneSentence(outer.rule.says) && deniesAct(outer.rule.truth);
     if (inner.row === NOT_ROW && (outer.row === NOT_ROW || deniedAfter)) return { said, readings: [outerCovers({ not: inner.rule.truth })], settled: true };
-    if (deniedAfter) return { said, readings: [whole, outerCovers(bareOf(inner, sort), true)], settled: true };
+    if (deniedAfter) {
+      const each = outerCovers(bareOf(inner, sort), true);
+      // `zual … vul` is *each one does not* (`universals-domains.md#not-every`).
+      return { said, readings: phrase.everyone ? [each] : [whole, each], settled: true };
+    }
     // A denial "reaches only the items in its list, and the rest of the sentence stands" (`joins.md#negation-u`), so one on the
     // people denies who does what the acts say, and one on the acts is what the people are said not to do: `zual … vul` is
     // *each one does not* (`universals-domains.md#not-every`).

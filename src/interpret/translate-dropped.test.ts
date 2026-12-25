@@ -41,7 +41,6 @@ describe("translate: a part the program does not hold is reported, and its readi
       ["zazozon dur vayebel.", ['claim joinSeries:not "zazozon dur vayebel"']],
       // A join whose job the rows read as another's.
       ["zazozon zalazun zom gamahum.", ['join joinSeries:rankMore "zom"']],
-      ["zazedal gerulol gamezem gul gelazem gel.", ['join joinSeries:orExactlyOne "gul gel"']],
     ];
     for (const [text, parts] of cases) assert.deepEqual(dropped(text), parts, text);
   });
@@ -60,6 +59,7 @@ describe("translate: a part the program does not hold is reported, and its readi
       "vowurol veruvol val vul.",
       "zazozon dal vayebel.",
       "zazedal gerulol gamezem gul gelazem gal.",
+      "zazedal gerulol gamezem gul gelazem gel.",
       "zahelan wohevem thomam vagamul.",
       "glegol z[odoze] gamezem.",
     ])
