@@ -849,7 +849,7 @@
     "tracked": true
   },
   "scripts/launch-driver.test.ts": {
-    "hash": "284d9f69c52b",
+    "hash": "8372d87b83df",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1723,7 +1723,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/moves.test.ts": {
-    "hash": "9ce59a1d06f0",
+    "hash": "e7ba41e93bda",
     "reads": [
       "data/claritish-keywords.csv",
       "data/design-search-pins.json",
@@ -1787,10 +1787,9 @@
     "tracked": true
   },
   "scripts/lib/design-search/sweep.test.ts": {
-    "hash": "62c69533eb9b",
+    "hash": "b652f0366293",
     "reads": [
       "package.json",
-      "src/forms/drill-baseline.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -8965,15 +8964,12 @@
     "tracked": true
   },
   "src/knowledge/hash.test.ts": {
-    "hash": "52786d754e8c",
+    "hash": "e18a3b8f5752",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
-      "data/packs/core/",
-      "data/packs/methods/",
-      "data/packs/taxonomy/",
-      "data/packs/wizard/",
+      "data/packs/hashes.json",
       "package.json",
       "tsconfig.json"
     ],
@@ -10762,9 +10758,10 @@
     "tracked": true
   },
   "src/retie/tokens.test.ts": {
-    "hash": "c4d742d3a822",
+    "hash": "bd5915ff2470",
     "reads": [
-      "docs/",
+      "docs/grammar/",
+      "docs/meta/",
       "tsconfig.json"
     ],
     "tracked": true

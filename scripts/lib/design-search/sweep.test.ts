@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { applyCandidate, treeDesign } from "./cost.js";
-import { firstSwap, fixtureDesign, rowDrivenSets } from "./fixture-design.js";
+import { firstSwap, fixtureDesign } from "./fixture-design.js";
+import { bareWord } from "./letters.js";
 import { movedSets } from "./oracle.js";
 import { runSweep, sweepLine, sweepPlacements } from "./sweep.js";
 
@@ -29,13 +30,22 @@ describe("the sweep", () => {
     ]);
   });
 
-  it("places the sets a swap of each row-driven set moves, a form.* set among them", () => {
+  /** The tree's placements of `sets`, each moved by the swap of `traded`'s first two members (cost.test.ts swaps every row-driven set). */
+  const swept = (traded: string, sets: readonly string[]) => {
     const tree = treeDesign();
-    const swept = new Map(rowDrivenSets().map((s) => [s, sweepPlacements(tree, movedSets(tree.inventory, applyCandidate(tree, { name: s, trade: firstSwap(tree.inventory, s).trade }).inventory))]));
-    assert.ok(swept.get("parser.JOIN_JOB_STANDALONE")!.some((p) => p.set === "parser.JOIN_SERIES"));
-    const letters = swept.get("form.roleLetter")!.filter((p) => p.set === "form.roleLetter");
+    const moves = movedSets(tree.inventory, applyCandidate(tree, { name: traded, trade: firstSwap(tree.inventory, traded).trade }).inventory);
+    return sweepPlacements(tree, new Map([...moves].filter(([set]) => sets.includes(set))));
+  };
+
+  it("places each set that moves along with a traded one", () => {
+    const sets = ["parser.STAND_IN_CONSTRUCTIONS", "parser.TIME_JOINS"];
+    assert.deepEqual([...new Set(swept("parser.JOIN_JOB_STANDALONE", sets).map((p) => p.set))].sort(), sets);
+  });
+
+  it("places a traded role letter, a form.* set, where a word starts with it", () => {
+    const letters = swept("form.roleLetter", ["form.roleLetter"]);
     assert.ok(letters.length > 0);
-    for (const p of letters.slice(0, 20)) assert.ok(p.text.split(" ").some((word) => word.startsWith(p.from)), p.text);
+    for (const p of letters) assert.ok(p.text.split(" ").some((word) => bareWord(word).startsWith(p.from)), p.text);
   });
 
   it("runs to its budget and says how much of it ran", async () => {

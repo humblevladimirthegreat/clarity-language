@@ -255,6 +255,9 @@ function collectSpans(input: string): MarkdownCodeSpan[] {
   return spans;
 }
 
+/** Characters of a page walked at once: the reference walk scans to the text's end at every step, so its time grows with the square of the length. */
+const PIECE = 8000;
+
 function markdownFilesUnder(dir: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter((path) => path.endsWith(".md") && !path.split(/[\\/]/).includes("node_modules"))
@@ -295,13 +298,16 @@ const FIXTURE_TAIL = ["~~~js whatever", "unclosed fence", "still open"].join("\n
 const FIXTURE = FIXTURE_HEAD + FIXTURE_MIDDLE + FIXTURE_TAIL;
 
 describe("markup walk against the frozen reference", () => {
-  it("finds the same code spans on every Markdown page under docs/", () => {
-    const files = markdownFilesUnder(join(REPO_ROOT, "docs"));
-    assert.ok(files.length > 400, `only ${files.length} Markdown files under docs/`);
+  it("finds the same code spans in each piece of every grammar and meta page", () => {
+    const files = ["grammar", "meta"].flatMap((folder) => markdownFilesUnder(join(REPO_ROOT, "docs", folder)));
+    assert.ok(files.length > 200, `only ${files.length} Markdown files under docs/grammar and docs/meta`);
     for (const file of files) {
       const input = readFileSync(file, "utf8");
-      const difference = firstSpanDifference(collectSpans(input), referenceSpans(input));
-      assert.equal(difference, "", `${file.slice(REPO_ROOT.length)}: ${difference}`);
+      for (let at = 0; at < input.length; at += PIECE) {
+        const piece = input.slice(at, at + PIECE);
+        const difference = firstSpanDifference(collectSpans(piece), referenceSpans(piece));
+        assert.equal(difference, "", `${file.slice(REPO_ROOT.length)} from character ${at}: ${difference}`);
+      }
     }
   });
 

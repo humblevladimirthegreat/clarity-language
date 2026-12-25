@@ -224,7 +224,8 @@ describe("launch-driver", () => {
 
   describe("the driver's wait", () => {
     const MIN = 60_000;
-    const WAIT = 50 * MIN;
+    /** Longer than the heartbeat's quiet limit, so a wait that stopped beating would leave the next one counting from 0. */
+    const WAIT = HEARTBEAT_STALE_MS + 2 * MIN;
     const busy: RunnerView = { alive: true, stories: ["alpha"], transport: "session" };
     const idle: RunnerView = { alive: true, stories: [], transport: "session" };
     const gone: RunnerView = { alive: false, stories: [], transport: "session" };
