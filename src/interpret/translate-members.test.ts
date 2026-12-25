@@ -112,6 +112,16 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
   });
 });
 
+describe("translate: a same-role word and *instead* on one phrase (rows 76 and 99, same-role-words.md#same-role-words)", () => {
+  it("each relates its own phrase to the first, whichever comes first", async () => {
+    for (const said of ["zazozon abam zalazun el zahelan vowurol.", "zazozon el zahelan abam zalazun vowurol."]) {
+      assert.deepEqual([await ask([said], "zazozon vowurol."), await ask([said], "zalazun vowurol."), await ask([said], "zahelan vowurol.")], ["no", "yes", "yes"], said);
+    }
+    assert.equal(await ask(["zazozon vowurol abam vozuyel el vezuvel."], "zazozon vowurol."), "no");
+    assert.equal(await ask(["zazozon abam zalazun vowurol."], "zazozon vowurol."), "yes");
+  });
+});
+
 describe("translate: a same-role word beside a list, a set or a frame (row 76, same-role-words.md#before-and-after)", () => {
   /** Each statement with questions and their answers. */
   const asks = async (cases: readonly (readonly [string[], Record<string, string>])[]): Promise<void> => {

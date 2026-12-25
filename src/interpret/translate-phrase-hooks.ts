@@ -14,7 +14,7 @@ import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { thing } from "./read-context.js";
 import { claimTerms, plainView, replaceTerm, termDetails } from "./translate-helpers.js";
 import { measures } from "./translate-margin.js";
-import { withoutLaterMembers } from "./translate-members.js";
+import { withoutMembers } from "./translate-members.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
@@ -152,9 +152,10 @@ export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, c
   used.flatMap((p) => p.hooks.filter((h) => !replaces(h))).forEach((h, i) => tr.beside.set(h.hosted!, `h${i + 1}`));
   const out: HookedClaim[] = all(said);
   used.forEach((p, i) => {
-    // A is replaced before a later same-role word is said, so what it says of B is no part of what is denied of A.
+    // The hook replaces A alone, and a same-role word before or after it "still relates its phrase to A"
+    // (same-role-words.md#same-role-words), so what the word says of its B is no part of what is denied of A.
     const replacing = p.hooks.find(replaces);
-    const denied = replacing ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: (c) => p.alone!(withoutLaterMembers(withoutLaterMeasures(c, replacing), replacing.values["part"], replacing.words[0])) }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
+    const denied = replacing ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: (c) => p.alone!(withoutMembers(withoutLaterMeasures(c, replacing), replacing.values["part"])) }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
     // A denial left out leaves the hook dropped, though its B is said.
     if (!denied || !denied.every((c) => c !== undefined)) return;
     for (const claim of denied.flat()) out.push({ claim, denied: true });

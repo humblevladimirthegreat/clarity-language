@@ -32,7 +32,6 @@ import type { Ctx } from "./translate-types.js";
 import type { Translator, UniversalTemplate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { isClaimRole, type ClaimRole } from "./claim-roles.js";
-import type { LexWord } from "../parse/types.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { memberSpelling, memberText } from "../forms/set-jobs.js";
@@ -133,10 +132,10 @@ function sameRoleClaims(claim: Claim, parts = sameRoleParts(claim)): MemberClaim
 /** Each B that the claim's same-role words put beside the phrase in `role`. */
 export const membersBeside = (claim: Claim, role: ClaimRole): Term[] => (sameRoleParts(claim).get(role) ?? []).flatMap((d) => (d.hosted ? [d.hosted] : []));
 
-/** The claim without the same-role words of `part` that come after `word`: they put their B beside a phrase that comes after it. */
-export function withoutLaterMembers(claim: Claim, part: string | undefined, word: LexWord | undefined): Claim {
-  const later = (sameRoleParts(claim).get(part) ?? []).filter((d) => (d.words[0]?.at ?? 0) > (word?.at ?? 0));
-  return later.length ? { ...claim, details: claim.details.filter((d) => !later.includes(d)) } : claim;
+/** The claim without the same-role words of `part`: each relates its own B to A and says no more of A. */
+export function withoutMembers(claim: Claim, part: string | undefined): Claim {
+  const words = sameRoleParts(claim).get(part) ?? [];
+  return words.length ? { ...claim, details: claim.details.filter((d) => !words.includes(d)) } : claim;
 }
 
 /** The derived claims of one role's same-role words. */

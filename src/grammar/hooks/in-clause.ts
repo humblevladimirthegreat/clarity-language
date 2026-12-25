@@ -185,7 +185,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} {P} el blohahal. {B} {Q} er.", truth: { all: [{ event: [{ does: "P", who: "A" }, { fact: "at", who: "A" }] }, { event: [{ does: "Q", who: "B" }, { fact: "at", who: "B" }] }] }, cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "`er` is where something happens, and `oer` is where it's headed: `zalazun vowurol er.` has Alazun already at the house, walking around in it." } },
+        { says: "{A} {P} el blohahal. {B} {Q} er.", truth: { all: [{ event: [{ does: "P", who: "A" }, { fact: "there", claim: { does: "P", who: "A" } }, { fact: "at", who: "A" }] }, { event: [{ does: "Q", who: "B" }, { fact: "there", claim: { does: "Q", who: "B" } }, { fact: "at", who: "B" }] }] }, cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "`er` is where something happens, and `oer` is where it's headed: `zalazun vowurol er.` has Alazun already at the house, walking around in it." } },
       ],
       status: "allowed",
       cite: [

@@ -132,6 +132,9 @@ export const membersIn = (seats: Seats, sort: "person" | "act"): number[] =>
 /** That the person does not do the act: what each member of a phrase is said to do where the denial around it is said of each. */
 const DOES_NOT: Truth = { not: { does: "P", who: "A" } };
 
+/** Whether a truth says that the speaker acts: whoever says *we* is among the ones the phrase names, though no gap names them (`zayam`). */
+const NAMES_SPEAKER = /"does":"\w","who":"S"/;
+
 /** Where a truth is read: the time that is plain there, and the way things may be, 0 this world's own. */
 type Here = { plain: number; way: number };
 
@@ -193,6 +196,7 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   const speaksOf = (gap: Gap, range: Range, member: number): Holds => {
     if (range === "time") return () => member === NAMED_TIME;
     const at = seats[gap];
+    if (typeof at === "object" && member === SPEAKER && range === "person" && NAMES_SPEAKER.test(JSON.stringify(at.truth))) return () => true;
     if (typeof at !== "object" || membersIn(at.seats, range).includes(member)) return () => typeof at === "object" || at === member;
     return someOf(rangesOf(at.truth).filter((one) => one.range === range).map(({ of }) => (of === "K" || of === "J" ? readFact(facts, { who: member, kind: of, ...way }) : () => true)));
   };
@@ -229,11 +233,11 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   if ("not" in truth) {
     const denied = truth.not;
     if ("does" in denied) {
-      const [who, said, at] = [seat(denied.who), seat(denied.does), time(denied.when ?? "plain")];
-      const act = typeof said === "object" && said.denied ? { ...said, truth: said.denied } : said;
+      const [named, said, at] = [seat(denied.who), seat(denied.does), time(denied.when ?? "plain")];
+      const [who, act] = [named, said].map((one) => (typeof one === "object" && one.denied ? { ...one, truth: one.denied } : one)) as [typeof named, typeof said];
       if (typeof who === "object" && who.deniesEach) return does(who, { truth: DOES_NOT, seats: { P: act }, hole: "A", deniesEach: false }, at);
       if (typeof act === "object" && act.deniesEach) return does({ truth: DOES_NOT, seats: { A: who }, hole: "P", deniesEach: false }, act, at);
-      if (act !== said) return not(does(who, act, at));
+      if (act !== said || who !== named) return not(ground(denied, { ...seats, [denied.who]: who, [denied.does]: act }, here, facts, bound));
     }
     return not(each([denied])[0]!);
   }

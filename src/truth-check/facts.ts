@@ -8,6 +8,8 @@ export type FactPart = "who" | "to" | "claim" | "from";
 export const FACTS = {
   // Places and members (src/grammar/joins/, src/grammar/hooks/)
   at: { of: ["who"], says: "the person is at the place the sentence names" },
+  // "Says where the sleeping happens, not who counts" (hooked-joins.md#hooked-joins): of the act, so another act of the same person may be elsewhere.
+  there: { of: ["claim"], says: "what the claim says happens at the place the sentence names" },
   together: { of: ["claim"], says: "the claim holds of its people as one unit" },
   then: { of: ["from", "claim"], says: "the claim comes after the one it goes from" },
   asKnown: { of: ["claim"], says: "it is so as far as the speaker knows, exceptions left open" },

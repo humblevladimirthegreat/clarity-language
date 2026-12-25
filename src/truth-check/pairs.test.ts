@@ -101,6 +101,49 @@ test("a denial takes the place and the time of an act with it, a pointer takes w
   assert.deepEqual(right(sentence("zazozon vowurol theyomalazun. yal zazozon vowurol.", view, "yal {A} {P}."), "zazozon vowurol."), ["yes"]);
 });
 
+/** The right answers to several questions. */
+const all = (pair: PairSentence, ...asked: string[]): Verdict[][] => asked.map((one) => right(pair, one));
+
+test("a stance covers the list it stands in, and a word on the act or on the noun is denied with the act or left out of it", () => {
+  // As told, neither; and in an imagined scene nothing is claimed of any act.
+  assert.deepEqual(all(sentence("zazozon vowurol thebam vozuyel vul.", "{A} {P} {Q} vul.", "{A} {P} thebam."), "zazozon vowurol.", "zazozon vozuyel."), [["no"], ["no"]]);
+  assert.deepEqual(right(sentence("zazozon vowurol theyum vozuyel vel.", "{A} {P} {Q} vel.", "{A} {P} theyum."), "zazozon vezuvel."), ["unknown"]);
+  // Just walking at the house leaves open what else is done elsewhere, and whoever does it there is there.
+  const place = "{A} {P} el blohahal. {B} {Q} er.";
+  assert.deepEqual(all(sentence("zazozon vowurol val el blohahal. zalazun vozuyel er.", place, "{A} {P} val."), "zazozon vowurol.", "zazozon vozuyel."), [["yes"], ["unknown"]]);
+  const there = rightAnswer({ truth: RULES.find(({ rule }) => rule.says === place)!.rule.truth, seats: { A: 0, B: 1, P: 0, Q: 1 } }, { truth: { fact: "at", who: "A" }, seats: { A: 0 } });
+  assert.equal(there.verdict, "yes");
+  // *Including something* is about Azozon, and *with something* about the walking.
+  assert.deepEqual(right(sentence("zazozon gan zul vowurol.", "{A} zul {P}.", "{A} gan {P}."), "zazozon vowurol."), ["no"]);
+  assert.deepEqual(right(sentence("zazozon gan zul dalazun dul vowurol.", "{A} zul {B:d} dul {P}.", "{A} gan {P}."), "zazozon vowurol."), ["unknown"]);
+  assert.deepEqual(right(sentence("zazozon zul vowurol han.", "{A} zul {P}.", "{A} {P} han."), "zazozon vowurol."), ["unknown"]);
+});
+
+test("whoever says *we* is named, so a list closed after it does not shut the speaker out", () => {
+  assert.deepEqual(right(sentence("zayam zal vowurol.", "{A} zal {P}.", "zayam {P}."), "zazozon vowurol."), ["no"]);
+  assert.deepEqual(all(sentence("zayam zazozon zal vowurol.", "{A} {B} zal {P}.", "zayam {P}."), "zazozon vowurol.", "zalazun vowurol."), [["yes"], ["no"]]);
+});
+
+test("two denials are one only where both deny who acts or the act in one clause", () => {
+  assert.deepEqual(right(sentence("zazozon zul vowurol thul.", "{A} zul {P}.", "{A} {P} thul."), "zazozon vowurol."), ["no"]);
+  const contrary = "{A} {P} vul. xugohul {A} {Q}.";
+  assert.deepEqual(all(sentence("zazozon zul vowurol vul. xugohul zazozon zul vozuyel.", contrary, "{A} zul {P}."), "zazozon vowurol.", "zazozon vozuyel."), [["no"], ["no"]]);
+  // Denied, *just walking* may be walking and more.
+  assert.deepEqual(right(sentence("zazozon vowurol val vul. xugohul zazozon vozuyel.", contrary, "{A} {P} val."), "zazozon vowurol."), ["unknown"]);
+  assert.deepEqual([...right(sentence("zazozon zul vowurol el vozuyel.", "{A} zul {P}.", "{A} {P} el {Q}."), "zazozon vozuyel.")].sort(), ["no", "unknown"]);
+  assert.deepEqual(right(sentence("zual vowurol vozuyel vael. um zazozon vowurol vozuyel vael vul.", "zual {P}. um {A} {P} vul.", "{A} {P} {Q} vael."), "zazozon vowurol."), ["no"]);
+});
+
+test("a chain relates each phrase to the first, and a list after a same-role word is its second part", () => {
+  const before = "{A} abam {B} {P}.";
+  assert.deepEqual(all(sentence("zazozon abam zalazun el zahelan vowurol.", "{A} el {B} {P}.", before), "zazozon vowurol.", "zalazun vowurol.", "zahelan vowurol."), [["no"], ["yes"], ["yes"]]);
+  const acts = sentence("zazozon vowurol abam vozuyel el vezuvel.", "{A} {P} el {Q}.", "{A} {P} abam {Q}.");
+  assert.deepEqual(all(acts, "zazozon vowurol.", "zazozon vozuyel.", "zazozon vezuvel."), [["no"], ["yes"], ["yes"]]);
+  const either = sentence("zazozon abam zalazun zahelan zel vowurol.", "{A} {B} zel {P}.", before);
+  assert.equal(either.builds.length, 1);
+  assert.deepEqual(all(either, "zazozon vowurol.", "zalazun vowurol."), [["yes"], ["unknown"]]);
+});
+
 /** A stand-in solver that answers every question alike, but for those it is given. */
 const says = (rest: Reply, but: Record<string, Reply> = {}): Ask => (_, asked) => Promise.resolve(but[asked] ?? rest);
 const UNKNOWN: Reply = { verdict: "unknown", left: [] };
