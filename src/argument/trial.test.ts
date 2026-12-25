@@ -10,6 +10,8 @@ import { readExchange, writeExchange } from "./exchange.js";
 import { listsOf, type ArgumentLists } from "./lists.js";
 
 const tables = loadDefaultTables();
+/** The claim the `self` exchange denies. */
+const NOT_AWAKE = "zohor galayom gul";
 const TRIAL: readonly { name: string; turns: readonly string[]; lines: readonly string[] }[] = [
   {
     name: "premise",
@@ -162,7 +164,7 @@ const TRIAL: readonly { name: string; turns: readonly string[]; lines: readonly 
       "A: zohor galayom gul.",
     ],
     lines: [
-      "one of you denies: zohor galayom gul / yaol",
+      `one of you denies: ${NOT_AWAKE} / yaol`,
     ],
   },
   {

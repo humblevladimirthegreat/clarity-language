@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 
 import { stripFormTags } from "../forms/form-tag.js";
+import { onEnding } from "../forms/word-endings.js";
 import { parseCompoundCsv } from "../lexicon-compounds.js";
 import { parsePublishedCsv } from "../lexicon-search.js";
 import { readData } from "../repo-paths.js";
 import { KIND_LETTERS, SHAPE_VOWELS, SIZE_VOWELS, tailOf } from "../root-tails.js";
+import { ENDING } from "./jobs.generated.js";
 import { ROOT_EXAMPLES, ROOT_TEXTS, SUFFIX_EXAMPLES } from "./root-text.js";
 
 it("shows roots the lexicon gives the kind and shape claimed", () => {
@@ -21,7 +23,7 @@ it("shows tail-suffix words of the dictionary, each with its tail", () => {
   const rows = new Map(parseCompoundCsv(readData("lexicon-compounds.csv")).map((r) => [r.concrete, r]));
   for (const [label, { word, kind, shape }] of Object.entries(SUFFIX_EXAMPLES)) {
     const row = rows.get(label);
-    assert.deepEqual([`z${row?.stem}l`, row?.join, row?.right], [word, "", tailOf(kind, shape)], label);
+    assert.deepEqual([onEnding(`z${row?.stem}`, ENDING.concrete), row?.join, row?.right], [word, "", tailOf(kind, shape)], label);
   }
 });
 

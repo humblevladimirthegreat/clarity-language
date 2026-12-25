@@ -215,12 +215,17 @@ export const BOUNDABLE_JOINS = new Set([
   "everyone", "everybody", "everything", "someone", "somebody", "something", "anyone", "anybody", "anything",
   "nobody", "nothing", "all",
 ]);
+/** A join word less its role letter: its series vowel and its ending. */
+const joinTail = (series: MemberJob<"parser.JOIN_SERIES">, ending: MemberJob<"parser.WORD_ENDING_CONSTRUCTIONS">): string =>
+  `${memberText("parser.JOIN_SERIES", series)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)}`;
+const [ALL, NONE] = [joinTail("everythingBut", ENDING.concrete), joinTail("and", ENDING.concrete)];
+const [SOME, ANY] = [joinTail("and", ENDING.resume), joinTail("orExactlyOne", ENDING.resume)];
 /** The join each bounded English word spells ([joins](joins.md#standalone-phrase)). */
 const BOUNDED_JOIN: Readonly<Record<string, string>> = {
-  everyone: "ual", everybody: "ual", everything: "ual", all: "ual",
-  someone: "ar", somebody: "ar", something: "ar",
-  anyone: "er", anybody: "er", anything: "er",
-  nobody: "al", nothing: "al",
+  everyone: ALL, everybody: ALL, everything: ALL, all: ALL,
+  someone: SOME, somebody: SOME, something: SOME,
+  anyone: ANY, anybody: ANY, anything: ANY,
+  nobody: NONE, nothing: NONE,
 };
 /** An extra-noun hook's code, by its member. */
 const extraNounHookCode = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberText("parser.HOOK_EXTRA_NOUN", member);
@@ -240,7 +245,7 @@ const SEAM_HOOK: Readonly<Record<string, string>> = Object.fromEntries(
 );
 
 /** The bare restrictor each English time word spells (restrictors.md). */
-const BOUNDED_RESTRICTOR: Readonly<Record<string, string>> = { never: "al", always: "ual", sometimes: "ar" };
+const BOUNDED_RESTRICTOR: Readonly<Record<string, string>> = { never: NONE, always: ALL, sometimes: SOME };
 /** The time hook a preposition names on an `/h/` hooked join, as written before the seam (hooked-joins.md#hooked-joins-time). */
 const TIME_SEAM_HOOK_MEMBER: Readonly<Record<string, ListJobs["parser.TIME_HOOKS"]["parser.HOOK_EXTRA_NOUN"]>> = {
   since: "from", until: "toward", till: "toward", during: "in", throughout: "through", around: "near", at: "at",

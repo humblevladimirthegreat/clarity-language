@@ -12,6 +12,8 @@ import { parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
 import { overlayExamples, type OverlayExample } from "./flashcards-examples.js";
 import { endingNotes } from "./flashcards-endings.js";
+import { defaultFormInventory } from "./forms/inventory.js";
+import { memberSpelling } from "./forms/set-jobs.js";
 import { endsOn } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 import { compoundLetters, escapeHtml, inlineHtml, letterTablesFor, lettersHtml, rootLetters, wordLetterHtml } from "./flashcards-letters.js";
@@ -303,15 +305,23 @@ export function anchorCheckpoint(anchor: string, inputs: Pick<FlashcardInputs, "
 /** Overlay kinds whose `-l` / `-r` endings read the scale: one ending note per kind teaches those endings. */
 export const SCALE_ENDING_KINDS: ReadonlySet<string> = new Set(["evidential", "phasal", "want", "attempt", "decision", "mirative"]);
 
-/** `-l` / `-r` forms of scale-ending kinds whose ending is lexical: each keeps its own word note. */
-export const LEXICAL_ENDING_FORMS: ReadonlySet<string> = new Set(["elol", "elor", "ahul", "ahur"]);
+/** The spellings of the `-l` / `-r` forms of scale-ending kinds whose ending is lexical, each named by its set and job: each keeps its own word note. */
+export function lexicalEndingForms(): ReadonlySet<string> {
+  const inventory = defaultFormInventory(); // default inventory: the learner's cards spell a word as the tree does
+  return new Set<string>([
+    memberSpelling("overlay.phasal", "notYetSure", inventory),
+    memberSpelling("overlay.phasal", "notYetMaybeNever", inventory),
+    memberSpelling("overlay.clauseHinge", "becauseFault", inventory),
+    memberSpelling("overlay.clauseHinge", "becauseShare", inventory),
+  ]);
+}
 
 /**
  * True when an overlay row gets no word note of its own: an `-l` / `-r` form of a {@link SCALE_ENDING_KINDS} kind,
- * taught by the kind's ending note, unless its ending is lexical ({@link LEXICAL_ENDING_FORMS}). Such rows need no example.
+ * taught by the kind's ending note, unless its ending is lexical ({@link lexicalEndingForms}). Such rows need no example.
  */
 export function coveredByEndingNote(row: Pick<OverlayRow, "kind" | "senseForm">): boolean {
-  return SCALE_ENDING_KINDS.has(row.kind) && endsOn(row.senseForm, [ENDING.concrete, ENDING.resume]) && !LEXICAL_ENDING_FORMS.has(row.senseForm);
+  return SCALE_ENDING_KINDS.has(row.kind) && endsOn(row.senseForm, [ENDING.concrete, ENDING.resume]) && !lexicalEndingForms().has(row.senseForm);
 }
 
 /** Inputs from data/ and docs/grammar/: `pages` is the reading order with titles, reviews last in each group. */

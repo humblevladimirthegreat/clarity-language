@@ -3,6 +3,8 @@
  * leave a program as it is, each with the page sentences that say why, and the marks on wrong answers known and not
  * yet fixed. An entry that covers nothing fails, and so does a quote its page no longer holds.
  */
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import type { Slot } from "../grammar/types.js";
 import type { HarmlessWord, KnownWord } from "./word-test.js";
@@ -75,7 +77,7 @@ export const HARMLESS_WORDS: readonly HarmlessWord[] = [
   { ...among({ roles: ["adjective"], set: "parser.JOIN_SERIES", root: "and", endings: ["concrete", "abstract"] }), why: "the bare row leaves room for more qualities, and closed `gal` claims what it does", quotes: [{ anchor: "joins.md#join-endings", quote: "Without `gal`, `zodozel gonumul gelazem vowurol.` says the same, and `gam` in place of `gal` adds *(and possibly more)*." }] },
   { ...among(list(["and"], "concrete", "abstract", "named")), next: { set: "parser.JOIN_SERIES", root: "not" }, why: "a list denied as a whole is *not both*, whichever ending closes it", quotes: [{ anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it." }] },
   { slot: members("parser.DEGREE_WORDS", "quite", "very", "extremely"), change: "removal", why: "the quality is claimed with the degree word or without it", quotes: [{ anchor: "very-and-slightly.md#grading-a-quality", quote: "With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English angry does." }, { anchor: "very-and-slightly.md#grading-a-quality", quote: "A degree word keeps that claim and adds how strongly." }] },
-  { slot: { family: ["tag"], endings: ["concrete"] }, change: "removal", why: "a tag names the phrase before it for later sentences", quotes: [{ anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." }] },
+  { slot: { family: ["tag"], endings: ["concrete"] }, change: "removal", why: "a tag names the phrase before it for later sentences", quotes: [{ anchor: "tag-pronouns.md#naming-with-a-tag", quote: `A tag with \`${onEnding("-", ENDING.concrete)}\` right after a phrase in the same role names that phrase.` }] },
   { slot: { set: "overlay.pairing" }, change: "removal", why: "one of the two markers pairs the lists", quotes: [{ anchor: "list-structure.md#respectively", quote: "`wubam` can go on either list." }, { anchor: "list-structure.md#respectively", quote: "`wubam` on both lists means the same: `zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`" }] },
   { slot: { roles: ["adjective"], set: "parser.JOIN_SERIES", root: "and", endings: ["concrete"] }, change: "removal", why: "adjectives in a row each describe the noun, joined or not", quotes: [{ anchor: "clause.md#adjectives-ɡ", quote: "A noun can have several adjectives after it, and each one describes that noun." }] },
 ];

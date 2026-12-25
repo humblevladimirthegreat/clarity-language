@@ -10,6 +10,8 @@ import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -33,11 +35,12 @@ describe("translate: an `-rn` noun keeps its kind of content (stand-in-roles.md#
 
   it("each of the nine nouns wraps its clause in `sa(V, cl(S))`, in `/z/`, `/d/` and `/b/`", () => {
     for (const series of SERIES) {
+      const act = (role: string) => onEnding(`${role}${series}`, ENDING.standInNamed);
       const inner = `sa(${series},cl(ehohe(z(ahela))))`;
       const cases: [string, string][] = [
-        [`gagugom z${series}rn zahelan vehohel.`, `holds(isa(${inner},agugo))`],
-        [`zazozon vayebel d${series}rn zahelan vehohel.`, `holds(ayebe(z(azozo),d(${inner})))`],
-        [`zazozon vezuyol b${series}rn zahelan vehohel.`, `holds(ezuyo(z(azozo),b(${inner})))`],
+        [`gagugom ${act("z")} zahelan vehohel.`, `holds(isa(${inner},agugo))`],
+        [`zazozon vayebel ${act("d")} zahelan vehohel.`, `holds(ayebe(z(azozo),d(${inner})))`],
+        [`zazozon vezuyol ${act("b")} zahelan vehohel.`, `holds(ezuyo(z(azozo),b(${inner})))`],
       ];
       for (const [text, head] of cases) {
         const t = program(text);

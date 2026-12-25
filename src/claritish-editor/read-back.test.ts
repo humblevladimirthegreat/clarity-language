@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding, SENSE_FORM_ENDINGS } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { buildEditorData } from "./data.js";
 import { distance, findDropIns, findNearMisses, sameDropIns } from "./read-back.js";
 import { answerPaths, indexForms, outcomeFor } from "./types.js";
@@ -50,14 +52,14 @@ describe("near misses", () => {
   });
 
   it("explains an ending on a suffix", () => {
-    const [miss] = findNearMisses("I sing-xol.", known);
+    const [miss] = findNearMisses(`I ${onEnding("sing-xo", ENDING.concrete)}.`, known);
     assert.deepEqual([miss?.reason, miss?.suggestions], ["ending", ["sing-xo"]]);
   });
 
   it("explains a `t` and an ending on a label suffix", () => {
     const [noT] = findNearMisses(`He lied${episode.replace("th", "t")}.`, known, { english });
     assert.deepEqual([noT?.reason, noT?.suggestions], ["no-t", [`lied${episode}`]]);
-    const [ending] = findNearMisses(`He lied${episode}l.`, known, { english });
+    const [ending] = findNearMisses(`He lied${onEnding(episode, ENDING.concrete)}.`, known, { english });
     assert.deepEqual([ending?.reason, ending?.suggestions], ["ending", [`lied${episode}`]]);
   });
 
@@ -65,7 +67,7 @@ describe("near misses", () => {
     const feeling = outcomeFor(data.flows["feeling"]!, { stance: "unmet", urge: "move off", duration: "resume", sake: "competence", ending: "abstract" })!.form;
     const typo = `${feeling.slice(0, -3)}x${feeling.slice(-2)}`;
     const [miss] = findNearMisses(`The review is tomorrow ${typo}.`, known, { english });
-    assert.deepEqual(miss?.suggestions, ["l", "m", "r"].map((ending) => `${feeling.slice(0, -3)}${ending}${feeling.slice(-2)}`));
+    assert.deepEqual(miss?.suggestions, SENSE_FORM_ENDINGS.map((ending) => `${onEnding(feeling.slice(0, -3), ending)}${feeling.slice(-2)}`).sort());
     assert.deepEqual(glossary[feeling]?.lesson, "what-a-feeling-wants");
   });
 

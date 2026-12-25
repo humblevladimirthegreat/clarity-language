@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { overlayKey } from "./classify.js";
-import { memberOfText, membersOfText } from "../forms/set-jobs.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { memberOfText, membersOfText, memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 import { tokenizeUtterance } from "../forms/tokenize.js";
-import type { LexWord } from "./types.js";
+import type { Ending, LexWord } from "./types.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { jobOfText } from "../forms/inventory.js";
@@ -23,6 +24,9 @@ const overlayOf = (form: string, sets: readonly string[] = OVERLAY_SETS) => {
 const OVERLAY_SETS = Object.keys(GRAMMAR_SETS).filter((set) => set.startsWith("overlay."));
 
 
+/** A holder of `/th/` `abe` over a name: its host keeps the concrete ending, and the whole word is named. */
+const HELD = onEnding(`${onEnding("thabe", ENDING.concrete)}azawa`, ENDING.named);
+
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its member's column and its ending as its member's", () => {
     const word = { raw: "aor", pos: undefined, ending: "resume", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "aor") } } as never;
@@ -35,8 +39,8 @@ describe("slot-match: slotMatches", () => {
     const hook = (form: string) => ({ raw: form, pos: undefined, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", form.at(-1)!), family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, form) } }) as never;
     const content = { raw: "ban", pos: ROLE.extraNoun, ending: "named", family: { kind: "content", roots: ["ba"] } } as never;
     assert.equal(slotMatches({ kind: "hook", endings: ["named"] }, content), false);
-    assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook("on"), "discourse"), true);
-    assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook("on"), "clause"), false);
+    assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook(memberText("parser.HOOK_EXTRA_NOUN", "forNamed")), "discourse"), true);
+    assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook(memberText("parser.HOOK_EXTRA_NOUN", "forNamed")), "clause"), false);
   });
 
   // A hooked join (`zerxual`): hook `er`, join series `everythingBut` (`ua`) with ending `l`.
@@ -107,12 +111,12 @@ describe("slot-match: slotMatches", () => {
 
 describe("slot-match: the x-family parts and the bl- word", () => {
   // Families as the parser gives them (classify): a stacked sake, a feeling with a horizon, a label reach, a holder.
-  const x = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), family: { kind: "x", ...family } }) as never;
-  const guwathaol = x("guwathaol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "openBack" });
-  const guwathal = x("guwathal", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "open" });
-  const guwathemol = x("guwathemol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "front", horizon: "abstract", locus: "back" });
-  const zuwethan = x("zuwethan", "z", "n", { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "open" });
-  const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "abstract" });
+  const x = (raw: string, pos: string, ending: Ending, family: object) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending, family: { kind: "x", ...family } }) as never;
+  const guwathaol = x("guwathaol", "g", ENDING.concrete, { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "openBack" });
+  const guwathal = x("guwathal", "g", ENDING.concrete, { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "open" });
+  const guwathemol = x("guwathemol", "g", ENDING.concrete, { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "front", horizon: "abstract", locus: "back" });
+  const zuwethan = x("zuwethan", "z", ENDING.named, { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "open" });
+  const theyomeyenx = x("theyomeyenx", "th", ENDING.named, { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "abstract" });
   const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
 
   it("reads the stance vowel as a count of letters or a list of vowels", () => {
@@ -277,10 +281,10 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
   });
 
   it("reads a holder's host's overlay kind from the tables, and refuses a read with none", () => {
-    assert.equal(slotMatches({ holderKind: ["evidential"] }, lex("thabelazawan"), undefined, undefined, tables), true);
-    assert.equal(slotMatches({ holderKind: ["plan"] }, lex("thabelazawan"), undefined, undefined, tables), false);
+    assert.equal(slotMatches({ holderKind: ["evidential"] }, lex(HELD), undefined, undefined, tables), true);
+    assert.equal(slotMatches({ holderKind: ["plan"] }, lex(HELD), undefined, undefined, tables), false);
     assert.equal(slotMatches({ holderKind: ["evidential"] }, lex("thabem"), undefined, undefined, tables), false);
-    assert.throws(() => slotMatches({ holderKind: ["evidential"] }, lex("thabelazawan")), /holderKind/);
+    assert.throws(() => slotMatches({ holderKind: ["evidential"] }, lex(HELD)), /holderKind/);
   });
 
   it("reads notSet as set's twin: a published linker is in parser.LINKER_ENGLISH, a topic word is not", () => {
@@ -298,9 +302,9 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
     assert.equal(lex("zayam").pronoun, "softWe");
     assert.equal(lex("zayam").ending, "abstract");
     assert.equal(lex("zayel").pronoun, undefined);
-    assert.equal(lex("thabelazawan").pronoun, undefined);
-    assert.equal(slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan"), undefined, undefined, tables), true);
-    assert.throws(() => slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan")), /HOLDER_HOST_KINDS/);
+    assert.equal(lex(HELD).pronoun, undefined);
+    assert.equal(slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex(HELD), undefined, undefined, tables), true);
+    assert.throws(() => slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex(HELD)), /HOLDER_HOST_KINDS/);
     assert.equal(slotMatches({ set: "overlay.sake", root: "physical" }, lex("thobatham")), true);
     assert.equal(slotMatches({ set: "overlay.sake", root: "autonomy" }, lex("thobatham")), false);
   });

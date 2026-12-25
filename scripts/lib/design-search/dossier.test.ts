@@ -33,10 +33,11 @@ const RECORD: BuildRecord = {
   builtAt: "2026-12-18",
 };
 const STRUCTURAL: BuildRecord = { ...RECORD, id: "struct-1", kind: "structural", worktree: { path: "tmp/worktrees/x", branch: "unit/struct-1" }, cost: { estimateUsd: 2, spentUsd: 1.5 } };
+const SECOND = "yel zeb.";
 const LEARNER: LearnerResult = {
-  draft: { paragraph: "A paragraph.", examples: [{ ageben: "yel zob.", english: "One." }, { ageben: "yel zeb.", english: "Two." }] },
+  draft: { paragraph: "A paragraph.", examples: [{ ageben: "yel zob.", english: "One." }, { ageben: SECOND, english: "Two." }] },
   predictions: [{ sentence: "yel zob.", verdict: "accept", restsOn: "the table" }],
-  witnesses: ["yel zob.", "yel zeb."],
+  witnesses: ["yel zob.", SECOND],
   predicted: ["yel zob."],
   estimateUsd: 0.5,
   spentUsd: 0.25,
@@ -110,7 +111,7 @@ describe("dossierMarkdown", () => {
         "> A paragraph.",
         "",
         "- `yel zob.`: One.",
-        "- `yel zeb.`: Two.",
+        `- \`${SECOND}\`: Two.`,
         "",
         "<details><summary>The fresh reader's predictions</summary>",
         "",

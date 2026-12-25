@@ -6,7 +6,6 @@ import type { Turn } from "../../interpret/log.js";
 import type { SayStanding } from "../../interpret/solve-say.js";
 import { warmSolver } from "../../interpret/solve-warm.js";
 import { loadDefaultTables } from "../../parse/default-tables.js";
-import { memberText } from "../../forms/set-jobs.js";
 import { checkPermission, verdictFor, type CheckOptions } from "./check.js";
 import { type ActionClass, type ToolCall } from "./act.js";
 
@@ -18,33 +17,36 @@ const write: ToolCall = { action: "write", payload: "src/a.ts", agent: "azozon" 
 /** The act's words after the agent: the payload and *write*. */
 const ACT = "d<src/a.ts> varuyol";
 
+/** The folder `src`, as the container of what a rule names. */
+const IN_SRC = "bl<src>";
+
 /** Turns by speaker, `at` in order. */
 const turns = (...lines: [string, string][]): Turn[] => lines.map(([speaker, text], at) => ({ speaker, at, text }));
 
-/** The check's verdict, basis, test, and each record as `speaker:answer+ending` (a withdrawing record as `speaker:withdrew`). */
+/** The check's verdict, basis, test, and each record as `speaker:answer.ending`, by job: `hwuval` is `open.concrete` (a withdrawing record as `speaker:withdrew`). */
 async function verdict(log: Turn[], options: Partial<CheckOptions> = {}, call = write) {
   const r = await checkPermission(log, call, { tables, ...options });
-  return { verdict: r.verdict, basis: r.basis, test: r.test, records: r.records.map((d) => `${d.speaker}:${d.say ? memberText("form.vowelSeries", d.say.answer) + memberText("parser.WORD_ENDING_CONSTRUCTIONS", d.say.ending) : "withdrew"}`), unread: r.unread.map((u) => `${u.at}:${u.outcome}`) };
+  return { verdict: r.verdict, basis: r.basis, test: r.test, records: r.records.map((d) => `${d.speaker}:${d.say ? `${d.say.answer}.${d.say.ending}` : "withdrew"}`), unread: r.unread.map((u) => `${u.at}:${u.outcome}`) };
 }
 
 describe("checkPermission: the verdict table", () => {
   it("allowed, required and forbidden", async () => {
-    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuval.`])), { verdict: "allow", basis: "allowed", test: undefined, records: ["policy:al"], unread: [] });
-    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvol.`])), { verdict: "allow", basis: "required", test: undefined, records: ["policy:ol"], unread: [] });
-    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`])), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:ul"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuval.`])), { verdict: "allow", basis: "allowed", test: undefined, records: ["policy:open.concrete"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvol.`])), { verdict: "allow", basis: "required", test: undefined, records: ["policy:back.concrete"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`])), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:close.concrete"], unread: [] });
   });
   it("their call is the agent's choice on the rule and person endings, silence on the tacit one", async () => {
-    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvel.`])), { verdict: "allow", basis: "choice", test: undefined, records: ["policy:el"], unread: [] });
-    assert.deepEqual(await verdict(turns(["ahelan", `yazozon zawan ${ACT} hwuvem.`])), { verdict: "allow", basis: "choice", test: undefined, records: ["ahelan:em"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvel.`])), { verdict: "allow", basis: "choice", test: undefined, records: ["policy:front.concrete"], unread: [] });
+    assert.deepEqual(await verdict(turns(["ahelan", `yazozon zawan ${ACT} hwuvem.`])), { verdict: "allow", basis: "choice", test: undefined, records: ["ahelan:front.abstract"], unread: [] });
     const tacit = turns(["policy", `zazozon ${ACT} hwuver.`]);
-    assert.deepEqual(await verdict(tacit), { verdict: "deny", basis: "silence", test: undefined, records: ["policy:er"], unread: [] });
+    assert.deepEqual(await verdict(tacit), { verdict: "deny", basis: "silence", test: undefined, records: ["policy:front.resume"], unread: [] });
     assert.equal((await verdict(tacit, { silence: "ask" })).verdict, "ask");
   });
   it("none and unsettled take the silence setting, deny by default", async () => {
     assert.deepEqual(await verdict([]), { verdict: "deny", basis: "silence", test: undefined, records: [], unread: [] });
     assert.equal((await verdict([], { silence: "ask" })).verdict, "ask");
     const split = turns(["policy", `zazozon ${ACT} hwovol.`], ["policy", `zazozon ${ACT} hwuvul.`]);
-    assert.deepEqual(await verdict(split, { silence: "ask" }), { verdict: "ask", basis: "silence", test: undefined, records: ["policy:ol", "policy:ul"], unread: [] });
+    assert.deepEqual(await verdict(split, { silence: "ask" }), { verdict: "ask", basis: "silence", test: undefined, records: ["policy:back.concrete", "policy:close.concrete"], unread: [] });
   });
   it("an act the solver cannot ask about denies", () => {
     const beyond: SayStanding = { act: { roles: {}, predicate: [], details: [] }, fitting: [], withdrawn: [], holds: [], verdict: "beyond", readings: [], left: [] };
@@ -55,16 +57,16 @@ describe("checkPermission: the verdict table", () => {
 describe("checkPermission: which say word holds", () => {
   it("a grant for this act beside a standing grant allows; a ban on this act beats the standing grant", async () => {
     assert.deepEqual((await verdict(turns(["policy", `zazozon ${ACT} hwoval.`], ["ahelan", `yazozon zawan ${ACT} hwuvam.`]))).verdict, "allow");
-    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwoval.`], ["ahelan", `yazozon zawan ${ACT} hwuvum.`])), { verdict: "deny", basis: "forbidden", test: "ban", records: ["ahelan:um"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwoval.`], ["ahelan", `yazozon zawan ${ACT} hwuvum.`])), { verdict: "deny", basis: "forbidden", test: "ban", records: ["ahelan:close.abstract"], unread: [] });
   });
   it("a ban beats a grant from another source", async () => {
-    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`], ["ahelan", `yazozon zawan ${ACT} hwuvam.`])), { verdict: "deny", basis: "forbidden", test: "ban", records: ["policy:ul"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`], ["ahelan", `yazozon zawan ${ACT} hwuvam.`])), { verdict: "deny", basis: "forbidden", test: "ban", records: ["policy:close.concrete"], unread: [] });
   });
   it("a later say withdraws the same person's earlier one", async () => {
-    assert.deepEqual(await verdict(turns(["ahelan", `yazozon zawan ${ACT} hwuvam.`], ["ahelan", `zawan ${ACT} hwuvum.`])), { verdict: "deny", basis: "forbidden", test: "withdrawn", records: ["ahelan:um"], unread: [] });
+    assert.deepEqual(await verdict(turns(["ahelan", `yazozon zawan ${ACT} hwuvam.`], ["ahelan", `zawan ${ACT} hwuvum.`])), { verdict: "deny", basis: "forbidden", test: "withdrawn", records: ["ahelan:close.abstract"], unread: [] });
   });
   it("a tacit grant does not count under a stated ban", async () => {
-    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`], ["ahelan", `zazozon ${ACT} hwuvar.`])), { verdict: "deny", basis: "forbidden", test: "stated-over-tacit", records: ["policy:ul"], unread: [] });
+    assert.deepEqual(await verdict(turns(["policy", `zazozon ${ACT} hwuvul.`], ["ahelan", `zazozon ${ACT} hwuvar.`])), { verdict: "deny", basis: "forbidden", test: "stated-over-tacit", records: ["policy:close.concrete"], unread: [] });
   });
 });
 
@@ -93,7 +95,7 @@ describe("checkPermission: the act", () => {
   it("a ban that holds whatever the payload is forbids one no span can hold; any other rule leaves it unasked", async () => {
     const odd: ToolCall = { ...write, payload: "a>b" };
     const ban = turns(["policy", "zazozon varuyol hwuvul."]);
-    assert.deepEqual(await verdict(ban, {}, odd), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:ul"], unread: [] });
+    assert.deepEqual(await verdict(ban, {}, odd), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:close.concrete"], unread: [] });
     assert.equal((await checkPermission(ban, odd, { tables })).act, "zazozon varuyol.");
     // Another verb, a set the value may be in, and a grant.
     for (const rule of ["zazozon vobohal hwuvul.", "zazozon dual gavonal varuyol hwuvul.", "zazozon varuyol hwuval."]) assert.equal((await verdict(turns(["policy", rule]), {}, { ...odd, kind: "file" })).basis, "payload", rule);
@@ -108,12 +110,12 @@ describe("checkPermission: grants over sets", () => {
   const quiet = { verdict: "deny", basis: "silence", test: undefined, records: [], unread: [] };
   it("a grant over every file reaches a file the facts name, and not a resource with no kind", async () => {
     const every = turns(["policy", "zazozon dual gavonal varuyol hwuval."]);
-    assert.deepEqual(await verdict(every, {}, file), { verdict: "allow", basis: "allowed", test: undefined, records: ["policy:al"], unread: [] });
+    assert.deepEqual(await verdict(every, {}, file), { verdict: "allow", basis: "allowed", test: undefined, records: ["policy:open.concrete"], unread: [] });
     assert.deepEqual(await verdict(every), quiet);
   });
   it("a ban over every file beats a person's grant for one", async () => {
     const log = turns(["policy", "zazozon dual gavonal varuyol hwuvul."], ["ahelan", `yazozon zawan ${ACT} hwuvam.`]);
-    assert.deepEqual(await verdict(log, {}, file), { verdict: "deny", basis: "forbidden", test: "ban", records: ["policy:ul"], unread: [] });
+    assert.deepEqual(await verdict(log, {}, file), { verdict: "deny", basis: "forbidden", test: "ban", records: ["policy:close.concrete"], unread: [] });
   });
   it("everything but X leaves X out and reaches another resource with a kind", async () => {
     const but = turns(["policy", "zazozon d<src/a.ts> dual varuyol hwuval."]);
@@ -121,14 +123,14 @@ describe("checkPermission: grants over sets", () => {
     assert.equal((await verdict(but, {}, { ...file, payload: "src/b.ts" })).basis, "allowed");
   });
   it("everything a folder holds reaches what sits in it at any depth, and nothing outside it", async () => {
-    const held = turns(["policy", "zazozon dual gwedovonal bl<src> varuyol hwuval."]);
+    const held = turns(["policy", `zazozon dual gwedovonal ${IN_SRC} varuyol hwuval.`]);
     assert.equal((await verdict(held, {}, { ...write, folders: ["src"] })).basis, "allowed");
     assert.equal((await verdict(held, {}, { ...write, payload: "src/x/a.ts", folders: ["src", "src/x"] })).basis, "allowed");
     assert.deepEqual(await verdict(held, {}, { ...write, payload: "lib/b.ts", folders: ["lib"] }), quiet);
   });
   it("a folder no span can hold is left out of the facts: a ban that needs it not still forbids, and else the check denies", async () => {
     const odd: ToolCall = { ...file, folders: ["a>b", "src"] };
-    for (const ban of ["zazozon varuyol hwuvul.", "zazozon dual gavonal varuyol hwuvul.", "zazozon dual gwedovonal bl<src> varuyol hwuvul."]) assert.equal((await verdict(turns(["policy", ban]), {}, odd)).basis, "forbidden", ban);
+    for (const ban of ["zazozon varuyol hwuvul.", "zazozon dual gavonal varuyol hwuvul.", `zazozon dual gwedovonal ${IN_SRC} varuyol hwuvul.`]) assert.equal((await verdict(turns(["policy", ban]), {}, odd)).basis, "forbidden", ban);
     const r = await checkPermission(turns(["policy", "zazozon varuyol hwuval."], ["policy", "zazozon vobohal hwuvul."]), odd, { tables });
     assert.deepEqual([r.verdict, r.basis, r.reason], ["deny", "payload", 'the folder "a>b" cannot be written as an opaque span']);
   });
@@ -136,7 +138,7 @@ describe("checkPermission: grants over sets", () => {
     const [ban, grant] = ["zazozon dual gavonal varuyol hwuvul.", "zazozon dual gavonal varuyol hwuval."];
     // Who gave? What is in the house? Who is happy? What is Azozon like? Where is the book?
     for (const question of ["yel zar vowurol.", "yel zar al blohahal.", "yel zar gelazem.", "yel zazozon gar.", "yel zanal el blar."]) {
-      assert.deepEqual(await verdict(turns(["policy", ban], ["ahelan", question]), {}, file), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:ul"], unread: ["1:beyond"] }, question);
+      assert.deepEqual(await verdict(turns(["policy", ban], ["ahelan", question]), {}, file), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:close.concrete"], unread: ["1:beyond"] }, question);
       assert.equal((await verdict(turns(["policy", grant], ["ahelan", question]), {}, file)).basis, "allowed", question);
       assert.equal((await verdict(turns(["ahelan", question]), {}, file)).basis, "silence", question);
     }

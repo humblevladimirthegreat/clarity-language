@@ -7,6 +7,8 @@ import { describe, it } from "node:test";
 import { PRACTICE } from "../lint/practice-fixtures.js";
 import { glossLabels as printableLabels } from "../lint/terminology-docs.js";
 import { loadDefaultTables } from "./default-tables.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { frontText, frontOfText, LEAF_FRONTS } from "../forms/leaf-front.js";
 import {
   buildExampleIndex,
@@ -134,7 +136,7 @@ describe("doc examples", () => {
   });
 
   it("fills a SELF slot with the speaker", () => {
-    const self = examplePair({ ageben: "SELFxan.", free: '"I have time; we can stay."', line: 1 }, "x.md:1", tables);
+    const self = examplePair({ ageben: `${onEnding("SELFxa", ENDING.named)}.`, free: '"I have time; we can stay."', line: 1 }, "x.md:1", tables);
     assert.equal(self?.gloss, "speaker-presence");
   });
 

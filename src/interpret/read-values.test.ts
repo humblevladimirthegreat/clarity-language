@@ -9,6 +9,8 @@ import { readText } from "./read.js";
 import type { Detail, Frame, Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { claimRoleOfCode } from "./claim-roles.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 
@@ -91,7 +93,7 @@ describe("reader (C15): values the realizer reads", () => {
 
   it("conversation-length.md: the same speaker's later bid is a departure on o, e and u; a has no departure reading", () => {
     const bid = (text: string) => read(text).at(-1)!.frames.find((f) => f.key === "reading:greeting")?.values["bid"];
-    const later = ["o", "e", "u", "a"].map((v) => bid(`azozon. zazozon vowurol. azozox${v}n.`));
+    const later = ["o", "e", "u", "a"].map((v) => bid(`azozon. zazozon vowurol. ${onEnding(`azozox${v}`, ENDING.named)}.`));
     assert.deepEqual(later, ["departure", "departure", "departure", undefined]);
     assert.deepEqual([bid("azozoxon."), bid("azozon. alazuxon."), bid("azozoxan. azozoxen.")], [undefined, undefined, "departure"]);
   });

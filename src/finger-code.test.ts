@@ -15,6 +15,8 @@ import {
   VOWEL_LETTERS,
   vowelKey,
 } from "./finger-code.ts";
+import { memberText } from "./forms/set-jobs.ts";
+import { ENDING } from "./grammar/jobs.generated.ts";
 
 const key = (fingers: number[]): string => [...fingers].sort().join("+");
 
@@ -95,13 +97,14 @@ describe("finger code", () => {
   });
 
   it("splits text into beats, codas, and rests", () => {
-    const score = fingerCodeScore("gabun ue. ble");
+    const coda = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
+    const score = fingerCodeScore(`gabu${coda} ue. ble`);
     assert.deepEqual(
       score.beats.map((b) => [b.text, b.cons, b.vowel, b.grace.join(""), b.coda, b.held, b.stress]),
       [
         ["ga", "g", "a", "", false, false, true],
         ["bu", "b", "u", "", false, false, false],
-        ["-n", "n", null, "", true, true, false],
+        [`-${coda}`, coda, null, "", true, true, false],
         ["u", null, "u", "", false, false, true],
         ["e", null, "e", "", false, false, false],
         ["ble", "l", "e", "b", false, false, true],

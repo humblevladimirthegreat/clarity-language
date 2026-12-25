@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { formsOfJobs } from "../../../src/forms/inventory.js";
+import { onEnding } from "../../../src/forms/word-endings.js";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { call } from "../../../src/interpret/solve-clingo.js";
 import { warmSolver } from "../../../src/interpret/solve-warm.js";
 import { designCost, RANKED_TERMS, treeDesign } from "./cost.js";
@@ -36,7 +38,7 @@ function paradigm(fields: Partial<Paradigm> = {}): Paradigm {
     source: "jobs",
     dimensions: [
       { name: "number", exponents: ["vowels"], values: { a: { english: "one" }, e: { english: "two" }, u: { english: "three" } } },
-      { name: "distance", exponents: ["ending"], values: { l: { english: "near" }, m: { english: "far" } } },
+      { name: "distance", exponents: ["ending"], values: { [onEnding("", ENDING.concrete)]: { english: "near" }, [onEnding("", ENDING.abstract)]: { english: "far" } } },
     ],
     departs: [],
     names: { "one + near": "oneNear", "one + far": "oneFar", "two + near": "twoNear", "two + far": "twoFar", "three + near": "threeNear", "three + far": "threeFar" },
@@ -111,30 +113,32 @@ describe("the moves program", () => {
   });
 
   it("evicts into a free cell, and sends a refusal back so the next move stands", async () => {
-    const input = toy({ [SET]: { oneNear: "ol", twoNear: "al", oneFar: "am" } }, [space(SET, { ol: "live", al: "live", am: "live", el: "free" })], { paradigms: [paradigm({ strict: true })] });
+    const free = "el";
+    const input = toy({ [SET]: { oneNear: "ol", twoNear: "al", oneFar: "am" } }, [space(SET, { "ol": "live", "al": "live", "am": "live", [free]: "free" })], { paradigms: [paradigm({ strict: true })] });
     const r = await searchMoves(input, { check: pass });
-    const second = ["cell swap: parser.TOY oneNear and twoNear", "evict: parser.TOY oneNear to el, oneFar to its cell"];
-    assert.deepEqual([names(r.improvements)[0], names(r.improvements).slice(1).sort()], ["evict: parser.TOY twoNear to el, oneNear to its cell", second]);
+    const second = ["cell swap: parser.TOY oneNear and twoNear", `evict: parser.TOY oneNear to ${free}, oneFar to its cell`];
+    assert.deepEqual([names(r.improvements)[0], names(r.improvements).slice(1).sort()], [`evict: parser.TOY twoNear to ${free}, oneNear to its cell`, second]);
     assert.deepEqual(r.improvements.map((f) => f.after.exceptions), [0, 1, 1]);
-    const refuse = async (c: { trade?: Record<string, Record<string, string>> }) => (c.trade?.[SET]?.["twoNear"] === "el" ? [{ kind: "taken" as const, set: SET, job: "twoNear", detail: "a fake refusal" }] : []);
+    const refuse = async (c: { trade?: Record<string, Record<string, string>> }) => (c.trade?.[SET]?.["twoNear"] === free ? [{ kind: "taken" as const, set: SET, job: "twoNear", detail: "a fake refusal" }] : []);
     const checked = await searchMoves(input, { check: refuse });
     assert.deepEqual([names(checked.improvements).sort(), checked.refused], [second, ["parser.TOY.twoNear: taken (a fake refusal)"]]);
   });
 
   it("places a fill job in the cell its paradigm predicts", async () => {
-    const input = toy({ [SET]: { oneNear: "al", oneFar: "am", twoNear: "el" } }, [space(SET, { al: "live", am: "live", el: "live", em: "free", ol: "free" })], {
+    const [predicted, other] = ["em", "ol"];
+    const input = toy({ [SET]: { oneNear: "al", oneFar: "am", twoNear: "el" } }, [space(SET, { "al": "live", "am": "live", "el": "live", [predicted]: "free", [other]: "free" })], {
       paradigms: [paradigm({ strict: true, names: { "one + near": "oneNear", "one + far": "oneFar", "two + near": "twoNear" } })],
       fill: { set: SET, job: "twoFar", rate: 1, tuple: "two + far" },
     });
     const r = await searchMoves(input, { check: pass, limit: 2 });
-    assert.deepEqual(names(r.fills), ["fill: parser.TOY twoFar at em", "fill: parser.TOY twoFar at ol"]);
+    assert.deepEqual(names(r.fills), [`fill: parser.TOY twoFar at ${predicted}`, `fill: parser.TOY twoFar at ${other}`]);
     assert.deepEqual(r.fills.map((f) => f.after.exceptions), [0, 1]);
     assert.deepEqual(r.improvements, []);
   });
 
   it("with fillsOnly, places the fill only in its own set, beside another set that can move", async () => {
     const OTHER = "parser.OTHER";
-    const input = toy({ [SET]: { oneNear: "al" }, [OTHER]: { x: "ol" } }, [space(SET, { al: "live", em: "free" }), space(OTHER, { ol: "live", ul: "free" })], { fill: { set: SET, job: "twoFar", rate: 1 } });
+    const input = toy({ [SET]: { oneNear: "al" }, [OTHER]: { x: "ol" } }, [space(SET, { "al": "live", "em": "free" }), space(OTHER, { "ol": "live", "ul": "free" })], { fill: { set: SET, job: "twoFar", rate: 1 } });
     const r = await searchMoves(input, { check: pass, fillsOnly: true });
     assert.deepEqual(names(r.fills), ["fill: parser.TOY twoFar at em", "evict: parser.TOY oneNear to em, twoFar to its cell"]);
     assert.deepEqual([r.improvements, r.trades, r.blocked], [[], [], []]);

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { createClassifyTablesFromRows } from "../parse/classify.js";
 import { emptyPosEnglish } from "../lexicon-search.js";
 
@@ -19,6 +21,9 @@ const tables = createClassifyTablesFromRows(
   [], [],
 );
 
+/** A name of a root the tables above do not hold. */
+const STALE = onEnding("Azawa", ENDING.named);
+
 const names = (text: string) => lintStaleNames(text, tables).map((issue) => issue.name);
 
 describe("lintStaleNames", () => {
@@ -27,16 +32,16 @@ describe("lintStaleNames", () => {
   });
 
   it("flags a name whose root is not in the lexicon, in prose, morph lines and code", () => {
-    assert.deepEqual(names("*Azawan* `z-Azawan | v-walk` `z-←Azawan` *some Azawans* AZAWAN"), [
-      "Azawan",
-      "Azawan",
-      "Azawan",
-      "Azawans",
-      "AZAWAN",
+    assert.deepEqual(names(`*${STALE}* \`z-${STALE} | v-walk\` \`z-←${STALE}\` *some ${STALE}s* ${STALE.toUpperCase()}`), [
+      STALE,
+      STALE,
+      STALE,
+      `${STALE}s`,
+      STALE.toUpperCase(),
     ]);
   });
 
   it("skips foreign payloads", () => {
-    assert.deepEqual(names('`z@<Azawan>` <code>z@&lt;Azawan&gt;</code> b-NAME.OPAQUE["Azawan"]'), []);
+    assert.deepEqual(names(`\`z@<${STALE}>\` <code>z@&lt;${STALE}&gt;</code> b-NAME.OPAQUE["${STALE}"]`), []);
   });
 });

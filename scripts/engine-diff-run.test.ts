@@ -33,7 +33,7 @@ describe("engine-diff run", { concurrency: false }, () => {
     // Both at once: the two child processes of the run with 2 jobs build their engines while this one realizes.
     const runs = await Promise.all([2, 1].map((jobs) => runEngines(["realize"], [], jobs, () => [{ ageben: text, meanings }])));
     for (const run of runs) {
-      assert.deepEqual(run.records.realize, new Map([[sentenceKey(text), "realized zazozon vehohel el bledohel. = z-Azozon | v-sit | [at | bl-table]"]]));
+      assert.deepEqual(run.records.realize, new Map([[sentenceKey(text), `realized ${text} = z-Azozon | v-sit | [at | bl-table]`]]));
       assert.equal(run.texts.get(sentenceKey(text)), text);
     }
   });

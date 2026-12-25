@@ -9,6 +9,9 @@ import { describe, it } from "node:test";
 
 import { buildSync } from "esbuild";
 
+import { memberText } from "../src/forms/set-jobs.ts";
+import { onEnding } from "../src/forms/word-endings.ts";
+import { ENDING } from "../src/grammar/jobs.generated.ts";
 import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
 import type { FormTable, JobList } from "../src/grammar/types.ts";
 import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase, WORD_GRAMMAR, withParserSets, writePasses } from "./grammar-sets.ts";
@@ -47,7 +50,9 @@ describe("grammar-sets --write", () => {
     const run = (...args: string[]) => spawnSync(process.execPath, [TS_FOR_JS, "scripts/grammar-sets.ts", ...args], { cwd: root, encoding: "utf8" });
     try {
       const words = join(root, "data", "closed-words.csv");
-      writeFileSync(words, readFileSync(words, "utf8").replace(/^al,/m, "uel,*a new hook*,discourse-hook,hooks.md#discourse-hooks,a cue,newHook\nal,"));
+      const add = `${memberText("closed.discourseHook", "add")},`;
+      const newHook = `${onEnding("ue", ENDING.concrete)},*a new hook*,discourse-hook,hooks.md#discourse-hooks,a cue,newHook`;
+      writeFileSync(words, readFileSync(words, "utf8").replace(new RegExp(`^${add}`, "m"), `${newHook}\n${add}`));
       const first = run("--write");
       assert.equal(first.status, 0, first.stderr);
       assert.match(first.stdout, /wrote src\/forms\/word\.peggy/);
@@ -116,14 +121,15 @@ describe("grammar-sets", () => {
   });
 
   it("groups data rows by kind, dedupes and sorts members, and keeps jobs only where rows carry them", () => {
+    const [include, soleFor] = [memberText("overlay.joinRelation", "include"), memberText("overlay.joinRelation", "soleFor")];
     const sets = kindSets("overlay", [
-      { kind: "join_relation", member: "en", job: "soleFor" },
-      { kind: "join_relation", member: "an", job: "include" },
-      { kind: "join_relation", member: "an", job: "include" },
+      { kind: "join_relation", member: soleFor, job: "soleFor" },
+      { kind: "join_relation", member: include, job: "include" },
+      { kind: "join_relation", member: include, job: "include" },
       { kind: "want", member: "ab" },
     ]);
     assert.deepEqual(sets, [
-      { name: "overlay.joinRelation", members: ["an", "en"], jobs: ["include", "soleFor"] },
+      { name: "overlay.joinRelation", members: [include, soleFor].sort(), jobs: ["include", "soleFor"] },
       { name: "overlay.want", members: ["ab"], jobs: [] },
     ]);
   });
@@ -226,10 +232,11 @@ describe("grammar-sets", () => {
   });
 
   it("fails a member with no job or two, a job on two members, and a job that contains its spelling", () => {
-    assert.deepEqual(jobErrors("closed.x", [{ member: "al", job: "addToEarlier" }, { member: "ar", job: "addToEarlier" }, { member: "ol" }, { member: "al", job: "other" }, { member: "uer", job: "uerSide" }]), [
-      "closed.x: job addToEarlier is on al and ar",
-      "closed.x: ol has no job",
-      "closed.x: al has two jobs, addToEarlier and other",
+    const [add, rather] = [onEnding("a", ENDING.concrete), onEnding("o", ENDING.concrete)];
+    assert.deepEqual(jobErrors("closed.x", [{ member: add, job: "addToEarlier" }, { member: "ar", job: "addToEarlier" }, { member: rather }, { member: add, job: "other" }, { member: "uer", job: "uerSide" }]), [
+      `closed.x: job addToEarlier is on ${add} and ar`,
+      `closed.x: ${rather} has no job`,
+      `closed.x: ${add} has two jobs, addToEarlier and other`,
       "closed.x: job uerSide contains its spelling uer",
     ]);
     assert.deepEqual(jobErrors("overlay.x", [{ member: "an", job: "include" }, { member: "an", job: "include" }]), []);
@@ -266,7 +273,7 @@ describe("grammar-sets", () => {
   it("gives a job list the spellings of the jobs it names, of one set or several, and fails one that names a job twice", () => {
     const data = { "closed.turn": { command: "yol", question: "yel" }, "closed.stance": { please: "yom" } };
     const list: JobList = { name: "parser.L", of: [{ set: "closed.turn", jobs: ["command"] }, { set: "closed.stance", jobs: ["please"] }] };
-    assert.deepEqual(listSet(list, data), { set: { name: "parser.L", members: ["yol", "yom"], jobs: ["command", "please"] }, errors: [] });
+    assert.deepEqual(listSet(list, data), { set: { name: "parser.L", members: ["yol", "yom"].sort(), jobs: ["command", "please"] }, errors: [] });
     assert.deepEqual(listSet({ name: "parser.L", of: "closed.turn", jobs: ["command", "command"] }, data).errors, ["parser.L: names a job twice"]);
   });
 

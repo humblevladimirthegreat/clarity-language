@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "./jobs.generated.js";
 import type { OverlayPhasalJob } from "./sets.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, sectionQuoteText, wordFailure, type CoverageRegistries } from "./check.js";
@@ -24,6 +26,12 @@ function omit<T extends object, K extends keyof T>(obj: T, ...keys: K[]): Omit<T
 const PAGE = ["# Fixture", "", "## Ends {#ends}", "", "A sentence *ends* in a", "period.", "", "## Other", "", "Nothing here.", ""].join("\n");
 const DECISIONS = ["# Decisions", "", "## Ruled out {#ruled-out}", "", "No.", "", "| ID | Decision |", "|----|----------|", "| D-7 | No. |", ""].join("\n");
 const readPage = (page: string) => (page === "fixture.md" ? PAGE : page === "design-decisions.md" ? DECISIONS : undefined);
+
+/** The member rows of a set row over `parser.DIRECTIVE_ACTS`, sorted by id: a finding comes in the order of the act words' spellings. */
+const MEMBER_ROWS = ["turn.command", "turn.please", "turn.untilToldOtherwise", "turn.prohibition", "turn.pleaseDont", "turn.holdOff"].sort();
+/** Two number words the grammar has no reading for: a `ro` body and a `ra` body, each with a root behind the seam. */
+const RO_WORD = onEnding("zrowamoxolama", ENDING.concrete);
+const RA_WORD = onEnding("zrawamoxolama", ENDING.concrete);
 
 const base: ConstructionRow = {
   id: "sentenceEndMark",
@@ -148,7 +156,7 @@ describe("grammar row check", () => {
     const row: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
     assert.deepEqual(check(row), { rows: 6, findings: [] });
     const bad = check({ ...row, accept: ["{member} zazozon vowurol?"] }).findings;
-    assert.deepEqual(bad.map((f) => f.row), ["turn.command", "turn.please", "turn.untilToldOtherwise", "turn.prohibition", "turn.pleaseDont", "turn.holdOff"]);
+    assert.deepEqual(bad.map((f) => f.row).sort(), MEMBER_ROWS);
   });
 
   it("holds each accept witness of an allowed row with slots to a word a slot picks out, a set row's shared witness to any member", () => {
@@ -158,7 +166,7 @@ describe("grammar row check", () => {
     // `yum zazozon vowurol.`, written with no {member}, is every member's: any member's word holds it.
     const set: ConstructionRow = { ...row, id: "turn", eachMember: true, accept: ["{member} zazozon vowurol.", "yum zazozon vowurol."] };
     assert.deepEqual(check(set).findings, []);
-    assert.deepEqual(check({ ...set, accept: ["{member} zazozon vowurol.", "zazozon vowurol."] }).findings.map((f) => f.row), ["turn.command", "turn.please", "turn.untilToldOtherwise", "turn.prohibition", "turn.pleaseDont", "turn.holdOff"]);
+    assert.deepEqual(check({ ...set, accept: ["{member} zazozon vowurol.", "zazozon vowurol."] }).findings.map((f) => f.row).sort(), MEMBER_ROWS);
   });
 
   it("holds a slot's number body to a family, and a prefixTwin to a numeric prefix row with the same bodies", () => {
@@ -283,7 +291,7 @@ describe("grammar row statuses", () => {
       inherit: ["missing"],
     };
     // `zrowamoxolamal` has the shape's ro body, so the witness check passes it.
-    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zrowamoxolamal vudurul."] };
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: [`zalazun ${RO_WORD} vudurul.`] };
     const run = (wordShape: WordShape) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     assert.deepEqual(run(shape), []);
     assert.deepEqual(run(bad), [
@@ -319,7 +327,7 @@ describe("grammar row statuses", () => {
   });
 
   it("refuses at load a wordShape the matcher cannot read", () => {
-    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zrowamoxolamal vudurul."] };
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: [`zalazun ${RO_WORD} vudurul.`] };
     const run = (parts: WordShape["parts"]) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape: { parts } }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     const rest = { name: "rest", rest: true as const };
@@ -364,25 +372,25 @@ describe("grammar row statuses", () => {
     const rule = { feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [] };
     const run = (...rules: { id: string; reject: string[]; wordShape?: WordShape }[]) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: rules.map((r, i) => ({ ...rule, ...r, feature: `f${i}` })) }], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`);
-    assert.deepEqual(run({ id: "ones", reject: ["zalazun zrawamoxolamal vudurul."], wordShape: onesBand }, { id: "rank", reject: ["zrowamoxolamal"], wordShape: rankExponent }), []);
+    assert.deepEqual(run({ id: "ones", reject: [`zalazun ${RA_WORD} vudurul.`], wordShape: onesBand }, { id: "rank", reject: [RO_WORD], wordShape: rankExponent }), []);
     assert.deepEqual(run({ id: "ones", reject: ["zalazun zragelxezuyel vudurul."], wordShape: onesBand }), [
       "ones reject: `zalazun zragelxezuyel vudurul.`: no word of it matches the row's own wordShape",
     ]);
-    assert.deepEqual(run({ id: "ones", reject: ["zrowamoxolamal"], wordShape: onesBand }, { id: "rank", reject: ["zrowamoxolamal"], wordShape: rankExponent }), [
-      "ones reject: `zrowamoxolamal`: no word of it matches the row's own wordShape",
-      "ones reject: `zrowamoxolamal`: its word `zrowamoxolamal` matches the wordShape of rank",
+    assert.deepEqual(run({ id: "ones", reject: [RO_WORD], wordShape: onesBand }, { id: "rank", reject: [RO_WORD], wordShape: rankExponent }), [
+      `ones reject: \`${RO_WORD}\`: no word of it matches the row's own wordShape`,
+      `ones reject: \`${RO_WORD}\`: its word \`${RO_WORD}\` matches the wordShape of rank`,
     ]);
     // Two rows whose shapes both match a reject: each names the other. A row with no shape that shares the reject is not compared.
-    assert.deepEqual(run({ id: "ones", reject: ["zrawamoxolamal"], wordShape: onesBand }, { id: "twin", reject: ["zrawamoxolamal"], wordShape: onesBand }, { id: "plain", reject: ["zrawamoxolamal"] }), [
-      "ones reject: `zrawamoxolamal`: its word `zrawamoxolamal` matches the wordShape of twin",
-      "twin reject: `zrawamoxolamal`: its word `zrawamoxolamal` matches the wordShape of ones",
+    assert.deepEqual(run({ id: "ones", reject: [RA_WORD], wordShape: onesBand }, { id: "twin", reject: [RA_WORD], wordShape: onesBand }, { id: "plain", reject: [RA_WORD] }), [
+      `ones reject: \`${RA_WORD}\`: its word \`${RA_WORD}\` matches the wordShape of twin`,
+      `twin reject: \`${RA_WORD}\`: its word \`${RA_WORD}\` matches the wordShape of ones`,
     ]);
     // The coverage rule: a shapeless row is covered when some row's shape matches every failing word of its plain rejects.
-    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: ["zrawamoxolamal"], noWord: true, wordShape: onesBand }, { id: "shared", reject: ["zrawamoxolamal"], noWord: true }, { id: "plain", reject: ["zrawamoxolamal", "zragelxezuyel"], noWord: true }, { id: "tagged", reject: [{ text: "x", rejection: "holderHost" }], noWord: true }, { id: "rejection", reject: ["zragelxezuyel"] }]), ["plain"]);
+    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: [RA_WORD], noWord: true, wordShape: onesBand }, { id: "shared", reject: [RA_WORD], noWord: true }, { id: "plain", reject: [RA_WORD, "zragelxezuyel"], noWord: true }, { id: "tagged", reject: [{ text: "x", rejection: "holderHost" }], noWord: true }, { id: "rejection", reject: ["zragelxezuyel"] }]), ["plain"]);
     const fails = (word: string) => (word === "zalazun" ? undefined : "grammar" as const);
-    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: ["zrawamoxolamal"], noWord: true, wordShape: onesBand }, { id: "sentence", reject: ["zalazun zrawamoxolamal."], noWord: true }, { id: "parses", reject: ["zalazun."], noWord: true }], fails), ["parses"]);
+    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: [RA_WORD], noWord: true, wordShape: onesBand }, { id: "sentence", reject: [`zalazun ${RA_WORD}.`], noWord: true }, { id: "parses", reject: ["zalazun."], noWord: true }], fails), ["parses"]);
     // A `wordShapeMiss` shape covers only a word that misses the lexicon.
-    const miss = [{ id: "miss", reject: ["zrawamoxolamal"], noWord: true as const, wordShape: onesBand, wordShapeMiss: true as const }, { id: "plain", reject: ["zrawamoxolamal"], noWord: true as const }];
+    const miss = [{ id: "miss", reject: [RA_WORD], noWord: true as const, wordShape: onesBand, wordShapeMiss: true as const }, { id: "plain", reject: [RA_WORD], noWord: true as const }];
     assert.deepEqual(wordShapeCoverage(miss), ["plain"]);
     assert.deepEqual(wordShapeCoverage(miss, () => "miss"), []);
   });
@@ -849,7 +857,7 @@ describe("grammar row fields", () => {
 
   it("passes reads named false only on a row with a slot that may end in -n or -ln", () => {
     const reads = { class: "detail:relation", named: false as const };
-    const refuse = "reads named false goes on a row with a slot that may end in -n or -ln";
+    const refuse = `reads named false goes on a row with a slot that may end in ${onEnding("-", ENDING.named)} or ${onEnding("-", ENDING.nameInstance)}`;
     assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"], endings: ["named"] }], reads }), []);
     assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"] }], reads }), []);
     assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"], endings: ["concrete", "abstract"] }], reads }), [refuse]);

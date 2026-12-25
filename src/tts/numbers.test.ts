@@ -1,5 +1,5 @@
-// retie: skip
-// Digit speech is closed grammar, not the lexicon: a retie never moves these spellings.
+// retie: skip roots
+// Digit speech is closed grammar, not the lexicon: a lexicon retie never moves these spellings, a closed-form retie does.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";

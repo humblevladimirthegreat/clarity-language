@@ -8,6 +8,7 @@ import { coverage } from "./coverage.js";
 import { allReadings, readParse, readText } from "./read.js";
 import type { ReadOptions } from "./read-context.js";
 import { movedFormInventory } from "../forms/inventory.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { read, families, frame, orders, asList, tables, index, one, stanceList } from "./read-test-helpers.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -810,8 +811,9 @@ describe("reader: links that point back past a period", () => {
 
   it("join-relations.md#join-relations: a discourse hook's job and a join-relation's are their word's own, whatever inventory the read is given", () => {
     const base = tables.inventory;
+    const [against, include] = [memberText("overlay.joinRelation", "against"), memberText("overlay.joinRelation", "include")];
     const hooks = movedFormInventory(base, "closed.discourseHook", spellingMoves([["el", "aol"], ["aol", "el"]]), "traded hooks");
-    const moved = { ...tables, inventory: movedFormInventory(hooks, "overlay.joinRelation", spellingMoves([["un", "an"], ["an", "un"]]), "traded") };
+    const moved = { ...tables, inventory: movedFormInventory(hooks, "overlay.joinRelation", spellingMoves([[against, include], [include, against]]), "traded") };
     const hookOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.links.find((l) => l.key === "edge:hook")?.values;
     const joinOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : [])).find((d) => d.key === "lexReading:joinRelation")?.values;
     assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", { tables: moved }), { job: "replace" });

@@ -17,9 +17,10 @@ import { commitPartTrade } from "./test-trades.js";
 const members: { job: string; form?: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
 const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
-assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
-[concrete.form, named.form] = [named.form!, concrete.form!];
-const tradedOverlays = await commitPartTrade({ endings: { l: "n", n: "l" } });
+const abstractLetter = members.find((member) => member.job === "abstract")!.form!;
+const [concreteLetter, namedLetter] = [named.form!, concrete.form!];
+[concrete.form, named.form] = [concreteLetter, namedLetter];
+const tradedOverlays = await commitPartTrade({ endings: { [namedLetter]: concreteLetter, [concreteLetter]: namedLetter } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -31,9 +32,10 @@ const { formatReadings } = await import("../interpret/cli.js");
 const { readData } = await import("../repo-paths.js");
 const { visitResult } = await import("../parse/ast-walk.js");
 const { parseCsv, serializeCsv } = await import("../csv.js");
+const { written } = await import("./test-spelling.js");
 
-/** The trade's map of a hook row's cited ending (`join`), and of its hook's: **-l** is written **-n**; **-m** stays. */
-const JOIN_TRADE: Readonly<Record<string, string>> = { l: "n", m: "m" };
+/** The trade's map of a hook row's cited ending (`join`), and of its hook's: the concrete ending takes the named one's letter; the abstract one stays. */
+const JOIN_TRADE: Readonly<Record<string, string>> = { [namedLetter]: concreteLetter, [abstractLetter]: abstractLetter };
 
 function tradedCompounds(text: string): string {
   const { headers, rows } = parseCsv(text, "lexicon-compounds.csv", { requireCols: ["stem"] });
@@ -54,6 +56,12 @@ const tables = createClassifyTables(
   inventory,
   builtWordParser(inventory),
 );
+
+/** A text written as it reads after the trade, as the tree spells it. */
+const traded = (text: string): string => written(text, ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"]);
+
+/** A reading line as the tree spells its words, each alone: most stand in quotes or parentheses. */
+const tradedWords = (line: string): string => line.replace(/[a-z]+/g, (word) => traded(word));
 
 function valuesOf(text: string) {
   const parsed = parseWithTables(text, tables, { constructions: true });
@@ -93,9 +101,14 @@ const CASES = [
     gloss: "z-Alazul | g-against-x-leave",
     readings: ["t:0.0", "claim verb - | z zalazul (named) | pred guoxowuronun {adjective slot:adj guoxowuronun}"],
   },
-];
+].map((one) => ({
+  ...one,
+  text: traded(one.text),
+  gloss: one.gloss.replace(/[A-Z][a-z]+/g, (name) => traded(name)), // its other words are English
+  readings: one.readings.map((line) => tradedWords(line)),
+}));
 
-describe("hook compounds under a trade of -l and -n committed to the tree", () => {
+describe("hook compounds under a trade of the concrete and the named ending committed to the tree", () => {
   for (const { text, ...expected } of CASES) {
     it(`reads ${text} as its untraded spelling reads`, () => {
       assert.deepEqual(valuesOf(text), expected);

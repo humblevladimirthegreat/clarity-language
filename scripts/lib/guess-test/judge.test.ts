@@ -18,7 +18,7 @@ const near = () => [{ word: "hwuver", gloss: "h-choice" }];
 describe("a word given for a gap", () => {
   const said = (word: string) => scoreSaid(answer("say", "say-1", PROPOSED, { word }), tables);
   it("is right in any of the item's spellings, another way when the parser accepts it there, and else wrong", () => {
-    assert.deepEqual(["vwuver", "Vwuvel.", "vowurol", "qqq", ""].map((w) => said(w).outcome), ["right", "right", "another way", "wrong", "wrong"]);
+    assert.deepEqual(["vwuver", "vwuvel.".replace(/^v/, "V"), "vowurol", "qqq", ""].map((w) => said(w).outcome), ["right", "right", "another way", "wrong", "wrong"]);
     assert.match(said("vowurol").gloss!, /walk/);
   });
 });

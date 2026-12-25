@@ -30,6 +30,7 @@ import {
 } from "./lib/engine-diff-record.js";
 import { realizeItemOf, realizeOne } from "./lib/engine-diff-shard.js";
 import { flockFlags } from "./lib/heavy-lock-fake.ts";
+import { memberText } from "../src/forms/set-jobs.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
@@ -204,8 +205,9 @@ describe("engine-diff records", () => {
   });
 
   it("substitutes each group form at each open position, once per sentence", () => {
-    const groups = new Map([["v", ["vela", "vemo"]], ["-", ["al", "el"]]]);
-    assert.deepEqual(substitutions(["za", "vela", "el"], [{ at: 1, group: "v" }, { at: 2, group: "-" }], groups), ["za vemo el", "za vela al"]);
+    const [add, replace] = [memberText("closed.discourseHook", "add"), memberText("closed.discourseHook", "replace")];
+    const groups = new Map([["v", ["vela", "vemo"]], ["-", [add, replace]]]);
+    assert.deepEqual(substitutions(["za", "vela", replace], [{ at: 1, group: "v" }, { at: 2, group: "-" }], groups), [`za vemo ${replace}`, `za vela ${add}`]);
   });
 
   it("throws naming a table form that does not parse, and passes other errors through", () => {

@@ -48,7 +48,7 @@ Five dollars per hour.	per	not:hooks.md#extra-noun	*per* is a rate, not an extra
 Uzozen walks from the house to the station.	to	has:from-to	*from … to* is noted
 The dog sleeps in the house near the station.	near	has:hook-on-landmark	a hook after a landmark is noted
 What does Uzozen write with?	with	has:hook-blank	a stranded question hook is noted
-Azozon walks to the station.	to	shape:el + /b/ / ul	a hook and its `/b/` joined by `+` are one form, not two alternatives
+Azozon walks to the station.	to	shape:{parser.HOOK_EXTRA_NOUN.at} + /b/ / {parser.HOOK_EXTRA_NOUN.from}	a hook and its `/b/` joined by `+` are one form, not two alternatives
 Alazun sees the dog of Azozon.	of	shape:om + /b/	the *of* hook row keeps `om + /b/` as one form
 # Aliases and compounds
 He left hastily.	hastily	sense:haste	a word only an alias names finds its root
@@ -85,7 +85,7 @@ Olazun is becoming a liar.	becoming	link:say-reasons.md#mind-verbs	*becoming* ke
 # Sake words: sake + stance + horizon, composed when the sentence names all three
 My book serves competence right now.	competence	sake:g-thar	*my*: on /ɡ/; *right now*: -r
 The gathering detracts from autonomy right now.	autonomy	sake:w-thur	not *my*: on /w/ before the stimulus
-My tent serves the physical sake in the long term.	physical	sake:g-thal	*in the long term*: -l
+My tent serves the physical sake in the long term.	physical	sake:g-tha{parser.WORD_ENDING_CONSTRUCTIONS.concrete}	*in the long term*: -l
 I kneel for a quick sense of purpose.	purpose	sake:th-thor	a motive goes on /th/
 I want competence.	competence	sake:none	a sake with no stance spells nothing
 # Habit as CAUSE plus a hinge
@@ -112,12 +112,12 @@ Uzozen reads less than four books.	less than four	form:gruwal	*less than* reache
 Uzozen sees at least two cats.	at least two	link:say-amounts.md#quantity-words	*at least 5* matches *at least two*
 Uzozen sees the 3rd through last cars.	3rd through last	form:grogel	a rank cue matches another rank
 Uzozen sees three to five cats.	three to five	link:ranges.md#number-ranges	*3 to 5* is a range of numbers
-Uzozen sees three to five cats.	three to five	form:oel	a number range takes the range hook, never *including* `al`
+Uzozen sees three to five cats.	three to five	form:{parser.HOOK_EXTRA_NOUN.toward}	a number range takes the range hook, never *including* `al`
 Uzozen sees three to five cats.	three to five	not:hooks.md#including	a number range is not *including*
-Uzozen sees cats up to but not including five.	to	shape:oel / uel	the number-range row offers the half-open hook
+Uzozen sees cats up to but not including five.	to	shape:{parser.HOOK_EXTRA_NOUN.toward} / {parser.HOOK_EXTRA_NOUN.through}	the number-range row offers the half-open hook
 Uzozen sees at most five cats.	at most five	form:gruwal	*at most* reaches the ray on −∞
-Uzozen sees at most five cats.	at most five	form:oel	*at most* keeps five in with `oel`
-Uzozen sees at least two cats.	at least two	form:oel	*at least* keeps two in with `oel`
+Uzozen sees at most five cats.	at most five	form:{parser.HOOK_EXTRA_NOUN.toward}	*at most* keeps five in with `oel`
+Uzozen sees at least two cats.	at least two	form:{parser.HOOK_EXTRA_NOUN.toward}	*at least* keeps two in with `oel`
 Uzozen's second child runs.	second child	form:growabal	birth order is an ordinary rank before the kin number
 Uzozen's fourth child runs.	fourth child	form:growabal	a birth-order row leaves the kin number alone
 Uzozen's aunt runs.	aunt	form:growubayadol	*aunt* has a kin row
@@ -138,11 +138,11 @@ The BZ writes.	BZ	form:z@_bz	capital initials are spelled as a letter code with 
 Uzozen sees the NM.	NM	form:d@_nm	the code takes the slot's role
 The TV sings.	TV	not:initials.md#initials	letters that are not Ageben consonants are not initials
 # Join vowels: a vowel-series row is spelled as the join word, never the bare vowel
-Uzozen does not run.	not	form:vul	*not* before a verb is the verb join on **u**
+Uzozen does not run.	not	form:{form.roleLetter.verb+parser.JOIN_SERIES.not+parser.WORD_ENDING_CONSTRUCTIONS.concrete}	*not* before a verb is the verb join on **u**
 Uzozen and Ahelan run.	and	form:zam	*and* between subjects is the open subject join
-Uzozen eats bread or rice.	or	form:del	exclusive *or* between objects is the object join on **e**
-The soup is not cold.	not	form:gul	*not* before an adjective is the adjective join
-Uzozen does not run.	not	shape:role letter + u + -l	the row shows the join pattern, never the bare vowel
+Uzozen eats bread or rice.	or	form:{form.roleLetter.object+parser.JOIN_SERIES.orExactlyOne+parser.WORD_ENDING_CONSTRUCTIONS.concrete}	exclusive *or* between objects is the object join on **e**
+The soup is not cold.	not	form:{form.roleLetter.adjective+parser.JOIN_SERIES.not+parser.WORD_ENDING_CONSTRUCTIONS.concrete}	*not* before an adjective is the adjective join
+Uzozen does not run.	not	shape:role letter + u + -{parser.WORD_ENDING_CONSTRUCTIONS.concrete}	the row shows the join pattern, never the bare vowel
 # Someone else's want or plan: a holder
 Azozon intends to walk.	intends to	link:holder.md#holder-plans-and-motives	someone else's intention takes a holder + PLAN
 Azozon's plan is to walk.	plan is to	link:holder.md#holder-plans-and-motives	someone else's plan takes a holder + PLAN
@@ -208,7 +208,7 @@ Ahelan sings if Alazun sits.	if	form:blarl	the *if* row spells the whole-sentenc
 Ahelan sings only if Alazun sits.	only if	form:blarl	the *only if* row spells the whole-sentence condition
 Ahelan sings if and only if Alazun sits.	if and only if	form:blarl	the *iff* row spells the whole-sentence condition
 Ahelan sings if and only if Alazun sits.	if and only if	form:thewum	*if and only if* spells the hinge that puts neither side first
-Ahelan sits and then Uzozen walks.	and then	form:xan	*and then* between clauses spells the sequence join
+Ahelan sits and then Uzozen walks.	and then	form:{form.roleLetter.joiner+parser.JOIN_SERIES.and+parser.WORD_ENDING_CONSTRUCTIONS.named}	*and then* between clauses spells the sequence join
 Ahelan sings exactly like Alazun.	exactly like	form:wuhuram	*exactly like* is one slot that spells the degree word *completely* before the likeness word
 # Example cells are not cues: a table column headed Example gives none (only an English column does)
 Ahelan swims like a duck.	like	link:relations.md#likeness	an example phrase in a contrast table (*like a duck*) once took the whole slot
@@ -221,6 +221,6 @@ There is a cat on the roof.	is	sense:exist	the copula after *there* suggests the
 There were two birds.	were	first:root	the existence root comes first on *there were*
 There are cats.	are	not:predication.md#classification	the copula after *there* is existence, not *is a*
 # Closed forms: the cheat sheet tables of the subsystems the analysis reaches (llm-prompt.ts closedFormLines)
-Alazun and Ahelan eat.		block:zal	an *and*-list links the join section, so the join table spells the word
-The cat naps on the red mat.		block:el	a place hook links the hooks section, so the hook table spells the word
+Alazun and Ahelan eat.		block:{form.roleLetter.subject+parser.JOIN_SERIES.and+parser.WORD_ENDING_CONSTRUCTIONS.concrete}	an *and*-list links the join section, so the join table spells the word
+The cat naps on the red mat.		block:{parser.HOOK_EXTRA_NOUN.at}	a place hook links the hooks section, so the hook table spells the word
 A dog sleeps.		no-block	no slot links a section with a cheat sheet table

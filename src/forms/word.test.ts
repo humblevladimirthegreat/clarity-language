@@ -5,11 +5,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { parseNumberStem, parseWord, WordParseError } from "./word.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "./set-jobs.js";
+import { written } from "./test-spelling.js";
+import { onEnding } from "./word-endings.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 // Each row: a spelling and the word it parses to, less its `raw`, as the parser builds it (a stand-in's `plural` is
 // present and undefined). One row a shape the grammar tells apart.
-const WORDS: [string, object][] = [
+const WORDS = ([
   ["dazawaln", { pos: ROLE.object, ending: "nameInstance", family: { kind: "content", roots: ["azawa"] } }],
   ["d^@<iPhone>", { pos: ROLE.object, ending: "nameInstance", family: { kind: "writingSpan", bracket: "<", payload: "iPhone", marks: ["^@"] } }],
   ["glelulul", { pos: ROLE.adjective, gl: true, ending: "concrete", family: { kind: "content", roots: ["elulu"] } }],
@@ -25,7 +28,7 @@ const WORDS: [string, object][] = [
   ["grubayebawal", { pos: ROLE.adjective, ending: "concrete", family: { kind: "number", stem: { marker: "-", groups: [], digitlessExp: "1.1e" } } }],
   ["g#-3e", { pos: ROLE.adjective, ending: "concrete", family: { kind: "number", stem: { marker: "#-", groups: [{ mantissa: "3" }], digitlessExp: "e" } } }],
   ["g+1e9", { pos: ROLE.adjective, ending: "concrete", family: { kind: "number", stem: { marker: "+", groups: [{ mantissa: "1", exponentSign: "wa", exponentDigits: "9" }] } } }],
-  ["d[ vuwurul d<]> ]", { pos: ROLE.object, ending: "concrete", family: { kind: "writingSpan", bracket: "[", payload: " vuwurul d<]> ", marks: [] } }],
+  ["d[ vuwurul d<]> ]", { pos: ROLE.object, ending: "concrete", family: { kind: "writingSpan", bracket: "[", payload: written(" vuwurul d<]> "), marks: [] } }],
   ["D@<NaCl>", { pos: ROLE.object, ending: "named", family: { kind: "writingSpan", bracket: "<", payload: "NaCl", marks: ["@"] } }],
   ["tholozothom", { pos: ROLE.stance, ending: "abstract", family: { kind: "x", xFamily: "sake", leftRoots: ["olozo"], stanceVowel: "back" } }],
   ["hewezathuzozer", { pos: ROLE.adverb, ending: "resume", family: { kind: "x", xFamily: "lateral", leftRoots: ["eweza"], rightRoots: ["uzoze"] } }],
@@ -72,17 +75,24 @@ const WORDS: [string, object][] = [
   ["hwuzam", { pos: ROLE.adverb, ending: "abstract", family: { kind: "say", reach: "close", part: ROLE.subject, answer: "open" } }],
   ["hwozuduyel", { pos: ROLE.adverb, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], reachVowel: "back", part: ROLE.subject, rightRoots: ["uduye"] } }],
   ["dwuther", { pos: ROLE.object, ending: "resume", family: { kind: "x", xFamily: "pointer", leftRoots: [], reachVowel: "close", part: ROLE.stance, pointerVowel: "front" } }],
-];
+] satisfies [string, object][]).map(([text, word]): [string, object] => [written(text), word]);
+
+// The letters of the spellings below, by job: `written` respells only a word that parses.
+const [z, d, g, h, v, w, y] = ([ROLE.subject, ROLE.object, ROLE.adjective, ROLE.adverb, ROLE.verb, ROLE.nextDescriber, ROLE.act] as const).map((role) => memberText("form.roleLetter", role));
+const [l, m, r, rl] = ([ENDING.concrete, ENDING.abstract, ENDING.resume, ENDING.standInLocked] as const).map((ending) => onEnding("", ending));
 
 // Spellings no word has: a bad mark or span, a missing group separator, a code with an exponent, percent or x,
 // a hooked join or hook prefix the shape refuses, a numeric prefix on a body it refuses, a reversed stack, an ending
-// letter after a bare marker symbol, a comma (spoken `the`) between a letter and a digit of a code, a three-letter root + a stacked hook.
+// letter after a bare marker symbol, a root's cluster `lr` (its letters, no ending's), a comma (spoken `the`) between a letter and a digit of a code, a three-letter root + a stacked hook.
 const REJECTED = [
-  "d^<iPhone>", "~+", "d[=]", "d[hi", "hewezathwazar", "hrovothamol", "g#1.9vm", "grobayenavemel", "zrezayol", "z_1xb",
-  "vwazuwuruxam", "zoxarl", "guelxavuvul", "gorxahehal", "zolovelrawal", "zragexal", "zrageyuxezuyol", "zruabaxezuyol",
-  "zroebaxezuyol", "zragexezuyerl", "zrawamoxolamal", "zrawamoyagexolamal", "zrowamoyamoxolamal", "zruwugexezuyol",
-  "zruwagexolamal", "zrubayoxezuyol", "hweral", "zwazuduyethel", "yoal", "wuwathuroar", "g+l", "g+m", "g#r", "g_#l",
-  "=+l", "g_b,12", "g_1,b", "g_a1,b2", "grebuthebadol", "grebathebul", "vabamuel", "vabaluel",
+  `${d}^<iPhone>`, "~+", `${d}[=]`, `${d}[hi`, `${h}ewezathwa${z}a${r}`, `${h}rovothamo${l}`, `${g}#1.9vm`,
+  `${g}robayenaveme${l}`, `${z}rezayo${l}`, `${z}_1xb`, `${v}wa${z}uwuruxa${m}`, `${z}oxa${rl}`,
+  `${g}ue${l}xavuvu${l}`, `${g}o${r}xaheha${l}`, `${z}olovelrawa${l}`, `${z}ragexa${l}`, `${z}rageyuxezuyo${l}`,
+  `${z}ruabaxezuyo${l}`, `${z}roebaxezuyo${l}`, `${z}ragexezuye${rl}`, `${z}rawamoxolama${l}`,
+  `${z}rawamoyagexolama${l}`, `${z}rowamoyamoxolama${l}`, `${z}ruwugexezuyo${l}`, `${z}ruwagexolama${l}`,
+  `${z}rubayoxezuyo${l}`, `${h}wera${l}`, `${z}wa${z}uduyethe${l}`, `${y}oa${l}`, `${w}uwathu${r}oa${r}`, `${g}+${l}`,
+  `${g}+${m}`, `${g}#${r}`, `${g}_#${l}`, `=+${l}`, `${g}_b,12`, `${g}_1,b`, `${g}_a1,b2`, `${g}rebuthebado${l}`,
+  `${g}rebathebu${l}`, `${v}aba${m}ue${l}`, `${v}aba${l}ue${l}`,
 ];
 
 describe("parseWord", () => {
@@ -104,7 +114,7 @@ describe("parseWord", () => {
     // Twice: the second call reads the memoized Peggy error and still sets the shape.
     for (let pass = 0; pass < 2; pass++) {
       assert.throws(
-        () => parseWord("zweyual"),
+        () => parseWord(`${z}we${y}ua${l}`),
         (error: unknown) => error instanceof WordParseError && error.shape?.id === "reserved.roleNonPart",
       );
     }

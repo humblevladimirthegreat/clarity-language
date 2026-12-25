@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import { CLOSED } from "../closed-roots.js";
 import { classify, morphGlossLine } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
 import { parseWord } from "../forms/word.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { collectPageSpans } from "./examples.js";
 import { matchesTerm, parseTerm } from "./query.js";
 import {
@@ -19,6 +22,8 @@ import {
 } from "./rewrite.js";
 
 const tables = loadDefaultTables();
+/** Two hooks, by job: the tests swap one for the other. */
+const [AT, FOR] = [memberText("parser.HOOK_EXTRA_NOUN", "at"), memberText("parser.HOOK_EXTRA_NOUN", "for")];
 
 function lex(raw: string) {
   return classify(parseWord(raw), tables);
@@ -69,9 +74,9 @@ describe("spliceWord", () => {
       ["zel", swap, "changed", "zol"],
       ["yael", "series=ae:ao", "changed", "yaol"],
       ["yel", "series=e:o", "changed", "yol"],
-      ["ol", "form=ol:el", "changed", "el"],
+      [FOR, `form=${FOR}:${AT}`, "changed", AT],
       ["al", "series=a:o", "same", "al"],
-      ["zol", "form=ol:el", "same", "zol"],
+      ["zol", `form=${FOR}:${AT}`, "same", "zol"],
       ["hwuvem", "answer=e:o", "changed", "hwuvom"],
       ["hwuvam", maps("scope=u:a", "answer=a:e"), "changed", "hwavem"],
       ["zwozeduyol", "scope=o:e", "changed", "zwezeduyol"],
@@ -83,10 +88,10 @@ describe("spliceWord", () => {
       ["g#2", markers, "same", "g#2"],
       ["zragexezuyol", "marker=ra:ru", "changed", "zrugexezuyol"],
       ["guoxuvuvul", "form=uol:ual", "changed", "guaxuvuvul"],
-      ["zexual", "form=el:ol", "changed", "zoxual"],
+      ["zexual", `form=${AT}:${FOR}`, "changed", "zoxual"],
       ["zexual", "series=ua:ue", "changed", "zexuel"],
       ["zemxuam", "form=em:om", "changed", "zomxuam"],
-      ["doxar", "form=ol:el", "changed", "dexar"],
+      ["doxar", `form=${FOR}:${AT}`, "changed", "dexar"],
       ["wuwathuraer", "locus=ae:ao", "changed", "wuwathuraor"],
       ["wuwathuraer", "stance=u:a", "changed", "wuwatharaer"],
       [sake, "stance=e:o", "same", sake],
@@ -173,18 +178,18 @@ describe("rewrite spans", () => {
   });
 
   it("rewrites a teaching-stub hook and keeps the ellipsis", () => {
-    const page = "Open with `el …` and `A ol B`.\n";
+    const page = `Open with \`${AT} …\` and \`A ${FOR} B\`.\n`;
     const { examples } = collectPageSpans(page, tables);
     const dots = examples.find((e) => e.source.includes("…"));
     const shape = examples.find((e) => e.source.includes("A "));
     assert.ok(dots);
     assert.ok(shape);
-    const formEl = parseTerm("family=hook,form=el");
-    const formOl = parseTerm("family=hook,form=ol");
-    const dotsHits = dots.words.flatMap((w, i) => (matchesTerm(w, formEl) ? [i] : []));
-    const shapeHits = shape.words.flatMap((w, i) => (matchesTerm(w, formOl) ? [i] : []));
-    assert.equal(rewriteExample(dots, dotsHits, maps("form=el:ol")).nextSource, "ol …");
-    assert.equal(rewriteExample(shape, shapeHits, maps("form=ol:el")).nextSource, "A el B");
+    const formAt = parseTerm(`family=hook,form=${AT}`);
+    const formFor = parseTerm(`family=hook,form=${FOR}`);
+    const dotsHits = dots.words.flatMap((w, i) => (matchesTerm(w, formAt) ? [i] : []));
+    const shapeHits = shape.words.flatMap((w, i) => (matchesTerm(w, formFor) ? [i] : []));
+    assert.equal(rewriteExample(dots, dotsHits, maps(`form=${AT}:${FOR}`)).nextSource, `${FOR} …`);
+    assert.equal(rewriteExample(shape, shapeHits, maps(`form=${FOR}:${AT}`)).nextSource, `A ${AT} B`);
   });
 
   it("does not review a writing-marker stub when the map is speech-only", () => {
@@ -200,17 +205,18 @@ describe("rewrite spans", () => {
   });
 
   it("rewrites a SELF conversation-length bid in the stored slot", () => {
-    const page = "`SELFxen` a few minutes.\n";
+    const bidOf = (name: string, stance: string): string => onEnding(`${name}x${stance}`, ENDING.named);
+    const page = `\`${bidOf("SELF", "e")}\` a few minutes.\n`;
     const { examples } = collectPageSpans(page, tables);
-    const bid = examples.find((e) => e.source === "SELFxen");
+    const bid = examples.find((e) => e.source === bidOf("SELF", "e"));
     assert.ok(bid);
     const hits = bid.words.flatMap((w, i) => (matchesTerm(w, parseTerm("xFamily=ability")) ? [i] : []));
     const rewritten = rewriteExample(bid, hits, maps("stance=e:o"));
     assert.equal(rewritten.reviews.length, 0);
-    assert.equal(rewritten.nextSource, "SELFxon");
+    assert.equal(rewritten.nextSource, bidOf("SELF", "o"));
     assert.deepEqual(
       rewritten.replacements.map((r) => [r.from, r.to]),
-      [[`${CLOSED.microphone}xen`, `${CLOSED.microphone}xon`]],
+      [[bidOf(CLOSED.microphone, "e"), bidOf(CLOSED.microphone, "o")]],
     );
   });
 });

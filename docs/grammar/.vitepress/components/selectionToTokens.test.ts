@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
 import { describe, it } from 'node:test'
 
+import { memberText } from '../../../../src/forms/set-jobs.js'
+import { ENDING } from '../../../../src/grammar/jobs.generated.js'
 import {
   TOKEN_INDEX_ATTR,
   endingChipIndex,
@@ -126,13 +128,14 @@ describe('findCoveringConstruction', () => {
 })
 
 describe('endingChipIndex', () => {
+  const named = memberText('parser.WORD_ENDING_CONSTRUCTIONS', ENDING.named)
+  const chips = ['/z/', 'zazawa', `-${named} named`]
+
   it('highlights the ending chip when only the suffix is selected', () => {
-    const chips = ['/z/', 'zazawa', '-n named']
-    assert.equal(endingChipIndex('zazozon', 'n', chips, 6, 7), 2)
+    assert.equal(endingChipIndex('zazozon', named, chips, 6, 7), 2)
   })
 
   it('returns null when the selection is not the ending suffix', () => {
-    const chips = ['/z/', 'zazawa', '-n named']
-    assert.equal(endingChipIndex('zazozon', 'n', chips, 0, 3), null)
+    assert.equal(endingChipIndex('zazozon', named, chips, 0, 3), null)
   })
 })

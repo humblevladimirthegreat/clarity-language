@@ -13,7 +13,13 @@
  * so `carriedFrames` keeps it (`suppositions`); both are `frame`, so the rule gives them the same end cells.
  */
 import { assertNever, invariant } from "../assert.js";
+import { memberText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { TraitCarry } from "../grammar/traits.js";
+
+/** The endings a slot's text names, as the tree spells them. */
+const CONCRETE = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete);
+const NAMED = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
 
 /** The slots. */
 export type SlotId = "carriedFrame" | "topic" | "resume" | "rolePointer" | "tag" | "standInBack" | "hookResume" | "asOfResume" | "supposition" | "sentenceBefore" | "answer" | "listener" | "addressees";
@@ -133,8 +139,8 @@ export const SLOTS: Readonly<Record<SlotId, SlotSource>> = {
   },
   tag: {
     what: "the one each tag letter was given to",
-    setBy: "a tag on `-l` or `-n` that assigns it (`zodozel zwal`, `zwal`, `zeyel zwan`)",
-    readBy: { what: "a tag recall on `-r`, `-m` or `-n` (`zwar`); the same link reads a bound tag, which lasts only its sentence", links: ["anaphor anaphor:tag"] },
+    setBy: `a tag on \`-${CONCRETE}\` or \`-${NAMED}\` that assigns it (\`zodozel zwal\`, \`zwal\`, \`zeyel zwan\`)`,
+    readBy: { what: `a tag recall on \`-r\`, \`-m\` or \`-${NAMED}\` (\`zwar\`); the same link reads a bound tag, which lasts only its sentence`, links: ["anaphor anaphor:tag"] },
     anchors: [TAG],
     carry: "pointer",
   },
@@ -185,14 +191,14 @@ export const SLOTS: Readonly<Record<SlotId, SlotSource>> = {
   },
   listener: {
     what: "who *you* is: the one the speaker last called; with no call and two people talking, the other one",
-    setBy: "a call (`/y/` + a name or title in `-n`)",
+    setBy: `a call (\`/y/\` + a name or title in \`-${NAMED}\`)`,
     readBy: { what: "singular `awa` (*you*, `zawan`) in any role", links: ["listener slot:listener"] },
     anchors: [VOCATIVE],
     carry: "address",
   },
   addressees: {
     what: "who *you all* is: everyone the speaker's calls named; with no call, everyone else in the conversation",
-    setBy: "a call (`/y/` + a name or title in `-n`), which adds the people it names; a new call never ends the value",
+    setBy: `a call (\`/y/\` + a name or title in \`-${NAMED}\`), which adds the people it names; a new call never ends the value`,
     readBy: { what: "plural `awanx` (*you all*, `zawanx`) in any role", links: ["addressees slot:addressees"] },
     anchors: [SEVERAL],
     carry: "address",

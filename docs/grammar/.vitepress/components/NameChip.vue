@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { OPEN_NAME_HELPER_EVENT, useLearnerName } from '../composables/useLearnerName'
 import NameHelper from './NameHelper.vue'
+import { onEnding } from '../../../../src/forms/word-endings.ts'
+import { ENDING } from '../../../../src/grammar/jobs.generated.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -17,7 +19,7 @@ const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 
 const panelId = computed(() => `name-chip-panel-${props.placement}`)
-const label = computed(() => (chosen.value ? `${chosen.value}n` : 'Choose a name'))
+const label = computed(() => (chosen.value ? onEnding(chosen.value, ENDING.named) : 'Choose a name'))
 
 function onOpen(): void {
   // The screen copy is only mounted while the hamburger sheet is open.

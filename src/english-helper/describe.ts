@@ -6,6 +6,8 @@ import { COMPOUND_LINKS } from "./detectors.js";
 import { SAME_ROLE_POS } from "../parse/classify.js";
 import { memberText } from "../forms/set-jobs.js";
 import type { ClauseFeatures } from "./tag.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { onEnding } from "../forms/word-endings.js";
 
 /** How a WordNet lead relates to its sense: *similar to glad*, *a kind of sibling*. */
 export function leadNote(tier: string, lead: string, via: string | undefined): string {
@@ -53,11 +55,11 @@ export type SuggestionChip = { tier: Tier; emoji?: string; form?: string; copy?:
 /** An alias's two words: `-l` *ladybug* · `-m` *luck*. */
 function sideWordsNote(s: RootSuggestion): string | undefined {
   if (!s.sideWords?.length) return undefined;
-  return `a search word; pick the sense: ${s.sideWords.map((w) => `-${w.side === "concrete" ? "l" : "m"} \`${w.word}\` "${w.sense}"`).join(" · ")}`;
+  return `a search word; pick the sense: ${s.sideWords.map((w) => `${onEnding("-", w.side === "concrete" ? ENDING.concrete : ENDING.abstract)} \`${w.word}\` "${w.sense}"`).join(" · ")}`;
 }
 
 function senseNote(s: RootSuggestion): string {
-  const parts = [s.name ? `name on "${s.sense}" + -n` : `"${s.sense}"`];
+  const parts = [s.name ? `name on "${s.sense}" + ${onEnding("-", ENDING.named)}` : `"${s.sense}"`];
   const sides = sideWordsNote(s);
   if (sides) parts.push(sides);
   if (s.lead) parts.push(leadNote(s.tier, s.lead, s.via));
@@ -111,7 +113,7 @@ export function suggestionLine(data: HelperData, s: Suggestion): string {
       const where = s.anchor ? `  ${on}→ ${link(s.anchor)}` : "";
       const byPos = s.roles?.length ? `  [english_by_pos: ${s.roles.map((role) => memberText("form.roleLetter", role)).join(", ")}]` : "";
       const sides = sideWordsNote(s);
-      const sense = s.name ? `name on "${s.sense}" + -n` : `"${s.sense}"${s.side ? ` (${s.side})` : ""}${sides ? `  (${sides})` : ""}`;
+      const sense = s.name ? `name on "${s.sense}" + ${onEnding("-", ENDING.named)}` : `"${s.sense}"${s.side ? ` (${s.side})` : ""}${sides ? `  (${sides})` : ""}`;
       const lead = s.lead ? `  (WordNet lead: ${leadNote(s.tier, s.lead, s.via)})` : "";
       const parts = s.fromParts ? `  (dictionary word for *${s.fromParts.left}* + *${s.fromParts.head}* → ${link(COMPOUND_LINKS.listed)})` : "";
       return `${s.tier.padEnd(8)} ${role}${s.emoji ? `${s.emoji} ` : ""}${s.form}  ${sense}${word}${where}${byPos}${lead}${parts}`;

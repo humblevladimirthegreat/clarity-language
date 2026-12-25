@@ -3,6 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
@@ -58,7 +60,7 @@ describe("renderSpec", () => {
     const headings = [...html.matchAll(/<h2>([\s\S]*?)<\/h2>/g)].map((m) => m[1]);
     assert.deepEqual(headings, [
       "No topic",
-      'Topic <code lang="x-ageben">odoze</code> (dog), ending <code>l</code>',
+      `${onEnding('Topic <code lang="x-ageben">odoze</code> (dog), ending <code>', ENDING.concrete)}</code>`,
       "Not in any sentence read",
     ]);
     const topicGroup = html.slice(html.indexOf("Topic <code"), html.indexOf("Not in any sentence read"));

@@ -4,13 +4,22 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { defaultFormInventory, movedFormInventory } from "./inventory.js";
+import { defaultFormInventory } from "./inventory.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { grammar as shapeRows } from "../grammar/shape-rows.js";
 import type { ShapeRow } from "../grammar/types.js";
 import { GENERATED_SHAPE_RULES, renderShapeRules } from "./word-shape-rules.js";
-import { spellingMoves } from "./spelling.js";
+import { type JobSet, memberSpelling, memberText, type MemberJob } from "./set-jobs.js";
+import { inventoryTraded } from "./test-spelling.js";
 
 const base = defaultFormInventory();
+
+/** The alternatives a set part is written as: each spelling, returning its code (the tree's spelling of its job). */
+const returning = (...members: [spelling: string, code?: string][]): string => members.map(([spelling, code = spelling]) => `"${spelling}" { return "${code}"; }`).join(" / ");
+/** A map literal from the members' codes to what `value` gives each. */
+const byCode = <S extends JobSet>(set: S, jobs: readonly MemberJob<S>[], value: (job: MemberJob<S>) => unknown): string =>
+  `{${jobs.map((job) => `${JSON.stringify(memberText(set, job))}:${JSON.stringify(value(job))}`).join(",")}}`;
+const has = (text: string | undefined, part: string): void => assert.ok(text?.includes(part), `${part}\nis not in\n${text}`);
 
 /** The shape rows with `rows` in place of their rule's own. */
 const only = (rows: ShapeRow[]): ShapeRow[] => {
@@ -49,8 +58,13 @@ describe("renderShapeRules", () => {
   it("writes an inherited shape's fields first, a carried value, a series member's vowels, an unset field and a given field", () => {
     const text = renderShapeRules(base);
     const rule = (name: string): string => text.split("\n\n").find((block) => block.startsWith(`${name}\n`))!;
-    assert.match(rule("freeNumber"), /makeWord\(text\(\), \{ \.\.\.role, \.\.\.shapeFields\(\[\["ending", \(\(\{"~":"abstract","@":"named","=":"resume"\}\)\[mark\] \?\? \(\{"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"\}\)\[ending\] \?\? "concrete"\)\]/);
-    assert.match(rule("tagWord"), /\["family\.vowels", \(\{"ao":\["open","back"\],.*"u":\["close"\]\}\)\[vowels\]\]/);
+    const { concrete, abstract, named, resume, standInLocked, standInOpen, standInNamed } = ENDING;
+    const byMark = byCode("form.numberEndingMark", [abstract, named, resume], (job) => job);
+    const byEnding = byCode("parser.WORD_ENDING_CONSTRUCTIONS", [standInLocked, standInOpen, standInNamed, concrete, abstract, named, resume], (job) => job);
+    has(rule("freeNumber"), `makeWord(text(), { ...role, ...shapeFields([["ending", ((${byMark})[mark] ?? (${byEnding})[ending] ?? "concrete")]`);
+    const vowel = (job: MemberJob<"form.vowelSeries">, vowels: string[]): string => byCode("form.vowelSeries", [job], () => vowels).slice(1, -1);
+    has(rule("tagWord"), `["family.vowels", ({${vowel("openBack", ["open", "back"])},`);
+    has(rule("tagWord"), `${vowel("close", ["close"])}})[vowels]]`);
     assert.match(rule("joinMarker"), /\["plural", shapeUnset\]/);
     assert.match(rule("prefixedWord"), /\["plural", shapeGiven\(body, "plural"\)\]/);
     assert.match(rule("ClusterRoot"), /&\{ return clusterRootOk\(shapeText\(root\)\); \}/);
@@ -64,12 +78,16 @@ describe("renderShapeRules", () => {
         fields: { reach: { text: "reach" }, plural: { present: "plural" }, "family.kind": { constant: "x" } },
       },
     }];
+    const [approximate, compound, reach] = [memberText("form.wordMark", "approximateSeam"), memberText("form.wordMark", "compoundSeam"), memberText("form.wordMark", "reachSeam")];
     assert.equal(ruleText(rows), [
       "SeamVowel",
-      '  = reach:("mx" { return "mx"; } / "x" { return "x"; }) _g1:(("th" { return "th"; }) plural:PluralSuffix { return { plural: plural }; })? WordEnd',
+      `  = reach:(${returning([approximate], [compound])}) _g1:((${returning([reach])}) plural:PluralSuffix { return { plural: plural }; })? WordEnd`,
       '    { return shapeFields([["reach", reach], ["plural", (_g1?.plural != null)], ["family.kind", "x"]]); }',
     ].join("\n"));
-    assert.match(ruleText(rows, movedFormInventory(base, "form.wordMark", spellingMoves([["x", "th"], ["th", "x"]]), "traded")), /reach:\("mth" \{ return "mx"; \} \/ "th" \{ return "x"; \}\)/);
+    const traded = inventoryTraded(base, ["form.wordMark", "compoundSeam", "reachSeam"]);
+    const seam = (job: "approximateSeam" | "compoundSeam"): string => memberSpelling("form.wordMark", job, traded);
+    assert.deepEqual([seam("compoundSeam"), seam("approximateSeam")], [reach, approximate.replace(compound, reach)]);
+    has(ruleText(rows, traded), `reach:(${returning([seam("approximateSeam"), approximate], [seam("compoundSeam"), compound])})`);
   });
 
   it("gives a member a value names as the tree spells it, whatever the inventory writes", () => {
@@ -77,8 +95,9 @@ describe("renderShapeRules", () => {
       id: "HookPrefixVowels.1",
       shape: { parts: [{ name: "vowels", set: "form.vowelSeries", jobs: ["open", "front"] }], value: { concat: [{ text: "vowels" }, { member: "parser.WORD_ENDING_CONSTRUCTIONS.concrete" }] } },
     }];
-    assert.match(ruleText(rows), /\{ return shapeConcat\(\[vowels, "l"\]\); \}/);
-    assert.match(ruleText(rows, movedFormInventory(base, "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([["l", "n"], ["n", "l"]]), "traded")), /\{ return shapeConcat\(\[vowels, "l"\]\); \}/);
+    const value = `{ return shapeConcat([vowels, "${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)}"]); }`;
+    has(ruleText(rows), value);
+    has(ruleText(rows, inventoryTraded(base, ["parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete, ENDING.named])), value);
   });
 
   it("writes a repeat with its separator, a capture's code and a check of the parts before it", () => {
@@ -89,7 +108,8 @@ describe("renderShapeRules", () => {
         fields: { roots: { list: "roots" }, tail: { text: "tail" } },
       },
     }];
-    assert.match(ruleText(rows), /roots:\(ContentRoot\|1\.\., \("x" \{ return "x"; \}\)\|\) &\{ return numericBodyOk\(roots\); \} tail:\(\("a" \{ return "a"; \}\)\*\)\n/);
+    const [seam, open] = [memberText("form.wordMark", "compoundSeam"), memberText("form.letter", "openVowel")];
+    has(ruleText(rows), `roots:(ContentRoot|1.., (${returning([seam])})|) &{ return numericBodyOk(roots); } tail:((${returning([open])})*)\n`);
     assert.match(ruleText(rows), /\["roots", roots\], \["tail", shapeText\(tail\)\]/);
   });
 
@@ -115,9 +135,17 @@ describe("renderShapeRules", () => {
       },
     }];
     const text = ruleText(rows);
-    assert.match(text, /^NumberTest\n {2}= !\(m:\("ruo" \{ return "ruo"; \} \/ .*\) &\{ return !\["re"\]\.includes\(m\); \} \{ return \{ m: m \}; \}\) marker:/);
-    assert.match(text, / &\{ return !\["roe","rua"\]\.includes\(marker\); \} written:\("#" \/ "\+" \/ "-"\) digits:\(\[0-9\]\+\) exp:\("0e-" \/ "0e" \/ "1e-" \/ "1e"\)\?\n/);
-    assert.match(text, /\{ return foldBareExponent\(foldDigitlessTail\(shapeFields\(\[\["marker", \(\{"ruo":"#-","roe":"_",.*"re":"_"\}\)\[marker\]\], \["calendarOrdinal", \(\{"roe":true\}\)\[marker\]\], \["job", \(\{"#":"rank","\+":"plus","-":"minus"\}\)\[written\]\], \["exp", exp\]\]\)\)\); \}$/);
+    const marker = (job: MemberJob<"form.numberMarker">): string => memberText("form.numberMarker", job);
+    const mark = (job: MemberJob<"form.writtenMarker">): string => memberText("form.writtenMarker", job);
+    const [up, down] = [memberText("form.writtenExponent", "exponentUp"), memberText("form.writtenExponent", "exponentDown")];
+    assert.ok(text.startsWith(`NumberTest\n  = !(m:(${returning([marker("rankFromEnd")])} / `), text);
+    has(text, `) &{ return !["${marker("label")}"].includes(m); } { return { m: m }; }) marker:`);
+    const refused = (["labelRank", "errorBound"] as const).map(marker);
+    has(text, ` &{ return !${JSON.stringify(refused)}.includes(marker); } written:("${mark("rank")}" / "${mark("plus")}" / "${mark("minus")}") digits:([0-9]+) exp:("0${down}" / "0${up}" / "1${down}" / "1${up}")?\n`);
+    has(text, `{ return foldBareExponent(foldDigitlessTail(shapeFields([["marker", ({"${marker("rankFromEnd")}":"${mark("rankFromEnd")}","${marker("labelRank")}":"${mark("label")}",`);
+    const jobs = byCode("form.writtenMarker", ["rank", "plus", "minus"], (job) => job);
+    const end = `"${marker("label")}":"${mark("label")}"})[marker]], ["calendarOrdinal", ({"${marker("labelRank")}":true})[marker]], ["job", (${jobs})[written]], ["exp", exp]]))); }`;
+    assert.ok(text.endsWith(end), `${end}\nis not the end of\n${text}`);
     // A glyph class's letter gives its text as its code, as a glyph does.
     assert.equal(ruleText([{ id: "Digit.1", shape: { parts: [{ name: "digit", letters: "digit" }], value: { text: "digit" } } }]), "Digit\n  = digit:[0-9]\n    { return digit; }");
   });

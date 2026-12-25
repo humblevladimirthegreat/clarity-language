@@ -20,6 +20,8 @@ import {
   peelLintChunk
 } from "./ageben-words.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { parseWithTables } from "../parse/parse-core.js";
 
 function tablesOf(opts?: {
@@ -149,11 +151,14 @@ describe("lintAgebenMarkdown", () => {
         { root: "azawa", concrete: "grace" },
         { root: "ululo", concrete: "wave" },
       ], });
-    const text = "`zazawan vorugulal. zululon vorugular.` then `vorugular`";
+    // `orugu` with its ending and a hook: the stem a resume repeats, which is no lexicon root.
+    const stem = `v${onEnding("orugu", ENDING.concrete)}a`;
+    const resume = onEnding(stem, ENDING.resume);
+    const text = `\`zazawan ${onEnding(stem, ENDING.concrete)}. zululon ${resume}.\` then \`${resume}\``;
     const issues = lintAgebenMarkdown(text, tables);
     assert.deepEqual(
       issues.map((i) => `${i.kind}:${i.token}`),
-      ["unknown-root:vorugular"],
+      [`unknown-root:${resume}`],
     );
   });
 });

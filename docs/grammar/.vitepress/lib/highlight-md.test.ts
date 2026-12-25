@@ -85,10 +85,11 @@ test('gloss lines, English, word, unclassified and lint: error spans render as b
 })
 
 test('a span with a SELF slot keeps its name filling, its marks on the right words', async () => {
-  const { html } = await render('> `zSELFn zalazun zal vowurol.`')
+  const list = 'zSELFn zalazun zal'
+  const { html } = await render(`> \`${list} vowurol.\``)
   assert.equal(
     codes(html)[0],
     '<code class="ab-marked"><span class="ab-fence" data-list="role" data-series="a" data-line="closed" data-depth="0">' +
-      '<SelfCode bare text="zSELFn zalazun zal" /></span> vowurol.</code>',
+      `<SelfCode bare text="${list}" /></span> vowurol.</code>`,
   )
 })

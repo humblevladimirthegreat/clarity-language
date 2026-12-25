@@ -13,7 +13,8 @@ import { addReadingConstructions } from "./construction-trace.js";
 import { classify } from "./classify.js";
 import { parseWord } from "../forms/word.js";
 import { wordParserFor } from "../forms/word-grammar.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 const tables = loadDefaultTables();
@@ -137,7 +138,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   it("a restrictor in a verb list's shared units takes the /h/ word the join shares as its occasion (restrictors.md#only-when-never-hal)", () => {
     const occasions = (scope: ClauseScope) => scope.frames.map((f) => `${f.key} ${f.word.raw}: ${(f.occasions ?? []).map((w) => w.raw).join(" ")}`);
     const [shared] = scopeOf("z-Azozon | [v-walk | v-run | v-and | h-rain | h-only-when]");
-    assert.deepEqual(occasions(shared!), ["lexReading:restrictor hal: herulal"]);
+    assert.deepEqual(occasions(shared!), [`lexReading:restrictor ${onEnding("ha", ENDING.concrete)}: ${onEnding("herula", ENDING.concrete)}`]);
   });
 
   it("MAY right before a /th/ word cites the phasal rule", () => {

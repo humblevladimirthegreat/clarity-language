@@ -16,21 +16,22 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
+import type { JobTrade } from "./test-spelling.js";
 import { overlaysAsCommitted } from "./test-trades.js";
 
-/** The traded pairs of jobs, by set, with the spellings the tree gives them. */
-const TRADES: readonly { set: keyof typeof DATA_FORMS; pair: readonly [string, string]; before: readonly [string, string] }[] = [
-  { set: "overlay.evidential", pair: ["clues", "deduced"], before: ["eyom", "anam"] },
-  { set: "closed.pronoun", pair: ["speaker", "listener"], before: ["uwen", "awan"] },
-  { set: "closed.pronoun", pair: ["topic", "generic"], before: ["alen", "eyen"] },
-];
+/** The trades, each a set and the jobs of its two members. */
+const TRADES = [
+  ["overlay.evidential", "clues", "deduced"],
+  ["closed.pronoun", "speaker", "listener"],
+  ["closed.pronoun", "topic", "generic"],
+] as const satisfies readonly JobTrade[];
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
-for (const { set, pair: [a, b], before } of TRADES) {
+const swapped = TRADES.map(([set, a, b]) => {
   const forms = DATA_FORMS[set] as unknown as Record<string, string>;
-  assert.deepEqual([forms[a], forms[b]], before, "the test trades the tree's spellings");
   [forms[a], forms[b]] = [forms[b]!, forms[a]!];
-}
+  return [forms[a], forms[b]];
+});
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -43,12 +44,16 @@ const { constructionKey } = await import("../interpret/classes.js");
 const { readData } = await import("../repo-paths.js");
 const { formOfJob } = await import("./inventory.js");
 const { ConstructionError } = await import("../parse/enforce.js");
+const { written } = await import("./test-spelling.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), overlaysAsCommitted(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
 
 /** The construction ids that name an overlay word by its job. */
 const MEMBER_IDS = /^overlay\./;
+
+/** A text written as it reads after the trades, as the tree spells it. */
+const traded = (text: string): string => written(text, ...TRADES);
 
 /** What a text gives: its morph gloss, its members' construction ids and their classification keys, and its readings. */
 function valuesOf(text: string) {
@@ -74,11 +79,16 @@ const CASES = [
   { text: "thanamuwen zalazun vowurol.", gloss: "th-CLUES-listener | z-Alazun | v-walk", ids: [], keys: [], readings: ["t:0.0", "frame holder xFamily:holder \"thanamuwen\" party listener thanamuwen", "frame stance overlay:evidential:stance \"thanamuwen\" member channel holderHost", "order xFamily:holder > overlay:evidential:stance:channel (wordShape)", "claim verb vowurol | z zalazun (named)"] },
   // The thing a root names is the lexicon's, whatever pronoun is built on the root.
   { text: "zuwel vowurol.", gloss: "z-microphone | v-walk", ids: [], keys: [], readings: ["t:0.0", "frame binder slot:newMember \"zuwel\" hosted zuwel", "claim verb vowurol | z zuwel"] },
-];
+].map((one) => ({
+  ...one,
+  text: traded(one.text),
+  gloss: one.gloss.replace(/[A-Z][a-z]+/g, (name) => traded(name)), // its other words are English
+  readings: one.readings.map((line) => line.replace(/[a-z]+/g, (word) => traded(word))),
+}));
 
 describe("a trade of two evidential senses and of the pronouns committed to the tree", () => {
   it("spells each traded member with the other's spelling", () => {
-    assert.deepEqual(TRADES.map(({ set, pair }) => pair.map((job) => formOfJob(inventory, set, job))), TRADES.map(({ before }) => [before[1], before[0]]));
+    assert.deepEqual(TRADES.map(([set, ...pair]) => pair.map((job) => formOfJob(inventory, set, job))), swapped);
   });
 
   for (const { text, ...expected } of CASES) {
@@ -96,6 +106,6 @@ describe("a trade of two evidential senses and of the pronouns committed to the 
         return error instanceof ConstructionError ? error.rejection : String(error);
       }
     };
-    assert.deepEqual(["zalenx vowurol.", "zeyenx vowurol."].map(refusal), ["genericPlural", "topicUnbound"]);
+    assert.deepEqual(["zalenx vowurol.", "zeyenx vowurol."].map((text) => refusal(traded(text))), ["genericPlural", "topicUnbound"]);
   });
 });

@@ -16,6 +16,8 @@ import {
 } from "./learner-name.js";
 import { pronounRoot } from "./parse/pronoun-parts.js";
 import { CLOSED } from "./closed-roots.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { parseOverlayCsv, parsePublishedCsv } from "./lexicon-search.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,18 +58,18 @@ describe("suggestedNames", () => {
       assert.ok(eligibleRoots.has(option.root), option.root);
       assert.ok(option.concrete && option.abstract, option.root);
     }
-    assert.equal(suggested[0]!.name, `${rootOf("😀")}n`);
+    assert.equal(suggested[0]!.name, onEnding(rootOf("😀"), ENDING.named));
   });
 });
 
 describe("fillSelf", () => {
   it("fills words with the default speaker root", () => {
-    assert.equal(fillSelf("zSELFn vowurol."), `z${CLOSED.microphone}n vowurol.`);
+    assert.equal(fillSelf("zSELFn vowurol."), `${onEnding(`z${CLOSED.microphone}`, ENDING.named)} vowurol.`);
   });
 
   it("fills gloss slots with the gloss English", () => {
     assert.equal(fillSelf("z-SELF | v-walk"), "z-speaker | v-walk");
-    assert.equal(fillSelf("z-SELF | v-walk", "egeva"), "z-Egevan | v-walk");
+    assert.equal(fillSelf("z-SELF | v-walk", "egeva"), `z-${onEnding("Egeva", ENDING.named)} | v-walk`);
   });
 
   it("leaves SELF inside an English word alone", () => {
@@ -78,9 +80,10 @@ describe("fillSelf", () => {
 
   it("writes a filled splice back through the SELF slot", () => {
     const root = DEFAULT_SELF_ROOT;
-    assert.equal(unfillSelfChange("SELFxen", `${root}xen`, `${root}xon`), "SELFxon");
-    assert.equal(unfillSelfChange(`zSELFn`, `z${root}n`, `z${root}n`), "zSELFn");
-    assert.equal(unfillSelfChange("SELFxen", `${root}xen`, "vuzunoxol"), null);
-    assert.equal(unfillSelfChange("uwexen", `${root}xen`, `${root}xon`), null);
+    const named = (stem: string) => onEnding(stem, ENDING.named);
+    assert.equal(unfillSelfChange(named("SELFxe"), named(`${root}xe`), named(`${root}xo`)), named("SELFxo"));
+    assert.equal(unfillSelfChange(named("zSELF"), named(`z${root}`), named(`z${root}`)), named("zSELF"));
+    assert.equal(unfillSelfChange(named("SELFxe"), named(`${root}xe`), "vuzunoxol"), null);
+    assert.equal(unfillSelfChange(named("uwexe"), named(`${root}xe`), named(`${root}xo`)), null);
   });
 });

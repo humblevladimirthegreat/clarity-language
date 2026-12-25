@@ -18,6 +18,9 @@ const tables = createClassifyTables(
 );
 const outline = (text: string): string[] => printMap(mapPassage(text, tables), { depth: 2 });
 
+/** The join word of an object list and of a verb list, as an outline shows it. */
+const [DAL, VAL] = ["dal", "val"];
+
 /** Each row: what it pins, the passage, and its depth 2 outline. */
 const audit: [string, string, string[]][] = [
   [
@@ -43,7 +46,7 @@ const audit: [string, string, string[]][] = [
       "    bracket zal [set]: zazozon, zalazun",
       "    ① role z zazozon (Azozon)",
       "    ② role z zalazun (Alazun)",
-      "    bracket dal [set]: dogozel, dodozel",
+      `    bracket ${DAL} [set]: dogozel, dodozel`,
       "    ① role d dogozel (cat)",
       "    ② role d dodozel (dog)",
       "  clause vezuvel (sleep)",
@@ -70,7 +73,7 @@ const audit: [string, string, string[]][] = [
       "    role d dar (wh)",
       "    role z zazozon (Azozon)",
       "  clause vayebel (see) -> answer dar",
-      "    bracket dal [set]: dodozel, dalazun",
+      `    bracket ${DAL} [set]: dodozel, dalazun`,
       "    role d dodozel (dog)",
       "    role d dalazun (Alazun)",
     ],
@@ -183,11 +186,11 @@ const audit: [string, string, string[]][] = [
     "zazozon zalazun zal vowurol veruvol wubam val.",
     [
       "root passage",
-      "  clause vowurol veruvol val (walk run and)",
+      `  clause vowurol veruvol ${VAL} (walk run and)`,
       "    bracket zal [set]: zazozon, zalazun",
       "    ① role z zazozon (Azozon)",
       "    ② role z zalazun (Alazun)",
-      "    bracket val [set]: vowurol, veruvol",
+      `    bracket ${VAL} [set]: vowurol, veruvol`,
       "    ① role v vowurol (walk)",
       "    ② role v veruvol (run)",
     ],
@@ -197,9 +200,9 @@ const audit: [string, string, string[]][] = [
     "zazozon vugudol vozedal val dabedal.",
     [
       "root passage",
-      "  clause vugudol vozedal val (cooking eat and) [new member]",
+      `  clause vugudol vozedal ${VAL} (cooking eat and) [new member]`,
       "    role z zazozon (Azozon)",
-      "    bracket val [set]: vugudol, vozedal",
+      `    bracket ${VAL} [set]: vugudol, vozedal`,
       "      shared role d dabedal (popcorn)",
       "    role v vugudol (cooking)",
       "    role v vozedal (eat)",

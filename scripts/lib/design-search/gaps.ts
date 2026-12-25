@@ -11,9 +11,11 @@ import { join } from "node:path";
 import { CLOSED, HOUSE_CAST, namedEnglish } from "../../../src/closed-roots.js";
 import { loadCmu } from "../../../src/cmu-dict.js";
 import { noPronunciation } from "../../../src/cmu-lookup.js";
+import { onEnding } from "../../../src/forms/word-endings.js";
 import { ensureCmuDict } from "../../../src/echo-pronunciation.js";
 import { expandFiles, rowSite } from "../../../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../../../src/grammar/index.js";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { NO_CITE } from "../../../src/grammar/render.js";
 import { familyOf, reservedEntries, type ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { GrammarFile } from "../../../src/grammar/types.js";
@@ -155,7 +157,7 @@ export function englishSyllables(text: string, sounds: Sounds): number {
  */
 export function countedForm(form: string, english: string): string {
   const said = /\d/.test(form) ? spokenForm(form) : form;
-  const unsaid = HOUSE_CAST.map((name) => `${CLOSED[name]}n`).filter((name) => !english.toLowerCase().includes(name));
+  const unsaid = HOUSE_CAST.map((name) => onEnding(CLOSED[name], ENDING.named)).filter((name) => !english.toLowerCase().includes(name));
   const own = unsaid.length ? said.replace(new RegExp(`(?<!\\w)(?:bl|\\w)?(?:${unsaid.join("|")})(?!\\w)`, "g"), "") : said;
   return syllables(own) ? own.replace(/\s+/g, " ").replace(/([[(]) | (?=[\]).?!])/g, "$1").trim() : said;
 }

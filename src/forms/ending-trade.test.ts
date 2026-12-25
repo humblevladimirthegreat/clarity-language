@@ -19,9 +19,9 @@ import { commitPartTrade } from "./test-trades.js";
 const members: { job: string; form?: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
 const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
-assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
-[concrete.form, named.form] = [named.form!, concrete.form!];
-const tradedOverlays = await commitPartTrade({ endings: { l: "n", n: "l" } });
+const [concreteLetter, namedLetter] = [named.form!, concrete.form!];
+[concrete.form, named.form] = [concreteLetter, namedLetter];
+const tradedOverlays = await commitPartTrade({ endings: { [namedLetter]: concreteLetter, [concreteLetter]: namedLetter } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -42,9 +42,20 @@ const { coveredByEndingNote } = await import("../flashcards.js");
 const { keywordStem } = await import("../claritish-keywords.js");
 const { holderHost } = await import("../english-helper/detectors.js");
 const { looksLikeFullSpelledWord } = await import("../lint/ageben-words.js");
+const { onEnding } = await import("./word-endings.js");
+const { written } = await import("./test-spelling.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
+
+/** A text written as it reads after the trade, as the tree spells it. */
+const traded = (text: string): string => written(text, ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"]);
+
+/** A gloss as the tree spells its names; its other words are English (`on`), which a hook can be spelled like. */
+const tradedNames = (gloss: string): string => gloss.replace(/[A-Z][a-z]+/g, (name) => traded(name));
+
+/** A reading line as the tree spells its words, each alone: most stand in quotes or parentheses. */
+const tradedWords = (line: string): string => line.replace(/[a-z]+/g, (word) => traded(word));
 
 /** What a text gives: each word's ending, its morph gloss, the word constructions it used, and its readings. */
 function valuesOf(text: string) {
@@ -127,28 +138,29 @@ const CASES = [
     words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.reading.ordinary"],
     readings: ["t:0.0", "claim verb vowuron | z zazozol (named)", "t:0.1", "claim verb vehohen | z listener zawal", 'link listener slot:listener "zawal"', 'link linker unit:linker "xahon" -> t:0.0'],
   },
-];
+].map((one) => ({ ...one, text: traded(one.text), gloss: tradedNames(one.gloss), readings: one.readings.map((text) => tradedWords(text)) }));
 
-describe("a trade of -l and -n committed to the tree", () => {
-  it("spells concrete as n and named as l, and reads each spelling back as its job", () => {
-    assert.deepEqual([memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete), memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)], ["n", "l"]);
-    assert.deepEqual([memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", "n"), memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", "l")], [ENDING.concrete, ENDING.named]);
+describe("a trade of the concrete and the named ending committed to the tree", () => {
+  it("spells concrete as named was and named as concrete was, and reads each spelling back as its job", () => {
+    assert.deepEqual([memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete), memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)], [concreteLetter, namedLetter]);
+    assert.deepEqual([memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", concreteLetter), memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", namedLetter)], [ENDING.concrete, ENDING.named]);
   });
 
   it("spells each composed ending and degree word from its parts, so none keeps the old letter", () => {
     const endings = ["nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"] as const;
-    assert.deepEqual(endings.map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job)), ["nl", "rn", "rm", "rl", "rth"]);
-    assert.deepEqual([memberText("parser.DEGREE_WORDS", "extremely"), memberText("parser.DEGREE_WORDS", "very")], ["wohalan", "welazem"]);
+    const [open, resume, back] = [memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract), memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume), memberText("form.letter", "dentalFricative")];
+    assert.deepEqual(endings.map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job)), [`${concreteLetter}${namedLetter}`, `${resume}${concreteLetter}`, `${resume}${open}`, `${resume}${namedLetter}`, `${resume}${back}`]);
+    assert.deepEqual([memberText("parser.DEGREE_WORDS", "extremely"), memberText("parser.DEGREE_WORDS", "very")], ["wohalan", "welazem"].map((text) => traded(text)));
   });
 
-  it("spells each hook from its column's vowels and its ending, and the seam that ends in -m from its parts", () => {
+  it("spells each hook from its column's vowels and its ending, and the approximate seam from its parts", () => {
     const hooks = ["in", "inNamed", "amid", "inThere", "toward", "towardNamed"] as const;
-    assert.deepEqual(hooks.map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), ["an", "al", "am", "ar", "oen", "oel"]);
-    assert.deepEqual([memberText("parser.HOOK_EXTRA_NOUN", "outOfThere"), memberText("form.wordMark", "approximateSeam")], ["uar", "mx"]);
+    assert.deepEqual(hooks.map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), ["an", "al", "am", "ar", "oen", "oel"].map((text) => traded(text)));
+    assert.deepEqual([memberText("parser.HOOK_EXTRA_NOUN", "outOfThere"), memberText("form.wordMark", "approximateSeam")], [traded("uar"), `${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract)}x`]);
   });
 
   it("spells each bare restrictor from its vowel and its ending", () => {
-    assert.deepEqual((["never", "always", "neverAsFarAsKnown", "sometimes"] as const).map((job) => memberText("parser.TIME_JOINS", job)), ["an", "uan", "am", "ar"]);
+    assert.deepEqual((["never", "always", "neverAsFarAsKnown", "sometimes"] as const).map((job) => memberText("parser.TIME_JOINS", job)), ["an", "uan", "am", "ar"].map((text) => traded(text)));
   });
 
   for (const { text, ...expected } of CASES) {
@@ -158,23 +170,24 @@ describe("a trade of -l and -n committed to the tree", () => {
   }
 
   it("labels a name with the traded ending, a house-cast name too", () => {
-    assert.equal(nameLabel("onure", inventory), "Onurel");
-    assert.equal(nameLabel("azozo", inventory), "Azozol");
+    assert.equal(nameLabel("onure", inventory), traded("Onurel"));
+    assert.equal(nameLabel("azozo", inventory), traded("Azozol"));
   });
 
   it("keeps the round trip's hook variants in the order of their members, so the cap keeps the same ones", () => {
-    const domains = slotDomains(["al", "am", "an", "aon"].map((hook) => `zazozol vowuron ${hook} blezahon.`), tables);
-    assert.deepEqual(domains.get("form|hook"), ["an", "am", "al", "aon"]);
+    const domains = slotDomains(["al", "am", "an", "aon"].map((hook) => traded(`zazozol vowuron ${hook} blezahon.`)), tables);
+    assert.deepEqual(domains.get("form|hook"), ["an", "am", "al", "aon"].map((text) => traded(text)));
   });
 
   it("finds the ending of a form with no parse by its job: a flashcard's, a keyword's, a holder's host, a name instance", () => {
-    assert.deepEqual(["ugen", "uger", "ugem", "ugel"].map((senseForm) => coveredByEndingNote({ kind: "evidential", senseForm: asSpelling(senseForm) })), [true, true, false, false]);
-    assert.deepEqual(["hwuvan", "hwuval"].map(keywordStem), ["uv", "hwuval"]);
-    assert.deepEqual(["theyonazozol", "theyolazozol"].map(holderHost), ["theyon", undefined]);
-    assert.deepEqual(["dazozonl", "dazozoln"].map(looksLikeFullSpelledWord), [true, false]);
+    const { concrete, abstract, named, resume, nameInstance } = ENDING;
+    assert.deepEqual([concrete, resume, abstract, named].map((ending) => coveredByEndingNote({ kind: "evidential", senseForm: asSpelling(onEnding("uge", ending)) })), [true, true, false, false]);
+    assert.deepEqual([concrete, named].map((ending) => keywordStem(onEnding("hwuva", ending))), ["uv", onEnding("hwuva", named)]);
+    assert.deepEqual([concrete, named].map((ending) => holderHost(`${onEnding("theyo", ending)}${onEnding("azozo", named)}`)), [onEnding("theyo", concrete), undefined]);
+    assert.deepEqual([onEnding("dazozo", nameInstance), onEnding(onEnding("dazozo", named), concrete)].map(looksLikeFullSpelledWord), [true, false]);
   });
 
-  // Each name label the glosser writes, read back to its words: a house-cast name, a name instance (**-ln**, spelled `nl` as its parts trade),
+  // Each name label the glosser writes, read back to its words: a house-cast name, a name instance (both endings),
   // a resumed name, a greeting, a name compound, and a name that is not house cast.
   const ROUND_TRIPS = [
     ["zazozol vowuron.", "z-Azozol | v-walk"],
@@ -183,7 +196,7 @@ describe("a trade of -l and -n committed to the tree", () => {
     ["yazozoxol.", "y-Azozol-minutes"],
     ["zazozoxalazul vowuron.", "z-Azozol-x-Alazul | v-walk"],
     ["zonurel vowuron.", "z-Onurel | v-walk"],
-  ] as const;
+  ].map(([text, gloss]) => [traded(text!), tradedNames(gloss!)] as const);
   const index = buildGlossIndex(tables);
   for (const [text, gloss] of ROUND_TRIPS) {
     it(`glosses ${text} as ${gloss} and reads the gloss back to it`, () => {

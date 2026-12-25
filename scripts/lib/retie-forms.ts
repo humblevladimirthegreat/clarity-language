@@ -8,7 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../../src/claritish-keywords.js";
 import { parseFormsMap, type FormsMap } from "../../src/forms/map.js";
@@ -17,10 +17,12 @@ import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
 import { memberJob } from "../../src/forms/set-jobs.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
-import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, respellSourceForms, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
+import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
+import { quotesOf } from "../../src/forms/moved-text.js";
+import { respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
-import { SOURCE_RETIE_SKIP_RE } from "../../src/retie/source.js";
+import { FORMS_RETIE_SKIP_RE } from "../../src/retie/source.js";
 import { lineNumberAt } from "../../src/retie/tokens.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
 import { pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
@@ -29,8 +31,11 @@ import { commonEnglish } from "./retie-steps.ts";
 /** Source the closed-form retie never reads: the inventories themselves and the forms tools, which hold both spellings. */
 export const FORMS_SOURCE_SKIP = [join(REPO_ROOT, "src", "grammar", "forms"), join(REPO_ROOT, "src", "forms"), join(REPO_ROOT, "scripts", "lib", "retie-forms.ts")];
 
+/** A module a generator writes, which the retie leaves to it. */
+const GENERATED_RE = /\.generated\.[mc]?ts$/;
+
 /** What the walk reads: the pages (retie-skip pages already left out), the fixtures among them, and the source files. */
-export type FormsRetieInputs = { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[] };
+export type FormsRetieInputs = { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[]; textFiles: string[] };
 
 export type FormsRetieOptions = { mapPath: string; write: boolean; force: boolean };
 
@@ -44,8 +49,8 @@ export type FormsStep = { args: readonly string[]; env?: Readonly<Record<string,
 const golden = (...args: string[]): FormsStep => ({ args: ["test", "--", ...args], env: { UPDATE_GOLDEN: "1" } });
 
 /**
- * What `--write` runs after the respelled files are written, in order: the set files generated from the inventories and
- * the word parser compiled from the grammar they fill, which everything after them loads; the lists and blocks read
+ * What `--write` runs after the respelled files are written, in order: the set files and the job tables generated from
+ * the inventories and the word parser compiled from the grammar they fill, which everything after them loads; the lists and blocks read
  * from the rows, the data and the pages' heading ids; the goldens of the solver fixtures (the tests named by a
  * `solve-*.txt`, not the file's others, which may hold an old spelling of their own) and of the expanded rows; and
  * last the row blocks, which stop on a section whose stamp the respelled witnesses no longer match, until someone reads
@@ -53,6 +58,7 @@ const golden = (...args: string[]): FormsStep => ({ args: ["test", "--", ...args
  */
 export const FORMS_REGENERATE: readonly FormsStep[] = [
   { args: ["run", "grammar-sets", "--", "--write"], needed: true },
+  { args: ["run", "inventory-jobs", "--", "--write"], needed: true },
   { args: ["run", "generate:word"], needed: true },
   { args: ["run", "grammar-exceptions", "--", "--write"] },
   { args: ["run", "unassigned-rows", "--", "--write"] },
@@ -138,6 +144,9 @@ export function respellMorphNameLabels(markdown: string, map: FormsMap): { text:
 }
 
 /** Where the walk prints its lines. */
+/** A conversation file's witness lines (`+ abodun heard, ahelan saw`), English around bare names, which no sentence reading covers. */
+const respellWitnessLines = (text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>): string => text.replace(/^\+ .*$/gm, (line) => respellTextForms(line, ctx, names).text);
+
 export type FormsRetieOut = { log: (line: string) => void; warn: (line: string) => void; error: (line: string) => void };
 
 /** What a map respells over some inputs, nothing written: each file's new text, the respellings in them, the heading ids they move, and the lines by weight. */
@@ -196,12 +205,12 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     if (labels.changes > 0) out.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
     if (labels.missed > 0) weigh("review", rel(file), "morph", `${labels.missed} morph lines with a name label the page does not hold as read`);
     total += labels.changes;
-    // Then the names in its English (a fixture's lines are Ageben).
-    const english = fixtures.has(file) ? { text: labels.text, changes: 0 } : respellEnglishNames(labels.text, names);
+    // Then the names in its English (a fixture's is its `=` lines and comments).
+    const english = respellEnglishNames(labels.text, names);
     if (english.changes > 0) out.log(`${rel(file)}  ${english.changes} names in its English respelled`);
     total += english.changes;
     const changed = result.changes.length > 0 || labels.changes > 0 || english.changes > 0;
-    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : english.text });
+    if (changed) written.push({ file, text: fixtures.has(file) ? respellWitnessLines(fixtureFromMarkdown(english.text, raw), ctx, names) : english.text });
     if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: english.text });
   }
   // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
@@ -231,12 +240,27 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     if (result.changes.length > 0) written.push({ file, text: result.text });
   }
 
-  // Source literals: row witnesses under src/grammar/, sample fillers, tests.
-  for (const file of inputs.sourceFiles) {
-    if (FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
+  // Source literals: row witnesses under src/grammar/, sample fillers, tests, JSON. The rows come first, since a test may
+  // quote a row's message, and a row's quote moves with the page.
+  const quoteReaders = new Map(respelledPages.map(({ file, before, after }) => [basename(file), quotesOf([{ before, after }])]));
+  const page = (name: string, quote: string): string | undefined => quoteReaders.get(name)?.(quote);
+  const messages: { before: string; after: string }[] = [];
+  const isRow = (file: string): boolean => rel(file).startsWith("src/grammar/");
+  for (const rows of [true, false]) {
+    const message = quotesOf(messages);
+    for (const file of inputs.sourceFiles) {
+      if (isRow(file) !== rows || GENERATED_RE.test(file) || FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
+      const original = readFileSync(file, "utf8");
+      if (FORMS_RETIE_SKIP_RE.test(original)) continue;
+      const result = respellSourceForms(original, file, ctx, names, { page, message });
+      messages.push(...result.messages);
+      report(file, original, result);
+      if (result.text !== original) written.push({ file, text: result.text });
+    }
+  }
+  for (const file of inputs.textFiles) {
     const original = readFileSync(file, "utf8");
-    if (SOURCE_RETIE_SKIP_RE.test(original)) continue;
-    const result = respellSourceForms(original, file, ctx, names);
+    const result = respellTextForms(original, ctx, names);
     report(file, original, result);
     if (result.text !== original) written.push({ file, text: result.text });
   }

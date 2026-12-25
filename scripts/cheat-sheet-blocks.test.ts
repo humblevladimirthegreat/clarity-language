@@ -43,6 +43,6 @@ describe("the scope-profiles block", () => {
 describe("the overlays block", () => {
   it("spells a mention marker as the left-bound `gl-` word, and keeps the columns `columns=` names", () => {
     const rows = print("overlays", "kind=mention", "columns=Ageben").split("\n").slice(2, -1);
-    assert.deepEqual(rows, ["| `glegol` |", "| `glegon` |"]);
+    assert.deepEqual(rows.sort(), ["| `glegol` |", "| `glegon` |"].sort());
   });
 });

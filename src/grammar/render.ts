@@ -35,7 +35,7 @@ import { isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { slotRootText } from "../parse/pronoun-parts.js";
-import { ROLE } from "./jobs.generated.js";
+import { ENDING, ROLE } from "./jobs.generated.js";
 import { atomSpellings } from "../forms/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
@@ -295,7 +295,7 @@ function readsString(r: Reads): string {
         .map(([member, to]) => `${member}:${to}`)
         .join(", ")}`,
     );
-  if (r.named === false) parts.push("-n / -ln marks no name");
+  if (r.named === false) parts.push(`${endingSpellings([ENDING.named, ENDING.nameInstance]).map((e) => `-${e}`).join(" / ")} marks no name`);
   return parts.join(" | ");
 }
 

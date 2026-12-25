@@ -6,6 +6,8 @@ import { parse } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { verblessClaim } from "../parse/verbless.js";
 import { memberJob, memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { buildLog } from "./log.js";
@@ -16,6 +18,8 @@ import type { Detail, Reading, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
 const tables = loadDefaultTables();
+/** The words of the expected texts that are spelled like English, by their ending, so that a trade of the endings moves them too. */
+const [hal, gal, gul, vul, al, el] = ["ha", "ga", "gu", "vu", "a", "e"].map((stem) => onEnding(stem, ENDING.concrete));
 
 describe("reader: a reply of /w/ words alone", () => {
   /** The reply's reading (the second sentence), with its parse covered: every word placed once. */
@@ -137,7 +141,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
 
   const cases: [string, string, string][] = [
     ["a filler goes where the blank is", "yel har zahelan vowurol. hanurul.", "v:vowurol z:zahelan h:hanurul"],
-    ["a restrictor fills a restrictor blank", "yel har zahelan vowurol. hal.", "[hal] v:vowurol z:zahelan"],
+    ["a restrictor fills a restrictor blank", "yel har zahelan vowurol. hal.", `[${hal}] v:vowurol z:zahelan`],
     ["after a yes/no question, the reply states", "yel zahelan vowurol. har.", "[har] v:vowurol z:zahelan"],
     ["a stance word covers the clause; the act word does not carry", "yel zodozel gelazem. thomam.", "[thomam] [zodozel] v:- z:zodozel g:gelazem"],
     ["an /h/ word is added", "zazozon vowurol. hadurom.", "v:vowurol z:zazozon h:hadurom"],
@@ -155,7 +159,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a lone topic word is kept", "zazozon vowurol. xanar.", "v:-"],
     ["a lone sake word is kept", "zazozon vowurol. thomam thobathumum.", "[thomam] [thobathumum] v:-"],
     ["a subject and an intention adverb with nothing before is a bare *can't*", "zazozon hodaxol.", "[hodaxol] v:- z:zazozon"],
-    ["a hook's blank goes with its hook (fill-ask-jobs.md#where)", "yel el blar zazozon vowurol. el blohahal.", "[blohahal] v:vowurol z:zazozon h:el"],
+    ["a hook's blank goes with its hook (fill-ask-jobs.md#where)", "yel el blar zazozon vowurol. el blohahal.", `[blohahal] v:vowurol z:zazozon h:${el}`],
     ["a blank a describing word hosts goes with that word (fill-ask-jobs.md#how)", "yel hewem blar zazozon vowurol. hewem blalazun.", "v:vowurol z:zazozon h:hewem"],
   ];
   it("fill-ask-jobs.md#short-replies: each short reply rebuilds the clause before", () => {
@@ -307,7 +311,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(denied("zazozon gelazem. vul."), "vul(gelazem) z:zazozon verb:-");
     // A carried `gul` is the one the reply's `vul` replaces (agreement).
     assert.equal(denied("zazozon gelazem gul. vul."), "vul(gelazem) z:zazozon verb:-");
-    assert.equal(denied("zazozon gelazem gamahum gal. vul."), "vul(gal(gelazem,gamahum)) z:zazozon verb:-");
+    assert.equal(denied("zazozon gelazem gamahum gal. vul."), `${vul}(${gal}(gelazem,gamahum)) z:zazozon verb:-`);
     // A joined verb is denied whole, as `val vul` writes it.
     const verb = last("zahelan vowurol veruvol val. vul.").claim.verb;
     assert.ok(verb?.kind === "list" && verb.parts.length === 2 && verb.parts[1]!.join?.raw === "vul" && verb.parts[1]!.members.length === 0);
@@ -332,14 +336,14 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     };
     const cases: [string, string, ReplyPredicate["kind"], string][] = [
       ["a /ɡ/ word", "zazozon gelazem.", "predicate", "g:ul(gelazem)"],
-      ["a /ɡ/ list", "zazozon gelazem gamahum gal.", "predicate", "g:ul(al(gelazem,gamahum))"],
+      ["a /ɡ/ list", "zazozon gelazem gamahum gal.", "predicate", `g:ul(${al}(gelazem,gamahum))`],
       ["an IDENTITY pair", "zalazun gorel blazozon.", "predicate", "g:ul(gorel)"],
       ["an IDENTITY pair, a place on its bl- word", "zalazun gorel blazozon el blohahal.", "predicate", "g:ul(gorel)"],
       ["a shared /ɡ/, moved off the members", "zoledel zagedal zal gerulol.", "shared", "g:ul(gerulol)"],
-      ["a shared /ɡ/ before a place: the place", "zoledel zagedal zal gerulol el blohahal.", "place", "el:ul(blohahal) shared:gerulol"],
-      ["a place claim, blul on its landmark", "zazozon el blohahal.", "place", "el:ul(blohahal)"],
-      ["a place claim with a nested landmark", "zazozon el blohahal al blezahol.", "place", "el:ul(blohahal)"],
-      ["a landmark list, denied whole", "zazozon el blohahal blezahol bal.", "place", "el:ul(al(blohahal,blezahol))"],
+      ["a shared /ɡ/ before a place: the place", "zoledel zagedal zal gerulol el blohahal.", "place", `${el}:ul(blohahal) shared:gerulol`],
+      ["a place claim, blul on its landmark", "zazozon el blohahal.", "place", `${el}:ul(blohahal)`],
+      ["a place claim with a nested landmark", "zazozon el blohahal al blezahol.", "place", `${el}:ul(blohahal)`],
+      ["a landmark list, denied whole", "zazozon el blohahal blezahol bal.", "place", `${el}:ul(${al}(${["blohahal", "blezahol"].join(",")}))`],
     ];
     // The parser's kind of claim (`verblessClaim`) names the predicate the reader finds: a place, or a `/ɡ/` word.
     assert.deepEqual(
@@ -356,7 +360,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(said(last("zazozon el blohahal blezahol bal. vul.")), said(last("zazozon el blohahal blezahol blal blul.")));
     assert.equal(said(last("zazozon gelazem gamahum gal. vul.")), said(last("zazozon gelazem gamahum gal gul.")));
     // A denial already on the landmark is the one the reply's replaces (agreement).
-    assert.equal(said(last("zazozon el blohahal blul. vul.")), "el:ul(blohahal)");
+    assert.equal(said(last("zazozon el blohahal blul. vul.")), `${el}:ul(blohahal)`);
   });
 
   it("fill-ask-jobs.md#short-replies: a reply never reaches past a quote", () => {
@@ -366,7 +370,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const quote = inside[1]!.claim.roles.object;
     assert.deepEqual([quote?.kind, quote?.kind === "quote" && quote.readings, inside[1]!.unread.map((u) => u.reason)], ["quote", [], ["quoteParse"]]);
     // After a sentence that holds a quote, a reply adds to that sentence, not to the quoted words.
-    assert.equal(shape(last("zalazun d[zazozon vozuyel] varuyol. hal.")), "[hal] [d[zazozon vozuyel]] v:varuyol z:zalazun d:d[zazozon vozuyel]");
+    assert.equal(shape(last("zalazun d[zazozon vozuyel] varuyol. hal.")), `[${hal}] [d[zazozon vozuyel]] v:varuyol z:zalazun d:d[zazozon vozuyel]`);
   });
 
   it("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before keeps its reading", () => {
@@ -396,7 +400,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       // A lone `vul` the splice puts in: a predicate, a place's landmark, a denial already said.
       ["zodozer gelazem. vul.", ["vul added gelazem"]],
       ["zazozon el blohahal. vul.", ["vul added blohahal"]],
-      ["zodozer gelazem gul. vul.", ["vul replaced gul"]],
+      ["zodozer gelazem gul. vul.", [`vul replaced ${gul}`]],
     ];
     assert.deepEqual(records.map(([text]) => [text, units(text)]), records);
   });

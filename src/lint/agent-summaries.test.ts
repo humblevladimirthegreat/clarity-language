@@ -16,8 +16,12 @@ import {
 import { grammarHeadings } from "./grammar-anchors.js";
 import { BLOCK_END, BLOCK_START } from "../grammar/render.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
 
+/** The concrete ending as a page writes it, bare. */
+const CONCRETE = onEnding("-", ENDING.concrete);
 const S = (text: string) => `<!-- Agent summary: ${text} -->`;
 
 const stagePage = [
@@ -187,8 +191,11 @@ describe("summaryFormMisses", () => {
     assert.deepEqual(misses(["# P", "### A", S("`ua`, `#2xROOT`, `bl-`."), "", "Write `ua` or **`#2xROOT`**.", "> z-dog | bl-house"]), []);
   });
   it("counts a form of letters alone only in the section's code, not as an English word", () => {
-    assert.deepEqual(misses(["# P", "### A", S("`on` and `a`."), "", "Sit on a chair."]), [[3, "on"], [3, "a"]]);
-    assert.deepEqual(misses(["# P", "### A", S("`on` and `gorel`."), "", "Say `on`, then <code>zagayul gorel bl@&lt;Sam&gt;.</code>"]), []);
+    // The English word, which a form of the tree may be spelled as.
+    const on = "on";
+    const gorel = onEnding("gore", ENDING.concrete);
+    assert.deepEqual(misses(["# P", "### A", S(`\`${on}\` and \`a\`.`), "", `Sit ${on} a chair.`]), [[3, on], [3, "a"]]);
+    assert.deepEqual(misses(["# P", "### A", S(`\`${on}\` and \`${gorel}\`.`), "", `Say \`${on}\`, then <code>zagayul ${gorel} bl@&lt;Sam&gt;.</code>`]), []);
     const block = [BLOCK_START, "form hual = always", BLOCK_END];
     assert.deepEqual(misses(["# P", "### A", S("`grammar` and `hual`."), ...block, "", "Prose."]), [[3, "grammar"]]);
   });
@@ -209,8 +216,8 @@ describe("summaryFormMisses", () => {
     assert.equal(formSetAside("vowel"), "not-ageben");
   });
   it("counts a bare ending, a template and a code name as forms", () => {
-    assert.deepEqual(misses(["# P", "### A", S("`-l`, `+NxROOT`, `unpickedHost`."), "", "Prose."]), [
-      [3, "-l"],
+    assert.deepEqual(misses(["# P", "### A", S(`\`${CONCRETE}\`, \`+NxROOT\`, \`unpickedHost\`.`), "", "Prose."]), [
+      [3, CONCRETE],
       [3, "+NxROOT"],
       [3, "unpickedHost"],
     ]);

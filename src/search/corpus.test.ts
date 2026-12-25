@@ -13,6 +13,9 @@ import { search } from "./search.js";
 
 const tables = loadDefaultTables();
 
+/** The page's one sentence that does not parse. */
+const NOT_READ = "zalazun qqq varal.";
+
 const page = [
   "# Paying",
   "",
@@ -26,7 +29,7 @@ const page = [
   "",
   "### Not a word",
   "",
-  "`zalazun qqq varal.`",
+  `\`${NOT_READ}\``,
 ].join("\n");
 
 describe("structural search: the grammar's examples", () => {
@@ -38,7 +41,7 @@ describe("structural search: the grammar's examples", () => {
       [
         ["paying", "Paying", "zalazun thevum blazurom grubal bazozon varal."],
         ["who-paid", "Who paid", "zazozon balazun varal."],
-        ["not-a-word", "Not a word", "zalazun qqq varal."],
+        ["not-a-word", "Not a word", NOT_READ],
       ],
     );
   });
@@ -53,6 +56,6 @@ describe("structural search: the grammar's examples", () => {
     const r = search("yel zar bazozon varal.", examplePassages(spans, tables), { tables });
     const rows = r.headings.flatMap((g) => g.matches.map((m) => [g.heading.title, m.answer.map((a) => a.text).join(", "), spans[Number(m.passage)]!.anchor]));
     assert.deepEqual(rows, [["Asserted", "alazun", "paying"]]);
-    assert.deepEqual(r.notRead.map((n) => [spans[Number(n.passage)]!.page, n.text]), [["clause.md", "zalazun qqq varal."]]);
+    assert.deepEqual(r.notRead.map((n) => [spans[Number(n.passage)]!.page, n.text]), [["clause.md", NOT_READ]]);
   });
 });

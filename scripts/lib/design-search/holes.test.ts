@@ -20,7 +20,7 @@ const file = {
 const byJob = new Map([["in", "al"], ["inNamed", "an"], ["at", "el"], ["atNamed", "en"], ["from", "ul"], ["on", "ol"]]);
 const design = fixtureDesign([file], { "closed.fixture": Object.fromEntries(byJob) });
 const table = treeRates();
-const options = { parses: (t: string) => /^(al|an|el|en|ul|ol|in) /.test(t), table, stems: new Map<string, string>(), keys: { keys: new Map(), bands: new Map() } };
+const options = { parses: (t: string) => new RegExp(`^(${["al", "an", "el", "en", "ul", "ol", "in"].join("|")}) `).test(t), table, stems: new Map<string, string>(), keys: { keys: new Map(), bands: new Map() } };
 
 describe("the hole finder", () => {
   it("lists each open or free cell its paradigm predicts, with its reading, job and cost terms", () => {

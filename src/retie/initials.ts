@@ -5,14 +5,16 @@
  * (*the NL*) on the same page move with it. Two titles on one page that share the old initials are
  * left for review: nothing says which of them a handle names.
  */
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { numberWordToSpeech } from "../tts/numbers.js";
 
 export type InitialsFix = { index: number; from: string; to: string };
 export type InitialsReview = { index: number; text: string; reason: string };
 
-/** A hyphenated name (`ROOT x ROOT … + -n`): PoS letter, a vowel-initial root, `x`, …, ending `n`. */
-const TITLE_RE = /(?<![a-z])[a-z][aeou][a-z]*x[a-z]*n(?![a-z])/g;
+/** A hyphenated name (`ROOT x ROOT … + -n`): PoS letter, a vowel-initial root, `x`, …, the `named` ending. */
+const TITLE_RE = new RegExp(`(?<![a-z])[a-z][aeou][a-z]*x[a-z]*${onEnding("", ENDING.named)}(?![a-z])`, "g");
 
 /** Each title root's first consonant, `th` as one letter; `undefined` when `word` is not a hyphenated name. */
 export function titleInitials(word: string): string | undefined {

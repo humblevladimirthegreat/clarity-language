@@ -6,8 +6,16 @@ import { describe, it } from "node:test";
 
 import { checkWordShape } from "../grammar/check-word-shape.js";
 import { grammar as shapeRowsGrammar } from "../grammar/shape-rows.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { WordShape } from "../grammar/types.js";
+import { memberText } from "./set-jobs.js";
+import { written } from "./test-spelling.js";
+import { onEnding } from "./word-endings.js";
 import { matchWordShape, shapeRowMatches, shapeRules, wordShapeEnds, wordShapeMatches } from "./word-shape.js";
+
+// The letters of the spellings below that are no word (`written` respells only a word that parses), by job.
+const [z, g] = [memberText("form.roleLetter", ROLE.subject), memberText("form.roleLetter", ROLE.adjective)];
+const [l, m, n] = [onEnding("", ENDING.concrete), onEnding("", ENDING.abstract), onEnding("", ENDING.named)];
 
 /** A hook prefix with two hook vowels: `g-` + `e` `a` + `x` + root + ending (`geaxavuvul`). */
 const TWO_HOOK_VOWELS: WordShape = {
@@ -50,33 +58,33 @@ const DIGIT_LIST: WordShape = {
   parts: [
     { name: "PoS", set: "form.roleLetter", jobs: ["subject"] },
     { repeat: { name: "digit", letters: "digit" }, min: 2, max: 3, separator: { glyph: [","] } },
-    { followedBy: { glyph: ["l", "m"] } },
+    { followedBy: { glyph: [l, m] } },
     { capture: { shape: "test.ending" }, name: "end" },
     { notFollowedBy: { glyph: ["x"] } },
   ],
 };
-const ENDING: WordShape = { parts: [{ name: "ending", set: "parser.ENDINGS" }] };
+const ANY_ENDING: WordShape = { parts: [{ name: "ending", set: "parser.ENDINGS" }] };
 
 describe("matchWordShape", () => {
-  const shapes = new Map([["test.ending", ENDING]]);
+  const shapes = new Map([["test.ending", ANY_ENDING]]);
   it("lays each shape over the words of its shape, and misses the others", () => {
     const cases: [WordShape, string, boolean][] = [
-      [TWO_HOOK_VOWELS, "zeamxavuvuxolamal", true],
-      [TWO_HOOK_VOWELS, "gaxavuvul", false],
-      [ONES_BAND, "zrawamoxolamal", true],
-      [ONES_BAND, "zrawubaxolamal", true],
-      [ONES_BAND, "zruwamoxolamal", false],
-      [ONES_BAND, "zradoxolamal", false],
+      [TWO_HOOK_VOWELS, `${z}eamxavuvuxolama${l}`, true],
+      [TWO_HOOK_VOWELS, `${g}axavuvu${l}`, false],
+      [ONES_BAND, `${z}rawamoxolama${l}`, true],
+      [ONES_BAND, `${z}rawubaxolama${l}`, true],
+      [ONES_BAND, `${z}ruwamoxolama${l}`, false],
+      [ONES_BAND, `${z}radoxolama${l}`, false],
       [CHOICE, "hon", true],
       [CHOICE, "zan", false],
       [LONE_H, "ahan", true],
       [LONE_H, "athan", false],
-      [DIGIT_LIST, "z1,2l", true],
-      [DIGIT_LIST, "z1,2,3m", true],
-      [DIGIT_LIST, "z12l", false],
-      [DIGIT_LIST, "z1,2,3,4l", false],
-      [DIGIT_LIST, "z1,2n", false],
-      [DIGIT_LIST, "z1,2lx", false],
+      [DIGIT_LIST, `${z}1,2${l}`, true],
+      [DIGIT_LIST, `${z}1,2,3${m}`, true],
+      [DIGIT_LIST, `${z}12${l}`, false],
+      [DIGIT_LIST, `${z}1,2,3,4${l}`, false],
+      [DIGIT_LIST, `${z}1,2${n}`, false],
+      [DIGIT_LIST, `${z}1,2${l}x`, false],
     ];
     assert.deepEqual(
       cases.map(([shape, word]) => [word, matchWordShape(shape, word, { shapes })]),
@@ -120,15 +128,15 @@ describe("wordShapeMatches", () => {
     { id: "test.twoHookVowels", wordShape: TWO_HOOK_VOWELS },
     { id: "test.onesBand", wordShape: ONES_BAND },
     { id: "test.digitList", wordShape: DIGIT_LIST },
-    { id: "test.ending", wordShape: ENDING },
+    { id: "test.ending", wordShape: ANY_ENDING },
     { id: "test.noShape" },
   ];
   it("returns the ids of the rows whose shape matches, a shape part naming a row by its id", () => {
-    assert.deepEqual(wordShapeMatches("geaxavuvul", rows), ["test.twoHookVowels"]);
-    assert.deepEqual(wordShapeMatches("zrawamoxolamal", rows), ["test.onesBand"]);
-    assert.deepEqual(wordShapeMatches("z1,2m", rows), ["test.digitList"]);
-    assert.deepEqual(wordShapeMatches("n", rows), ["test.ending"]);
-    assert.deepEqual(wordShapeMatches("zradoxolamal", rows), []);
+    assert.deepEqual(wordShapeMatches(`${g}eaxavuvu${l}`, rows), ["test.twoHookVowels"]);
+    assert.deepEqual(wordShapeMatches(`${z}rawamoxolama${l}`, rows), ["test.onesBand"]);
+    assert.deepEqual(wordShapeMatches(`${z}1,2${m}`, rows), ["test.digitList"]);
+    assert.deepEqual(wordShapeMatches(n, rows), ["test.ending"]);
+    assert.deepEqual(wordShapeMatches(`${z}radoxolama${l}`, rows), []);
   });
 });
 
@@ -143,11 +151,10 @@ describe("the shape rows of the word grammar (shape-rows.md#shape-rows)", () => 
   });
 
   it("lays a rule's rows over a word by its rows, the checks and the hand-written rules included", () => {
-    const cases: [string, string, string[]][] = [
+    const words: [string, string, string[]][] = [
       ["gl[azozon]", "writingSpan", ["writingSpan.1"]],
       ["gl[=]", "writingSpan", []],
       ["z+3", "freeNumber", ["freeNumber.1"]],
-      ["z+l", "freeNumber", []],
       ["zragel", "freeNumber", ["freeNumber.2"]],
       ["ar", "hook", ["hook.1"]],
       ["zwazuduyel", "prefixedWord", ["prefixedWord.4"]],
@@ -157,18 +164,24 @@ describe("the shape rows of the word grammar (shape-rows.md#shape-rows)", () => 
       ["ragel", "citation", ["citation.2"]],
       ["=+", "citation", ["citation.2"]],
       ["abalbbal", "citation", ["citation.4"]], ["zabalbbal", "prefixedWord", ["prefixedWord.4"]],
-      ["erulal", "citation", ["citation.4"]], ["erulalal", "citation", ["citation.4", "citation.5"]],
+      ["erulal", "citation", ["citation.4"]],
       ["guwathamam", "prefixedWord", ["prefixedWord.4"]],
       ["ragexabal", "citation", ["citation.1"]],
     ];
+    const cases: [string, string, string[]][] = [
+      ...words.map(([text, rule, ids]): [string, string, string[]] => [written(text), rule, ids]),
+      [`${z}+${l}`, "freeNumber", []],
+      // Its first `l` is a root's letter or a hook compound's ending, and `written` would take it for the root's.
+      [`erula${l}a${l}`, "citation", ["citation.4", "citation.5"]],
+    ];
     for (const [text, rule, ids] of cases) assert.deepEqual(shapeRowMatches(text, rows, rule), ids, `${text} as ${rule}`);
-    assert.deepEqual(shapeRowMatches("guwathamam", rows, "xWord", { shapes: shapeRules(rows) }), [], "the PoS is no part of an x-word");
-    assert.deepEqual(shapeRowMatches("uwathamam", rows, "xWord"), ["xWord.4", "xWord.5"]);
+    assert.deepEqual(shapeRowMatches(written("guwathamam"), rows, "xWord", { shapes: shapeRules(rows) }), [], "the PoS is no part of an x-word");
+    assert.deepEqual(shapeRowMatches(written("uwathamam"), rows, "xWord"), ["xWord.4", "xWord.5"]);
   });
 
   it("gives every end of a shape laid from the start", () => {
     const shapes = shapeRules(rows);
-    assert.deepEqual(wordShapeEnds(shapes.get("NounEnding")!, "ln", { shapes }), [1, 2]);
+    assert.deepEqual(wordShapeEnds(shapes.get("NounEnding")!, onEnding("", ENDING.nameInstance), { shapes }), [1, 2]);
   });
 });
 

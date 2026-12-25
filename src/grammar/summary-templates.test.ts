@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { stripFormTags } from "../forms/form-tag.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "./jobs.generated.js";
 import { renderedSummaries, summaryTextProblems } from "./summary-text.js";
 import { templateProblem, templateSay, templateText } from "./summary-templates.js";
 import type { ConstructionRow, FamilyRow, GrammarFile, Slot } from "./types.js";
@@ -21,7 +23,7 @@ describe("each template", () => {
   });
 
   it("turns a rejected list round, for endings and for letters", () => {
-    assert.equal(templateText("endings", { row: row({ endings: ["concrete", "abstract"] }), file: {}, families, inventory }), "Ends in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.");
+    assert.equal(templateText("endings", { row: row({ endings: ["concrete", "abstract"] }), file: {}, families, inventory }), `Ends in \`${onEnding("-", ENDING.concrete)}\`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or \`${onEnding("-", ENDING.abstract)}\`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.`);
     assert.equal(write("endings", { slots: [{ endings: ["named"] }], slotsList: "rejected" }), "Never ends in `-n`.");
     assert.equal(write("endings", { slots: [{ endings: ["named", "nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"] }], slotsList: "rejected" }), "Ends only in `-l`, `-m` or `-r`.");
     assert.equal(write("letters", { seats: ["adjective", "object"] }), "Goes under `/ɡ/` or `/d/`.");

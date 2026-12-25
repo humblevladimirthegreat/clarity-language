@@ -3,6 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseSpec, readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
@@ -52,7 +54,7 @@ describe("specRecords", () => {
 
   it("glosses a compound topic root by root, and a named one as the name, as the morph gloss does", () => {
     const [named, compound] = specRecords(parseSpec("xanaxageran zanaxageran genal.\nxaruxuderem zanalohahan daruxuderem gadurom.\n", "x.ab", tables));
-    assert.deepEqual(named?.topic, { root: "anaxagera", ending: "named", gloss: "Ana-x-Ageran" });
+    assert.deepEqual(named?.topic, { root: "anaxagera", ending: "named", gloss: onEnding("Ana-x-Agera", ENDING.named) });
     assert.deepEqual(compound?.topic, { root: "aruxudere", ending: "abstract", gloss: "deadline-x-cost" });
   });
 

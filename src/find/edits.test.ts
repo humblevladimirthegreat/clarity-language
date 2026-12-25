@@ -7,6 +7,9 @@ import { fileURLToPath } from "node:url";
 
 import { morphGlossLine } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { hasEdits, parseIndexedText, parseOrder, planEdits, type EditSpec } from "./edits.js";
 import type { Example } from "./examples.js";
 import { matchSequenceHits, parseTerm, SEQ_GAP } from "./query.js";
@@ -80,9 +83,10 @@ describe("edit flag values", () => {
     assert.throws(() => parseOrder("2,1", 3), /the query has 3/);
   });
   it("parses N:TEXT and keeps colons in the text", () => {
-    assert.deepEqual(parseIndexedText("2:ol"), { index: 2, text: "ol" });
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", "for");
+    assert.deepEqual(parseIndexedText(`2:${hook}`), { index: 2, text: hook });
     assert.deepEqual(parseIndexedText("1:a:b"), { index: 1, text: "a:b" });
-    assert.throws(() => parseIndexedText("ol"), /N:TEXT/);
+    assert.throws(() => parseIndexedText(hook), /N:TEXT/);
     assert.throws(() => parseIndexedText("1:"), /N:TEXT/);
   });
   it("tells an empty spec from one with edits", () => {
@@ -202,7 +206,7 @@ describe("planEdits", () => {
   it("names a gloss pair the regloss leaves because the parser rejects its Ageben", () => {
     const { text, example } = fixture("edits.md", PLAIN);
     // The span reparses with its SELF slot filled; the gloss pair's raw Ageben does not.
-    const next = "zSELFn vowurol bezahol.";
+    const next = `${onEnding("zSELF", ENDING.named)} vowurol bezahol.`;
     const out = rewriteMarkdownSpans(text, [{ example, nextSource: next }], tables);
     assert.deepEqual(out.parseErrors, []);
     assert.ok(out.text.includes(`\`${next}\``), "the span is written");

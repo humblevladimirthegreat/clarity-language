@@ -18,6 +18,11 @@ export const SENSE_FORM_ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resu
 
 const lettersOf = (ending: Ending): string => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
 
+/** `stem` with an ending on it, as the tree spells it (`azozo` on `named` → `azozon`). */
+export function onEnding(stem: string, ending: Ending): string {
+  return `${stem}${lettersOf(ending)}`;
+}
+
 /** Whether `text` ends in the letters of one of `endings`, as `inventory` spells them (the tree when none is given). */
 export function endsOn(text: string, endings: readonly Ending[], inventory?: FormInventory): boolean {
   return endings.some((ending) => text.endsWith(inventory ? memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory) : lettersOf(ending)));

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { drillContext } from "../../../src/forms/drill.js";
@@ -12,7 +11,36 @@ import { fixtureDesign } from "./fixture-design.js";
 import { candidateWitnesses, DRAFT_SCHEMA, type Caller, estimateLearner, LearnerRefusal, readDraft, shareLine, simulatedLearner } from "./learner.js";
 import { OverCapError } from "./spending.js";
 
-const recorded = JSON.parse(readFileSync(new URL("./learner-reply.json", import.meta.url), "utf8")) as { draft: CompleteResult; reader: CompleteResult };
+/** The two recorded replies: here and not in a JSON file, which the closed-form retie does not read under `scripts/`. */
+const recorded: { draft: CompleteResult; reader: CompleteResult } = {
+  draft: {
+    text: "",
+    structured: {
+      paragraph: "A sentence that asks is opened with `yal`, and a sentence that states is opened with `yel`. The word comes first, before anything else in the sentence, and the rest of the sentence keeps its order.",
+      examples: [
+        { ageben: "yal zazozon vowurol.", english: "Is it a question?" },
+        { ageben: "yel zazozon vowurol.", english: "It is so." },
+      ],
+    },
+    model: "claude-sonnet-5-5",
+    cost: 0.0213,
+    tokens: { input: 3410, output: 220, cacheRead: 0, cacheWrite: 0 },
+  },
+  reader: {
+    text: "",
+    structured: {
+      predictions: [
+        { sentence: "yal  zazozon vowurol.", verdict: "accept", rests_on: "A sentence that asks is opened with `yal`", english: "Is it a question?" },
+        { sentence: "yel zazozon vowurol.", verdict: "accept", rests_on: "a sentence that states is opened with `yel`", english: "It is so." },
+        { sentence: "zazozon yal vowurol.", verdict: "reject", rests_on: "The word comes first, before anything else in the sentence" },
+        { sentence: "vowurol.", verdict: "reject", rests_on: "The word comes first, before anything else in the sentence" },
+      ],
+    },
+    model: "claude-sonnet-5-5",
+    cost: 0.0187,
+    tokens: { input: 2960, output: 310, cacheRead: 0, cacheWrite: 0 },
+  },
+};
 const terms: Terms = { exceptions: 0, rules: 0, inventory: 0, speaker: 0, listener: 0, singability: 0 };
 const row = { id: "turn.question", shape: "word", status: "allowed", accept: ["yal zazozon vowurol.", { text: "yal vowurol.", teach: true }, "yal zazozon vowurol."] } as unknown as ConstructionRow;
 const record = (move = "open a question with yal and a statement with yel"): BuildRecord => ({

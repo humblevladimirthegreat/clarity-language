@@ -5,7 +5,9 @@ import { describe, it } from "node:test";
 
 import { countsByLength, endingFindings, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
 import { defaultFormInventory } from "../src/forms/inventory.js";
+import { memberText } from "../src/forms/set-jobs.js";
 import { asSetForms } from "../src/forms/spelling.js";
+import { ENDING } from "../src/grammar/jobs.generated.js";
 
 const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": asSetForms({ question: "yel", statement: "yal" }), "parser.SERIES": asSetForms({ either: "ae", one: "a" }) } });
 
@@ -50,7 +52,8 @@ describe("lint-form-literals on a list of word endings", () => {
   it("finds a class or a group of ending letters in a regular expression", () => {
     assert.deepEqual(lists("/[lr]$/.test(form);"), ["[lr]"]);
     assert.deepEqual(lists("/^[aeiou][lmr]$/.exec(form);"), ["[lmr]"]);
-    assert.deepEqual(lists("/[aeou](?:ln|l)x?$/.test(form);"), ["(?:ln|l)"]);
+    const group = `(?:${[ENDING.nameInstance, ENDING.concrete].map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job)).join("|")})`;
+    assert.deepEqual(lists(`/[aeou]${group}x?$/.test(form);`), [group]);
     assert.deepEqual(lists("/[a-z]{2,}[nlrx]$/.test(form);"), ["[nlrx]"]);
   });
 

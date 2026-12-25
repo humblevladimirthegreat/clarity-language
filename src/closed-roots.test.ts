@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { CLOSED, CLOSED_ENTRIES, closedDerived, namedEnglish, resyncClosedRootsSource, withLexiconClosedRoots } from "./closed-roots.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { parsePublishedCsv } from "./lexicon-search.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,8 +34,8 @@ describe("closed roots", () => {
     assert.equal(result.changes.length, 2);
   });
 
-  it("names a root as its **-n** citation, capitalised", () => {
-    assert.equal(namedEnglish("azawa"), "Azawan");
+  it("names a root as its named citation, capitalised", () => {
+    assert.equal(namedEnglish("azawa"), onEnding("Azawa", ENDING.named));
   });
 
   it("read as the lexicon in hand spells them, by emoji, and restore afterwards", () => {

@@ -18,7 +18,8 @@ function places() {
     return { ok: true as const, values: args["what"] === "book" ? [{ value: "house" }] : [] };
   };
   const binding = { application: "obohan", functions: { point: { protocol: "stub", tool: "whereabouts", params: { what: { from: "d", as: "string" } }, returns: "string" } } } as BindingFile;
-  const manifest = loadManifest("@ point.call\ntheyul zwal dwol voyol.\n\n@ point.yields\nyel zwol el blar.\n", binding, tables);
+  const [call, yields] = ["theyul zwal dwol voyol.", "yel zwol el blar."];
+  const manifest = loadManifest(`@ point.call\n${call}\n\n@ point.yields\n${yields}\n`, binding, tables);
   const host = createUiHost({ applications: [{ manifest, adapters: { stub: inProcessAdapter({ whereabouts }, find) } }], tables, name: "ezuyon", person: "azozon", policy: [] });
   const session = createSession(host, tables);
   return { calls, say: (text: string): Promise<TurnResult> => run(text, session) };

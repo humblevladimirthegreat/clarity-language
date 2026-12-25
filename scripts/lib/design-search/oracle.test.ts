@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { drillContext } from "../../../src/forms/drill.js";
+import { onEnding } from "../../../src/forms/word-endings.js";
+import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { recordUnder } from "../../engine-diff.js";
 import { treeDesign } from "./cost.js";
 import { failures, judgeCandidate, oracleLines, verdictOf, type Judged, type OracleReport } from "./oracle.js";
@@ -31,7 +33,7 @@ describe("the oracle", () => {
   it("judges a trade of word endings the same where a gloss label is spelled as a traded hook (`on.it`)", async () => {
     const hooks = ["zazozon vehohel on blehohel. zalazun vehohel aer."];
     const hooksCtx = drillContext(hooks.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
-    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: "n", named: "l" } } };
+    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: onEnding("", ENDING.named), named: onEnding("", ENDING.concrete) } } };
     const report = await judgeCandidate(endings, hooksCtx, { kinds: ["parse", "realize"], examples: hooks, realize: hooks }, recordUnder);
     assert.deepEqual(failures(report).map((j) => `${j.source}: ${j.expected} / ${j.got}`), []);
     assert.ok(report.judged.some((j) => j.source === "parse" && j.respelled.includes(" ol ") && j.expected.endsWith("on.it")));

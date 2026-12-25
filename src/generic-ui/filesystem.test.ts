@@ -102,11 +102,14 @@ describe("the filesystem server", () => {
 /** A rule of the policy, after its own bans. */
 const rules = (...texts: string[]): Turn[] => [...POLICY, ...texts.map((text, i) => ({ speaker: "policy", at: POLICY.length + i, text }))];
 
+/** What is in a folder, as a rule names it. */
+const inFolder = (folder: string): string => `bl<${folder}>`;
+
 const FORBIDDEN = /^forbidden: zezuyon /;
 
 describe("a rule over a folder or a path", () => {
   const READ = (path: string) => `yol d<${path}> vanalayebel.`;
-  const HELD = (folder: string) => `zezuyon dual gwedovonal bl<${folder}> vanalayebel hwuvul.`;
+  const HELD = (folder: string) => `zezuyon dual gwedovonal ${inFolder(folder)} vanalayebel hwuvul.`;
 
   it("holds back a read of a file in a banned folder, however the file and the folder are written", async () => {
     for (const folder of ["notes", "notes/", join(root, "notes")]) {
@@ -164,7 +167,7 @@ describe("a rule over listing a folder", () => {
   });
 
   it("a ban on reading what a folder holds covers a folder in it, and not the folder itself", async () => {
-    const say = ui(rules("zezuyon dual gwedovonal bl<notes> vanalayebel hwuvul."));
+    const say = ui(rules(`zezuyon dual gwedovonal ${inFolder("notes")} vanalayebel hwuvul.`));
     assert.match(unanswered(await say(LIST("notes/old")))[0] ?? "it ran", FORBIDDEN);
     assert.equal((await say(LIST("notes"))).outcome, "ok");
   });
@@ -185,7 +188,7 @@ describe("a path given to an application that knows no paths", () => {
       await run("z<notes> davonal vovonal.", session);
       return run("yol davonar vobohal balazun.", session);
     };
-    assert.match(reasons(await send(`zezuyon dual gwedovonal bl<${join(root, "notes")}> vobohal hwuvul.`))[0]!, /^forbidden/);
+    assert.match(reasons(await send(`zezuyon dual gwedovonal ${inFolder(join(root, "notes"))} vobohal hwuvul.`))[0]!, /^forbidden/);
     assert.deepEqual([(await send()).outcome, calls], ["ok", [["post_text", { text: "notes/today.txt", to: "alazun" }]]]);
   });
 });

@@ -374,10 +374,11 @@ describe("reading CLI: party views", () => {
   const actions = join(rootDir, "src", "interpret", "fixtures", "actions-wizard.txt");
   const question = "yel zanal el blar.";
   const turns = ["azozon: yalazun. zanal el blubogal.", "+ ahelan heard, ekozon saw", "azozon: yahelan. zanal el bledohel."];
+  const reply = "alazun: zanal el bledohel.";
   const logFile = join(dir, "log.txt");
   writeFileSync(logFile, `${turns.join("\n")}\n`);
   const viewFile = join(dir, "view.txt");
-  writeFileSync(viewFile, `${turns.join("\n")}\n? ${question}\n--- second\nazozon: yalazun. zanal el blubogal.\nalazun: zanal el bledohel.\n? ${question}\n`);
+  writeFileSync(viewFile, `${turns.join("\n")}\n? ${question}\n--- second\n${turns[0]}\n${reply}\n? ${question}\n`);
 
   it("a `+` line gives the turn before it its witnesses, in both readers; one before any turn throws", () => {
     const witnesses = [{ party: "ahelan", how: "heard" }, { party: "ekozon", how: "saw" }];
@@ -390,7 +391,10 @@ describe("reading CLI: party views", () => {
   it("log prints each turn's addressees and witnesses, text and JSON", async () => {
     const out = await run("log", logFile);
     assert.equal(out.status, 0, out.stderr);
-    assert.match(out.stdout, /^\[0\] azozon: yalazun\. zanal el blubogal\.\n {2}gloss .*\n {2}addressed by call: alazun\n {2}witnesses ahelan heard, ekozon saw$/m);
+    const [turn, gloss, ...facts] = out.stdout.split("\n");
+    assert.equal(turn, `[0] ${turns[0]}`);
+    assert.match(gloss!, /^ {2}gloss /);
+    assert.deepEqual(facts.slice(0, 2), ["  addressed by call: alazun", "  witnesses ahelan heard, ekozon saw"]);
     assert.match(out.stdout, /^ {2}addressed by call: ahelan$/m);
     const json = JSON.parse((await run("log", "--json", logFile)).stdout);
     assert.deepEqual(json.turns[0].addressees, { by: "call", to: [{ kind: "call", party: "alazun", turn: 0 }] });
@@ -416,12 +420,21 @@ describe("reading CLI: party views", () => {
     const out = await run("view", "--actions", actions, viewFile, "alazun", "ekozon");
     assert.equal(out.status, 0, out.stderr);
     const [first, second] = out.stdout.split(/^(?==== )/m);
-    assert.match(first!, /^=== case 1 \(line 1\)\nparty alazun\n {2}\[0\] addressed from azozon: yalazun\. zanal el blubogal\.\n {2}\? yel zanal el blar\.\n {4}match t:1\.0 \[0\] addressed from azozon, evidence REPORTED from azozon\nparty ekozon\n {2}\[0\] saw from azozon: /);
+    const lines = first!.split("\n");
+    assert.deepEqual(lines.slice(0, 6), [
+      "=== case 1 (line 1)",
+      "party alazun",
+      `  [0] addressed from ${turns[0]}`,
+      `  ? ${question}`,
+      "    match t:1.0 [0] addressed from azozon, evidence REPORTED from azozon",
+      "party ekozon",
+    ]);
+    assert.match(lines[6]!, /^ {2}\[0\] saw from azozon: /);
     assert.match(first!, /^ {4}match t:1\.0 \[0\] saw from azozon, evidence MEMORY$/m);
     assert.match(second!, /^=== second \(line 5\)$/m);
-    assert.match(second!, /^ {2}\[1\] said from alazun: zanal el bledohel\.$/m);
+    assert.ok(second!.split("\n").includes(`  [1] said from ${reply}`), second);
     assert.match(second!, /^ {4}match t:1\.1 \[1\] said from alazun, evidence own$/m);
-    assert.match(second!, /^party ekozon\n {2}no turns\n {2}\? yel zanal el blar\.\n {4}no match$/m);
+    assert.ok(second!.includes(["\nparty ekozon", "  no turns", `  ? ${question}`, "    no match\n"].join("\n")), second);
     const json = (await run("view", "--json", "--case", "second", viewFile, "alazun")).stdout.trim().split("\n").map((l) => JSON.parse(l));
     assert.equal(json.length, 1);
     assert.deepEqual(json[0].parties[0].entries, [{ turn: 0, access: "addressed", from: "azozon" }, { turn: 1, access: "said", from: "alazun" }]);

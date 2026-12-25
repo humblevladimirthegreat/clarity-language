@@ -1,0 +1,546 @@
+{
+  "closed.pronoun": {
+    "speaker": "uwen",
+    "listener": "awan",
+    "youAndMe": "ayan",
+    "meAndMine": "uwenx",
+    "youAll": "awanx",
+    "allOfUs": "ayanx",
+    "softWe": "ayam",
+    "generic": "eyen",
+    "topic": "alen"
+  },
+  "closed.linker": {
+    "therefore": "xahom",
+    "itFollows": "xahol",
+    "however": "xezem",
+    "nevertheless": "xezel",
+    "meanwhile": "xugorom",
+    "next": "xevewom",
+    "but": "xugohum",
+    "onTheContrary": "xugohul",
+    "byTheWay": "xavedam"
+  },
+  "closed.polar": {
+    "wonder": "yem",
+    "yes": "yaol",
+    "thinkSo": "yaom",
+    "no": "yuol",
+    "thinkNot": "yuom",
+    "accept": "yael",
+    "acceptReluctantly": "yaem",
+    "rejectOption": "yuel",
+    "notApplicable": "yual",
+    "refuse": "yoel",
+    "yesForNow": "yaor",
+    "noForNow": "yuor",
+    "acceptForNow": "yaer",
+    "rejectOptionSoftly": "yuem",
+    "rejectForNow": "yuer",
+    "complicated": "yuam",
+    "notApplicableForNow": "yuar",
+    "ratherNotSay": "yoem",
+    "passForNow": "yoer"
+  },
+  "closed.stance": {
+    "forWhatItsWorth": "yam",
+    "please": "yom",
+    "pleaseDont": "yum",
+    "asThingsStand": "yar",
+    "justChecking": "yer",
+    "untilToldOtherwise": "yor",
+    "holdOff": "yur"
+  },
+  "closed.turn": {
+    "statement": "yal",
+    "question": "yel",
+    "command": "yol",
+    "prohibition": "yul"
+  },
+  "closed.discourseHook": {
+    "add": "al",
+    "reword": "ol",
+    "replace": "el",
+    "except": "ul",
+    "addOpen": "am",
+    "rewordOpen": "om",
+    "replaceOpen": "em",
+    "exceptOpen": "um",
+    "backToMain": "er",
+    "restate": "or",
+    "addToEarlier": "ar",
+    "dropLast": "ur",
+    "goFurther": "aol",
+    "goFurtherOpen": "aom",
+    "instance": "ael",
+    "instanceOpen": "aem"
+  },
+  "closed.pointBackHook": {
+    "onIt": "aer",
+    "withIt": "aor",
+    "throughThere": "uer",
+    "towardThere": "oer",
+    "outOfThere": "uar",
+    "againstThere": "uor",
+    "inThere": "ar",
+    "there": "er",
+    "fromThere": "ur",
+    "forThat": "or"
+  },
+  "overlay.sake": {
+    "autonomy": "unam",
+    "competence": "uwam",
+    "purpose": "urom",
+    "relatedness": "awem",
+    "beneficence": "ewam",
+    "pleasure": "odem",
+    "physical": "obam",
+    "understanding": "owem",
+    "anySake": "udam"
+  },
+  "overlay.evidential": {
+    "memory": "evum",
+    "memoryStrong": "evul",
+    "memoryWeak": "evur",
+    "live": "ugem",
+    "liveStrong": "ugel",
+    "liveWeak": "uger",
+    "pattern": "ubom",
+    "patternStrong": "ubol",
+    "patternWeak": "ubor",
+    "clues": "eyom",
+    "cluesStrong": "eyol",
+    "cluesWeak": "eyor",
+    "deduced": "anam",
+    "deducedStrong": "anal",
+    "deducedWeak": "anar",
+    "reported": "ebam",
+    "reportedStrong": "ebal",
+    "reportedWeak": "ebar",
+    "intuition": "abem",
+    "intuitionStrong": "abel",
+    "intuitionWeak": "aber"
+  },
+  "overlay.mirative": {
+    "mirative": "emem",
+    "mirativeFirm": "emel",
+    "mirativeMild": "emer"
+  },
+  "overlay.residue": {
+    "residue": "aram"
+  },
+  "overlay.formerClimate": {
+    "former": "elam"
+  },
+  "overlay.plan": {
+    "planSketch": "agor",
+    "planItinerary": "agom",
+    "planAtlas": "agol"
+  },
+  "overlay.decision": {
+    "decisionIrreversible": "ogel",
+    "decision": "ogem",
+    "decisionTemporary": "oger"
+  },
+  "overlay.may": {
+    "may": "omam",
+    "mayFindOut": "omal",
+    "mayWhoKnows": "omar"
+  },
+  "overlay.notional": {
+    "notional": "eyum",
+    "notionalSuppose": "eyur",
+    "notionalRehearse": "eyul"
+  },
+  "overlay.ability": {
+    "ability": "odam"
+  },
+  "overlay.identity": {
+    "identity": "orel"
+  },
+  "overlay.clauseHinge": {
+    "if": "ohem",
+    "iffEnough": "ohel",
+    "iff": "ewum",
+    "because": "ahum",
+    "becauseFault": "ahul",
+    "becauseShare": "ahur",
+    "onlyIf": "ebem",
+    "iffNeeded": "ebel",
+    "although": "ezem",
+    "while": "erom",
+    "whileOnly": "erol",
+    "until": "arum",
+    "by": "uvahum",
+    "before": "abam",
+    "after": "alam",
+    "soThat": "ovam",
+    "soThatOnly": "oval",
+    "soResult": "ahom",
+    "asOfLedger": "enam",
+    "asOfLedgerResume": "enar",
+    "asOfBookmark": "unom",
+    "asOfBookmarkResume": "unor",
+    "sameRoleBefore": "abal",
+    "sameRoleAfter": "alal"
+  },
+  "overlay.cause": {
+    "cause": "ewom"
+  },
+  "overlay.listVerb": {
+    "includes": "an",
+    "prioritizes": "on",
+    "startsWith": "aon",
+    "denies": "un",
+    "excludes": "uan",
+    "deprioritizes": "uon",
+    "chooses": "en",
+    "picks": "aen",
+    "equates": "oen",
+    "bars": "uen"
+  },
+  "overlay.joinRelation": {
+    "include": "an",
+    "prioritize": "on",
+    "startWith": "aon",
+    "against": "un",
+    "without": "uan",
+    "deprioritize": "uon",
+    "soleFor": "en",
+    "openTo": "aen",
+    "onAPar": "oen",
+    "anythingBut": "uen"
+  },
+  "overlay.locative": {
+    "between": "edam",
+    "across": "ohom",
+    "around": "evam",
+    "past": "egalom",
+    "along": "erahom",
+    "opposite": "avunam",
+    "beyond": "uzurum"
+  },
+  "overlay.likeness": {
+    "like": "ewem",
+    "likeClosed": "ewel"
+  },
+  "overlay.exchange": {
+    "inExchangeFor": "eham"
+  },
+  "overlay.proxy": {
+    "onBehalfOf": "anem"
+  },
+  "overlay.stimulus": {
+    "stimulus": "oyom"
+  },
+  "overlay.ofRelation": {
+    "partOf": "obom",
+    "contents": "adam",
+    "material": "ulom",
+    "origin": "aham",
+    "depiction": "uvam",
+    "about": "ehugom",
+    "pieceOf": "ozowum"
+  },
+  "overlay.phasal": {
+    "alreadyLasting": "avel",
+    "already": "avem",
+    "alreadyForNow": "aver",
+    "stillLasting": "awul",
+    "still": "awum",
+    "stillForNow": "awur",
+    "notYetSure": "elol",
+    "notYet": "elom",
+    "notYetMaybeNever": "elor",
+    "noLongerLasting": "uvul",
+    "noLonger": "uvum",
+    "noLongerForNow": "uvur"
+  },
+  "overlay.attempt": {
+    "attemptCommitted": "owal",
+    "attemptRealGo": "owam",
+    "attemptTrial": "owar"
+  },
+  "overlay.want": {
+    "wantLasting": "alol",
+    "wantTheseDays": "alom",
+    "wantPassing": "alor"
+  },
+  "overlay.pairing": {
+    "respectively": "ubam"
+  },
+  "overlay.mention": {
+    "mention": "egol",
+    "nameMention": "egon"
+  },
+  "overlay.unpicked": {
+    "unpicked": "ohevem"
+  },
+  "form.codeBreak": {
+    "vowelBreak": "'"
+  },
+  "parser.DEGREE_WORDS": {
+    "slightly": "wamezem",
+    "quite": "wadowem",
+    "very": "welazem",
+    "extremely": "wohalal",
+    "completely": "wuhuram",
+    "sortOf": "waburom"
+  },
+  "form.digit": {
+    "zero": "mo",
+    "one": "ba",
+    "two": "do",
+    "three": "ge",
+    "four": "hu",
+    "five": "za",
+    "six": "vo",
+    "seven": "re",
+    "eight": "lu",
+    "nine": "na"
+  },
+  "parser.HOOK_EXTRA_NOUN": {
+    "inThere": "ar",
+    "there": "er",
+    "fromThere": "ur",
+    "forThat": "or",
+    "onIt": "aer",
+    "withIt": "aor",
+    "throughThere": "uer",
+    "towardThere": "oer",
+    "outOfThere": "uar",
+    "againstThere": "uor",
+    "in": "al",
+    "amid": "am",
+    "inNamed": "an",
+    "at": "el",
+    "near": "em",
+    "atNamed": "en",
+    "from": "ul",
+    "awayFrom": "um",
+    "fromNamed": "un",
+    "for": "ol",
+    "usedBy": "om",
+    "forNamed": "on",
+    "on": "ael",
+    "over": "aem",
+    "onNamed": "aen",
+    "toward": "oel",
+    "inTheDirectionOf": "oem",
+    "towardNamed": "oen",
+    "outOf": "ual",
+    "outFromAmong": "uam",
+    "outOfNamed": "uan",
+    "through": "uel",
+    "byWayOf": "uem",
+    "throughNamed": "uen",
+    "using": "aol",
+    "by": "aom",
+    "usingNamed": "aon",
+    "against": "uol",
+    "contraryTo": "uom",
+    "againstNamed": "uon"
+  },
+  "parser.HOOK_IN_CLAUSE": {
+    "including": "al",
+    "includingOpen": "am",
+    "includingNamed": "an",
+    "rather": "ol",
+    "ratherOpen": "om",
+    "instead": "el",
+    "insteadOpen": "em",
+    "except": "ul",
+    "exceptOpen": "um",
+    "ratherNamed": "on",
+    "insteadNamed": "en",
+    "exceptNamed": "un"
+  },
+  "parser.JOIN_JOB_STANDALONE": {
+    "none": "a",
+    "noOptions": "e",
+    "no": "u",
+    "everything": "ua",
+    "anythingGoes": "ue"
+  },
+  "parser.JOIN_SERIES": {
+    "and": "a",
+    "rankMore": "o",
+    "inOrder": "ao",
+    "not": "u",
+    "everythingBut": "ua",
+    "rankLess": "uo",
+    "orExactlyOne": "e",
+    "andOr": "ae",
+    "equalRank": "oe",
+    "anythingBut": "ue"
+  },
+  "form.letterName": {
+    "labialStop": "bu",
+    "alveolarStop": "de",
+    "velarStop": "go",
+    "glottalFricative": "ha",
+    "alveolarFricative": "zu",
+    "labiodentalFricative": "ve",
+    "approximant": "ro",
+    "lateral": "la",
+    "alveolarNasal": "nu",
+    "labialNasal": "me",
+    "dentalFricative": "tho",
+    "labialGlide": "wa",
+    "palatalGlide": "yu"
+  },
+  "form.letter": {
+    "openVowel": "a",
+    "frontVowel": "e",
+    "backVowel": "o",
+    "closeVowel": "u",
+    "glottalFricative": "h",
+    "labialGlide": "w",
+    "alveolarStop": "d",
+    "palatalGlide": "y",
+    "labialStop": "b",
+    "velarStop": "g",
+    "alveolarFricative": "z",
+    "labialNasal": "m",
+    "alveolarNasal": "n",
+    "labiodentalFricative": "v",
+    "lateral": "l",
+    "approximant": "r",
+    "dentalFricative": "th",
+    "postalveolarFricative": "x"
+  },
+  "parser.LINKER_ENGLISH": {
+    "therefore": "ahom",
+    "itFollows": "ahol",
+    "however": "ezem",
+    "nevertheless": "ezel",
+    "meanwhile": "ugorom",
+    "next": "evewom",
+    "but": "ugohum",
+    "onTheContrary": "ugohul",
+    "byTheWay": "avedam"
+  },
+  "form.numberEndingMark": {
+    "abstract": "~",
+    "named": "@",
+    "resume": "="
+  },
+  "form.numberMarker": {
+    "plus": "ra",
+    "minus": "ru",
+    "rank": "ro",
+    "rankFromEnd": "ruo",
+    "label": "re",
+    "labelRank": "roe",
+    "negativeLabel": "rue",
+    "errorBound": "rua"
+  },
+  "form.numberWord": {
+    "exponentUp": "wa",
+    "exponentDown": "wu",
+    "exponentEnd": "ya",
+    "decimalPoint": "ye",
+    "percentagePoints": "yu",
+    "percent": "yo",
+    "groupSeparator": "the"
+  },
+  "form.pluralMark": {
+    "plural": "x"
+  },
+  "form.roleLetter": {
+    "subject": "z",
+    "object": "d",
+    "extraNoun": "b",
+    "verb": "v",
+    "adjective": "g",
+    "nextDescriber": "w",
+    "adverb": "h",
+    "stance": "th",
+    "joiner": "x",
+    "act": "y"
+  },
+  "parser.SPAN_ENDPOINT_KIND": {
+    "plus": "ra",
+    "minus": "ru",
+    "rank": "ro",
+    "rankFromEnd": "ruo",
+    "label": "re",
+    "labelRank": "roe",
+    "negativeLabel": "rue"
+  },
+  "parser.SPAN_VOWELS": {
+    "bothEndsIn": "oe",
+    "secondEndOut": "ue",
+    "outsideOnly": "ua",
+    "bothEndsOut": "uo",
+    "inOrder": "ao"
+  },
+  "parser.STAND_IN_CONSTRUCTIONS": {
+    "that": "a",
+    "to": "o",
+    "whether": "e",
+    "lest": "u"
+  },
+  "parser.TIME_JOINS": {
+    "never": "al",
+    "neverAsFarAsKnown": "am",
+    "always": "ual",
+    "usually": "uam",
+    "sometimes": "ar",
+    "anytime": "er",
+    "someOtherTime": "ur",
+    "preferredTime": "or"
+  },
+  "form.vowelSeries": {
+    "open": "a",
+    "front": "e",
+    "back": "o",
+    "close": "u",
+    "openBack": "ao",
+    "openFront": "ae",
+    "backFront": "oe",
+    "closeOpen": "ua",
+    "closeFront": "ue",
+    "closeBack": "uo"
+  },
+  "parser.WORD_ENDING_CONSTRUCTIONS": {
+    "concrete": "l",
+    "abstract": "m",
+    "named": "n",
+    "nameInstance": "ln",
+    "resume": "r",
+    "standInLocked": "rl",
+    "standInOpen": "rm",
+    "standInNamed": "rn",
+    "standInBack": "rth"
+  },
+  "form.wordMark": {
+    "hosted": "l",
+    "roleMarker": "w",
+    "compoundSeam": "x",
+    "reachSeam": "th",
+    "approximateSeam": "mx"
+  },
+  "form.writingMark": {
+    "nameInstance": "^@",
+    "named": "@",
+    "abstract": "~"
+  },
+  "form.writtenExponent": {
+    "exponentUp": "e",
+    "exponentDown": "e-"
+  },
+  "form.writtenMarker": {
+    "negativeLabel": "_-",
+    "errorBound": "+-",
+    "rankFromEnd": "#-",
+    "rank": "#",
+    "plus": "+",
+    "minus": "-",
+    "label": "_"
+  },
+  "form.writtenPercent": {
+    "percentagePoints": "%*",
+    "percent": "%"
+  }
+}

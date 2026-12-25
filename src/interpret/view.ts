@@ -24,6 +24,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { throughAntecedent } from "./steps.js";
 import type { Reading, Term } from "./types.js";
 import { textAccess } from "./view-told.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { onEnding } from "../forms/word-endings.js";
 
 /** A party: a log speaker key. By default a speaker key that spells a name word (`alazun`) is called by that name. */
 export type Party = string;
@@ -82,7 +84,7 @@ const RANK: Record<Access, number> = { said: 0, addressed: 1, heard: 2, saw: 3, 
 /** The speaker key that spells a name term's name word (`azozo` → `azozon`), through its antecedent; else undefined. */
 export function nameKey(term: Term): Party | undefined {
   const t = throughAntecedent(term);
-  return t.kind === "thing" ? `${t.root}n` : undefined;
+  return t.kind === "thing" ? onEnding(t.root, ENDING.named) : undefined;
 }
 
 /** The speaker key an addressee is: another speaker as is, a call's party by `calledAs` or its name word. */

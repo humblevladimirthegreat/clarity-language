@@ -4,6 +4,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { previewPhonemes, previewSpeech, toSpeech } from "./plan.js";
 
 /** The plan's tokens: a word's text, a boundary's `<tag>`, a skip's `skip:raw:reason`. */
@@ -17,7 +19,7 @@ describe("previewSpeech", () => {
   });
 
   it("expands writing number shorthand to speech CV", () => {
-    assert.deepEqual(previewSpeech("g+3").spoken, ["gragel"]);
+    assert.deepEqual(previewSpeech("g+3").spoken, [onEnding("grage", ENDING.concrete)]);
   });
 
   it("expands a writing span through expandWritingSpan", () => {

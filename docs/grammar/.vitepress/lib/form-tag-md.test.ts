@@ -5,6 +5,8 @@ import { createMarkdownRenderer } from 'vitepress'
 import { stripFormTags } from '../../../../src/forms/form-tag.ts'
 import { formTagSpans } from './form-tag-md.ts'
 
+// retie: skip
+// The tags and most of their fragments are made up, so a trade that moved a fragment would leave its tag behind.
 const SOURCE = [
   '## Can (`xa`{data-form=parser.X.can})',
   '',

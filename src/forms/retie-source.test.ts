@@ -1,0 +1,192 @@
+/** Tests for src/forms/retie-source.ts: what a trade of two endings moves in a source file, a JSON file and a text file, one case of each kind. */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { FormsMap } from "./map.js";
+import { quotesOf } from "./moved-text.js";
+import { formsRetieContext, respellWords } from "./retie.js";
+import { respellSourceForms, respellTextForms } from "./retie-source.js";
+import { memberText } from "./set-jobs.js";
+import { written, type JobTrade } from "./test-spelling.js";
+
+/** `concrete` and `named` of the word endings trade places. */
+const TRADE: JobTrade = ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"];
+/** The two endings as the tree spells them: after the trade, a word's concrete ending is `NAMED` and its named one `CONCRETE`. */
+const [CONCRETE, NAMED] = [memberText("parser.WORD_ENDING_CONSTRUCTIONS", "concrete"), memberText("parser.WORD_ENDING_CONSTRUCTIONS", "named")];
+
+const MAP: FormsMap = {
+  rev: "HEAD",
+  commit: "0".repeat(40),
+  sets: [
+    {
+      set: "parser.WORD_ENDING_CONSTRUCTIONS",
+      madeOf: { kind: "slot", slot: "ending" },
+      moved: [
+        { job: "concrete", from: CONCRETE, to: NAMED },
+        { job: "named", from: NAMED, to: CONCRETE },
+      ],
+      added: [],
+      removed: [],
+    },
+  ],
+};
+
+/** A text whose Ageben stands in `«…»`, as the tree spells it before the trade or after it. What stands outside is English or code, though it may be spelled like a word. */
+const spelled = (text: string, ...trades: readonly JobTrade[]): string => text.replace(/«([^»]*)»/g, (_, ageben: string) => written(ageben, ...trades));
+const before = (text: string): string => spelled(text);
+const after = (text: string): string => spelled(text, TRADE);
+
+/** English words that are spelled like Ageben ones, and those Ageben words as the tree spells them. */
+const HOMOGRAPHS = ["on", "an", "al", "hal", "dal"];
+const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "barrel", "global", "never", "call", "ending", "takes"];
+const ctx = formsRetieContext(MAP, new Set(ENGLISH));
+const NAMES = new Map([[before("«Azozon»"), after("«Azozol»")]]);
+
+/** Each line of a source file before the retie to the line after it, their Ageben in `«…»`. */
+const moves = (file: string, pairs: readonly (readonly [string, string])[], names = NAMES, quotes?: Parameters<typeof respellSourceForms>[4]): void => {
+  const result = respellSourceForms(pairs.map(([old]) => before(old)).join("\n"), file, ctx, names, quotes);
+  assert.deepEqual(result.text.split("\n"), pairs.map(([, next]) => after(next)));
+};
+
+describe("respellSourceForms by the kind of literal", () => {
+  it("reads a sentence whose words the old grammar reads as Ageben, though some are English words too", () => {
+    moves("src/x.ts", [
+      ['const a = "«zazozon dodozel dal vayebel.»";', 'const a = "«zazozol dodozen dan vayeben.»";'],
+      ['const b = "the first call, then the last on hold";', 'const b = "the first call, then the last on hold";'],
+    ]);
+  });
+
+  it("reads a lone word that is no English word in any file, and one spelled as English by the Ageben around it", () => {
+    const lone = 'const forms = ["«yel»", "«azozon»"];';
+    const moved = 'const forms = ["«yen»", "«azozol»"];';
+    moves("src/x.ts", [[lone, moved], ['const tone = "hal";', 'const tone = "hal";']]);
+    moves("src/x.test.ts", [
+      [lone, moved],
+      ['assert.equal(word, "«hal»");', 'assert.equal(word, "«han»");'],
+      ['assert.equal(text, "on");', 'assert.equal(text, "on");'],
+      ['assert.deepEqual(hooks("«zazozon vowurol.»"), ["«on»"]);', 'assert.deepEqual(hooks("«zazozol vowuron.»"), ["«ol»"]);'],
+      ['log("warn", "«zazozon vowurol.»");', 'log("warn", "«zazozol vowuron.»");'],
+    ]);
+  });
+
+  it("leaves a job spelled as a hook is, an HTML tag and a setting", () => {
+    moves("src/grammar/x.ts", [['const row = { jobs: ["on", "in"], accept: ["«zazozon vowurol.»"] };', 'const row = { jobs: ["on", "in"], accept: ["«zazozol vowuron.»"] };']]);
+    moves("scripts/x.ts", [
+      ['const list = el("ul");', 'const list = el("ul");'],
+      ["const text = `\\`${a}\\` on \\`${b}\\``;", "const text = `\\`${a}\\` on \\`${b}\\``;"],
+    ]);
+  });
+
+  it("moves a name in a gloss, and the Ageben words a text of another kind quotes", () => {
+    moves("src/x.test.ts", [
+      ['const gloss = "z-«Azozon» | v-walk";', 'const gloss = "z-«Azozol» | v-walk";'],
+      ['const row = "Asserted | «azozon» | «zwuzel»→«zazozon»";', 'const row = "Asserted | «azozol» | «zwuzen»→«zazozol»";'],
+      ['const at = "page.md#before-barl";', 'const at = "page.md#before-barl";'],
+    ]);
+  });
+
+  it("moves a row's quote with its page", () => {
+    const quotes = quotesOf([
+      {
+        before: before(`Closed **\`-${CONCRETE}\`{data-form=x.y}** says that\n*«Azozon»* is listed.`),
+        after: after(`Closed **\`-${NAMED}\`{data-form=x.y}** says that\n*«Azozol»* is listed.`),
+      },
+    ]);
+    const cite = (quote: string) => `const cite = { anchor: "page.md#list", quote: "${quote}" };`;
+    moves("src/grammar/x.ts", [[cite(`Closed \`-${CONCRETE}\` says that *«Azozon»* is`), cite(`Closed \`-${NAMED}\` says that *«Azozol»* is`)]], new Map(), {
+      page: (page, quote) => (page === "page.md" ? quotes(quote) : undefined),
+      message: () => undefined,
+    });
+  });
+
+  it("moves the bare endings of a row's message, and a test's pattern on that message", () => {
+    const row = before(`const row = { message: "takes -${CONCRETE} / -m / -r, never the call ending -${NAMED} (\`«yel»\`)" };`);
+    const { text, messages } = respellSourceForms(row, "src/grammar/x.ts", ctx);
+    assert.equal(text, after(`const row = { message: "takes -${NAMED} / -m / -r, never the call ending -${CONCRETE} (\`«yen»\`)" };`));
+    const quotes = { page: () => undefined, message: quotesOf(messages) };
+    moves("src/x.test.ts", [
+      [`assert.throws(read, /never the call ending -${NAMED}/);`, `assert.throws(read, /never the call ending -${CONCRETE}/);`],
+      ['run("ls", "-l");', 'run("ls", "-l");'],
+    ], NAMES, quotes);
+  });
+
+  it("moves the words of a truth rule's pattern, one inside an aside alone, and the ending a gap gives its word", () => {
+    moves("src/grammar/x.ts", [
+      ['const a = { says: "{A} {P} «hual»." };', 'const a = { says: "{A} {P} «huan»." };'],
+      ['const b = { says: "{A} {P} th(«yel» {B} {Q})." };', 'const b = { says: "{A} {P} th(«yen» {B} {Q})." };'],
+      ['const c = { says: "{A} {P:v:«thul»}." };', 'const c = { says: "{A} {P:v:«thun»}." };'],
+      [`const d = { says: "{B:x} {A:z:${NAMED}} {K:z:r}." };`, `const d = { says: "{B:x} {A:z:${CONCRETE}} {K:z:r}." };`],
+    ]);
+  });
+
+  it("moves a heading id with the heading that a literal of the file holds", () => {
+    moves("src/x.test.ts", [
+      ['const ids = pageIds("## Rather (`«uel»`)");', 'const ids = pageIds("## Rather (`«uen»`)");'],
+      ['assert.deepEqual(ids, ["rather-«uel»"]);', 'assert.deepEqual(ids, ["rather-«uen»"]);'],
+    ]);
+  });
+
+  it("reads a word that a text writes marks against, a number word, and the words a test's message quotes", () => {
+    moves("src/x.test.ts", [
+      ['const a = "«azozon: zazozon vowurol.»";', 'const a = "«azozol: zazozol vowuron.»";'],
+      ['const b = `["«zazozon dezahol.»"]`;', 'const b = `["«zazozol dezahon.»"]`;'],
+      ['const c = ["g+3", "«gragel»"];', 'const c = ["g+3", "«gragen»"];'],
+      [
+        `assert.match(report, /\`«zazozon vowurol»\\.\`: no word «dezahol», ends in \`-${CONCRETE}\`/);`,
+        `assert.match(report, /\`«zazozol vowuron»\\.\`: no word «dezahon», ends in \`-${NAMED}\`/);`,
+      ],
+    ]);
+  });
+
+  it("moves an ending alone in a test by the word beside it, and leaves any other letter", () => {
+    moves("src/x.test.ts", [
+      [`const a = tag("«zwal»", "${CONCRETE}");`, `const a = tag("«zwan»", "${NAMED}");`],
+      [`const b = { raw: "«zazozon»", ending: "${NAMED}" };`, `const b = { raw: "«zazozol»", ending: "${CONCRETE}" };`],
+      [`const c = lookup("bank", "${NAMED}");`, `const c = lookup("bank", "${NAMED}");`],
+    ]);
+    moves("src/x.ts", [[`const a = tag("«zwal»", "${CONCRETE}");`, `const a = tag("«zwan»", "${CONCRETE}");`]]);
+  });
+
+  it("moves a hook spelled as English where the file writes other Ageben words", () => {
+    moves("src/x.test.ts", [
+      ['check(hook("«ul»"), hook("«on»"));', 'check(hook("«un»"), hook("«ol»"));'],
+      ['const cell = { spelling: "«yel»" };', 'const cell = { spelling: "«yen»" };'],
+      ['found.some((one) => one.spelling === "«on»");', 'found.some((one) => one.spelling === "«ol»");'],
+      ['emitter("on");', 'emitter("on");'],
+    ]);
+  });
+
+  it("moves a test's object key that is an Ageben word, with what reads it, and leaves a field's name", () => {
+    moves("src/x.test.ts", [
+      ['const gifts = { «azozon»: ["book"], rel: "in" };', 'const gifts = { «azozol»: ["book"], rel: "in" };'],
+      ["assert.equal(gifts.«azozon», gifts.rel);", "assert.equal(gifts.«azozol», gifts.rel);"],
+    ]);
+    const field = before("const gifts = { «azozon»: 1 };");
+    moves("src/x.ts", [[field, field]]);
+  });
+
+  it("moves a name in JSON, and leaves a key and a function's name", () => {
+    moves("src/x.json", [['{ "application": "«azozon»", "functions": { "burn": { "tool": "eval" } } }', '{ "application": "«azozol»", "functions": { "burn": { "tool": "eval" } } }']]);
+  });
+});
+
+describe("a word with more than its last ending to move", () => {
+  it("moves a name slot's ending, a holder's host with its anchor, and the words before a hosted payload", () => {
+    assert.equal(respellWords(before(`«zSELFn vowurol.» SELFxa${NAMED}.`), ctx), after(`«zSELFl vowuron.» SELFxa${CONCRETE}.`));
+    assert.equal(respellWords(before("«zahelan thebalazozon theyomazozon vudurul.»"), ctx), after("«zahelal thebanazozol theyomazozol vudurun.»"));
+    moves("a.test.ts", [['const a = "«zazozon dual gwedovonal bl<src> varuyol.»";', 'const a = "«zazozol duan gwedovonan bl<src> varuyon.»";']]);
+  });
+});
+
+describe("respellTextForms", () => {
+  it("moves a pack's glosses by their names, and a TSV's Ageben cell by its words", () => {
+    const { text } = respellTextForms(before("z-«Azozon» | v-walk\n= «Azozon» walks.\n«Azozon» walks.\t«zazozon vowurol.»\n"), ctx, NAMES);
+    assert.equal(text, after("z-«Azozol» | v-walk\n= «Azozol» walks.\n«Azozol» walks.\t«zazozol vowuron.»\n"));
+  });
+
+  it("moves a JSON form with the sentence of its object that uses it, and a hook alone in backticks", () => {
+    const alone = before('{ "form": "«on»" }');
+    const { text } = respellSourceForms(before(`[{ "row": "\`«on» …\`", "form": "«on»", "sentence": "«on zalazun vowurol.»", "spellings": ["«on»"] }, ${alone}]`), "items.json", ctx, NAMES);
+    assert.equal(text, after(`[{ "row": "\`«ol» …\`", "form": "«ol»", "sentence": "«ol zalazul vowuron.»", "spellings": ["«ol»"] }, ${alone}]`));
+  });
+});

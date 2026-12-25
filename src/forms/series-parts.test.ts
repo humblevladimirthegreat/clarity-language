@@ -4,6 +4,8 @@ import { describe, it } from "node:test";
 import { jobOfParts, PARTS_SETS, partsOf, stemParts } from "./series-parts.js";
 import { membersByJob, defaultFormInventory, movedFormInventory } from "./inventory.js";
 import { spellingMoves } from "./spelling.js";
+import { onEnding } from "./word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
 import { pronounParts, pronounRoot } from "../parse/pronoun-parts.js";
 
@@ -18,11 +20,12 @@ describe("the parts of the closed words", () => {
 
   it("reads a stem, an ending and a plural mark as the inventory spells them", () => {
     const tree = defaultFormInventory();
-    assert.deepEqual(stemParts("uwenx", tree), { stem: "uwe", ending: "named", plural: true });
-    assert.deepEqual(stemParts("evum", tree), { stem: "evu", ending: "abstract", plural: false });
-    assert.deepEqual(["azozorl", "uwe", "l"].map((form) => stemParts(form, tree)), [undefined, undefined, undefined], "a composed ending is no closed word's, and a stem and an ending are both there");
-    const traded = movedFormInventory(tree, "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([["l", "n"], ["n", "l"]]), "traded");
-    assert.deepEqual(stemParts("uwenx", traded), { stem: "uwe", ending: "concrete", plural: true });
+    const [concrete, named, locked] = [ENDING.concrete, ENDING.named, ENDING.standInLocked].map((ending) => onEnding("", ending)) as [string, string, string];
+    assert.deepEqual(stemParts(`uwe${named}x`, tree), { stem: "uwe", ending: "named", plural: true });
+    assert.deepEqual(stemParts(onEnding("evu", ENDING.abstract), tree), { stem: "evu", ending: "abstract", plural: false });
+    assert.deepEqual([`azozo${locked}`, "uwe", concrete].map((form) => stemParts(form, tree)), [undefined, undefined, undefined], "a composed ending is no closed word's, and a stem and an ending are both there");
+    const traded = movedFormInventory(tree, "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([[concrete, named], [named, concrete]]), "traded");
+    assert.deepEqual(stemParts(`uwe${named}x`, traded), { stem: "uwe", ending: "concrete", plural: true });
   });
 
   it("gives a pronoun's root, ending and plural by its job, its root as the lexicon being read spells it", () => {
