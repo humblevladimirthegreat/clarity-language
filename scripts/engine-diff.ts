@@ -487,6 +487,12 @@ const cli = defineCli({
       value: "REF",
       help: "with --diff: compare with the record of the commit REF names instead (found or computed as for any base)",
     },
+    "base-only": {
+      type: "boolean",
+      help:
+        "with --diff: find or compute the base's record, print the line naming it, and stop before running the engines, so\n" +
+        "a later --diff here need not compute it",
+    },
     only: {
       type: "string",
       value: "KINDS",
@@ -526,7 +532,7 @@ const cli = defineCli({
     },
   },
   exits: {
-    0: "the record saved or reused, the diff found no difference, or --wait ended",
+    0: "the record saved or reused, the diff found no difference, --base-only settled the base, or --wait ended",
     1: ["--diff found a difference", "--forms: the candidate breaks a check before the build, is not buildable, or fails"],
     2: ["a bad argument (a --base git cannot resolve included)", "--diff's base compute failed"],
   },
@@ -639,6 +645,7 @@ async function main(): Promise<void> {
   if (!save && !diff) cli.refuse("give --save, --diff, --forms or --wait");
   if (reuse && (!save || diff)) cli.refuse("--reuse goes with --save, and not with --diff");
   if (flags.base !== undefined && !diff) cli.refuse("--base goes with --diff");
+  if (flags["base-only"] && (!diff || save)) cli.refuse("--base-only goes with --diff, and not with --save");
   const named = flags.base === undefined ? undefined : { ref: flags.base, sha: resolveBase(flags.base) };
   const kinds = parseOnly(flags.only);
   const jobs = parseJobs(flags.jobs, defaultJobs());
@@ -666,6 +673,10 @@ async function main(): Promise<void> {
   // The guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
   guardJob("npm run engine-diff");
   await holdHarnessLock(ROOT, "engine-diff");
+  if (flags["base-only"]) {
+    console.log((await settleBase(named, kinds, tree.head)).line);
+    return;
+  }
   // Under the harness lock and before the heavy lock, --diff settles on its base once (a compute there holds no
   // heavy lock while it waits); the re-runs under the heavy lock read it from BASE_ENV.
   if (diff && !process.env[BASE_ENV]) process.env[BASE_ENV] = JSON.stringify(await settleBase(named, kinds, tree.head));
