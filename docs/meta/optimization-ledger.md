@@ -14681,3 +14681,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /truth-check -- [^;&|]*--sentences/` or `bash /scratch\/pairs(?:run\.ts|\.sh)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `278751bda`, `tips-from_forms-trade-source-text.md` #1
+- **Cause:** in `forms-trade-source-text` P3 five leaf calls after turns of over 5 minutes wrote the whole context again (1.18M weighted where about 150k would do): three ran `engine-diff` at the 600000 ms the edit-time warning told every reader to use, against `worker.md` and OPT-221, and two sent several runs in one message, whose turn lasted their sum (high confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `engine-diff` warning's `leafText`: 175000 ms and a bounded `--wait` for a subagent other than a phase owner), `scripts/hooks/guard-wait-loop.mjs` (its reason says the same), `.claude/agents/worker.md` (a long check goes alone in its message), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/hooks/guard-wait-loop.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 1.0M weighted tokens per run whose leaves run `engine-diff` or several checks in one message
+- **Watch:** leaves that run `engine-diff -- --diff`: whether the call has 175000 ms and the wait stays in calls of at most 170 s; leaves with a `long-turn` fire: whether a message held several test runs, and how many calls wrote the whole context again
+- **Harm:** a leaf that loses a moved `engine-diff`'s result, starts it a second time, or polls it in many small turns that cost more than one rewrite
+- **Probe:** `worker: bash /engine-diff -- --diff/` or `hook long-turn`
+- **Status:** trial
+- **Runs:**
