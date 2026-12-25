@@ -13607,7 +13607,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and workers that edit `src/interpret/` or `src/truth-check/`: whether they run the named tests before a cluster's first scoped check, and whether a scoped check or full `verify` still fails on one of them
 - **Harm:** the named tests run after every small edit, or in place of the scoped check
 - **Probe:** `phase-owner: edit src/interpret/*.ts` or `worker: edit src/interpret/*.ts` or `phase-owner: edit src/truth-check/*.ts`
-- **Status:** trial
+- **Status:** superseded by OPT-213
 - **Runs:**
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
   - claims-match-sentences 2026-12-24: not exercised, probe matched nothing
@@ -13723,5 +13723,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `sweep -- --diff`: whether it runs in the background beside another wait with its output in a file, whether a phase after the first compares with `--base HEAD` once per cluster, and whether the landing still compares with the fork
 - **Harm:** an engine edit made while the sweep reads the tree, a sweep started before the code was final and run again, a turn ended before its result is collected, or a right answer lost across clusters that no diff showed before the landing
 - **Probe:** `phase-owner: bash /sweep -- --diff/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-213 Name the word test, the inventory lint and the solved claims at an interpreter edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `7d9638303`, `tips-from_solver-wrong-answers.md` #6
+- **Cause:** replaces OPT-204, whose warning named none of the three: in `solver-wrong-answers` P1's full `verify` failed on `word-test.test.ts` and `claims-solved.test.ts` and ran again (4.4 min), and P6's and P8's failed only on `lint inventory sides` (P8 ran it again, 3.6 min); about 8 critical-path minutes and 120k weighted tokens (high confidence on the cause)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `interpret-tests` warning: `word-test.test.ts` among the named tests, `lint:inventory-sides` before each commit, `claims-solved.test.ts` once before the full `verify`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 8 critical-path minutes and 120k weighted tokens per run of several phases that change the solver
+- **Watch:** owners and workers that edit `src/interpret/` or `src/truth-check/`: whether they run the named tests and the lint before a cluster's first scoped check and its commit, and whether a scoped check or full `verify` still fails on one of them
+- **Harm:** the named tests run after every small edit, or in place of the scoped check, or `claims-solved.test.ts` run more than once a phase with nothing failing
+- **Probe:** `phase-owner: edit src/interpret/*.ts`
 - **Status:** trial
 - **Runs:**
