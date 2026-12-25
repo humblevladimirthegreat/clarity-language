@@ -23,6 +23,8 @@ import { isPhrase, readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { cycleOf, tradedMembers } from "./drill-sets.js";
 import { drillContext, tradedTables } from "./drill.js";
+import { memberText } from "./set-jobs.js";
+import { written } from "./test-spelling.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not this file's time.
 before(warmRealizer);
@@ -73,7 +75,7 @@ async function values(text: string, tables: ClassifyTables): Promise<Values> {
   };
 }
 
-/** Each traded set, its texts, and the stages at which the traded inventory reads them otherwise than the default. */
+/** Each traded set, its texts as `written` reads them, and the stages at which the traded inventory reads them otherwise than the default. */
 const CASES = [
   // An act-word set: `yel` and `yal` trade jobs, so the question reads as a statement.
   { set: "closed.turn", texts: ["yel zazozon vowurol.", "yal zazozon vowurol."], differ: ["parse", "realize", "solve"] },
@@ -82,7 +84,7 @@ const CASES = [
   { set: "overlay.evidential", texts: ["zazozon thevum zol gelazem.", "zanal thebam zuol gagebem."], differ: ["parse", "realize"] },
   // The role letters /z/ and /d/: every root word is spelled otherwise, and the traded inventory realizes the roots
   // first, so a root form one tables object's gloss index filled and another read would show.
-  { set: "form.roleLetter", cycle: ["z", "d"], texts: ["zazozon dohahal vayebel."], differ: ["parse", "read", "realize"] },
+  { set: "form.roleLetter", cycle: [memberText("form.roleLetter", "subject"), memberText("form.roleLetter", "object")], texts: ["zazozon dohahal vayebel."], differ: ["parse", "read", "realize"] },
 ] as const satisfies readonly { set: string; cycle?: readonly [string, string]; texts: readonly string[]; differ: readonly Stage[] }[];
 
 type Run = { set: string; text: string; traded: ClassifyTables; differ: readonly Stage[] };
@@ -100,11 +102,11 @@ describe("two inventories in one process", () => {
   const first = new Map<string, { default: Values; traded: Values }>();
 
   before(async () => {
-    const ctx = drillContext(CASES.flatMap((c) => c.texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 }))));
+    const ctx = drillContext(CASES.flatMap((c) => c.texts.map((text, i) => ({ kind: "doc" as const, text: written(text), page: "p.md", line: i + 1 }))));
     defaults = ctx.tables;
     for (const c of CASES) {
       const traded = tradedTables(c.set, caseCycle(c, ctx), ctx);
-      for (const text of c.texts) runs.push({ set: c.set, text, traded, differ: c.differ });
+      for (const text of c.texts) runs.push({ set: c.set, text: written(text), traded, differ: c.differ });
     }
     // The act-word set's texts run under the default first, the overlay and role-letter sets' under the traded one first.
     for (const run of runs) {
