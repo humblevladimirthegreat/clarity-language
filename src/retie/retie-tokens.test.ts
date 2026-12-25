@@ -1,3 +1,5 @@
+// The closed-form retie reads this folder; left as written, since `written` spells each text as the tree does.
+// retie: skip
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -16,6 +18,7 @@ import {
 import { rewriteSourceLiterals, sourceLiterals } from "./source.js";
 import { retieCore, rewriteParsedWord } from "./rebuild.js";
 import { parseWord } from "../forms/word.js";
+import { written } from "../forms/test-spelling.js";
 import { followPairs, followProse } from "./follow.js";
 import { lineIndex, lineNumberAt, peelChunk } from "./tokens.js";
 import { retieTables as bridgeTables } from "./tables.js";
@@ -25,15 +28,29 @@ function mapOf(...pairs: [string, string][]): Map<string, string> {
   return new Map(pairs);
 }
 
+/** The English (and the language's name) in the texts below that is spelled like an Ageben word. */
+const ENGLISH = new Set(["ageben", "an", "bagel", "even", "on", "run", "then"]);
+
+/**
+ * A text of Ageben, English and marks as the tree spells it. Its words are respelled apart from the marks round them, since
+ * `written` leaves a word it cannot reach (in a comment, in quoted code, after a tone mark), and together, so that a
+ * resume follows its antecedent.
+ */
+function spelled(text: string): string {
+  const isAgeben = (word: string) => !ENGLISH.has(word);
+  const words = written((text.match(/[A-Za-z]+/g) ?? []).filter(isAgeben).join(" ")).split(" ");
+  return text.replace(/[A-Za-z]+/g, (word) => (isAgeben(word) ? words.shift()! : word));
+}
+
 type RewriteOptions = Parameters<typeof rewriteMarkdown>[3];
 /** A row of `rewriteMarkdown` text cases: label, input, map, expected text (the input when omitted), options. */
 type MarkdownRow = [label: string, input: string, map: Map<string, string>, expected?: string | undefined, options?: RewriteOptions];
 
-/** Each row's label beside the text `rewriteMarkdown` gives, against the label beside the expected text. */
+/** Each row's label beside the text `rewriteMarkdown` gives, against the label beside the expected text, both as the tree spells them. */
 function assertMarkdownRows(rows: MarkdownRow[]): void {
   assert.deepEqual(
-    rows.map(([label, input, map, , options]) => [label, rewriteMarkdown(input, map, undefined, options).text]),
-    rows.map(([label, input, , expected]) => [label, expected ?? input]),
+    rows.map(([label, input, map, , options]) => [label, rewriteMarkdown(spelled(input), map, undefined, options).text]),
+    rows.map(([label, input, , expected]) => [label, spelled(expected ?? input)]),
   );
 }
 
@@ -62,7 +79,7 @@ describe("retie map", () => {
 describe("retieCore", () => {
   it("rewrites Ageben tokens and leaves English substrings, join markers and revisers", () => {
     const english = mapOf(["he", "ehere"], ["ev", "edegu"], ["odo", "adoro"]);
-    const markers = mapOf(["al", "xxxx"], ["a", "e"]);
+    const markers = mapOf([written("al"), "xxxx"], ["a", "e"]);
     const cases: [core: string, map: Map<string, string>, expected: string | null][] = [
       ["the", english, null],
       ["level", english, null],
@@ -85,8 +102,8 @@ describe("retieCore", () => {
       ["dodogarm", mapOf(["odoga", "awozo"]), "dawozorm"],
     ];
     assert.deepEqual(
-      cases.map(([core, map]) => [core, retieCore(core, map)]),
-      cases.map(([core, , expected]) => [core, expected]),
+      cases.map(([core, map]) => [core, retieCore(written(core), map)]),
+      cases.map(([core, , expected]) => [core, expected && written(expected)]),
     );
   });
 });
@@ -102,8 +119,8 @@ describe("peelChunk", () => {
       ["d<sushi>", { prefix: "", core: "d<sushi>", suffix: "" }],
     ];
     assert.deepEqual(
-      cases.map(([chunk]) => [chunk, peelChunk(chunk)]),
-      cases,
+      cases.map(([chunk]) => [chunk, peelChunk(spelled(chunk))]),
+      cases.map(([chunk, peeled]) => [chunk, { ...peeled, core: spelled(peeled.core) }]),
     );
   });
 });
@@ -111,7 +128,9 @@ describe("peelChunk", () => {
 describe("rewriteParsedWord", () => {
   it("rebuilds content and x families, hook prefixes and hook-compound stems, and emotion tails", () => {
     const families = mapOf(["azawa", "ululo"], ["uzuzu", "azaza"], ["olove", "eleve"]);
-    const hooks = mapOf(["avuvu", "ababa"], ["awala", "obobo"]);
+    // A hook compound's left root is one the lexicon has, or `written` reads the stem as a root.
+    const { swan } = CLOSED;
+    const hooks = mapOf(["avuvu", "ababa"], [swan, "obobo"]);
     const cases: [word: string, map: Map<string, string>, expected: string][] = [
       ["zazawan", families, "zululon"],
       ["zuzuzuxogoven", families, "zazazaxogoven"],
@@ -120,30 +139,31 @@ describe("rewriteParsedWord", () => {
       ["zazawanx", families, "zululonx"],
       ["guexavuvul", hooks, "guexababal"],
       ["guemxavuvuthel", hooks, "guemxababathel"],
-      ["guexawalalul", hooks, "guexobobolul"],
+      [`guex${swan}lul`, hooks, "guexobobolul"],
       ["wonathumer", mapOf(["ona", "ibibi"]), "wibibithumer"],
     ];
     assert.deepEqual(
-      cases.map(([word, map]) => [word, rewriteParsedWord(parseWord(word), map)]),
-      cases.map(([word, , expected]) => [word, expected]),
+      cases.map(([word, map]) => [word, rewriteParsedWord(parseWord(written(word)), map)]),
+      cases.map(([word, , expected]) => [word, written(expected)]),
     );
   });
 });
 
 describe("rewriteMarkdown", () => {
   it("names each change with the whole form, a cite's brackets included", () => {
-    const { text, changes } = rewriteMarkdown("the level ahead of whatever sees `thuhunum` and **`adoro`**.", mapOf(["uhunu", "uvuvu"], ["adoro", "badoro"]));
+    const page = spelled("the level ahead of whatever sees `thuhunum` and **`adoro`**.");
+    const { text, changes } = rewriteMarkdown(page, mapOf(["uhunu", "uvuvu"], ["adoro", "badoro"]));
     assert.deepEqual(
       { text, changes },
       {
-        text: "the level ahead of whatever sees `thuvuvum` and **`badoro`**.",
+        text: spelled("the level ahead of whatever sees `thuvuvum` and **`badoro`**."),
         changes: [
-          { from: "thuhunum", to: "thuvuvum", index: 34 },
-          { from: "adoro", to: "badoro", index: 51 },
+          { from: written("thuhunum"), to: written("thuvuvum"), index: 34 },
+          { from: "adoro", to: "badoro", index: page.indexOf("adoro") },
         ],
       },
     );
-    assert.deepEqual(rewriteMarkdown("see `d[azawan]` please", mapOf(["azawa", "ululo"])).changes, [{ from: "d[azawan]", to: "d[ululon]", index: 5 }]);
+    assert.deepEqual(rewriteMarkdown(spelled("see `d[azawan]` please"), mapOf(["azawa", "ululo"])).changes, [{ from: spelled("d[azawan]"), to: spelled("d[ululon]"), index: 5 }]);
   });
 
   it("reties code spans, cites, fences and summaries, never link targets or other comments", () => {
@@ -207,11 +227,12 @@ describe("rewriteMarkdown", () => {
     const swan = mapOf(["azawa", "ululo"]);
     const told = [...loadDefaultTables().overlays.values()].find((row) => row.gloss === "REPORTED.weak" && row.pos === "th")!;
     const toldRoot = told.senseForm.slice(0, -1);
+    const { swan: host } = CLOSED;
     assertMarkdownRows([
       ["same span", "`zazawan vawalal. zazawar vayul.`", swan, "`zululon vawalal. zululor vayul.`"],
       ["antecedent in another span", "named `zuhubun` then `zuhubur`.", mapOf(["uhubu", "edeme"]), "named `zedemen` then `zedemer`."],
       ["verb resume", "`zululon velebel. zazawan veleber.`", mapOf(["elebe", "ababa"]), "`zululon vababal. zazawan vababar.`"],
-      ["hook-compound resume", "`zazawan vowogalal. zalahen vowogalar.`", mapOf(["owoga", "ababa"]), "`zazawan vababalal. zalahen vababalar.`"],
+      ["hook-compound resume", `\`zazawan v${host}lal. zalahen v${host}lar.\``, mapOf([host, "ababa"]), "`zazawan vababalal. zalahen vababalar.`"],
       ["resume in a writing-span payload", "`zazawan th(zazawar vawalal) vawalal.`", swan, "`zululon th(zululor vawalal) vawalal.`"],
       ["role pointer", "`zazawan vawalal. zwuzer vayul.`", swan, "`zululon vawalal. zwuzer vayul.`"],
       [
@@ -233,6 +254,10 @@ describe("rewriteMarkdown", () => {
 
   it("reties by span class: tone marks, text fences, fragments, templates, HTML code, compounds and overlays", () => {
     const map = mapOf(["azawa", "ululo"], ["obono", "abaga"]);
+    const { swan: host } = CLOSED;
+    // The map's key and value for a hook compound: its stem less the last letter.
+    const mapped = (stem: string) => written(`v${stem}`).slice(1, -1);
+    const [using, by] = [mapped(`${host}laol`), mapped(`${host}lael`)];
     assertMarkdownRows([
       ["tone marks", "`!zazawan vawalal.` `&zazawan` `;zazawan vayul.`", map, "`!zululon vawalal.` `&zululon` `;zululon vayul.`"],
       [
@@ -252,12 +277,12 @@ describe("rewriteMarkdown", () => {
       ["template around placeholders", "`zazawan VERB.`", map, "`zululon VERB.`"],
       ["HTML code body in an agent summary, and the code before it", "<!-- Agent summary: `zazawan` then <code>zazawan d[ x ]</code> -->", map, "<!-- Agent summary: `zululon` then <code>zululon d[ x ]</code> -->"],
       ["HTML code body", "see <code>zazawan d&lt;sushi&gt;</code> here", map, "see <code>zululon d&lt;sushi&gt;</code> here"],
-      ["fused hook compound host", "`zazawan dazadol vawalalul.`", mapOf(["awala", "obobo"]), "`zazawan dazadol vobobolul.`"],
-      ["hook compound whose hook the map moves", "`zazawan dazadol vawalalaol.`", mapOf(["awalalao", "awalalae"], ["awalalae", "awalalao"]), "`zazawan dazadol vawalalael.`"],
+      ["fused hook compound host", `\`zazawan dazadol v${host}lul.\``, mapOf([host, "obobo"]), "`zazawan dazadol vobobolul.`"],
+      ["hook compound whose hook the map moves", `\`zazawan dazadol v${host}laol.\``, mapOf([using, by], [by, using]), `\`zazawan dazadol v${host}lael.\``],
       ["markdown fence as a page", "```markdown\n> `zazawan vawalal.`\n```\n", map, "```markdown\n> `zululon vawalal.`\n```\n"],
       ["emphasised Ageben sentence in prose", "> 🔊 *zazawan vawalal.*", map, "> 🔊 *zululon vawalal.*"],
       ["overlay spelling through its root", "`thalodom`", mapOf(["alodo", "ibibi"]), "`thibibim`"],
-      ["viewpoint lateral read as an emotion shape", "`zobodal gewezathamun.`", mapOf(["amu", "ibibi"]), "`zobodal gewezathibibin.`"],
+      ["viewpoint lateral read as an emotion shape", "`zobodal gewezathamun.`", mapOf(["amu", "ababa"]), "`zobodal gewezathababan.`"],
     ]);
   });
 
@@ -311,7 +336,7 @@ describe("rewriteMarkdown", () => {
           ],
         },
       ],
-      ["`zazawan means swan`", map, { text: "`zululon means swan`", reviews: [{ text: "zazawan means swan", index: 1, reason: MIXES }] }],
+      ["`zazawan means swan`", map, { text: "`zululon means swan`", reviews: [{ text: spelled("zazawan means swan"), index: 1, reason: MIXES }] }],
       [
         "Over *there* and here, `zazawan` walks.\n",
         mapOf(["ere", "ule"], ["azawa", "ezewe"]),
@@ -321,10 +346,10 @@ describe("rewriteMarkdown", () => {
     ];
     assert.deepEqual(
       cases.map(([input, rowMap, , options]) => {
-        const { text, reviews } = rewriteMarkdown(input, rowMap, undefined, options);
+        const { text, reviews } = rewriteMarkdown(spelled(input), rowMap, undefined, options);
         return { text, reviews };
       }),
-      cases.map(([, , expected]) => expected),
+      cases.map(([, , { text, reviews }]) => ({ text: spelled(text), reviews })),
     );
   });
 });
@@ -335,7 +360,7 @@ describe("verifyRetiedSpans", () => {
     // Live roots through CLOSED (src/retie/ is never retied): swan moves to lion's spelling.
     const live = mapOf([CLOSED.swan, CLOSED.lion]);
     const { swan, walk, wave, lion } = CLOSED;
-    const span = (before: string, after: string) => ({ before, after, index: 0, cls: "sentence" });
+    const span = (before: string, after: string) => ({ before: spelled(before), after: spelled(after), index: 0, cls: "sentence" });
     const bridged = mapOf(["azawa", "obobo"]);
     const tree = mapOf(["obo", "azava"]);
     const walkMoved = mapOf([walk, "ububu"]);
@@ -343,8 +368,8 @@ describe("verifyRetiedSpans", () => {
     // Before the retie the speaker row was spelled `ululo`.
     const self = mapOf(["ululo", speaker]);
     const cases: [label: string, run: () => ReturnType<typeof verifyRetiedSpans>, expected: { level: string; detail: string }[]][] = [
-      ["bridged old and new spellings", () => verifyRetiedSpans(rewriteMarkdown("`zazawan vawalal.`", bridged).spans, bridged, bridgeTables(bridged)), []],
-      ["clean retie with a respelled resume", () => verifyRetiedSpans(rewriteMarkdown(`\`z${swan}n v${walk}l. z${swan}r v${wave}l.\``, live).spans, live, tables), []],
+      ["bridged old and new spellings", () => verifyRetiedSpans(rewriteMarkdown(spelled("`zazawan vawalal.`"), bridged).spans, bridged, bridgeTables(bridged)), []],
+      ["clean retie with a respelled resume", () => verifyRetiedSpans(rewriteMarkdown(spelled(`\`z${swan}n v${walk}l. z${swan}r v${wave}l.\``), live).spans, live, tables), []],
       ["SELF slot", () => verifyRetiedSpans([span("zSELFn vowogal.", "zSELFn vowogal.")], self, bridgeTables(self)), []],
       [
         "change the map does not make",
@@ -370,12 +395,12 @@ describe("verifyRetiedSpans", () => {
       [
         "resume left on the old root",
         () => verifyRetiedSpans([span(`z${swan}n v${walk}l xan z${lion}n v${walk}r.`, `z${swan}n vububul xan z${lion}n v${walk}r.`)], walkMoved, bridgeTables(walkMoved)),
-        [{ level: "blocking", detail: `resume v${walk}r binds nothing, expected ububu` }],
+        [{ level: "blocking", detail: `resume ${written(`v${walk}r`)} binds nothing, expected ububu` }],
       ],
       [
         "span left unretied that still reads a moved root",
-        () => verifyRetiedSpans([span("zobodal gewezathamun.", "zobodal gewezathamun.")], mapOf(["amu", "ibibi"]), tables),
-        [{ level: "blocking", detail: "left unretied, but it reads root amu (now ibibi)" }],
+        () => verifyRetiedSpans([span("zobodal gewezathamun.", "zobodal gewezathamun.")], mapOf(["amu", "ababa"]), tables),
+        [{ level: "blocking", detail: "left unretied, but it reads root amu (now ababa)" }],
       ],
     ];
     assert.deepEqual(
@@ -443,12 +468,12 @@ describe("source literals", () => {
   const named = {
     map: mapOf(["azawa", "ululo"], ["agala", "agaza"]),
     tables,
-    follow: { names: new Map([["Azawan", "Ululon"]]), words: new Map() },
+    follow: { names: new Map([[written("Azawan"), written("Ululon")]]), words: new Map() },
     english: new Set(["one", "the"]),
     currentRoots: new Set(["ululo", "agaza"]),
   };
   // The English frequency list has single letters and some hooks.
-  const hooks = { map: mapOf(["azawa", "ululo"], ["ema", "ibibi"]), tables, follow: empty, english: new Set(["b", "ol", "the"]), currentRoots: new Set(["ululo", "ibibi"]) };
+  const hooks = { map: mapOf(["azawa", "ululo"], ["ema", "ibibi"]), tables, follow: empty, english: new Set(["b", written("ol"), "the"]), currentRoots: new Set(["ululo", "ibibi"]) };
   const ctxOf = (map: Map<string, string>) => ({ map, tables, follow: empty, english: new Set(["one", "the", "unused", "root", "use", "here"]), currentRoots: new Set<string>() });
   const lexicon = { map: mapOf(["abede", "abode"], ["ovo", "ovu"], ["eha", "ehu"]), tables, follow: empty, english: new Set(["unused", "root", "use", "here"]), currentRoots: new Set<string>() };
   const fixtures = {
@@ -467,7 +492,7 @@ describe("source literals", () => {
     const xMap = mapOf(["azawa", "ozoze"], ["eweza", "elege"], ["uzuhe", "uzudo"], ["agave", "oguda"], ["edehe", "edada"]);
     const bridged = bridgeTables(xMap);
     const xCtx = { map: xMap, tables: bridged.old, current: bridged.current, follow: empty, english: new Set<string>(), currentRoots: new Set<string>() };
-    const ululon = { map: mapOf(["ululo", "alahe"]), tables, follow: { names: new Map([["Ululon", "Alahen"]]), words: new Map() }, english: new Set<string>(), currentRoots: new Set<string>() };
+    const ululon = { map: mapOf(["ululo", "alahe"]), tables, follow: { names: new Map([[written("Ululon"), written("Alahen")]]), words: new Map() }, english: new Set<string>(), currentRoots: new Set<string>() };
     const cases: [label: string, source: string, ctx: Parameters<typeof rewriteSourceLiterals>[2], expected: string][] = [
       [
         "fixtures and their expected names",
@@ -554,27 +579,27 @@ describe("source literals", () => {
       ],
     ];
     assert.deepEqual(
-      cases.map(([label, source, ctx]) => [label, rewriteSourceLiterals(source, "x.test.ts", ctx).text]),
-      cases.map(([label, , , expected]) => [label, expected]),
+      cases.map(([label, source, ctx]) => [label, rewriteSourceLiterals(spelled(source), "x.test.ts", ctx).text]),
+      cases.map(([label, , , expected]) => [label, spelled(expected)]),
     );
   });
 
   it("reties the text of a teaching accept witness in a grammar file, keeping teach: true", () => {
-    const source = 'accept: [{ text: "zazawan vawalal.", teach: true }, "zazawan vawalal."],\n';
-    const expected = 'accept: [{ text: "zululon vawalal.", teach: true }, "zululon vawalal."],\n';
+    const source = spelled('accept: [{ text: "zazawan vawalal.", teach: true }, "zazawan vawalal."],\n');
+    const expected = spelled('accept: [{ text: "zululon vawalal.", teach: true }, "zululon vawalal."],\n');
     assert.equal(rewriteSourceLiterals(source, "src/grammar/x.ts", named).text, expected);
   });
 
   it("reties the words of a truth rule's pattern around its gaps", () => {
-    const rule = (says: string) => `truth: [{ says: "${says}", truth: { does: "P", who: "A" }, cite: { anchor: "p.md#x", quote: "A." } }],\n`;
+    const rule = (says: string) => `truth: [{ says: "${spelled(says)}", truth: { does: "P", who: "A" }, cite: { anchor: "p.md#x", quote: "A." } }],\n`;
     assert.equal(rewriteSourceLiterals(rule("{A} zazawan zal {P}. zazawan {K}."), "src/grammar/x.ts", named).text, rule("{A} zululon zal {P}. zululon {K}."));
   });
 
   it("reties a summary sentence a grammar file owns as the page's summary line, a tagged fragment beside the root kept", () => {
     const says = (text: string) => `agentText: [{ anchor: "p.md#x", says: ${JSON.stringify(text)} }],\n`;
     const line = (text: string) => `<!-- Agent summary: ${text} -->\n`;
-    const text = 'Subject `zazawan` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazawan vawalal.` = "a claim").';
-    const expected = text.replaceAll("zazawan", "zululon");
+    const text = spelled('Subject `zazawan` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazawan vawalal.` = "a claim").');
+    const expected = text.replaceAll(written("zazawan"), written("zululon"));
     assert.equal(rewriteSourceLiterals(says(text), "src/grammar/x.ts", named).text, says(expected));
     assert.equal(rewriteMarkdown(line(text), named.map).text, line(expected));
   });
@@ -582,7 +607,7 @@ describe("source literals", () => {
   it("reports one-word literals and root-table keys outside tests, real roots in a test with its own tables, and nothing it respelled", () => {
     const outside = 'const LANGUAGE_ROOT = "agala";\nconst CAST = {\n  azawa: "x",\n};\n// "azawa" in a comment\n';
     const own = `createClassifyTablesFromRows(rows, []);\n${body}`;
-    const partial = "yael [[zazawan zam] zazawan zal]";
+    const partial = spelled("yael [[zazawan zam] zazawan zal]");
     const withPartial = (literal: string) => `createClassifyTablesFromRows(rows, []);\nexpect("${literal}");\n`;
     type Expected = { text: string; reviews: unknown[] };
     const cases: [source: string, fileName: string, ctx: Parameters<typeof rewriteSourceLiterals>[2], expected: Expected][] = [
@@ -615,13 +640,13 @@ describe("source literals", () => {
         withPartial(partial),
         "x.test.ts",
         hooks,
-        { text: withPartial("yael [[zazawan zam] zululon zal]"), reviews: [{ text: partial, index: 55, reason: LITERAL(partial, "azawa", "ululo") }] },
+        { text: withPartial(spelled("yael [[zazawan zam] zululon zal]")), reviews: [{ text: partial, index: 55, reason: LITERAL(partial, "azawa", "ululo") }] },
       ],
       [
-        'const md = "> \\`zazawan vowogal.\\`\\n>\\n> \\"Azawan walks.\\"";\n',
+        spelled('const md = "> \\`zazawan vowogal.\\`\\n>\\n> \\"Azawan walks.\\"";\n'),
         "x.test.ts",
         hooks,
-        { text: 'const md = "> \\`zululon vowogal.\\`\\n>\\n> \\"Ululon walks.\\"";\n', reviews: [] },
+        { text: spelled('const md = "> \\`zululon vowogal.\\`\\n>\\n> \\"Ululon walks.\\"";\n'), reviews: [] },
       ],
     ];
     assert.deepEqual(
@@ -655,8 +680,8 @@ describe("retie map file", () => {
 
 describe("followProse", () => {
   it("follows names in a markdown fence, plural or shouted, and a house name in code; not a text fence, an ordinary name in code or an opaque payload", () => {
-    const names = { names: new Map([["Ululon", "Alahen"]]), words: new Map() };
-    const house = { names: new Map([["Ogoron", "Agaran"]]), words: new Map(), house: new Map([["Ululon", "Alahen"]]) };
+    const names = { names: new Map([[written("Ululon"), written("Alahen")]]), words: new Map() };
+    const house = { names: new Map([[written("Ogoron"), written("Agaran")]]), words: new Map(), house: new Map([[written("Ululon"), written("Alahen")]]) };
     const cases: [input: string, pairs: Parameters<typeof followProse>[1], expected: string][] = [
       ["```markdown\n> z-Ululon | v-walk\n```\n\n```text\nUlulon\n```\n", names, "```markdown\n> z-Alahen | v-walk\n```\n\n```text\nUlulon\n```\n"],
       ["*some Ululons*, ULULON, Ululon's\n", names, "*some Alahens*, ALAHEN, Alahen's\n"],
@@ -667,15 +692,15 @@ describe("followProse", () => {
       ],
     ];
     assert.deepEqual(
-      cases.map(([input, pairs]) => followProse(input, pairs).text),
-      cases.map(([, , expected]) => expected),
+      cases.map(([input, pairs]) => followProse(spelled(input), pairs).text),
+      cases.map(([, , expected]) => spelled(expected)),
     );
   });
 });
 
 describe("followPairs", () => {
   it("names a compound by the word with no role letter, where the two glosses do not pair name by name", () => {
-    const pairs = followPairs([{ from: "zohuxaluden", to: "zazozon", index: 0 }], loadDefaultTables());
-    assert.deepEqual([...pairs.names], [["Ohuxaluden", "Azozon"]]);
+    const pairs = followPairs([{ from: written("zohuxaluden"), to: written("zazozon"), index: 0 }], loadDefaultTables());
+    assert.deepEqual([...pairs.names], [[written("Ohuxaluden"), written("Azozon")]]);
   });
 });
