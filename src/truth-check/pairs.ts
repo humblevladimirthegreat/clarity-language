@@ -59,6 +59,9 @@ const VERB_AND_ADVERBS = /^\{P\}(?: (?:(?:w\S+ )?h\S+|\{T\}))+$/;
 
 /** An act phrase that is a verb and its stance. */
 const VERB_AND_STANCE = /^\{P\} th/;
+/** A clause of one person, one act and a stance, and one that ends with its people and its act. */
+const STANCE_CLAUSE = /^\{A\} \{P\} th\S+\.$/;
+const PEOPLE_AND_ACT = /^\{A\}.* \{P\}\.$/;
 
 /** How many of a phrase's gaps are of one sort with a gap: the items of its list. */
 const itemsOf = ({ words }: RulePhrase, gap: Gap): number => gapsOf(words).filter((name) => sortOf(name) === sortOf(gap)).length;
@@ -230,10 +233,14 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const ownAct = sort === "act" && !phrase.adverb && !phrase.words.includes(" w") && VERB_AND_ADVERBS.test(phrase.words) && HINGE.test(outer.rule.says) && "event" in ownTruth;
   const outerTruth = ownAct ? { all: ownTruth.event } : framedAfter(outer, gap, phrase, back?.truth ?? ownTruth);
   const outerCovers = (truth: Truth, deniesEach = false): Said => ({ truth: outerTruth, seats: { ...seats, ...(back ? { [OTHER[gap as "A"]]: filling(back.also) } : {}), [gap]: filling(truth, deniesEach) } });
+  // No page says whether *not yet* denies an *instead* as a whole or the phrase that takes the first one's place.
+  const notYet = phrase.hook && deniesAct(outer.rule.truth, "A");
   if (own?.adverb) {
     // The adverb comes after the inner act phrase, so the inner words come first, and each act they name may be what the adverb is about.
     const each = Object.fromEntries(gapsOf(phrase.words).filter(sortOf).map((name) => [name, { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats[name] }, hole: "A", deniesEach: false } satisfies Phrase]));
     const innerCovers: Said = { truth: inner.rule.truth, seats: { ...innerSeats, ...each, A: seats.A! } };
+    // A stance "says how you stand toward the whole claim" (`verb-and-stance-joins.md#vp-clause-forms`), so what a list denies or closes is inside it.
+    if (!phrase.adverb && !notYet && VERB_AND_STANCE.test(own.words)) return { said, readings: [outerCovers(inner.rule.truth)], settled: true };
     return { said, readings: phrase.adverb ? [innerCovers] : [innerCovers, outerCovers(inner.rule.truth)], settled: true };
   }
   if (own && phrase.adverb && (VERB_AND_ADVERBS.test(own.words) || VERB_AND_STANCE.test(phrase.words))) {
@@ -271,6 +278,11 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     const oneDenies = [outer, inner].some(isDenial) && !inner.row.startsWith(HOOK_ROW) && outer.row !== HOOK_ROW && !(ordered[1] && sort === "act");
     // A remark with *contrary to* is outside what is claimed (`word-reach.md#layer`), so it covers a denial of the people too.
     const remark = [outer.rule.says, phrase.words].map((words) => words.includes(REMARK));
+    // A stance is toward the whole claim, a denial or a closed list of the people included; *everyone* is before it in text order.
+    if (isOneSentence(outer.rule.says) && !ordered.every(Boolean)) {
+      if (sort === "person" && !notYet && STANCE_CLAUSE.test(outer.rule.says)) return { said, readings: [whole], settled: true };
+      if (sort === "act" && VERB_AND_STANCE.test(phrase.words) && PEOPLE_AND_ACT.test(outer.rule.says)) return { said, readings: [whole], settled: false };
+    }
     return { said, readings: [whole], settled: remark[0] || (sort === "act" && !remark[1] && (oneDenies || ordered.every(Boolean))) };
   }
   if (own.hook && phrase.sameRole) {

@@ -108,6 +108,9 @@ test("a stance covers the list it stands in, and a word on the act or on the nou
   // As told, neither; and in an imagined scene nothing is claimed of any act.
   assert.deepEqual(all(sentence("zazozon vowurol thebam vozuyel vul.", "{A} {P} {Q} vul.", "{A} {P} thebam."), "zazozon vowurol.", "zazozon vozuyel."), [["no"], ["no"]]);
   assert.deepEqual(right(sentence("zazozon vowurol theyum vozuyel vel.", "{A} {P} {Q} vel.", "{A} {P} theyum."), "zazozon vezuvel."), ["unknown"]);
+  // A stance after a denied or closed list of people is toward the whole claim: as told, not Azozon, and only Azozon.
+  assert.deepEqual(right(sentence("zazozon zul vowurol thebam.", "{A} {P} thebam.", "{A} zul {P}."), "zazozon vowurol."), ["no"]);
+  assert.deepEqual(right(sentence("zazozon zal vowurol thebam.", "{A} {P} thebam.", "{A} zal {P}."), "zalazun vowurol."), ["no"]);
   // Just walking at the house leaves open what else is done elsewhere, and whoever does it there is there.
   const place = "{A} {P} el blohahal. {B} {Q} er.";
   assert.deepEqual(all(sentence("zazozon vowurol val el blohahal. zalazun vozuyel er.", place, "{A} {P} val."), "zazozon vowurol.", "zazozon vozuyel."), [["yes"], ["unknown"]]);
