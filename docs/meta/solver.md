@@ -104,6 +104,28 @@ A sentence two pairs build runs once. The world check of `src/truth-check/world.
 
 `npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. While you fix the answers after some pairs, `npm run truth-check -- --sentences FILE` asks only the pairs whose sentence the file lists, one a line, as the log spells them. Neither checks the marks. The check keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all: about 600,000 questions, in about 20 minutes with `npm run truth-check -- --jobs 9`, which splits them among nine processes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
 
+## The laws
+<a id="laws"></a>
+
+The laws (`src/solver-laws/`, `npm run solver-laws`) say what holds of any answer, whatever the words mean, so they reach the feelings, promises and sakes that have no `truth`. The run takes every example statement the translator takes whole, and the rows' `same` and `differ` pairs. It asks each statement's own question, and whether each person it names, and one it does not, does each of its acts.
+
+| Law | What holds | Which statements |
+|-----|------------|------------------|
+| `names` | Two people's names swapped everywhere swap nothing else in the answers. | Each that names someone: its first two names, or its one name and a new one. |
+| `order` | Two statements give the same answers in either order. | Each with the next three that share a root with it. |
+| `more` | A statement about someone and something new takes away no *yes* and no *no*. | Each with the next one that shares no root with it, said after it and before it. |
+| `same` | A row's `same` pair answers every question alike. | Every pair where both texts claim something. |
+| `differ` | A row's `differ` pair answers some question differently. | The same. |
+| `clashes` | A clash does not depend on which side came first. | Each with its own denial. |
+
+- **Pointing at nothing.** `order` and `more` leave out a statement with a word that resumes something outside it, and one beside which a plain sentence reads otherwise, such as an imagined scene. The two of an `order` pair must each read beside the other as they do alone.
+- **A gap** is an *unknown* with a part reported left out that the other side does not report, or for `differ` any part reported. It is listed in the log and never fails.
+- **An exception** (`LAW_EXCEPTIONS` in `src/solver-laws/lists.ts`) is a rule of the grammar that breaks a law: the rows, pairs or words it covers, a reason, and whole sentences of the page. `npm test` holds each quote to its page.
+- **A known break** (`KNOWN_BREAKS`) is a wrong answer not yet fixed, with the story that fixes it and two statements that show it. It is asked before the exceptions. Take its mark off with the fix.
+- **An entry of either list that covers nothing** fails the full run.
+
+`npm test` gives each law a wrong answer and asks a dozen cases of each. The full run is no build job: run `npm run solver-laws -- --jobs 9` in a story that changes the solver, which takes about six minutes. While you fix some breaks, `--sentences FILE` asks only the cases whose statements the file lists, and `--law LAW` only one law's; neither checks for idle entries. The answers are kept in `tmp/cache/solver-laws.json` as the truth check keeps its own.
+
 ## Dropped parts
 <a id="dropped-parts"></a>
 

@@ -74,8 +74,10 @@ export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1; /** The
 /**
  * A term in the program and the claim it stands for: the matcher's input for a question asked of the answer set. A slot
  * whose claim no line of the program writes (an item of a whole-list denial, row 4) has the claim's term as `text`.
+ * `also`: the claims of later readings that give the same term, since a term leaves out what its details add
+ * (`sourcesOf`, solve-marks.ts, gives those that hold).
  */
-export type TermSource = { reading: ReadingId; claim: Claim; text?: string };
+export type TermSource = { reading: ReadingId; claim: Claim; text?: string; also?: TermSource[] };
 
 /**
  * What a group (b) reading's claim is wrapped in (docs/meta/solver.md): a holder's view, `view(H, T)`, or a say word,

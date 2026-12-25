@@ -7,7 +7,7 @@ import { before, describe, it } from "node:test";
 
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
-import { clashes, type SolveOptions } from "./solve.js";
+import { clashes, fill, type SolveOptions } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
@@ -200,5 +200,27 @@ describe("solve: what a question asks beside a held claim", () => {
     assert.equal(await verdict(["zual vowurol."], "zazozon vowurol."), "yes");
     assert.equal(await verdict(["zual vowurol vul."], "zazozon gan vowurol."), "no");
     assert.equal(await verdict(["zazozon gan vowurol."], "zazozon gan vowurol."), "yes");
+  });
+});
+
+describe("solve: two statements that differ in a detail alone", () => {
+  it("holds both, in either order (docs/meta/solver.md#laws)", async () => {
+    for (const [a, b] of [
+      ["zazozon gluzemel dahelan vayebel.", "zazozon guzemel dahelan vayebel."],
+      ["zazozon vozuyel thahum blarl zalazun vowurol.", "zazozon vozuyel herom blarl zalazun vowurol."],
+      ["zazozon haburom vowurol.", "zazozon gonumul haburom vowurol."],
+      ["verulal.", "zazozon vowurol thahum blerulal."],
+    ] as const) {
+      for (const texts of [[a, b], [b, a]]) for (const asked of [a, b]) assert.equal(await verdict(texts, `yel ${asked}`), "yes", `${texts.join(" ")} ? ${asked}`);
+    }
+  });
+
+  it("holds the detail of the statement that says it, and no other", async () => {
+    assert.equal(await verdict(["zazozon vowurol.", "zazozon guzemel dahelan vayebel."], "yel zazozon gluzemel dahelan vayebel."), "unknown");
+  });
+
+  it("fills a blank from the second statement", async () => {
+    const answer = await fill(said(["zazozon gluzemel dahelan vayebel.", "zazozon guzemel dahelan vayebel."]), q("yel zar guzemel dahelan vayebel."), base);
+    assert.deepEqual(answer.fillers.map(({ term }) => term), [["zazozon"]]);
   });
 });

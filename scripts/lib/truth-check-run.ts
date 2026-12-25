@@ -19,10 +19,13 @@ import { builtFrom, hash } from "./claims-run.ts";
 /** Where the solver's answer to a text starts: the check's one call, and the tables it reads the text with. */
 const SOLVER_ENTRIES = ["src/truth-check/ask.ts", "src/parse/default-tables.ts"] as const;
 
-/** What the solver's answers are built from: its code and the rows, the dictionary rows of the words the check says, and the Clingo package. */
-export function solverKey(root: string, files: readonly GrammarFile[], tables: ClassifyTables): string {
+/** The roots of the words the truth rules' gaps are filled with. */
+const isFiller = (word: string): boolean => FILLERS.some((filler) => filler.includes(word));
+
+/** What the solver's answers are built from: its code and the rows, the dictionary rows of the words a check says (`said`, the truth check's by default), and the Clingo package. */
+export function solverKey(root: string, files: readonly GrammarFile[], tables: ClassifyTables, said: (root: string) => boolean = isFiller): string {
   const { dependencies } = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { dependencies: Record<string, string> };
-  const words = [...tables.published].filter(([word]) => FILLERS.some((filler) => filler.includes(word)));
+  const words = [...tables.published].filter(([word]) => said(word));
   return hash(JSON.stringify([builtFrom(SOLVER_ENTRIES, root, files), words, dependencies["clingo-wasm"]]));
 }
 
@@ -38,7 +41,7 @@ export function addKept(before: Kept, answers: Kept): Kept {
 }
 
 /** Asks the solver where no answer is kept under the statement's key, and counts both. */
-function keeping(ask: Ask, solver: string, before: Kept) {
+export function keeping(ask: Ask, solver: string, before: Kept) {
   const out = { asked: 0, kept: 0, answers: {} as Kept };
   const keep: Ask = async (said, asked) => {
     const key = hash(solver + said);
