@@ -151,159 +151,122 @@ function surfaceMarkerOf(word: LexWord): string | undefined {
   return readSurfaceMarker(word.raw, markerStart(word), stem.calendarOrdinal);
 }
 
+/** One word's splice under way: what its steps read, the edits they plan, and whether a mapped slot was not found. */
+type Splice = { word: LexWord; raw: string; prefix: string; maps: FieldMaps; edits: SlotEdit[]; failed: boolean };
+/** A word family of one kind. */
+type FamilyOf<K extends LexWord["family"]["kind"]> = Extract<LexWord["family"], { kind: K }>;
+
+/** Plans the edit of a slot at `at`; a mapped slot with no place there fails the splice. */
+function need(s: Splice, field: MapField, value: string | undefined, at: number, written?: string): void {
+  if (pushMapped(s.edits, s.maps, field, value, at, written) === "fail") s.failed = true;
+}
+
+/** Fails the splice when the maps would change a slot that was not found. */
+function missing(s: Splice, field: MapField, value: string | undefined): void {
+  const next = mapped(s.maps, field, value);
+  if (next && next !== value) s.failed = true;
+}
+
+/** `need` where the slot's letters stand at `at` (below 0: not found), else `missing`. */
+function needHere(s: Splice, field: MapField, value: string | undefined, at: number, written = value): void {
+  if (written !== undefined && at >= 0 && s.raw.startsWith(written, at)) need(s, field, value, at, written);
+  else missing(s, field, value);
+}
+
+/** The place just after the last `lead` that `value` follows; -1 when there is none. */
+function lastAfter(raw: string, lead: string, value: string): number {
+  const at = raw.lastIndexOf(`${lead}${value}`);
+  return at < 0 ? -1 : at + lead.length;
+}
+
+/** A join marker: its hook, up to the `x` after it, then its series. */
+function spliceJoinMarker(s: Splice, family: FamilyOf<"joinMarker">): void {
+  let at = s.prefix.length;
+  const series = seriesLetters(family.series);
+  if (family.hook) {
+    const hook = firstMemberText(HOOK_MEMBER_SETS, family.hook);
+    const written = writtenHookForm(hook);
+    if (s.raw.startsWith(`${written}x`, at)) {
+      need(s, "form", hook, at, written);
+      at += written.length + 1;
+    } else {
+      missing(s, "series", series);
+      missing(s, "form", hook);
+    }
+  }
+  needHere(s, "series", series, at);
+}
+
+/** The hook of a hook word, a hook compound, or an `x` word that opens with one. */
+function spliceHook(s: Splice): void {
+  const { word, raw, prefix } = s;
+  const { family } = word;
+  if (family.kind === "hook") {
+    const form = firstMemberText(HOOK_MEMBER_SETS, family.members);
+    need(s, "form", form, raw.indexOf(form), form);
+  } else if (family.kind === "hookCompound") {
+    const at = prefix.length + family.leftRoot.length + memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.leftEnding).length;
+    needHere(s, "form", memberText("parser.HOOK_EXTRA_NOUN", family.hook), at);
+  } else if (family.kind === "x" && family.hook) {
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
+    needHere(s, "form", hook, prefix.length, writtenHookForm(hook));
+  }
+  if (word.hookCompound && family.kind !== "hookCompound") {
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", word.hookCompound.hook);
+    const at = raw.lastIndexOf(hook);
+    if (at >= 0) need(s, "form", hook, at, hook);
+  }
+}
+
+/** A say word: after its `w`, the reach, one letter, then the answer. */
+function spliceSay(s: Splice, family: FamilyOf<"say">): void {
+  const at = s.prefix.length;
+  const reach = vowelLetters(family.reach);
+  const answer = vowelLetters(family.answer);
+  const scopeAt = s.raw[at] === "w" ? at + 1 : -1;
+  needHere(s, "scope", reach, scopeAt);
+  needHere(s, "answer", answer, scopeAt < 0 ? -1 : scopeAt + reach.length + 1);
+}
+
+/** An `x` word's scope, stance, pointer and locus, each where its family writes it. */
+function spliceX(s: Splice, family: FamilyOf<"x">): void {
+  const { word, raw, prefix } = s;
+  const scope = scopeValue(word);
+  const stance = stanceValue(word);
+  if ((family.xFamily === "pointer" || family.xFamily === "role") && raw[prefix.length] === "w" && scope) {
+    const scopeAt = prefix.length + 1;
+    needHere(s, "scope", scope, scopeAt);
+    const pointer = pointerValue(word);
+    if (pointer) needHere(s, "pointer", pointer, scopeAt + scope.length + partLength(family.part));
+  }
+  if ((family.xFamily === "ability" || family.xFamily === "role") && stance) needHere(s, "stance", stance, lastAfter(raw, "x", stance));
+  if (family.xFamily === "sake" && stance) {
+    const at = lastAfter(raw, "th", stance);
+    needHere(s, "stance", stance, at);
+    const locus = locusValue(word);
+    if (locus && family.horizon) needHere(s, "locus", locus, at < 0 ? -1 : at + stance.length + 1);
+  }
+  if ((family.xFamily === "scope" || family.xFamily === "hookPrefix" || (family.xFamily === "lateral" && family.landmark)) && scope) {
+    needHere(s, "scope", scope, lastAfter(raw, "th", scope));
+  }
+}
+
 /**
  * Replace mapped letter slots in `word.raw`. Unmapped fields stay. `fail` when a
  * mapped slot is present but cannot be found in `raw`.
  */
 export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
-  const raw = word.raw;
-  const { family } = word;
-  const edits: SlotEdit[] = [];
-  const prefix = posPrefix(word);
-  let failed = false;
-  const need = (field: MapField, value: string | undefined, at: number, written?: string) => {
-    if (pushMapped(edits, maps, field, value, at, written) === "fail") failed = true;
-  };
+  const { raw, family } = word;
+  const s: Splice = { word, raw, prefix: posPrefix(word), maps, edits: [], failed: false };
+  if (family.kind === "joinMarker") spliceJoinMarker(s, family);
+  spliceHook(s);
+  if (family.kind === "say") spliceSay(s, family);
+  if (family.kind === "x") spliceX(s, family);
+  if (family.kind === "number" || (family.kind === "x" && family.xFamily === "numeric")) needHere(s, "marker", surfaceMarkerOf(word), markerStart(word));
 
-  if (family.kind === "joinMarker") {
-    let at = prefix.length;
-    const series = seriesLetters(family.series);
-    if (family.hook) {
-      const hook = firstMemberText(HOOK_MEMBER_SETS, family.hook);
-      const written = writtenHookForm(hook);
-      if (raw.slice(at, at + written.length) !== written || raw[at + written.length] !== "x") {
-        if (mapped(maps, "series", series) && mapped(maps, "series", series) !== series) {
-          failed = true;
-        }
-        if (mapped(maps, "form", hook) && mapped(maps, "form", hook) !== hook) {
-          failed = true;
-        }
-      } else {
-        need("form", hook, at, written);
-        at += written.length + 1;
-      }
-    }
-    if (raw.slice(at, at + series.length) === series) {
-      need("series", series, at);
-    } else if (mapped(maps, "series", series) && mapped(maps, "series", series) !== series) {
-      failed = true;
-    }
-  }
-
-  if (family.kind === "hook") {
-    const form = firstMemberText(HOOK_MEMBER_SETS, family.members);
-    const at = raw.indexOf(form);
-    need("form", form, at, form);
-  }
-
-  if (family.kind === "hookCompound") {
-    const at = prefix.length + family.leftRoot.length + memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.leftEnding).length;
-    const hook = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
-    if (raw.slice(at, at + hook.length) === hook) {
-      need("form", hook, at, hook);
-    } else if (mapped(maps, "form", hook) && mapped(maps, "form", hook) !== hook) {
-      failed = true;
-    }
-  }
-
-  if (family.kind === "x" && family.hook) {
-    const hook = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
-    const written = writtenHookForm(hook);
-    const at = prefix.length;
-    if (raw.slice(at, at + written.length) === written) {
-      need("form", hook, at, written);
-    } else if (mapped(maps, "form", hook) && mapped(maps, "form", hook) !== hook) {
-      failed = true;
-    }
-  }
-
-  if (word.hookCompound && family.kind !== "hookCompound") {
-    const hook = memberText("parser.HOOK_EXTRA_NOUN", word.hookCompound.hook);
-    const at = raw.lastIndexOf(hook);
-    if (at >= 0) need("form", hook, at, hook);
-  }
-
-  if (family.kind === "say") {
-    const at = prefix.length;
-    const reach = vowelLetters(family.reach);
-    const answer = vowelLetters(family.answer);
-    if (raw[at] === "w") {
-      const scopeAt = at + 1;
-      if (raw.slice(scopeAt, scopeAt + reach.length) === reach) {
-        need("scope", reach, scopeAt);
-      } else if (mapped(maps, "scope", reach) && mapped(maps, "scope", reach) !== reach) {
-        failed = true;
-      }
-      const answerAt = scopeAt + reach.length + 1;
-      if (raw.slice(answerAt, answerAt + answer.length) === answer) {
-        need("answer", answer, answerAt);
-      } else if (mapped(maps, "answer", answer) && mapped(maps, "answer", answer) !== answer) {
-        failed = true;
-      }
-    } else {
-      failed = Boolean(
-        (mapped(maps, "scope", reach) && mapped(maps, "scope", reach) !== reach) ||
-          (mapped(maps, "answer", answer) && mapped(maps, "answer", answer) !== answer),
-      );
-    }
-  }
-
-  if (family.kind === "x") {
-    const scope = scopeValue(word);
-    const stance = stanceValue(word);
-    const pointer = pointerValue(word);
-    if ((family.xFamily === "pointer" || family.xFamily === "role") && raw[prefix.length] === "w" && scope) {
-      const scopeAt = prefix.length + 1;
-      if (raw.slice(scopeAt, scopeAt + scope.length) === scope) need("scope", scope, scopeAt);
-      else if (mapped(maps, "scope", scope) && mapped(maps, "scope", scope) !== scope) failed = true;
-      if (pointer) {
-        const pointerAt = scopeAt + scope.length + partLength(family.part);
-        if (raw.slice(pointerAt, pointerAt + pointer.length) === pointer) need("pointer", pointer, pointerAt);
-        else if (mapped(maps, "pointer", pointer) && mapped(maps, "pointer", pointer) !== pointer) failed = true;
-      }
-    }
-    if ((family.xFamily === "ability" || family.xFamily === "role") && stance) {
-      const seam = raw.lastIndexOf(`x${stance}`);
-      if (seam >= 0) need("stance", stance, seam + 1);
-      else if (mapped(maps, "stance", stance) && mapped(maps, "stance", stance) !== stance) failed = true;
-    }
-    if (family.xFamily === "sake" && stance) {
-      const at = raw.lastIndexOf(`th${stance}`);
-      if (at >= 0) need("stance", stance, at + 2);
-      else if (mapped(maps, "stance", stance) && mapped(maps, "stance", stance) !== stance) failed = true;
-      const locus = locusValue(word);
-      if (locus && family.horizon) {
-        const locusAt = at >= 0 ? at + 2 + stance.length + 1 : -1;
-        if (locusAt >= 0 && raw.slice(locusAt, locusAt + locus.length) === locus) need("locus", locus, locusAt);
-        else if (mapped(maps, "locus", locus) && mapped(maps, "locus", locus) !== locus) failed = true;
-      }
-    }
-    if (
-      (family.xFamily === "scope" || family.xFamily === "hookPrefix" || (family.xFamily === "lateral" && family.landmark)) &&
-      scope
-    ) {
-      const at = raw.lastIndexOf(`th${scope}`);
-      if (at >= 0) need("scope", scope, at + 2);
-      else if (mapped(maps, "scope", scope) && mapped(maps, "scope", scope) !== scope) failed = true;
-    }
-    if (family.xFamily === "numeric") {
-      const surface = surfaceMarkerOf(word);
-      const at = markerStart(word);
-      if (surface && raw.slice(at, at + surface.length) === surface) need("marker", surface, at, surface);
-      else if (mapped(maps, "marker", surface) && mapped(maps, "marker", surface) !== surface) failed = true;
-    }
-  }
-
-  if (family.kind === "number") {
-    const surface = surfaceMarkerOf(word);
-    const at = markerStart(word);
-    if (surface && raw.slice(at, at + surface.length) === surface) need("marker", surface, at, surface);
-    else if (mapped(maps, "marker", surface) && mapped(maps, "marker", surface) !== surface) failed = true;
-  }
-
-  if (failed) return { kind: "fail", raw };
-  if (edits.length === 0) return { kind: "same", raw };
-  const next = applyEdits(raw, edits);
+  if (s.failed) return { kind: "fail", raw };
+  if (s.edits.length === 0) return { kind: "same", raw };
+  const next = applyEdits(raw, s.edits);
   if (next === null) return { kind: "fail", raw };
   if (next === raw) return { kind: "same", raw };
   return { kind: "changed", raw: next };
