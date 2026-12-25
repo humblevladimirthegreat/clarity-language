@@ -491,156 +491,245 @@ type CallRecord = {
 /** A flag found during the pass; its cost is the weighted tokens of call `costN`, read once the rows exist. */
 type PendingFlag = { kind: FlagKind; calls: number[]; costN: number; note: () => string };
 
-/** One transcript's spend, context sizes, carried items, gaps, flags, skills and tool-call rows. */
-export function analyse(t: Transcript): Analysis {
-  const usage = new Map<string, Usage>(); // message id -> its usage, when it can be priced
-  const unpricedIds = new Set<string>(); // the messages whose usage cannot be priced
-  const order: string[] = [];
-  const tools = new Map<string, { name: string; input: ToolInput; kind: string; rec: CallRecord }>();
-  const stamps = new Map<string, number>(); // message id -> first timestamp (ms)
-  const items: Item[] = [];
-  const callList: CallRecord[] = [];
-  const pending: PendingFlag[] = [];
-  const lastRun = new Map<string, CallRecord>(); // a check's bare command -> its last run since the last edit
-  const savedPaths = new Map<string, number>(); // a saved output's path -> the call whose result named it
-  const msgIndex = new Map<string, number>(); // message id -> its index in order
-  const known = new Set<string>(); // the words of every tool input, user text and reminder so far
-  const learn = (text: string) => {
-    for (const w of chainWords(text)) known.add(w);
-  };
-  const userTurns = new Set<number>(); // the API call indexes a user's own message came before
-  // The flags a tool call shows when it is issued: a rerun, a heavy run in a worker, a saved output read whole, a continuation.
-  const flagCall = (rec: CallRecord) => {
-    if (coarse(rec.kind) === "edit") lastRun.clear();
-    if (rec.name === "Bash") {
-      const cmd = bareCommand(rec.input.command ?? "");
-      if (RERUN_CHECK.test(cmd) && !/--last\b/.test(cmd)) {
-        const prev = lastRun.get(cmd);
-        if (prev) pending.push({ kind: "rerun", calls: [prev.n, rec.n], costN: rec.n, note: () => `${cmd}, after a ${prev.failed === undefined ? "run with no result" : prev.failed ? "failure" : "pass"}` });
-        lastRun.set(cmd, rec);
-      }
-      if (t.type === "worker" && isHeavy(cmd)) pending.push({ kind: "heavy-in-unit", calls: [rec.n], costN: rec.n, note: () => cmd });
-    }
-    if (rec.name === "Read" && rec.input["offset"] === undefined && rec.input["limit"] === undefined) {
-      const savedBy = savedPaths.get(rec.input.file_path ?? "");
-      if (savedBy !== undefined) pending.push({ kind: "saved-output", calls: [savedBy, rec.n], costN: rec.n, note: () => `read whole: ${rec.input.file_path}` });
-    }
-    if (rec.name === "Agent") {
-      const said = [rec.input.description, rec.input["prompt"]].find((s) => typeof s === "string" && /\bcontinuation\b/i.test(s));
-      if (said !== undefined) pending.push({ kind: "continuation", calls: [rec.n], costN: rec.n, note: () => clipTo(String(rec.input.description ?? said).replace(/\s+/g, " "), GAP_LABEL_WIDTH) });
-    }
-  };
-  // The flags a tool call shows by its result: its failure, a big read, a saved output, a timeout, a refused edit.
-  const flagResult = (rec: CallRecord, text: string, tok: number, isError: boolean) => {
-    rec.failed ??= FAIL.test(text);
-    if (isError && EDIT_TOOLS.has(rec.name)) pending.push({ kind: "edit-fail", calls: [rec.n], costN: rec.n, note: () => `${editFailReason(text)}: ${rec.input.file_path ?? rec.input["notebook_path"] ?? "?"}` });
-    const cmd = rec.name === "Bash" ? bareCommand(rec.input.command ?? "") : "";
-    if ((rec.name === "Read" || /^cat\s+(?!>)/.test(cmd)) && tok > BIG_READ_TOKENS) {
-      pending.push({ kind: "big-read", calls: [rec.n], costN: rec.n, note: () => `${Math.round(tok / 1000)}k tokens: ${rec.name === "Read" ? rec.input.file_path : cmd}` });
-    }
-    const saved = SAVED_TO.exec(text);
-    if (saved) savedPaths.set(saved[1]!.replace(/[.,;:)]+$/, ""), rec.n);
-    if (rec.name === "Bash" && TIMED_OUT.test(text)) pending.push({ kind: "timeout", calls: [rec.n], costN: rec.n, note: () => clipTo(cmd, GAP_LABEL_WIDTH) });
-  };
-  const skills: string[] = [];
-  let listing: Listing | undefined;
-  let textBefore = ""; // assistant text since the previous tool call
-  const item = (it: { kind: string; tok: number; at: number; label?: string }): Item => ({ ...it, carry: 0, early: false });
-  for (const l of t.lines) {
-    // Each line is a JSON record: `readTranscriptLines` dropped a cut-off last line and threw on any other bad one.
-    const o = JSON.parse(l);
-    // A background run's task notification marks when it finished.
-    if (l.includes("<task-notification>") && o.timestamp) {
-      for (const m of l.matchAll(/<tool-use-id>(\w+)<\/tool-use-id>/g)) {
-        const rec = tools.get(m[1]!)?.rec;
-        if (rec?.bg && rec.end === undefined) rec.end = Date.parse(o.timestamp);
-      }
-    }
-    if (o.type === "assistant" && o.message?.id) {
-      if (!usage.has(o.message.id)) msgIndex.set(o.message.id, order.push(o.message.id) - 1);
-      // A message's last line holds its usage; one that cannot be priced is counted, not weighed as 0.
-      if (isPriced(o.message.usage)) {
-        usage.set(o.message.id, o.message.usage);
-        unpricedIds.delete(o.message.id);
-      } else {
-        usage.delete(o.message.id);
-        unpricedIds.add(o.message.id);
-      }
-      if (!stamps.has(o.message.id) && o.timestamp) stamps.set(o.message.id, Date.parse(o.timestamp));
-      for (const c of o.message.content ?? []) {
-        if (c.type === "tool_use") {
-          const kind = kindOf(c.name, c.input);
-          // A tool_use can repeat on later lines of the same message: one call record per id.
-          const seen = tools.get(c.id)?.rec;
-          const input: ToolInput = c.input ?? {};
-          const bg = (c.name === "Bash" || c.name === "Agent") && input["run_in_background"] === true;
-          const rec: CallRecord = seen ?? { n: callList.length + 1, kind, name: c.name, input, msgId: o.message.id, msgAt: msgIndex.get(o.message.id)!, before: textBefore, bg, newWords: [] };
-          if (!seen) {
-            const text = inputText(input);
-            rec.newWords = [...new Set(chainWords(text))].filter((w) => !known.has(w));
-            learn(text);
-            if (o.timestamp) rec.from = Date.parse(o.timestamp);
-            callList.push(rec);
-            textBefore = "";
-            flagCall(rec);
-          }
-          tools.set(c.id, { name: c.name, input: c.input ?? {}, kind, rec });
-          const inputTok = repoTok(JSON.stringify(c.input ?? {}));
-          const inIt = item({ kind: coarse(kind) === "edit" || kind === "subagent" ? coarse(kind) : "tool input", tok: inputTok, at: order.length });
-          items.push(inIt);
-          rec.inIt ??= inIt;
-          if (c.name === "Skill") skills.push(c.input?.skill ?? "?");
-        } else if (c.type === "text") {
-          items.push(item({ kind: "assistant text", tok: proseTok(c.text ?? ""), at: order.length }));
-          textBefore += (textBefore ? "\n" : "") + (c.text ?? "");
-        }
-      }
-    } else if (o.type === "user" && Array.isArray(o.message?.content)) {
-      for (const c of o.message.content) {
-        if (c.type === "tool_result") {
-          const tool = tools.get(c.tool_use_id);
-          const text = resultText(c);
-          const kind = tool?.kind ?? "other tool";
-          const label = tool?.name === "Bash" ? (tool.input.command ?? "").slice(0, 70) : (tool?.input.file_path ?? tool?.input.pattern ?? tool?.name ?? "?");
-          const outIt = item({ kind: coarse(kind), tok: repoTok(text), at: order.length + 1, label: `${tool?.name ?? "?"}: ${label}`.replace(/\s+/g, " ") });
-          items.push(outIt);
-          if (tool?.rec) {
-            tool.rec.outIt = outIt;
-            tool.rec.resultChars = text.length;
-            if (!tool.rec.bg && o.timestamp) tool.rec.end ??= Date.parse(o.timestamp);
-            if (c.is_error === true) tool.rec.error = true;
-            if (tool.rec.kind === "exploration" && outIt.tok < CHAIN_RESULT_TOKENS) tool.rec.smallResult = text;
-            flagResult(tool.rec, text, outIt.tok, c.is_error === true);
-          }
-        } else if (c.type === "text") {
-          items.push(item({ kind: o.isMeta ? "reminders" : "user text", tok: proseTok(c.text ?? ""), at: order.length + 1 }));
-          learn(c.text ?? "");
-          if (!o.isMeta) userTurns.add(order.length);
-        }
-      }
-    } else if (o.type === "user" && typeof o.message?.content === "string") {
-      items.push(item({ kind: "user text", tok: proseTok(o.message.content), at: order.length + 1 }));
-      learn(o.message.content);
-      if (!o.isMeta) userTurns.add(order.length);
-    } else if (o.type === "attachment") {
-      const text = (o.rendered ?? []).map((x: { content?: string }) => x.content ?? "").join("") || (o.attachment?.content ?? "");
-      learn(String(text));
-      if (o.attachment?.type === "skill_listing") {
-        const content = String(o.attachment.content ?? text);
-        const syncedChars = content
-          .split(/\n(?=- )/)
-          .filter((entry) => entry.startsWith("- anthropic-skills:"))
-          .reduce((a, entry) => a + entry.length, 0);
-        listing = { names: o.attachment.names ?? [], chars: content.length, syncedChars };
-        items.push(item({ kind: "skill listing", tok: proseTok(content), at: order.length + 1 }));
-      } else if (text) items.push(item({ kind: "reminders", tok: proseTok(text), at: order.length + 1 }));
+/** One part of a message's content, with the fields the pass reads. */
+type LinePart = { type?: string; id: string; name: string; input?: ToolInput; text?: string; tool_use_id: string; content?: string | { text?: string }[]; is_error?: boolean };
+/** One line of a transcript, with the fields the pass reads. */
+type TranscriptLine = {
+  type?: string;
+  timestamp?: string;
+  isMeta?: boolean;
+  message?: { id?: string; usage?: unknown; content?: string | LinePart[] };
+  rendered?: { content?: string }[];
+  attachment?: { type?: string; content?: string; names?: string[] };
+};
+
+/** What the pass over one transcript's lines gathers: the state its steps share. */
+type Pass = {
+  /** The transcript's agent type ("" for a main session). */
+  agentType: string;
+  /** Message id -> its usage, when it can be priced. */
+  usage: Map<string, Usage>;
+  /** The messages whose usage cannot be priced. */
+  unpricedIds: Set<string>;
+  /** The message ids, one per API call, in order. */
+  order: string[];
+  /** Message id -> its index in `order`. */
+  msgIndex: Map<string, number>;
+  /** Message id -> its first timestamp (ms). */
+  stamps: Map<string, number>;
+  /** Tool use id -> its call. */
+  tools: Map<string, { name: string; input: ToolInput; kind: string; rec: CallRecord }>;
+  callList: CallRecord[];
+  items: Item[];
+  pending: PendingFlag[];
+  /** A check's bare command -> its last run since the last edit. */
+  lastRun: Map<string, CallRecord>;
+  /** A saved output's path -> the call whose result named it. */
+  savedPaths: Map<string, number>;
+  /** The words of every tool input, user text and reminder so far. */
+  known: Set<string>;
+  /** The API call indexes a user's own message came before. */
+  userTurns: Set<number>;
+  skills: string[];
+  listing: Listing | undefined;
+  /** The assistant text since the previous tool call. */
+  textBefore: string;
+};
+
+const newPass = (agentType: string): Pass => ({
+  agentType,
+  usage: new Map(),
+  unpricedIds: new Set(),
+  order: [],
+  msgIndex: new Map(),
+  stamps: new Map(),
+  tools: new Map(),
+  callList: [],
+  items: [],
+  pending: [],
+  lastRun: new Map(),
+  savedPaths: new Map(),
+  known: new Set(),
+  userTurns: new Set(),
+  skills: [],
+  listing: undefined,
+  textBefore: "",
+});
+
+/** Adds a text's words to those the transcript has held. */
+function learn(pass: Pass, text: string): void {
+  for (const w of chainWords(text)) pass.known.add(w);
+}
+
+/** Adds a carried item, its carry still to be set. */
+function addItem(pass: Pass, it: { kind: string; tok: number; at: number; label?: string }): Item {
+  const item: Item = { ...it, carry: 0, early: false };
+  pass.items.push(item);
+  return item;
+}
+
+/** The flags a Bash call shows when it is issued: a check run again with no edit between, a heavy run in a worker. */
+function flagBashCall(pass: Pass, rec: CallRecord): void {
+  const { pending, lastRun } = pass;
+  const cmd = bareCommand(rec.input.command ?? "");
+  if (RERUN_CHECK.test(cmd) && !/--last\b/.test(cmd)) {
+    const prev = lastRun.get(cmd);
+    if (prev) pending.push({ kind: "rerun", calls: [prev.n, rec.n], costN: rec.n, note: () => `${cmd}, after a ${prev.failed === undefined ? "run with no result" : prev.failed ? "failure" : "pass"}` });
+    lastRun.set(cmd, rec);
+  }
+  if (pass.agentType === "worker" && isHeavy(cmd)) pending.push({ kind: "heavy-in-unit", calls: [rec.n], costN: rec.n, note: () => cmd });
+}
+
+/** The flags a tool call shows when it is issued: a rerun, a heavy run in a worker, a saved output read whole, a continuation. */
+function flagCall(pass: Pass, rec: CallRecord): void {
+  const { pending } = pass;
+  if (coarse(rec.kind) === "edit") pass.lastRun.clear();
+  if (rec.name === "Bash") flagBashCall(pass, rec);
+  if (rec.name === "Read" && rec.input["offset"] === undefined && rec.input["limit"] === undefined) {
+    const savedBy = pass.savedPaths.get(rec.input.file_path ?? "");
+    if (savedBy !== undefined) pending.push({ kind: "saved-output", calls: [savedBy, rec.n], costN: rec.n, note: () => `read whole: ${rec.input.file_path}` });
+  }
+  if (rec.name === "Agent") {
+    const said = [rec.input.description, rec.input["prompt"]].find((s) => typeof s === "string" && /\bcontinuation\b/i.test(s));
+    if (said !== undefined) pending.push({ kind: "continuation", calls: [rec.n], costN: rec.n, note: () => clipTo(String(rec.input.description ?? said).replace(/\s+/g, " "), GAP_LABEL_WIDTH) });
+  }
+}
+
+/** The flags a tool call shows by its result: its failure, a big read, a saved output, a timeout, a refused edit. */
+function flagResult(pass: Pass, rec: CallRecord, text: string, tok: number, isError: boolean): void {
+  const { pending } = pass;
+  rec.failed ??= FAIL.test(text);
+  if (isError && EDIT_TOOLS.has(rec.name)) pending.push({ kind: "edit-fail", calls: [rec.n], costN: rec.n, note: () => `${editFailReason(text)}: ${rec.input.file_path ?? rec.input["notebook_path"] ?? "?"}` });
+  const cmd = rec.name === "Bash" ? bareCommand(rec.input.command ?? "") : "";
+  if ((rec.name === "Read" || /^cat\s+(?!>)/.test(cmd)) && tok > BIG_READ_TOKENS) {
+    pending.push({ kind: "big-read", calls: [rec.n], costN: rec.n, note: () => `${Math.round(tok / 1000)}k tokens: ${rec.name === "Read" ? rec.input.file_path : cmd}` });
+  }
+  const saved = SAVED_TO.exec(text);
+  if (saved) pass.savedPaths.set(saved[1]!.replace(/[.,;:)]+$/, ""), rec.n);
+  if (rec.name === "Bash" && TIMED_OUT.test(text)) pending.push({ kind: "timeout", calls: [rec.n], costN: rec.n, note: () => clipTo(cmd, GAP_LABEL_WIDTH) });
+}
+
+/** A background run's task notification marks when it finished. */
+function readNotification(pass: Pass, line: string, timestamp: string): void {
+  for (const m of line.matchAll(/<tool-use-id>(\w+)<\/tool-use-id>/g)) {
+    const rec = pass.tools.get(m[1]!)?.rec;
+    if (rec?.bg && rec.end === undefined) rec.end = Date.parse(timestamp);
+  }
+}
+
+/** A message's place in the order, its usage and its first timestamp, from one of its lines. */
+function readUsage(pass: Pass, id: string, usage: unknown, timestamp: string | undefined): void {
+  if (!pass.usage.has(id)) pass.msgIndex.set(id, pass.order.push(id) - 1);
+  // A message's last line holds its usage; one that cannot be priced is counted, not weighed as 0.
+  if (isPriced(usage)) {
+    pass.usage.set(id, usage);
+    pass.unpricedIds.delete(id);
+  } else {
+    pass.usage.delete(id);
+    pass.unpricedIds.add(id);
+  }
+  if (!pass.stamps.has(id) && timestamp) pass.stamps.set(id, Date.parse(timestamp));
+}
+
+/** One tool call: its record, the flags it shows when issued, and its input as a carried item. */
+function readToolUse(pass: Pass, msgId: string, c: LinePart, timestamp: string | undefined): void {
+  const { callList } = pass;
+  const kind = kindOf(c.name, c.input);
+  // A tool_use can repeat on later lines of the same message: one call record per id.
+  const seen = pass.tools.get(c.id)?.rec;
+  const input: ToolInput = c.input ?? {};
+  const bg = (c.name === "Bash" || c.name === "Agent") && input["run_in_background"] === true;
+  const rec: CallRecord = seen ?? { n: callList.length + 1, kind, name: c.name, input, msgId, msgAt: pass.msgIndex.get(msgId)!, before: pass.textBefore, bg, newWords: [] };
+  if (!seen) {
+    const text = inputText(input);
+    rec.newWords = [...new Set(chainWords(text))].filter((w) => !pass.known.has(w));
+    learn(pass, text);
+    if (timestamp) rec.from = Date.parse(timestamp);
+    callList.push(rec);
+    pass.textBefore = "";
+    flagCall(pass, rec);
+  }
+  pass.tools.set(c.id, { name: c.name, input, kind, rec });
+  const inIt = addItem(pass, { kind: coarse(kind) === "edit" || kind === "subagent" ? coarse(kind) : "tool input", tok: repoTok(JSON.stringify(input)), at: pass.order.length });
+  rec.inIt ??= inIt;
+  if (c.name === "Skill") pass.skills.push(c.input?.skill ?? "?");
+}
+
+/** An assistant line: its message's usage, its tool calls and its text. */
+function readAssistant(pass: Pass, o: TranscriptLine, id: string): void {
+  readUsage(pass, id, o.message?.usage, o.timestamp);
+  for (const c of (o.message?.content ?? []) as LinePart[]) {
+    if (c.type === "tool_use") readToolUse(pass, id, c, o.timestamp);
+    else if (c.type === "text") {
+      addItem(pass, { kind: "assistant text", tok: proseTok(c.text ?? ""), at: pass.order.length });
+      pass.textBefore += (pass.textBefore ? "\n" : "") + (c.text ?? "");
     }
   }
-  const n = order.length;
-  // An unpriced call counts as an API call and in `unpriced`, but adds nothing to the token counts.
-  const calls = order.map((id) => usage.get(id) ?? {});
-  const unpriced = unpricedIds.size;
-  const cost = calls.reduce((a, u) => a + weight(u), 0);
+}
+
+/** One tool result: a carried item, and on its call's record its size, its end, its error and the flags it shows. */
+function readToolResult(pass: Pass, c: LinePart, timestamp: string | undefined): void {
+  const tool = pass.tools.get(c.tool_use_id);
+  const text = resultText(c);
+  const label = tool?.name === "Bash" ? (tool.input.command ?? "").slice(0, 70) : (tool?.input.file_path ?? tool?.input.pattern ?? tool?.name ?? "?");
+  const outIt = addItem(pass, { kind: coarse(tool?.kind ?? "other tool"), tok: repoTok(text), at: pass.order.length + 1, label: `${tool?.name ?? "?"}: ${label}`.replace(/\s+/g, " ") });
+  if (!tool) return;
+  const { rec } = tool;
+  rec.outIt = outIt;
+  rec.resultChars = text.length;
+  if (!rec.bg && timestamp) rec.end ??= Date.parse(timestamp);
+  if (c.is_error === true) rec.error = true;
+  if (rec.kind === "exploration" && outIt.tok < CHAIN_RESULT_TOKENS) rec.smallResult = text;
+  flagResult(pass, rec, text, outIt.tok, c.is_error === true);
+}
+
+/** A user line's text: a carried item, `kind` its name, and a turn of the user's own unless the harness wrote it (`isMeta`). */
+function readUserText(pass: Pass, text: string, kind: string, isMeta: boolean | undefined): void {
+  addItem(pass, { kind, tok: proseTok(text), at: pass.order.length + 1 });
+  learn(pass, text);
+  if (!isMeta) pass.userTurns.add(pass.order.length);
+}
+
+/** A user line: the tool results and texts its content holds, or its content as one text. */
+function readUser(pass: Pass, o: TranscriptLine): void {
+  const content = o.message?.content;
+  if (typeof content === "string") readUserText(pass, content, "user text", o.isMeta);
+  else if (Array.isArray(content)) {
+    for (const c of content) {
+      if (c.type === "tool_result") readToolResult(pass, c, o.timestamp);
+      else if (c.type === "text") readUserText(pass, c.text ?? "", o.isMeta ? "reminders" : "user text", o.isMeta);
+    }
+  }
+}
+
+/** An attachment line: the skill listing, or a reminder. */
+function readAttachment(pass: Pass, o: TranscriptLine): void {
+  const text = (o.rendered ?? []).map((x) => x.content ?? "").join("") || (o.attachment?.content ?? "");
+  const at = pass.order.length + 1;
+  learn(pass, String(text));
+  if (o.attachment?.type === "skill_listing") {
+    const content = String(o.attachment.content ?? text);
+    const syncedChars = content
+      .split(/\n(?=- )/)
+      .filter((entry) => entry.startsWith("- anthropic-skills:"))
+      .reduce((a, entry) => a + entry.length, 0);
+    pass.listing = { names: o.attachment.names ?? [], chars: content.length, syncedChars };
+    addItem(pass, { kind: "skill listing", tok: proseTok(content), at });
+  } else if (text) addItem(pass, { kind: "reminders", tok: proseTok(text), at });
+}
+
+/** One line of the transcript, read by its type. */
+function readLine(pass: Pass, line: string): void {
+  // Each line is a JSON record: `readTranscriptLines` dropped a cut-off last line and threw on any other bad one.
+  const o: TranscriptLine = JSON.parse(line);
+  if (line.includes("<task-notification>") && o.timestamp) readNotification(pass, line, o.timestamp);
+  if (o.type === "assistant" && o.message?.id) readAssistant(pass, o, o.message.id);
+  else if (o.type === "user") readUser(pass, o);
+  else if (o.type === "attachment") readAttachment(pass, o);
+}
+
+/** The weighted tokens of the calls by component, and what each call's context holds beyond its first 80k tokens. */
+function spendByComponent(calls: readonly Usage[]): Analysis["comp"] {
   const comp = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0, above80k: 0 };
   for (const u of calls) {
     comp.input += u.input_tokens ?? 0;
@@ -649,19 +738,30 @@ export function analyse(t: Transcript): Analysis {
     comp.output += (u.output_tokens ?? 0) * 5;
     comp.above80k += Math.max(0, context(u) - 80_000) * 0.1;
   }
+  return comp;
+}
+
+/** Sets each item's carry over the later of the transcript's `n` calls, and whether it came in their first quarter. */
+function setCarry(items: Item[], n: number): void {
   for (const it of items) {
     const later = Math.max(0, n - it.at);
     it.carry = later > 0 ? it.tok * (2 + 0.1 * Math.max(0, later - 1)) : 0;
     it.early = it.at <= n / 4;
   }
-  const w5m = calls.reduce((a, u) => a + (u.cache_creation?.ephemeral_5m_input_tokens ?? 0), 0);
-  const w1h = calls.reduce((a, u) => a + (u.cache_creation?.ephemeral_1h_input_tokens ?? 0), 0);
+}
+
+/** The longest gap between consecutive API calls, in milliseconds. */
+function longestGap({ order, stamps }: Pass): number {
   const times = order.map((id) => stamps.get(id)).filter((x): x is number => Number.isFinite(x));
   let gap = 0;
   for (let i = 1; i < times.length; i++) gap = Math.max(gap, times[i]! - times[i - 1]!);
-  const ctxs = calls.map((u) => context(u));
+  return gap;
+}
+
+/** The pass's tool calls as rows, once the items' carry is set. */
+function toolCallRows({ callList, usage }: Pass): ToolCallRow[] {
   const firstOfMsg = new Set<string>();
-  const toolCalls: ToolCallRow[] = callList.map((r) => ({
+  return callList.map((r) => ({
     n: r.n,
     msgId: r.msgId,
     // The API call's weighted cost belongs to the first tool call it issued.
@@ -679,16 +779,50 @@ export function analyse(t: Transcript): Analysis {
     label: callLabel(r.name, r.input),
     ...(r.error ? { error: true } : {}),
   }));
-  const gaps = gapsOf(order, stamps, callList);
-  const flags: Flag[] = pending.map((p) => {
+}
+
+/** One transcript's spend, context sizes, carried items, gaps, flags, skills and tool-call rows. */
+export function analyse(t: Transcript): Analysis {
+  const pass = newPass(t.type);
+  for (const l of t.lines) readLine(pass, l);
+  const { order, usage, items } = pass;
+  const n = order.length;
+  // An unpriced call counts as an API call and in `unpriced`, but adds nothing to the token counts.
+  const calls = order.map((id) => usage.get(id) ?? {});
+  const unpriced = pass.unpricedIds.size;
+  const cost = calls.reduce((a, u) => a + weight(u), 0);
+  const comp = spendByComponent(calls);
+  setCarry(items, n);
+  const w5m = calls.reduce((a, u) => a + (u.cache_creation?.ephemeral_5m_input_tokens ?? 0), 0);
+  const w1h = calls.reduce((a, u) => a + (u.cache_creation?.ephemeral_1h_input_tokens ?? 0), 0);
+  const ctxs = calls.map((u) => context(u));
+  const toolCalls = toolCallRows(pass);
+  const flags: Flag[] = pass.pending.map((p) => {
     const row = toolCalls[p.costN - 1];
     return { kind: p.kind, calls: p.calls, cost: (row?.ownCost ?? 0) + (row?.carry ?? 0), note: p.note() };
   });
   // A chain is found once every call has its result; the flags stay in call order, by the last call each names.
-  flags.push(...chainFlags(callList, toolCalls, userTurns));
+  flags.push(...chainFlags(pass.callList, toolCalls, pass.userTurns));
   flags.sort((a, b) => a.calls.at(-1)! - b.calls.at(-1)!);
   const { lines: _lines, ...rest } = t;
-  return { ...rest, toolCalls, n, cost, unpriced, comp, w5m, w1h, gap, gaps, items, flags, skills, listing, ctx0: ctxs[0] ?? 0, ctxMax: Math.max(0, ...ctxs) };
+  return {
+    ...rest,
+    toolCalls,
+    n,
+    cost,
+    unpriced,
+    comp,
+    w5m,
+    w1h,
+    gap: longestGap(pass),
+    gaps: gapsOf(order, pass.stamps, pass.callList),
+    items,
+    flags,
+    skills: pass.skills,
+    listing: pass.listing,
+    ctx0: ctxs[0] ?? 0,
+    ctxMax: Math.max(0, ...ctxs),
+  };
 }
 
 /**
