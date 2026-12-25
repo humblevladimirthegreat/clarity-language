@@ -120,11 +120,11 @@ Notified is none until the first notice.
 
 ### leaf-sized-past-its-context
 
-- **Cause:** leaves that rewrite large test files, or that depend on a shared helper another leaf changes, run out of context or get blocked and need continuations that re-read their predecessors' files; in `lean-tests-recorded-git.md` five continuations spent 116k to 388k each (1.17M) before their first edit, with `run-queue-world.ts` carried 262k across 7 agents (low evidence: one run; sizing a leaf by the tokens of the files it rewrites, and giving a shared helper its own leaf first, is a planning rule)
-- **Estimate:** about 400k weighted tokens per run with a large test-conversion leaf, 1 retro, about 400k weighted tokens in total
-- **Fix size:** medium, a sizing and ordering rule in `docs/meta/procedures/planning.md` (a leaf's rewrite tokens, a shared helper's leaf first), perhaps backed by `token-report -- --unit-sizes`
-- **Source:** `tips-from_lean-tests-recorded-git.md`
-- **Notified:** none
+- **Cause:** leaves that rewrite large test files, or that depend on a shared helper another leaf changes, run out of context or get blocked and need continuations that re-read their predecessors' files; in `lean-tests-recorded-git.md` five continuations spent 116k to 388k each (1.17M) before their first edit, with `run-queue-world.ts` carried 262k across 7 agents (low evidence: one run; sizing a leaf by the tokens of the files it rewrites, and giving a shared helper its own leaf first, is a planning rule); in `solver-truth-rest.md` 5 of 14 solver leaves stopped at the threshold, their leftovers went to new leaves that spent 180k to 267k each reading the same solver files again, and P5 ran three waves one after another, the first with three leaves under a cap of 8 (medium confidence on the tokens, low on the minutes)
+- **Estimate:** about 400k to 600k weighted tokens and up to 30 critical-path minutes per run with a large test-conversion leaf or many solver faults, 2 retros, about 1.0M weighted tokens and 30 critical-path minutes in total (lean-tests-recorded-git 400k, solver-truth-rest 600k and 30 minutes)
+- **Fix size:** medium, a sizing and ordering rule in `docs/meta/procedures/planning.md` (a leaf's rewrite tokens, a shared helper's leaf first; for faults in the solver, about three or four causes a leaf, all started in one wave up to the leaf cap, the causes that run through the same functions in one leaf), perhaps backed by `token-report -- --unit-sizes`
+- **Source:** `tips-from_lean-tests-recorded-git.md`, `tips-from_solver-truth-rest.md`
+- **Notified:** 2026-12-25, about 1.0M weighted tokens and 30 critical-path minutes
 - **Status:** open
 
 ### leaf-redoes-researcher-survey
@@ -340,6 +340,15 @@ Notified is none until the first notice.
 - **Estimate:** about 67k weighted tokens per run that measures what a seeded parser gains, 1 retro, about 67k weighted tokens in total
 - **Fix size:** small, `src/parse/lookahead-cache.ts`: with an environment variable set, `useLookaheadCache` prints one line on stderr at exit: whether the file fits the grammar, the states it held, and the states learned beyond it; it works in any script that opts in, with no preload
 - **Source:** `tips-from_lint-ageben-seed-lookahead.md`
+- **Notified:** none
+- **Status:** open
+
+### full-verify-fails-on-warned-golden
+
+- **Cause:** a phase's full `verify` fails on a golden or test that an edit-time warning of the phase had named and the owner had not run; in `solver-truth-rest` P1 (call 52, 6.7 minutes) it failed only on the golden of `src/grammar/expand-rows.test.ts`, which updating first would have taken under a minute (high confidence on the cause, low on the fix, since the warning was given and missed)
+- **Estimate:** about 5.9 critical-path minutes and 33k weighted tokens per run that misses such a warning, 1 retro, about 5.9 critical-path minutes and 33k weighted tokens in total
+- **Fix size:** small, something that runs each golden or test an edit-time warning of the phase named before the full `verify`; another sentence may not help
+- **Source:** `tips-from_solver-truth-rest.md`
 - **Notified:** none
 - **Status:** open
 
