@@ -13327,3 +13327,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `agent researcher`
 - **Status:** trial
 - **Runs:**
+
+### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `958283f87`, `tips-from_claims-match-sentences.md` #4
+- **Cause:** in `claims-match-sentences` P3 (calls 48 to 72) about 23 minutes went on commands that ran `npm run claims` (77 to 101 s) or the solver's claims test, and the cluster that cut the job to 25 to 40 s came after the cluster that reran it most, though P1 had already waited 40 to 60 s for each of five test runs (medium confidence)
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: a cluster that makes a check faster goes before the clusters that rerun that check)
+- **Expected:** about 10 critical-path minutes per run with a cluster that makes a check faster
+- **Watch:** owners whose story has a cluster that makes a check or a job faster: whether it comes before the clusters that rerun that check
+- **Harm:** a speed-up cluster put before the types or modules it builds on, or speed work the story did not ask for
+- **Probe:** `report /takes? \d+ (?:to \d+ )?s\b/i`
+- **Status:** trial
+- **Runs:**
