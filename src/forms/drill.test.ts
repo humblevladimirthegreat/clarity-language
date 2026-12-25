@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { formatReadings } from "../interpret/cli.js";
 import { readText } from "../interpret/read.js";
 import { parseOverlayCsv } from "../lexicon-search.js";
-import { memberOfText } from "./set-jobs.js";
+import { memberOfText, memberSpelling, memberText } from "./set-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -13,16 +13,33 @@ import { realizeViews } from "../round-trip/round-trip.js";
 import { codeTables, respellerInventory } from "./code-respell.js";
 import { cycleOf, heldBackMembers, measureSets, ownPartMembers, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
 import { brokenPrefixStem, compareLines, drillContext, drillSet, forward, movedTables, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
-import { jobOfFormIn } from "./inventory.js";
+import { defaultFormInventory, jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
-import { asSpelling } from "./spelling.js";
+import { written, type JobTrade } from "./test-spelling.js";
+import { onEnding } from "./word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import type { Ending } from "../parse/types.js";
 import { tryParseWord } from "../parse/try-parse.js";
+
+/** A drill context over `corpus`, whose texts are written in the tests' spelling. */
+function contextOf(corpus: Parameters<typeof drillContext>[0]): ReturnType<typeof drillContext> {
+  return drillContext(corpus.map((entry) => ({ ...entry, text: written(entry.text) })));
+}
+
+/** The tree with the letters of `concrete` and `named` traded in the ending slot alone. */
+function concreteNamedTraded(): Inventory {
+  const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
+  return { name: "concrete and named traded", words: new Map(), senses: new Map(), slots: { ending: new Map([[concrete, named], [named, concrete]]) } };
+}
+
+/** The same trade by its jobs, for a text as it reads after it. */
+const CONCRETE_NAMED: JobTrade = ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"];
 
 describe("forms drill sets", () => {
   it("holds back the resume hooks, whose row gives them a second job", () => {
     const held = heldBackMembers().filter((h) => h.set === "closed.discourseHook");
-    assert.deepEqual(held.map((h) => h.member).sort(), ["ar", "er", "or"]);
+    assert.deepEqual(held.map((h) => memberOfText("closed.discourseHook", h.member)).sort(), ["addToEarlier", "backToMain", "restate"]);
     assert.ok(held.every((h) => h.row === "src/grammar/hooks/discourse.ts#hook"));
   });
 
@@ -32,11 +49,11 @@ describe("forms drill sets", () => {
 
   it("holds back a member made of a part of its own set, a composed ending named with the row that reads it, so the one-letter endings trade alone", () => {
     const held = ownPartMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
-    assert.deepEqual(held.map((h) => h.member), ["ln", "rl", "rm", "rn", "rth"]);
+    assert.deepEqual(held.map((h) => memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", h.member)), ["nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"]);
     assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.nameInstance");
     assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", h.member)}`)));
     // The approximate seam is the open ending and the compound seam, a mark of its own set; no other table names its own members.
-    assert.deepEqual(ownPartMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").map((h) => [h.set, h.member]), [["form.wordMark", "mx"]]);
+    assert.deepEqual(ownPartMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").map((h) => [h.set, h.member]), [["form.wordMark", memberText("form.wordMark", "approximateSeam")]]);
   });
 
   it("trades a member made of other sets' parts within its own set", () => {
@@ -56,25 +73,27 @@ describe("forms drill sets", () => {
   });
 
   it("measures what a set's members are made of from the parse", () => {
+    const [statement, question] = [memberText("closed.turn", "statement"), memberText("closed.turn", "question")];
+    const theseDays = memberText("overlay.want", "wantTheseDays");
     const sets = {
-      "closed.turn": { members: ["yal", "yel", "yol", "yul"] },
-      "parser.WORD_ENDING_CONSTRUCTIONS": { members: ["l", "m", "n"] },
-      "overlay.want": { members: ["alol", "alom", "alor"] },
+      "closed.turn": { members: [statement, question, memberText("closed.turn", "command"), memberText("closed.turn", "prohibition")] },
+      "parser.WORD_ENDING_CONSTRUCTIONS": { members: [ENDING.concrete, ENDING.abstract, ENDING.named].map((ending) => onEnding("", ending)) },
+      "overlay.want": { members: [memberText("overlay.want", "wantLasting"), theseDays, memberText("overlay.want", "wantPassing")] },
       "parser.HOOK_JOBS": { members: ["clause", "discourse"] },
     };
-    const made = new Map(measureSets(partIndex(["yel zazozon vowurol.", "yal zanal walom zazozon vowurol."]), sets).map((m) => [m.set, m]));
-    assert.deepEqual([made.get("closed.turn")!.kind, made.get("closed.turn")!.covered], ["words", ["yal", "yel"]]);
+    const made = new Map(measureSets(partIndex(["yel zazozon vowurol.", "yal zanal walom zazozon vowurol."].map((text) => written(text))), sets).map((m) => [m.set, m]));
+    assert.deepEqual([made.get("closed.turn")!.kind, made.get("closed.turn")!.covered], ["words", [statement, question]]);
     assert.deepEqual([made.get("parser.WORD_ENDING_CONSTRUCTIONS")!.kind, made.get("parser.WORD_ENDING_CONSTRUCTIONS")!.slot], ["slot", "ending"]);
-    assert.deepEqual([made.get("overlay.want")!.kind, made.get("overlay.want")!.covered], ["senses", ["alom"]]);
+    assert.deepEqual([made.get("overlay.want")!.kind, made.get("overlay.want")!.covered], ["senses", [theseDays]]);
     assert.equal(made.get("parser.HOOK_JOBS")!.kind, "none");
   });
 
   it("measures no part for letters another set's slot owns", () => {
     const sets = {
-      "parser.JOIN_SERIES": { members: ["a", "oe", "ue"] },
-      "parser.SPAN_VOWELS": { members: ["oe", "ue"] },
+      "parser.JOIN_SERIES": { members: [memberText("parser.JOIN_SERIES", "and"), memberText("parser.JOIN_SERIES", "equalRank"), memberText("parser.JOIN_SERIES", "anythingBut")] },
+      "parser.SPAN_VOWELS": { members: [memberText("parser.SPAN_VOWELS", "bothEndsIn"), memberText("parser.SPAN_VOWELS", "secondEndOut")] },
     };
-    const texts = ["zoel zuel zazozon vowurol."];
+    const texts = [written("zoel zuel zazozon vowurol.")];
     const made = new Map(measureSets(partIndex(texts), sets).map((m) => [m.set, m]));
     // The range hooks' vowels are join series letters in a series slot, and inside a hook word no part of their own.
     assert.equal(made.get("parser.SPAN_VOWELS")!.kind, "none");
@@ -84,47 +103,58 @@ describe("forms drill sets", () => {
   it("trades each member for the next, an overlay set's senses keyed by role letter", () => {
     assert.deepEqual([...cycleOf(["a", "b", "c"])], [["a", "b"], ["b", "c"], ["c", "a"]]);
     assert.equal(cycleOf(["a"]).size, 0);
-    const madeOf = { set: "overlay.want", kind: "senses" as const, members: ["alol", "alom", "alor"], covered: ["alol", "alom", "alor"], sharedWith: [] };
+    const [lasting, theseDays, passing] = [memberText("overlay.want", "wantLasting"), memberText("overlay.want", "wantTheseDays"), memberText("overlay.want", "wantPassing")];
+    const madeOf = { set: "overlay.want", kind: "senses" as const, members: [lasting, theseDays, passing], covered: [lasting, theseDays, passing], sharedWith: [] };
     const inventory = tradedInventory(madeOf, [], partIndex([]), parseOverlayCsv(readData("lexicon-overlays.csv")))!;
-    assert.equal(inventory.senses.get("thalol"), "alom");
-    assert.equal(inventory.senses.get("thalor"), "alol");
+    const stance = memberText("form.roleLetter", "stance");
+    assert.equal(inventory.senses.get(`${stance}${lasting}`), theseDays);
+    assert.equal(inventory.senses.get(`${stance}${passing}`), lasting);
   });
 });
 
 describe("forms drill", () => {
   it("carries a name's gloss label through a trade of concrete and named, as the name is spelled", () => {
-    const to: Inventory = { name: "concrete and named traded", words: new Map(), senses: new Map(), slots: { ending: new Map([["l", "n"], ["n", "l"]]) } };
-    const text = "zazozon vowurol.";
+    const to = concreteNamedTraded();
+    const text = written("zazozon vowurol.");
     const trade = wordTrade(text, to);
-    assert.equal(trade.get("zazozon"), "zazozol");
-    assert.equal(forward("accept z-Azozon | v-walk", text, trade, to), "accept z-Azozol | v-walk");
+    assert.equal(trade.get(written("zazozon")), written("zazozol", CONCRETE_NAMED));
+    /** A gloss whose names are spelled on `ending`: `named` before the trade, and the letters `concrete` had after it. */
+    const walk = (ending: Ending) => `accept z-${onEnding("Azozo", ending)} | v-walk`;
+    assert.equal(forward(walk(ENDING.named), text, trade, to), walk(ENDING.concrete));
     // Inside a span's gloss, on a name instance and a resume, each piece of a name compound; a quoted payload stays.
-    assert.equal(
-      forward('accept d-NAME.CITE.about[Onuren | Alazun] | z-←Azozon.instance | b-Azozo-x-Alazun | d-NAME.OPAQUE["Eden"]', text, trade, to),
-      'accept d-NAME.CITE.about[Onurel | Alazul] | z-←Azozol.instance | b-Azozo-x-Alazul | d-NAME.OPAQUE["Eden"]',
-    );
+    const span = (ending: Ending) => {
+      const [onuren, alazun, azozon] = ["Onure", "Alazu", "Azozo"].map((stem) => onEnding(stem, ending));
+      return `accept d-NAME.CITE.about[${onuren} | ${alazun}] | z-←${azozon}.instance | b-Azozo-x-${alazun} | d-NAME.OPAQUE["Eden"]`;
+    };
+    assert.equal(forward(span(ENDING.named), text, trade, to), span(ENDING.concrete));
   });
 
   it("leaves a gloss's English labels alone, though one is spelled as a word of the text the trade respells", () => {
-    const to: Inventory = { name: "concrete and named traded", words: new Map(), senses: new Map(), slots: { ending: new Map([["l", "n"], ["n", "l"]]) } };
-    const text = "zazozon vehohel on blehohel. zalazun vehohel aer.";
-    const trade = new Map([...wordTrade(text, to), ["on", "ol"]]);
-    assert.equal(
-      forward("accept z-Azozon | NAME[v-sit | for | bl-chair] . z-Alazun | v-sit | on.it", text, trade, to),
-      "accept z-Azozol | NAME[v-sit | for | bl-chair] . z-Alazul | v-sit | on.it",
-    );
+    const to = concreteNamedTraded();
+    const text = written("zazozon vehohel on blehohel. zalazun vehohel aer.");
+    // Both hooks move, so the English `on` is a word that the trade respells whichever of the two the tree spells so.
+    const [forNamed, forHook] = [memberText("parser.HOOK_EXTRA_NOUN", "forNamed"), memberText("parser.HOOK_EXTRA_NOUN", "for")];
+    const trade = new Map<string, string>([...wordTrade(text, to), [forNamed, forHook], [forHook, forNamed]]);
+    // A gloss whose names are spelled on `ending`; `for` and `on.it` are English labels, which stay.
+    const sitting = (ending: Ending) => `accept z-${onEnding("Azozo", ending)} | NAME[v-sit | for | bl-chair] . z-${onEnding("Alazu", ending)} | v-sit | on.it`;
+    assert.equal(forward(sitting(ENDING.named), text, trade, to), sitting(ENDING.concrete));
     // A span's payload is quoted as the text writes it, so its forms are respelled.
-    assert.equal(forward('accept d-CITE["zalazun <count>"] | on.it', text, trade, to), 'accept d-CITE["zalazul <count>"] | on.it');
+    assert.equal(forward(`accept d-CITE["${written("zalazun")} <count>"] | on.it`, text, trade, to), `accept d-CITE["${written("zalazul", CONCRETE_NAMED)} <count>"] | on.it`);
     // A realized text holds forms, and its gloss after ` = ` labels; a reading holds forms.
-    assert.equal(forward("realized zalazun vehohel on blehohel. = z-Alazun | on.it", text, trade, to), "realized zalazul vehohen ol blehohen. = z-Alazul | on.it");
-    assert.equal(forward("detail place on of blehohel", text, trade, to), "detail place ol of blehohen");
+    assert.equal(
+      forward(`realized ${written("zalazun vehohel on blehohel.")} = z-${onEnding("Alazu", ENDING.named)} | on.it`, text, trade, to),
+      `realized ${written("zalazul vehohen ol blehohen.", CONCRETE_NAMED)} = z-${onEnding("Alazu", ENDING.concrete)} | on.it`,
+    );
+    assert.equal(forward(`detail place ${written("on")} of ${written("blehohel")}`, text, trade, to), `detail place ${written("ol", CONCRETE_NAMED)} of ${written("blehohen", CONCRETE_NAMED)}`);
     // The denial `xul` puts on its own clause prints as a label, though the text writes a `vul` of its own.
-    const denied = "zahelan vehohel vul. xul zazozon vowurol.";
-    assert.equal(forward("claim verb list vul(vehohel) | verb list (vul)(vowurol)", denied, wordTrade(denied, to), to), "claim verb list vun(vehohen) | verb list (vul)(vowuron)");
+    const denied = written("zahelan vehohel vul. xul zazozon vowurol.");
+    const [vul, sit, walk] = ["vul", "vehohel", "vowurol"].map((word) => written(word));
+    const [vun, sitTraded, walkTraded] = ["vun", "vehohen", "vowuron"].map((word) => written(word, CONCRETE_NAMED));
+    assert.equal(forward(`claim verb list ${vul}(${sit}) | verb list (${vul})(${walk})`, denied, wordTrade(denied, to), to), `claim verb list ${vun}(${sitTraded}) | verb list (${vul})(${walkTraded})`);
   });
 
   it("counts the texts that use a set and those whose values differ", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       { kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 },
       { kind: "doc", text: "zazozon vowurol.", page: "p.md", line: 2 },
       { kind: "doc", text: "yal zazozon vowurol.", page: "p.md", line: 3 },
@@ -138,7 +168,7 @@ describe("forms drill", () => {
   });
 
   it("reads a traded overlay word as its job's code, a join relation and a list verb too, its resume too, and writes the code as the trade spells it", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // A bar the trade moves onto -r (`thevum` → `thevur`), which the realizer writes as the traded inventory spells it.
       { kind: "doc", text: "zazozon thevum zol gelazem.", page: "p.md", line: 1 },
       { kind: "doc", text: "zanal thebam zuol gagebem.", page: "p.md", line: 2 },
@@ -159,7 +189,7 @@ describe("forms drill", () => {
   });
 
   it("reads a traded hook as its job's code, in a hooked join and as a range too, and writes the code as the trade spells it", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // A hooked join's hook, which the trade respells with its member (`al` → `aol` makes `zaxual` `zaoxual`).
       { kind: "doc", text: "zaxual bluzahal vezuvel el blohahal.", page: "p.md", line: 1 },
       { kind: "doc", text: "zodozel vezuvel al blohahal.", page: "p.md", line: 2 },
@@ -178,7 +208,7 @@ describe("forms drill", () => {
   });
 
   it("moves a hook with its column's vowels, and leaves out a hook prefix on a hook compound whose hook the trade gives two", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       { kind: "doc", text: "zazozon vehohel al blohahal.", page: "p.md", line: 1 },
       { kind: "doc", text: "zazozon zalazun er. zexual bledohel vehohel.", page: "p.md", line: 2 },
       { kind: "doc", text: "zalazun guexuvuvul.", page: "p.md", line: 3 },
@@ -191,31 +221,31 @@ describe("forms drill", () => {
     ]);
     const madeOf = ctx.madeOf.get("form.vowelSeries")!;
     const to = tradedInventory(madeOf, [], ctx.index, ctx.overlays)!;
-    assert.deepEqual(ctx.corpus.map(({ text }) => text).filter((text) => brokenPrefixStem(text, to)), ["zalazun guoxowurolul."]);
-    assert.equal(tryParseWord("guoxowuroluel"), undefined);
+    assert.deepEqual(ctx.corpus.map(({ text }) => text).filter((text) => brokenPrefixStem(text, to)), [written("zalazun guoxowurolul.")]);
+    assert.equal(tryParseWord(`${onEnding("guoxowuro", ENDING.concrete)}${memberText("parser.HOOK_EXTRA_NOUN", "through")}`), undefined);
     const result = await drillSet("form.vowelSeries", ctx);
     assert.ok(result.texts >= 4);
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
   it("moves the hook of a hook compound with the hook sets, and leaves out a hook prefix on one whose hook the trade gives two vowels", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       { kind: "doc", text: "zazozon dezahol vowurolul.", page: "p.md", line: 1 },
       // The hook words the trade cycles (`ul` → `um` → `ul`).
       { kind: "doc", text: "zazozon vowurol ul blohahal.", page: "p.md", line: 2 },
       { kind: "doc", text: "zazozon vowurol um blohahal.", page: "p.md", line: 3 },
     ]);
     const to = tradedInventory(ctx.madeOf.get("parser.HOOK_EXTRA_NOUN")!, [], ctx.index, ctx.overlays)!;
-    assert.equal(respellText("zazozon dezahol vowurolul.", DEFAULT_INVENTORY, to), "zazozon dezahol vowurolum.");
+    assert.equal(respellText(written("zazozon dezahol vowurolul."), DEFAULT_INVENTORY, to), written("zazozon dezahol vowurolum."));
     const result = await drillSet("parser.HOOK_EXTRA_NOUN", ctx);
     assert.equal(result.texts, 3);
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
-    const hooks = (next: string): Inventory => ({ ...to, slots: { hook: new Map([["ul", next]]) } });
-    assert.deepEqual(["um", "uel"].map((next) => brokenPrefixStem("zalazun guoxowurolul.", hooks(next))), [false, true]);
+    const hooks = (next: string): Inventory => ({ ...to, slots: { hook: new Map([[memberText("parser.HOOK_EXTRA_NOUN", "from"), next]]) } });
+    assert.deepEqual((["awayFrom", "through"] as const).map((next) => brokenPrefixStem(written("zalazun guoxowurolul."), hooks(memberText("parser.HOOK_EXTRA_NOUN", next)))), [false, true]);
   });
 
   it("moves a hook word and a degree word with its ending under an ending trade", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // A hook word, whose ending the trade moves in every hook set (`al` → `am`, still `in`).
       { kind: "doc", text: "zazozon vehohel al blohahal.", page: "p.md", line: 1 },
       { kind: "doc", text: "zalazun vowurol el bl_#22,7.", page: "p.md", line: 2 },
@@ -236,15 +266,17 @@ describe("forms drill", () => {
       "zazozon welazem gelazem. zalazun welazer gugowul.",
       "zarowel welazem gerulol. zalazun delazer vayebel.",
       "zarowel welazem gerulol. zuzewel gelazer.",
-    ];
+    ].map((text) => written(text));
     const ctx = drillContext(texts.map((text, line) => ({ kind: "doc" as const, text, page: "p.md", line })));
-    const swap = new Map([["welazem", "wohalal"], ["wohalal", "welazem"]]);
+    const tree = defaultFormInventory();
+    const [very, extremely] = [memberSpelling("parser.DEGREE_WORDS", "very", tree), memberSpelling("parser.DEGREE_WORDS", "extremely", tree)];
+    const swap = new Map([[very, extremely], [extremely, very]]);
     const tables = movedTables(new Map([["parser.DEGREE_WORDS", swap]]), ctx, "very and extremely traded");
-    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", asSpelling("wohalal")), "very");
-    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", asSpelling("welazem")), "extremely");
+    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", extremely), "very");
+    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", very), "extremely");
     const to = respellerInventory(tables.inventory, codeTables(tables).overlays.values());
     const traded = texts.map((text) => respellText(text, DEFAULT_INVENTORY, to));
-    assert.deepEqual(traded.slice(3), ["zazozon wohalal gelazem. zalazun wohalar gugowul.", "zarowel wohalal gerulol. zalazun dohalar vayebel.", "zarowel wohalal gerulol. zuzewel gohalar."]);
+    assert.deepEqual(traded.slice(3), ["zazozon wohalal gelazem. zalazun wohalar gugowul.", "zarowel wohalal gerulol. zalazun dohalar vayebel.", "zarowel wohalal gerulol. zuzewel gohalar."].map((text) => written(text, ["parser.DEGREE_WORDS", "very", "extremely"])));
     texts.forEach((text, i) => {
       const gloss = morphGlossLine(text, ctx.tables);
       assert.equal(morphGlossLine(traded[i]!, tables), gloss, text);
@@ -257,7 +289,7 @@ describe("forms drill", () => {
   });
 
   it("moves a traded hook in every set that spells it, so a discourse hook traded onto ur is not spelled as the point-back ur", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // The discourse trade swaps `um` and `ur`, which `closed.pointBackHook` spells too (`ur`, from there).
       { kind: "doc", text: "zazozon vowurol. ur zalazun vezuvel.", page: "p.md", line: 1 },
       { kind: "doc", text: "zazozon vowurol um blohahal.", page: "p.md", line: 2 },
@@ -267,7 +299,7 @@ describe("forms drill", () => {
   });
 
   it("drills a sample of the parser's hook sets: a named or stacked hook by its code, a hooked join's hook, a bare restrictor after h", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // Hooked joins whose hooks the trades move onto other endings (`doxar` for, `domxar` used by, `zemxar` near).
       { kind: "doc", text: "doxar bluwen vuzuvem.", page: "p.md", line: 1 },
       { kind: "doc", text: "domxar bluwen vuzuvem.", page: "p.md", line: 2 },
@@ -294,7 +326,7 @@ describe("forms drill", () => {
   });
 
   it("drills a sample of the series sets: a bare restrictor moves with its series, a blank in a whether-clause stays one", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // A blank inside `derl` (fill-ask-roles.md#blank-in-dependent), read by the stand-in's series code.
       { kind: "doc", text: "zazozon vanam derl zar vowurol.", page: "p.md", line: 1 },
       // Bare restrictors (`hual` always, `har` sometimes), which `parser.TIME_JOINS` spells as their series and ending.
@@ -309,7 +341,7 @@ describe("forms drill", () => {
   });
 
   it("drills the ending constructions: a content word's pinned resume as written, a bar on an overlay -r as the trade spells it", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // `-rl` / `-rm` on a content word is the composed ending as written, which the trade holds back.
       { kind: "doc", text: "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.", page: "p.md", line: 1 },
       // A bar on an overlay word on -r (`thalor`), which the realizer writes with the ending the trade spells.
@@ -321,7 +353,7 @@ describe("forms drill", () => {
   });
 
   it("drills the number markers: a label spelled as the start of another marker, a numeric prefix, and the glossers' spoken numbers", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       // The trade spells the label `ro`, the start of the rank `roe` (`growamol` → `groewamol`).
       { kind: "doc", text: "zalazun growamol blazozon vowurol.", page: "p.md", line: 1 },
       // A numeric prefix on `rue`, which starts with the date's `ru` and is no stacked marker.
@@ -339,7 +371,7 @@ describe("forms drill", () => {
   });
 
   it("reads a traded pronoun as its job's code, with or without its -x, as a resume's antecedent and an anchor too, and a resume of it on its code", async () => {
-    const ctx = drillContext([
+    const ctx = contextOf([
       { kind: "doc", text: "zuwen thenam bl_#22,7 thagom vudurul.", page: "p.md", line: 1 },
       { kind: "doc", text: "zuwenx vowurol.", page: "p.md", line: 2 },
       { kind: "doc", text: "zayan dayar vebal.", page: "p.md", line: 3 },
@@ -360,8 +392,8 @@ describe("forms drill", () => {
    * needs one that does not.
    */
   function differingContext(corpus: Parameters<typeof drillContext>[0], text: string): ReturnType<typeof drillContext> {
-    const ctx = drillContext(corpus);
-    ctx.defaults.set(text, { parse: "accept a value no respelling gives" });
+    const ctx = contextOf(corpus);
+    ctx.defaults.set(written(text), { parse: "accept a value no respelling gives" });
     return ctx;
   }
 
@@ -394,14 +426,14 @@ describe("forms drill", () => {
   it("keeps a restrictor's series and ending when its role letter is traded onto a longer one", async () => {
     // The role-letter trade writes `h` as `th`: `parser.TIME_JOINS` keeps `ual`, so `hual` is spelled `thual`, not `thhual`.
     const texts = ["thubor zazozon hual vowurol.", "zezuyol wuwathurur goyom hual.", "zazozon varn hual balazun varal.", "zazozon vowurol dodozel."];
-    const ctx = drillContext(texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
+    const ctx = contextOf(texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
     const result = await drillSet("form.roleLetter", ctx);
     assert.equal(result.texts, 4);
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
   it("logs each first difference with the line where the two values part", () => {
-    const { madeOf } = drillContext([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
+    const { madeOf } = contextOf([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
     const first = { source: "p.md:1", text: "yel.", respelled: "yol.", stage: "read" as const, expected: "a\nb", got: "a\nc" };
     const result = { set: "closed.turn", madeOf: madeOf.get("closed.turn")!, held: [], traded: [], noTrade: false, texts: 1, differ: 1, first: [first] };
     assert.deepEqual(resultLines(result).slice(1), ["  read p.md:1: yel. → yol.", "    expected: b", "    got:      c"]);
