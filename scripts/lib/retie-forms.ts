@@ -49,8 +49,8 @@ export type FormsStep = { args: readonly string[]; env?: Readonly<Record<string,
 const golden = (...args: string[]): FormsStep => ({ args: ["test", "--", ...args], env: { UPDATE_GOLDEN: "1" } });
 
 /**
- * What `--write` runs after the respelled files are written, in order: the set files generated from the inventories and
- * the word parser compiled from the grammar they fill, which everything after them loads; the lists and blocks read
+ * What `--write` runs after the respelled files are written, in order: the set files and the job tables generated from
+ * the inventories and the word parser compiled from the grammar they fill, which everything after them loads; the lists and blocks read
  * from the rows, the data and the pages' heading ids; the goldens of the solver fixtures (the tests named by a
  * `solve-*.txt`, not the file's others, which may hold an old spelling of their own) and of the expanded rows; and
  * last the row blocks, which stop on a section whose stamp the respelled witnesses no longer match, until someone reads
@@ -58,6 +58,7 @@ const golden = (...args: string[]): FormsStep => ({ args: ["test", "--", ...args
  */
 export const FORMS_REGENERATE: readonly FormsStep[] = [
   { args: ["run", "grammar-sets", "--", "--write"], needed: true },
+  { args: ["run", "inventory-jobs", "--", "--write"], needed: true },
   { args: ["run", "generate:word"], needed: true },
   { args: ["run", "grammar-exceptions", "--", "--write"] },
   { args: ["run", "unassigned-rows", "--", "--write"] },

@@ -5,9 +5,10 @@ import type { FormsMap } from "../../src/forms/map.js";
 import { FORMS_REGENERATE, headingIdMoves, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
 
 describe("retie-forms", () => {
-  it("runs the set files and the word parser first, and the row blocks that may stop on a stamp after everything else", () => {
+  it("runs the set files, the job tables and the word parser first, and the row blocks that may stop on a stamp after everything else", () => {
     assert.deepEqual(FORMS_REGENERATE.map(stepCommand), [
       "npm run grammar-sets -- --write",
+      "npm run inventory-jobs -- --write",
       "npm run generate:word",
       "npm run grammar-exceptions -- --write",
       "npm run unassigned-rows -- --write",
