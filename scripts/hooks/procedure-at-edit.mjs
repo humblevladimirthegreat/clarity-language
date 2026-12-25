@@ -30,9 +30,9 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { git } from "../lib/git-run.ts";
-import { handedCommands, maskCommand } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
-import { failClosed } from "./fail-closed.mjs";
+import { failClosed, hookInput } from "./fail-closed.mjs";
+import { commandCall, commandsIn, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const MODE_ENV = "PROCEDURE_AT_EDIT";
 
@@ -41,28 +41,82 @@ const STORE_SCHEMAS = "scripts/lib/backlog-schemas.ts";
 const grammarMarkdown = (path) => path.startsWith("docs/grammar/") && path.endsWith(".md");
 
 /**
+ * The script a command has npm run (`npmRun`), itself or as the words it hands another program (`xargs npm run x`,
+ * `/usr/bin/time npm test`), or null; `short` when it is `npm test`, with no `run`.
+ */
+function npmCall(c) {
+  const at = c.words.findIndex((w) => w.raw === "npm");
+  const run = at === -1 ? null : npmRun({ ...c, words: c.words.slice(at) });
+  return run && { ...run, short: !textsOf(c).slice(at, -1 - run.args.length).some((w) => /^(?:run(?:-script)?|rum|urn)$/.test(w)) };
+}
+
+/** The commands after `c` in its own list, among a reading's `commands`: `stages`, those it pipes into, and `next`, the ones after them. */
+function after(commands, c) {
+  const later = commands.slice(commands.indexOf(c) + 1).filter((d) => d.blocks === c.blocks);
+  // An operator of "" opens another body of the same block (`then`, `else`).
+  const other = later.findIndex((d) => d.op === "");
+  const rest = other === -1 ? later : later.slice(0, other);
+  const end = rest.findIndex((d) => d.op !== "|");
+  return end === -1 ? { stages: rest, next: [] } : { stages: rest.slice(0, end), next: rest.slice(end) };
+}
+
+/** The readings in `reading`, itself first: those of its substitutions and of the texts it hands a shell too. */
+const readingsIn = (reading) => [reading, ...reading.commands.flatMap((c) => [...c.subs.filter((s) => !s.prose).map((s) => s.reading), ...(c.handed ? [c.handed] : [])].flatMap(readingsIn))];
+
+/**
  * Whether a Bash command pipes a grep of a saved tool output (a path under `tool-results/`, or a variable the command
  * sets to one) into `head`.
  */
 function cutsSavedSearch(command) {
-  const masked = maskCommand(command);
-  const saved = [...masked.matchAll(/(?:^|[\s;&])(\w+)=\S*tool-results\//g)].map((m) => m[1]);
-  const readsSaved = (stage) => stage.includes("tool-results/") || saved.some((name) => new RegExp(`\\$(?:${name}\\b|\\{${name}\\})`).test(stage));
-  return masked.split(/;|\n|&&|\|\|/).some((pipeline) => {
-    const stages = pipeline.split("|");
-    const search = stages.findIndex((stage) => /^[\s({]*(?:[ef]?grep|rg)\s/.test(stage) && readsSaved(stage));
-    return search !== -1 && stages.slice(search + 1).some((stage) => /^\s*head\b/.test(stage));
-  });
+  const all = commandsIn(command);
+  const set = all.flatMap((c) => [...c.assigns, ...c.words].map((w) => /^(\w+)=.*tool-results\//s.exec(w.raw)?.[1])).filter((name) => name !== undefined);
+  const saved = new RegExp(["tool-results/", ...set.map((name) => `\\$(?:${name}\\b|\\{${name}\\})`)].join("|"));
+  const searches = (c) => /^(?:[ef]?grep|rg)$/.test(commandCall(c)?.name ?? "") && [...c.words, ...c.redirects.map((r) => r.target)].some((w) => w && saved.test(w.text));
+  const isHead = (c) => commandCall(c)?.name === "head";
+  return all.length > 0 && readingsIn(readCommand(command)).some(({ commands }) =>
+    commands.some((c) => searches(c) && [c, ...c.blocks].some((stage) => after(commands, stage).stages.some(isHead))));
 }
 
 /**
  * Whether a Bash command runs `npm test` or `grammar-rows -- … --check` and then, past a `;` or a pipe that drops its
- * exit code, more commands. A lone check piped into `tail`, or a loop's `done`, is not that.
+ * exit code, more commands. A lone check piped into `tail`, or the last command of a loop or an `if`, is not that.
  */
 function runsOnPastCheck(command) {
-  const check = /\b(?:npm test\b|grammar-rows -- (?:[^;&|\n]|>&)*--check\b)(?:[^;&|\n]|>&)*/.source;
-  const dropped = /(?:;|\|(?!\|)[^;\n]*?(?:;|&&))[^\S\n]*(?!(?:done|fi)\b)[^\s;]/.source;
-  return new RegExp(check + dropped).test(maskCommand(command));
+  const isCheck = (c) => {
+    const run = npmCall(c);
+    return run?.short || (run?.script === "grammar-rows" && run.args.includes("--check"));
+  };
+  /** Whether commands run on past `c`, `dropped` when a pipe has dropped its exit code; `outer` answers for what follows the whole text. */
+  const runsOn = (commands, c, outer, dropped) => {
+    const { stages, next } = after(commands, c);
+    const lost = dropped || stages.length > 0;
+    if (next[0]?.op === ";" || (lost && next.some((d) => d.op === ";" || d.op === "&&"))) return true;
+    if (next.length > 0 && !lost) return false;
+    const block = c.blocks.at(-1);
+    return block ? ["(", "{"].includes(block.keyword) && runsOn(commands, block, outer, lost) : outer(lost);
+  };
+  const found = ({ commands }, outer) =>
+    commands.some((c) => {
+      const past = (dropped) => runsOn(commands, c, outer, dropped);
+      return (isCheck(c) && past(false)) || c.subs.some((s) => !s.prose && found(s.reading, past)) || (c.handed !== null && found(c.handed, past));
+    });
+  return commandsIn(command).length > 0 && found(readCommand(command), () => false);
+}
+
+/** Whether a Bash command runs a Python script and then, past a `;` and on the same line, an npm or npx command. */
+function scriptThenCheck(command) {
+  // The reader gives a newline as `;` too, so the text says whether they share a line.
+  if (!/\bpython3\s+\S+\.py[^\S\n]*;[^\n]*\b(?:npm|npx)\s/.test(command)) return false;
+  const isScript = (c) => {
+    const call = commandCall(c);
+    return call?.name === "python3" && call.args.length === 1 && call.args[0].endsWith(".py");
+  };
+  const isNpm = (c) => c.words.some((w) => w.raw === "npm" || w.raw === "npx");
+  const all = commandsIn(command);
+  return all.some((c, i) => {
+    const { stages, next } = after(all, c);
+    return isScript(c) && stages.length === 0 && next[0]?.op === ";" && all.slice(i + 1).some(isNpm);
+  });
 }
 
 /**
@@ -72,8 +126,7 @@ function runsOnPastCheck(command) {
 export const WARNINGS = [
   {
     id: "script-then-check",
-    // Masked, so a heredoc's body or a quoted string that holds the shape is not a call of it.
-    command: (command) => /\bpython3\s+\S+\.py[^\S\n]*;[^\n]*\b(?:npm|npx)\s/.test(maskCommand(command)),
+    command: scriptThenCheck,
     text:
       "script-then-check: join an edit script to what checks it with `&&`, never `;`: when the script fails, the check runs on the old code " +
       "and hides the error until it ends. Put `timeout 200` on the first run of a search or solver you just changed.",
@@ -95,8 +148,8 @@ export const WARNINGS = [
   },
   {
     id: "timed-pairs",
-    // Raw, not masked: a timing batch is written as a script in a heredoc.
-    command: (command) => /\bTIMEFORMAT=|\bnpm test -- --memory\b/.test(command),
+    // The text, not its commands: a timing batch is written as a script in a heredoc.
+    command: (command) => /\bTIMEFORMAT=|\bnpm test -- --memory\b/.test(command) && commandsIn(command).length > 0,
     text:
       "timed-pairs: before and after figures need no run before the first edit: commit the change, warm the caches with one run, then run the old " +
       "source (`git restore --source=<base> --worktree -- FILES`, restored on exit) and the new in turn in one script that also keeps each side's " +
@@ -120,7 +173,11 @@ export const WARNINGS = [
   {
     id: "runner-git",
     // A call that names its modules, a loop variable too, and not `--all`.
-    command: (command) => /\bnpm run (?:-s |--silent )?record-git -- (?![^;&|\n]*--(?:all|help)\b)/.test(maskCommand(command)),
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const run = npmCall(c);
+        return run?.script === "record-git" && run.args[0] === "--" && !run.args.some((a) => a === "--all" || a === "--help");
+      }),
     text:
       "runner-git: a changed git call in a module that others call (such as `land-branch.ts`) changes the recording of every scene that reaches it, " +
       "through other modules too: before the scoped check, run `npm run record-git -- --all --check` once (about 2.5 min), record each module your " +
@@ -236,7 +293,11 @@ export const WARNINGS = [
   {
     id: "reading-probe",
     applies: (path) => path.startsWith("src/interpret/"),
-    command: (command) => /\bnode\s+scripts\/reading\.mjs\s+probe\b/.test(maskCommand(command)),
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const call = commandCall(c);
+        return call?.name === "node" && call.args[0] === "scripts/reading.mjs" && call.args[1] === "probe";
+      }),
     text:
       "reading-probe: probe in batches: write every sentence you test into one `node scripts/reading.mjs probe` file (cases separated by `---`), run " +
       "it once, and re-probe only what surprised you. Never add `--program` to a batch; use it on one case (`--case N`, `--terms a,b`). " +
@@ -357,17 +418,14 @@ export const WARNINGS = [
 
 /**
  * The `npm run` script names a Bash command runs. `run-queue` is left out when every call of it is a status read
- * (`-- --status` and no other flag before the next `;`, `&&`, `|` or the end), which gets none of the runner's sections.
+ * (`-- --status` and no other flag), which gets none of the runner's sections.
  */
 export function runNames(command) {
   if (typeof command !== "string") return [];
-  const calls = [...command.matchAll(/\bnpm\s+run(?:-script)?\s+(?:(?:-s|--silent)\s+)*([A-Za-z0-9:_.-]+)/g)];
-  const status = (m) => {
-    const words = command.slice(m.index + m[0].length).split(/;|&&|\|/)[0].trim().split(/\s+/);
-    return words[0] === "--" && words.includes("--status") && words.slice(1).every((w) => w === "--status" || !w.startsWith("-"));
-  };
-  const queued = calls.filter((m) => m[1] === "run-queue");
-  const names = calls.map((m) => m[1]).filter((name) => name !== "run-queue" || !queued.every(status));
+  const calls = commandsIn(command).map(npmCall).filter((run) => run !== null && !run.short);
+  const status = ({ args }) => args[0] === "--" && args.includes("--status") && args.slice(1).every((w) => w === "--status" || !w.startsWith("-"));
+  const queued = calls.filter((run) => run.script === "run-queue");
+  const names = calls.map((run) => run.script).filter((name) => name !== "run-queue" || !queued.every(status));
   return [...new Set(names)];
 }
 
@@ -378,34 +436,23 @@ export function runNames(command) {
  */
 const INLINE_WRITE = /\bwriteFileSync\b|\bopen\([^)]*,\s*["'][wa]|\.write_text\(|\.write_bytes\(/;
 
+/** Whether a Bash command that can be read holds such a script. */
+const writesInline = (command) => INLINE_WRITE.test(command) && commandsIn(command).length > 0;
+
 /** The `sed` and `perl` options that take a value: `script` ones give the script, so no plain word is it. */
 const IN_PLACE = {
   sed: { script: new Set(["e", "f"]), value: new Set(["e", "f", "l"]), rest: new Set(), digits: new Set(), long: { expression: "script", file: "script", "line-length": "value" } },
   perl: { script: new Set(["e", "E"]), value: new Set(["e", "E"]), rest: new Set(["M", "m", "I", "x", "C", "d", "D"]), digits: new Set(["l", "0"]), long: {} },
 };
 
-const unquoteWord = (word) => word.replace(/^(['"])(.*)\1$/, "$2");
-
-/** A segment's words with its redirections (`> f`, `2>&1`, `<<EOF`) left out, and its leading `NAME=value` words. */
-function commandWords(segment) {
-  const words = segment.trim().split(/\s+/).filter(Boolean);
-  const out = [];
-  for (let k = 0; k < words.length; k++) {
-    const w = words[k];
-    if (/^\d*(?:&?>>?|<<?<?)$/.test(w)) k++;
-    else if (!/^\d*(?:&?>|<)/.test(w) && !(out.length === 0 && /^\w+=/.test(w))) out.push(w);
-  }
-  return out;
-}
-
-/** The file operands of a `sed` or `perl` call, `words[0]` the command: the words after its script and options, when it edits in place, else none. */
-function inPlaceOperands(words, spec) {
+/** The file operands of a `sed` or `perl` call with arguments `args`: those after its script and options, when it edits in place, else none. */
+function inPlaceOperands(args, spec) {
   let inPlace = false;
   let script = false;
   let options = true;
   const operands = [];
-  for (let k = 1; k < words.length; k++) {
-    const w = words[k];
+  for (let k = 0; k < args.length; k++) {
+    const w = args[k];
     if (options && w === "--") options = false;
     else if (options && w.startsWith("--")) {
       const [name, value] = w.slice(2).split("=");
@@ -429,32 +476,29 @@ function inPlaceOperands(words, spec) {
         if (spec.digits.has(c)) while (/[0-9a-fA-Fx]/.test(w[j + 1] ?? "")) j++;
       }
     } else if (!script) script = true;
-    else operands.push(unquoteWord(w));
+    else operands.push(w);
   }
   return inPlace ? operands : [];
 }
 
+/** The redirects that write the file they name. */
+const WRITES_TO = new Set([">", ">>", ">|", "&>", "&>>"]);
+
 /**
- * The words a Bash command writes to, read with each heredoc's body dropped and quoted text masked (`maskCommand`):
- * each `>` or `>>` target, each `tee` operand, and the file operands of `sed -i` and `perl -i`, and those of each
- * command it hands a shell or npx (`bash -c "sed -i … f"`, `handedCommands`), read the same way.
+ * The words a Bash command writes to, in each command it runs (`commandsIn`): each redirect's target (`WRITES_TO`),
+ * each `tee` operand, and the file operands of `sed -i` and `perl -i`.
  */
 export function writeTargets(command) {
-  const masked = maskCommand(command);
-  const targets = [...masked.matchAll(/(?:^|[^>&0-9=-])>>?\s*([^\s&|;<>]+)/g)].map((m) => unquoteWord(m[1]));
-  for (const segment of masked.split(/&&|\|\||[;|&\n()]|\$\(|`/)) {
-    const words = commandWords(segment);
-    const name = (words[0] ?? "").replace(/^.*\//, "");
-    if (name === "tee") targets.push(...words.slice(1).filter((w) => !w.startsWith("-")).map(unquoteWord));
-    else if (Object.hasOwn(IN_PLACE, name)) targets.push(...inPlaceOperands(words, IN_PLACE[name]));
-  }
-  for (const handed of handedCommands(command)) targets.push(...writeTargets(handed));
-  return targets;
+  return commandsIn(command).flatMap((c) => {
+    const { name, args } = commandCall(c) ?? { name: "", args: [] };
+    const operands = name === "tee" ? args.filter((w) => !w.startsWith("-")) : Object.hasOwn(IN_PLACE, name) ? inPlaceOperands(args, IN_PLACE[name]) : [];
+    return [...c.redirects.filter((r) => WRITES_TO.has(r.op)).map((r) => r.target.text), ...operands];
+  });
 }
 
 /** Whether a Bash command writes files: an inline script that writes (`INLINE_WRITE`), or a `writeTargets` word that is a relative path or under `root`. */
 function writes(command, root) {
-  if (INLINE_WRITE.test(command)) return true;
+  if (writesInline(command)) return true;
   return writeTargets(command).some((t) => !/^[/~$&]/.test(t) || t.startsWith(`${root}/`));
 }
 
@@ -465,7 +509,7 @@ function writes(command, root) {
  */
 export function bashEdits(command, root) {
   if (typeof command !== "string" || !writes(command, root)) return [];
-  if (INLINE_WRITE.test(command)) return [...new Set([...command.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
+  if (writesInline(command)) return [...new Set([...command.matchAll(/(?<![\w./-])(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)/g)].map((m) => m[1]))];
   const paths = writeTargets(command).map((t) => /^(?:\.\/)?((?:docs|src|data|scripts)\/[\w./-]*\w)$/.exec(t)?.[1]);
   return [...new Set(paths.filter((p) => p !== undefined))];
 }
@@ -478,7 +522,7 @@ export function bashEdits(command, root) {
 export function absoluteWrites(command) {
   if (typeof command !== "string") return [];
   const path = /(?<![\w./~$-])\/[\w./-]*\/(?:docs|src|data|scripts)\/[\w./-]*\w/g;
-  if (INLINE_WRITE.test(command)) return [...new Set([...command.matchAll(path)].map((m) => m[0]))];
+  if (writesInline(command)) return [...new Set([...command.matchAll(path)].map((m) => m[0]))];
   return [...new Set(writeTargets(command).filter((t) => new RegExp(`^${path.source}$`).test(t)))];
 }
 
@@ -489,8 +533,12 @@ export function absoluteWrites(command) {
  * worktree, where a `-p` owner's session already runs in its run worktree.
  */
 export function commandDir(command, cwd) {
-  const m = /^\s*cd\s+(?:--\s+)?(?:'([^']*)'|"([^"]*)"|([^\s'";&|()]+))\s*&&/.exec(command);
-  return m ? resolve(cwd, (m[1] ?? m[2] ?? m[3]).replace(/^~(?=\/|$)/, homedir())) : cwd;
+  const { commands, error } = readCommand(command);
+  const [first, next] = commands;
+  if (error !== null || !first || first.subs.length > 0 || next?.op !== "&&") return cwd;
+  const [name, ...rest] = textsOf(first);
+  const [dir, ...more] = rest[0] === "--" ? rest.slice(1) : rest;
+  return name === "cd" && dir !== undefined && more.length === 0 ? resolve(cwd, dir.replace(/^~(?=\/|$)/, homedir())) : cwd;
 }
 
 /**
@@ -771,7 +819,7 @@ export async function decide(input, dir, mode, lib = loadLib, run = git) {
 }
 
 async function main() {
-  const input = JSON.parse(readFileSync(0, "utf8"));
+  const input = hookInput();
   const mode = process.env[MODE_ENV] === "block" ? "block" : "context";
   const out = await decide(input, tmpPath("cache", "procedure-at-edit"), mode);
   if (out) {

@@ -58,6 +58,22 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(runNames("npm run -s run-queue -- --status --parallel 2"), ["run-queue"], "another flag makes it a runner call");
   });
 
+  it("takes a script's name from the command npm is given, past npm's flags, and none from a variable, quoted text or a heredoc's body", () => {
+    assert.deepEqual(runNames('for g in a b; do npm run -s $g; done; npm run -s "lint:$g"'), []);
+    assert.deepEqual(runNames("npm run -w x verify"), ["verify"]);
+    assert.deepEqual(runNames("npm --prefix /w run -s token-report"), ["token-report"]);
+    assert.deepEqual(runNames('git commit -m "npm run foo"'), []);
+    assert.deepEqual(runNames("cat > a.md <<'EOF'\nnpm run foo\nEOF"), []);
+    assert.deepEqual(runNames("npm run 2>/dev/null | grep lint"), [], "a redirect is no name");
+    assert.deepEqual(runNames('if x; then echo "$(npm run a)"; fi; bash -c "npm run b"; git ls-files | xargs npm run -s c --'), ["a", "b", "c"]);
+  });
+
+  it("lets a command the shell reader cannot read through", () => {
+    const command = "cd docs && python3 x.py; npm run foo; npm test | tail; TIMEFORMAT=%R; sed -i s/a/b/ docs/a.md; node -e \"writeFileSync('docs/a.md')\"; (";
+    assert.deepEqual([runNames(command), bashEdits(command, "/w"), absoluteWrites(command.replaceAll("docs/", "/w/docs/")), commandDir(command, "/w")], [[], [], [], "/w"]);
+    assert.equal(callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot })), null);
+  });
+
   it("reports a Bash write by absolute path into another checkout against that checkout", () => {
     // checkoutOf walks up to a folder that exists before it asks git, so the folders are real and git is fake.
     const top = mkdtempSync(join(tmpdir(), "procedure-at-edit-"));
@@ -115,6 +131,9 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(edits(pathlib), ["src/grammar/clause/core.ts"], "a pathlib write is one too");
     assert.deepEqual(edits(pathlib.replace("p.write_text(t)", "print(t)")), [], "a pathlib read edits nothing");
     assert.deepEqual(absoluteWrites("cat /w/docs/a.md > /w/docs/b.md"), ["/w/docs/b.md"]);
+    assert.deepEqual(edits('for n in 1 2; do sed -i "${n}s|\\"a b\\"|c|" src/a.ts; done'), ["src/a.ts"], "an escaped quote in the script");
+    assert.deepEqual(edits("(ls > docs/a.md)"), ["docs/a.md"], "a bracket ends the word");
+    assert.deepEqual(edits("node x.mjs 2> docs/a.md"), ["docs/a.md"], "stderr's file too");
   });
 
   it("reads the command a Bash write hands a shell or npx with -c the same way", () => {
@@ -337,6 +356,8 @@ describe("procedure-at-edit", () => {
       "python3 tmp/scratch/dswi/c1.py && grep -n '^import' scripts/lib/design-search/{exceptions,feature,dossier,audit,moves,sweep,dimensions}.ts scripts/design-search.ts | grep -E 'form-space|src/forms|invariant|dimensions.ts.*src|sweep.ts'; grep -n 'invariant' scripts/lib/design-search/dossier.ts | head -3";
     assert.deepEqual(due(joined), []);
     assert.deepEqual(due(hang.replace(";", " &&")), []);
+    assert.deepEqual(due("python3 tmp/scratch/x.py\nnpx tsc"), [], "a line of its own");
+    assert.deepEqual(due('git commit -m "python3 x.py; npx tsc"'), [], "quoted text is no call");
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${hang}\nEOF`), [], "a heredoc's body is no call");
   });
 
@@ -363,6 +384,12 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due("npm test -- a.test.ts 2>&1 | tail -14"), [], "nothing runs after it");
     assert.deepEqual(due("for f in a b; do npm test -- $f.test.ts; done"), []);
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${piped}\nEOF`), [], "a heredoc's body is no call");
+    assert.deepEqual(due("npm test -- a.test.ts | tail -5\ngit commit -qm x"), [key], "more commands on the next line");
+    assert.deepEqual(due('echo "$(npm test -- a.test.ts | tail -1)" && git add a'), [key], "a substitution's pipe");
+    assert.deepEqual(due("{ (npm test -- a.test.ts | tail -1) & ls & wait; } && git add a"), [key], "a group behind `&`");
+    assert.deepEqual(due("{ npm test -- a.test.ts | tail -1; }"), [], "the group's end is no command");
+    assert.deepEqual(due("if x; then npm test -- a.test.ts; else ls; fi"), [], "nor is another branch");
+    assert.deepEqual(due("npm test -- a.test.ts | tail -5 || true"), []);
   });
 
   it("warns once a record-git call on named modules, a loop over them too, not one with --all", () => {
@@ -394,6 +421,7 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(cut), [key]);
     assert.deepEqual(due(cut, new Set([key])), []);
     assert.deepEqual(due(`grep -n JOIN_SERIES ${saved} | head -80`), [key], "the path in the grep itself");
+    assert.deepEqual(due(`F=$(ls ${saved}); { grep -n JOIN_SERIES "$F"; } | head -80`), [key], "a variable set by a substitution");
     assert.deepEqual(due(cut.replace(" | head -80", "")), []);
     assert.deepEqual(due("grep -rn JOIN_SERIES src docs | head -80"), [], "a search of the repo is not a saved one");
     assert.deepEqual(due(`grep -c JOIN_SERIES ${saved}; git log --oneline | head -5`), [], "a `head` of another pipeline");
