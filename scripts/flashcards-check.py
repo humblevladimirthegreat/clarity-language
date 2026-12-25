@@ -20,7 +20,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 
 from anki.collection import Collection, ImportAnkiPackageOptions, ImportAnkiPackageRequest
 from anki.import_export_pb2 import ImportAnkiPackageUpdateCondition
@@ -57,11 +56,12 @@ def release_id(decks: list[dict]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 
 
-def drop_one(paths: list[str], prefix: str, keep: set[str], work: str) -> tuple[list[str], str, str]:
+def drop_one(paths: list[str], prefix: str, keep: set[str], work: str, modified: int) -> tuple[list[str], str, str]:
     """Write and package copies of one family's packs with one note dropped from every pack that holds
     it and the release tags recomputed over all of them, as the next release would ship. The dropped
-    note is the last one of the first pack's largest deck that is not in `keep`. Returns the copies'
-    JSON paths, the dropped GUID, and the new release id."""
+    note is the last one of the first pack's largest deck that is not in `keep`. Every note of the copies
+    gets the modified time `modified`. Returns the copies' JSON paths, the dropped GUID, and the new
+    release id."""
     packs = []
     for path in paths:
         with open(path, encoding="utf-8") as f:
@@ -73,10 +73,6 @@ def drop_one(paths: list[str], prefix: str, keep: set[str], work: str) -> tuple[
             d["notes"] = [n for n in d["notes"] if n["guid"] != dropped]
     rid = release_id([d for pack in packs for d in pack["decks"]])
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "flashcards-package.py")
-    # genanki stamps every note with the write time in whole seconds, and Anki's ALWAYS update still
-    # skips a note whose modified time equals the one in the collection. Start the next second, so the
-    # copies are newer than the pack under check, which was written before this call.
-    time.sleep(1 - time.time() % 1)
     outs = []
     for path, pack in zip(paths, packs):
         for d in pack["decks"]:
@@ -85,7 +81,7 @@ def drop_one(paths: list[str], prefix: str, keep: set[str], work: str) -> tuple[
         out = os.path.join(work, "dropped-" + os.path.basename(path))
         with open(out, "w", encoding="utf-8") as f:
             json.dump(pack, f, ensure_ascii=False)
-        subprocess.run([sys.executable, script, out, re.sub(r"\.json$", ".apkg", out)], check=True)
+        subprocess.run([sys.executable, script, out, re.sub(r"\.json$", ".apkg", out), str(modified)], check=True)
         outs.append(out)
     return outs, dropped, rid
 
@@ -214,12 +210,14 @@ def main() -> None:
                     problems.append(f"{note.guid} {note.fields[note.note_type()['sortf']]} {card.template()['name']}: bad render: {q[:60]!r}")
 
         # The update a learner makes: import every pack of the next build, which drops a note, then
-        # search for notes outside the new release. ALWAYS, since both builds may carry the same
-        # modified time.
+        # search for notes outside the new release. Even ALWAYS skips a note whose modified time equals
+        # the collection's, so the copies get a time later than every note there. It is never read from
+        # the clock, which can step back (WSL) into the second the packs were written in.
+        modified = col.db.scalar("select max(mod) from notes") + 1
         released = []
         for family, members in families.items():
             prefix, top = FAMILIES[family]
-            outs, dropped, rid = drop_one(members, prefix, keep, work)
+            outs, dropped, rid = drop_one(members, prefix, keep, work, modified)
             if any(prefix + rid in n["tags"] for n in packs[members[0]]["decks"][0]["notes"]):
                 problems.append(f"{family}: the build with a note dropped kept release id {rid}")
             for out in outs:

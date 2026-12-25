@@ -1,6 +1,8 @@
 """Package a flashcard pack (JSON from scripts/flashcards.ts) into an Anki .apkg with genanki.
 
-Run through npm run flashcards; by hand: .venv/bin/python scripts/flashcards-package.py <pack.json> <out.apkg>
+Run through npm run flashcards; by hand: .venv/bin/python scripts/flashcards-package.py <pack.json> <out.apkg> [<modified>]
+
+<modified> is the modified time every note gets, in whole seconds since the epoch; default now.
 
 The pack JSON's `model` names the default note type ("Ageben lexicon", "Claritish", "Ageben overlay"
 or "Ageben set") and `fields` its field order. A note may name another type in its own `model`;
@@ -220,8 +222,9 @@ MODELS = {
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
-        sys.exit("usage: flashcards-package.py <pack.json> <out.apkg>")
+    if len(sys.argv) not in (3, 4):
+        sys.exit("usage: flashcards-package.py <pack.json> <out.apkg> [<modified>]")
+    modified = int(sys.argv[3]) if len(sys.argv) == 4 else None
     with open(sys.argv[1], encoding="utf-8") as f:
         pack = json.load(f)
     field_orders = {pack.get("model"): pack.get("fields"), **pack.get("modelFields", {})}
@@ -263,7 +266,7 @@ def main() -> None:
             deck.add_note(note)
             due += 1
         decks.append(deck)
-    genanki.Package(decks).write_to_file(sys.argv[2])
+    genanki.Package(decks).write_to_file(sys.argv[2], timestamp=modified)
 
 
 if __name__ == "__main__":
