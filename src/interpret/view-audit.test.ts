@@ -18,7 +18,8 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 const tables = loadDefaultTables();
 const actions = readActions(readFileSync(new URL("./fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
 const cases = parseProbe(readFileSync(new URL("./fixtures/view-cases.txt", import.meta.url), "utf8"));
-const PARTIES = ["azozon", "alazun", "ahelan", "abodun", "narrator"];
+/** The parties asked: four of the stories, and Ezalan, who tells the stories that have a narrator. */
+const PARTIES = ["azozon", "alazun", "ahelan", "abodun", "ezalan"];
 
 /** The case whose label starts with `label`. */
 function caseOf(label: string): ProbeCase {
@@ -146,30 +147,30 @@ describe("view audit: dialogue access", () => {
 describe("view audit: the access the text states", () => {
   it("each case's matches, party by party", () => {
     const expected: Record<string, string[]> = {
-      // told: a telling's darl clause reaches its receiver, the teller has it as said
-      "told: a telling with a darl": [
+      // told: a telling's `darl` clause reaches its receiver, the teller has it as said
+      "told: a telling with a clause": [
         "azozon ?1 t:0.0/d [0] said from azozon, evidence own",
         "alazun ?1 t:0.0/d [0] told from azozon, evidence REPORTED from azozon",
-        "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
+        "ezalan ?1 t:0.0/d [0] said from ezalan, evidence own",
       ],
       // told: a quoted telling reaches its receiver
       "told: a telling with a quote": [
         "azozon ?1 t:0.0/q1:0.0 [0] said from azozon, evidence own",
         "alazun ?1 t:0.0/q1:0.0 [0] told from azozon, evidence REPORTED from azozon",
-        "narrator ?1 t:0.0/q1:0.0 [0] said from narrator, evidence own",
+        "ezalan ?1 t:0.0/q1:0.0 [0] said from ezalan, evidence own",
       ],
       // REPORTED source: the source has the claim as said; not under MAY or a holder
       "REPORTED source": [
         "azozon ?1 t:0.0 [0] said from azozon, evidence own",
-        "narrator ?1 t:0.0 [0] said from narrator, evidence own",
-        "narrator ?2 t:0.1 [1] said from narrator, evidence own",
-        "narrator ?3 t:0.2 [2] said from narrator, evidence own",
+        "ezalan ?1 t:0.0 [0] said from ezalan, evidence own",
+        "ezalan ?2 t:0.1 [1] said from ezalan, evidence own",
+        "ezalan ?3 t:0.2 [2] said from ezalan, evidence own",
       ],
       // see: the seer saw the content (MEMORY); a denied seeing gives nothing
       "see": [
-        "azozon ?1 t:0.0/d [0] saw from narrator, evidence MEMORY",
-        "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
-        "narrator ?2 t:0.1/d [1] said from narrator, evidence own",
+        "azozon ?1 t:0.0/d [0] saw from ezalan, evidence MEMORY",
+        "ezalan ?1 t:0.0/d [0] said from ezalan, evidence own",
+        "ezalan ?2 t:0.1/d [1] said from ezalan, evidence own",
       ],
     };
     assert.deepEqual(Object.fromEntries(Object.keys(expected).map((label) => [label, summary(label)])), expected);
@@ -180,11 +181,11 @@ describe("view audit: the access the text states", () => {
     assert.deepEqual(
       summary("told counter").map((row) => row.replace(/ t:\d+\.\d+\/q\d+:\S+ /, " QUOTE ")),
       [
-        "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
-        "narrator ?2 t:0.1/d [1] said from narrator, evidence own",
-        "narrator ?3 t:0.2/d [2] said from narrator, evidence own",
-        "narrator ?4 t:1.0/d [3] said from narrator, evidence own",
-        "narrator ?5 QUOTE [4] said from narrator, evidence own",
+        "ezalan ?1 t:0.0/d [0] said from ezalan, evidence own",
+        "ezalan ?2 t:0.1/d [1] said from ezalan, evidence own",
+        "ezalan ?3 t:0.2/d [2] said from ezalan, evidence own",
+        "ezalan ?4 t:1.0/d [3] said from ezalan, evidence own",
+        "ezalan ?5 QUOTE [4] said from ezalan, evidence own",
       ],
     );
   });
@@ -215,7 +216,7 @@ describe("view audit: spell-back", () => {
       ["unseen", "alazun", 1, undefined, "zogozer thebam blazozon vubulel."],
       // Declines: a holder claim, a told content (nested).
       ["false belief", "azozon", 2, undefined, "decline holder"],
-      ["told: a telling with a darl", "alazun", 1, undefined, "decline nested"],
+      ["told: a telling with a clause", "alazun", 1, undefined, "decline nested"],
     ];
     assert.deepEqual(
       rows.map(([label, party, n, access]) => [label, party, n, access, spell(label, party, n, access)]),

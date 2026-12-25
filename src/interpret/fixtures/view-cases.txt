@@ -1,5 +1,5 @@
 # Knowledge-view audit cases (who-knows-what A1), read by view-audit.test.ts.
-# Run: npm run -s reading -- view --actions src/interpret/fixtures/actions-wizard.txt src/interpret/fixtures/view-cases.txt azozon alazun ahelan abodun narrator
+# Run: npm run -s reading -- view --actions src/interpret/fixtures/actions-wizard.txt src/interpret/fixtures/view-cases.txt azozon alazun ahelan abodun ezalan
 
 --- call: two calls, two claims
 azozon: yalazun. zanal el blubogal.
@@ -69,20 +69,20 @@ azozon: yahelan. zogozel om blalazun vuzuvem.
 azozon: yalazun. zogozer vubulel.
 ? yel zogozel om blalazun vubulel.
 
---- told: a telling with a darl clause
-narrator: zazozon vezuyol balazun darl zodozel veruvol.
+--- told: a telling with a clause
+ezalan: zazozon vezuyol balazun darl zodozel veruvol.
 ? yel zodozel veruvol.
 
 --- told: a telling with a quote
-narrator: zazozon d[zodozel vezuvel] vezuyol balazun.
+ezalan: zazozon d[zodozel vezuvel] vezuyol balazun.
 ? yel zodozel vezuvel.
 
 --- told counter-cases: denied, MAY, NOTIONAL, asked, a denied quote
-narrator: zazozon vezuyol vul balazun darl zodozel veruvol.
-narrator: zazozon thomam vezuyol balazun darl zodozel vezuvel.
-narrator: zazozon theyum vezuyol balazun darl zalazun vozuyel.
-narrator: yel zazozon vezuyol balazun darl zahelan vowurol.
-narrator: zazozon d[zahelan vezuvel] vezuyol vul balazun.
+ezalan: zazozon vezuyol vul balazun darl zodozel veruvol.
+ezalan: zazozon thomam vezuyol balazun darl zodozel vezuvel.
+ezalan: zazozon theyum vezuyol balazun darl zalazun vozuyel.
+ezalan: yel zazozon vezuyol balazun darl zahelan vowurol.
+ezalan: zazozon d[zahelan vezuvel] vezuyol vul balazun.
 ? yel zodozel veruvol.
 ? yel zodozel vezuvel.
 ? yel zalazun vozuyel.
@@ -90,15 +90,15 @@ narrator: zazozon d[zahelan vezuvel] vezuyol vul balazun.
 ? yel zahelan vezuvel.
 
 --- REPORTED source, under MAY, under a holder
-narrator: zalazun thebam blazozon vudurul.
-narrator: zahelan thomam thebam blabodun vowurol.
-narrator: zabodun theyomahelan thebam blazozon vozuyel.
+ezalan: zalazun thebam blazozon vudurul.
+ezalan: zahelan thomam thebam blabodun vowurol.
+ezalan: zabodun theyomahelan thebam blazozon vozuyel.
 ? yel zalazun vudurul.
 ? yel zahelan vowurol.
 ? yel zabodun vozuyel.
 
 --- see, and a denied seeing
-narrator: zazozon vayebel darl zalazun vowurol.
-narrator: zabodun vayebel vul darl zahelan vezuvel.
+ezalan: zazozon vayebel darl zalazun vowurol.
+ezalan: zabodun vayebel vul darl zahelan vezuvel.
 ? yel zalazun vowurol.
 ? yel zahelan vezuvel.

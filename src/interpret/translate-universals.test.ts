@@ -261,13 +261,14 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
 
   it("under a say word each member the event names gets the say, and a say word first adds the set's whole term", async () => {
     const facts = ["z<src> d<src/a.ts> vovonal.", "z<lib> d<lib/b.ts> vovonal."];
-    const grant = "zazozon dual gwedovonal bl<src> varuyol hwuval.";
+    const undergoers = "dual gwedovonal";
+    const grant = `zazozon ${undergoers} bl<src> varuyol hwuval.`;
     assert.deepEqual(tr(grant).left, []);
     assert.equal(await ask([...facts, grant], "zazozon d<src/a.ts> varuyol hwuval."), "yes");
     assert.equal(await ask([...facts, grant], "zazozon d<lib/b.ts> varuyol hwuval."), "unknown");
-    assert.equal(await ask([facts[0]!, "zazozon d<src/a.ts> dual gwedovonal bl<src> varuyol hwuval."], "zazozon d<src/a.ts> varuyol hwuval."), "unknown");
+    assert.equal(await ask([facts[0]!, `zazozon d<src/a.ts> ${undergoers} bl<src> varuyol hwuval.`], "zazozon d<src/a.ts> varuyol hwuval."), "unknown");
     const whole = (text: string) => [...tr(text).program.matchAll(/^holds\((say\(.*every\(.*\))\) :- on\("t:0\.0"\)\.$/gm)].map((m) => m[1]);
-    assert.deepEqual(["hwuval zazozon dual gwedovonal bl<src> varuyol.", "hwuval zazozon d<src/a.ts> dual gwedovonal bl<src> varuyol."].map(whole), [
+    assert.deepEqual([`hwuval zazozon ${undergoers} bl<src> varuyol.`, `hwuval zazozon d<src/a.ts> ${undergoers} bl<src> varuyol.`].map(whole), [
       ['say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src"))))))))'],
       ['say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/a.ts"))))))'],
     ]);

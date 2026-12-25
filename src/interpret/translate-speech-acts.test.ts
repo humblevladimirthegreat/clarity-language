@@ -8,6 +8,8 @@ import { follows } from "./solve-questions.js";
 import { ownProgram, translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { endingPattern } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -17,8 +19,10 @@ const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speake
 const tr = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
 const clashed = async (...texts: string[]) => (await clashes(logOf(...texts), { lexicon: tables })).clashes.map((c) => c.readings);
+/** A pattern for a speech-act verb: a `/v/` word with the named stand-in ending. */
+const ACT_VERB = `v[a-z]+${endingPattern([ENDING.standInNamed])}`;
 /** The `holds` lines of a program that are not the speech-act verb's own term. */
-const besideVerb = (...texts: string[]) => ownProgram(tr(...texts).program).split("\n").filter((l) => l.startsWith("holds(") && !/^holds\(v[a-z]+rn\(/.test(l));
+const besideVerb = (...texts: string[]) => ownProgram(tr(...texts).program).split("\n").filter((l) => l.startsWith("holds(") && !new RegExp(`^holds\\(${ACT_VERB}\\(`).test(l));
 
 describe("translate: the speaker's own speech act (row 74, stand-in-roles.md#speech-act-verbs)", () => {
   it("your own statement and confirmation claim the sentence, beside the verb's term", async () => {
@@ -82,7 +86,7 @@ describe("translate: the speaker's own speech act (row 74, stand-in-roles.md#spe
 });
 
 describe("translate: a sentence after a speech-act verb is its own term (row 64, stand-in-roles.md#speech-act-verbs)", () => {
-  const verbTerm = (text: string) => /^holds\((v[a-z]+rn\(.*)\) :- on\("t:0\.0"\)\.$/m.exec(tr(text).program)?.[1];
+  const verbTerm = (text: string) => new RegExp(`^holds\\((${ACT_VERB}\\(.*)\\) :- on\\("t:0\\.0"\\)\\.$`, "m").exec(tr(text).program)?.[1];
 
   it("a standalone stance join leaves the sentence's term untouched, and is a note on the sentence", async () => {
     const t = tr("zuwen varn zalazun thul vehohel.");

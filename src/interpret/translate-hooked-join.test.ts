@@ -7,11 +7,15 @@ import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
 
 const tables = loadDefaultTables();
+/** The place hook, as a program holds it. */
+const el = onEnding("e", ENDING.concrete);
 const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const tr = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
@@ -22,7 +26,7 @@ const left = (...texts: string[]) => tr(...texts).left.map((l) => `${l.reason} $
 
 describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooked-joins.md#hooked-joins)", () => {
   it("covers the members in the hook's relation to a written landmark, `B[X]` written as the verbless place claim is", async () => {
-    assert.deepEqual(rules(tr("zexual blohahal vezuvel.").program, 0), ['ezuve(z(X)) :- holds(be(z(X),w(dt("hookJob:extraNoun","el",ohaha,w))))']);
+    assert.deepEqual(rules(tr("zexual blohahal vezuvel.").program, 0), [`ezuve(z(X)) :- holds(be(z(X),w(dt("hookJob:extraNoun","${el}",ohaha,w))))`]);
     assert.equal(await ask(["zalazun el bluzahal.", "zexual bluzahal vezuvel."], "zalazun vezuvel."), "yes");
     assert.equal(await ask(["zalazun el bluzahal.", "zexual blohahal vezuvel."], "zalazun vezuvel."), "unknown");
     assert.equal(await ask(["zalazun em blohahal.", "zemxual blohahal vezuvel."], "zalazun vezuvel."), "yes");
@@ -33,7 +37,7 @@ describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooke
     const story = ["zazozon vehohel el blohahal.", "zalazun vehohel el bluzahal.", "zerxual vezuvel."];
     const t = tr(...story);
     assert.deepEqual(t.left, []);
-    assert.deepEqual(rules(t.program, 2), ['ezuve(z(X)) :- holds(be(z(X),w(dt("hookJob:extraNoun","el",uzaha,w))))']);
+    assert.deepEqual(rules(t.program, 2), [`ezuve(z(X)) :- holds(be(z(X),w(dt("hookJob:extraNoun","${el}",uzaha,w))))`]);
     // Alazun sits at the school, so she is one of the ones there, and Azozon, at the house, is not.
     assert.equal(await ask(story, "zalazun vezuvel."), "yes");
     assert.equal(await ask(story, "zazozon vezuvel."), "unknown");
