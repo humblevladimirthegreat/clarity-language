@@ -171,8 +171,6 @@ holds(neg(owuro(z(azozo)))) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6
 fired("t:0.6",neg(owuro(z(azozo)))) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6")), holds(neg(P)), on("t:0.6").
 used("t:0.6",neg(owuro(z(azozo))),if(c("t:0.6"),o("t:0.6"))) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6")), holds(neg(P)), on("t:0.6").
 used("t:0.6",neg(owuro(z(azozo))),neg(P)) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6")), holds(neg(P)), on("t:0.6").
-mark("t:0.6",closed(bl)) :- on("t:0.6").
-fired("t:0.6",mark("t:0.6",closed(bl))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
 holds(owuro(z(azozo))) :- on("t:0.7").
@@ -202,8 +200,6 @@ holds(ehohe(z(alazu))) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.1
 fired("t:0.10",ehohe(z(alazu))) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.10"),P), holds(may(P)), on("t:0.10").
 used("t:0.10",ehohe(z(alazu)),if(may(c("t:0.10")),o("t:0.10"))) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.10"),P), holds(may(P)), on("t:0.10").
 used("t:0.10",ehohe(z(alazu)),may(P)) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.10"),P), holds(may(P)), on("t:0.10").
-mark("t:0.10",closed(bl)) :- on("t:0.10").
-fired("t:0.10",mark("t:0.10",closed(bl))) :- on("t:0.10").
 % t:0.11
 on("t:0.11").
 { maybe("t:0.11") } :- on("t:0.11").
@@ -374,8 +370,6 @@ holds(may(ezuve(z(alazu)))) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits
 fired("t:0.31",may(ezuve(z(alazu)))) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits(o("t:0.31"),P), holds(P), on("t:0.31").
 used("t:0.31",may(ezuve(z(alazu))),onlyif(may(c("t:0.31")),o("t:0.31"))) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits(o("t:0.31"),P), holds(P), on("t:0.31").
 used("t:0.31",may(ezuve(z(alazu))),P) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits(o("t:0.31"),P), holds(P), on("t:0.31").
-mark("t:0.31",closed(bl)) :- on("t:0.31").
-fired("t:0.31",mark("t:0.31",closed(bl))) :- on("t:0.31").
 % t:0.32
 on("t:0.32").
 holds(iff(may(c("t:0.32")),o("t:0.32"))) :- on("t:0.32").
@@ -399,8 +393,6 @@ holds(may(ezuve(z(alazu)))) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o(
 fired("t:0.32",may(ezuve(z(alazu)))) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o("t:0.32"),P), holds(P), on("t:0.32").
 used("t:0.32",may(ezuve(z(alazu))),iff(may(c("t:0.32")),o("t:0.32"))) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o("t:0.32"),P), holds(P), on("t:0.32").
 used("t:0.32",may(ezuve(z(alazu))),P) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o("t:0.32"),P), holds(P), on("t:0.32").
-mark("t:0.32",closed(bl)) :- on("t:0.32").
-fired("t:0.32",mark("t:0.32",closed(bl))) :- on("t:0.32").
 % t:0.33
 on("t:0.33").
 holds(ezuve(z(alazu))) :- on("t:0.33").
