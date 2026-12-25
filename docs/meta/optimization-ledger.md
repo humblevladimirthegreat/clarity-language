@@ -13699,3 +13699,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --wait/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-211 Say that verify --wait waits for no scoped check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `c4c8db594`, `tips-from_solver-wrong-answers.md` #3
+- **Cause:** in `solver-wrong-answers` P6 ran C8's scoped check in the background (call 65); `verify -- --wait` returned at once (call 69), and the owner looked again in six calls, two of them after a `sleep`, at 231k to 262k of context (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (quiet verification, the owner under the driver session: `--wait` blocks on the start baseline alone, so a scoped check never goes to the background)
+- **Expected:** about 75k to 110k weighted tokens per run whose owner starts a scoped check in the background
+- **Watch:** phase owners under the driver session: whether each scoped check runs in one foreground call, and whether any polls for one with `sleep`, `tail` or `--wait`
+- **Harm:** an owner that blocks on a scoped check in the foreground with work for the next cluster it could have done and that fits its context
+- **Probe:** `phase-owner: bash /sleep \d+; *tail/` or `phase-owner: bash /verify -- --wait/`
+- **Status:** trial
+- **Runs:**
