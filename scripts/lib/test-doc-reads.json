@@ -4245,10 +4245,9 @@
     "tracked": true
   },
   "scripts/lib/unit-cap.test.ts": {
-    "hash": "0f8a1899c6ce",
+    "hash": "2840f3e6dc10",
     "reads": [
       "package.json",
-      "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/unit-cap.json",
       "tsconfig.json"
     ],
