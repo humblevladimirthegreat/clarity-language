@@ -1,6 +1,6 @@
 # Solver testing: every word counts, and every short answer is checked
 
-**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities. Story `solver-truth-check.md` landed 2026-12-24. Story `solver-wrong-answers.md` landed 2026-12-25.
+**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities. Story `solver-truth-check.md` landed 2026-12-24. Stories `solver-wrong-answers.md` and `solver-truth-pairs.md` landed 2026-12-25.
 **Related:** the [solver](../../meta/solver.md) and its [jobs](../../meta/solver-jobs.md); the self-answer check of `npm run sweep` ([self-answer.ts](../../../src/interpret/self-answer.ts), [accounting-walk.ts](../../../src/interpret/accounting-walk.ts)); [translate.ts](../../../src/interpret/translate.ts); the [grammar rows](../../meta/grammar-tables.md); the [test caches](../../meta/test-caches.md). The lone story `prose-claims-trial` gives a page sentence a claim, whose meaning kind asks this solver.
 **Areas:** `engine`, `language`
 **Design authority:** *none*. No spelling and no taught reading changes. A row gains a field that states when its sentence is true, taken from the page sentence it quotes. Where a page leaves that open, [settling a difference](../../meta/grammar-tables.md#settling) decides who settles it.
@@ -99,6 +99,8 @@ The user asked on 2026-12-24 that new checks run only when they need to.
 <a id="known"></a>
 
 None is left. `solver-wrong-answers` fixed the 70 lines this section listed on 2026-12-24, the audit's among them, and the ones its work met; each fix has a test in `src/interpret/translate-*.test.ts` or `src/interpret/match-ranges.test.ts`. `KNOWN` (`src/truth-check/known.ts`) and `KNOWN_WORDS` (`src/interpret/word-test-lists.ts`) are empty. A wrong answer a check finds from now on gets a mark there and a line here.
+
+The [pairs](#pairs) first showed 66 sentences whose answers differed, and none is left. Most were the solver's faults: a list inside a list, *except* with more than names in it, and *instead* before a claim with no row. Each is fixed, with a test in `src/interpret/translate-unnamed.test.ts` or `src/interpret/translate-universals.test.ts`. Some were faults of the check itself. In four the pages do not settle the answer: they are the third question of the idea `what-a-closed-list-and-instead-reach.md`, which asks the user about all 39 sentences whose reach is open.
 
 These came off the list because the page allows the solver's answer:
 
