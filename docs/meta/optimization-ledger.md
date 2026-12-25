@@ -13398,7 +13398,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `sweep -- --diff`: whether it runs in the background beside another wait with its output in a file, or in the foreground alone, and whether any reruns it to see output it had cut
 - **Harm:** an engine edit made while the sweep reads the tree, a sweep started before the code was final and run again, or a turn ended before its result is collected
 - **Probe:** `phase-owner: bash /npm run (?:-s )?sweep -- --diff/`
-- **Status:** trial
+- **Status:** superseded by OPT-212
 - **Runs:**
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
@@ -13710,5 +13710,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners under the driver session: whether each scoped check runs in one foreground call, and whether any polls for one with `sleep`, `tail` or `--wait`
 - **Harm:** an owner that blocks on a scoped check in the foreground with work for the next cluster it could have done and that fits its context
 - **Probe:** `phase-owner: bash /sleep \d+; *tail/` or `phase-owner: bash /verify -- --wait/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-212 Name the background sweep diff at the first engine edit, against HEAD
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `a2ed548e8`, `tips-from_solver-wrong-answers.md` #5
+- **Cause:** replaces OPT-194, whose sentence was in the `sweep` warning and so came with the first `sweep` call already running: in `solver-wrong-answers` eight or more sweep diffs ran alone in the foreground, about 12 critical-path minutes, and P5, P6 and P8 each compared one cluster first with the fork from `main`, whose diff holds the earlier phases' changes too, and then with `--base HEAD` (medium confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the sentences on running the diff in the background move from the `sweep` warning to `interpret-tests`, which also names `--base HEAD` in a phase after the story's first), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 12 critical-path minutes per run of several phases that change the solver
+- **Watch:** phase owners that run `sweep -- --diff`: whether it runs in the background beside another wait with its output in a file, whether a phase after the first compares with `--base HEAD` once per cluster, and whether the landing still compares with the fork
+- **Harm:** an engine edit made while the sweep reads the tree, a sweep started before the code was final and run again, a turn ended before its result is collected, or a right answer lost across clusters that no diff showed before the landing
+- **Probe:** `phase-owner: bash /sweep -- --diff/`
 - **Status:** trial
 - **Runs:**
