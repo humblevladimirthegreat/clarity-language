@@ -124,6 +124,9 @@ export function wrapRule(rule: SolverRule, wraps: readonly WrapRow[], term: (t: 
     const head = /^(holds|clash)\((.*)\)$/.exec(out.head);
     if (!head) throw new Error(`translate-rows: no wrap for the head ${out.head}`);
     const body = out.body.map((b) => {
+      // Two times keep apart what one holder claims and denies too (translate-marks.ts).
+      const apart = /^not apart\((\w+), (\w+)\)$/.exec(b);
+      if (apart) return `not apart(${term(apart[1]!)}, ${term(apart[2]!)})`;
       const m = /^holds\((.*)\)$/.exec(b);
       return m && wrap.premises === "wrapped" ? `holds(${term(m[1]!)})` : b;
     });

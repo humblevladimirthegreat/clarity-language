@@ -20,6 +20,7 @@ import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, un
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
+import { contentKind } from "./steps.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { kinNumber } from "../parse/kin-number.js";
@@ -338,7 +339,7 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       // (sentence-linkers.md#past-a-period, rule 2); a host that links the word itself (a hinge's grounds) keeps that link.
       const next = !dependent && word.ending === ENDING.standInLocked && !here.reading.links.some((l) => l.words.includes(word)) ? restSentence(here) : undefined;
       here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : next ? { to: next } : {}));
-      return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
+      return dependent ? { kind: "clause", reading: dependent, ...contentKind(word) } : pronoun(word, here);
     }
     case "standInNamed": {
       // On a noun letter the sentence after it is its content, as after `darl` (stand-in-roles.md#speech-act-verbs), and

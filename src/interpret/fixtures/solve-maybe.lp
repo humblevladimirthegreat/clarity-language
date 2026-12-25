@@ -42,15 +42,15 @@
 % t:0.41 = my17
 
 % Generic rules (docs/meta/solver.md).
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 % A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.
-clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
-clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
+clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).
+clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P), not apart(view(H, Q), view(H, P)).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
 clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
@@ -171,6 +171,8 @@ holds(neg(owuro(z(azozo)))) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6
 fired("t:0.6",neg(owuro(z(azozo)))) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6")), holds(neg(P)), on("t:0.6").
 used("t:0.6",neg(owuro(z(azozo))),if(c("t:0.6"),o("t:0.6"))) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6")), holds(neg(P)), on("t:0.6").
 used("t:0.6",neg(owuro(z(azozo))),neg(P)) :- holds(if(c("t:0.6"),o("t:0.6"))), fits(P,o("t:0.6")), holds(neg(P)), on("t:0.6").
+mark("t:0.6",closed(bl)) :- on("t:0.6").
+fired("t:0.6",mark("t:0.6",closed(bl))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
 holds(owuro(z(azozo))) :- on("t:0.7").
@@ -183,6 +185,8 @@ fired("t:0.8",if(c("t:0.8"),may(o("t:0.8")))) :- on("t:0.8").
 fired("t:0.8",ehohe(z(alazu))) :- holds(ehohe(z(alazu))), holds(if(c("t:0.8"),may(o("t:0.8")))), fits(c("t:0.8"),P), holds(P), on("t:0.8").
 used("t:0.8",ehohe(z(alazu)),if(c("t:0.8"),may(o("t:0.8")))) :- holds(ehohe(z(alazu))), holds(if(c("t:0.8"),may(o("t:0.8")))), fits(c("t:0.8"),P), holds(P), on("t:0.8").
 used("t:0.8",ehohe(z(alazu)),P) :- holds(ehohe(z(alazu))), holds(if(c("t:0.8"),may(o("t:0.8")))), fits(c("t:0.8"),P), holds(P), on("t:0.8").
+mark("t:0.8",closed(bl)) :- on("t:0.8").
+fired("t:0.8",mark("t:0.8",closed(bl))) :- on("t:0.8").
 % t:0.9
 on("t:0.9").
 holds(owuro(z(azozo))) :- on("t:0.9").
@@ -198,6 +202,8 @@ holds(ehohe(z(alazu))) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.1
 fired("t:0.10",ehohe(z(alazu))) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.10"),P), holds(may(P)), on("t:0.10").
 used("t:0.10",ehohe(z(alazu)),if(may(c("t:0.10")),o("t:0.10"))) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.10"),P), holds(may(P)), on("t:0.10").
 used("t:0.10",ehohe(z(alazu)),may(P)) :- holds(if(may(c("t:0.10")),o("t:0.10"))), fits(c("t:0.10"),P), holds(may(P)), on("t:0.10").
+mark("t:0.10",closed(bl)) :- on("t:0.10").
+fired("t:0.10",mark("t:0.10",closed(bl))) :- on("t:0.10").
 % t:0.11
 on("t:0.11").
 { maybe("t:0.11") } :- on("t:0.11").
@@ -264,6 +270,8 @@ holds(may(owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
 fired("t:0.17",may(owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
 holds(owuro(z(X))) :- member(ls("t:0.17",z),X,G), maybe("t:0.17"), on("t:0.17").
 fired("t:0.17",owuro(z(X))) :- member(ls("t:0.17",z),X,G), maybe("t:0.17"), on("t:0.17").
+holds(neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, maybe("t:0.17"), on("t:0.17").
+fired("t:0.17",neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, maybe("t:0.17"), on("t:0.17").
 % t:0.18
 on("t:0.18").
 { maybe("t:0.18") } :- on("t:0.18").
@@ -366,6 +374,8 @@ holds(may(ezuve(z(alazu)))) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits
 fired("t:0.31",may(ezuve(z(alazu)))) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits(o("t:0.31"),P), holds(P), on("t:0.31").
 used("t:0.31",may(ezuve(z(alazu))),onlyif(may(c("t:0.31")),o("t:0.31"))) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits(o("t:0.31"),P), holds(P), on("t:0.31").
 used("t:0.31",may(ezuve(z(alazu))),P) :- holds(onlyif(may(c("t:0.31")),o("t:0.31"))), fits(o("t:0.31"),P), holds(P), on("t:0.31").
+mark("t:0.31",closed(bl)) :- on("t:0.31").
+fired("t:0.31",mark("t:0.31",closed(bl))) :- on("t:0.31").
 % t:0.32
 on("t:0.32").
 holds(iff(may(c("t:0.32")),o("t:0.32"))) :- on("t:0.32").
@@ -389,6 +399,8 @@ holds(may(ezuve(z(alazu)))) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o(
 fired("t:0.32",may(ezuve(z(alazu)))) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o("t:0.32"),P), holds(P), on("t:0.32").
 used("t:0.32",may(ezuve(z(alazu))),iff(may(c("t:0.32")),o("t:0.32"))) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o("t:0.32"),P), holds(P), on("t:0.32").
 used("t:0.32",may(ezuve(z(alazu))),P) :- holds(iff(may(c("t:0.32")),o("t:0.32"))), fits(o("t:0.32"),P), holds(P), on("t:0.32").
+mark("t:0.32",closed(bl)) :- on("t:0.32").
+fired("t:0.32",mark("t:0.32",closed(bl))) :- on("t:0.32").
 % t:0.33
 on("t:0.33").
 holds(ezuve(z(alazu))) :- on("t:0.33").
@@ -405,6 +417,8 @@ holds(neg(owuro(z(azozo)))) :- holds(onlyif(c("t:0.34"),may(o("t:0.34")))), fits
 fired("t:0.34",neg(owuro(z(azozo)))) :- holds(onlyif(c("t:0.34"),may(o("t:0.34")))), fits(P,c("t:0.34")), holds(neg(P)), on("t:0.34").
 used("t:0.34",neg(owuro(z(azozo))),onlyif(c("t:0.34"),may(o("t:0.34")))) :- holds(onlyif(c("t:0.34"),may(o("t:0.34")))), fits(P,c("t:0.34")), holds(neg(P)), on("t:0.34").
 used("t:0.34",neg(owuro(z(azozo))),neg(P)) :- holds(onlyif(c("t:0.34"),may(o("t:0.34")))), fits(P,c("t:0.34")), holds(neg(P)), on("t:0.34").
+mark("t:0.34",closed(bl)) :- on("t:0.34").
+fired("t:0.34",mark("t:0.34",closed(bl))) :- on("t:0.34").
 % t:0.35
 on("t:0.35").
 holds(abuvu(z(azozo),d(alazu))) :- on("t:0.35").
@@ -445,6 +459,16 @@ via("t:0.41",clues) :- on("t:0.41").
 fired("t:0.41",via("t:0.41",clues)) :- on("t:0.41").
 holds(view(azozo,may(ezuve(z(alazu))))) :- on("t:0.41").
 fired("t:0.41",view(azozo,may(ezuve(z(alazu))))) :- on("t:0.41").
+holds(neg(uduru(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(uduru(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(ehohe(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(ehohe(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(ezuve(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(ezuve(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(abuvu(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(abuvu(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+holds(neg(elseact(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
+fired("t:0.11",neg(elseact(z(azozo)))) :- maybe("t:0.11"), on("t:0.11").
 
 % Fits, from match().
 fits(c("t:0.6"),owuro(z(azozo))).
@@ -479,8 +503,17 @@ fits(c("t:0.34"),ezuve(z(alazu))).
 fits(ezuve(z(alazu)),c("t:0.34")).
 fits(o("t:0.34"),owuro(z(azozo))).
 fits(owuro(z(azozo)),o("t:0.34")).
+fits(abuvu(z(azozo)),abuvu(z(azozo),d(alazu))).
 fits(onlyif(may(c("t:0.31")),o("t:0.31")),iff(may(c("t:0.32")),o("t:0.32"))).
 
 % Members, from claimMemberLists().
 member(ls("t:0.17",z),azozo,1).
 member(ls("t:0.17",z),alazu,2).
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(alazu).
+named(azozo).
+named(ahela).

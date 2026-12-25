@@ -28,6 +28,8 @@ import { isPerson, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, oneWorld } from "./solve-clingo.js";
+import { marked } from "./solve-marks.js";
+import { namesElse } from "./translate-closed.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
@@ -185,6 +187,8 @@ export function clashPremises(model: Model, atom: string): string[] {
   }
   const denial = `neg(${atom})`;
   if (model.holds.has(atom) && model.holds.has(denial)) return [atom, denial];
+  // Row 34: a statement and a *no* to it, whose speaker says what holds instead.
+  if (model.holds.has(atom) && model.holds.has(`corrected(${atom})`)) return [atom, `corrected(${atom})`];
   const met = model.holds.has(denial) ? (model.fits.get(atom) ?? []).find((p) => model.holds.has(p)) : undefined;
   // Otherwise a clash a reading derives itself: `notall(Id)` (row 4) or `none(Id)` (R1-2).
   return met ? [denial, met] : [atom];
@@ -359,7 +363,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   const switches = new Set<SolveSwitch>();
   if (whyF) whyFillers(model, p, asked, { options, querySite, found, switches });
   for (const held of whyF ? [] : model.holds) {
-    if (negOf(held) !== undefined) continue;
+    if (negOf(held) !== undefined || namesElse(held) || !marked(model, p.translation, p.qid, { yes: [held], by: [], no: [] }).yes.length) continue;
     const source = p.translation.terms.get(held);
     if (!source || source.reading === p.qid) continue;
     const targetSite = p.translation.site(source.reading);

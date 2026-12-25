@@ -1346,17 +1346,32 @@ function pointBackLinks(sentences: Reading[], ctx: Ctx, speakers: readonly strin
       hosted: ctx.terms.get(landmark) ?? ctx.lists.get(landmark) ?? thing(landmark),
     };
   };
-  sentences.forEach((sentence, i) => {
-    const before = sentences.slice(0, i).reverse();
-    // Everyone else who has spoken so far, for *you* with no call (speech-moves.md#vocative,
-    // collectives.md#addressing-several-people). With no speakers given, one speaker says it all, so there is no one.
+  // What a sentence looks back at: the sentences before it, latest first, and everyone else who has spoken so far, for
+  // *you* with no call (speech-moves.md#vocative, collectives.md#addressing-several-people). With no speakers given, one
+  // speaker says it all, so there is no one.
+  const around = (i: number): { before: Reading[]; talking: string[]; others: string[] } => {
     const talking = [...new Set(sentences.slice(0, i + 1).map(speakerOf))];
-    const others = talking.filter((s) => s !== speakerOf(sentence));
+    return { before: sentences.slice(0, i).reverse(), talking, others: talking.filter((s) => s !== speakerOf(sentences[i]!)) };
+  };
+  // The sentence a word a short reply carries was said in (`Reading.people`): its *you* is whoever it was there.
+  const carriedFrom = (sentence: Reading, word: LexWord | undefined): number => {
+    const from = [...(sentence.people ?? [])].find(([term, id]) => id !== sentence.id && "word" in term && term.word === word)?.[1];
+    return from === undefined ? -1 : sentences.findIndex((s) => s.id === from);
+  };
+  sentences.forEach((sentence, i) => {
+    const { before, talking, others } = around(i);
     const links = [{ reading: sentence, kinds: [] as NestedKind[] }, ...nestedOf(sentence)].flatMap(({ reading, kinds }) => reading.links.map((l) => ({ l, kinds, reading })));
     // Plural *you*'s links, remade per word: one per call that adds to the set (the first link of a word stands for all).
     const remade = new Map<Link, Link[]>();
     for (const { l, kinds, reading } of links) {
-      if (l.kind === "listener" && outside("listener", kinds)) listenerLink(l, reading, sentence, before, talking, others);
+      if (l.kind === "listener" && outside("listener", kinds)) {
+        const from = carriedFrom(sentence, l.words[0]);
+        const home = sentences[from];
+        if (home) {
+          const then = around(from);
+          listenerLink(l, home, home, then.before, then.talking, then.others);
+        } else listenerLink(l, reading, sentence, before, talking, others);
+      }
       if (l.kind === "speaker") speakerLink(l, reading);
       if (l.kind === "addressees" && outside("addressees", kinds)) addresseeLinks(l, reading, sentence, before, others, remade);
       if (l.kind === "standInBack" && outside("standInBack", kinds)) standInBackLink(l, sentence, before);

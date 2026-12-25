@@ -1,0 +1,99 @@
+// What a word says beside its claim (row 100, translate-marks.ts), and the words that take something back of the one they grade (`hedgeOf`).
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { buildLog } from "./log.js";
+import { readText } from "./read.js";
+import { clashes, fill } from "./solve.js";
+import { follows } from "./solve-questions.js";
+import { warmSolver } from "./solve-warm.js";
+import { translate } from "./translate.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
+
+const tables = loadDefaultTables();
+const read = (said: string) => buildLog([{ speaker: "a", at: 0, text: said }], tables);
+const check = async (said: string, answers: Record<string, string>): Promise<void> => {
+  const log = read(said);
+  for (const [asked, right] of Object.entries(answers)) assert.equal((await follows(log, readText(asked, tables)[0]!, { lexicon: tables, asker: { turn: 0 } })).verdict, right, `${said} ? ${asked}`);
+};
+const clashed = async (said: string): Promise<boolean> => (await clashes(read(said), { lexicon: tables })).clashes.length > 0;
+const left = (said: string): string[] => translate(read(said), { lexicon: tables }).left.map((l) => `${l.reason} ${l.key}`);
+
+describe("marks: a question with the word asks for it too", () => {
+  it("a fill question asks for the mark as well", async () => {
+    const who = async (said: string) => (await fill(read(said), readText("yel zazozonx dar vezuyol.", tables)[0]!, { lexicon: tables, asker: { turn: 0 } })).fillers.map((f) => f.term.join(" "));
+    assert.deepEqual(await who("zazozonx vezuyol dalazun."), ["dalazun"]);
+    assert.deepEqual(await who("zazozon vezuyol dalazun."), []);
+  });
+  it("LIVE is present and MEMORY past (knowing.md#live-vs-memory)", async () => {
+    await check("zazozon thevum vowurol.", { "zazozon thugem vowurol.": "unknown", "zazozon vowurol.": "yes", "zazozon thevul vowurol.": "yes" });
+    await check("zazozon thubom vowurol.", { "zazozon thevum vowurol.": "unknown", "zazozon thebam vowurol.": "yes" });
+    await check("zazozon zalazun zal thevum vowurol.", { "zazozon thevum vowurol.": "yes", "zazozon thugem vowurol.": "unknown" });
+    // A bare sentence keeps the channel before it, and a holder's channel has a time as yours has.
+    await check("zazozon thevum vowurol. zalazun vozuyel.", { "zalazun thevum vozuyel.": "yes", "zalazun thugem vozuyel.": "unknown" });
+    await check("zazozon thevumalazun vowurol.", { "zazozon thevumalazun vowurol.": "yes", "zazozon thugemalazun vowurol.": "unknown" });
+  });
+
+  it("a claim of one time and a denial of the other do not clash", async () => {
+    assert.equal(await clashed("zazozon thevum vowurol. zazozon thugem vowurol vul."), false);
+    assert.equal(await clashed("zazozon thevumalazun vowurol. zazozon thugemalazun vowurol vul."), false);
+    assert.equal(await clashed("zazozon thevum vowurol. zazozon thevum vowurol vul."), true);
+    await check("zazozon thevum vowurol vul.", { "zazozon thugem vowurol.": "unknown", "zazozon thevum vowurol.": "no", "zazozon vowurol.": "no" });
+  });
+
+  it("the ends of the settled-to-passing scale, `-m` the best guess (knowing.md#when-unsure)", async () => {
+    await check("zuwen thalor vowurol.", { "zuwen thalol vowurol.": "unknown", "zuwen thalor vowurol.": "yes", "zuwen thalom vowurol.": "yes" });
+    await check("zuwen thagor vowurol.", { "zuwen thagol vowurol.": "unknown" });
+    await check("zuwen thogem vowurol.", { "zuwen thogel vowurol.": "unknown", "zuwen thogem vowurol.": "yes" });
+    await check("zazozon huvur vowurol.", { "zazozon huvul vowurol.": "unknown", "zazozon huvum vowurol.": "yes" });
+    await check("zazozon dogozel wawul guzemel vayebel.", { "zazozon dogozel wawur guzemel vayebel.": "unknown", "zazozon dogozel wawum guzemel vayebel.": "yes" });
+  });
+
+  it("CAUSE says how the outcome comes about (cause.md#mechanism)", async () => {
+    await check("zazozon vowurol thahum blerulal.", { "zazozon vowurol thewom thahum blerulal.": "unknown" });
+    await check("zazozon vowurol thewom thahum blerulal.", { "zazozon vowurol thewom thahum blerulal.": "yes", "zazozon vowurol thahum blerulal.": "yes" });
+  });
+
+  it("a person with their people is more than the person (plurality.md#associative)", async () => {
+    await check("zuwen vowurol.", { "zuwenx vowurol.": "unknown" });
+    await check("zazozonx vowurol.", { "zazozon vowurol.": "yes", "zazozonx vowurol.": "yes" });
+    await check("zazozon vowurol.", { "zazozonx vowurol.": "unknown" });
+    // Of two joined people only the one with `-x` needs a reading that says so.
+    await check("zazozonx vowurol. zalazun vowurol.", { "zazozonx zalazun zam vowurol.": "yes", "zazozon zalazunx zam vowurol.": "unknown" });
+    assert.equal(await clashed("zazozonx vowurol. ul zazozor vowurol vul."), false);
+    await check("zazozonx vowurol. ul zazozor vowurol vul.", { "zazozon vowurol.": "no" });
+  });
+
+  it("a degree on a restrictor waits for a reading that has it (very-and-slightly.md#grading-a-quality)", async () => {
+    await check("zazozon vowurol hal.", { "zazozon vowurol wamezem hal.": "unknown" });
+    await check("zazozon vowurol wamezem hal.", { "zazozon vowurol hal.": "yes", "zazozon vowurol wamezem hal.": "yes" });
+    assert.deepEqual(left("zazozon vowurol wamezem hal."), []);
+    await check("zazozon godozel.", { "zazozon wuhuram godozel.": "unknown" });
+    await check("zazozon wuhuram godozel.", { "zazozon wuhuram godozel.": "yes", "zazozon godozel.": "yes" });
+  });
+});
+
+describe("a word that takes something back of the one it grades", () => {
+  it("a likelihood beside a channel is no claim (number-roles.md#number-as-stance-by-marker)", async () => {
+    await check("verulal thubol th+50.", { "verulal.": "unknown", "verulal thubol th+50.": "yes" });
+  });
+
+  it("`waburom` fits in part, and a mention speaks of the spelling", async () => {
+    await check("zazozon waburom godozel.", { "zazozon godozel.": "unknown", "zazozon waburom godozel.": "yes" });
+    await check("glegol z<kimchi> gamezem.", { "z<kimchi> gamezem.": "unknown", "glegol z<kimchi> gamezem.": "yes" });
+    await check("z<kimchi> gamezem.", { "glegol z<kimchi> gamezem.": "unknown" });
+    assert.deepEqual([left("zazozon waburom godozel."), left("glegol z<kimchi> gamezem.")], [[], []]);
+  });
+
+  it("an error bound makes a count a range (stacked-markers.md#stacked-markers)", async () => {
+    await check("zazozon dogozelx wruabal grazal vayebel.", { "zazozon dogozelx grazal vayebel.": "unknown", "zazozon dogozelx wruabal grazal vayebel.": "yes" });
+    const count = (said: string) => /^count\(.*,(rng\(.*\))\) :-/m.exec(translate(read(said), { lexicon: tables }).program)?.[1];
+    assert.equal(count("zazozon dogozelx wruabal grazal vayebel."), "rng(v(4),v(6),oel)");
+    assert.equal(count("zazozon dogozelx w+-5% g+100 vayebel."), "rng(v(95),v(105),oel)");
+    assert.equal(count("zogozelx w+-2%* g+40% vehohel."), "rng(pct(38),pct(42),oel)");
+    assert.deepEqual(left("zazozon dogozelx wruabal grazal vayebel."), []);
+  });
+});

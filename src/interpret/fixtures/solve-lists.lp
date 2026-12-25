@@ -23,15 +23,15 @@
 % t:0.22 = l10
 
 % Generic rules (docs/meta/solver.md).
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 % A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.
-clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
-clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
+clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).
+clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P), not apart(view(H, Q), view(H, P)).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
 clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
@@ -114,6 +114,8 @@ holds(owuro(z(ls("t:0.0",z)))) :- on("t:0.0").
 fired("t:0.0",owuro(z(ls("t:0.0",z)))) :- on("t:0.0").
 holds(owuro(z(X))) :- member(ls("t:0.0",z),X,G), on("t:0.0").
 fired("t:0.0",owuro(z(X))) :- member(ls("t:0.0",z),X,G), on("t:0.0").
+holds(neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, on("t:0.0").
+fired("t:0.0",neg(owuro(z(X)))) :- named(X), X!=alazu, X!=azozo, on("t:0.0").
 % t:0.1
 on("t:0.1").
 holds(ayebe(z(ls("t:0.1",z)),d(ls("t:0.1",d)))) :- on("t:0.1").
@@ -124,14 +126,26 @@ holds(isa(nm("t:0.1",d2),odoze)) :- on("t:0.1").
 fired("t:0.1",isa(nm("t:0.1",d2),odoze)) :- on("t:0.1").
 holds(ayebe(z(X1),d(X2))) :- member(ls("t:0.1",z),X1,G), member(ls("t:0.1",d),X2,G), on("t:0.1").
 fired("t:0.1",ayebe(z(X1),d(X2))) :- member(ls("t:0.1",z),X1,G), member(ls("t:0.1",d),X2,G), on("t:0.1").
+mark("t:0.1",closed(z)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",closed(z))) :- on("t:0.1").
+mark("t:0.1",closed(d)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",closed(d))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(ayebe(z(ls("t:0.2",z)),d(ls("t:0.2",d)))) :- on("t:0.2").
 fired("t:0.2",ayebe(z(ls("t:0.2",z)),d(ls("t:0.2",d)))) :- on("t:0.2").
+holds(neg(ayebe(z(X),d(ogoze)))) :- named(X), X!=alazu, X!=azozo, on("t:0.2").
+fired("t:0.2",neg(ayebe(z(X),d(ogoze)))) :- named(X), X!=alazu, X!=azozo, on("t:0.2").
+holds(neg(ayebe(z(X),d(odoze)))) :- named(X), X!=alazu, X!=azozo, on("t:0.2").
+fired("t:0.2",neg(ayebe(z(X),d(odoze)))) :- named(X), X!=alazu, X!=azozo, on("t:0.2").
+holds(only(ayebe(z(ls("t:0.2",z)),d(ls("t:0.2",d))))) :- on("t:0.2").
+fired("t:0.2",only(ayebe(z(ls("t:0.2",z)),d(ls("t:0.2",d))))) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
 holds(ehohe(z(ls("t:0.3",z)))) :- on("t:0.3").
 fired("t:0.3",ehohe(z(ls("t:0.3",z)))) :- on("t:0.3").
+holds(neg(ehohe(z(X)))) :- named(X), X!=ahela, X!=alazu, on("t:0.3").
+fired("t:0.3",neg(ehohe(z(X)))) :- named(X), X!=ahela, X!=alazu, on("t:0.3").
 % t:0.4
 on("t:0.4").
 holds(most(dt("slot:adj","guzemel"),ahela)) :- on("t:0.4").
@@ -228,6 +242,8 @@ fired("t:0.18",most(dt("slot:adj","gelazem"),ahela)) :- on("t:0.18").
 on("t:0.19").
 holds(neg(ozeda(z(alazu),d(obode)))) :- on("t:0.19").
 fired("t:0.19",neg(ozeda(z(alazu),d(obode)))) :- on("t:0.19").
+mark("t:0.19",rest) :- on("t:0.19").
+fired("t:0.19",mark("t:0.19",rest)) :- on("t:0.19").
 % t:0.20
 on("t:0.20").
 holds(neg(ayebe(z(azozo),d(odoze)))) :- on("t:0.20").
@@ -252,10 +268,14 @@ detail(nm("t:0.21",z2),dt("hookJob:genitive","om",ahela,w)) :- on("t:0.21").
 fired("t:0.21",detail(nm("t:0.21",z2),dt("hookJob:genitive","om",ahela,w))) :- on("t:0.21").
 holds(owuro(z(X))) :- member(ls("t:0.21",z),X,G), on("t:0.21").
 fired("t:0.21",owuro(z(X))) :- member(ls("t:0.21",z),X,G), on("t:0.21").
+holds(only(owuro(z(ls("t:0.21",z))))) :- on("t:0.21").
+fired("t:0.21",only(owuro(z(ls("t:0.21",z))))) :- on("t:0.21").
 % t:0.22
 on("t:0.22").
 holds(isa(ls("t:0.22",z),arole)) :- on("t:0.22").
 fired("t:0.22",isa(ls("t:0.22",z),arole)) :- on("t:0.22").
+mark("t:0.22",closed(z)) :- on("t:0.22").
+fired("t:0.22",mark("t:0.22",closed(z))) :- on("t:0.22").
 
 % Fits, from match().
 fits(ayebe(z(azozo),d(ogoze)),ayebe(z(azozo),d(nm("t:0.1",d1)))).
@@ -274,6 +294,18 @@ member(ls("t:0.11",z),azozo,1).
 member(ls("t:0.11",z),ahela,2).
 member(ls("t:0.21",z),nm("t:0.21",z1),1).
 member(ls("t:0.21",z),nm("t:0.21",z2),2).
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(azozo).
+named(alazu).
+any(nm("t:0.1",d1)).
+any(nm("t:0.1",d2)).
+named(ahela).
+any(nm("t:0.21",z1)).
+any(nm("t:0.21",z2)).
 
 % Number order, from compareValues().
 less(v(-2),v(2)).

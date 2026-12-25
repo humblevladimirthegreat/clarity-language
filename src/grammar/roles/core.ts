@@ -19,6 +19,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       // `-n` names no one: like `-l` and `-m` it is any such participant (`ywozebebun` calls the doctor).
       reads: { class: "label", classKey: "xFamily:role", named: false },
+      solve: { fn: "builtKind" },
       status: "allowed",
       cite: [
         { anchor: "roles.md#role-compounds", quote: "Ageben builds that name as one content word, a **role compound**, which you can use as a participant." },

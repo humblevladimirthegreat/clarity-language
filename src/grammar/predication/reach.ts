@@ -12,6 +12,16 @@ export const grammar = {
       summary: "label reach",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
       reads: { class: "label", classKey: "xFamily:scope", classNote: "How far a label reaches" },
+      solve: {
+        fn: "builtKind",
+        table: {
+          row: 101,
+          title: "A reach, a part, a hook or an anchor in a word",
+          keys: "`xFamily:scope`, `xFamily:role`, `xFamily:hookPrefix`, `xFamily:lateral`",
+          anchors: "`label-seams.md#reach-vowels`, `label-seams.md#reach-type`, `roles.md#role-compounds`, `role-parts.md#reach`, `hook-compounds.md#hook-prefixes`, `viewpoint.md#spatial-laterals`",
+          program: "Where the root's kind `K` is written, write the kind the word is built as: `rc(V, K)` for a label's reach V (`zalazun gonumuthal.`: `isa(alazu,rc(a,onumu))`), `rw(P, V, K)` for a role word's part P and reach V (`dwuduvuvul`: `rw(d,u,uvuvu)`), with `able(A)` for its ability, and `bw(.., K)` for a hook prefix or an anchor; a verb so built is `act(rc(V, K), ..)`. No rule relates two builds of one root: `match()` does. A label on `/ɡ/`, `/h/` or a verb that holds in one scene, one relationship or a practiced role says the plain label, a type says it on a verb alone, and the plain label says no reach. A role word of a practice or toward one person says the same word on `u`",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "label-seams.md#reach-vowels", quote: "The reach vowel says how much of a person's scenes a label such as *angry* covers, where a scene is one situation the person is in." },

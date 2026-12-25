@@ -24,6 +24,17 @@ export type ListTerm = Extract<Term, { kind: "list" }>;
 
 type PronounTerm = Extract<Term, { kind: "pronoun" }>;
 
+/**
+ * The kind of content a stand-in or a speech-act verb brings, by its vowel, on the clause term it makes
+ * (stand-in-vowels.md#stand-in): an instruction (`dorl`), a question (`derl`) or something to avoid (`durl`). A
+ * statement's (`darl`) has none, as a sentence said with no stand-in has.
+ */
+export function contentKind({ family }: LexWord): { content?: Series } {
+  if (family.kind !== "joinMarker") return {};
+  const { series } = family;
+  return series === SERIES.rankMore || series === SERIES.orExactlyOne || series === SERIES.not ? { content: series } : {};
+}
+
 /** A word for a person of the turn: *I*, *you* or *we*. */
 export type PersonTerm = Extract<Term, { kind: "speaker" | "listener" | "we" }>;
 
@@ -113,9 +124,36 @@ export function compoundHeads(term: Term, lexicon: StepLexicon): string[] {
 
 // ── Inference ───────────────────────────────────────────────────────────────
 
-/** A list a member may stand for: an `a` (*and*) list, flat, with members, no list frame and no bound. */
+/**
+ * A list a member may stand for: an `a` (*and*) list, flat, with members, no list frame and no bound. On `-r` it is
+ * *one of these* ({@link oneOf}), so only a list of one, *some X*, is its member.
+ */
 export function memberList(term: Term): term is ListTerm {
-  return term.kind === "list" && term.values["series"] === SERIES.and && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return term.kind === "list" && term.values["series"] === SERIES.and && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound && !(term.values["ending"] === ENDING.resume && (term.members.length > 1 || term.values["plural"]));
+}
+
+/** *One of these*: an *and* list on `-r` with more than one item stands for a member it leaves unnamed (joins.md#unspecified-member-r-phrase), so one of them at least. */
+export function oneOf(term: Term): boolean {
+  return term.kind === "list" && term.values["series"] === SERIES.and && term.values["ending"] === ENDING.resume && term.members.length > 1 && term.parts.length === 1 && !term.values["plural"] && !term.frames?.length && !term.bound;
+}
+
+/**
+ * Someone or something a join on `-r` leaves unnamed (joins.md#unspecified-member-r-phrase): `zar` with no items,
+ * *someone*, or `zur` after its items, someone who is none of them (*something other than X*,
+ * set-joins.md#set-joins-with-one-item-or-none).
+ */
+export function unnamedMember(term: Term): term is ListTerm {
+  return unnamed(term) && !term.bound;
+}
+
+/** An {@link unnamedMember} in a hook's bound: `zexar blohahal`, *someone at the house* (hooked-joins.md#hooked-joins). */
+export function boundMember(term: Term): term is ListTerm {
+  return unnamed(term) && !!term.bound;
+}
+
+function unnamed(term: Term): term is ListTerm {
+  if (term.kind !== "list" || term.values["ending"] !== ENDING.resume || term.parts.length !== 1 || term.sharedDetails?.length || term.values["plural"]) return false;
+  return term.values["series"] === SERIES.and ? !term.members.length : term.values["series"] === SERIES.not && term.members.length > 0;
 }
 
 /**

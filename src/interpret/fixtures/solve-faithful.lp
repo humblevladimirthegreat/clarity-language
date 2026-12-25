@@ -11,15 +11,15 @@
 % t:0.10 = f11
 
 % Generic rules (docs/meta/solver.md).
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 % A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.
-clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
-clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
+clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).
+clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P), not apart(view(H, Q), view(H, P)).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
 clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
@@ -135,12 +135,16 @@ detail(nm("t:0.6",z2),dt("slot:adj","gamayam")) :- on("t:0.6").
 fired("t:0.6",detail(nm("t:0.6",z2),dt("slot:adj","gamayam"))) :- on("t:0.6").
 holds(owuro(z(X))) :- member(ls("t:0.6",z),X,G), on("t:0.6").
 fired("t:0.6",owuro(z(X))) :- member(ls("t:0.6",z),X,G), on("t:0.6").
+holds(only(owuro(z(ls("t:0.6",z))))) :- on("t:0.6").
+fired("t:0.6",only(owuro(z(ls("t:0.6",z))))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
 holds(isa(ls("t:0.7",z),amaya)) :- on("t:0.7").
 fired("t:0.7",isa(ls("t:0.7",z),amaya)) :- on("t:0.7").
 holds(isa(X,amaya)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
 fired("t:0.7",isa(X,amaya)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
+holds(neg(isa(X,amaya))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
+fired("t:0.7",neg(isa(X,amaya))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
 % t:0.8
 on("t:0.8").
 { holds(owuro(z(azozo))) } :- on("t:0.8").
@@ -181,3 +185,13 @@ member(ls("t:0.6",z),nm("t:0.6",z1),1).
 member(ls("t:0.6",z),nm("t:0.6",z2),2).
 member(ls("t:0.7",z),azozo,1).
 member(ls("t:0.7",z),alazu,2).
+
+% Everyone: who the log names, and `else` for whoever it does not.
+any(X) :- named(X).
+any(X) :- holds(isa(X,K)).
+named(else).
+named(ahela).
+any(nm("t:0.6",z1)).
+any(nm("t:0.6",z2)).
+named(azozo).
+named(alazu).

@@ -1,8 +1,10 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, throughAntecedent, universalInstance, universalSet, verbPlaceList } from "./steps.js";
-import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
-import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
-import { excepted } from "./translate-links.js";
+import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { closedLists } from "./translate-closed.js";
+import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
+import { notOnly } from "./translate-unnamed.js";
+import { bareFrames, claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
+import { excepted, resumedDetails } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
@@ -12,7 +14,9 @@ import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
-import { assertNever } from "../assert.js";
+import { detailNumber, phraseHookOf, wordValue } from "./value.js";
+import { assertNever, invariant } from "../assert.js";
+import { hookMemberOfParts, hookParts } from "../forms/hook-members.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
@@ -26,7 +30,9 @@ import type { LexWord } from "../parse/types.js";
 export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Frames): Denials | Why {
   // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule. Row 75: a `u`
   // join on a verbless place claim's landmark denies the place claim, as one on a role or a predicate does.
-  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:not") || denies(t, "joinSeries:anythingBut")));
+  // *Something else* (`zur` after its items) denies none of them ({@link unnamedMember}) but where someone is
+  // ({@link elsewhere}), nor does a denied list inside an *and* list deny the rest of it ({@link nestedDenial}).
+  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:not") || denies(t, "joinSeries:anythingBut")) && (!unnamedMember(t) || t === elsewhere(claim)) && !nestedDenial(t));
   // R4c-4 (D9): two `u` lists in one clause deny every pairing, on a plain claim only.
   const second = denials[1];
   const listedOnly = (t: ListTerm): boolean => denies(t, "joinSeries:not") && !(t.parts.length > 1 && t.parts.at(-1)!.members.length === 0);
@@ -38,6 +44,8 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
   const denial = denials[0];
   for (const d of denials) tr.use(...(d.frames ?? []).filter((f) => f.key === "joinSeries:anythingBut"));
   // R3-1 row 7: the list a whole-list denial denies; `vael vul` denies each item, as a plain denial does.
+  // A list denied with `-r` is *something other than both*, which no row writes.
+  if (denial && (denial.parts.length > 2 || (denial.parts.length > 1 && denial.values["ending"] === ENDING.resume))) return noJoinRow("joinSeries:not");
   const inner = denial && denial.parts.length > 1 && denial.parts.at(-1)!.members.length === 0 ? joinOf(denial.parts[0]!.join) : undefined;
   // R4b-24: `vaem vul` as `vael vul` ("On `ae`, even `-m` still needs at least one of the listed items").
   const whole = !!inner && !(inner.series === SERIES.andOr && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract));
@@ -98,7 +106,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
   const sign = none ? -1 : 1;
   if (denied.denial && (none || denied.whole)) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
-  // Row 88: with no kind, the kind is any kind the log puts a thing in, the local variable `K`.
+  // Only row 88 has no kind, and its premise names none.
   const k = instance ? thingKind(tr, instance) : "K";
   if (instance) tr.kinds.set(name(instance.root), instance);
   const second = frames.universalToo ? secondSet(tr, claim, frames, frames.universalToo, ctx, denied, !ranged || ranged.row === 8 || ranged.row === 88) : undefined;
@@ -113,7 +121,9 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
   const premise = setPremise(tr, ranged, k, list, ctx);
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
-  body.push({ atom: `holds(${isa})`, premise: isa });
+  // Row 88: with no kind the set is everyone, named or not (`everyone`).
+  if (ranged?.row === 88) body.push({ atom: "any(X)" });
+  else body.push({ atom: `holds(${isa})`, premise: isa });
   for (const d of owned) body.push({ atom: `detail(X,${d})` });
   for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
   const own = [...body];
@@ -204,11 +214,13 @@ function writeSet(tr: Translator, list: Term, kind: LexWord | undefined, set: Un
   if (list.bound && set?.row === 92) tr.wrote.add(list.bound);
 }
 
-/** The premises of a second set: its kind's `isa(Y, K)`, with no kind any kind (`L`, a variable of its own), and its exceptions. */
+/** The premises of a second set: its kind's `isa(Y, K)`, with no kind anyone (`any(Y)`), and its exceptions. */
 function setLiterals(tr: Translator, reading: Reading, ctx: Ctx, set: SetVariable): Literal[] {
-  const isa = `isa(Y,${set.kind ?? "L"})`;
+  const except = [...set.leftovers, ...excepted(tr, reading.id, set.list)].map((m) => ({ atom: `Y!=${m}` }));
+  if (!set.kind) return [{ atom: "any(Y)" }, ...except];
+  const isa = `isa(Y,${set.kind})`;
   const premise = ctx.wrap?.kind === "say" ? isa : tr.w(ctx, isa);
-  return [{ atom: `holds(${premise})`, premise }, ...[...set.leftovers, ...excepted(tr, reading.id, set.list)].map((m) => ({ atom: `Y!=${m}` }))];
+  return [{ atom: `holds(${premise})`, premise }, ...except];
 }
 
 /**
@@ -299,6 +311,30 @@ function named(m: Term): boolean {
   return x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["ending"] !== ENDING.nameInstance && x.values?.["reading"] !== "kind");
 }
 
+/**
+ * A denied list inside an *and* list (`gerulol gamezem gul gelazem gal`, *big, and neither red nor small*;
+ * list-structure.md#fence-nesting): the items its `u` join closes, which are denied where the rest are claimed.
+ * Undefined for any other list.
+ */
+export function nestedDenial(list: ListTerm): ReadonlySet<Term> | undefined {
+  const plain = (p: ListTerm["parts"][number], series: string): boolean => p.values?.["series"] === series && (p.values["ending"] === ENDING.concrete || p.values["ending"] === ENDING.abstract);
+  if (list.parts.length < 2 || list.bound || !list.parts.every((p) => p.members.length)) return undefined;
+  const last = list.parts.at(-1)!;
+  if (!plain(last, SERIES.and) || !list.parts.every((p) => plain(p, SERIES.and) || plain(p, SERIES.not))) return undefined;
+  const denied = list.parts.filter((p) => plain(p, SERIES.not)).flatMap((p) => p.members);
+  return denied.length ? new Set(denied) : undefined;
+}
+
+/** The heads of a claim over such a list, each item claimed or denied; or why it has no row beside a frame or another list. */
+export function nestedHeads(tr: Translator, claim: Claim, frames: Frames, ctx: Ctx): Ranked | Why | undefined {
+  const lists = claimTerms(claim, false).filter((t): t is ListTerm => t.kind === "list");
+  const list = lists.find(nestedDenial);
+  if (!list) return undefined;
+  const denied = nestedDenial(list)!;
+  if (lists.length > 1 || !bareFrames(frames, ctx) || list.sharedDetails?.length) return noJoinRow("joinSeries:not");
+  return { one: true, heads: list.members.map((m) => ({ ...tr.substituted(claim, list, m, denied.has(m) ? { ...ctx, asserted: false } : ctx), ...(denied.has(m) ? { sign: -1 as const } : {}) })) };
+}
+
 /** Whole-list denial (row 4): the items cannot all hold. */
 export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, denial: ListTerm, inner: Join): true | Why {
   // R4a-2: inside a holder's view, the items are the holder's views. A say word reaches the whole denied list as one
@@ -306,7 +342,10 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   // (permission-consent.md#say-reach).
   if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
   if (inner.series === SERIES.orExactlyOne && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notOne(tr, reading, claim, denial, ctx, inner.ending === ENDING.abstract);
-  if (inner.series === SERIES.orExactlyOne || inner.series === SERIES.andOr) return noJoinRow("joinSeries:not");
+  // *Not neither*, one of them at least; and a list of one, *not just X*.
+  if (inner.series === SERIES.not && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notNeither(tr, reading, claim, denial, ctx);
+  if (inner.series === SERIES.and && inner.ending === ENDING.concrete && denial.members.length === 1) return notOnly(tr, reading, claim, denial, ctx);
+  if (inner.series !== SERIES.and || inner.ending === ENDING.resume) return noJoinRow("joinSeries:not");
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
     tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim, text: item.text });
@@ -330,11 +369,12 @@ export function bodyZone(tr: Translator, reading: Reading, frames: Frames, ctx: 
 export function restrictorBody(tr: Translator, reading: Reading, frames: Frames, restrictor: Frame, heads: Head[], ctx: Ctx, shape: Pick<HeadShape, "zone" | "denial" | "mayOver">): true | Why {
   const { zone, denial, mayOver } = shape;
   const v = restrictor.values;
-  // R4d-6 (restrictors.md#only-when-never-hal): an occasion clause (`huxal blarl …`) is listed, in the marker's data.
-  const occasion = restrictor.hosted?.kind === "clause" ? restrictor.hosted : undefined;
-  const listed = !!restrictor.occasions?.length || !!occasion;
+  const bound = timeBound(restrictor);
+  const after = exceptedOccasion(reading.claim, restrictor);
+  const listed = !!restrictor.occasions?.length || !!after.length;
   const always = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
-  const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete;
+  // *Never except at night* leaves the night open, which no marker says (hooks.md#except-ul).
+  const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   const margin = restrictorMargin(restrictor);
@@ -350,13 +390,13 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
       return true;
     }
   }
-  if (denial || !(always || never || usually) || (usually && listed)) return bad;
+  if (denial || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
   // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
   if (frames.may && usually) return bad;
   if (frames.may && mayOver === "outcome") {
     // R4b-23 (D13, restrictors.md#always-hual): `hual` over MAY is `may(T)` with the marker `always(may(T))`; it
     // clashes with *never*, not with one *not*. D18: it also writes row 15's choice on T.
-    if (!always || listed) return bad;
+    if (!always || listed || bound) return bad;
     tr.use(restrictor);
     const t = heads[0]!.text;
     tr.fromRow(ctx, 15, { when: "hualMay", values: { T: t } });
@@ -364,15 +404,33 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
     return true;
   }
   // R4b-14: a zone only with bare `hual` / `hal`.
-  if (zone && (usually || listed)) return zoneNoRow(frames);
+  if (zone && (usually || listed || bound)) return zoneNoRow(frames);
   tr.use(restrictor);
   // A restrictor whose hook points back (`hurxal`) hosts its landmark pronoun (hooked-joins.md#hooked-joins-time).
   if (restrictor.hosted?.kind === "pronoun") tr.resume(restrictor.hosted, ctx);
   const h = heads[0]!;
+  // What the reading resumes ("there") is on its own claim only, so a copy with other details takes it along.
+  const details = [...h.claim.details, ...resumedDetails(tr, h.claim, reading)];
+  if (bound && !usually) return boundMark(tr, reading, ctx, h, always, { bound, claim: { ...h.claim, details: [...details, bound] } });
+  if (bound) {
+    const claim = { ...h.claim, details: [...details, bound] };
+    const text = tr.claim(claim, ctx);
+    open(tr, ctx, text, [], "huam");
+    poolClaim(tr, reading, text, claim, 1);
+    return true;
+  }
   // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
   if (usually) {
     open(tr, ctx, h.text, [], "huam");
-  } else restrictorMark(tr, reading, ctx, h, always, listed, occasion);
+  } else {
+    const occasions = [...(restrictor.occasions ?? []), ...after.slice(1)];
+    restrictorMark(tr, reading, ctx, h, always, occasions, [...occasions, ...after]);
+    const timed = h.claim.details.filter(clockTime);
+    if (always && !occasions.length && !after.length && timed.length) {
+      const claim = { ...h.claim, details: h.claim.details.filter((d) => !timed.includes(d)) };
+      boundedAlways(tr, reading, ctx, h.text, { text: tr.claim(claim, ctx), claim });
+    }
+  }
   // R4b-14 (restrictors.md#always-hual): `hual` marks its act against the zone, the marker too; `hal` has no event to mark.
   if (zone && always) {
     tr.rule(ctx, `against(${h.text},${zone.term})`, []);
@@ -382,18 +440,91 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   return true;
 }
 
-/** `hual` / `hal`'s row 15 rule, unless the occasions are listed, and its marker, inside a holder's view wrapped too. */
-function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, listed: boolean, occasion: Extract<Term, { kind: "clause" }> | undefined): void {
+/**
+ * The occasion an exception after `hual` names (`zazozon vowurol hual ul hanurul.`, *always except at night*;
+ * hooks.md#except-ul): the hook and the `/h/` word after it, which say what `hanurul hual` does.
+ */
+function exceptedOccasion(claim: Claim, restrictor: Frame): Detail[] {
+  const i = claim.details.findIndex((d) => phraseHookOf(d) === "except" && !d.hosted && d.words[0]?.at === (restrictor.words[0]?.at ?? NaN) + 1);
+  const next = i < 0 ? undefined : claim.details[i + 1];
+  return next?.kind === "adverb" ? [claim.details[i]!, next] : [];
+}
+
+/**
+ * `hual` / `hal`'s row 15 rule and its marker, inside a holder's view wrapped too. With occasions listed the marker
+ * holds the claim without them, `except(T, O)`: *always* but at O, *never* but at O. There is always another time, so
+ * *only when it rains* clashes with *always* and with *never*, and *always except when it rains* with *never*. The
+ * clashes are written outside a view only, since `fits` relates bare terms.
+ */
+function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, occasions: readonly Detail[], listed: readonly Detail[]): void {
   const wrap = (t: string): string => tr.w(ctx, t);
-  if (!listed) tr.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
-  const stand = occasion ? reading.links.find((l) => l.kind === "standIn" && l.to === occasion.reading.id) : undefined;
-  let marked = h.text;
-  if (occasion && stand) {
-    const mark: Detail = { kind: "occasion", construction: stand.key, key: stand.key, anchor: stand.anchor, words: stand.words, values: {}, hosted: occasion };
-    marked = tr.claim({ ...h.claim, details: [...h.claim.details, mark] }, ctx);
+  if (!listed.length) {
+    tr.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
+    return tr.fromRow(ctx, 15, { when: always ? "hualMark" : "halMark", values: { T: h.text }, wrap });
   }
-  // The marker: row 38's when an occasion clause stands in, else row 15's.
-  tr.fromRow(ctx, occasion && stand ? 38 : 15, { when: always ? "hualMark" : "halMark", values: { T: marked }, wrap });
+  const claim = { ...h.claim, details: [...h.claim.details.filter((d) => !listed.includes(d)), ...resumedDetails(tr, h.claim, reading)] };
+  const T = tr.claim(claim, ctx);
+  const O = `w(${occasions.map((d) => tr.detail(d, ctx)).join(",")})`;
+  tr.write(...listed);
+  tr.fromRow(ctx, 15, { when: always ? "hualListed" : "halListed", values: { T, O }, wrap });
+  if (ctx.wrap) return;
+  tr.fromRow(ctx, 15, { when: always ? "hualListedClash" : "halListedClash", values: { T, O } });
+  poolClaim(tr, reading, T, claim, -1);
+}
+
+/**
+ * The stretch a hooked restrictor's landmark bounds (`haxual blozulul`, `huxal blarl …`, and `hurxal` for the landmark in
+ * play; hooked-joins.md#hooked-joins-time), as the detail the same hook writes free on the clause (`al blozulul`).
+ * Undefined with no landmark, or no hook to say how the landmark bounds it (`hual blozulul`).
+ */
+function timeBound(restrictor: Frame): Detail | undefined {
+  const { hosted, anchor } = restrictor;
+  if (!hosted) return undefined;
+  const join = restrictor.words[0]!;
+  const hook = join.family.kind === "joinMarker" ? join.family.hook : undefined;
+  if (!hook) return undefined;
+  const { column, ending } = hookParts(hook);
+  const free = hookMemberOfParts("extraNoun", { column, ending: ending === ENDING.resume ? ENDING.concrete : ending });
+  invariant(free, () => `translate-body: the hook of ${join.raw} is no extra-noun hook`);
+  return { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor, words: [writtenAs(join, memberText("parser.HOOK_EXTRA_NOUN", free))], values: {}, hosted };
+}
+
+/** A clock time or a date on `/h/` (`h_9`, *at 9:00*; digit-strings.md#time). */
+function clockTime(d: Detail): boolean {
+  const number = d.kind === "adverb" ? detailNumber(d) : undefined;
+  return !!number && wordValue(number)?.kind === "code";
+}
+
+/**
+ * *Always* in a stretch of time or at a clock time (`held`) says nothing of the time a plain denial is about, which "may
+ * be one the claim doesn't cover" (restrictors.md#always-hual), so a denial that names no such time does not clash. A
+ * *never* covers every time, and does.
+ */
+function boundedAlways(tr: Translator, reading: Reading, ctx: Ctx, held: string, plain: { text: string; claim: Claim }): void {
+  poolClaim(tr, reading, plain.text, plain.claim, 1);
+  const [same, wider, at] = [plain.text, "Q", held].map((t) => tr.w(ctx, t));
+  tr.bounded.add(`apart(${same},${at}) :- not never(${same}).`);
+  tr.bounded.add(`apart(${wider},${at}) :- fits(Q,${plain.text}), not never(${wider}).`);
+}
+
+/**
+ * Row 38: *always* or *never* within a stretch of time. The marker holds the claim and the stretch, `within(T, O)`, and
+ * brings the claim in that stretch, `B`: *always during the storm* says it happened then, *never since the storm* that it
+ * did not. It says nothing of any other time, and clashes with a plain *always* that says otherwise.
+ */
+function boundMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, within: { bound: Detail; claim: Claim }): true {
+  const wrap = (t: string): string => tr.w(ctx, t);
+  const { bound, claim } = within;
+  const values = { T: wrap(h.text), B: tr.claim(claim, ctx), O: `w(${tr.detail(bound, ctx)})` };
+  tr.fromRow(ctx, 38, { when: always ? "hualBound" : "halBound", values });
+  tr.fromRow(ctx, 38, { when: always ? "hualBoundClaim" : "halBoundClaim", values, wrap });
+  if (!always && !ctx.wrap) {
+    tr.fromRow(ctx, 38, { when: "halBoundClash", values });
+    poolClaim(tr, reading, h.text, h.claim, -1);
+  }
+  if (always) boundedAlways(tr, reading, ctx, values.B, h);
+  poolClaim(tr, reading, values.B, claim, always ? 1 : -1);
+  return true;
 }
 
 /**
@@ -429,8 +560,14 @@ export function memberRules(tr: Translator, reading: Reading, claim: Claim, fram
   const lists = ranked?.acts ? new Map<Term, object | undefined>([[ranked.acts, undefined]]) : undefined;
   // R4d-9: after a verb join, row 11 on each verb's claim; R4d-10's paired verbs wrote their member rules already.
   if (ranked?.verbs) {
-    if (!ranked.paired) for (const h of ranked.heads) tr.members(reading, h.claim, ctx);
-  } else if (!denial && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) tr.members(reading, claim, verbPlaceList(claim) ? { ...ctx, choice: false, gate: `holds(${tr.w(ctx, ctx.own ?? tr.claim(claim, ctx))})` } : ctx, lists);
+    if (!ranked.paired) for (const h of ranked.heads) {
+      tr.members(reading, h.claim, ctx);
+      closedLists(tr, reading, h.claim, ctx, h === ranked.heads[0] ? claim.verb : undefined);
+    }
+  } else if (!denial && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) {
+    tr.members(reading, claim, verbPlaceList(claim) ? { ...ctx, choice: false, gate: `holds(${tr.w(ctx, ctx.own ?? tr.claim(claim, ctx))})` } : ctx, lists);
+    if (!ranked) closedLists(tr, reading, claim, ctx);
+  }
 }
 
 /**

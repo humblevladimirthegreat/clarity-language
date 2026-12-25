@@ -1,5 +1,5 @@
 /** Translator conditions (docs/meta/solver.md): hinges, *because*, noun conditions, *or* lists and the fits pool, as functions taking the translator. */
-import { throughAntecedent, type ListTerm } from "./steps.js";
+import { oneOf, throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
 import { claimHolds, walkOwnText } from "./list-walk.js";
 import { wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
@@ -13,6 +13,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { conditionItems, itemRules, itemSlot, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
+import { closedLists } from "./translate-closed.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/types.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -35,6 +36,9 @@ export function condition(tr: Translator, reading: Reading, frame: Frame): Readi
   const predicate = cond && tr.sharedPredicate(cond.claim);
   return predicate ? { ...cond, claim: predicate } : cond;
 }
+
+/** Whether a hinge's sentence is one that must not hold: after `blurl`, *unless* and *so that … not* (stand-in-vowels.md#stand-in). */
+export const heldOff = (frame: Frame): boolean => frame.hosted?.kind === "clause" && frame.hosted.content === SERIES.not;
 
 /** An outcome of a hinge or of *because*, one of the reading's heads: its text, its claim and its sign. */
 type Outcome = { text: string; claim: Claim; sign: 1 | -1 };
@@ -80,7 +84,7 @@ function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: O
   const restrictor = frames.restrictor?.values;
   const always = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.concrete;
   const often = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.abstract;
-  if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || denied)) return undefined;
+  if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || frames.restrictor.hosted || denied)) return undefined;
   if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return undefined;
   if (mayOver && (denied || frames.hinge || body.length)) return undefined;
   return { gloss, denied, noun, named, orCond, orOut, cond, condFrames, always, often };
@@ -272,7 +276,7 @@ function hingeCondition(tr: Translator, reading: Reading, frame: Frame, heads: O
   // R3-5: MAY inside the condition: the hinge rows' `in: "condition"` pairs.
   const mayCond = condFrames.length === 1 && conditionRule(readingFrames(reading), frame, readingFrames(cond!), condFrames[0]!) === "rules" ? condFrames[0] : undefined;
   // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`). MAY inside such a condition has no row.
-  const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === SERIES.not);
+  const unless = heldOff(frame);
   if (unless && mayCond) return undefined;
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
   if (claimTerms(heads[0]!.claim, false).some(isOrList)) return undefined;
@@ -659,13 +663,14 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
  * R3-1 row 8 and R3-3: an *or* list (joins.md#choice-e, set-joins.md#and-or-and-denying-a-whole-list). Each item
  * is a choice; `el`, `ael` and `aem` need at least one (`clash(noneof(Id))`, and the last item when the rest are
  * denied: "even `-m` still needs at least one of the listed items"); `el` and `em` allow at most one (one held denies
- * the rest). Joined on `fits(i(Id, K), P)`. Inside a holder's plain view (Holders row 4) every term is wrapped,
+ * the rest). *One of these* (`zazozon zalazun zar`) needs at least one, as `aem` does. Joined on `fits(i(Id, K), P)`. Inside a holder's plain view (Holders row 4) every term is wrapped,
  * `view(H, T)` and `clash(view(H, noneof(Id)))`; `some(Id)` stays bare, since it is keyed by the reading.
  */
 export function orList(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true | Why {
   const { series } = list.values;
   if (!orRow(list)) return { construction: `join.${series}`, key: `joinSeries:${series}`, reason: "noRow" };
   orBounds(tr, list, listItems(tr, reading, claim, list, ctx), ctx);
+  closedLists(tr, reading, claim, ctx, claim.verb === list ? list : undefined);
   return true;
 }
 
@@ -678,7 +683,7 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
 export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string; sign?: number }[], ctx: Ctx, key: string = ctx.id, under: Literal[] = []): void {
   const { series, ending } = list.values;
   const w = (t: string): string => tr.w(ctx, t);
-  const atLeast = ending === ENDING.concrete || series === SERIES.andOr;
+  const atLeast = ending === ENDING.concrete || series === SERIES.andOr || oneOf(list);
   const atMost = series === SERIES.orExactlyOne;
   const said = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? `neg(${it.text})` : it.text);
   const unsaid = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? it.text : `neg(${it.text})`);
@@ -708,6 +713,12 @@ export function notOne(tr: Translator, reading: Reading, claim: Claim, list: Lis
       tr.rule(ctx, w(`neg(${items[j]!.text})`), denied(items, k, w));
     }
   }
+  return true;
+}
+
+/** *Not neither* (`dul dul`, a `u` list denied as a whole): one of the items at least, as `aem` says (set-joins.md#and-or-and-denying-a-whole-list). */
+export function notNeither(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true {
+  orBounds(tr, { ...list, values: { ...list.values, series: SERIES.andOr, ending: ENDING.abstract } }, listItems(tr, reading, claim, list, ctx), ctx);
   return true;
 }
 

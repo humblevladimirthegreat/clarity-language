@@ -1,0 +1,62 @@
+// Closed lists and everyone (translate-closed.ts): who a list shuts out, said and asked.
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { buildLog } from "./log.js";
+import { readText } from "./read.js";
+import { follows } from "./solve-questions.js";
+import { warmSolver } from "./solve-warm.js";
+import { fill } from "./solve.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
+
+const tables = loadDefaultTables();
+const read = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
+const ask = async (said: string[], asked: string): Promise<string> => {
+  const log = read(...said);
+  return (await follows(log, readText(asked, tables)[0]!)).verdict;
+};
+const check = async (said: string[], answers: Record<string, string>): Promise<void> => {
+  for (const [asked, right] of Object.entries(answers)) assert.equal(await ask(said, asked), right, `${said.join(" ")} ? ${asked}`);
+};
+
+describe("a closed list shuts out everyone it does not name", () => {
+  it("in a role: *and*, *exactly one* and *and/or* (joins.md#join-endings)", async () => {
+    await check(["zazozon zalazun zal vowurol."], { "zahelan vowurol.": "no", "zazozon vowurol.": "yes", "zalazun zazozon zal vowurol.": "yes", "zazozon zalazun zam vowurol.": "yes" });
+    await check(["zazozon zalazun zel vowurol."], { "zahelan vowurol.": "no", "zazozon vowurol.": "unknown", "zazozon zalazun zal zul vowurol.": "yes" });
+    await check(["zazozon zalazun zael vowurol."], { "zahelan vowurol.": "no", "zazozon zalazun zaem vowurol.": "yes" });
+    await check(["zazozon zalazun zam vowurol."], { "zahelan vowurol.": "unknown", "zazozon zalazun zal vowurol.": "unknown" });
+  });
+
+  it("of one item, *just X* (joins.md#standalone-phrase)", async () => {
+    await check(["zazozon zal vowurol."], { "zalazun vowurol.": "no", "zazozon zalazun zel vowurol.": "yes" });
+    await check(["zazozon vowurol."], { "zazozon zal vowurol.": "unknown", "zalazun zahelan zal vowurol.": "no" });
+  });
+
+  it("on verbs, every other act of the log (joins.md#and-lists-a)", async () => {
+    await check(["zazozon vowurol val."], { "zazozon vozuyel.": "no", "zalazun vozuyel.": "unknown", "zazozon vowurol vozuyel vel.": "yes" });
+    await check(["zazozon vowurol vozuyel vam."], { "zazozon vezuvel.": "unknown", "zazozon vowurol vozuyel vel vul.": "yes" });
+  });
+
+  it("only among the named, since a dog may be anyone, and then the closing is still asked", async () => {
+    await check(["zodozel zogozel zal vowurol."], { "zazozon vowurol.": "unknown", "zodozel zogozel zal vowurol.": "yes" });
+    await check(["zodozel zogozel zam vowurol."], { "zodozel zogozel zal vowurol.": "unknown" });
+  });
+});
+
+describe("*everyone* reaches each person (joins.md#everything-ua)", () => {
+  it("named or not, and the one left out stays open", async () => {
+    await check(["zual vowurol."], { "zazozon vowurol.": "yes", "zazozon zual vowurol.": "yes", "zazozon zal vowurol.": "no", "zual gebayol vowurol.": "yes" });
+    await check(["zazozon zual vowurol."], { "zalazun vowurol.": "yes", "zazozon vowurol.": "unknown", "zual vowurol.": "unknown" });
+    await check(["zazozon zual vowurol.", "zazozon vowurol."], { "zual vowurol.": "yes" });
+    await check(["zazozon vowurol vul."], { "zual vowurol.": "no" });
+  });
+
+  it("fills no blank with someone the log does not name", async () => {
+    const log = read("zazozon zalazun zal vowurol.", "zual vezuvel.");
+    const filled = await fill(log, readText("yel zar vezuvel.", tables)[0]!);
+    assert.deepEqual((filled.fillers ?? []).map((f) => f.term.join()).sort(), ["zalazun", "zazozon"]);
+  });
+});

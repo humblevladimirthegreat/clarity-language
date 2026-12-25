@@ -1,9 +1,9 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
 import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
-import { type ListTerm } from "./steps.js";
+import { type ListTerm, oneOf, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { boundRange, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
@@ -25,6 +25,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
+  "mark", "asof", "would", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -97,19 +98,29 @@ export function valueText(value: NumberValue): string {
 // ── Ranges ──────────────────────────────────────────────────────────────────
 
 /** The range a number detail carries in its nested `range` detail (R1-7): the ends as said, the range, and its term. */
-export function detailRange(detail: Detail): { ends: [LexWord, LexWord]; range: Range; text: string } | undefined {
+export function detailRange(detail: Detail): { values: [string, NumberValue][]; range: Range; text: string } | undefined {
   const stated = numberRange(detail);
+  const bound = stated ? undefined : boundRange(detail);
+  if (bound) {
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", "toward");
+    const [low, high] = bound.map(valueText) as [string, string];
+    return { values: [[low, bound[0]], [high, bound[1]]], range: { first: { value: bound[0] }, second: { value: bound[1] }, hook }, text: `rng(${low},${high},${name(hook)})` };
+  }
   if (!stated) return undefined;
   const [first, second] = stated.ends;
-  return { ...stated, text: `rng(${valueTerm(first)},${valueTerm(second)},${name(stated.range.hook)})` };
+  const values = stated.ends.flatMap((end): [string, NumberValue][] => {
+    const value = wordValue(end);
+    return value ? [[valueTerm(end), value]] : [];
+  });
+  return { values, range: stated.range, text: `rng(${valueTerm(first)},${valueTerm(second)},${name(stated.range.hook)})` };
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
-/** R3-1 row 8: an *or* list with a row: `e` or `ae`, ending `-l` or `-m`. */
+/** R3-1 row 8: an *or* list with a row: `e` or `ae`, ending `-l` or `-m`, or *one of these* ({@link oneOf}). */
 export function orRow(list: ListTerm): boolean {
   const { series, ending } = list.values;
-  return (series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract);
+  return oneOf(list) || ((series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract));
 }
 
 /**
@@ -256,9 +267,13 @@ export function stackedNounHinge(z: Extract<Term, { kind: "thing" }>): NounHinge
 }
 
 /** A join word's series and ending. */
+/** Whether a stance number says how likely the claim is (`th+70`, `thral`), and not where it is from (`th_N`, `th#N`; number-roles.md#number-as-stance-by-marker). */
+const isLikelihood = (f: Frame): boolean => ["+", "-"].includes((f.words[0] && wordStem(f.words[0])?.marker) ?? "");
+
 /**
- * R4c-8 (D8): the channel on your own claim (no holder) and any stance numbers beside it (`th_N`, `th#N`, `th@+95`,
- * `th-e-`), when they are the reading's only frames; undefined otherwise.
+ * R4c-8 (D8): the channel on your own claim (no holder) and any numbers beside it that say where it is from (`th_N`,
+ * `th#N`), when they and a likelihood, which stays the reading's `likely` frame (R3-7), are the reading's only frames;
+ * undefined otherwise.
  */
 export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Frame> } | undefined {
   if (reading.frames.some((f) => f.key === "xFamily:holder")) return undefined;
@@ -270,7 +285,7 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
   // Row 72: so is a phase word (translate-phase.ts).
   const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key] && !PHASE_KEYS.has(f.key) && f.key !== "overlay:mirative:stance" && f.key !== "hookJob:zone");
   if (!rest.every((f) => f.key === "lexReading:number:stance" && !f.inner?.length)) return undefined;
-  return { channel, frames: new Set([channel, ...rest]) };
+  return { channel, frames: new Set([channel, ...rest.filter((f) => !isLikelihood(f))]) };
 }
 
 /**
@@ -302,15 +317,15 @@ export function joinOf(word: LexWord | undefined): { series: string; ending: str
   return word?.family.kind === "joinMarker" ? { series: word.family.series, ending: word.ending ?? "" } : undefined;
 }
 
-/** An *or* list (R3-1 row 8): one `e` or `ae` part, no frame on it. */
-/** A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`), when every SHARED detail is one. */
+/** A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`), when every SHARED detail is one with no frame of its own (`zal wal gonumul`, *never angry*). */
 export function sharedAdjectives(list: ListTerm): Detail[] | undefined {
   const shared = list.sharedDetails ?? [];
-  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === "distribute" && !d.hosted && !d.details?.length) ? shared : undefined;
+  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === "distribute" && !d.hosted && !d.details?.length && !d.frames?.length) ? shared : undefined;
 }
 
+/** An *or* list (R3-1 row 8): one `e` or `ae` part, no frame on it; or *one of these* ({@link oneOf}), which needs one of its items as `ae` does. With no items (`zel`, *no options*) there is nothing to choose. */
 export function isOrList(term: Term): term is ListTerm {
-  return term.kind === "list" && (term.values["series"] === SERIES.orExactlyOne || term.values["series"] === SERIES.andOr) && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return oneOf(term) || term.kind === "list" && (term.values["series"] === SERIES.orExactlyOne || term.values["series"] === SERIES.andOr) && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
 export function termFrames(term: Term): Frame[] {
@@ -343,6 +358,16 @@ export function deniableTerms(claim: Claim): Term[] {
   const place = firstPlace(claim);
   const landmark = claim.verb && place?.key !== "hookJob:extraNoun" ? undefined : place?.hosted;
   return [...claimTerms(claim, false), ...(landmark ? [landmark] : [])];
+}
+
+/**
+ * The landmark of *somewhere other than X* in a claim that says only where someone is (`zazozon el blohahal blur.`):
+ * they are not at X (hooks.md#extra-noun, "somewhere else, not at the house"). Beside a verb or a quality it denies
+ * nothing, as someone who walks elsewhere may walk at X too.
+ */
+export function elsewhere(claim: Claim): ListTerm | undefined {
+  const landmark = claim.verb || claim.predicate.length ? undefined : firstPlace(claim)?.hosted;
+  return landmark && unnamedMember(landmark) && landmark.members.length ? landmark : undefined;
 }
 
 /**

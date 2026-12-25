@@ -28,10 +28,11 @@ Sections named by data:
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 12 grammar row cites (src/grammar/)
 - #including: 1 grammar row cite (src/grammar/)
 - #rather-ol: 1 construction home, 5 grammar row cites (src/grammar/)
+- #rather: 1 word test quote (word-test-lists.ts)
 - #instead-el: 1 construction home, 9 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 27 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 27 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts)
 - #extra-noun: 1 rejection, 25 grammar row cites (src/grammar/)
 - #since: 1 rejection, 13 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
@@ -261,7 +262,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 0af9a82b0093 | prose 9c7edb2c9896 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #discourse-hooks | rows e7c469d26f65 | prose 9c7edb2c9896 | confirmed by agent 2026-12-25, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
@@ -363,7 +364,7 @@ row hook.dropLast | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 393ad7c97d39 | prose 9c7edb2c9896 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #discourse-hooks | rows 393ad7c97d39 | prose 9c7edb2c9896 | confirmed by agent 2026-12-25, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook

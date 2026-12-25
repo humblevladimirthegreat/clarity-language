@@ -20,9 +20,11 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
-import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, eventPart, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
-import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordValue } from "./value.js";
+import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
+import { builtFits } from "./built-kind.js";
+import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
 
@@ -168,7 +170,14 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   if (q && t) return sameNumberWord(q, t);
   // A word read by its job (a discourse hook or a join-relation, read-context.ts) matches any spelling of that job.
   if (query.values["job"] || target.values["job"]) return query.values["job"] === target.values["job"];
-  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query);
+  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query) || builtDetailFits(query, target);
+}
+
+/** An adjective or adverb built on a root fits a question on another build of it that says less (`builtFits`): *angry this time* says *angry*. */
+function builtDetailFits(query: Detail, target: Detail): boolean {
+  const [q, t] = [query.words, target.words];
+  if (q.length !== 1 || t.length !== 1 || !target.values["built"] || q[0]!.pos !== t[0]!.pos) return false;
+  return ["root", "ending", "plural"].every((k) => query.values[k] === target.values[k]) && builtFits(query.values, target.values, q[0]!.pos);
 }
 
 /**
@@ -201,7 +210,8 @@ const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some
  * The stage a phase word on `/w/` gives its adjective (already-still-yet.md#stage-of-change), by the first part of its
  * gloss: `wawum guzemel` is *still*.
  */
-const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "overlay:phasal:nextDescriber")?.values["gloss"]?.split(".")[0];
+const stageFrame = (d: Detail): Frame | undefined => d.frames?.find((f) => f.key === "overlay:phasal:nextDescriber");
+const stage = (d: Detail): string | undefined => stageFrame(d)?.values["gloss"]?.split(".")[0];
 
 /**
  * The ability vowel on an adjective (can-and-cant.md#ability): built into it or `oda` on `/w/` before it, which the
@@ -218,8 +228,17 @@ const claimAbility = (claim: Claim): string | undefined => {
   return built.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
 };
 
-/** A detail that says *almost*. */
-const almost = (d: Detail): boolean => marginOf(d)?.name === "almost";
+/**
+ * A hook between two phrases that takes something from the first (hooks.md#instead-el, hooks.md#except-ul): what is said
+ * of *A except B* or *B instead of A* is not said of A.
+ */
+const takesFrom = (d: Detail): boolean => ["instead", "except"].includes(phraseHookOf(d) ?? "");
+
+/**
+ * Whether each target detail that takes something back of the word it grades (`hedgeOf`: *almost*, *sort of*, an error
+ * bound, the mention marker) is asked too: such a word is not said on its own.
+ */
+const hedgesAsked = (query: readonly Detail[], target: readonly Detail[]): boolean => target.every((t) => !hedgeOf(t) || query.some((q) => hedgeOf(q) === hedgeOf(t)));
 
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
@@ -227,9 +246,16 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   if (query.key !== target.key || !sameDetailWords(query, target)) return false;
   // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
   if (graded(target) && !graded(query)) return false;
+  // Nor does a rank among some fit the rank alone (*first in the morning*), or a count's range an end of it (*three to five cats*).
+  const count = detailNumber(target);
+  if (count && target.hosted && !query.hosted && wordValue(count)?.kind === "rank") return false;
+  if (numberRange(target) && !numberRange(query)) return false;
   // An adjective that is not yet or no longer so does not say the adjective, and a stage asked for is the stage stated.
   const [asked, stated] = [stage(query), stage(target)];
   if (asked !== stated && (asked || stated === "not-yet" || stated === "no-longer")) return false;
+  // An end of the settled-to-passing scale is asked for by its ending; the middle `-m` is the best guess of whoever is not sure (knowing.md#when-unsure).
+  const grade = stageFrame(query)?.values["ending"];
+  if (grade !== undefined && grade !== ENDING.abstract && grade !== stageFrame(target)?.values["ending"]) return false;
   // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
   // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
   if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;
@@ -272,7 +298,10 @@ function meetsRange(query: Detail, target: Detail, state: State, at: string): bo
   const value = wordValue(word);
   const { first, second } = stated.range;
   if (!value || ((first.infinite || second.infinite) && value.kind !== "scalar")) return false;
-  if (inRange(value, stated.range) !== true) return false;
+  // Every amount an error bound leaves open must meet it: both its ends, and no end the range leaves out between them.
+  const bound = boundRange(target);
+  const between = (end: End): boolean => !!bound && !!end.value && inRange(end.value, stated.range) === false && against(end.value, { value: bound[0] })! >= 0 && against(end.value, { value: bound[1] })! <= 0;
+  if (![value, ...(bound ?? [])].every((v) => inRange(v, stated.range) === true) || between(first) || between(second)) return false;
   const rest = (query.details ?? []).filter((d) => d.kind !== "range");
   if (!detailsSubset(rest, target.details ?? [], state, at)) return false;
   state.switches.push("infer");
@@ -281,13 +310,15 @@ function meetsRange(query: Detail, target: Detail, state: State, at: string): bo
 
 /**
  * Every query detail has a matching target detail. An aside asks nothing (spans.md#asides-th: "you can drop the aside
- * and the sentence means the same"), so a query's aside needs no match. A target's *almost* (`hruwul`, `wruwul`,
- * special-values.md#special-number-as-verb-and-adverb) falls short of what it grades, so it says only what is asked
- * with *almost* too.
+ * and the sentence means the same"), so a query's aside needs no match. A target's hedge ({@link hedgesAsked})
+ * says only what is asked with it too, and so does what a hook takes something from ({@link takesFrom}). An end a range
+ * leaves unsaid ({@link unsaidEnds}) fits only a question with a range.
  */
 function detailsSubset(query: readonly Detail[], target: readonly Detail[], state: State, at: string, skip?: (q: Detail) => boolean): boolean {
-  if (target.some(almost) && !query.some(almost)) return false;
-  return query.every((q, i) => q.kind === "aside" || skip?.(q) || target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
+  if (!hedgesAsked(query, target)) return false;
+  if (!target.filter(takesFrom).every((t) => query.some((q) => tryIn(state, () => detailMatch(q, t, state, at))))) return false;
+  const unsaid: ReadonlySet<Detail> = query.some((q) => q.kind === "range") ? new Set() : unsaidEnds(target);
+  return query.every((q, i) => q.kind === "aside" || skip?.(q) || target.some((t) => !unsaid.has(t) && tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
 }
 
 /**
@@ -391,6 +422,8 @@ export function shapesQuestion(d: Detail): boolean {
  * (`u`) never holds a detail as a whole: its items come back denied ({@link deniedMember}).
  */
 function blankMatch(blank: Extract<Term, { kind: "blank" }>, targetTerm: Term, state: State, at: string): boolean {
+  // A blank asks its own vowel's question (fill-ask-roles.md#fill-ask-arity): *who walks* is not *who else walks*.
+  if (targetTerm.kind === "blank" && targetTerm.values?.["series"] !== blank.values?.["series"]) return false;
   const own = blank.details ?? [];
   const standIn = state.standIns.has(blank);
   const skip = (d: Detail): boolean => d.kind === "aside" || (!standIn && state.moved.has(d)) || (shapesQuestion(d) && !state.asked.has(d));
@@ -437,6 +470,15 @@ function boundFits(query: Detail, target: Term, state: State, at: string): boole
   const bound = target.kind === "list" ? target.bound : undefined;
   if (!bound || bound.values["hook"] !== query.values["hook"]) return false;
   return !query.hosted || (!!bound.hosted && termMatch(query.hosted, bound.hosted, state, `${at}/hosted`));
+}
+
+/**
+ * Whether two lists speak of one bound set: a query's bound is the target's too ({@link boundFits}), and a target's own is
+ * asked for, but on *someone* (`zexar blohahal`, *someone at the house*), who is someone with no bound as well.
+ */
+function sameBound(query: Extract<Term, { kind: "list" }>, target: Extract<Term, { kind: "list" }>, state: State, at: string): boolean {
+  if (query.bound) return boundFits(query.bound, target, state, at);
+  return !target.bound || (target.values["ending"] === ENDING.resume && !target.members.length);
 }
 
 /**
@@ -488,14 +530,14 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
       // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one
       // with the same body and seam, and a bare term only a bare one; `widen` lets a body that keeps the kind answer for
-      // its root (`widened`).
+      // its root (`widened`). A reach, a part, a hook or an anchor makes a kind of its own too (`builtFits`).
       return (
         target.kind === "thing" &&
         target.root === query.root &&
         target.named === query.named &&
         instance(target) === instance(query) &&
         kindItself(target) === kindItself(query) &&
-        samePrefix(query.values, target.values)
+        builtFits(query.values, target.values, query.head.pos)
       );
     }
     case "speaker":
@@ -531,14 +573,18 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
             target.kind === "list" &&
             target.values["series"] === query.values["series"] &&
             target.members.length === query.members.length &&
+            (target.values["ending"] === ENDING.resume) === (query.values["ending"] === ENDING.resume) &&
             sameRank(query, target) &&
+            sameBound(query, target, state, at) &&
             query.members.every((m, i) => termMatch(m, target.members[i]!, state, `${at}/${i}`)) &&
             sharedMatch(query.sharedDetails ?? [], target.sharedDetails ?? [], state, `${at}/shared`),
-        ) || tryIn(state, () => inverseRatio(query, target, state, at))
+        ) || tryIn(state, () => inverseRatio(query, target, state, at)) || leftUnnamed(query, target, state)
       );
     case "clause": {
       // An `-rn` noun's clause fits only a clause the same word names (`daorn` a confirmation, never `duorn` or `darl`).
       if (target.kind !== "clause" || query.named !== target.named) return false;
+      // *Said that Lee sits*, *told Lee to sit* and *asked whether Lee sits* are three contents (stand-in-vowels.md#stand-in).
+      if (query.content !== target.content) return false;
       // A denial inside the sentence is the sentence's own polarity (solver row 64), which no reader of the match
       // takes from the path: a sentence never fits one that denies it (`deniedMember`), as *said that Lee
       // paid* is not *said that Lee didn't pay*.
@@ -555,13 +601,33 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
 }
 
 /**
+ * A query's *someone* or *something* (`zar`, `var`; joins.md#unspecified-member-r-phrase) fits whoever or whatever the
+ * target has in its place, and *someone other than X* a name that is not X's. A thing said by its kind may be X, and an
+ * act may be a kind of X's (`widen`'s heads), so without the lexicon *something other* fits no act.
+ */
+function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state: State): boolean {
+  if (!unnamedMember(query) || target.kind === "blank") return false;
+  // *Something else* is something too; a list's own members are claims of their own.
+  if (target.kind === "list") return !query.members.length && unnamedMember(target);
+  const { lexicon } = state.options;
+  const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])];
+  return query.members.every((m) => {
+    const x = throughAntecedent(m);
+    if (x.kind !== "thing" || target.kind !== "thing" || x.named !== target.named) return false;
+    if (x.named) return x.root !== target.root;
+    return query.join?.pos === ROLE.verb && !!lexicon && !heads(x).includes(target.root) && !heads(target).includes(x.root);
+  });
+}
+
+/**
  * A `u` list in the target (*not X*, *neither A nor B*, joins.md#negation-u): the denial reaches only its items, so the
  * claim still stands about each item, denied. A query term that is not a list matches an item as said, and the list's
  * frames go with the match ({@link Binding.listFrames}), as *never paid* answers *did Lee pay?* with the denial on the
- * path. Not a switch: nothing is widened or inferred, and the matcher never decides the claim holds.
+ * path. Not a switch: nothing is widened or inferred, and the matcher never decides the claim holds. On `-r` it is
+ * *something else*, which says nothing of its items ({@link leftUnnamed}).
  */
 function deniedMember(query: Term, target: Term, state: State, at: string): boolean {
-  if (query.kind === "list" || target.kind !== "list" || target.values["series"] !== SERIES.not || target.bound) return false;
+  if (query.kind === "list" || target.kind !== "list" || target.values["series"] !== SERIES.not || target.values["ending"] === ENDING.resume || target.bound) return false;
   return target.members.some((member, i) =>
     tryIn(state, () => {
       if (!termMatch(query, asMember(member, target), state, `${at}/${i}`)) return false;
@@ -676,7 +742,7 @@ function contentOnD(claim: Claim): Claim {
   const content = verbContent(claim);
   const verb = claim.verb;
   if (!content || verb?.kind !== "thing") return claim;
-  return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, object: { kind: "clause", reading: content.content![0]! } } };
+  return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, object: { kind: "clause", reading: content.content![0]!, ...contentKind(verb.head) } } };
 }
 
 /**
@@ -735,6 +801,19 @@ function askedMatch(asks: NonNullable<ReturnType<typeof askedOf>>, query: Claim,
   return fits;
 }
 
+/**
+ * A count per unit (`hrubal blugorum`, *per hour*; say-amounts.md) is a detail of the claim beside its count. With
+ * `bleyel` it is each member's count (number-roles.md#number-as-adverb-by-marker), which is a count all the same.
+ */
+const isRate = (d: Detail): boolean => {
+  const number = detailNumber(d);
+  const value = number && wordValue(number);
+  return d.kind === "adverb" && value?.kind === "scalar" && value.value === -1 && d.hosted?.kind === "thing" && d.hosted.root !== pronounRoot("generic");
+};
+
+/** Whether a claim gives or asks a count, on a noun or on `/h/`. */
+const counted = (claim: Claim): boolean => [...claim.details, ...Object.values(claim.roles).flatMap((t) => termDetails(throughAntecedent(t)))].some((d) => !isRate(d) && !!detailNumber(d));
+
 function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
   const query = contentOnD(genitiveOnZ(queryClaim));
   const target = contentOnD(genitiveOnZ(targetClaim));
@@ -756,6 +835,8 @@ function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: stri
       target.predicate.some((other) => tryIn(state, () => termMatch(term, other, state, `${prefix}predicate.${i}`))),
     );
     if (!predicateOk) return false;
+    // *Five kilometers per hour* does not say *five kilometers*.
+    if (target.details.some(isRate) && !query.details.some(isRate) && counted(query)) return false;
     if (query.clauses && !(target.clauses && termMatch(query.clauses, target.clauses, state, `${prefix}clauses`))) return false;
     return detailsSubset(query.details, target.details, state, `${prefix}claim`);
   } finally {

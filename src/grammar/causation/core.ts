@@ -239,7 +239,7 @@ export const grammar = {
             title: "CAUSE right before a hinge: the hinge's own reading",
             keys: "`overlay:cause:stance` (frame:hinge) right before a `/th/` hinge on the same `/b/` (`overlay:clause_hinge:stance` with gloss `if`, `only-if`, `iff` or `because`)",
             anchors: "`cause.md#mechanism`, `cause.md#make`",
-            program: "The hinge's own rows on its condition and outcome, 5 to 7, 10 and 21, as with no CAUSE: `zazozon vowurol thewom thahum blerulal.` claims `holds(owuro(z(azozo)))`, `holds(erula)` and `holds(cause(erula, owuro(z(azozo))))`, and `zalazun vezuyol thewom thohem blarl zazozon vezuyol.` claims only row 5's conditional. No term says the condition is the mechanism. CAUSE after a hinge, before *although*, a fault or share ending or a time hinge, and beside any other frame stays left",
+            program: "The hinge's own rows on its condition and outcome, 5 to 7, 10 and 21, as with no CAUSE: `zazozon vowurol thewom thahum blerulal.` claims `holds(owuro(z(azozo)))`, `holds(erula)` and `holds(cause(erula, owuro(z(azozo))))`, and `zalazun vezuyol thewom thohem blarl zazozon vezuyol.` claims only row 5's conditional. That the condition is the mechanism is row 100's mark, `mechanism`. CAUSE after a hinge, before *although*, a fault or share ending or a time hinge, and beside any other frame stays left",
           },
         },
         {
@@ -249,7 +249,7 @@ export const grammar = {
             title: "*Make*: CAUSE with its own `bl-` word claims the outcome",
             keys: "`overlay:cause:stance` (frame:hinge) hosting a `bl-` noun or name, with no hinge",
             anchors: "`cause.md#make`",
-            program: "The clause is the plain claim, as row 1 writes it (`zalazun vezuyol thewom blazozon.`: `holds(ezuyo(z(alazu)))`), and no term names the causer. CAUSE hosting a clause with no hinge, or beside any other frame, stays left",
+            program: "The clause is the plain claim, as row 1 writes it (`zalazun vezuyol thewom blazozon.`: `holds(ezuyo(z(alazu)))`), and row 100's mark names the causer, `make(azozo)`. CAUSE hosting a clause with no hinge, or beside any other frame, stays left",
           },
         },
       ],

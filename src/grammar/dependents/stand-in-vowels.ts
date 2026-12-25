@@ -323,7 +323,7 @@ export const grammar = {
           title: "A stand-in pointing back holds that content (R4d-8)",
           keys: "`lexReading:standInBack` (link) in `/z/`, `/d/`, `/b/` (`darth`, `durth`, `zarth`)",
           anchors: "`stand-in-vowels.md#stand-in-back`",
-          program: "The reader's `to` is the most recent content of the vowel's kind (`a` a statement, `e` a question, `o` an instruction, `u` *not* / *lest*): an earlier sentence by its act word, or a dependent a stand-in of that vowel fills. The role's term is that sentence's own term (row 64) as a nested clause, not asserted, as a forward stand-in's dependent is written: `cl(T)`, `cl(neg(T))` for a denied sentence, and `cl(grp(Id, K))` for a joined one, `K` the stand-in's role; nothing is claimed again (`zalazun vehohel. zazozon vezuyol darth.`: `ezuyo(z(azozo), d(cl(ehohe(z(alazu)))))`)",
+          program: "The reader's `to` is the most recent content of the vowel's kind (`a` a statement, `e` a question, `o` an instruction, `u` *not* / *lest*): an earlier sentence by its act word, or a dependent a stand-in of that vowel fills. The role's term is that sentence's own term (row 64) as a nested clause, not asserted, as a forward stand-in's dependent is written: `cl(T)`, `cl(neg(T))` for a denied sentence, and `cl(grp(Id, K))` for a joined one, `K` the stand-in's role. A content that is no statement carries the stand-in's vowel, `cl(V, T)` with `V` `o`, `e` or `u`, forward or back, so *told to sit* never answers *said that … sits*. Nothing is claimed again (`zalazun vehohel. zazozon vezuyol darth.`: `ezuyo(z(azozo), d(cl(ehohe(z(alazu)))))`)",
         },
       },
       status: "allowed",

@@ -11,26 +11,26 @@ export const grammar = {
   everyProgram: [
     {
       id: "clash",
-      rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))"], kind: "clash" },
-      cite: { anchor: "solver.md#encoding", quote: "clash(P) :- holds(P), holds(neg(P))." },
+      rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))", "not apart(P, P)"], kind: "clash" },
+      cite: { anchor: "solver.md#encoding", quote: "clash(P) :- holds(P), holds(neg(P)), not apart(P, P)." },
       table: {
         row: 3,
         title: "A clash: a claim and its denial",
         keys: "(generic, over rows 1 and 2)",
         anchors: "`joins.md#negation-u`",
-        program: "`clash(P) :- holds(P), holds(neg(P)).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).`",
+        program: "`clash(P) :- holds(P), holds(neg(P)), not apart(P, P).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`; `apart` is row 100's, for a claim and a denial of two times, and row 38's, for *always* within a stretch of time",
       },
     },
     {
       id: "clash.fits",
-      rule: { head: "clash(Q)", body: ["holds(neg(Q))", "holds(P)", "fits(Q, P)"], kind: "clash" },
-      cite: { anchor: "solver.md#encoding", quote: "clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P)." },
+      rule: { head: "clash(Q)", body: ["holds(neg(Q))", "holds(P)", "fits(Q, P)", "not apart(Q, P)"], kind: "clash" },
+      cite: { anchor: "solver.md#encoding", quote: "clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P)." },
       table: {
         row: 3,
         title: "A clash: a claim and its denial",
         keys: "(generic, over rows 1 and 2)",
         anchors: "`joins.md#negation-u`",
-        program: "`clash(P) :- holds(P), holds(neg(P)).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).`",
+        program: "`clash(P) :- holds(P), holds(neg(P)), not apart(P, P).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`; `apart` is row 100's, for a claim and a denial of two times, and row 38's, for *always* within a stretch of time",
       },
     },
     {
@@ -45,12 +45,12 @@ export const grammar = {
     },
     {
       id: "view.clash",
-      rule: { head: "clash(view(H, P))", body: ["holds(view(H, P))", "holds(view(H, neg(P)))"], kind: "clash" },
-      cite: { anchor: "solver.md#holders-and-say-words", quote: "clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P)))." },
+      rule: { head: "clash(view(H, P))", body: ["holds(view(H, P))", "holds(view(H, neg(P)))", "not apart(view(H, P), view(H, P))"], kind: "clash" },
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P))." },
     },
     {
       id: "view.clash.fits",
-      rule: { head: "clash(view(H, Q))", body: ["holds(view(H, neg(Q)))", "holds(view(H, P))", "fits(Q, P)"], kind: "clash" },
+      rule: { head: "clash(view(H, Q))", body: ["holds(view(H, neg(Q)))", "holds(view(H, P))", "fits(Q, P)", "not apart(view(H, Q), view(H, P))"], kind: "clash" },
       cite: { anchor: "solver.md#holders-and-say-words", quote: "and its `fits` form" },
     },
     {

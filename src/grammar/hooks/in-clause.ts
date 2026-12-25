@@ -76,6 +76,16 @@ export const grammar = {
       // The realizer writes the hook and B right after A, between two `/ɡ/` words right after the first; on `-n` it
       // writes A, the hook and B as one name, the hook as on `-l`.
       prefer: { preferSlot: "afterFirstPhrase", realize: "rangeDetail" },
+      solve: {
+        fn: "hookedClaims",
+        table: {
+          row: 99,
+          title: "A hook between two phrases: the claims its vowel makes of A and B",
+          keys: "`hookJob:clause`",
+          anchors: "`hooks.md#closed-open`, `hooks.md#instead-el`, `hooks.md#except-ul`, `in-clause-hooks.md#parallel-chains`",
+          program: "The claim is written once for each phrase that holds in the role, by the rows that read it. `el` and `em` put B in A's place and deny A: `holds(owuro(z(alazu)))` and `holds(neg(owuro(z(azozo))))` for `zazozon el zalazun vowurol.`, each member of a replaced *and* list denied. With hooks in two roles, what a phrase replaces is denied of the phrases that hold in the other role. `al`, `am`, `ol` and `om` claim A and claim B (`zuvayal al zazozon vowurol.`). What a hook says beside its claim T of B is a mark a question with the hook asks too: `whole(T)` on closed `al` and `ol`, `same(T)` on `ol` and `om`, `several(T)` on `em`. `ul` and `um` leave B open, so the hook stays a detail of the claim about A, and `match()` keeps that claim from answering a question without the hook (`zuvayal ul zalazun vowurol.`: *does the family walk?* is *unknown*); an exception after `hual` is a listed occasion (row 15). Beside a denial, MAY, a hinge, a restrictor, a universal or a say word, `el` still puts B in A's place, but the denial of A has no row and the hook is reported dropped, as any of these hooks is in a clause of a list or in a sentence that is a term",
+        },
+      },
       truth: [
         { says: "{A} el {B} {P}.", truth: { all: [{ not: { does: "P", who: "A" } }, { does: "P", who: "B" }] }, cite: { anchor: "hooks.md#instead-el", quote: "A, on the left, is what you named or expected first, and B, on the right, is what really belongs in that role." } },
         { says: "{A} {P} el {Q}.", truth: { all: [{ not: { does: "P", who: "A" } }, { does: "Q", who: "A" }] }, cite: { anchor: "hooks.md#instead-el", quote: "A, on the left, is what you named or expected first, and B, on the right, is what really belongs in that role." } },

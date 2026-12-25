@@ -50,11 +50,10 @@ export function sites(tr: Translator, query: ReadingId, target: ReadingId): { qu
   return { querySite: tr.site(query), targetSite: tr.site(target) };
 }
 
-/** The individuals the log puts in a set: in its kind, or in some kind when it has none, but the ones left out of it. */
+/** The individuals the log puts in a set: in its kind, or all of them when it has none, but the ones left out of it. */
 export function setMembers(tr: Translator, reading: ReadingId, set: { list: Term; kind?: string | undefined; leftovers?: readonly string[] | undefined }): Member[] {
   const except = new Set([...excepted(tr, reading, set.list), ...(set.leftovers ?? [])]);
-  const kinded = set.kind ? undefined : new Set([...tr.terms.keys()].filter((k) => k.startsWith("isa(")).map((k) => splitAtom(k).args[0]!));
-  return [...tr.individuals].filter(([text]) => !except.has(text) && (kinded ? kinded.has(text) : tr.terms.has(`isa(${text},${set.kind})`)));
+  return [...tr.individuals].filter(([text]) => !except.has(text) && (!set.kind || tr.terms.has(`isa(${text},${set.kind})`)));
 }
 
 /**

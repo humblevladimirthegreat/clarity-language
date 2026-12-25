@@ -11,7 +11,7 @@ import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
 import { itemRules } from "./translate-condition-items.js";
 import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { dropAsides } from "./translate-aside.js";
-import { prefixedKind } from "./translate-numeric.js";
+import { builtKind, prefixedKind } from "./translate-numeric.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
@@ -20,9 +20,11 @@ import { soResult } from "./translate-result.js";
 import { marginRows } from "./translate-margin.js";
 import { softWeRows } from "./translate-soft-we.js";
 import { memberClaimsOf } from "./translate-members.js";
+import { hookedClaims } from "./translate-phrase-hooks.js";
 import { recastActionOf, recastUnderwayOf } from "./translate-recast.js";
 import { reciprocalOf } from "./translate-reciprocal.js";
 import { phaseOf } from "./translate-phase.js";
+import { markRows } from "./translate-marks.js";
 import { ownActOf, sentenceTerm } from "./translate-speech-acts.js";
 import { channelFacts, groundsOf, reportedQuestion, wrapOf, zoneOf } from "./translate-say.js";
 
@@ -50,6 +52,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   abilityOf,
   although,
   bidRow,
+  builtKind,
   causeOf,
   channelFacts,
   clauseList,
@@ -60,9 +63,11 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   fill,
   groundsOf,
   hinge,
+  hookedClaims,
   hits,
   itemRules,
   marginRows,
+  markRows,
   softWeRows,
   memberClaimsOf,
   motiveRow,

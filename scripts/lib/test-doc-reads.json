@@ -8057,6 +8057,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/match-ranges.test.ts": {
+    "hash": "5935b30b6e6b",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/match.test.ts": {
     "hash": "628dc545c386",
     "reads": [
@@ -8186,7 +8197,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "1a0cd9c55000",
+    "hash": "92581f7a08a0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8326,14 +8337,14 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "eccbe0bb217d",
+    "hash": "5a143517ed86",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/interpret/solve-places.test.ts": {
-    "hash": "b7bbd91a759c",
+    "hash": "26b5e8fbbbb8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8385,7 +8396,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "f3d75bf982b7",
+    "hash": "1dabcbe47a1e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8478,7 +8489,7 @@
     "tracked": true
   },
   "src/interpret/translate-ability.test.ts": {
-    "hash": "c87dd9df4874",
+    "hash": "90b36a13fe4f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8510,6 +8521,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-answers.test.ts": {
+    "hash": "827f7fa30fcb",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-aside.test.ts": {
     "hash": "afae2ff65722",
     "reads": [
@@ -8532,8 +8554,19 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-built.test.ts": {
+    "hash": "390e01008ed7",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-cause.test.ts": {
-    "hash": "85144ef59d77",
+    "hash": "dc4efa9aab77",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8544,7 +8577,7 @@
     "tracked": true
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "ed986b361c73",
+    "hash": "70dd361302c2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8566,6 +8599,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-closed.test.ts": {
+    "hash": "b9e32336c5a6",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-condition-items.test.ts": {
     "hash": "85edcf792329",
     "reads": [
@@ -8578,7 +8622,7 @@
     "tracked": true
   },
   "src/interpret/translate-dropped.test.ts": {
-    "hash": "409ff9adc584",
+    "hash": "db137383e468",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8621,8 +8665,19 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-marks.test.ts": {
+    "hash": "c0d8cceb4b13",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-members.test.ts": {
-    "hash": "2f45663c3223",
+    "hash": "306488fc671a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8663,7 +8718,18 @@
     "tracked": true
   },
   "src/interpret/translate-phase.test.ts": {
-    "hash": "ae2f5f67b954",
+    "hash": "a21187cee1f8",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-phrase-hooks.test.ts": {
+    "hash": "2e4d0fe45dcd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8757,8 +8823,41 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-stand-in.test.ts": {
+    "hash": "3b35e4b4c160",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-time-bound.test.ts": {
+    "hash": "2356e0356a60",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "83e8e1853ef6",
+    "hash": "32fbcd192390",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-unnamed.test.ts": {
+    "hash": "475aa39a2936",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8769,7 +8868,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "49ffc39e1246",
+    "hash": "691cafce6740",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8829,7 +8928,7 @@
     "tracked": true
   },
   "src/interpret/word-test.test.ts": {
-    "hash": "0463c5dd23c0",
+    "hash": "b90f59e1bf0e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8839,6 +8938,7 @@
       "docs/grammar/beginner/clause.md",
       "docs/grammar/beginner/firm-soft.md",
       "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/joins.md",
       "docs/grammar/beginner/knowing.md",
       "docs/grammar/beginner/spans.md",
       "docs/grammar/beginner/speech-moves.md",
@@ -8850,6 +8950,7 @@
       "docs/grammar/intermediate/mirative.md",
       "docs/grammar/intermediate/notional.md",
       "docs/grammar/intermediate/number-roles.md",
+      "docs/grammar/intermediate/set-joins.md",
       "docs/grammar/intermediate/tag-pronouns.md",
       "docs/grammar/intermediate/topic.md",
       "docs/grammar/intermediate/verb-and-stance-joins.md",

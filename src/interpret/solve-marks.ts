@@ -1,0 +1,64 @@
+/**
+ * What a question asks beside its claim (docs/meta/solver.md#marks): the marks its words write (row 100,
+ * translate-marks.ts). A held atom answers *yes* only when one reading that states it carries each of them.
+ */
+import { negOf, type Model } from "./solve-clingo.js";
+import { isClosing, shifts } from "./translate-marks.js";
+import type { Translation } from "./translate-types.js";
+import type { ReadingId } from "./types.js";
+
+type Sources = Pick<Translation, "readings" | "marks" | "terms">;
+
+/** The readings that state an atom: those that write it, and those behind the premises of a generic rule that does. */
+export function statedBy(model: Model, translation: Sources, atom: string): Set<ReadingId> {
+  const readings = new Set(translation.readings);
+  const out = new Set<ReadingId>();
+  const seen = new Set<string>();
+  const queue = [atom];
+  while (queue.length) {
+    const c = queue.pop()!;
+    if (seen.has(c)) continue;
+    seen.add(c);
+    for (const id of model.fired.get(c) ?? []) {
+      if (readings.has(id)) out.add(id);
+      else queue.push(...(model.used.get(`${id}|${c}`) ?? []));
+    }
+  }
+  return out;
+}
+
+/** Whether a mark concerns what an atom says: a person with their people (`with(P)`) only an atom about that person, so of two joined claims the other asks nothing of it; any other mark every atom. */
+const concerns = (mark: string, atom: string): boolean => {
+  const person = /^with\((.*)\)$/.exec(mark)?.[1];
+  return person === undefined || atom.includes(person);
+};
+
+/**
+ * One part's answers with what the question asks beside its claim: a *yes* from a reading that carries it all, and a
+ * *no* but from a denial of the other time, or from a claim that lacks it where the question denies. A closed list
+ * (`closed(P)`) is asked only of a *yes* that follows: the list denied as an open one is denied as a closed one too, and
+ * what could be so (`could`) could be all there is. A reading measured from another now answers only a question that is
+ * measured from it too ({@link shifts}).
+ */
+export function marked<Hits extends { yes: string[]; by: string[]; no: string[] }>(model: Model, translation: Sources, question: ReadingId | undefined, hits: Hits, could = false): Hits {
+  const asked = (question === undefined ? undefined : translation.marks.get(question)) ?? new Set<string>();
+  const now = (atom: string): boolean => {
+    const plain = translation.terms.has(negOf(atom) ?? atom);
+    const by = statedBy(model, translation, atom);
+    return !by.size || [...by].some((id) => ![...(translation.marks.get(id) ?? [])].some((m) => !asked.has(m) && shifts(m, plain)));
+  };
+  hits = translation.marks.size ? { ...hits, yes: hits.yes.filter(now), no: hits.no.filter(now) } : hits;
+  if (!asked.size) return hits;
+  const added = [...asked].filter((m) => !isClosing(m));
+  const carries = (marks: Iterable<string>, atom?: string) => (id: ReadingId): boolean => [...marks].every((m) => (atom !== undefined && !concerns(m, atom)) || translation.marks.get(id)?.has(m));
+  const all = could ? added : asked;
+  const from = (atom: string): ReadingId[] => [...statedBy(model, translation, atom)];
+  const other = asked.has("past") ? "present" : asked.has("present") ? "past" : undefined;
+  const apart = (atom: string): boolean => other !== undefined && from(atom).every((id) => translation.marks.get(id)?.has(other));
+  return {
+    ...hits,
+    yes: hits.yes.filter((atom) => from(atom).some(carries(all, atom))),
+    by: hits.by.filter(carries(all)),
+    no: added.length ? hits.no.filter((atom) => !apart(atom) && (negOf(atom) !== undefined || from(atom).some(carries(added, atom)))) : hits.no,
+  };
+}

@@ -9,15 +9,15 @@
 % t:0.8 = cg8
 
 % Generic rules (docs/meta/solver.md).
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 % A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.
-clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
-clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
+clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).
+clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P), not apart(view(H, Q), view(H, P)).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
 clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
@@ -144,6 +144,8 @@ used("t:0.0",neg(grp("t:0.0",2)),P1) :- fits(i("t:0.0",1),P1), holds(P1), on("t:
 holds(neg(owuro(z(azozo)))) :- fits(i("t:0.0",2),P2), holds(P2), on("t:0.0").
 fired("t:0.0",neg(owuro(z(azozo)))) :- fits(i("t:0.0",2),P2), holds(P2), on("t:0.0").
 used("t:0.0",neg(owuro(z(azozo))),P2) :- fits(i("t:0.0",2),P2), holds(P2), on("t:0.0").
+mark("t:0.0",closed(x)) :- on("t:0.0").
+fired("t:0.0",mark("t:0.0",closed(x))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
 holds(eruvo(z(alazu))) :- holds(grp("t:0.1",1)), on("t:0.1").
@@ -194,6 +196,8 @@ used("t:0.1",neg(owuro(z(azozo))),P1) :- fits(i("t:0.1",1),P1), holds(P1), on("t
 holds(neg(grp("t:0.1",1))) :- fits(i("t:0.1",2),P2), holds(P2), on("t:0.1").
 fired("t:0.1",neg(grp("t:0.1",1))) :- fits(i("t:0.1",2),P2), holds(P2), on("t:0.1").
 used("t:0.1",neg(grp("t:0.1",1)),P2) :- fits(i("t:0.1",2),P2), holds(P2), on("t:0.1").
+mark("t:0.1",closed(x)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",closed(x))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(ehohe(z(azozo))) :- holds(grp("t:0.2",1)), on("t:0.2").

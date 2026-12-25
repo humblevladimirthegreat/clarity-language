@@ -150,7 +150,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.equal(await ask(["zazozon gozuyexul."], "zazozon wodaxal gozuyel."), "no");
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon wodaxal gayebel."), "unknown");
     // A role word has no verb form: *can* covers the classification.
-    assert.match(tr("zalazun gwuzaruyoxam.").program, /^holds\(able\(open,isa\(alazu,aruyo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(tr("zalazun gwuzaruyoxam.").program, /^holds\(able\(open,isa\(alazu,rw\(z,u,aruyo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(tr("zalazun wodaxam gwuzaruyom.").program, tr("zalazun gwuzaruyoxam.").program);
   });
 
@@ -195,7 +195,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.match(t.program, /^unable\(ozuye\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
     // The quality is its verb form (normalize.ts), denied too.
     assert.equal(tr("zazozon gozuyexal gul.").program, t.program);
-    assert.match(tr("zalazun gwuzaruyoxam gum.").program, /^holds\(neg\(able\(open,isa\(alazu,aruyo\)\)\)\) :- on/m);
+    assert.match(tr("zalazun gwuzaruyoxam gum.").program, /^holds\(neg\(able\(open,isa\(alazu,rw\(z,u,aruyo\)\)\)\)\) :- on/m);
     for (const [stated, question, verdict] of [
       ["zazozon vozuyexal vul.", "zazozon vozuyexal.", "no"],
       ["zazozon vozuyexal vul.", "zazozon vozuyexul.", "unknown"],

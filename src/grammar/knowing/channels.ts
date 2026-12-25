@@ -27,7 +27,7 @@ export const grammar = {
             title: "A channel on your own claim (R4c-8, D8)",
             keys: "`overlay:evidential:stance` (frame:stance), `lexReading:number:stance`; the `carriedFrame` link `carry:channel`",
             anchors: "`evidentiality.md#evidentiality`, `evidentiality.md#carry-forward`",
-            program: "Row 1, with the channel, its `bl-` source and any stance number (`th_N`, `th#N`, `th@+95`, `th-e-`) in `Translation.notes`, when they are the reading's only frames (`zalazun thebam throgel vudurul.`). A later sentence the channel carries to keeps its own rows, its link used: a bare one is row 1 too, one with a restrictor row 1 under the restrictor's row (`zalazun thevum vudurul. zazozon hual vozuyel.`). Not row 19's likelihood: these name sources",
+            program: "Row 1, with the channel, its `bl-` source and any number that names a source (`th_N`, `th#N`) in `Translation.notes`, when they are the reading's only frames; a likelihood beside it (`verulal thubol th+50.`) is row 19's (`zalazun thebam throgel vudurul.`). A later sentence the channel carries to keeps its own rows, its link used: a bare one is row 1 too, one with a restrictor row 1 under the restrictor's row (`zalazun thevum vudurul. zazozon hual vozuyel.`). LIVE and MEMORY also write row 100's time",
           },
         },
         {
@@ -38,6 +38,17 @@ export const grammar = {
             keys: "`overlay:evidential:stance` with a hosted clause, `lexReading:standIn`",
             anchors: "`evidentiality.md#evidence-clause`",
             program: "Row 30 on the claim, row 1 on the grounds, and the data `holds(grounds(E, C)) :- on(Id).` (`zalazun vabuvul theyom blarl zazozon vozumul.`: `grounds(ozumu(z(azozo)), abuvu(z(alazu)))`), kept apart from `cause`. Grounds with a frame, a list or a clause join, a list in the claim, and a channel with no claim stay left",
+          },
+        },
+        {
+          fn: "markRows",
+          rules: [{ head: "mark(Id, M)", body: ["on(Id)"], kind: "mark" }],
+          table: {
+            row: 100,
+            title: "Marks: what a word says beside the claim",
+            keys: "`overlay:evidential:stance` (LIVE and MEMORY); an intention frame, `overlay:phasal:adverb` and `overlay:phasal:stance` on `-l` or `-r`; `overlay:cause:stance`; a degree word on a restrictor; `body:topicMarker`; `-x` on a name or a person word",
+            anchors: "`knowing.md#live-vs-memory`, `knowing.md#settled-to-passing`, `cause.md#mechanism`, `cause.md#make`, `very-and-slightly.md#grading-a-quality`, `spans-as-words.md#mention`, `plurality.md#associative`, `plurality.md#person-role-x`",
+            program: "`mark(Id, M) :- on(Id).` beside the claim's own rows, which no other rule reads but the clash rules: `past` and `present` for MEMORY and LIVE, a holder's and a carried one too; `settled(W)` for `-l` and `passing(W)` for `-r` on `want`, `plan`, `decision` or a stage, none for the middle `-m`; `mechanism` for CAUSE before a hinge and `make(C)` for its causer; `degree(D)` before a restrictor; `mention(E)` for a topic said as a spelling; `with(P)` for a person with their people. A question with the word asks for the mark, and only a reading that carries it answers *yes* (`marked`, `src/interpret/solve-marks.ts`): after `zazozon thevum vowurol.`, *does Azozon walk?* is *yes* and `zazozon thugem vowurol.` *unknown*. Where a log has both times, `apart(Q, P)` holds of a claim P and a denial of Q when each reading that states one is past and each that states the other present, and the clash rules leave the two alone",
           },
         },
         {

@@ -63,12 +63,12 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
     assert.deepEqual(left("zazozon zual godozel om blalazun vowurol."), ["noRow joinSeries:everythingBut"]);
   });
 
-  it("*everything* and *everything but X* range over any kind the log puts a thing in (row 88, rank-joins.md#invert-u-stacks)", async () => {
-    assert.deepEqual(rules(tr("zual vehohel.").program, 0), ["ehohe(z(X)) :- holds(isa(X,K))"]);
-    assert.deepEqual(rules(tr("zalazun zazozon zual vezuvel.").program, 0), ["ezuve(z(X)) :- holds(isa(X,K)), X!=alazu, X!=azozo"]);
+  it("*everything* and *everything but X* range over everyone, named or not (row 88, rank-joins.md#invert-u-stacks)", async () => {
+    assert.deepEqual(rules(tr("zual vehohel.").program, 0), ["ehohe(z(X)) :- any(X)"]);
+    assert.deepEqual(rules(tr("zalazun zazozon zual vezuvel.").program, 0), ["ezuve(z(X)) :- any(X), X!=alazu, X!=azozo"]);
     assert.equal(await ask([...CATS, "zual vehohel."], "zahelan vehohel."), "yes");
-    // A thing no fact puts in a kind is not one the situation names.
-    assert.equal(await ask(["zual vehohel."], "zahelan vehohel."), "unknown");
+    // Someone no fact puts in a kind is one of everyone too (joins.md#everything-ua).
+    assert.equal(await ask(["zual vehohel."], "zahelan vehohel."), "yes");
     // A leftover through a resume pronoun is the one it resumes.
     const pronoun = [...CATS, "zazozon vowurol.", "zazozor zual vezuvel."];
     assert.equal(await ask(pronoun, "zahelan vezuvel."), "yes");
@@ -133,12 +133,12 @@ describe("translate: a closed `zual` beside a list or a second set (rows 8, 11 a
     assert.equal(await ask([file, ban], "zazozon d<src/a.ts> vobohal bahelan hwoval."), "no");
   });
 
-  it("two sets hold for every pair the log puts in their kinds", async () => {
+  it("two sets hold for every pair in them, a set with no kind for everyone", async () => {
     const log = [file, "zalazun geyel."];
     for (const [text, say] of [["zazozon dual gavonal vobohal bual geyel", ""], ["zazozon dual gavonal vobohal bual", ""], ["zazozon dual gavonal vobohal bual geyel", " hwovul"]] as const) {
       assert.deepEqual(tr(...log, `${text}${say}.`).left, [], text);
       assert.equal(await ask([...log, `${text}${say}.`], `zazozon d<src/a.ts> vobohal balazun${say}.`), "yes", text);
-      assert.equal(await ask([...log, `${text}${say}.`], `zazozon d<src/a.ts> vobohal bahelan${say}.`), "unknown", text);
+      assert.equal(await ask([...log, `${text}${say}.`], `zazozon d<src/a.ts> vobohal bahelan${say}.`), text.endsWith("bual") ? "yes" : "unknown", text);
     }
     // The say word first: both sets are in the one whole term.
     assert.match(tr("hwovul zazozon dual gavonal vobohal bual geyel.").program, /^holds\(say\(.*d\(every\(avona\)\),b\(every\(eye\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
@@ -279,8 +279,8 @@ describe("translate: a hinge over bound tags and over two sets (row 22, universa
     assert.deepEqual(pairs(tr(...people, sees, holds).program), []);
     assert.deepEqual(pairs(tr(...log).program), ['azozo,lit("src/a.ts")', 'azozo,lit("src/a.ts")']);
     assert.equal(await ask(log, "zazozon d<src/a.ts> vayebel."), "yes");
-    // A thing the log puts in no kind is in neither set.
-    assert.deepEqual(pairs(tr(...people, holds, "zalazun d<src/a.ts> velobal.").program), []);
+    // A set with no kind holds everyone, and one of a kind only the ones the log puts in it.
+    assert.deepEqual(pairs(tr(...people, holds, "zalazun d<src/a.ts> velobal.").program), ['alazu,lit("src/a.ts")']);
   });
 
   it("a set the condition does not name takes each member, and so does one a denied claim leaves unsaid", async () => {

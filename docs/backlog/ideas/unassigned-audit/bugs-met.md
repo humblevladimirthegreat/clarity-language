@@ -4,7 +4,7 @@
 
 **Where they went,** 2026-12-24: the clear faults are five items of `follow-ups.md`, the places where a page and the parser disagree and the words read with a letter ignored are the story `page-parser-differences.md`, and the solver lines are `solver-wrong-answers.md`'s. The forms that parse with no taught meaning wait for the user's pass over forms.
 
-The number at the start of a line is the report it came from (`20` is `20-hook-prefixes.md`, `u12` is `untaught-12-hooks.md`). The solver ones that were run again are in `solver-testing.md#known`, whose checks should find the rest.
+The number at the start of a line is the report it came from (`20` is `20-hook-prefixes.md`, `u12` is `untaught-12-hooks.md`). The solver ones are settled: `solver-wrong-answers.md` ran each again, and each now gives the right answer, reports the part it leaves out, or is in `solver-testing.md#known` with the page's sentence.
 
 ## Waves 1 and 2
 

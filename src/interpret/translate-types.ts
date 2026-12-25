@@ -177,6 +177,11 @@ export type Translation = {
    * reading that wrote a text, so a question's term a statement wrote first has the statement's claim there.
    */
   asked: Map<string, TermSource>;
+  /**
+   * Each `corrected(T)` a *no* wrote, whose speaker said what holds instead (translate-answers.ts): T as it was asked,
+   * and `by`, the reading that says what holds. It rules out T itself, and nothing narrower.
+   */
+  corrected: Map<string, TermSource & { by: ReadingId }>;
   /** `c(Id)` (a hinge's condition), `o(Id)` (its outcome), `i(Id, K)` (an item of a whole-list denial) and their claims. */
   slots: Map<string, TermSource>;
   /** Readings the program left out, each with why, and each part missing from a reading that is in it (`dropped`). */
@@ -195,6 +200,8 @@ export type Translation = {
   holders: Map<string, string>;
   /** Each reading in the program: its parts and the ones its rows used (all of them, or it would be in `left`). */
   accounting: Map<ReadingId, { parts: Part[]; used: ReadonlySet<object> }>;
+  /** Row 100: what each reading's words say beside its claim, which a question with them asks for (translate-marks.ts). */
+  marks: ReadonlyMap<ReadingId, ReadonlySet<string>>;
   /** A reading's turn persons as the program writes them (`sp("a")`, `listener(0)`), for {@link match}'s sites. */
   site: (reading: ReadingId) => TermSite;
   /** R4e-1: each conditional term, bare, with its reading. */
@@ -212,7 +219,7 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[] };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined };
 /**
  * A closed `zual` a hinge runs over one member at a time, with no leftovers: its list, its kind (undefined for
  * *everything*), its kind word, and the variable its rules write the member as. A clause has one, or two (`X` and `Y`).

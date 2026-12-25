@@ -12,17 +12,20 @@
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
-import { throughAntecedent, type ListTerm } from "./steps.js";
+import { contentKind, throughAntecedent, type ListTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
+import { termWords } from "./translate-dropped.js";
+import { correctionOf } from "./translate-answers.js";
 import { readingFrames } from "./translate-frames.js";
+import { closedMark, writeMarks } from "./translate-marks.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { extraNounMembers, hookMemberOfParts, hookParts } from "../forms/hook-members.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
@@ -57,6 +60,14 @@ export function withdrawn(lines: readonly string[], ids: ReadonlySet<ReadingId>)
   return lines.filter((l) => !off.has(l));
 }
 
+/** O-3: the readings whose `ul` / `um` points to `prior`, each with the link its hook makes. */
+export function exceptionsTo(tr: Translator, prior: ReadingId): { hook: Link; reading: Reading }[] {
+  return [...tr.byId.values()].flatMap((reading) => {
+    const hook = reading.links.find((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""));
+    return hook ? [{ hook, reading }] : [];
+  });
+}
+
 /**
  * O-3: the members an exception names against `list`, the universal or list term in one of `prior`'s roles: each named
  * individual (through a resume pronoun's antecedent) in the same role of a later reading whose `ul` / `um` points to `prior`.
@@ -66,17 +77,33 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   if (!claim) return [];
   const roles = CLAIM_ROLES.filter((r) => claim.roles[r] === list);
   const out: string[] = [];
-  for (const r of tr.byId.values()) {
-    if (!r.links.some((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""))) continue;
+  for (const { reading } of exceptionsTo(tr, prior)) {
     for (const role of roles) {
-      const t = r.claim.roles[role];
+      const t = reading.claim.roles[role];
       for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
         const x = throughAntecedent(m);
-        if (x.kind === "thing" && x.named) out.push(name(x.root));
+        if (x.kind !== "thing" || !x.named) continue;
+        out.push(name(x.root));
+        // The log names them, though a sentence that only names them claims nothing (namesException), so *everyone* asks of them.
+        tr.individuals.set(name(x.root), x);
       }
     }
   }
   return out;
+}
+
+/**
+ * Whether a reading only names an exception (`zual vowurol. ul zazozon.`): a short sentence after `ul` or `um` whose verb
+ * or predicate is the sentence before's own words. It takes out whom it names, and says nothing of them (hooks.md#except-ul:
+ * "Whether it also holds for B is left open, so if you mean that it doesn't, say that too").
+ */
+export function namesException(tr: Translator, reading: Reading): boolean {
+  const hook = reading.links.find((l) => discourseHook(l) && !!l.to && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""));
+  const prior = hook?.to ? tr.byId.get(hook.to)?.claim : undefined;
+  if (!prior) return false;
+  const heads = (claim: Claim) => [claim.verb, ...claim.predicate].flatMap((t) => (t ? termWords(t) : []));
+  const [own, before] = [heads(reading.claim), new Set(heads(prior))];
+  return own.length > 0 && own.every((w) => before.has(w));
 }
 
 // ── Who *you* is ────────────────────────────────────────────────────────────
@@ -90,13 +117,18 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
  * there as it does in the turn.
  */
 export function linkedListener(tr: Translator, t: Term, ctx: Ctx): string | undefined {
-  const at = tr.turnOf.get(ctx.reading.id.split("/")[0]!);
+  // A *you* said in another turn (a pronoun's antecedent, a short reply's) is that turn's.
+  const home = tr.home(t, ctx);
+  const own = ctx.reading.links.some((l) => (l.kind === "listener" || l.kind === "addressees") && "word" in t && l.words.includes(t.word));
+  const { links } = own ? ctx.reading : home;
+  const at = tr.turnOf.get(home.id.split("/")[0]!);
   if (!at) {
-    const you = linkedYou(t, ctx.reading.links, "", (p) => tr.consts.get(p), (l) => tr.use(l));
-    const called = ctx.reading.links.some((l) => l.frame?.party && (l.kind === "listener" || l.kind === "addressees") && t.kind === "listener" && l.words.includes(t.word));
+    const you = linkedYou(t, links, "", (p) => tr.consts.get(p), (l) => tr.use(l));
+    const called = links.some((l) => l.frame?.party && (l.kind === "listener" || l.kind === "addressees") && t.kind === "listener" && l.words.includes(t.word));
     return called && tr.askedIn(ctx.reading.id.split("/")[0]!) ? you || undefined : undefined;
   }
-  return linkedYou(t, ctx.reading.links, turnPersons({ speaker: at.entry.speaker }, at.turn).listener, (p) => tr.consts.get(p), (l) => tr.use(l));
+  const you = linkedYou(t, links, turnPersons({ speaker: at.entry.speaker }, at.turn).listener, (p) => tr.consts.get(p), (l) => tr.use(l));
+  return you && tr.whoAnswers(you);
 }
 
 // ── What the pool keeps ─────────────────────────────────────────────────────
@@ -105,12 +137,14 @@ export function linkedListener(tr: Translator, t: Term, ctx: Ctx): string | unde
  * R4d-7 (in-clause-hooks.md#hook-resume): a point-back hook adds the extra-noun detail of the hook it resumes, with this
  * hook's vowels and that hook's ending (`-l` where no extra-noun hook named the landmark: a hooked join's, a hosted
  * `bl-` word), on the resumed landmark's own term, so *there* is the same place. The details
- * go in the claim's term and in the claim the pool keeps for it, so a question is matched against them too.
+ * go in the claim's term and in the claim the pool keeps for it, so a question is matched against them too. So does the
+ * time a *before that* linker gives ({@link beforeThat}).
  */
 export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): Detail[] {
   // The reading's own claim, or a copy of it with one term put in (a denied verb, a list member).
   if (claim.details !== reading.claim.details) return [];
   return reading.links.flatMap((l) => {
+    if (l.key === "unit:linker" && l.to && l.values?.["series"] === SERIES.rankLess) return [beforeThat(l)];
     const own = l.kind === "hookResume" ? l.words[0] : undefined;
     const resumed = l.resumed?.words[0];
     if (!own || !resumed || !l.resumed?.hosted || own.family.kind !== "hook" || resumed.family.kind !== "hook") return [];
@@ -125,6 +159,15 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
 }
 
 /**
+ * When `xuon` puts its sentence (verb-and-stance-joins.md#combining-verb-clause-and-stance-joins: "`xuon` tells what
+ * happened earlier"): before what the sentence it links to says. So *before that, he never sang* denies nothing of now.
+ * {@link Translator.term} writes the pointer as that sentence's own claim.
+ */
+function beforeThat(l: Link): Detail {
+  return { kind: "time", construction: l.key, key: l.key, anchor: l.anchor, words: l.words, values: {}, hosted: { kind: "pronoun", word: l.words[0]! } };
+}
+
+/**
  * The claim the pool keeps for a term, as its term was written, so a question is matched against what was claimed: with
  * R4d-7's resumed hook details, and R4d-8's backward stand-ins as the content they point to.
  */
@@ -135,7 +178,7 @@ export function pooled(tr: Translator, claim: Claim, reading: Reading): Claim {
     const t = roles[r];
     const back = t?.kind === "pronoun" ? reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to) : undefined;
     const content = back?.to ? tr.byId.get(back.to) : undefined;
-    if (content && content !== reading) roles[r] = { kind: "clause", reading: content };
+    if (back && content && content !== reading) roles[r] = { kind: "clause", reading: content, ...contentKind(back.words[0]!) };
   }
   const changed = resumed.length > 0 || CLAIM_ROLES.some((r) => roles[r] !== claim.roles[r]);
   return changed ? { ...claim, roles, details: [...claim.details, ...resumed] } : claim;
@@ -198,7 +241,8 @@ function checkedBack(tr: Translator, to: Reading): Reading | undefined {
  * R4d-2: a verdict takes the claim T of the reading it answers, written at that reading's sites (so its `zawan` stays
  * the one answering): `holds(T) :- on(Id).` for `ao`, row 2's `holds(neg(T)) :- on(Id).` for `uo`. A first mention in
  * T takes the answer's own constants under `ao` (row 14; its witness lines are the answer's) and its kind under `uo`.
- * A negative body ({@link negativeBody}) flips the sign, with T the claim with its denied item.
+ * A negative body ({@link negativeBody}) flips the sign, with T the claim with its denied item. A *no* whose speaker
+ * says what holds instead ({@link correctionOf}) denies T as it was asked and no case of it: `holds(corrected(T)) :- on(Id).`
  * R4d decision O-1: `xahom` between two plain claims adds row 10's `holds(cause(Prior, Next)) :- on(Id).`
  */
 export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: string[]): void {
@@ -212,9 +256,12 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
     const had = tr.witnesses.get(to.id);
     const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0, out };
     const { text: t, claim } = negative ? tr.substituted(to.claim, negative, negative.members[0]!, ctx) : { text: tr.claim(to.claim, ctx), claim: to.claim };
-    // Row 34's rule for the verdict's sign.
-    for (const r of filledRules(34, { when: sign > 0 ? "positive" : "negative", values: { T: t } })) tr.rule(ctx, r.head, r.body, r.kind);
-    poolClaim(tr, reading, t, claim, sign);
+    const instead = sign < 0 && !negative ? correctionOf(tr, reading, to) : undefined;
+    // Row 34's rule for the verdict's sign, or for a *no* its speaker corrects; one on a statement clashes with it.
+    const when = instead ? (tr.readings.includes(to.id) ? "correctedStatement" : "corrected") : sign > 0 ? "positive" : "negative";
+    for (const r of filledRules(34, { when, values: { T: t, To: str(to.id) } })) tr.rule(ctx, r.head, r.body, r.kind);
+    if (instead) tr.corrected.set(`corrected(${t})`, { claim, reading: to.id, by: instead.id });
+    else poolClaim(tr, reading, t, claim, sign);
     const lines = tr.witnesses.get(to.id);
     if (!had && lines) {
       tr.witnesses.delete(to.id);
@@ -388,6 +435,12 @@ function clauseLeaves(node: ClauseNode): Reading[] {
   return node.kind === "clause" ? [node.reading] : node.members.flatMap(clauseLeaves);
 }
 
+/** Whether a list of `node` that is not denied is an *and* list closed on `-l`. */
+function closedClauses(node: ClauseNode): boolean {
+  if (node.kind === "clause" || node.job === "deny") return false;
+  return (node.list.values["series"] === SERIES.and && node.list.values["ending"] === ENDING.concrete) || node.members.some(closedClauses);
+}
+
 /** The list terms of `node`, outermost first. */
 function clauseLists(node: ClauseNode): ListTerm[] {
   return node.kind === "clause" ? [] : [node.list, ...node.members.flatMap(clauseLists)];
@@ -446,6 +499,13 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
     tr.leave(outer, ok);
     return true;
   }
+  // A closed join says that nothing else happened (joins.md#join-endings), which only a question with one asks for. A
+  // withdrawing hook says that its clause stands in place of the one before (hooks.md#discourse-hooks).
+  const ctx: Ctx = { reading: outer, id, subst: new Map(), asserted: false, out };
+  writeMarks(tr, outer, ctx, new Set([
+    ...(closedClauses(root) ? [closedMark(memberText("form.roleLetter", ROLE.joiner))] : []),
+    ...members.flatMap((m) => (gone.has(m.id) ? [`replaced(${tr.claim(m.claim, { ...ctx, reading: m })})`] : [])),
+  ]));
   tr.use(...clauseLists(root), ...outer.frames);
   tr.useSharedLinks();
   const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));

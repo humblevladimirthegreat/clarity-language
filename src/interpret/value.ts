@@ -18,12 +18,13 @@
  * (special-values.md#zero-exponent), so it has no point value. `+0eK` is the scalar `0`, zero to the 10^K place.
  */
 import { numberMarkerIdentity } from "../parse/resolve.js";
+import { hookColumnOfText } from "../forms/hook-members.js";
 import { type KinNumber } from "../forms/number-body.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
 
 export type NumberValue =
@@ -264,6 +265,41 @@ export function numberRange(detail: Detail): { ends: [LexWord, LexWord]; range: 
   return { ends: [first, second], range: { first: end(first), second: end(second), hook: span.words[0]!.raw } };
 }
 
+/** The error bound on a count (`wruabal`, stacked-markers.md#stacked-markers), a detail of the count it grades: its number word. */
+const errorBound = (d: Detail): LexWord | undefined => {
+  const word = d.hosted ? undefined : detailNumber(d);
+  return word && numberMarkerIdentity(wordStem(word)!.marker) === "errorBound" ? word : undefined;
+};
+
+/**
+ * The amounts a count with an error bound may be, lowest and highest: `wruabal grazal`, *five give or take one*, is 4 to
+ * 6. A plain bound is in the units of its figure, one in percent is a share of the figure, and one in points is in the
+ * points of a figure in percent. Undefined with no bound, or one its figure does not take.
+ */
+export function boundRange(detail: Detail): [NumberValue, NumberValue] | undefined {
+  const word = detail.details?.map(errorBound).find((w) => !!w);
+  const figure = word && detailNumber(detail);
+  const value = figure && wordValue(figure);
+  // The bound's own digits, read as a plain count's.
+  const by = word && numberValue({ ...wordStem(word)!, marker: "+" });
+  if (value?.kind !== "scalar" || by?.kind !== "scalar" || (by.percent === "points" && !value.percent)) return undefined;
+  const off = by.percent === "percent" ? (Math.abs(value.value) * by.value) / 100 : by.value;
+  return [{ ...value, value: value.value - off }, { ...value, value: value.value + off }];
+}
+
+/**
+ * What a detail takes back of the word it grades, so the graded word is not said on its own: *almost* (`hruwul`,
+ * `wruwul`), `waburom` (*sort of*: "the adjective after it fits in part", very-and-slightly.md#grading-a-quality), an
+ * error bound (`wruabal`), and the mention marker (`glegol`), which speaks of the spelling and not of what it names
+ * (spans-as-words.md#mention). Undefined for a detail that takes nothing back.
+ */
+export function hedgeOf(detail: Detail): "almost" | "partly" | "bound" | "mention" | undefined {
+  if (marginOf(detail)?.name === "almost") return "almost";
+  if (detail.values["degree"] === "sortOf") return "partly";
+  if (detail.key === "lexReading:mention") return "mention";
+  return errorBound(detail) ? "bound" : undefined;
+}
+
 /** Where a value sits against one end: negative below, zero at, positive above; undefined when they do not order. */
 export function against(value: NumberValue, end: End): number | undefined {
   if (end.infinite) return -end.infinite;
@@ -313,3 +349,28 @@ const RANGE_HOOKS: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeeps][] 
   ["outOfThere", "outside"],
 ];
 const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map(RANGE_HOOKS.map(([job, keeps]) => [memberText("parser.HOOK_EXTRA_NOUN", job), keeps] as const));
+
+/**
+ * The number words a range between two of them (`h_9 oer h_17`) leaves unsaid: an end its hook leaves out, and both on
+ * **-r**, which "stands in for one member you are not naming" (ranges.md#ranges).
+ */
+export function unsaidEnds(details: readonly Detail[]): ReadonlySet<Detail> {
+  return new Set(details.flatMap((d, i) => {
+    const family = d.kind === "range" && !d.hosted ? d.words[0]!.family : undefined;
+    const keeps = family?.kind === "hook" ? RANGE_HOOKS.find(([job]) => job === family.members.extraNoun)?.[1] : undefined;
+    if (!keeps) return [];
+    const one = d.words[0]!.ending === ENDING.resume;
+    const left = [one || keeps === "neither" || keeps === "outside", one || keeps !== "both"];
+    return [details[i - 1], details[i + 1]].filter((end, at) => left[at] && end && detailNumber(end)) as Detail[];
+  }));
+}
+
+/** What a hook between two phrases says of B, by its vowel (hooks.md#closed-open). */
+const PHRASE_HOOKS: Readonly<Partial<Record<string, "add" | "reword" | "instead" | "except">>> = { [VOWEL.open]: "add", [VOWEL.back]: "reword", [VOWEL.front]: "instead", [VOWEL.close]: "except" };
+
+/** What a detail that is a hook between two phrases (`A HOOK B`) says of B; undefined for any other detail, a name's hook (`-n`) and a same-role word (`alam`, *before*). */
+export function phraseHookOf(d: Detail): "add" | "reword" | "instead" | "except" | undefined {
+  if (d.kind !== "hook" || d.key !== "hookJob:clause" || d.values["ending"] === ENDING.named || d.values["role"] === "member") return undefined;
+  const column = hookColumnOfText(d.values["series"] ?? "");
+  return column && PHRASE_HOOKS[column];
+}

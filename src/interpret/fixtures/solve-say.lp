@@ -26,15 +26,15 @@
 % t:0.25 = k50
 
 % Generic rules (docs/meta/solver.md).
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 % A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.
-clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
-clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
+clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).
+clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P), not apart(view(H, Q), view(H, P)).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
 clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
@@ -159,6 +159,8 @@ used("t:0.10",say(rules,v,close,open,concrete,owuro(z(azozo))),P) :- fits(c("t:0
 holds(neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,close,open,concrete,P))), on("t:0.10").
 fired("t:0.10",neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,close,open,concrete,P))), on("t:0.10").
 used("t:0.10",neg(ezuyo(z(alazu))),neg(say(rules,v,close,open,concrete,P))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,close,open,concrete,P))), on("t:0.10").
+mark("t:0.10",closed(bl)) :- on("t:0.10").
+fired("t:0.10",mark("t:0.10",closed(bl))) :- on("t:0.10").
 % t:0.11
 on("t:0.11").
 holds(ezuyo(z(alazu))) :- on("t:0.11").
@@ -197,18 +199,24 @@ holds(say(rules,v,close,open,concrete,owuro(z(ls("t:0.17",z))))) :- on("t:0.17")
 fired("t:0.17",say(rules,v,close,open,concrete,owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
 holds(say(rules,v,close,open,concrete,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
 fired("t:0.17",say(rules,v,close,open,concrete,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
+mark("t:0.17",closed(z)) :- on("t:0.17").
+fired("t:0.17",mark("t:0.17",closed(z))) :- on("t:0.17").
 % t:0.18
 on("t:0.18").
 holds(say(rules,v,close,close,concrete,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
 fired("t:0.18",say(rules,v,close,close,concrete,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
 holds(say(rules,v,close,close,concrete,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
 fired("t:0.18",say(rules,v,close,close,concrete,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
+mark("t:0.18",closed(z)) :- on("t:0.18").
+fired("t:0.18",mark("t:0.18",closed(z))) :- on("t:0.18").
 % t:0.19
 on("t:0.19").
 holds(say(ls("t:0.19",b),b,close,open,resume,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
 fired("t:0.19",say(ls("t:0.19",b),b,close,open,resume,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
 holds(say(X,b,close,open,resume,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
 fired("t:0.19",say(X,b,close,open,resume,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
+mark("t:0.19",closed(b)) :- on("t:0.19").
+fired("t:0.19",mark("t:0.19",closed(b))) :- on("t:0.19").
 % t:0.20
 on("t:0.20").
 clash(say(rules,v,close,back,concrete,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,close,back,concrete,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,close,back,concrete,P2)), on("t:0.20").

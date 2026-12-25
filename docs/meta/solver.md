@@ -44,7 +44,7 @@ The build runs the word test as its `word test` job (`npm run word-test`), since
 ## The truth check
 <a id="truth-check"></a>
 
-The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answers the solver gives without saying so. It works the right answer out another way, by counting small worlds, and compares. A **small world** has three people, three acts, two times and one kind of person, and says who does which act when, and who is of the kind. One of the two times is the one a plain sentence is about, and a kind may have no member. All the worlds can be listed, so the right answer to a question is a count over the worlds where the statement is true:
+The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answers the solver gives without saying so. It works the right answer out another way, by counting small worlds, and compares. A **small world** has four people, four acts, two times and one kind of person, and says who does which act when, and who is of the kind. One of the two times is the one a plain sentence is about, and a kind may have no member. All the worlds can be listed, so the right answer to a question is a count over the worlds where the statement is true:
 
 | The question is | Right answer |
 |---|---|
@@ -53,7 +53,7 @@ The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answ
 | true in some | `unknown` |
 | asked where there are none | `clash` |
 
-A pattern names at most two people and two acts, so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the one call that asks it (`src/truth-check/ask.ts`), and a test holds that.
+A statement and its question name at most three people and three acts between them (`NAMED` in `src/truth-check/world.ts`), so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the one call that asks it (`src/truth-check/ask.ts`), and a test holds that.
 
 ### Writing a `truth`
 <a id="truth-rules"></a>
@@ -92,20 +92,43 @@ A reading can be in the program without one of its parts. `droppedParts` (`src/i
 
 A word the claim is the same without (a degree word such as *very*, the unpicked marker) is not reported. To write a part that is reported, give it a row; the report then goes by itself.
 
+## Marks
+<a id="marks"></a>
+
+Some words add to a claim and change nothing the claim's term holds: when the event was, how settled a want or a stage is, how the outcome comes about. Each writes a mark on its reading, `mark(Id, M) :- on(Id).` (row 100, `src/interpret/translate-marks.ts`). A question with the word asks for the mark too, so only a reading that carries it answers *yes* (`src/interpret/solve-marks.ts`); a question without the word is answered by the claim alone. To take in another such word, add its mark to `marksOf`: a mark needs no rule and no matcher change.
+
+- **Two times never clash.** LIVE writes `present` and MEMORY `past`, and `apart(Q, P)` keeps the clash rules from setting a claim of one time against a denial of the other. A reading with no channel may be of either time, so it clashes with both, and it answers no question about one.
+- **The middle of a scale writes no mark.** `-m` is what a speaker who is not sure uses, so a question on `-m` takes any of the three endings for a *yes*.
+- **A word that takes something back is no mark.** *Sort of*, an error bound, *almost* and the mention marker change what is claimed, so they are in the term, and `hedgeOf` (`src/interpret/value.ts`) names them for `match()`.
+- **A closed list no rule closes has a mark**, `closed(P)` at its place P: two lists paired by *respectively*, a hook's landmarks, a closed clause join. So has a stand-in that says its sentence is the whole content (`darl`, `darth`), which `darm` does not. A question asks for it only where it follows. An open claim that is denied denies the closed one too, and what could be so could be all there is, so a *no* and `couldBe` pass it by.
+- **What a join's ending or vowel adds** is a mark too: `phrase` for a fixed phrase on `-n`, `rest` for the free choice `ue` leaves outside its items, and `elsewhere` for *somewhere other than X*.
+- **What a clause replaces** is a mark: `A xam el B` claims B and writes `replaced(A)`, so *A and B* does not answer it.
+- **Whose now** is asked the other way round. An as-of pair writes `asof(H)`, the snapshot H, and one on `/h/` that nobody claims (`hunom`) writes `would(H)`. A reading with `would` answers only a question that has it, and one with `asof` answers such a question alone about a word that is measured from now, such as RESIDUE or WANT. The event itself stays claimed of a real snapshot.
+
 ## Encoding
 
 - **One predicate.** A claim is `holds(T)` with every claim term inside it, and a classification is `holds(isa(X, K))`, so a step rule can name the kind as a variable; one `holds/1` keeps the rules one line each, and a predicate per root, which grounds faster, waits until a consumer needs the speed.
 - **Denial is `holds(neg(T))`**, not `-holds(T)`: Clingo's strong negation forbids `holds(P), -holds(P)` in every world, so no `clash` atom could be derived.
 - **Readings.** Every translated reading gets a fact `on(Id)` and every rule carries its `on(Id)`, so a job re-solves without a reading by swapping the fact for a choice.
 - **A speaker is who their label names.** A turn's speaker whose label spells a name word (`ahelan`) is written as that name in a role is (`ahela`), so `ahelan: zuwen vowurol.` answers *does Ahelan walk?*, clashes with a later *Ahelan doesn't walk*, and a rule about *me* covers Ahelan. Any other label (`policy`, `a`, `Bea`) names no one and only keeps speakers apart, `sp("a")` (`speakerId`, `src/interpret/log.ts`).
+- **A stretch of time is a detail of the claim.** *Always* and *never* on a hook write the marker `within(T, O)` and the claim T with the hook free on it (row 38), so *never during the storm* denies the storm alone, and *always at nine* does not clash with a plain denial, whose time it may not cover (`boundedAlways`, `src/interpret/translate-body.ts`). `xuon` (*before that*) puts the sentence it links to on its claim the same way (`beforeThat`, `src/interpret/translate-links.ts`), so a denial after it never clashes with what is so now.
+- **A word is more than its root.** A word built with a label's reach, a role word's part and reach, a hook prefix or an anchor is a kind of its own (row 101, `src/interpret/built-kind.ts`): *an angry type*, *angry this time* and *angry* are three, and so are who fought, whom someone fought and the fight. `match()` says which of them says another (`builtFits`), so a denied reach leaves the others open.
+- **Someone in a hook's bound** (`zexar blohahal`) is a term of its own with the bound as its `detail`, which `match()` compares; *nobody at the house* is reported dropped.
+- **A closed list shuts out the rest.** A list on `-l` in a role, with every member named, denies the claim of each other named one, and one of verbs denies each other act of the log (`src/interpret/translate-closed.ts`). `else` and `elseact` stand for whoever and whatever the log does not name, so *everyone* and *nobody else* clash, and no answer lists them. A member that may be anyone (*a dog*) shuts nobody out, and the list keeps `only(T)` for a question that closes it too.
+- **Someone left unnamed.** A join on `-r` puts `ls(Id, P)` in the place P (`src/interpret/translate-unnamed.ts`). It is nobody the log names, and whoever its list does name is not it, so *someone else walks* says nothing of them. *One of these* (`oneOf`, `src/interpret/steps.ts`) is an *or* list that needs one of its items at least.
+- **Nobody and not just X.** A closed *and* with no items denies the claim of everyone. A denied list of one writes `neg(only(T))` and clashes only where X does it and everyone else is denied, so whether X does it stays open.
+- **A hook between two phrases** makes one claim for each phrase (row 99, `src/interpret/translate-phrase-hooks.ts`): both stand after *including*, and *instead* denies the first. *Except* leaves the second open, so the hook stays on the claim and `match()` answers no question without it. Inside a term (a hinge, a say word, MAY, a denial) no row writes the hook, and it is reported dropped.
+- **What follows a *no*.** The body after `yuol` says what holds instead, so *no, at night* claims the walk at night, and its *no* writes `corrected(T)` (row 34) in place of `neg(T)`: it answers *no* to T as it was asked and rules out nothing narrower. A short reply that adds only `/th/` words (*no, luckily*, *no, because of the rain*) is about the *no*, so its claim is written denied (`src/interpret/translate-answers.ts`).
+- **Whose *I* and *you*.** A person word is the person of the turn it was said in, also where a pronoun or a short reply of another turn reaches it (`home`, `src/interpret/translate.ts`). A turn that calls no one is for the other of two people talking, so its *you* is whoever answers it (`answeredTurns`), and a reply to a command that names no doer is about that *you*.
+- **Listed times.** *Always but at O* and *never but at O* are `always(except(T, O))` and `never(except(T, O))` (row 15), T the claim without the times. A bare `always(T)` holds the first for a question, since it leaves out no time.
 - **Provenance.** Each rule has a twin `fired(Id, C)` with the same body, and a `used(Id, C, Premise)` for each `holds` literal in its body, so *why* is a walk over the answer set from a conclusion back to the readings.
 - **Size.** The jobs refuse a program text too large for `clingo-wasm`, whose fixed WebAssembly stack the text is copied onto (`src/interpret/solve.test.ts`).
 
 The generic rules are in every program. `fits(Q, P)` is a fact computed before solving: `match(Q, P)` succeeds, so P says at least Q.
 
 ```prolog
-clash(P) :- holds(P), holds(neg(P)).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
 holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
 holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 ```
@@ -128,7 +151,7 @@ Membership and closed universal to instance always run in a solver job, since th
 
 Code and rows name these items by number (*Holders row 4*, *say row 6*).
 
-- **Row 1. A holder's view** is `holds(view(H, T))`, never `holds(T)`. One holder's views clash through the generic rules, wrapped: `clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).` and its `fits` form; two holders differ in `H` and never clash, and a view never clashes with your claim (`src/interpret/solve.test.ts`).
+- **Row 1. A holder's view** is `holds(view(H, T))`, never `holds(T)`. One holder's views clash through the generic rules, wrapped: `clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))), not apart(view(H, P), view(H, P)).` and its `fits` form; two holders differ in `H` and never clash, and a view never clashes with your claim (`src/interpret/solve.test.ts`).
 - **Row 3. Who the holder is.** The reader gives the party (`Frame.party`), the term the word gets in a role, and the row switches on its kind.
 - **Row 4. Inference inside one view.** The holder's own stated rules run inside the view, each term wrapped; your own rules and claims never reach a view.
 - **Row 5. A say word** is `holds(say(Who, Part, Reach, Answer, Ending, T)) :- on(Id).` and no `holds(T)`: every say word is wrapped, consent too (`src/interpret/translate.test.ts`). The answers are `a` (permission), `o` (requirement), `u` (ban) and `e` (*their call*). Pair reach `e` on `z` / `d` / `b` keeps its `bl-` word as a seventh argument, `to(X)`.

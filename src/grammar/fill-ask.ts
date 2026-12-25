@@ -309,7 +309,7 @@ export const grammar = {
           title: "A reported question: a blank under `derl` stays open in the content",
           keys: "`lexReading:standIn` (series `e`) naming a clause with a blank",
           anchors: "`fill-ask-roles.md#blank-in-dependent`",
-          program: "Row 1 with the content clause's blank as the constant `blank` (`zazozon vanam derl zar vowurol.`: `ana(z(azozo), d(cl(owuro(z(blank)))))`); a blank under `darl` keeps its other reading",
+          program: "Row 1 with the content clause's blank as the constant `blank` (`zazozon vanam derl zar vowurol.`: `ana(z(azozo), d(cl(e,owuro(z(blank)))))`); a blank under `darl` keeps its other reading",
         },
       },
       status: "allowed",

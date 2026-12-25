@@ -1,0 +1,222 @@
+/**
+ * Row 100, marks (docs/meta/solver.md#marks): what a word says beside a claim that the claim's own term does not hold,
+ * `mark(Id, M) :- on(Id).` on the reading that says it. A question with the word asks for the mark too, so only a
+ * reading that carries it answers *yes* (`marked`, solve-marks.ts); a question without the word is answered by the claim.
+ * - **Time** (knowing.md#live-vs-memory): `present` for LIVE and `past` for MEMORY, on your own channel, a holder's or a
+ *   carried one. A claim of one time and a denial of the other never clash ({@link timeRules}).
+ * - **A stage on the settled-to-passing scale** (knowing.md#settled-to-passing): `settled(W)` for `-l` and `passing(W)`
+ *   for `-r` on WANT, PLAN, DECISION and a phase word. The middle `-m`, the best guess of a speaker who is not sure
+ *   (knowing.md#when-unsure), writes none, so a question on `-m` is answered by each of the three.
+ * - **CAUSE** (cause.md#mechanism, cause.md#make): `mechanism` right before a hinge, and `make(C)` with a causer.
+ * - **How strongly a restrictor holds** (very-and-slightly.md#grading-a-quality): `degree(D)`.
+ * - **A topic said as a spelling** (spans-as-words.md#mention): `mention(E)`, E the marker's ending. On a noun phrase the
+ *   marker is in the term itself.
+ * - **A person with their people** (plurality.md#associative, plurality.md#person-role-x): `with(P)`.
+ * - **The clause a later one replaces** in one sentence (`A xam el B`, hooks.md#discourse-hooks): `replaced(T)`, written
+ *   by the clause list.
+ * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
+ *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
+ *   answers only a question that does.
+ */
+import { frontText, HOSTED } from "../forms/leaf-front.js";
+import { hookVowelsText } from "../forms/hook-members.js";
+import { memberText } from "../forms/set-jobs.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
+import { rowOf } from "./classes.js";
+import { throughAntecedent } from "./steps.js";
+import { ZONE_INTENTIONS, claimTerms, elsewhere, termDetails } from "./translate-helpers.js";
+import { leftOpen } from "./translate-closed.js";
+import { exceptionsTo, resumedDetails } from "./translate-links.js";
+import { stageOf } from "./translate-phase.js";
+import type { Ctx, Frames } from "./translate-types.js";
+import type { Translator } from "./translate.js";
+import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
+
+/** When a channel places what it claims (dated-channel.md#counting-from-now: "MEMORY is the past, LIVE is now"), by the first part of its gloss (`MEMORY.strong`); the other channels leave the time free. */
+const TIMES: Readonly<Partial<Record<string, "present" | "past">>> = { LIVE: "present", MEMORY: "past" };
+const timeOf = (channel: Frame | undefined): "present" | "past" | undefined => TIMES[(channel?.values["gloss"] ?? "").split(".")[0]!];
+
+/** The two ends of the settled-to-passing scale, by the ending. */
+const GRADES: Readonly<Partial<Record<string, "settled" | "passing">>> = { [ENDING.concrete]: "settled", [ENDING.resume]: "passing" };
+
+/** A graded word's end of the scale around `what`, none for the middle `-m`. */
+export function gradeOf(frame: Frame, what: string): string | undefined {
+  const grade = GRADES[frame.values["ending"] ?? ""];
+  return grade && `${grade}(${what})`;
+}
+
+/**
+ * The person a word with `-x` stands for with their people: a name, the speaker, a listener or *you and I*; undefined for
+ * any other term, a kind's indefinite group and one of a name (`-lnx`) among them. A pointer to the group is the group
+ * (the topic, a landmark), but on a plain `-r` it is the person alone (plurality.md#associative).
+ */
+function anchorOf(term: Term): Term | undefined {
+  const word = term.kind === "thing" ? term.head : "word" in term ? term.word : undefined;
+  if (term.kind === "pronoun" && !word?.plural) return term.antecedent && term.word.ending !== ENDING.resume ? anchorOf(term.antecedent) : undefined;
+  if (!word?.plural) return undefined;
+  const t = throughAntecedent(term);
+  return (t.kind === "thing" && t.named && t.values?.["ending"] !== ENDING.nameInstance) || t.kind === "speaker" || t.kind === "listener" || t.kind === "we" ? t : undefined;
+}
+
+/** Every term a reading says, in its claim's places, on its details and under its frames; a content clause's are its own reading's. */
+function termsOf(tr: Translator, reading: Reading): Term[] {
+  const ofList = (t: Extract<Term, { kind: "list" }>): Term[] => [...t.members.flatMap(ofTerm), ...[...(t.bound ? [t.bound] : []), ...(t.sharedDetails ?? [])].flatMap(ofDetail)];
+  const ofTerm = (t: Term): Term[] => [t, ...(t.kind === "list" ? ofList(t) : termDetails(t).flatMap(ofDetail))];
+  const ofDetail = (d: Detail): Term[] => [...(d.hosted ? ofTerm(d.hosted) : []), ...(d.details ?? []).flatMap(ofDetail)];
+  const ofFrame = (f: Frame): Term[] => [...[f.party, f.hosted].flatMap((t) => (t ? ofTerm(t) : [])), ...(f.details ?? []).flatMap(ofDetail), ...(f.inner ?? []).flatMap(ofFrame)];
+  return [...claimTerms(reading.claim, false).flatMap(ofTerm), ...[...reading.claim.details, ...resumedDetails(tr, reading.claim, reading)].flatMap(ofDetail), ...reading.frames.flatMap(ofFrame)];
+}
+
+/** The mark of a list that no rule closes to the rest, at its place in the claim. */
+export const closedMark = (place: string): string => `closed(${place})`;
+/** Whether a mark is a {@link closedMark}, which only a question on what follows asks for. */
+export const isClosing = (mark: string): boolean => mark.startsWith("closed(");
+
+/**
+ * The places of the stand-ins that say their sentence is the whole content (`darl`, and `darth`, which stands for all of
+ * what was said), as one on `-rm` does not (stand-in-vowels.md#stand-in): each closes its content. A stand-in inside
+ * another's content has both their letters (`dd`).
+ */
+function wholeContents(tr: Translator, reading: Reading, outer = "", seen: readonly Reading[] = []): string[] {
+  if (seen.includes(reading)) return [];
+  return reading.links.flatMap((l) => {
+    const content = l.to && (l.kind === "standIn" || l.kind === "standInBack") ? (tr.visited.find((v) => v.id === l.to) ?? tr.byId.get(l.to)) : undefined;
+    if (!content) return [];
+    const word = l.words[0]!;
+    const place = outer + (word.bl ? frontText(HOSTED) : memberText("form.roleLetter", word.pos!));
+    const whole = l.kind === "standInBack" || l.values?.["ending"] === ENDING.standInLocked;
+    return [...(whole ? [place] : []), ...wholeContents(tr, content, place, [...seen, reading])];
+  });
+}
+
+/**
+ * What a list's join says beside the claims of its items: `phrase` for a set phrase said as one (`-n`,
+ * set-joins.md#named-phrase-n), and `rest` for the free choice `ue` offers outside the items it denies (*anything
+ * but*, rank-joins.md#invert-u-stacks).
+ */
+function joinMark(t: Term): string[] {
+  if (t.kind !== "list" || !t.members.length) return [];
+  return [...(t.values["ending"] === ENDING.named ? ["phrase"] : []), ...(t.values["series"] === SERIES.anythingBut ? ["rest"] : [])];
+}
+
+/** The as-of pair's two words by the end of their keys (as-of.md#as-of): a real snapshot, and one you don't claim. */
+const LEDGER = ":as-of.ledger";
+const BOOKMARK = ":as-of.bookmark";
+
+/** The marks of a claim's as-of pairs, resumed ones through the snapshot they take. */
+function asOfMarks(claim: Claim, text: (t: Term) => string): string[] {
+  return claim.details.flatMap((d) => {
+    if (!d.hosted || !(d.key.endsWith(LEDGER) || d.key.endsWith(BOOKMARK))) return [];
+    const snapshot = text(throughAntecedent(d.hosted));
+    return [`asof(${snapshot})`, ...(d.key.endsWith(BOOKMARK) && d.words[0]!.pos === ROLE.adverb ? [`would(${snapshot})`] : [])];
+  });
+}
+
+/**
+ * Whether a statement's mark keeps an atom of it from a question that lacks the mark: `would(H)` any atom, since nobody
+ * claims it of now, and `asof(H)` one that is no plain claim (`residue(T)`, `want(H, T)`), since its word is measured
+ * from that snapshot and the question's from now.
+ */
+export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || (!plain && mark.startsWith("asof("));
+
+/** The marks of a reading's words, `own` the channel on your own claim. */
+function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own: Frame | undefined): string[] {
+  // Your own channel, a holder's or another inside the holder's view (row 53); with none stated, the one carried here.
+  const stated = [own, frames.channel, frames.heldChannel].filter((f) => f !== undefined);
+  const carried = reading.links.filter((l) => l.kind === "carriedFrame" && l.key === "carry:channel").map((l) => l.frame);
+  const time = (stated.length ? stated : carried).map(timeOf).find((t) => t !== undefined);
+  const intention = frames.intention && ZONE_INTENTIONS[frames.intention.key];
+  const stage = frames.phase && stageOf(frames.phase);
+  const against = (frames.zone?.inner ?? []).flatMap((f) => (ZONE_INTENTIONS[f.key] ? [gradeOf(f, `against(${ZONE_INTENTIONS[f.key]})`)] : []));
+  const cause = frames.cause;
+  const hinged = !!(frames.because ?? frames.hinge);
+  const text = (t: Term): string => tr.term(t, frontText(HOSTED), { ...ctx, asserted: false });
+  const mention = reading.links.find((l) => l.key === "body:topicMarker")?.words[0];
+  const degrees = (frames.restrictor?.details ?? []).filter((d) => d.values["degree"] !== undefined);
+  tr.write(...degrees);
+  const people = tr.visited.flatMap((v) => termsOf(tr, v).flatMap((t) => {
+    const anchor = anchorOf(t);
+    return anchor ? [`with(${tr.term(anchor, frontText(HOSTED), { ...ctx, reading: v, asserted: false })})`] : [];
+  }));
+  return [
+    ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
+    ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
+    // *Not at X* leaves open where they are, and *somewhere else* does not.
+    elsewhere(reading.claim) && "elsewhere",
+    time,
+    intention && gradeOf(frames.intention!, intention),
+    stage && gradeOf(frames.phase!, stage),
+    ...against,
+    cause && (hinged ? "mechanism" : cause.hosted && `make(${text(cause.hosted)})`),
+    ...degrees.map((d) => `degree(${d.values["degree"]!.toLowerCase()})`),
+    mention?.ending && `mention(${mention.ending.toLowerCase()})`,
+    ...asOfMarks(reading.claim, text),
+    ...people,
+  ].filter((m) => m !== undefined);
+}
+
+/** Row 100: a reading's marks, written beside its claim and kept for a question ({@link Translator.marks}). */
+export function markRows(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own?: Frame): void {
+  writeMarks(tr, reading, ctx, new Set(marksOf(tr, reading, frames, ctx, own)));
+}
+
+/** A reading's marks as row 100's rules, kept for a question. */
+export function writeMarks(tr: Translator, reading: Reading, ctx: Ctx, marks: ReadonlySet<string>): void {
+  if (!marks.size) return;
+  tr.marks.set(reading.id, marks);
+  for (const M of marks) tr.fromRow({ ...ctx, gate: undefined, choice: false }, 100, { values: { Id: ctx.id, M } });
+}
+
+/**
+ * The rules that keep a claim and a denial of two times from clashing: `apart(Q, P)`, which the clash rules read, holds
+ * when every reading that denies Q is of one time and every one that claims P of the other. A reading with no time may
+ * be of either, so it still clashes with both. Written only where the log has both times.
+ */
+export function timeRules(tr: Translator): string[] {
+  const said = new Set([...tr.marks.values()].flatMap((marks) => [...marks]));
+  if (!said.has("past") || !said.has("present")) return [];
+  const view = (t: string): string => `view(H, ${t})`;
+  const pairs = [(t: string) => t, view].flatMap((w) => [
+    `apart(${w("P")}, ${w("P")}) :- dated(${w("neg(P)")}, T), dated(${w("P")}, U), T != U.`,
+    `apart(${w("Q")}, ${w("P")}) :- dated(${w("neg(Q)")}, T), dated(${w("P")}, U), T != U, fits(Q, P).`,
+  ]);
+  return [
+    "time(past). time(present).",
+    "timed(R) :- mark(R, T), time(T).",
+    "said(C, T) :- fired(R, C), mark(R, T), time(T).",
+    "undated(C) :- fired(R, C), not timed(R).",
+    "undated(C) :- said(C, past), said(C, present).",
+    "dated(C, T) :- said(C, T), not undated(C).",
+    ...pairs,
+  ];
+}
+
+/** Whether two terms of a role are one person: the same term once each is read through its antecedent. */
+const sameOne = (tr: Translator, a: Term, b: Term, ctx: Ctx, other: Reading): boolean => {
+  const [x, y] = [throughAntecedent(a), throughAntecedent(b)];
+  if (x.kind === "thing" && y.kind === "thing") return !!x.named && !!y.named && x.root === y.root;
+  return x.kind === y.kind && (x.kind === "speaker" || x.kind === "listener" || x.kind === "we") && tr.term(x, HOSTED, ctx) === tr.term(y, HOSTED, { ...ctx, reading: other });
+};
+
+/**
+ * The claim of a person with their people whom a later sentence takes out (`zazozonx vowurol. ul zazozor vowurol vul.`,
+ * hooks.md#except-ul): written with the hook and that person as a detail, as the one sentence `zazozonx ul zazozor
+ * vowurol.` is, so it says nothing of them alone. Undefined when nothing takes them out.
+ */
+export function exceptAnchor(tr: Translator, reading: Reading, ctx: Ctx): Claim | undefined {
+  const claim = reading.claim;
+  const details = CLAIM_ROLES.flatMap((role) => {
+    const group = claim.roles[role];
+    const anchor = group && anchorOf(group);
+    if (!anchor) return [];
+    return exceptionsTo(tr, reading.id).flatMap(({ hook, reading: later }): Detail[] => {
+      const t = later.claim.roles[role];
+      const one = (t?.kind === "list" ? t.members : t ? [t] : []).find((m) => !anchorOf(m) && sameOne(tr, anchor, m, ctx, later));
+      if (!one) return [];
+      const key = "hookJob:clause";
+      return [{ kind: "hook", construction: key, key, anchor: rowOf(key).anchor, words: [...hook.words], values: { series: hookVowelsText(VOWEL.close), ending: ENDING.concrete }, hosted: throughAntecedent(one) }];
+    });
+  });
+  return details.length ? { ...claim, details: [...claim.details, ...details] } : undefined;
+}

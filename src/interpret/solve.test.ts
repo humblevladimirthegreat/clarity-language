@@ -700,23 +700,29 @@ describe("solve: a list asked by its parts (solver-jobs.md#how-a-question-is-ans
   /** Each case: the turns, then each question with its verdict. */
   const cases: [string, string[], [string, string][]][] = [
     ["an and list by each member, in any order", ["zazozon vowurol.", "zalazun vowurol."], [
-      ["zazozon zalazun zal vowurol.", "yes"],
-      ["zalazun zazozon zal vowurol.", "yes"],
-      ["zazozon zalazun zahelan zal vowurol.", "unknown"],
-      ["zazozon zalazun zael vowurol.", "yes"],
+      ["zazozon zalazun zam vowurol.", "yes"],
+      ["zalazun zazozon zam vowurol.", "yes"],
+      ["zazozon zalazun zahelan zam vowurol.", "unknown"],
+      ["zazozon zalazun zaem vowurol.", "yes"],
+      // Closed, each says that nobody else does (joins.md#join-endings), which no one said.
+      ["zazozon zalazun zal vowurol.", "unknown"],
+      ["zazozon zalazun zael vowurol.", "unknown"],
       ["zazozon zalazun zel vowurol.", "no"],
     ]],
     ["an and/or list by one member, the others not", ["zazozon vowurol."], [
-      ["zazozon zalazun zael vowurol.", "yes"],
-      ["zazozon zalazun zal vowurol.", "unknown"],
+      ["zazozon zalazun zaem vowurol.", "yes"],
+      ["zazozon zalazun zam vowurol.", "unknown"],
       ["zazozon zalazun zel vowurol.", "unknown"],
-      ["zahelan zalazun zael vowurol.", "unknown"],
+      ["zahelan zalazun zaem vowurol.", "unknown"],
+      // Closed, it says that nobody else walks, and Azozon does.
+      ["zahelan zalazun zael vowurol.", "no"],
     ]],
-    ["a denied member", ["zazozon vowurol.", "zalazun vowurol vul."], [["zazozon zalazun zal vowurol.", "no"], ["zazozon zalazun zael vowurol.", "yes"]]],
+    ["a denied member", ["zazozon vowurol.", "zalazun vowurol vul."], [["zazozon zalazun zal vowurol.", "no"], ["zazozon zalazun zaem vowurol.", "yes"]]],
     ["respectively keeps its pairs, and without it the pairs are not said", ["zazozon dogozel vayebel.", "zalazun dodozel vayebel."], [
-      ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "yes"],
-      ["zazozon zalazun zal dodozel dogozel wubam dal vayebel.", "unknown"],
-      ["zazozon zalazun zal dogozel dodozel dal vayebel.", "unknown"],
+      ["zazozon zalazun zam dogozel dodozel wubam dam vayebel.", "yes"],
+      ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "unknown"],
+      ["zazozon zalazun zam dodozel dogozel wubam dam vayebel.", "unknown"],
+      ["zazozon zalazun zam dogozel dodozel dam vayebel.", "unknown"],
     ]],
     ["pick one says at least one and at most one; at least one does not say pick one", ["zazozon zalazun zel vowurol."], [
       ["zalazun zazozon zel vowurol.", "yes"],
