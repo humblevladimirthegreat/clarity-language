@@ -14544,3 +14544,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook long-turn` or `worker: bash /verify -- --changed/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `5117dd7ca`, `tips-from_solver-truth-rest.md` #2
+- **Cause:** no leaf's brief named `--jobs`, so `truth-check -- --rows` asked the solver in one process: 8.3 minutes in `solver-truth-rest` C9 and 10.4 in C20, past the prompt cache, and C20 held its phase up (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `interpret-tests` warning), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 6 critical-path minutes, and a context rewrite of about 280k weighted tokens for each such check, per run whose leaves change the solver
+- **Watch:** leaves that run `truth-check -- --rows`: whether they pass `--jobs 4` in a call of its own, and how long it takes
+- **Harm:** a machine short of memory while several leaves each run four processes
+- **Probe:** `worker: bash /truth-check -- [^;&|]*--rows/`
+- **Status:** trial
+- **Runs:**
