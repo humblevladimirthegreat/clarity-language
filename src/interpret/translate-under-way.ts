@@ -47,15 +47,18 @@ function actUnderWay(claim: Claim, published: ReadonlyMap<string, PublishedRow>)
   return { ...claim, predicate: [], verb: { ...word, frames: [], details: [] } };
 }
 
-/** The term of the act of `text`, the claim's own term: `owuro(z(azozo))` of `isa(azozo,owuro)`, the details of a `be(..)` kept. */
+/**
+ * The term of the act of `text`, the claim's own term: `owuro(z(azozo))` of `isa(azozo,owuro)`, the details of a `be(..)`
+ * kept. {@link actUnderWay} lets through a doer and one kind only, so `Translator.claim` writes them first, in that order.
+ */
 function actTerm(text: string): string {
   const { name: functor, args } = splitAtom(text);
-  const [doer, state] = [ROLE.subject, ROLE.adjective].map((r) => memberText("form.roleLetter", r));
-  const own = args.find((a) => splitAtom(a).name === state);
-  const kind = functor === "isa" ? args[1] : own && splitAtom(own).args[0];
-  invariant(kind, `translate-under-way: a verbless claim's term with no kind: ${text}`);
-  const rest = functor === "isa" ? [`${doer}(${args[0]})`] : args.filter((a) => a !== own);
-  return name(kind) === kind ? `${kind}(${rest.join(",")})` : `act(${[kind, ...rest].join(",")})`;
+  const [doer, state, ...details] = args;
+  const plain = functor === "isa";
+  const kind = plain ? state : state && splitAtom(state).args[0];
+  invariant(doer && kind, `translate-under-way: a verbless claim's term with no doer or no kind: ${text}`);
+  const rest = [plain ? `${memberText("form.roleLetter", ROLE.subject)}(${doer})` : doer, ...details].join(",");
+  return name(kind) === kind ? `${kind}(${rest})` : `act(${kind},${rest})`;
 }
 
 export const UNDER_WAY_TITLE = "Under way (row 102): whoever is in the middle of an event does it.";
