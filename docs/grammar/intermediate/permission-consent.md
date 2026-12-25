@@ -17,7 +17,7 @@ Sections named by data:
 - #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 23 grammar row cites (src/grammar/)
 - #permission: 2 rejections, 14 grammar row cites (src/grammar/)
 - #consent: 19 grammar row cites (src/grammar/)
-- #say-reach: 1 pair-table rule, 31 grammar row cites (src/grammar/)
+- #say-reach: 1 pair-table rule, 34 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- permission-consent.md
