@@ -14557,3 +14557,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /truth-check -- [^;&|]*--rows/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-223 Ask the truth check a chosen set of pairs with --sentences
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `80a30b90b`, `tips-from_solver-truth-rest.md` #4
+- **Cause:** `truth-check -- --rows` leaves the pairs out, so `solver-truth-rest` P4 wrote `pairsrun.ts`, `pairs.sh` and `grouppairs.ts` and copied them to each P5 leaf, and six subagents ran `grouppairs.ts` 35 times (medium confidence)
+- **Change:** `scripts/truth-check.ts` (`--sentences FILE`), `scripts/lib/truth-check-run.ts`, `scripts/lib/truth-check-run.test.ts`, `docs/meta/solver.md`, `scripts/lib/test-doc-reads.json`
+- **Expected:** part of about 150k weighted tokens per run that fixes the solver's answers after pairs; the runs lost to a throw stay with the user
+- **Watch:** sessions that check chosen pairs after a solver change: whether they use `--sentences` or still write a script of their own
+- **Harm:** a run of chosen pairs taken for the full check, or kept answers lost from `tmp/cache/truth-check.json`
+- **Probe:** `bash /truth-check -- [^;&|]*--sentences/` or `bash /scratch\/pairs(?:run\.ts|\.sh)/`
+- **Status:** trial
+- **Runs:**
