@@ -184319,5 +184319,305 @@
       "id": "lint-ageben-seed-lookahead",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-25T07:44:56.799Z",
+    "by": "runner",
+    "command": {
+      "id": "lint-ageben-seed-lookahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9318,
+    "subject": {
+      "id": "lint-ageben-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T07:44:58.373Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T07:44:58.360Z",
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "taken-up"
+    },
+    "seq": 9319,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T07:44:59.212Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9320,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T07:44:59.257Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "run-started"
+    },
+    "seq": 9321,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:22.170Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "phase-started"
+    },
+    "seq": 9322,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:23.673Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.3
+      },
+      "finished": "1",
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 45
+        },
+        "cells": {
+          "opus/session": 1.3
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.3
+      }
+    },
+    "seq": 9323,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:23.894Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "finishing"
+    },
+    "seq": 9324,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:23.932Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:02:23.918Z",
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "step-begun",
+      "main": "ca7c4d9d8965f0fdb9ebe3f7d068ce6045c9c401",
+      "step": "retro",
+      "tip": "f57575acc57f5b634cde5b7cd27f40fa53f5cbec"
+    },
+    "seq": 9325,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:23.990Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 9326,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:24.022Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:02:24.009Z",
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "step-begun",
+      "main": "ca7c4d9d8965f0fdb9ebe3f7d068ce6045c9c401",
+      "step": "rebase",
+      "tip": "f57575acc57f5b634cde5b7cd27f40fa53f5cbec"
+    },
+    "seq": 9327,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:24.173Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:02:24.160Z",
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "step-begun",
+      "main": "ca7c4d9d8965f0fdb9ebe3f7d068ce6045c9c401",
+      "step": "merge",
+      "tip": "284c175edba4430c900230bf91ffa4939f54c6dd"
+    },
+    "seq": 9328,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:24.402Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:02:24.388Z",
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "step-begun",
+      "main": "8ce313e4fe3c29ba6a20b3bb2a3ab3cabb3af90c",
+      "step": "fold",
+      "tip": "284c175edba4430c900230bf91ffa4939f54c6dd"
+    },
+    "seq": 9329,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:24.867Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T08:02:24.853Z",
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "step-begun",
+      "main": "8ce313e4fe3c29ba6a20b3bb2a3ab3cabb3af90c",
+      "step": "cleanup",
+      "tip": "284c175edba4430c900230bf91ffa4939f54c6dd"
+    },
+    "seq": 9330,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T08:02:25.345Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 6,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 43,
+            "moved": 0,
+            "removed": 7
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 20,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 65,
+        "lines_modified": 13,
+        "lines_removed": 14
+      },
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "done"
+    },
+    "seq": 9331,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
   }
 ]
