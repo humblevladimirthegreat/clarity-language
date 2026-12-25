@@ -30,7 +30,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 47 grammar row cites (src/grammar/)
+- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 46 grammar row cites (src/grammar/)
 - #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 30 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #fence-nesting: 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -141,7 +141,7 @@ When an adjective or extra noun is meant for the whole list (*both challenging*,
 
 In the second one you can also put the adjective before its noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}: `glamahum zodozel zogozel zal`. More items of the same role go *before* the join, not after it. A bird added to the first list gives `zodozel zogozel zebezel zal gamahum`, and all three animals are challenging.
 
-A hook and its `/b/` noun can belong to one item the same way. The hook here is `om` *used by*, which goes right after a noun and has the user as its `/b/` noun (English *'s*). Put the two right after the item, before the join word. In this sentence the `/b/` noun is a resume, a pronoun that points back to Azozon, so the list is *Azozon and his dog*:
+A hook and its `/b/` noun can belong to the last item alone in the same way. The hook here is `om` *used by*, which goes right after a noun and has the user as its `/b/` noun (English *'s*). Put the two right after the item, before the join word. In this sentence the `/b/` noun is a resume, a pronoun that points back to Azozon, so the list is *Azozon and his dog*:
 
 > `zazozon zodozel om blazozor zal vowurol.`
 >

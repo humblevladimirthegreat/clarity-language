@@ -33,10 +33,7 @@ export function sentenceLines(sentence: PageSentence, own: readonly FiledClaim[]
 
 /** What `--check` says of the stamps: one line for each sentence or group nobody has compared as it stands, and for each stamp of one that is gone. */
 export function stampLines(claims: readonly FiledClaim[]): string[] {
-  const stamps = readStamps();
-  // Until every claim of the trial is on groups and compared (claims-match-sentences C5), the file holds no line.
-  if (stamps.length === 0) return [];
-  const { unconfirmed, stale } = stampState(comparedNow(claims), stamps);
+  const { unconfirmed, stale } = stampState(comparedNow(claims), readStamps());
   return [...unconfirmed.map(({ of, says }) => `${of}: "${says}…" is not compared as it stands`), ...stale.map(({ of, says }) => `${of}: the stamp of "${says}…" is of what is no longer there`)];
 }
 

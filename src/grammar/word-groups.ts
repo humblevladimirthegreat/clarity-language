@@ -58,8 +58,8 @@ export const WORD_GROUPS = {
   sayWord: { phrases: ["say word", "say words", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
 
   // ---- open roots with a closed job ----
-  stance: { phrases: ["stance", "stances"], places: ["stance"], pick: { notEndings: ["nameInstance"], family: ["content", "x", "number"] } },
-  fixedStance: { phrases: ["`/th/` stance", "`/th/` stances"], places: ["stance"], pick: { overlayKind: ["evidential", "plan", "want", "decision", "clause_hinge", "notional", "residue", "former_climate", "mirative", "attempt", "stimulus", "identity", "phasal", "may"] } },
+  stance: { phrases: ["stance", "stances"], places: ["stance"], pick: { notEndings: ["nameInstance"], family: ["content", "x", "number", "joinMarker"] } },
+  fixedStance: { phrases: ["`/th/` stance", "`/th/` stances"], places: ["stance"], pick: { overlayKind: ["evidential", "plan", "want", "decision", "clause_hinge", "notional", "residue", "former_climate", "mirative", "attempt", "stimulus", "identity", "phasal", "cause", "may"] } },
   channel: { phrases: ["channel", "channels", "comment of yours"], places: ["stance"], pick: { set: "overlay.evidential" } },
   plan: { phrases: ["plan", "plans"], places: ["stance"], pick: { set: "overlay.plan" } },
   want: { phrases: ["want", "wants"], places: ["stance"], pick: { set: "overlay.want" } },
@@ -68,8 +68,8 @@ export const WORD_GROUPS = {
   timeHinge: { phrases: ["time hinge", "time hinges"], places: ["adverb", "adjective"], pick: { set: "overlay.clauseHinge", roots: ["until", "by", "before", "after", "while"] } },
   closedRoot: {
     phrases: ["closed root", "closed roots"],
-    places: ["adverb", "adjective", "stance", "nextDescriber", "subject", "object", "extraNoun", "verb"],
-    pick: { roots: ["owa", "ewo", "aba", "aho", "ahu", "ala", "aru", "ebe", "ena", "ero", "ewu", "eze", "ohe", "ova", "uno", "uvahu", "oge", "abe", "ana", "eba", "evu", "eyo", "ubo", "uge", "eha", "ela", "ore", "ewe", "avuna", "eda", "egalo", "eraho", "eva", "oho", "uzuru", "oma", "eme", "eyu", "ada", "aha", "ehugo", "obo", "ozowu", "ulo", "uva", "ave", "awu", "elo", "uvu", "ago", "ane", "ara", "oyo", "alo", "uwe", "awa", "aya", "ugohu", "ugoro", "evewo", "aveda"] },
+    places: ["adverb", "adjective", "stance", "nextDescriber", "subject", "object", "extraNoun", "verb", "joiner"],
+    pick: { roots: ["owa", "ewo", "aba", "aho", "ahu", "ala", "aru", "ebe", "ena", "ero", "ewu", "eze", "ohe", "ova", "uno", "uvahu", "oge", "abe", "ana", "eba", "evu", "eyo", "ubo", "uge", "eha", "ela", "ore", "ewe", "avuna", "eda", "egalo", "eraho", "eva", "oho", "uzuru", "oma", "eme", "eyu", "ada", "aha", "ehugo", "obo", "ozowu", "ulo", "uva", "ave", "awu", "elo", "uvu", "ago", "ane", "ara", "oyo", "alo", "oda", "uba", "ego", "oheve", "uwe", "awa", "aya", "eye", "ugohu", "ugoro", "evewo", "aveda"] },
   },
   hinge: { phrases: ["hinge", "hinges"], places: ["stance", "adverb", "adjective", "nextDescriber"], pick: { set: "overlay.clauseHinge" } },
   relationRoot: { phrases: ["relation root", "relation roots"], places: ["adverb", "adjective"], pick: { overlayKind: ["locative", "likeness", "exchange", "proxy"] } },
@@ -79,9 +79,10 @@ export const WORD_GROUPS = {
   degreeWord: {
     phrases: ["degree word", "degree words"],
     places: ["nextDescriber"],
-    pick: { roots: ["ameze", "adowe", "elaze", "ohala", "uhura", "aburo"], reading: ["ordinary"], endings: ["concrete", "abstract"], plural: false },
-    // Each is one fixed word (`wamezem`, `wohalal`); very-and-slightly.md sets `haburom`, on the verb, apart.
-    except: [{ roots: ["ameze", "adowe", "elaze", "uhura", "aburo"], endings: ["concrete"] }, { root: "ohala", endings: ["abstract"] }],
+    pick: { roots: ["ameze", "adowe", "elaze", "ohala", "uhura", "aburo", "eme"], reading: ["ordinary"], endings: ["concrete", "abstract"], plural: false },
+    // Each is one fixed word (`wamezem`, `wohalal`); very-and-slightly.md sets `haburom`, on the verb, apart. `wemem` grades like
+    // them (mood-on-one-adjective.md).
+    except: [{ roots: ["ameze", "adowe", "elaze", "uhura", "aburo", "eme"], endings: ["concrete"] }, { root: "ohala", endings: ["abstract"] }],
   },
   arrowRoot: { phrases: ["arrow root", "arrow roots"], places: ["adverb", "adjective"], pick: { family: ["content"], roots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho"] } },
   feelingRoot: {
@@ -98,7 +99,7 @@ export const WORD_GROUPS = {
   roleCompound: { phrases: ["role compound", "role compounds"], places: ["subject", "object", "extraNoun", "hosted", "adjective", "adverb", "act", "joiner"], pick: { family: ["x"], reading: ["ordinary"], part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] } },
   labelReachWord: { phrases: ["label reach word", "label reach words", "root, a vowel"], places: ["adjective", "subject", "object", "extraNoun", "hosted", "verb", "adverb"], pick: { reading: ["ordinary"], stanceVowel: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   lateral: { phrases: ["viewpoint lateral", "viewpoint laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted"], pick: { seam: "th", leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho", "abuho", "oduho"] }, except: [{ landmark: true }] },
-  compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }] },
+  compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act"], pick: { family: ["content"], endings: ["nameInstance"] } },
   abilityWord: { phrases: ["ability word", "ability words", "word about the whole claim"], places: ["verb", "adjective", "adverb", "nextDescriber"], pick: { reading: ["ability"] } },
   prefixedWord: { phrases: ["numeric prefix", "numeric prefixes"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "adverb", "nextDescriber", "stance", "act", "joiner"], pick: { family: ["x"], body: {} } },
