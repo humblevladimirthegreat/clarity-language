@@ -10534,7 +10534,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that run both `engine-diff -- --diff` and `sweep -- --diff`: whether the sweep starts first in the background and is collected with `sweep -- --wait`, or is still chained after the engine diff
 - **Harm:** a sweep started that the story did not need, an edit made while it reads the tree, or a turn ended before its result is collected
 - **Probe:** `bash /sweep -- --diff/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
