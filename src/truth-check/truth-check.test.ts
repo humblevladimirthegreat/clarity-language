@@ -14,7 +14,7 @@ import { casesOf, checkRules, compare, foundText } from "./compare.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { FACTS } from "./facts.js";
 import { lineFindings, truthFindings } from "./row-check.js";
-import { FIRST_SEATS, fillPattern, questionSeats, type FiledRule } from "./rules.js";
+import { FIRST_SEATS, fillPattern, questionSeats, type FiledRule, ruleProblems } from "./rules.js";
 import type { Truth, TruthRule } from "./truth.js";
 import { rightAnswer } from "./world.js";
 
@@ -101,6 +101,9 @@ test("the right answer counts the ways things may be, an earlier time, amounts, 
   assert.deepEqual([answer({ does: "P", who: "A", to: "B" }, AP), answer(AP, { does: "P", who: "A", to: "B" })], ["yes", "unknown"]);
   const says = (who: "A" | "B", claim: Truth): Truth => ({ fact: "says", who, claim });
   assert.deepEqual([answer(says("A", BP), BP), answer(says("A", BP), says("B", AP), { A: 1, B: 0, P: 0 }), answer(says("A", BP), says("A", BQ))], ["unknown", "yes", "unknown"]);
+  // To say something is an act, so whoever does one act alone says nothing; a view is none.
+  const onlyP: Truth = { all: [AP, { every: "Y", of: "acts", but: ["P"], holds: { not: { does: "Y", who: "A" } } }] };
+  assert.deepEqual([answer(onlyP, says("A", BP)), answer(says("A", BP), onlyP), answer(onlyP, { fact: "holds", who: "A", claim: BP })], ["no", "no", "unknown"]);
   assert.ok(Object.values(FACTS).every((fact) => fact.says && fact.of.length));
 });
 
@@ -130,6 +133,15 @@ test("a question asks of the members the statement names, and of one of each it 
   assert.deepEqual(asked("zual {K} {P}.", "zual {P}."), ["zual gebayol vowurol.", "zual gebayol vozuyel."]);
   // A text of two sentences is said, never asked.
   assert.deepEqual(casesOf(PLAIN, [filed("{A} {P}. el {B} {P}.", BP)]), []);
+});
+
+test("a question asks what its rule says it asks, where that is not all the sentence claims", () => {
+  const surprise: Truth = { fact: "unexpected", claim: AP };
+  const rule = (asks?: Truth): FiledRule => ({ ...PLAIN, rule: { cite, says: "{A} {P} themem.", truth: { all: [AP, surprise] }, ...(asks ? { asks: { cite, truth: asks } } : {}) } });
+  assert.deepEqual([rule(), rule(AP)].map((question) => casesOf(PLAIN, [question])[0]!.right.verdict), ["unknown", "yes"]);
+  const problems = (asks: Truth) => ruleProblems(rule(asks).rule, () => undefined);
+  assert.deepEqual([problems(AP), problems(BP), problems({ all: [] })], [[], ["what it asks names B, a gap the pattern lacks"], ["what it asks holds in every world"]]);
+  assert.deepEqual(ruleProblems({ ...rule(AP).rule, says: "yal {A} {P}." }, () => undefined), ["no question is asked of this pattern, so `asks` says nothing"]);
 });
 
 test("no answer is a gap when a part is reported left out, and a difference when none is", () => {

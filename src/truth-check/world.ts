@@ -1,6 +1,7 @@
 // The small worlds of the truth check (docs/meta/solver.md#truth-check): their members, what a truth says of them, and the
 // right answer to a question, by counting. No parser, reader or solver has a part in it.
 import { assertNever, invariant } from "../assert.js";
+import { FACTS } from "./facts.js";
 import { GAPS, type Act, type Gap, type Truth, type VARS, type When, type Who } from "./truth.js";
 
 /** How many people and acts a statement and its question may name between them. */
@@ -209,7 +210,10 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   }
   if ("fact" in truth) {
     const inner = ofPhrase(["who" in truth ? truth.who : undefined, "to" in truth ? truth.to : undefined]);
-    return inner ?? readFact(facts, { named: claimText(truth, seats, bound, here), ...way });
+    if (inner) return inner;
+    const named = readFact(facts, { named: claimText(truth, seats, bound, here), ...way });
+    // Saying and knowing are acts of the person's, so a closed list of acts shuts them out: the last act, which no sentence names, stands for each.
+    return "act" in FACTS[truth.fact] && "who" in truth ? allOf([named, does(person(truth.who), facts.acts - 1, here.plain)]) : named;
   }
   if ("may" in truth) return someOf(WAYS.map((to) => inWay(truth.may, to)));
   if ("if" in truth) return allOf(WAYS.map((to) => someOf([not(inWay(truth.if, to)), inWay(truth.then, to)])));

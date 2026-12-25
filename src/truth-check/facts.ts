@@ -4,7 +4,7 @@
 /** What a named fact may be about: `who` it is of, whom it is `to`, the `claim` it is about, and the claim it goes `from`. */
 export type FactPart = "who" | "to" | "claim" | "from";
 
-/** Each named fact: its parts, and what it says in words. Two rules that name one fact with the same parts claim the same thing. */
+/** Each named fact: its parts, whether it is an act of its person (saying, knowing), and what it says in words. Two rules that name one fact with the same parts claim the same thing. */
 export const FACTS = {
   // Places and members (src/grammar/joins/, src/grammar/hooks/)
   at: { of: ["who"], says: "the person is at the place the sentence names" },
@@ -50,16 +50,16 @@ export const FACTS = {
   lasting: { of: ["claim"], says: "its outcome is still in effect" },
   usual: { of: ["claim"], says: "it was the usual pattern earlier" },
   able: { of: ["who", "claim"], says: "the person is able to" },
-  forNow: { of: ["who", "claim"], says: "how things stand with the person's being able to is only for now" },
+  cantForNow: { of: ["who", "claim"], says: "the person can't right now, though they usually can" },
 
   // What is said and asked (src/grammar/hooks/discourse.ts, src/grammar/dependents/stand-in-vowels.ts, src/grammar/fill-ask.ts)
-  says: { of: ["who", "claim"], says: "the person says that it is so" },
-  knowsWhether: { of: ["who", "claim"], says: "the person knows whether it is so" },
-  knowsWho: { of: ["who", "claim"], says: "the person knows who it is that makes the claim so" },
-  states: { of: ["who", "claim"], says: "the person makes the statement that it is so" },
-  denies: { of: ["who", "claim"], says: "the person says that it is false" },
-  orders: { of: ["who", "claim"], says: "the person orders that it be so" },
-  seesStatement: { of: ["who", "claim"], says: "the person sees a statement that it is so" },
+  says: { of: ["who", "claim"], act: true, says: "the person says that it is so" },
+  knowsWhether: { of: ["who", "claim"], act: true, says: "the person knows whether it is so" },
+  knowsWho: { of: ["who", "claim"], act: true, says: "the person knows who it is that makes the claim so" },
+  states: { of: ["who", "claim"], act: true, says: "the person makes the statement that it is so" },
+  denies: { of: ["who", "claim"], act: true, says: "the person says that it is false" },
+  orders: { of: ["who", "claim"], act: true, says: "the person orders that it be so" },
+  seesStatement: { of: ["who", "claim"], act: true, says: "the person sees a statement that it is so" },
 
   // Parts, amounts and names (src/grammar/pronouns/, src/grammar/roles/, src/grammar/numbers/, src/grammar/compounds.ts)
   inTurn: { of: ["who", "to", "claim"], says: "in what the claim says, the one comes before the other, in time or in a line" },
@@ -75,6 +75,6 @@ export const FACTS = {
   barely: { of: ["claim"], says: "it clears the mark by a hair" },
   almost: { of: ["claim"], says: "it falls short of the mark by a hair" },
   thisOnce: { of: ["claim"], says: "the claim is of this one stretch of doing" },
-} as const satisfies Record<string, { of: readonly FactPart[]; says: string }>;
+} as const satisfies Record<string, { of: readonly FactPart[]; act?: true; says: string }>;
 
 export type FactName = keyof typeof FACTS;

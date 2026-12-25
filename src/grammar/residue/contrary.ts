@@ -44,9 +44,9 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} {P} uom thagom.", truth: { all: [{ does: "P", who: "A" }, { fact: "againstPlan", claim: { does: "P", who: "A" } }] }, cite: { anchor: "contrary-to.md#contrary-to-stance", quote: "The second claims the walk: Azozon walks anyway." } },
-        { says: "{A} {P} uom thebam.", truth: { all: [{ does: "P", who: "A" }, { fact: "againstReport", claim: { does: "P", who: "A" } }] }, cite: { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." } },
-        { says: "{A} {P} uom theyom blarl {A} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }, { fact: "againstClues", claim: { does: "P", who: "A" } }] }, cite: { anchor: "contrary-to.md#channel-zone", quote: "Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on, as in an [evidence clause](/evidentiality#evidence-clause):" } },
+        { says: "{A} {P} uom thagom.", truth: { all: [{ does: "P", who: "A" }, { fact: "againstPlan", claim: { does: "P", who: "A" } }] }, asks: { truth: { does: "P", who: "A" }, cite: { anchor: "contrary-to.md#contrary-to", quote: "The question asks only whether the event happens, not anything about your plan." } }, cite: { anchor: "contrary-to.md#contrary-to-stance", quote: "The second claims the walk: Azozon walks anyway." } },
+        { says: "{A} {P} uom thebam.", truth: { all: [{ does: "P", who: "A" }, { fact: "againstReport", claim: { does: "P", who: "A" } }] }, asks: { truth: { does: "P", who: "A" }, cite: { anchor: "contrary-to.md#contrary-to", quote: "In a question, `uom` and its stance stay yours and outside what is asked, as a [speaker attitude](/feelings#speaker-attitude) does." } }, cite: { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." } },
+        { says: "{A} {P} uom theyom blarl {A} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }, { fact: "againstClues", claim: { does: "P", who: "A" } }] }, asks: { truth: { does: "P", who: "A" }, cite: { anchor: "contrary-to.md#contrary-to", quote: "In a question, `uom` and its stance stay yours and outside what is asked, as a [speaker attitude](/feelings#speaker-attitude) does." } }, cite: { anchor: "contrary-to.md#channel-zone", quote: "Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on, as in an [evidence clause](/evidentiality#evidence-clause):" } },
       ],
       status: "allowed",
       cite: [
@@ -212,7 +212,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} {P} themem.", truth: { all: [{ does: "P", who: "A" }, { fact: "unexpected", claim: { does: "P", who: "A" } }] }, cite: { anchor: "mirative.md#mirative", quote: "Add it to the plain `zalazun vudurul.`, *Alazun left*, and you also say the leaving was news you didn't expect." } },
+        { says: "{A} {P} themem.", truth: { all: [{ does: "P", who: "A" }, { fact: "unexpected", claim: { does: "P", who: "A" } }] }, asks: { truth: { does: "P", who: "A" }, cite: { anchor: "mirative.md#mirative", quote: "It's one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim." } }, cite: { anchor: "mirative.md#mirative", quote: "Add it to the plain `zalazun vudurul.`, *Alazun left*, and you also say the leaving was news you didn't expect." } },
       ],
       status: "allowed",
       cite: [

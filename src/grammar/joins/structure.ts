@@ -456,14 +456,18 @@ export const grammar = {
           program: "Row 2 with a verb: `holds(neg(T[item])) :- on(Id).` per listed item (`zalazun dobodel duel vagedal.`); the outside item that holds adds no rule, as open `aem`. Marks the frame used. With no verb, a fragment ([the edge](#the-edge))",
         },
       },
+      truth: [
+        { says: "{A} zuel {P}.", truth: { not: { does: "P", who: "A" } }, cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "`ue` also rules the listed items out, while `ua` says nothing about them: after *anything but tea and coffee*, neither tea nor coffee will do." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#invert-u-stacks", quote: "**`ue`** offers everything outside the list" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "`ue` also rules the listed items out, while `ua` says nothing about them: after *anything but tea and coffee*, neither tea nor coffee will do." },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` and `ue` both set the listed items aside. `ua` then takes all the rest, and `ue` offers the rest as a free choice" },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "As two-vowel joins, these three stacks don't take `-r` ([endings on a join](/joins#join-endings))." },
       ],
       agentText: [
-        { anchor: "rank-joins.md#invert-u-stacks", says: "`ua`{data-form=parser.JOIN_SERIES.everythingBut} (invert add) = *everything but* the listed (`zedudal zogudal zual`); `ue`{data-form=parser.JOIN_SERIES.anythingBut} (invert menu) = *anything but* the listed, a free choice outside the list (`zedudal zogudal zuel`); `uo`{data-form=parser.JOIN_SERIES.rankLess} (invert rank) = the ranking reversed, *A after B after C*, last first (`zazozon zalazun zahelan zuol`; with `zol` the first name ranks highest).", name: "invert-add-everything" },
+        { anchor: "rank-joins.md#invert-u-stacks", says: "`ua`{data-form=parser.JOIN_SERIES.everythingBut} (invert add) = *everything but* the listed (`zedudal zogudal zual`); `ue`{data-form=parser.JOIN_SERIES.anythingBut} (invert menu) = *anything but* the listed, a free choice outside the list, the listed items ruled out (`zedudal zogudal zuel`); `uo`{data-form=parser.JOIN_SERIES.rankLess} (invert rank) = the ranking reversed, *A after B after C*, last first (`zazozon zalazun zahelan zuol`; with `zol` the first name ranks highest).", name: "invert-add-everything" },
         { anchor: "rank-joins.md#invert-u-stacks", says: "Endings: *optional* = plain `…em` only; on `ue`{data-form=parser.JOIN_SERIES.anythingBut}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open (`zedudal zogudal zuem`).", name: "endings-optional-plain" },
         { anchor: "rank-joins.md#invert-u-stacks", says: "As two-vowel joins, the stacks take no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (joins#join-endings).", name: "as-two-vowel" },
       ],

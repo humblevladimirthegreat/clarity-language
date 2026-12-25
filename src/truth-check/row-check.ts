@@ -14,9 +14,9 @@ export function truthFindings(rules: readonly FiledRule[], parse: (text: string)
     const { file, row, rule } = filed;
     const twin = seen.get(rule.says);
     seen.set(rule.says, filed);
-    const quote = quoteProblem(rule.cite, markdownOf);
+    const quotes = [rule.cite, ...(rule.asks ? [rule.asks.cite] : [])].flatMap((cite) => quoteProblem(cite, markdownOf) ?? []);
     const problems = [
-      ...(quote ? [quote] : []),
+      ...quotes,
       ...(twin ? [`${twin.file} ${twin.row} has a rule for the same pattern`] : []),
       ...ruleProblems(rule, (text) => {
         const outcome = parse(text);

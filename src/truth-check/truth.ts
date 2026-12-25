@@ -62,8 +62,12 @@ export type Truth =
 /**
  * A pattern of sentences (`{A} zul {P}.`), when each is true, and the whole sentences of the page that say so. `line` is the
  * row of the translation table (`TranslationRow.row`) the rule is of, on a grammar row whose `solve` gives more than one.
+ * `asks` is what the sentence asks as a question, with the page sentence that says so, where that is not all it claims.
  */
-export type TruthRule = { cite: Cite; says: string; truth: Truth; line?: number };
+export type TruthRule = { cite: Cite; says: string; truth: Truth; asks?: { cite: Cite; truth: Truth }; line?: number };
+
+/** What a rule's sentence asks as a question: all it claims, unless a page says otherwise. */
+export const askedTruth = ({ truth, asks }: TruthRule): Truth => asks?.truth ?? truth;
 
 /** Why a row of the translation table has no truth rule: what about it is not true or false of a small world, never that the rule is hard to write. `line` is as on a {@link TruthRule}. */
 export type NoTruth = { why: string; line?: number };

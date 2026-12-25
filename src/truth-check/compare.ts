@@ -2,6 +2,7 @@
 // each by counting, and where the solver's answer differs. It is given the solver as a function (`Ask`, ask.ts) and
 // imports nothing of it.
 import { FIRST_SEATS, TIME_WORD, actWord, fillPattern, isAsked, kindWord, personWord, questionSeats, type FiledRule } from "./rules.js";
+import { askedTruth } from "./truth.js";
 import { EARLIER, NAMED_TIME, rightAnswer, type Fact, type RightAnswer, type World } from "./world.js";
 
 /** An answer to a question after a statement; `clash` is a statement no world makes true. */
@@ -23,7 +24,7 @@ export function casesOf(statement: FiledRule, questions: readonly FiledRule[]): 
       question,
       said: fillPattern(said, FIRST_SEATS),
       asked: fillPattern(question.rule.says, seats),
-      right: rightAnswer({ truth: statement.rule.truth, seats: FIRST_SEATS }, { truth: question.rule.truth, seats }),
+      right: rightAnswer({ truth: statement.rule.truth, seats: FIRST_SEATS }, { truth: askedTruth(question.rule), seats }),
     })),
   );
 }
