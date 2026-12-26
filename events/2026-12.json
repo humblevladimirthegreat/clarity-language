@@ -193157,5 +193157,429 @@
       "id": "row-quotes-whole",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T04:36:47.285Z",
+    "by": "runner",
+    "command": {
+      "id": "row-quotes-whole",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9727,
+    "subject": {
+      "id": "row-quotes-whole",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T04:36:49.890Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-26T04:36:49.869Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 66,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 9728,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T04:36:50.697Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T04:36:50.678Z",
+      "id": "full-check-command",
+      "kind": "taken-up"
+    },
+    "seq": 9729,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T04:36:50.894Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T04:36:50.881Z",
+      "id": "solver-verb-senses",
+      "kind": "taken-up"
+    },
+    "seq": 9730,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T04:36:52.640Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-command",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9731,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T04:36:52.714Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-verb-senses",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9732,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T04:36:52.735Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-command",
+      "kind": "run-started"
+    },
+    "seq": 9733,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T04:36:52.769Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-verb-senses",
+      "kind": "run-started"
+    },
+    "seq": 9734,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:10:38.403Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-command",
+      "kind": "phase-started"
+    },
+    "seq": 9735,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:10:48.066Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.03
+      },
+      "finished": "1",
+      "id": "full-check-command",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "cells": {
+          "opus/session": 5.03
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.03
+      }
+    },
+    "seq": 9736,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:11:35.704Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-verb-senses",
+      "kind": "phase-started"
+    },
+    "seq": 9737,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:11:37.270Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.77
+      },
+      "finished": "1",
+      "id": "solver-verb-senses",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "cells": {
+          "opus/session": 4.77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.77
+      }
+    },
+    "seq": 9738,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:11:37.475Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-verb-senses",
+      "kind": "finishing"
+    },
+    "seq": 9739,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:11:37.516Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T05:11:37.502Z",
+      "id": "solver-verb-senses",
+      "kind": "step-begun",
+      "main": "813860d684f2bffe95e0d69050426f1cdded0202",
+      "step": "retro",
+      "tip": "20901119d44e9424b8554ea71c6f678b1d7e675c"
+    },
+    "seq": 9740,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:14:52.442Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-verb-senses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "cells": {
+          "opus/session": 1.35
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.35
+      }
+    },
+    "seq": 9741,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:14:52.479Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T05:14:52.464Z",
+      "id": "solver-verb-senses",
+      "kind": "step-begun",
+      "main": "813860d684f2bffe95e0d69050426f1cdded0202",
+      "step": "rebase",
+      "tip": "26b1b8194cd613185f2a6fb63d28b2cdf4cbfc9d"
+    },
+    "seq": 9742,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:14:52.642Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T05:14:52.627Z",
+      "id": "solver-verb-senses",
+      "kind": "step-begun",
+      "main": "813860d684f2bffe95e0d69050426f1cdded0202",
+      "step": "merge",
+      "tip": "d0baad1eb5d254bca3611f363b5a3a7120a9f33d"
+    },
+    "seq": 9743,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:14:52.863Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T05:14:52.845Z",
+      "id": "solver-verb-senses",
+      "kind": "step-begun",
+      "main": "1a89bcee3e975ea7e1a9dff6042ecf35e4f67274",
+      "step": "fold",
+      "tip": "d0baad1eb5d254bca3611f363b5a3a7120a9f33d"
+    },
+    "seq": 9744,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:14:53.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T05:14:53.400Z",
+      "id": "solver-verb-senses",
+      "kind": "step-begun",
+      "main": "1a89bcee3e975ea7e1a9dff6042ecf35e4f67274",
+      "step": "cleanup",
+      "tip": "d0baad1eb5d254bca3611f363b5a3a7120a9f33d"
+    },
+    "seq": 9745,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T05:14:53.917Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 22,
+        "lines": {
+          "backlog": {
+            "added": 156,
+            "moved": 0,
+            "removed": 3
+          },
+          "code": {
+            "added": 93,
+            "moved": 0,
+            "removed": 27
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 102,
+            "moved": 0,
+            "removed": 27
+          }
+        },
+        "lines_added": 366,
+        "lines_modified": 60,
+        "lines_removed": 60
+      },
+      "id": "solver-verb-senses",
+      "kind": "done"
+    },
+    "seq": 9746,
+    "subject": {
+      "id": "solver-verb-senses",
+      "kind": "story"
+    }
   }
 ]
