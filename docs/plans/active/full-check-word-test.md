@@ -1,29 +1,36 @@
-**Status:** IN PROGRESS, 2026-12-26, phase 1 (preflight).
+**Status:** IN PROGRESS, 2026-12-26, phase 1 (landing).
 
-**Landable cut:** none (no cluster is built yet).
+**Landable cut:** C1: D1, D2, D3, D4, D5 and D6 hold through it.
 
 ## Work map
 
-- D1 (the same lines with one process and with four, on `main`'s examples and on a tree with a harmless entry taken out and an idle one put in): C1, open.
-- D2 (a test: an unnoticed word of any fork is reported; a fork that throws fails the run and stops the others): C1, open.
-- D3 (the build's job runs with the split, and a change to the fork's code runs it): C1, open.
-- D4 (the job's time alone and the build's peak with nothing cached, before and after; the job table's comment): C1, open.
-- D5 (`npm test` passes): C1, open.
-- D6 (`npm run verify -- --since origin/main` passes): C1, open.
+- D1 (the same lines with one process and with four): C1, holds.
+- D2 (a test of an unnoticed word in any fork, and of a fork that throws): C1, holds.
+- D3 (the build's job runs with the split, and its key holds the fork's code): C1, holds.
+- D4 (time and peak memory, before and after; the job table's comment): C1, holds.
+- D5 (`npm test` passes): C1, holds.
+- D6 (`npm run verify -- --since origin/main` passes): C1, holds.
 
-- C1 (D1, D2, D3, D4, D5, D6): landable. Size about 30k.
+- C1 (D1, D2, D3, D4, D5, D6): landable.
 
 ## Done items that hold
 
-None yet.
+- D1: `cmp` of the output with `--jobs 1` and `--jobs 4`, on the tree as it is (0 failures, the output of the code before the story too) and with a harmless entry taken out and an idle one put in (41 failures, 42 lines).
+- D2: `scripts/lib/word-test-shard.test.ts` (any share's word, in order; a share that fails) and `scripts/lib/shares.test.ts` (a real fork that throws stops the other). Ending one fork of a real run by hand: exit 1, no fork left.
+- D3: `scripts/lib/build-jobs.ts` (`--jobs 4`), `scripts/lib/build-job-cache.test.ts` (the entry imports the file it forks), and the job recorded again.
+- D4: the numbers under **Facts**.
+- D5, D6: the phase's full `verify`, with no cache.
 
 ## Closed files
 
-None yet.
+- `scripts/word-test.ts`, `src/interpret/word-test.ts`, `scripts/lib/word-test-shard.ts`, `scripts/lib/word-test-shard.test.ts`
+- `scripts/lib/shares.ts`, `scripts/lib/shares.test.ts`, `scripts/lib/truth-check-shard.ts`, `scripts/lib/engine-diff-shard.ts`, `scripts/lib/forms-drill-shard.ts`
+- `scripts/lib/build-jobs.ts`, `scripts/lib/build-jobs.test.ts`, `scripts/lib/build-job-cache.test.ts`
+- `docs/meta/solver.md`, `docs/meta/test-caches.md`
 
 ## Clusters left
 
-1. C1 (D1, D2, D3, D4, D5, D6): `src/interpret/word-test.ts` (one sentence's changes apart from the whole run), `src/interpret/word-test.test.ts`, `scripts/word-test.ts` (`--jobs N`), new `scripts/lib/word-test-shard.ts` (the fork's entry and the split) with its test, new `scripts/lib/fork-job.ts` (one fork's job, stopped with the others; `childExecArgv` moves there) with its test, `scripts/lib/truth-check-shard.ts`, `scripts/truth-check.ts` and `scripts/solver-laws.ts` (its callers), `scripts/lib/engine-diff-shard.ts`, `scripts/lib/engine-diff-shard.test.ts`, `scripts/lib/forms-drill-shard.ts`, `scripts/lib/build-jobs.ts`, `scripts/lib/build-job-cache.test.ts`, `scripts/lib/build-job-reads.json` (`npm run build-job-reads -- --write "word test"`), `scripts/lib/test-doc-reads.json`, `docs/meta/solver.md`, `docs/backlog/follow-ups.md` (the item on a truth-check share that throws).
+None.
 
 ## Open files
 
@@ -31,9 +38,12 @@ None.
 
 ## Facts
 
-- Before, alone, on a machine with another story under way: 52.6 s, peak 1,990 MB, one process. 2,679 sentences, 75,636 changes tried, 1,545 unnoticed, 0 failures.
-- `corpusParse` (`src/parse/corpus-parse.ts`) keeps every parse for the life of the process, and `runWordTest` parses each changed sentence through it.
+- **The job alone,** on a machine with other work under way (load 4 to 11): before 52.6, 41.4 and 35.3 s (the last two with the old parse cache put back); now with one process 31.7, 52.3 and 31.0 s; with four 24.3, 34.2 and 22.3 s. Its own peak: 1,990 MB before, 1,850 MB with one, 4,400 to 4,800 MB with four. The parent's walk is about 15 s of it, which no share takes over.
+- **The job in a build with nothing cached:** 91 and 120 s before, 31 and 51 s after.
+- **The build's peak with nothing cached,** as `guardJob` records it (the sum of `RssAnon`): 12,342 MB before, about 11,760 MB after. By stage, sampled from the guard's readings: the jobs before `npm test` 12,431 MB before and 11,759 MB after (the same commit's build without its test job, once each); `npm test` 9,941 MB, which the story does not change. The phase's full `verify` recorded 10,911 MB, but the `claims` job then had its own cache, so it is no fair "after".
+- **Why it waits:** beside the other jobs, four processes took those jobs to 15,710 MB and two to 13,931 MB.
 
 ## Decisions settled
 
-1. **Where the fork code lives.** Autonomous: a module of its own that imports no solver, realizer or engine-diff code, since the build job cache keys the word test on its import closure, and `engine-diff-shard.ts` would put the realizer in it.
+1. **Where the fork code lives.** Autonomous (code shape): `scripts/lib/shares.ts`, which imports nothing of ours, since the build job cache keys the word test on its import closure, and `engine-diff-shard.ts` would put the realizer in it.
+2. **Four processes that wait, not fewer.** Autonomous (code shape): the story's remedy for a higher peak was fewer processes, but two still raised it by 1.5 GB. The job waits for `round-trip variants` instead (`after` in the job table), which lowers the peak and still ends before the solver's claims do.
