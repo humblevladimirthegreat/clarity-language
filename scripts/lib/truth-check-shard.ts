@@ -13,7 +13,7 @@ import { GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { askSolver } from "../../src/truth-check/ask.js";
 import type { Ask, Reply } from "../../src/truth-check/compare.js";
-import { isEverydayPair } from "../../src/truth-check/everyday.js";
+import { everydayQuestions } from "../../src/truth-check/everyday.js";
 import { pairsOf, rowsInTextOrder, type PairSentence } from "../../src/truth-check/pairs.js";
 import { truthRules } from "../../src/truth-check/rules.js";
 import { dealShares, mergeShares } from "./engine-diff-record.js";
@@ -74,9 +74,9 @@ export async function readInShares(texts: Iterable<string>, jobs: number, read: 
   };
 }
 
-/** The everyday pairs of one share, by sentence: pair `i` is of share `i % of`. */
+/** The pairs of one share that are asked anything every day, by sentence: pair `i` is of share `i % of`. */
 export const chooseShare = (sentences: readonly PairSentence[], { solver, at, of }: Choice): string[] =>
-  sentences.filter((pair, i) => i % of === at && isEverydayPair(pair, drawOf(solver))).map(({ said }) => said);
+  sentences.filter((pair, i) => i % of === at && everydayQuestions(pair, drawOf(solver)).length > 0).map(({ said }) => said);
 
 /** The everyday pairs, chosen in `jobs` shares by `choose`, in the order of `sentences`. */
 export async function chooseInShares(sentences: readonly PairSentence[], solver: string, jobs: number, choose: (choice: Choice) => Promise<string[]>): Promise<PairSentence[]> {

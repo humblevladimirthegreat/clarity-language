@@ -11,8 +11,9 @@ import { join } from "node:path";
 import type { GrammarFile } from "../../src/grammar/types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { casesOf, checkCases, type Ask, type Case, type Found, type Reply } from "../../src/truth-check/compare.js";
-import { checkPair, type PairAnswers } from "../../src/truth-check/pair-check.js";
-import { refusalOf, type Pairs } from "../../src/truth-check/pairs.js";
+import type { Draw } from "../../src/truth-check/everyday.js";
+import { checkPair, type PairAnswers, type PairQuestion } from "../../src/truth-check/pair-check.js";
+import { refusalOf, type Pairs, type PairSentence } from "../../src/truth-check/pairs.js";
 import { FILLERS, type FiledRule } from "../../src/truth-check/rules.js";
 import { builtFrom, hash } from "./claims-run.ts";
 
@@ -40,8 +41,8 @@ export function addKept(before: Kept, answers: Kept): Kept {
   return { ...before, ...Object.fromEntries(merged) };
 }
 
-/** A sentence's number in the draw of the everyday pairs: a change to what the solver is built from draws others. */
-export const drawOf = (solver: string) => (said: string): number => parseInt(hash(solver + said).slice(0, 8), 16);
+/** The draw of the everyday questions: a change to what the solver is built from draws others. */
+export const drawOf = (solver: string): Draw => (text) => parseInt(hash(solver + text).slice(0, 8), 16);
 
 /** The kept answers after the sentences `said`, under what the solver is built from now: what a run that asks fewer questions than the full one still keeps of the last run's. */
 export function keptOf(before: Kept, solver: string, said: Iterable<string>): Kept {
@@ -96,8 +97,8 @@ export function pairsSaying(pairs: Pairs, list: string): { pairs: Pairs; unknown
   return { pairs: { ...pairs, sentences }, unknown: [...wanted] };
 }
 
-/** Asks the questions after every pair the parser accepts, the solver only where no answer is kept. */
-export async function runPairs(pairs: Pairs, parse: (text: string) => string | undefined, ask: Ask, solver: string, before: Kept): Promise<PairRun> {
+/** Asks the questions `of` gives after every pair the parser accepts, all of them by default, the solver only where no answer is kept. */
+export async function runPairs(pairs: Pairs, parse: (text: string) => string | undefined, ask: Ask, solver: string, before: Kept, of?: (pair: PairSentence) => readonly PairQuestion[]): Promise<PairRun> {
   const { out, keep } = keeping(ask, solver, before);
   const found: PairAnswers = { differences: [], gaps: [], questions: [] };
   const refused = new Map<string, number>();
@@ -107,7 +108,7 @@ export async function runPairs(pairs: Pairs, parse: (text: string) => string | u
       refused.set(why, (refused.get(why) ?? 0) + 1);
       continue;
     }
-    const { differences, gaps, questions } = await checkPair(pair, keep);
+    const { differences, gaps, questions } = await checkPair(pair, keep, of?.(pair));
     found.differences.push(...differences);
     found.gaps.push(...gaps);
     found.questions.push(...questions);

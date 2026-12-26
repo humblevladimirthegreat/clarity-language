@@ -27,9 +27,9 @@ export const pairText = ({ said, asked, builds, right, world, reply }: PairFound
 const ASKED = "{A} {P}.";
 export const DOES: Truth = { does: "P", who: "A" };
 
-type PairQuestion = { asked: string; seats: Seats; right: Verdict[]; world: World | undefined };
+export type PairQuestion = { asked: string; seats: Seats; right: Verdict[]; world: World | undefined };
 
-/** The questions of each pair already worked out: a run split among processes goes through its pairs twice. */
+/** The questions of each pair already worked out, since a run goes through its pairs more than once. */
 const worked = new WeakMap<PairSentence, PairQuestion[]>();
 
 /** The questions after a sentence, with the right answers: about each member it names, and one of each sort it does not. */
@@ -50,9 +50,8 @@ function questionsAfter({ readings }: PairSentence): PairQuestion[] {
   }));
 }
 
-/** Asks the solver the questions after a sentence and sorts its answers. */
-export async function checkPair(pair: PairSentence, ask: Ask): Promise<PairAnswers & { asked: number }> {
-  const questions = pairQuestions(pair);
+/** Asks the solver questions after a sentence, all of them by default, and sorts its answers. */
+export async function checkPair(pair: PairSentence, ask: Ask, questions: readonly PairQuestion[] = pairQuestions(pair)): Promise<PairAnswers & { asked: number }> {
   const out = { asked: questions.length, differences: [] as PairFound[], gaps: [] as PairFound[], questions: [] as PairFound[] };
   const found: PairFound[] = [];
   for (const { asked, right, world } of questions) found.push({ said: pair.said, asked, builds: pair.builds, right, world, reply: await ask(pair.said, asked) });

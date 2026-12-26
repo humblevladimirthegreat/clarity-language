@@ -13,7 +13,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { askSolver } from "../src/truth-check/ask.js";
 import { foundText, type Ask, type Found } from "../src/truth-check/compare.js";
-import { isEverydayCase, isEverydayPair, SAMPLED } from "../src/truth-check/everyday.js";
+import { everydayCases, everydayPairs, everydayQuestions } from "../src/truth-check/everyday.js";
 import { KNOWN, againstKnown } from "../src/truth-check/known.js";
 import { pairQuestions, pairText, type PairFound } from "../src/truth-check/pair-check.js";
 import { pairsOf, rowsInTextOrder, textsOf } from "../src/truth-check/pairs.js";
@@ -36,16 +36,17 @@ const cli = defineCli({
     "worked out by counting small worlds. Prints each difference that src/truth-check/known.ts does not mark (the statement,\n" +
     "the question, both answers, a world that shows it). Then does the same for pairs of rules, one inside the other or one\n" +
     "sentence after the other; an answer that turns on a reach rule no page settles is a question, listed in the log and never a\n" +
-    "failure. It asks the questions that show nearly every fault, about a third of them all. With --full it asks them all, and\n" +
-    "prints each mark that has come right or whose number of cases changed.\n" +
+    "failure. It asks about 20,000 questions, those that showed most faults of older solvers. With --full it asks all 586,000,\n" +
+    "and prints each mark that has come right or whose number of cases changed: never pass it in a story that is not about\n" +
+    "running it.\n" +
     `${tmpRel("logs", ...LOG)} has the known differences and the gaps too. Asks the solver only what\n` +
     `${ANSWERS_FILE} does not hold. Exits 1 on a new difference or a mark to change.`,
   flags: {
-    full: { type: "boolean", help: "every question and every pair, and the marks of known.ts; three times as long" },
+    full: { type: "boolean", help: "every question and every pair, and the marks of known.ts: only for work whose job is to run it (docs/meta/solver.md#truth-run)" },
     "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
     rows: { type: "string", value: "ID", gathers: true, help: "only the questions that say or ask a rule of these grammar rows, and no pairs; the marks of known.ts are not checked" },
     sentences: { type: "string", value: "FILE", path: true, help: "only the pairs whose sentence FILE lists, one a line, and no rule alone; the marks of known.ts are not checked" },
-    jobs: { type: "string", value: "N", default: "1", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many processes ask the solver; the log and the kept answers are the same" },
+    jobs: { type: "string", value: "N", default: "4", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many processes ask the solver; the log and the kept answers are the same, and each holds about 0.7 GB" },
   },
 });
 
@@ -69,11 +70,12 @@ async function main(): Promise<number> {
   const some = rows.length > 0 || listed !== undefined;
   const everyday = !some && !flags.full;
   const jobs = Number(flags.jobs);
-  const everydayPairs = async () =>
-    jobs > 1 ? await chooseInShares(allPairs.sentences, solver, jobs, forkChoose) : allPairs.sentences.filter((pair) => isEverydayPair(pair, drawOf(solver)));
+  const draw = drawOf(solver);
+  const everydaySentences = async () => (jobs > 1 ? await chooseInShares(allPairs.sentences, solver, jobs, forkChoose) : everydayPairs(allPairs, draw).sentences);
   // The forks choose the pairs while this process works out the rules' own cases.
-  const choosing = everyday ? everydayPairs() : undefined;
-  const cases = listed ? [] : casesOfAll(rules, rows.length ? ofRows(rows) : everyday ? isEverydayCase : undefined);
+  const choosing = everyday ? everydaySentences() : undefined;
+  const everyCase = listed ? [] : casesOfAll(rules, rows.length ? ofRows(rows) : undefined);
+  const cases = everyday ? everydayCases(everyCase, draw) : everyCase;
   const pairs = listed?.pairs ?? { ...allPairs, sentences: (await choosing) ?? allPairs.sentences };
   const outcome = parserOutcome(tables);
   const readHere = (text: string) => {
@@ -84,7 +86,7 @@ async function main(): Promise<number> {
   // The forks parse while this process works out the right answers, which it keeps for the run.
   if (reading) pairs.sentences.forEach(pairQuestions);
   const parse = (await reading) ?? readHere;
-  const run = async (by: Ask) => ({ truth: await runTruthCheck(cases, by, solver, before), paired: await runPairs(pairs, parse, by, solver, before) });
+  const run = async (by: Ask) => ({ truth: await runTruthCheck(cases, by, solver, before), paired: await runPairs(pairs, parse, by, solver, before, everyday ? (pair) => everydayQuestions(pair, draw) : undefined) });
   const { truth, paired } = await (jobs > 1 ? inShares(run, jobs, forkShare) : run(ask));
   const { asked, kept, differences, gaps, answers } = truth;
   const all = { ...answers, ...paired.answers };
@@ -110,7 +112,7 @@ async function main(): Promise<number> {
   for (const found of paired.differences.slice(0, MAX_PRINTED)) console.error(pairText(found));
   if (paired.differences.length > MAX_PRINTED) console.error(`… and ${paired.differences.length - MAX_PRINTED} more`);
   const refused = [...paired.refused].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${n}`).join(", ");
-  if (everyday) console.log(`the everyday run: ${pairs.sentences.length} of ${allPairs.sentences.length} pairs, one in ${SAMPLED} of those that seldom show a fault alone; --full asks everything and checks the marks`);
+  if (everyday) console.log(`the everyday run: ${asked + kept + paired.asked + paired.kept} question(s), after ${pairs.sentences.length} of ${allPairs.sentences.length} pairs (docs/meta/solver.md#truth-run)`);
   const sentences = (found: readonly PairFound[]) => `${found.length} (${new Set(found.map(({ said }) => said)).size} sentences)`;
   console.log(
     `pairs: ${pairs.tried} tried, ${pairs.regrouped} whose words would not keep together and ${pairs.noTruth} with no truth left out; ${pairs.sentences.length} sentences, ` +

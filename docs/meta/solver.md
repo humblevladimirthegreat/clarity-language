@@ -80,7 +80,7 @@ A plan, a view or a reason is no act, but a world can hold it or not. Such a cla
 ### Pairs of rules
 <a id="truth-pairs"></a>
 
-The check then builds every pair of rules (`src/truth-check/pairs.ts`) and asks about each person and act the pair names, and one of each it does not. Without `--full` it asks only some of the pairs of one sentence after another ([when to run it](#truth-run)).
+The check then builds every pair of rules (`src/truth-check/pairs.ts`) and asks about each person and act the pair names, and one of each it does not. The run asks only some of these questions, unless it is the full run ([when to run it](#truth-run)).
 
 - **One after the other** is the two sentences, and both truths hold.
 - **One inside the other** puts the inner rule's phrase in a gap of the outer one: the act phrase of `{A} …` in an act gap, or the person phrase of `… {P}.` in a person gap. The truth is the outer rule's, with the inner rule's wherever the outer one says that the person does the act.
@@ -97,21 +97,24 @@ A sentence two pairs build runs once. The world check of `src/truth-check/world.
 
 - **A gap** is an *unknown* where the count says more and the solver reports a part left out. That is honest, so it is listed in the run's log and never fails. With no part reported it is a difference, as any other wrong answer is.
 - **A known wrong answer** has a mark in `src/truth-check/known.ts`: the rule whose sentence the solver gets wrong, whether said or asked, each way it answers wrong, and the shortest statement and question that show it. The mark covers that rule's wrong answers of those kinds and no others. When its line comes right, the check fails until the mark is taken off, and what the mark still covered shows as new.
-- **The number of cases** on each way of answering wrong is how many questions of the full run it holds for, so a new wrong answer under an old mark shows. The full run fails when the number changes and prints the new one. A new rule changes it too, since every other rule's sentence is then asked about its own; when it rose for any other reason, find the new cases in the log before you raise it.
+- **The number of cases** on each way of answering wrong is how many questions of the full run it holds for, so a new wrong answer under an old mark shows. The full run fails when the number changes and prints the new one. A new rule changes it too, since every other rule's sentence is then asked about its own; when it rose for any other reason, find the new cases in the log before you raise it. A story that adds a rule leaves the numbers to the next full run.
 
 ### When to run it
 <a id="truth-run"></a>
 
-`npm test` asks one question after a sentence of each rule, and the line of each mark. The truth check is no build job. Run `npm run truth-check` in a story that changes the solver or a `truth`. It asks about a third of the questions (`src/truth-check/everyday.ts`), chosen because they showed nearly every fault of older solvers:
+`npm test` asks one question after a sentence of each rule, and the line of each mark. The truth check is no build job. Run `npm run truth-check` in a story that changes the solver or a `truth`. It asks about 20,000 of the 586,000 questions (`src/truth-check/everyday.ts`), those that showed most faults of older solvers:
 
-- **Of a rule's questions about another rule's sentence**, each whose right answer is not *unknown*, and the first way of filling in the names of the rest.
-- **Of the pairs**, each with one rule inside the other; each two sentences that together give an answer neither gives alone, a clash or what follows from both; each where a view or an imagined scene covers the second sentence; and one in 20 of the rest. The draw stays the same for one solver and changes with it.
+- **After one rule's sentence**, for each rule one question whose right answer is not *unknown*, and one in 14 of the rest.
+- **After one rule inside another**, the last question whose right answer is *yes*, and one whose right answer is *no*.
+- **After two sentences**, one question where they contradict each other, or where the answer follows from the two and from neither alone. Any other fault nearly always shows in one of the two rules alone.
 
-**The full run** is `npm run truth-check -- --full`: every question, and the marks' numbers of cases. Run it when a change touches what carries over a period or how two sentences meet, when a mark's number has to be checked, and otherwise about once a week.
+Which question is drawn stays the same for one solver and changes with it.
+
+**Never pass `--full` in a story that is not about running it.** The full run asks every question and checks the marks' numbers of cases. It takes most of an hour with the four processes, and it is the work of stories of its own. It finds what the shorter run mostly leaves out: a *yes* or a *no* where the right answer is *unknown*, and a claim made where a view or an imagined scene covers the second sentence.
 
 **To ask less**, name what you are working on. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. While you fix the answers after some pairs, `npm run truth-check -- --sentences FILE` asks only the pairs whose sentence the file lists, one a line, as the log spells them. Neither checks the marks.
 
-**Answers are kept.** The check keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all again. `--jobs 9` splits the parsing and the questions among nine processes: about 6 minutes on a free machine, and 18 for the full run. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
+**Answers are kept.** The check keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all again. Four processes split the work, unless `--jobs` says otherwise: about 4 minutes and 4 GB. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
 
 ## The laws
 <a id="laws"></a>

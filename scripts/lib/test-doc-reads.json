@@ -923,7 +923,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "3bf4c02c3ba4",
+    "hash": "4e0ffaaf413b",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -11470,7 +11470,7 @@
     "tracked": true
   },
   "src/truth-check/everyday.test.ts": {
-    "hash": "2c41d3bbefdd",
+    "hash": "61adced233a2",
     "reads": [
       "tsconfig.json"
     ],
