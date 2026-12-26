@@ -7,7 +7,7 @@ import { wordParts } from "./parts.js";
 import { DEFAULT_INVENTORY, respellWordAlone, sourceParser, spellParts, type Inventory } from "./respell.js";
 import { memberJobs, memberSpelling } from "./set-jobs.js";
 
-/** A root for the words a tail is read on: a sake, a content word. No trade moves a root (`SLOT_TRADES`), so any one serves. */
+/** A root for the words a tail is read on: a sake, a content word. No trade moves a plain root (`SLOT_TRADES`), so any one serves. */
 const ANY_ROOT = "azozo";
 const ELISION = "…";
 

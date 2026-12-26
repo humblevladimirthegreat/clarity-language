@@ -4,11 +4,11 @@
  */
 
 import { escapeCsvField, parseCsv } from "./csv.js";
-import { defaultFormInventory } from "./forms/inventory.js";
+import { defaultFormInventory, type FormInventory } from "./forms/inventory.js";
 import { isExtraNounHook } from "./forms/hook-compounds.js";
 import { isAgebenRootShape } from "./root-shape.js";
 import { KIND_LETTERS, NO_SUFFIX_KINDS, SHAPE_VOWELS, type Kind, type Shape } from "./root-tails.js";
-import { memberText } from "./forms/set-jobs.js";
+import { memberSpelling } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
 import { PLAIN_ENDINGS } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
@@ -35,14 +35,15 @@ export function isCompoundJoin(text: string): text is CompoundJoin {
   return PLAIN_ENDINGS.some((ending) => ending === text);
 }
 
-/** The letter a join is written with, the ending's as the tree spells it; nothing for a tail-suffix row. */
-export function joinText(join: CompoundRowJoin): string {
-  return join === "" ? "" : memberText("parser.WORD_ENDING_CONSTRUCTIONS", join);
+/** The letter a join is written with, its ending's as `inventory` spells it; nothing for a tail-suffix row. */
+// default inventory: the compound list is spelled as the tree is, unless a retie names another
+export function joinText(join: CompoundRowJoin, inventory: FormInventory = defaultFormInventory()): string {
+  return join === "" ? "" : memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", join, inventory);
 }
 
 /** The join a letter inside a stem writes, or undefined when it is no plain ending. */
-function joinOfLetter(letter: string): CompoundJoin | undefined {
-  return PLAIN_ENDINGS.find((ending) => joinText(ending) === letter);
+function joinOfLetter(letter: string, inventory?: FormInventory): CompoundJoin | undefined {
+  return PLAIN_ENDINGS.find((ending) => joinText(ending, inventory) === letter);
 }
 
 /** A compound's stem as its parts spell it. */
@@ -170,20 +171,20 @@ export function isCompoundMemberRoot(root: string): boolean {
 
 export type CompoundSplit = { left: string; join: CompoundJoin; right: string };
 
-/** Every `left + join + right` reading of an x-less stem whose members pass `isRoot`. */
+/** Every `left + join + right` reading of an x-less stem whose members pass `isRoot`, its join and hook as `inventory` spells them. */
 export function potentialCompoundSplits(
   stem: string,
   isRoot: (root: string) => boolean,
+  inventory: FormInventory = defaultFormInventory(), // default inventory: the compound list is spelled as the tree is, unless a retie names another
 ): CompoundSplit[] {
   const splits: CompoundSplit[] = [];
   for (let i = 1; i < stem.length - 1; i++) {
-    const join = joinOfLetter(stem[i]!);
+    const join = joinOfLetter(stem[i]!, inventory);
     if (join === undefined) continue;
     const left = stem.slice(0, i);
     const right = stem.slice(i + 1);
     if (!isCompoundMemberRoot(left) || !isRoot(left)) continue;
-    // default inventory: the compound list spells its hooks as the tree does
-    if (!isExtraNounHook(asSpelling(right), defaultFormInventory()) && (!isCompoundMemberRoot(right) || !isRoot(right))) continue;
+    if (!isExtraNounHook(asSpelling(right), inventory) && (!isCompoundMemberRoot(right) || !isRoot(right))) continue;
     if (isShortPair(left, right)) continue;
     splits.push({ left, join, right });
   }

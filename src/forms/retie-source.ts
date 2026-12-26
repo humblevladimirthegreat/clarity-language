@@ -32,7 +32,7 @@ import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableC
 import { transformMarkdown } from "../retie/tokens.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness } from "./witness.js";
-import { nameMoves, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, uncapitalized, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
+import { nameMoves, readsBefore, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, uncapitalized, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
 
 /** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), and the rows' messages. */
 export type MovedQuotes = {
@@ -87,7 +87,7 @@ function readingOf(value: string, ctx: FormsRetieContext): Reading {
   if (GAP_RE.test(own) && wordsOf(own).length === 0) own = whole.replace(/<[^<>]*>/g, " ");
   if (/[A-Z][a-z]/.test(own.replace(/\{[^{}]*\}/g, " "))) return undefined;
   const words = wordsOf(own);
-  if (words.length === 0 || words.some((word) => CODE_WORDS.has(word) || tryParseWord(word, ctx.source) === undefined)) return undefined;
+  if (words.length === 0 || words.some((word) => CODE_WORDS.has(word) || !readsBefore(word, ctx))) return undefined;
   // The body test, made for words with a role letter and roots, does not know a number word (`gragel`).
   const holdsNumber = words.some((word) => !ctx.english.has(word) && tryParseWord(word, ctx.source)?.family.kind === "number");
   if (!holdsNumber && !REWRITE_CLASSES.has(classifyAgebenSpan(whole))) return undefined;
@@ -303,7 +303,7 @@ function respellBareEndings(text: string, ctx: FormsRetieContext, changes: Forms
  */
 function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[]): string {
   return text.replace(/<[^<>\n]*>|(?<![A-Za-z'#/-])[a-z]+(?![A-Za-z'-])/g, (word, index: number) => {
-    if (word.startsWith("<") || word.length < least || CODE_WORDS.has(word) || ctx.english.has(word) || !tryParseWord(word, ctx.source)) return word;
+    if (word.startsWith("<") || word.length < least || CODE_WORDS.has(word) || ctx.english.has(word) || !readsBefore(word, ctx)) return word;
     return respellWords(word, ctx, index, changes);
   });
 }

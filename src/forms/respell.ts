@@ -38,6 +38,12 @@ export type Inventory = {
   readonly hosts?: ReadonlyMap<string, string>;
   readonly slots: Readonly<Partial<Record<TradeSlot, ReadonlyMap<string, string>>>>;
   /**
+   * Each dictionary compound's stem whose join moves, to its new spelling (`stemMoves`, map.ts). The word grammar reads
+   * such a stem as one root, and its join is its left root's own ending (compounds.md#dictionary-compounds), so the
+   * dictionary alone says where the ending sits. A code inventory gives none: a drill's traded tables keep the stems.
+   */
+  readonly stems?: ReadonlyMap<string, string>;
+  /**
    * The tree's dictionary roots, which a hook compound's left root is and its whole stem is not
    * (hook-compounds.md#hook-compounds, `readHookCompound`), so that a root-shaped stem that only has a hook
    * compound's shape (`theyomalel`, *CLUES-star*) is not split as one. Without it the split is by shape alone, for a
@@ -63,7 +69,7 @@ export const DEFAULT_INVENTORY: Inventory = Object.freeze({ name: "default", wor
 /** Whether `inventory` gives every spelling itself, as the default inventory does. */
 export function isDefaultInventory(inventory: Inventory): boolean {
   const same = (map: ReadonlyMap<string, string>) => [...map].every(([from, to]) => from === to);
-  return same(inventory.words) && same(inventory.senses) && same(inventory.hosts ?? new Map()) && Object.values(inventory.slots).every((map) => same(map));
+  return same(inventory.words) && same(inventory.senses) && same(inventory.hosts ?? new Map()) && same(inventory.stems ?? new Map()) && Object.values(inventory.slots).every((map) => same(map));
 }
 
 /** A text is read by the parser its new spelling names (`Inventory.parsers`), the default inventory's when none, so `from` must be the default inventory. */
@@ -95,7 +101,7 @@ export const SLOT_TRADES: Readonly<Record<TradeSlot, { readonly by: TradeSlot } 
   tag: { by: "seamVowel" },
   seam: { by: "seam" },
   marker: { by: "marker" },
-  root: { kept: "the alphabet spells the roots, and no inventory moves a letter (`form.letter`)" },
+  root: { kept: "the alphabet spells the roots, and no inventory moves a letter (`form.letter`); a dictionary compound's stem, read as one root, moves whole by its join (`Inventory.stems`)" },
   bound: { kept: "the hosted `l` is a mark of `form.wordMark`, which the drill trades no member of" },
   plural: { kept: "the plural `x` is the one member of `form.pluralMark`, so there is none to trade it with" },
   endingMark: { kept: "a written mark is a symbol of the shorthand, which an inventory of spoken spellings holds none of" },
@@ -154,6 +160,7 @@ export function spellSlot(slot: TradeSlot, letters: string, to: Inventory): stri
 /** A part's letters under `to`: its value traded by the slot's map (`slotSpelledAs`), a hook's by `spellHook`. */
 function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seamHook: boolean; joinHook: boolean }): string {
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;
+  if (part.slot === "root") return to.stems?.get(part.value) ?? part.letters;
   if (part.slot === "hook") return spellHook(part.value, to, seamHook ? (joinHook ? "join" : "prefix") : "whole");
   const next = to.slots[slotSpelledAs(part.slot as TradeSlot)]?.get(part.value);
   return next === undefined || next === part.value ? part.letters : next;
