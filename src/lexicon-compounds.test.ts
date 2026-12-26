@@ -28,6 +28,8 @@ describe("lexicon-compounds", () => {
   /** A hook compound's joint, the concrete ending, and its hook. */
   const joint = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete);
   const hook = memberText("parser.HOOK_EXTRA_NOUN", "from");
+  /** A stem that two pairs of roots spell, the joint standing in a root of each. */
+  const twice = { stem: `unu${joint}u${joint}uhu`, left: `unu${joint}u`, right: `u${joint}uhu`, roots: new Set(["unu", `u${joint}uhu`, `unu${joint}u`, "uhu"]) };
 
   it("validates the seed lexicon-compounds.csv", () => {
     const csv = readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8");
@@ -54,10 +56,10 @@ describe("lexicon-compounds", () => {
       [compound("ahuyayo", "ahuya", "yo"), new Set(["ahuya", "ahuyayo"]), undefined, ["stem is already a published simple root"]],
       [compound("ahuyayo", "ahuye", "yo"), new Set(["ahuya"]), undefined, ["stem must equal left+join+right (ahuyeyo)", "left root not published: ahuye"]],
       [
-        compound("unululuhu", "unu", "uluhu", "concrete"),
-        new Set(["unu", "uluhu", "unulu", "uhu"]),
+        compound(twice.stem, "unu", twice.right, "concrete"),
+        twice.roots,
         undefined,
-        ["ambiguous factorization (unu+l+uluhu, unulu+l+uhu)"],
+        [`ambiguous factorization (unu+${joint}+${twice.right}, ${twice.left}+${joint}+uhu)`],
       ],
       [compound("anayo", "ana", "yo"), new Set(["ana"]), undefined, ["a tail suffix takes a five-letter left root (got ana)"]],
       [
@@ -72,18 +74,18 @@ describe("lexicon-compounds", () => {
         ],
       ],
       [
-        compound("analobe", "ana", "obe", "concrete"),
+        compound(`ana${joint}obe`, "ana", "obe", "concrete"),
         new Set(["ana", "obe"]),
         undefined,
         ["3 + join + 3 is not a listed shape (use a tail suffix or a five-letter member)"],
       ],
       [
-        compound("abedelohohu", "abede", "ohohu", "concrete", ""),
+        compound(`abede${joint}ohohu`, "abede", "ohohu", "concrete", ""),
         new Set(["abede", "ohohu"]),
         new Set(["bedroom"]),
         ["missing mnemonic", 'gloss "bedroom" is already a published sense'],
       ],
-      [compound("abedelabede", "abede", "abede", "concrete", "m"), new Set(["abede"]), undefined, ["left and right are the same root (abede)"]],
+      [compound(`abede${joint}abede`, "abede", "abede", "concrete", "m"), new Set(["abede"]), undefined, ["left and right are the same root (abede)"]],
     ];
     assert.deepEqual(
       cases.map(([row, published, glosses]) => validateCompoundRows([row], published, glosses)),
@@ -92,9 +94,9 @@ describe("lexicon-compounds", () => {
   });
 
   it("lists every factorization of a stem", () => {
-    assert.deepEqual(factorizationsForStem("unululuhu", new Set(["unu", "uluhu", "unulu", "uhu"])), [
-      { left: "unu", join: "concrete", right: "uluhu" },
-      { left: "unulu", join: "concrete", right: "uhu" },
+    assert.deepEqual(factorizationsForStem(twice.stem, twice.roots), [
+      { left: "unu", join: "concrete", right: twice.right },
+      { left: twice.left, join: "concrete", right: "uhu" },
     ]);
   });
 
@@ -133,10 +135,10 @@ describe("lexicon-compounds", () => {
   it("reties left/right and recomputes stem", () => {
     const row: CompoundRow = { stem: "ebedaluruhe", left: "abede", join: "concrete", right: "ohohu", concrete: "bedroom", abstract: "", mnemonic: "note" };
     assert.deepEqual(retieCompoundRows([row], new Map([["ohohu", "ahaha"]])), {
-      rows: [{ ...row, stem: "abedelahaha", right: "ahaha" }],
+      rows: [{ ...row, stem: `abede${joint}ahaha`, right: "ahaha" }],
       changes: [
         { row: 2, field: "right", from: "ohohu", to: "ahaha" },
-        { row: 2, field: "stem", from: "ebedaluruhe", to: "abedelahaha" },
+        { row: 2, field: "stem", from: "ebedaluruhe", to: `abede${joint}ahaha` },
       ],
     });
   });

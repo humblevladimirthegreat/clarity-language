@@ -6421,7 +6421,7 @@
     "tracked": true
   },
   "src/forms/retie-committed.test.ts": {
-    "hash": "09c7c7f4217f",
+    "hash": "f38bbc4d8ab6",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6436,7 +6436,7 @@
     "tracked": true
   },
   "src/forms/retie-data.test.ts": {
-    "hash": "dee1a6dbacda",
+    "hash": "daaeb2ffbc62",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -9882,7 +9882,7 @@
     "tracked": true
   },
   "src/lexicon-compounds.test.ts": {
-    "hash": "23a76a08b079",
+    "hash": "ef3dd4bdde36",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-published.csv",
