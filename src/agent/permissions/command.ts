@@ -66,9 +66,10 @@ function valueTerms(call: CommandCall, tables: ClassifyTables): { terms: Map<Cla
   return { terms, unheld };
 }
 
-/** The root and ending of the noun a role was said with: its own, its antecedent's, or the stem a resume pronoun repeats. */
+/** The root and ending of the noun a role was said with: its own, its antecedent's, or the stem a resume pronoun repeats. A question's blank, which a later word can recall by its tag, has none. */
 function nounOf(term: Term): { root: string; ending: string | undefined } | undefined {
   const t = throughAntecedent(term);
+  if (t.kind === "thing" && t.head.family.kind === "joinMarker") return undefined;
   if (t.kind === "thing") return t.named ? undefined : { root: t.root, ending: t.values?.["ending"] };
   const root = t.kind === "pronoun" ? t.values?.["root"] : undefined;
   return root === undefined ? undefined : { root, ending: undefined };

@@ -33,7 +33,7 @@ describe("the generic UI host: each statement kind", () => {
     const t = ui();
     const r = await t.say("yol danal vobohal balazun.");
     assert.deepEqual([r.outcome, t.calls], ["ok", [sent("alazun")]]);
-    assert.deepEqual(r.effects.map((e) => [e.kind, e.data]), [["call", { application: "obohan", tool: "post_text", args: { text: BOOK, to: "alazun" }, basis: "silence" }]]);
+    assert.deepEqual(r.effects.map((e) => [e.kind, e.data]), [["call", { application: "obohan", name: "send", tool: "post_text", args: { text: BOOK, to: "alazun" }, basis: "silence" }]]);
   });
 
   it("task: a composed command runs as its steps; a tool's refusal starts the backup", async () => {

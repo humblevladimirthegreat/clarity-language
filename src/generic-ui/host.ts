@@ -16,6 +16,7 @@ import { whichOneDraft } from "../interpret/reply.js";
 import { commandBeyond, commandFrames, defaultVerdict, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { invariant } from "../assert.js";
+import { throughAntecedent } from "../interpret/steps.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -50,11 +51,11 @@ export type UiHostOptions = {
 };
 
 /**
- * One call, as an effect's `data`: what ran, with what, the check's basis (`agreed` for the person's yes to its *may
- * I?*), what an action's tool said of it, and each rule (a norm or a requirement, or a turn of the policy) that the check
- * could not read, so that a ban it missed is never silent.
+ * One call, as an effect's `data`: what ran (the manifest's function, by `name`, and its tool), with what, the check's
+ * basis (`agreed` for the person's yes to its *may I?*), what an action's tool said of it, and each rule (a norm or a
+ * requirement, or a turn of the policy) that the check could not read, so that a ban it missed is never silent.
  */
-export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: UnreadRule[] };
+export type CallMade = { application: string; name: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: UnreadRule[] };
 
 /** A rule that changed no verdict: its text, and why the check did not read it. */
 export type UnreadRule = { text: string; why: string[] };
@@ -375,6 +376,27 @@ export function createUiHost(options: UiHostOptions): UiHost {
   }
 
   /**
+   * What a role was said with, for the one value a call has there. A set is done one member at a time, so it is the kind
+   * that *every* runs over, or the items of the list that the value can be: a rule about a kind holds for each of a set too.
+   */
+  async function itemsFor(term: Term | undefined, v: Value): Promise<(Term | undefined)[]> {
+    if (term?.kind !== "list") return [term];
+    const { members } = term;
+    if (isEvery(term)) {
+      const sought = soughtBy(term, names);
+      const word = term.sharedDetails?.find((d) => d.values["role"] === "kind")?.words[0];
+      if (!word || "unread" in sought || sought.kind !== "look" || !("noun" in sought.look) || sought.look.noun === undefined) return [term];
+      return [{ kind: "thing", head: word, root: sought.look.noun, named: false, values: { ending: ENDING.concrete }, details: [] }];
+    }
+    const items: Term[] = [];
+    for (const item of members) {
+      const sought = soughtBy(throughAntecedent(item), names);
+      if (!("unread" in sought) && sought.kind === "look" && (await lookUp(sought.look, sought.of)).includes(v)) items.push(item);
+    }
+    return items.length ? items : [term];
+  }
+
+  /**
    * The acts a call is asked about, each with every spelling of each path in its roles: its own claim, and the act that a
    * query's input names in the binding (`act`).
    */
@@ -384,6 +406,8 @@ export function createUiHost(options: UiHostOptions): UiHost {
       const slot = slotAt(role);
       const v = slots[slot];
       if (!v) continue;
+      const items = await itemsFor(claim.roles[role], v);
+      acts = acts.flatMap((act) => items.map((item) => ({ ...act, claim: { ...act.claim, roles: { ...act.claim.roles, ...(item ? { [role]: item } : {}) } } })));
       const said = claim.roles[role] && soughtBy(claim.roles[role], names);
       // The host is its name to a rule, whatever handle an application gave it.
       const values = said && "kind" in said && said.kind === "host" ? [{ name }] : await roleValues(fn, v, v.resource ?? paramAt(fn, slot)?.resource);
@@ -448,14 +472,14 @@ export function createUiHost(options: UiHostOptions): UiHost {
     const gated = await gate(fn, claim, slots, session, asker);
     if ("ok" in gated) return gated;
     const { tool, returns, lines } = fn.binding;
-    const call: Effect = { kind: fn.query ? "query" : "call", data: { application: fn.application, tool, args: given.args, ...gated } satisfies CallMade };
+    const call: Effect = { kind: fn.query ? "query" : "call", data: { application: fn.application, name: fn.name, tool, args: given.args, ...gated } satisfies CallMade };
     await session.watch?.before(call);
     const answer = await adapterOf(fn).call(tool, given.args, returns);
     const result = answer.ok && lines ? linesOf(answer.values ?? [], lines, given.args) : answer;
     await session.watch?.answered(call, result.ok ? { ok: true, ...(result.text === undefined ? {} : { text: result.text }) } : result);
     if (!result.ok) return { ok: false, reason: `${fn.application} ${tool}: ${result.reason}` };
     const values = returns ? (result.values ?? []).map((raw) => intern(valueOf(raw, returns, fn.application))) : [];
-    return { made: { application: fn.application, tool, args: given.args, ...gated, ...(result.text === undefined ? {} : { text: result.text }) }, values };
+    return { made: { application: fn.application, name: fn.name, tool, args: given.args, ...gated, ...(result.text === undefined ? {} : { text: result.text }) }, values };
   }
 
   /** The candidate a short reply names in the asked slot of the step's clause: by the text it is shown by, or by what the word refers to. */

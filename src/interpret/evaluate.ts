@@ -475,7 +475,14 @@ function asking<E>({ session, referred }: Runner<E>): Session<E> {
       if (linked?.kind === "one" && (typeof linked.entity === "string" || typeof linked.entity === "number")) return String(linked.entity);
       return referent(term, side, site);
     };
-  return { ...session, host: wrapped };
+  return {
+    ...session,
+    host: wrapped,
+    // What is said while the question waits on the person counts when it is asked again.
+    get log() {
+      return session.log;
+    },
+  };
 }
 
 /**

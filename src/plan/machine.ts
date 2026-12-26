@@ -61,7 +61,19 @@ export type MachineState = {
 /** The most calls: `calls`, and for each set the text does not list, `most` for each of its members. */
 export type MostCalls = { calls: number; perMember?: { set: StateId; most: MostCalls }[] };
 
+/** A state with the sets it is in, outermost first. */
+export type StateIn = { state: MachineState; sets: readonly StateId[] };
+
 export type PlanMachine = { id: string; initial: StateId; context: { undone: Undone[] }; states: Record<StateId, MachineState>; meta: { most: MostCalls } };
+
+/** Each state of a machine, at any depth, by its id and in text order. */
+export function statesIn(states: Readonly<Record<StateId, MachineState>>, sets: readonly StateId[] = [], into = new Map<StateId, StateIn>()): Map<StateId, StateIn> {
+  for (const state of Object.values(states)) {
+    into.set(state.id, { state, sets });
+    statesIn(state.states ?? {}, state.meta?.kind === "each" ? [...sets, state.id] : sets, into);
+  }
+  return into;
+}
 
 /** The end states, and the state that picks between them. */
 export const END = { pick: "end", done: "done", undone: "not-done" } as const;

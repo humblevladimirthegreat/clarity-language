@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** the rehearsal and its command are in `src/plan/` and `scripts/plan.ts`; nothing runs a plan yet  
+**Status:** the rehearsal, the driver and the record are in `src/plan/`; the command in `scripts/plan.ts` only rehearses yet  
 **Design authority:** none. What a plan means is [Ageben Plan](ageben-plan.md)'s, and what a step calls is the [generic UI](generic-ui.md)'s; this page teaches no form and decides no reading.
 
 The plan executor takes a [plan](ageben-plan.md#plans) to the applications that can do it. It says first what the plan would do, so that a person can approve it before anything happens.
@@ -64,6 +64,63 @@ The plan's [machine](ageben-plan.md#machine) says where a run can go. XState 5 w
 - **A set waits for an event that says how many members it has.** XState would ask for the first member as it enters the set, before anything could look the members up.
 
 What a step, a condition or a set does is the evaluator's: `runStep`, `askInTurn` and `fixMembers` (`src/interpret/evaluate.ts`) are what the conversation loop itself calls, so a command can't mean one thing in a conversation and another in a plan.
+
+`runPlan` (`src/plan/driver.ts`) runs a plan from its start to its end, on the host of a session. It takes the first state that waits, does it, writes what happened to [the record](#record), and takes that line in to know where it is. So there is one call at a time, and steps in either order are done in text order.
+
+- **It starts nothing** for a plan that waits, or with a code for another text, and says why.
+- **A step that no application takes** is refused when the run comes to it, with the reason that the rehearsal gives. Its backup then runs.
+- **A question of the plan** goes to the host first. Its one answer counts. With no answer, or several, the person is asked.
+- **The person answers** with the number of a choice, or in Ageben as in a conversation: `yaol.`, or a short reply such as `balazun.` A reply that answers nothing is asked for again. No reply ends the run.
+- **A question holds up the whole run** until it is answered.
+
+## Permission
+<a id="permission"></a>
+
+Every call goes through [the gate](generic-ui.md#the-gate) when it is made. So a ban or a permission given or taken back during a run holds from the next call on.
+
+| The plan | A step runs | On silence |
+|----------|-------------|------------|
+| approved | unless a ban holds, as the person's own command does | it runs |
+| not approved | only on *allow* | the run asks *may I?* |
+
+- **An approval is for one run of one text.** It stands in the first line of that run's record, and counts for no other run.
+- **An approval doesn't cover looking up a result.** Nobody asked for that query, so it runs only on *allow*, and is never asked for.
+
+## What really happened
+<a id="results"></a>
+
+After a step's call, the driver has the host look up each result that the tool's description claims ([what a call brought about](generic-ui.md#results)).
+
+| The applications' own state says | The record says | The run |
+|----------------------------------|-----------------|---------|
+| yes | *seen* | goes on |
+| nothing, or the lookup isn't allowed | *not confirmed* | goes on |
+| no | *contradicted* | stops for the person |
+
+- **What was said never counts,** neither the plan's own sentences nor an earlier turn.
+- **A tool whose description says no result** gives one that is not confirmed.
+- **At a contradiction the person chooses:** go on as if the step was done, go on as if it was not, so that its backup runs, or end the run.
+
+`endOf` (`src/plan/record.ts`) says how the run ended: *done*, *not done* or *ended* early, each sentence left undone with why, and how many results were not confirmed or were contradicted.
+
+## Record
+<a id="record"></a>
+
+A run's record is a list of lines, each added when it happens and never changed (`RecordLine`, `src/plan/record.ts`). A file holds one line of JSON for each.
+
+| Line | Says |
+|------|------|
+| `run` | the plan's Ageben, and the code it was approved by |
+| `call` | a call about to be made, with its arguments; `query` when it only answers |
+| `answer` | what the tool said, or why it refused |
+| `result` | what one result came to, with its gloss when it was seen |
+| `question`, `reply` | what the person was asked, and the reply that answered it |
+| `went` | how a state was left: a step done or refused, a condition's verdict, a set's members, a question's answers |
+| `ended` | that the run ended early, and why |
+
+- **The line for a call is written before the call.** So a record that ends there says that the act may have happened.
+- **The position is in no line.** `readRecord` works it out by taking the lines through the machine again, which calls nothing. The driver does the same with each line that it writes, so a run and its record can't disagree.
+- **A record doesn't hold what its steps found,** so a run goes on only from its start.
 
 ## The command
 <a id="command"></a>

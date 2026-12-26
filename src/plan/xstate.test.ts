@@ -2,22 +2,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { MachineState, PlanMachine, StateId } from "./machine.js";
+import { statesIn, type PlanMachine } from "./machine.js";
 import { everyWay, machine, plans, walk, type Choose, type Walk } from "./test-walk.js";
 import { startPlan, type Way } from "./xstate.js";
 
-/** Every state that waits, by its id, with the sets it is in. */
-function waitingIn(states: Readonly<Record<StateId, MachineState>>, sets: readonly StateId[] = [], into = new Map<StateId, { state: MachineState; sets: readonly StateId[] }>()): Map<StateId, { state: MachineState; sets: readonly StateId[] }> {
-  for (const state of Object.values(states)) {
-    into.set(state.id, { state, sets });
-    waitingIn(state.states ?? {}, state.meta?.kind === "each" ? [...sets, state.id] : sets, into);
-  }
-  return into;
-}
-
 /** The same walk as {@link walk}, each position given by XState and the first state that waits taken. */
 function walkByXState(m: PlanMachine, choose: Choose, size: number): Walk {
-  const known = waitingIn(m.states);
+  const known = statesIn(m.states);
   const calls: string[] = [];
   let now = startPlan(m);
   while (!now.end) {

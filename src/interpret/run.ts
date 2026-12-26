@@ -567,18 +567,36 @@ async function replyTo<E>(waiting: Pending<E>, reply: Reading, text: string, log
     const yes = polarReply(waiting, reply, log);
     return yes === undefined || (await beyond()) ? undefined : { kind: "may", yes };
   }
-  const said = isShortReply(text, reply, session.tables) ? carriedOf(reply)?.said.reading.claim : undefined;
-  if (!said || (await beyond())) return undefined;
-  const clause = answeredClause(reply, step, said);
-  let entity: E | undefined;
-  if (question.pick) entity = await question.pick(clause, session);
-  else if (question.role && session.host.refer) {
-    const term = replyTerm(clause, said, question.role);
-    const referent = term ? await session.host.refer(term, { reading: clause, role: question.role, session }) : undefined;
-    const fits = referent?.kind === "one" ? [referent.entity] : referent?.kind === "several" ? referent.entities.filter((e) => question.candidates.includes(e)) : [];
-    if (fits.length === 1) entity = fits[0];
+  const short = shortReply(text, reply, step, session.tables);
+  if (!short || (await beyond())) return undefined;
+  const entity = await pickedBy(short, question, session);
+  return entity === undefined ? undefined : { kind: "which", entity };
+}
+
+/** A short reply to a step's question: the step's clause with the reply's words in it, and what the reply itself said. */
+export type ShortReply = { clause: Reading; said: Reading["claim"] };
+
+/** The reply as {@link ShortReply}, or undefined for a turn that is none. `reply` was read after the sentence it answers. */
+export function shortReply(text: string, reply: Reading, step: Reading, tables: ClassifyTables): ShortReply | undefined {
+  const said = isShortReply(text, reply, tables) ? carriedOf(reply)?.said.reading.claim : undefined;
+  return said && { clause: answeredClause(reply, step, said), said };
+}
+
+/** What a short reply names in a role. */
+export async function namedIn<E>({ clause, said }: ShortReply, role: ClaimRole, session: Session<E>): Promise<E[]> {
+  const term = replyTerm(clause, said, role);
+  const referent = term && session.host.refer ? await session.host.refer(term, { reading: clause, role, session }) : undefined;
+  return referent?.kind === "one" ? [referent.entity] : referent?.kind === "several" ? referent.entities : [];
+}
+
+/** The candidate of a *which?* that a short reply picks, when it picks one. */
+export async function pickedBy<E>(short: ShortReply, question: Extract<Question<E>, { kind: "which" }>, session: Session<E>): Promise<E | undefined> {
+  if (question.pick) {
+    const entity = await question.pick(short.clause, session);
+    return entity !== undefined && question.candidates.includes(entity) ? entity : undefined;
   }
-  return entity !== undefined && question.candidates.includes(entity) ? { kind: "which", entity } : undefined;
+  const fits = question.role ? (await namedIn(short, question.role, session)).filter((e) => question.candidates.includes(e)) : [];
+  return fits.length === 1 ? fits[0] : undefined;
 }
 
 /**

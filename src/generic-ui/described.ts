@@ -42,7 +42,8 @@ export const isValue = (e: Entity): e is Value => e.type !== "described" && e.ty
 /** The kinds that state no fact about a noun they mention first: it is looked up by the noun, since nothing yet says which one it is. */
 const NO_FACT: ReadonlySet<StatementKind> = new Set(["question", "norm", "task", "requirement", "decision", "wish", "scenario"]);
 
-const words = (reading: Reading): string => [...wordsUnder(reading.source.clause.units)].sort((a, b) => a.at! - b.at!).map((w) => w.raw).join(" ");
+/** What a sentence says, in its own words, its act word left out. */
+export const sentenceWords = (reading: Reading): string => [...wordsUnder(reading.source.clause.units)].sort((a, b) => a.at! - b.at!).map((w) => w.raw).join(" ");
 
 /** The nouns a claim's details host, at any depth. */
 const hostedIn = (details: readonly Detail[]): Term[] =>
@@ -65,7 +66,7 @@ export function describedBy(term: Term, said: readonly Reading[], names: Names):
   let top = reading;
   for (let up = tree.get(top); up; up = tree.get(top)) top = up.reading;
   if ([reading, top].some((r) => statementKind(r).some((k) => NO_FACT.has(k)))) return undefined;
-  const text = words(top);
+  const text = sentenceWords(top);
   const role = CLAIM_ROLES.find((r) => isNoun(reading.claim.roles[r]));
   if (!role) return { text, why: `nothing yields what «${text}» describes` };
   if (!plainReading(reading, tree)) return { text, why: `«${text}» does not say it is so` };

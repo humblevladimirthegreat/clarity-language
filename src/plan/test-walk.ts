@@ -5,15 +5,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import type { Host, ReferCtx } from "../interpret/host.js";
+import { blankSites, type HandlerResult, type Host, type ReferCtx } from "../interpret/host.js";
 import { createSession, forceOf, run } from "../interpret/run.js";
 import type { Term } from "../interpret/types.js";
 import { parseEntries } from "../knowledge/entries.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { planMachine, type MachineState, type Move, type PlanMachine, type StateId, type Undone } from "./machine.js";
+import { drive, type Put } from "./driver.js";
 import { readPlanGloss } from "./read-gloss.js";
 import type { PlanSentence } from "./read-plan.js";
+import { startOf, takeIn, type RecordLine, type RunState } from "./record.js";
 
 export const tables = loadDefaultTables();
 const plansOf = (file: string): [string, string][] =>
@@ -158,6 +160,69 @@ export async function loopRun(gloss: string, chosen: readonly [string, string][]
   const steps = turn.readings.flatMap((r, i) => (r.steps ?? []).map((s) => ({ at: at(i, s.path), made: madeOf(s as Parameters<typeof madeOf>[0]) })));
   return { undone, calls: steps.map((s) => s.at), asked, made: steps.map((s) => s.made) };
 }
+/** Where the first state that waits is, each set's member numbered as the evaluator does, and the ways out of it. */
+function placeOf({ position, states }: RunState): { at: string; ways: string[] } {
+  const id = position.waiting[0]!;
+  const { state, sets } = states.get(id)!;
+  const at = sets.reduceRight((named, set) => (named.startsWith(`${set}/e`) ? `${set}/e${position.memberAt(set)}${named.slice(set.length + 2)}` : named), id);
+  return { at, ways: Object.keys({ ...state.on, ...state.after }).map((event) => event.slice(0, event.indexOf(":"))) };
+}
+
+export const startOfGloss = (gloss: string): RunState => {
+  const spelled = spellGloss(gloss, tables);
+  assert.ok("text" in spelled);
+  return startOf({ kind: "run", plan: spelled.text }, tables);
+};
+
+export type DriverRun = Walk & { made: string[]; lines: RecordLine[]; state: RunState };
+
+/**
+ * The driver's run of a plan with stub tools, its handlers, conditions and sets answering as `choose` says. Where the run
+ * is comes from the lines written so far, so a record that lacks something shows here. `ask` answers for the person.
+ */
+export async function driverRun(start: RunState, choose: Choose, size: number, ask: (put: Put) => string | undefined = () => assert.fail("nobody should be asked")): Promise<DriverRun> {
+  const lines: RecordLine[] = [];
+  const calls: string[] = [];
+  const made: string[] = [];
+  let now = start;
+  const pick = (): string => {
+    const { at, ways } = placeOf(now);
+    return choose(at, ways);
+  };
+  const host: Host<string> = {
+    handler: (verb) => async (action) => {
+      const { prohibition, roles, place, session } = action;
+      const effect = { kind: "call", data: { application: "stub", name: verb, tool: verb, args: {}, basis: "stub" } };
+      calls.push(placeOf(now).at);
+      made.push(madeOf({ verb, prohibition, roles, place }));
+      await session.watch!.before(effect);
+      const result: HandlerResult<string> = pick() === "done" ? { ok: true, effects: [effect] } : { ok: false, reason: "no" };
+      await session.watch!.answered(effect, result.ok ? { ok: true } : { ok: false, reason: "no" });
+      return result;
+    },
+    refer: (term, ctx) => {
+      if (!isFirstItem(term, ctx)) return stubRefer(term, size);
+      const { at, ways } = placeOf(now);
+      return ways.includes("refused") && choose(at, ["members", "refused"]) === "refused" ? { kind: "none" } : stubRefer(term, size);
+    },
+    verdict: (question) => {
+      const way = pick();
+      if (way === "answered") return { kind: "fill", answers: blankSites(question.claim).map(({ at }) => ({ at, leaf: { leaf: "", english: "", entity: "thing" } })), because: [] };
+      return way === "refused" ? { kind: "refused", reason: "no" } : { kind: way === "yes" || way === "no" ? way : "unknown", because: [] };
+    },
+  };
+  const state = await drive(start, {
+    session: { ...createSession(host, tables), host },
+    write: (line) => {
+      lines.push(line);
+      now = takeIn(now, line);
+    },
+    ask: async (put) => ask(put),
+    things: { show: (e) => e, key: (e) => e, ruled: () => true },
+  });
+  return { end: state.position.end ?? "ended", undone: [...state.position.undone], calls, made, lines, state };
+}
+
 /** A state's id with no member numbers: as the machine writes it. */
 export const bare = (id: string): string => id.replace(/\/e\d+(?=\/|$)/g, "/e");
 export const byName = (list: readonly string[]): string[] => [...list].sort();

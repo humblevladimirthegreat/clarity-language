@@ -77,15 +77,16 @@ const gloss = (x: Detail | Frame): string | undefined => x.values["gloss"];
 /** The word that names a term: a recall's binding holds the word, not the term. */
 const wordOf = (t: Term): LexWord | undefined => (t.kind === "thing" ? t.head : t.kind === "list" ? t.join : t.kind === "clause" ? undefined : t.word);
 
-/** A sentence's readings at any depth, and where each word that names a term is. */
-type Said = { readings: Reading[]; words: Set<number> };
+/** A sentence's readings and terms at any depth, and where each word that names a term is. */
+type Said = { readings: Reading[]; terms: Term[]; words: Set<number> };
 
 function saidIn(sentence: Reading): Said {
-  const out: Said = { readings: [], words: new Set() };
+  const out: Said = { readings: [], terms: [], words: new Set() };
   const seen = new Set<object>();
   const term = (t: Term | undefined): void => {
     if (!t || seen.has(t)) return;
     seen.add(t);
+    out.terms.push(t);
     const at = wordOf(t)?.at;
     if (at !== undefined) out.words.add(at);
     if (t.kind === "clause") reading(t.reading);
@@ -112,6 +113,9 @@ function saidIn(sentence: Reading): Said {
   allReadings([sentence]).forEach(reading);
   return out;
 }
+
+/** The terms of a sentence that `word` names. */
+export const termsNamed = ({ reading }: PlanSentence, word: LexWord): Term[] => saidIn(reading).terms.filter((t) => wordOf(t) === word);
 
 /** Each tag given to a phrase in a sentence, and whether the phrase is a question's blank. */
 const tagsOf = (said: Said): (PlanTag & { blank: boolean })[] =>

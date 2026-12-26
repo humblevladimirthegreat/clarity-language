@@ -12,9 +12,9 @@ import type { Site } from "../generic-ui/sites.js";
 import { show } from "../generic-ui/values.js";
 import { bindingEach, membersOf, stepReferents, type Referred } from "../interpret/evaluate.js";
 import { firstPlace, type Referent, type Session } from "../interpret/host.js";
-import type { ReadingId, Term } from "../interpret/types.js";
+import type { Claim, Reading, ReadingId, Term } from "../interpret/types.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
-import { idOf, planMachine, type MachineState, type MostCalls, type PlanMachine, type StateId, type StateMeta } from "./machine.js";
+import { idOf, planMachine, statesIn, type MostCalls, type PlanMachine, type StateId, type StateMeta } from "./machine.js";
 import type { PlanSentence } from "./read-plan.js";
 import type { PlanTree } from "./tree.js";
 
@@ -53,15 +53,6 @@ export type Rehearsal = {
   lookups: CallMade[];
 };
 
-/** Each state of a machine, at any depth, by its id. */
-function statesOf(states: Readonly<Record<StateId, MachineState>>, into = new Map<StateId, MachineState>()): Map<StateId, MachineState> {
-  for (const s of Object.values(states)) {
-    into.set(s.id, s);
-    if (s.states) statesOf(s.states, into);
-  }
-  return into;
-}
-
 /** The term a chain of words that point back starts from. */
 function firstSaid(term: Term): Term {
   let t = term;
@@ -69,19 +60,33 @@ function firstSaid(term: Term): Term {
   return t;
 }
 
+const termOf = (claim: Claim, site: Site): Term | undefined => (site === "place" ? firstPlace(claim)?.hosted : claim.roles[site]);
+const sitesOf = (claim: Claim): Site[] => [...(Object.keys(claim.roles) as ClaimRole[]), "place"];
+
+/** The question that a term's thing is the answer to. */
+function answerTo(term: Term | undefined, sentence: PlanSentence): ReadingId | undefined {
+  if (!term) return undefined;
+  if (term.kind === "list") return term.members.map((m) => answerTo(m, sentence)).find((a) => a);
+  return term.kind === "pronoun" ? sentence.recalls.find((r) => r.answer && r.word === term.word)?.from : undefined;
+}
+
+/** Where a step of `sentence` has the answer to a question of the plan, and which question. */
+export const answeredSites = (step: Reading, sentence: PlanSentence): Map<Site, ReadingId> =>
+  new Map(sitesOf(step.claim).flatMap((s) => { const from = answerTo(termOf(step.claim, s), sentence); return from ? [[s, from] as const] : []; }));
+
 /** What a walk has around a node: the steps and waits that may be past by then, and what the step stands under. */
 type Around = Pick<StepRow, "members" | "conditions" | "backupFor"> & { before: readonly StateId[] };
 
 /** What the plan `sentences` would do, by the host of `session`; reading ids start with `id`. */
 export async function rehearse(sentences: readonly PlanSentence[], session: Session<Entity> & { host: UiHost }, id = "plan"): Promise<Rehearsal> {
   const machine = planMachine(sentences, id);
-  const states = statesOf(machine.states);
+  const states = statesIn(machine.states);
   const metaOf = <K extends StateMeta["kind"]>(at: StateId, kind: K): Meta<K> => {
-    const meta = states.get(at)?.meta;
+    const meta = states.get(at)?.state.meta;
     invariant(meta?.kind === kind, () => `${at} is no ${kind} of the machine`);
     return meta as Meta<K>;
   };
-  const numbers = new Map([...states.values()].filter((s) => s.meta?.kind === "call").map((s, i) => [s.id, i + 1]));
+  const numbers = new Map([...states.values()].filter(({ state }) => state.meta?.kind === "call").map(({ state }, i) => [state.id, i + 1]));
   const steps: StepRow[] = [];
   const waits: Meta<"wait">[] = [];
   const questions: Meta<"hole">[] = [];
@@ -94,24 +99,14 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
   /** The states whose step has a term, by the word that said its thing first. */
   const holding = new Map<Term, StateId[]>();
 
-  /** The question a term's thing is the answer to. */
-  const answerTo = (term: Term | undefined, sentence: PlanSentence): ReadingId | undefined => {
-    if (!term) return undefined;
-    if (term.kind === "list") return term.members.map((m) => answerTo(m, sentence)).find((a) => a);
-    return term.kind === "pronoun" ? sentence.recalls.find((r) => r.answer && r.word === term.word)?.from : undefined;
-  };
-
   async function stepAhead(node: Extract<PlanTree, { kind: "step" }>, at: StateId, sentence: PlanSentence, past: readonly StateId[]): Promise<Ahead> {
     const before = past.filter((x) => live.has(x));
     if (node.prohibition) return { kind: "keeps" };
     const { reading } = node;
-    const { claim } = reading;
-    const termOf = (site: Site): Term | undefined => (site === "place" ? firstPlace(claim)?.hosted : claim.roles[site]);
-    const sites = [...(Object.keys(claim.roles) as ClaimRole[]), "place"] as Site[];
-    const asked = new Map(sites.flatMap((s) => { const from = answerTo(termOf(s), sentence); return from ? [[s, from] as const] : []; }));
+    const asked = answeredSites(reading, sentence);
     const to = await stepReferents({ reading, sentence: sentence.reading }, session, referred);
     const found = await session.host.foresee({ reading, sentence: sentence.reading, ...to, later: new Set(asked.keys()) }, session, lookups);
-    const things = new Map(sites.flatMap((s) => { const t = termOf(s); return t ? [[s, firstSaid(t)] as const] : []; }));
+    const things = new Map(sitesOf(reading.claim).flatMap((s) => { const t = termOf(reading.claim, s); return t ? [[s, firstSaid(t)] as const] : []; }));
     // A step that finds nothing now still says which thing a later one waits for.
     const until = found.kind !== "missing" ? [] : [...new Set(found.sites.flatMap((s): StateId[] => {
       const question = asked.get(s);
@@ -129,7 +124,7 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
     const at = idOf(sentence.id, node.path);
     if (node.kind === "condition") return walk(node.yes, sentence, { ...around, conditions: [...around.conditions, { sense: node.sense, words: metaOf(at, "condition").words }] });
     if (node.kind === "step") {
-      if (states.get(at)?.meta?.kind === "wait") {
+      if (states.get(at)?.state.meta?.kind === "wait") {
         if (!waits.includes(metaOf(at, "wait"))) waits.push(metaOf(at, "wait"));
         live.add(at);
         return [at];
