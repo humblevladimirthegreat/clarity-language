@@ -37,8 +37,8 @@ const POLICY = filesystemPolicy("ezuyon", tables);
 /** Leave to list a folder when the person did not ask for the list. */
 const GRANT: Turn = { speaker: "policy", at: POLICY.length, text: "zezuyon vovonal hwuval." };
 
-function ui(policy: readonly Turn[] = POLICY) {
-  const session = createSession(createUiHost({ applications: [{ manifest: filesystemManifest(tables), adapters: { [MCP]: server } }], tables, name: "ezuyon", person: "ahelan", policy }), tables);
+function ui(policy: readonly Turn[] = POLICY, silence?: "ask") {
+  const session = createSession(createUiHost({ applications: [{ manifest: filesystemManifest(tables), adapters: { [MCP]: server } }], tables, name: "ezuyon", person: "ahelan", policy, ...(silence ? { silence } : {}) }), tables);
   return (text: string): Promise<TurnResult> => run(text, session);
 }
 const made = (r: TurnResult) => r.effects.map((e) => e.data as CallMade).map(({ tool, args, text }) => [tool, args["path"], ...(text === undefined ? [] : [text])]);
@@ -96,6 +96,54 @@ describe("the filesystem server", () => {
   it("a ban over every file holds for a file the person names", async () => {
     const say = ui([...POLICY, { speaker: "policy", at: POLICY.length, text: "zezuyon dual gavonal vanalayebel hwuvul." }]);
     assert.match(reasons(await say("yol d<notes/today.txt> vanalayebel."))[0]!, /^forbidden/);
+  });
+});
+
+describe("every file that a folder holds", () => {
+  /** Suppose you read every file that plans holds. */
+  const SCENE = "theyul dual gavonal gwedovonal bl<plans> vanalayebel.";
+  const EVERY = (folder: string) => `yol dual gavonal gwedovonal bl<${folder}> vanalayebel.`;
+  const PLANS = [["list_directory", "plans"], ["read_text_file", "plans/one.txt", "One."], ["read_text_file", "plans/two.txt", "Two."]];
+  /** The calls of a turn, in the order of their paths: the server lists in the order of the disk. */
+  const sorted = (r: TurnResult) => made(r).sort((a, b) => (String(a) < String(b) ? -1 : 1));
+
+  it("is found with one list that a rule allows, and a folder in it is passed over", async () => {
+    const say = ui(rules(GRANT.text));
+    assert.deepEqual(sorted(await say(EVERY("plans"))), PLANS);
+    assert.deepEqual(made(await say(EVERY("notes"))), [["list_directory", "notes"], ["read_text_file", "notes/today.txt", "Walk the dog."]]);
+    assert.deepEqual(made(await say(EVERY("empty"))), [["list_directory", "empty"]]);
+    assert.deepEqual(sorted(await say("yol d<plans/one.txt> dual gavonal gwedovonal bl<plans> vanalayebel.")), [PLANS[0], PLANS[2]]);
+    const none = await say(EVERY("none"));
+    assert.match(none.readings[0]!.refused!, /^ovonan list_directory: ENOENT/);
+  });
+
+  it("is refused on silence, and asked for where silence asks", async () => {
+    assert.match((await ui()(EVERY("plans"))).readings[0]!.refused!, /^not allowed: zezuyon vovonal/);
+    const yes = ui(POLICY, "ask");
+    assert.equal((await yes(EVERY("plans"))).asked?.question.kind, "may");
+    assert.deepEqual(sorted(await yes("yaol.")), PLANS);
+    const no = ui(POLICY, "ask");
+    await no(EVERY("plans"));
+    const told = await no("yuol.");
+    assert.deepEqual([made(told), told.effects.length], [[], 0]);
+  });
+
+  it("is held to a ban over files, over what the folder holds, and on one of them", async () => {
+    for (const ban of ["zezuyon dual gavonal vanalayebel hwuvul.", "zezuyon dual gwedovonal bl<notes> vanalayebel hwuvul.", `zezuyon d<${join(root, "notes/today.txt")}> vanalayebel hwuvul.`])
+      for (const said of [EVERY("notes"), "yol dual gwedovonal bl<notes> vanalayebel."]) {
+        const r = await ui(rules(GRANT.text, ban))(said);
+        assert.ok(!made(r).some(([tool, path]) => tool === "read_text_file" && path === "notes/today.txt"), `${ban} ${said}`);
+        // Everything in the folder may start with the folder in it, which the server refuses to read.
+        assert.match(r.readings[0]!.refused!, said === EVERY("notes") ? FORBIDDEN : /^forbidden: zezuyon |EISDIR/);
+      }
+  });
+
+  it("is beyond the host with a word no query takes, or in a scene, and then nothing is called", async () => {
+    const say = ui(rules(GRANT.text));
+    for (const text of ["yol dual gavonal guzemel gwedovonal bl<plans> vanalayebel.", "yol dual gavonal gwedanam bl<plans> vanalayebel.", SCENE]) {
+      const r = await say(text);
+      assert.deepEqual([r.outcome, made(r)], ["beyond", []], text);
+    }
   });
 });
 

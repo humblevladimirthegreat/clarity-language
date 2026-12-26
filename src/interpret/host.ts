@@ -153,6 +153,9 @@ export type Asking<E> = { ok: false; ask: Question<E> };
 
 export type HandlerResult<E = unknown> = { ok: true; effects?: Effect[] } | Refusal | Asking<E>;
 
+/** The members a host found for a set, and the call it made for them; or why there are none, or what it asks first. */
+export type MembersFound<E> = { ok: true; members: E[]; effects: Effect[] } | Refusal | Asking<E>;
+
 /** What a verb does, for a host that acts. It may answer later (a promise); the loop awaits it before the next step. */
 export type Handler<E> = (action: Action<E>) => HandlerResult<E> | Promise<HandlerResult<E>>;
 
@@ -181,6 +184,11 @@ export type Host<E = string> = {
    * promise), which the loop and `plan` await; `ask` then takes no referent from it, so such a host gives `referent`.
    */
   refer?: (term: Term, ctx: ReferCtx<E>) => Referent<E> | Promise<Referent<E>>;
+  /**
+   * The members of an *every* whose words say what they are in (*every file that the folder holds*), for a host that finds
+   * them by a call. Undefined when `refer` says them. `answer` is the person's, to the question the host asked of this set.
+   */
+  members?: (set: ListTerm, ctx: ReferCtx<E>, answer?: Answer<E>) => Promise<MembersFound<E> | undefined>;
   /**
    * Live state, for a host with more than a log. `question` is the reading asked, for its frames. It may answer later (a
    * promise), which the loop awaits; a {@link HeldRefusal} makes the question `refused`, and no verdict is asked for.
@@ -386,7 +394,7 @@ export function conditionOf(frame: Frame, reading: Reading | undefined, turn: re
   return { grounds: link.to, ...(next ? { reading: next } : {}) };
 }
 
-type ListTerm = Extract<Term, { kind: "list" }>;
+export type ListTerm = Extract<Term, { kind: "list" }>;
 
 /** A closed *every K*: a `zual` join (series `ua`, ending `l`) with a kind shared after it (joins.md#everything-ua); its items are the leftovers. */
 export function isEvery(term: Term | undefined): term is ListTerm {

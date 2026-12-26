@@ -84,7 +84,7 @@ export function formatRehearsal({ machine, sentences, steps, waits, zone, questi
   const most = (m: MostCalls): string => {
     const parts = (m.perMember ?? []).map(({ set, most: inner }) => {
       const now = sets.get(set)!;
-      return `${most(inner)} for each of ${quoted(now.meta.words)} (${now.members.length} now)`;
+      return `${most(inner)} for each of ${quoted(now.meta.words)} (${now.unlisted ? "how many isn't known now" : `${now.members.length} now`})`;
     });
     return [...(m.calls || !parts.length ? [count(m.calls, "call")] : []), ...parts].join(", and ");
   };

@@ -7,7 +7,7 @@
 
 The generic UI turns Ageben sentences into calls to applications. It is an interpreter [host](interpreter-hosts.md#the-host) with no verbs of its own: each application describes its functions in a **manifest**, and the host's handlers and queries come from those descriptions. The same words in the same conversation make the same calls, and no language model is in the path.
 
-It never plans: a step that is missing is named and not added, but for the one query that finds [a described role](#described). It never trusts what a manifest claims: a query goes through the gate as an action does.
+It never plans: a step that is missing is named and not added, but for the one query that finds [a described role](#described) or [a set's members](#held-sets). It never trusts what a manifest claims: a query goes through the gate as an action does.
 
 ## Manifests and the binding file
 <a id="manifests"></a>
@@ -113,6 +113,23 @@ The person's own word comes first because it is about this command, where a rank
 - **A scenario** shows the step with the applications it would ask about, under `tied`, and asks nothing.
 - **A standing order's firing** is refused, since nobody can answer.
 
+## A set that its holder says
+<a id="held-sets"></a>
+
+*Every* may say its things by [what holds them](../grammar/intermediate/universals-domains.md#kind-domains), as a permission rule does:
+
+> `yol dual gavonal gwedovonal bl<notes> vanalayebel.`
+>
+> "Read every file that notes holds."
+
+The bound says of each member that notes holds it, so one query finds them, by the yields line that a question has to fit (`heldSet`, `src/generic-ui/held.ts`). Any verb may bound a set so, not only *hold*. The query goes through [the gate](#the-gate) as the one for [a described role](#described) does, and runs only on *allow*.
+
+- **A noun beside the bound keeps the members of its kind.** *Every file* passes over a folder. *Everything* with no noun takes both.
+- **The query says how deep the set goes.** The filesystem's list gives what is right in the folder. A ban over what the folder holds reaches [any depth](agent-permissions.md#sets).
+- **A rule about a kind or a folder** is held to each member, as to a thing that the person names.
+- **With no member** nothing is done, and nothing is refused.
+- **Beyond the host** are an adjective on the set, a bound that no query fits, and a scene with such a set, since a scene calls nothing.
+
 ## What each kind does
 <a id="kinds"></a>
 
@@ -139,7 +156,7 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 - **A place is asked about under each name it has:** as it was said, as the one of a set that it is, and by its own name word. *Go to a person* is refused when the person is Alazun and going to Alazun is banned.
 - **A question the person asked** is held to the same rule. The act checked is the query's own call, since the host is who calls it, with each input under the noun the question gave it. So a ban over every book holds back *where is the book?*, though the question has no verb.
 - **What a query amounts to.** The host is on `/z/` in the act checked, so an input that the query's call has there has no place in it: *Ezuyon holds* does not say which folder is listed. The input's binding may then name a second act, its `act`, and the gate asks about both. The filesystem's list reads the folder, so `zezuyon d<notes> vanalayebel hwuvul.` (*Ezuyon may not read notes*) holds `yel dar z<notes> vovonal.` back. A ban on either act holds the query back, and leave for either is enough for a query the person did not ask for. With no `act`, a query is allowed or banned by its own verb alone, as the wizard's *what does the guard hold?* is.
-- **A query the person did not ask for**, here the one that finds [a described role](#described), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
+- **A query the person did not ask for**, here the one that finds [a described role](#described) or [a set's members](#held-sets), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`, with its text and why: a ban that was missed is never silent. A command or a prohibition is one of these, with a say word (`yul yal … hwovul`) or as a norm without one, since [it states no say](agent-permissions.md#turns-it-cannot-read). The same ban as a plain statement is read.
 
 - **A value that no span can hold,** such as a path with `>` or `"` in it, is left out of the act that is asked about. A ban over the whole verb, or over the verb and another role, still holds the call back. No other rule is held to such a value, a ban over *every file* included: the person's own command runs, and its effect has the basis `payload`.
@@ -165,7 +182,7 @@ The host can say what one step of a command would do without doing it (`foresee`
 - **Each result** that the tool's gives lines claim, with the query that could look it up and whether the host may call that query unasked. A query fits a result as it fits a yes / no question. A result with a word such as *already* on it has none, since the query would drop the word.
 - **Or why there is no call:** no application has the act or takes the value, two of them do, several things fit, or nothing is found now.
 
-The only tool it calls is the query that finds [a described role](#described), and only on *allow*. Where the gate would ask *may I?*, it asks nobody and the thing stays unknown.
+The only tool it calls is the query that finds [a described role](#described) or [a set's members](#held-sets), and only on *allow*. Where the gate would ask *may I?*, it asks nobody and the thing stays unknown.
 
 ### What a step brought about
 <a id="results"></a>
