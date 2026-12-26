@@ -5,7 +5,8 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { type ListTerm, compoundHeads } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
-import { name, placeOf, replaceTerm } from "./translate-helpers.js";
+import { placeOf, replaceTerm } from "./translate-helpers.js";
+import { rootName } from "./translate-numeric.js";
 import type { Ctx, Literal, Subst } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, ReadingId, Term } from "./types.js";
@@ -116,11 +117,11 @@ const closing = (t: ListTerm): boolean => {
 };
 
 /**
- * Each other verb of the log, denied of a closed verb list's subject; a kind of a listed verb, or one it is a kind of, is
+ * Each other verb of the log, denied of a closed verb list's subject, a listed root's other sense too; a kind of a listed verb, or one it is a kind of, is
  * no other. An act a claim leaves unnamed is another when the list names nothing but what that act is not.
  */
 export function closedVerbs(tr: Translator): void {
-  const kinds = (t: Term): string[] => (t.kind === "thing" ? [name(t.root), ...(tr.options.lexicon ? compoundHeads(t, tr.options.lexicon).map(name) : [])] : []);
+  const kinds = (t: Term): string[] => (t.kind === "thing" ? [t.root, ...(tr.options.lexicon ? compoundHeads(t, tr.options.lexicon) : [])].map((r) => rootName(tr, t.head, r)) : []);
   const others = [...tr.verbs.values()];
   for (const { ctx, reading, claim, verbs, like, unless } of tr.closedVerbs) {
     const out: string[] = [];

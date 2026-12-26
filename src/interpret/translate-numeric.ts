@@ -1,5 +1,5 @@
 /**
- * The kind a built word is written as, never its bare root.
+ * The kind a word is written as: its root, in the sense its ending picks (sense.ts), and how it is built.
  *
  * Row 60, a numeric prefix on a kind (numeric-derivation.md#numeric-derivation): a word built
  * `NUM x ROOT` is written as `px(B, K)` wherever its root's kind `K` would be (`d(K)`, `isa(X, K)`, a detail's kind, a
@@ -19,6 +19,7 @@ import type { FormVowelSeriesJob } from "../grammar/sets.generated.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { BUILT_PARTS, type BuiltValues, labelReach, roleAbility } from "./built-kind.js";
 import { isNumericPrefix, keepsKind, type NumericValues } from "./numeric-kind.js";
+import { sensedRoot } from "./sense.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { detailRange, name, replaceTerm, stemTerm, str } from "./translate-helpers.js";
@@ -28,6 +29,9 @@ import { detailNumber, inRange, wordValue } from "./value.js";
 
 /** The `head(px(B, K), K).` facts each translator wrote, in the order first written. */
 const heads = new WeakMap<Translator, Set<string>>();
+
+/** A root of `word` as the program names it: the root, or `R_m` for the abstract sense of a verb or an event (`sensedRoot`). */
+export const rootName = (tr: Translator, word: LexWord, root: string): string => name(sensedRoot(word, root, tr.options.lexicon?.published));
 
 /** The body term `B` of a word built with a numeric prefix, or undefined when its values name no numeric prefix. */
 export function prefixBody(word: LexWord, values: NumericValues | undefined): string | undefined {
@@ -43,7 +47,7 @@ export function prefixBody(word: LexWord, values: NumericValues | undefined): st
  * body that keeps the kind records its `head` fact on the translator.
  */
 export function prefixedKind(tr: Translator, word: LexWord, values: NumericValues | undefined, root: string): string {
-  const kind = name(root);
+  const kind = rootName(tr, word, root);
   const body = prefixBody(word, values);
   if (body === undefined) return kind;
   const text = `px(${body},${kind})`;
@@ -71,7 +75,7 @@ function partsKind(word: LexWord, values: BuiltValues, kind: string): string | u
 
 /** The kind a word of root `root` is written as: by its parts (row 101), by its numeric prefix (row 60), or its root. */
 export function builtKind(tr: Translator, word: LexWord, values: BuiltValues, root: string): string {
-  return partsKind(word, values, name(root)) ?? prefixedKind(tr, word, values, root);
+  return partsKind(word, values, rootName(tr, word, root)) ?? prefixedKind(tr, word, values, root);
 }
 
 /** A thing term's kind: how its word is built, else its root. */

@@ -18,7 +18,7 @@ import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { detailNumber, phraseHookOf, wordValue } from "./value.js";
 import { assertNever, invariant } from "../assert.js";
 import { hookMemberOfParts, hookParts } from "../forms/hook-members.js";
-import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { writtenAs } from "../forms/word-reads.js";
@@ -292,7 +292,7 @@ function domainClaim(tr: Translator, domain: UniversalSetOf<89>, list: Term | un
 
 /** The claim that `who` has their part in a role compound's event; with no `who`, the event alone. */
 function eventClaim(event: NonNullable<ReturnType<typeof roleEvent>>, who: Term | undefined, details: Detail[] = []): Claim {
-  const verb: Term = { kind: "thing", head: event.word, root: event.root, named: false, details: [] };
+  const verb: Term = { kind: "thing", head: { ...event.word, pos: ROLE.verb }, root: event.root, named: false, details: [] };
   const roles: Claim["roles"] = { ...(event.party ? { subject: event.party } : {}), ...(who ? { [event.part]: who } : {}) };
   return { verb, roles, predicate: [], details };
 }

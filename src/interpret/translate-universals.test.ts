@@ -216,7 +216,7 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
 
   it("has whoever the log calls by the set's own label in the set, `C[X]` from `L[X]`", async () => {
     const label = 'isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",azozo,w))))';
-    assert.deepEqual(rules(tr("zual gwedanam blazozon vowurol.").program, 0), [`ana(z(azozo),d(X)) :- holds(${label})`, "owuro(z(X)) :- holds(ana(z(azozo),d(X)))"]);
+    assert.deepEqual(rules(tr("zual gwedanam blazozon vowurol.").program, 0), [`ana_m(z(azozo),d(X)) :- holds(${label})`, "owuro(z(X)) :- holds(ana_m(z(azozo),d(X)))"]);
     const said = ["zual gwedanam blazozon vowurol.", "zalazun gwedanam blazozon."];
     assert.equal(await ask(said, "zalazun vowurol."), "yes");
     assert.equal(await ask(said, "zahelan vowurol."), "unknown");
@@ -244,8 +244,8 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
   });
 
   it("covers the undergoers of the event whose doer is the `bl-` word, `C[X]` written as the plain claim is", async () => {
-    assert.deepEqual(members(tr("zual gwedanam bluwen vezuvel.").program), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X)))']);
-    assert.deepEqual(members(tr("zazozon zual gwedanam bluwen vezuvel.").program), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X))), X!=azozo']);
+    assert.deepEqual(members(tr("zual gwedanam bluwen vezuvel.").program), ['ezuve(z(X)) :- holds(ana_m(z(sp("a")),d(X)))']);
+    assert.deepEqual(members(tr("zazozon zual gwedanam bluwen vezuvel.").program), ['ezuve(z(X)) :- holds(ana_m(z(sp("a")),d(X))), X!=azozo']);
     const known = ["zuwen dahelan vanam.", "zuwen dazozon vanam."];
     assert.equal(await ask([...known, "zual gwedanam bluwen vezuvel."], "zahelan vezuvel."), "yes");
     assert.equal(await ask(["zual gwedanam bluwen vezuvel."], "zahelan vezuvel."), "unknown");

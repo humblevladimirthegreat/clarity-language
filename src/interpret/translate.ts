@@ -62,7 +62,7 @@ import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { UNDER_WAY_TITLE, underWaySection } from "./translate-under-way.js";
 import { detailPhase, impliedStage, lapsed, noteStage, phaseOf, STAGE_TITLE, stageOf, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
-import { detailKind, shutOutCounts, thingKind } from "./translate-numeric.js";
+import { detailKind, rootName, shutOutCounts, thingKind } from "./translate-numeric.js";
 import { plainVerb } from "./built-kind.js";
 import {
   because,
@@ -398,7 +398,7 @@ export class Translator {
           return text;
         }
         if (ctx.asserted === true && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
-        this.kinds.set(name(t.root), t);
+        this.kinds.set(rootName(this, t.head, t.root), t);
         return this.described(t, ctx);
       }
       case "list": {
@@ -501,7 +501,7 @@ export class Translator {
     const text = `nm(${holderId(ctx)},${place})`;
     this.consts.set(t, text);
     this.individuals.set(text, t);
-    this.kinds.set(name(t.root), t);
+    this.kinds.set(rootName(this, t.head, t.root), t);
     const isa = `isa(${text},${thingKind(this, t)})`;
     this.witness(ctx, isa);
     // F4a (predication.md#existence): a first mention brings its thing in, so its `isa` answers *there is K*.
@@ -624,7 +624,7 @@ export class Translator {
     this.resume(term, ctx);
     const t = throughAntecedent(term);
     if (t.kind === "thing") {
-      this.kinds.set(name(t.root), t);
+      this.kinds.set(rootName(this, t.head, t.root), t);
       // A predicate whose word hosts a `bl-` landmark (predication.md#identity: `zalazun gorel blazozon.`) keeps it,
       // `kd(K, w(D, ..))` as a hook-held landmark's kind does, so *is Azozon* and *is Emezen* stay apart.
       // An adjective graded by `wewem` claims only the match (relations.md#likeness): `kd(K, w(Likeness))`,
@@ -640,7 +640,7 @@ export class Translator {
   }
 
   /**
-   * A claim as one term: `isa(Z, K)` for a classification, `<verb root>(z(..), d(..), b(..), g(..), w(..))` otherwise,
+   * A claim as one term: `isa(Z, K)` for a classification, `<verb>(z(..), d(..), b(..), g(..), w(..))` otherwise, the verb its root in the sense its ending picks (sense.ts),
    * with `joint` last for one shared act (`-x` on the verb, collectives.md#verbs-v): *Azozon sings jointly* and *Azozon
    * sings* are two claims, so denying the first leaves the second open.
    */
@@ -681,7 +681,8 @@ export class Translator {
       if (functor === "be") functor = "act";
       // A verb with a reach is still the verb, so a closed list of other acts shuts it out too.
       const plain = own.kind === "thing" ? plainVerb(own) : undefined;
-      if (plain && !this.verbs.has(name(plain.root))) this.verbs.set(name(plain.root), plain);
+      const said = plain && rootName(this, plain.head, plain.root);
+      if (plain && said && !this.verbs.has(said)) this.verbs.set(said, plain);
     }
     return args.length ? `${functor}(${args.join(",")})` : functor;
   }
