@@ -43,6 +43,9 @@ A question goes to a query by the yields line, whose verb need not be the call's
 | `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); `optional`; `resource`, what the value is to [the gate](#the-gate) (`file`, `folder` or `command`); and on a query's input `act`, a second act that the gate asks about, as its `class` (one of [the check's](agent-permissions.md#the-act)) and the `role` the value has in it (`d` or `b`) |
 | `returns` | on a query only, what its values are: `handle`, `string` or `number` |
 | `lines` | on a query whose tool lists its values in one text, a line each: `kinds`, what a line starts with and the kind of resource that says the rest of it is; and `under`, the parameter that gave the folder each line's path is relative to. A line that starts with none of them refuses the call |
+| `repeat` | `true` when making a call twice does no more than making it once; otherwise left out |
+
+**What `repeat` rests on.** Whoever writes the binding file vouches for it. An MCP server can give a hint of its own (`readOnlyHint`, `idempotentHint`), but that is the server's claim about itself, and a wrong one would let an act be done twice, so the host doesn't read it. `mayRepeat` says of a call whether it may be made again: when its binding has `repeat`, or its protocol is `pure`.
 
 Loading refuses the application, listing every problem by function name, when a binding has no action description or a description has no binding, when a description has a part the convention does not read, when a parameter takes a role no call gives or a role of the call has no parameter (but for the one a query is asked for), when two functions have one verb, or when one question fits the yields lines of two queries. *Is the book at the house?* fits both *where is O?* and *what is at E?*, and the host could not ask which of one application's functions was meant. A value that would be dropped in silence is a problem at load, not at the call.
 
@@ -153,8 +156,6 @@ A plan that no person approved is nobody's command. Its session says so (`unaske
 - **A yes is for that one call,** and the effect's basis is `agreed`. The gate reads the rules again after the answer, so a ban said meanwhile still holds.
 - **A question that needs leave** comes back from `holds` with `may`, and `holds` is called again with the answer. In any other session a question is never held back to ask the person.
 
-**The word before a call.** A session may have a `watch`. The host tells it of each call once the gate lets it through and before it is made, and again with the tool's answer. It waits for the watch both times, so a record can hold a call before the call is made.
-
 ## Foreseeing a step
 <a id="foresee"></a>
 
@@ -179,10 +180,23 @@ The only tool it calls is the query that finds [a described role](#described), a
 
 `stepBeyond` says what of a step no application takes. [The loop](interpreter-hosts.md#the-host) asks this of a whole turn before it runs, and a plan's step is asked when it comes.
 
+### The watch on a call
+<a id="watch"></a>
+
+A session may have a `watch` (`CallWatch`, `src/interpret/host.ts`). The host tells it of each call, a lookup's included, and waits for it both times, so a record can hold a call before the call is made:
+
+- **`before`** hears of a call once [the gate](#the-gate) lets it through and before it is made. It may give an answer, such as one from a record. The host then uses that answer and makes no call.
+- **`answered`** hears what the application answered: a query's values as the application gave them, before the binding's `lines` split them, so the same answer given back leads to the same result. It hears a refusal's reason, and `lost` when [no answer came](#adapters). It hears nothing of an answer that `before` gave.
+
+A record outlives the program that wrote it, so the host can take up what an earlier program did:
+
+- **`remember`** gives this host's own object for a value read from a record, since the host tells values apart by object.
+- **`retake`** takes a recorded call and its step's claim, and gives a call that `resultsOf` can [look up](#results). It finds the call's values by its arguments. A value that the host already knows keeps its name and label, so the record's values are remembered first. It throws when no application here has the function, or when the binding lacks a parameter of the call.
+
 ## Adapters
 <a id="adapters"></a>
 
-An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call. It gives a query's values, or what an action's tool said, which goes on the call's effect as `text`; or a refusal, whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate. `spellings` is there when the application's strings can be paths: it gives a path in every spelling, and every folder the path sits in, which [the gate](#the-gate) passes on.
+An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call. It gives a query's values, or what an action's tool said, which goes on the call's effect as `text`; or a refusal, whose reason the person sees. A refusal is marked `lost` when no answer came: the call may still have happened, so it is no proof that nothing was done. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate. `spellings` is there when the application's strings can be paths: it gives a path in every spelling, and every folder the path sits in, which [the gate](#the-gate) passes on.
 
 An `Application` holds its manifest, its adapters, and in `self` the handle of the thing there that the host acts as, when there is one ([values and handles](#handles)).
 
@@ -194,7 +208,8 @@ An `Application` holds its manifest, its adapters, and in `self` the handle of t
 `connectMcp` (`src/generic-ui/mcp.ts`) gives the adapter of one [Model Context Protocol](https://modelcontextprotocol.io/) server, which it starts as a program or reaches over a transport already made. A binding names it by the protocol `mcp`. It is the only code that imports the MCP SDK, which a lint rule holds, and it is for Node only: no [browser entry](code-layout.md#browser-entries) and not the agent bundle reaches it.
 
 - **A call.** The tool gets the binding's parameters by name. For a query, each text and each linked resource in the result is a value; a link's value is its URI. A result that the tool marks as an error is a refusal, with the tool's text as its reason.
-- **Time.** Each request has a time limit, `MCP_TIMEOUT_MS` unless the caller sets one. A call with no answer in time is `refused`, and the turn's reason names the application and the tool. It says that the act may still have happened, since the server may have done it and only answered late. A call lost in any other way, such as a server that has stopped, is `refused` too.
+- **Time.** Each request has a time limit, `MCP_TIMEOUT_MS` unless the caller sets one. A call with no answer in time is `refused`, and the turn's reason names the application and the tool. It says that the act may still have happened, since the server may have done it and only answered late. A call that ends in any other error, such as a server that has stopped, is `refused` too.
+- **A lost call.** The adapter marks a refusal `lost` when the request went out and nothing that came back says how it went: no answer in time, a connection that closed or broke during the call, or a result that the SDK can't read or that doesn't fit the tool's output schema. An error that the server sent is a plain refusal, and so is a call made after the connection closed, which never went out. Where the two can't be told apart, as when a server's own error has the code of a timeout, the call counts as lost: a wrong *lost* only stops a run for a person, while a wrong refusal could start a backup after an act that was done.
 - **A lookup.** `find` reads the server's list of resources, which is how the protocol says what exists, and calls no tool. The adapter keeps the list until the server says that it changed. A resource says what it is under `ageben` in its `_meta`:
 
 | Key | Holds |

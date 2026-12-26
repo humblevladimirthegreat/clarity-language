@@ -12,7 +12,10 @@ export type StubTool = (args: Args) => StubResult | Promise<StubResult>;
 export type StubResource = { uri: string; name: string; title?: string; ageben?: KnownMeta };
 
 export type StubSpec = {
+  /** What a tool throws is the server's own error, with its `code` when it has one. */
   tools: Readonly<Record<string, StubTool>>;
+  /** What the list of tools says of a tool beside its name: an output schema, or hints. */
+  listed?: Readonly<Record<string, object>>;
   /** The resources as they stand now; unset, the server offers none. */
   resources?: () => readonly StubResource[];
   /** How many items a page of a list holds; unset, all of them. */
@@ -30,7 +33,7 @@ export const written = ({ ageben, ...resource }: StubResource): Record<string, u
 
 type Message = { id?: string | number; method?: string; params?: Record<string, unknown> };
 
-export function stubServer({ tools, resources, page = Number.POSITIVE_INFINITY }: StubSpec): StubServer {
+export function stubServer({ tools, listed = {}, resources, page = Number.POSITIVE_INFINITY }: StubSpec): StubServer {
   const asked: string[] = [];
   const calls: StubServer["calls"] = [];
   const paged = (key: string, items: readonly unknown[], cursor: unknown): Record<string, unknown> => {
@@ -44,7 +47,7 @@ export function stubServer({ tools, resources, page = Number.POSITIVE_INFINITY }
       case "initialize":
         return { protocolVersion: params["protocolVersion"], capabilities: { tools: {}, ...(resources ? { resources: { listChanged: true } } : {}) }, serverInfo: { name: "stub", version: "1" } };
       case "tools/list":
-        return paged("tools", Object.keys(tools).map((name) => ({ name, inputSchema: { type: "object" } })), params["cursor"]);
+        return paged("tools", Object.keys(tools).map((name) => ({ name, inputSchema: { type: "object" }, ...listed[name] })), params["cursor"]);
       case "resources/list":
         return paged("resources", resources!().map(written), params["cursor"]);
       case "tools/call": {
@@ -70,7 +73,7 @@ export function stubServer({ tools, resources, page = Number.POSITIVE_INFINITY }
       asked.push(method);
       void answer(method, params).then(
         (result) => post({ id, result }),
-        (error: unknown) => post({ id, error: { code: -32603, message: String(error) } }),
+        (error: Error & { code?: number }) => post({ id, error: { code: error.code ?? -32603, message: String(error) } }),
       );
     },
   };

@@ -19,6 +19,8 @@ import { readPlan, type PlanRead, type PlanSentence } from "./read-plan.js";
 import { rehearse, type Rehearsal } from "./rehearse.js";
 
 const tables = loadDefaultTables();
+/** The moment and the time zone of every rehearsal here: noon on Saturday 26 December 2026. */
+const WHEN = { now: Date.UTC(2026, 11, 26, 17), zone: "America/New_York" };
 const HOLD = "zezuyon vohurol hwuval.";
 let data: EngineData;
 let manifest: Manifest;
@@ -51,7 +53,7 @@ async function wizard(text: string, ...policy: string[]): Promise<{ r: Rehearsal
   const world = () => JSON.stringify([engine.world, app.things()], (_, v: unknown) => (v instanceof Map || v instanceof Set ? [...v] : v));
   const was = world();
   const watched: Application = { manifest: app.manifest, self: app.self!, adapters: { game: { ...app.adapter, call: (tool, ...rest) => (calls.push(tool), app.adapter.call(tool, ...rest)) } } };
-  const r = await rehearse(plan(text), sessionOf([watched], policy));
+  const r = await rehearse(plan(text), sessionOf([watched], policy), WHEN);
   return { r, calls, same: world() === was };
 }
 const kinds = (r: Rehearsal) => r.steps.map((s) => s.ahead.kind);
@@ -108,9 +110,33 @@ describe("the rehearsal on the wizard world", () => {
     assert.ok(all.includes("if «zalazun gezuvel»"), all.join("\n"));
   });
 
-  it("a wait is listed with its deadline", async () => {
+  it("a wait is listed with its deadline, and the clock time of what is sure to come", async () => {
     const all = await lines("yol vabahom huvahum blazurom grabal harum blarl zahelan vewuhol. yol xan dohel vohel.");
-    assert.ok(all.includes("Waits until «zahelan vewuhol», and gives up at «blazurom grabal»."), all.join("\n"));
+    assert.ok(all.includes("Waits until «zahelan vewuhol», and gives up at «blazurom grabal»: Sun 27 Dec 2026, 00:00 (America/New_York)."), all.join("\n"));
+  });
+});
+
+describe("the clock times of waits, from noon in New York", () => {
+  const TOMORROW = "Sun 27 Dec 2026, 00:00 (America/New_York)";
+  const waits = async (text: string): Promise<string[]> => (await lines(text)).filter((l) => /aits until/.test(l));
+
+  it("a wait after another is counted from the latest end of that one, over a sentence and within one", async () => {
+    const next = `Waits until «blugorum gragel»: Sun 27 Dec 2026, 03:00 (America/New_York). This is counted from ${TOMORROW}, when the wait in sentence 1 ends at the latest.`;
+    assert.deepEqual(await waits("yol vabahom harum blazurom grabal. yol xan vabahom harum blugorum gragel."), [`Waits until «blazurom grabal»: ${TOMORROW}.`, next]);
+    assert.equal((await waits("yol vabahom harum blazurom grabal xan vabahom harum blugorum gragel."))[1], next);
+    assert.equal((await waits("yol vabahom huvahum blazurom grabal harum blarl zahelan vewuhol. yol xan vabahom harum blugorum gragel."))[1], next);
+  });
+
+  it("two waits in either order start together, and the next step waits for the longer", async () => {
+    const all = await waits("yol vabahom harum blugorum gragel xam vabahom harum blugorum gradol. yol xan vabahom harum blugorum grabal.");
+    assert.deepEqual(all.map((l) => l.match(/\d\d:\d\d/g)), [["15:00"], ["14:00"], ["16:00", "15:00"]]);
+  });
+
+  it("a time that is over is said to be, and the next wait is counted from now", async () => {
+    assert.deepEqual(await waits("yol vabahom harum blazurom grubal. yol xan vabahom harum blugorum gragel."), [
+      "Waits until «blazurom grubal»: Fri 25 Dec 2026, 00:00 (America/New_York), already past.",
+      "Waits until «blugorum gragel»: Sat 26 Dec 2026, 15:00 (America/New_York).",
+    ]);
   });
 });
 
@@ -136,24 +162,31 @@ describe("the rehearsal on two stub applications", () => {
       const session = sessionOf([files, post], policy, { person: "ahelan" });
       await run(GAVE, session);
       const said = appendTurn(session.log, { speaker: session.speaker, at: 1, text: "yol davonar vobohal balazun." }, tables).entries.at(-1)!.readings;
-      const r = await rehearse(sentencesOf(readPlan(said, tables)), session);
+      const r = await rehearse(sentencesOf(readPlan(said, tables)), session, WHEN);
       assert.deepEqual([kinds(r), calls.map(([tool]) => tool), r.lookups.map((l) => l.tool)], [[kind], made, made]);
     }
   });
 
   it("a set the text doesn't list has a row for each member there is, and a count for each once a step comes before it", async () => {
     const stub = () => sessionOf([stubApplications().files, stubApplications().post], []);
-    const last = async (text: string) => formatRehearsal(await rehearse(plan(text), stub())).at(-1);
-    const toys = await rehearse(plan("yol dual godozel vobohal balazun."), stub());
+    const last = async (text: string) => formatRehearsal(await rehearse(plan(text), stub(), WHEN)).at(-1);
+    const toys = await rehearse(plan("yol dual godozel vobohal balazun."), stub(), WHEN);
     assert.deepEqual(toys.steps.map((s) => s.members), [["toy one"], ["toy two"]]);
     assert.equal(await last("yol dual godozel vobohal balazun."), "At most 2 calls.");
     assert.equal(await last("yol danal vobohal balazun. yol dual godozel vobohal balazun."), "At most 1 call, and 1 call for each of «dual godozel» (2 now).");
   });
 
+  it("a wait in a set has a line for each member, and starts when the one before is over", async () => {
+    const r = await rehearse(plan("yol dual godozel dwol vobohal balazun xan vabahom harum blugorum grabal xan dwor vobohal balazun. yol xan vabahom harum blugorum grabal."), sessionOf([stubApplications().files, stubApplications().post], []), WHEN);
+    const all = formatRehearsal(r).filter((l) => /aits until/.test(l));
+    assert.deepEqual(all.map((l) => l.match(/\d\d:\d\d/g)), [["13:00"], ["14:00", "13:00"], ["15:00", "14:00"]]);
+    assert.match(all[1]!, /^For toy two, waits until «blugorum grabal»: /);
+  });
+
   it("a step two applications could take, or whose tool can't take the value, gives the generic UI's reason", async () => {
     const { files, post } = stubApplications();
     const other: Application = { ...post, manifest: { ...post.manifest, application: "ovonan", functions: post.manifest.functions.map((f) => ({ ...f, application: "ovonan" })) } };
-    const said = async (text: string, ...apps: Application[]) => formatRehearsal(await rehearse(plan(text), sessionOf(apps, []))).map((l) => l.trim());
+    const said = async (text: string, ...apps: Application[]) => formatRehearsal(await rehearse(plan(text), sessionOf(apps, []), WHEN)).map((l) => l.trim());
     assert.deepEqual((await said("yol danal vobohal balazun.", files, post, other)).slice(1), ["will ask which application: two applications have this act: obohan send, ovonan send", "Will be asked: which application for step 1.", "At most 1 call."]);
     assert.equal((await said("yol davonal vobohal balazun.", files, post))[1], "can't be done: /d/ notes is a handle of avonan: a step that turns it into a string for send is missing");
   });

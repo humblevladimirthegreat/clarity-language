@@ -4,8 +4,6 @@
  * command does from the evaluator (src/interpret/evaluate.ts). Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";
-import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
-import { ENDING } from "../grammar/jobs.generated.js";
 import { reached } from "../interpret/evaluate.js";
 import { blankSites, isTimeHinge } from "../interpret/host.js";
 import { statementKind } from "../interpret/kinds.js";
@@ -17,6 +15,7 @@ import type { Detail, Frame, Reading, ReadingId, Term } from "../interpret/types
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import { rootOf } from "../realize/words.js";
+import { isTime } from "./clock.js";
 import { stepsIn, treeOf, type PlanTree, type TreeStep } from "./tree.js";
 
 /** The rules that refuse a plan, each with what it tells the author (docs/meta/ageben-plan.md#refusals). */
@@ -59,18 +58,6 @@ export type PlanRead = { sentences: PlanSentence[] } | { refusals: PlanRefusal[]
 
 /** The concrete sense of the root of *wait*. */
 const WAIT = "bus-stop";
-
-/** Times of day by their concrete senses: each comes by itself within a day. Any other noun is an event that may not come. */
-const TIMES_OF_DAY = ["morning", "sunrise", "sunset", "nightfall", "night"] as const;
-const UNITS: ReadonlySet<string> = new Set(HOSTED_KINDS.offset.amountOn.roots);
-
-/** Whether a landmark says when by itself: a date or a clock time, an offset from now, a time of day. */
-function isTime(term: Term | undefined, tables: ClassifyTables): boolean {
-  if (term?.kind === "number") return true;
-  if (term?.kind !== "thing") return false;
-  if (UNITS.has(term.root)) return term.details.some((d) => d.values["number"] !== undefined);
-  return term.values?.["ending"] === ENDING.concrete && TIMES_OF_DAY.some((sense) => rootOf({ sense }, tables) === term.root);
-}
 
 const gloss = (x: Detail | Frame): string | undefined => x.values["gloss"];
 
@@ -117,6 +104,26 @@ function saidIn(sentence: Reading): Said {
 /** The terms of a sentence that `word` names. */
 export const termsNamed = ({ reading }: PlanSentence, word: LexWord): Term[] => saidIn(reading).terms.filter((t) => wordOf(t) === word);
 
+/**
+ * The terms of a plan, each by a key that the same text always gives it: its word's place and spelling, and which of the
+ * word's terms it is. So a text that is read otherwise later finds no term for a key, and never another word's.
+ */
+export function termKeys(sentences: readonly PlanSentence[]): Map<string, Term> {
+  const out = new Map<string, Term>();
+  for (const term of sentences.flatMap(({ reading }) => saidIn(reading).terms)) {
+    const word = wordOf(term);
+    if (word?.at === undefined) continue;
+    const key = `${word.at} ${word.raw}`;
+    let nth = 1;
+    while (out.has(nth > 1 ? `${key} ${nth}` : key)) nth++;
+    out.set(nth > 1 ? `${key} ${nth}` : key, term);
+  }
+  return out;
+}
+
+/** The terms that a reading holds, at any depth. */
+export const termsIn = (reading: Reading): Term[] => saidIn(reading).terms;
+
 /** Each tag given to a phrase in a sentence, and whether the phrase is a question's blank. */
 const tagsOf = (said: Said): (PlanTag & { blank: boolean })[] =>
   said.readings.flatMap((r) =>
@@ -135,18 +142,29 @@ const recallsOf = (said: Said): { tags: readonly string[]; word: LexWord; names?
     }),
   );
 
-/** What ends a step's wait, or the rules its time words break. An act that is not a wait takes none of them. */
-function waitOf(step: Omit<PlanStep, "wait">, tables: ClassifyTables): PlanStep["wait"] | PlanRule[] {
-  const hinges = step.reading.claim.details.filter(isTimeHinge);
-  const waits = step.verb === rootOf({ sense: WAIT }, tables) && !step.prohibition;
-  const broken = hinges.flatMap((d): PlanRule[] => (waits && ["until", "by"].includes(gloss(d) ?? "") ? [] : [gloss(d) === "until" ? "until" : "beyond"]));
-  if (broken.length || !waits) return broken;
+/** A rule that a step breaks, with the word that breaks it where the rule alone doesn't say. */
+type Broken = { rule: PlanRule; word?: string };
+
+/**
+ * What ends a step's wait, or the rules its time words break. An act that is not a wait takes none of them. A wait does
+ * nothing but end, so whatever else it says, such as a clock time beside its date, nothing would ever read.
+ */
+function waitOf(step: Omit<PlanStep, "wait">, tables: ClassifyTables): PlanStep["wait"] | Broken[] {
+  const { details, roles } = step.reading.claim;
+  const hinges = details.filter(isTimeHinge);
+  if (step.verb !== rootOf({ sense: WAIT }, tables) || step.prohibition) return hinges.map((d) => ({ rule: gloss(d) === "until" ? "until" : "beyond" }));
   const untils = hinges.filter((d) => gloss(d) === "until");
+  const until = untils.find((d) => !isTime(d.hosted, tables)) ?? untils[0];
   const by = hinges.find((d) => gloss(d) === "by" && isTime(d.hosted, tables));
-  if (!untils.length) return ["wait-end"];
-  const event = untils.find((d) => !isTime(d.hosted, tables));
-  if (!by && event) return ["deadline"];
-  return { until: event ?? untils[0]!, ...(by ? { by } : {}), event: !!event };
+  if (!until) return [{ rule: "wait-end" }];
+  const event = !isTime(until.hosted, tables);
+  if (event && !by) return [{ rule: "deadline" }];
+  const said = (words: readonly (LexWord | undefined)[]): Broken => ({ rule: "beyond", word: words.flatMap((w) => w?.raw ?? []).join(" ") });
+  const unread = [
+    ...details.filter((d) => d !== until && d !== by).map((d) => said([...d.words, d.hosted && wordOf(d.hosted)])),
+    ...Object.values(roles).map((term) => said([wordOf(term)])),
+  ];
+  return unread.length ? unread : { until, ...(by ? { by } : {}), event };
 }
 
 /** The rule a part the loop calls beyond breaks in a plan: none for a wait's time words, which {@link waitOf} reads, or a set that reaches a later step. */
@@ -194,7 +212,7 @@ export function readPlan(readings: readonly Reading[], tables: ClassifyTables): 
       steps = stepsIn(tree).map(({ kind: _, ...step }) => {
         const wait = waitOf(step, tables);
         if (!Array.isArray(wait)) return wait ? { ...step, wait } : step;
-        wait.forEach((rule) => refuse(rule));
+        wait.forEach(({ rule, word }) => refuse(rule, word));
         return step;
       });
     }

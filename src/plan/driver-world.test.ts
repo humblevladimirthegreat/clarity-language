@@ -19,8 +19,8 @@ import { warmSolver } from "../interpret/solve-warm.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { approvalCode } from "./approval.js";
-import { runPlan, UI_THINGS, type Put } from "./driver.js";
-import { endOf, readLines, readRecord, writeLine, type RecordLine, type RunEnd } from "./record.js";
+import { runPlan, uiThings, type Put } from "./driver.js";
+import { endOf, openQuestion, readLines, readRecord, restOf, writeLine, type RecordLine, type RunEnd } from "./record.js";
 
 const tables = loadDefaultTables();
 let data: EngineData;
@@ -35,8 +35,6 @@ before(() => {
 const GIFT = "yol dumewel dwol velobal. yol xan dwor vewal balazun.";
 /** Open a box. */
 const BOX = "yol dubogal vohel.";
-/** Wait until tomorrow, and then send a file to Alazun. */
-const WAIT = "yol vabahom harum blazurom grabal xan davonal vobohal balazun.";
 const MAY_HOLD = "zezuyon vohurol hwuval.";
 const MAY_CARRY = "zezuyon dual velobal hwuval.";
 const NEVER_CARRY = "zezuyon dual velobal hwuvul.";
@@ -48,14 +46,15 @@ type Options = {
   approve?: boolean | string;
   /** Answers for a tool, in place of the game. */
   fake?: Readonly<Record<string, CallResult>>;
-  /** The person's replies, in order; none left ends the run. */
+  /** The person's replies, in order; with none left, nobody is there. */
   replies?: readonly string[];
   /** What is said before the run. */
   earlier?: readonly string[];
   /** Hears of each line once it is written. */
   meanwhile?: (line: RecordLine, session: Session<Entity>, calls: readonly string[]) => void;
 };
-type Ran = { calls: string[]; lines: RecordLine[]; asked: Put[]; end: RunEnd; session: Session<Entity> };
+/** `end` is unset for a run that stopped with the question `open`. */
+type Ran = { calls: string[]; lines: RecordLine[]; asked: Put[]; end?: RunEnd; open?: string; session: Session<Entity> };
 
 /** Run a plan on a new game. `calls` has each call that a tool got. */
 async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake = {}, replies = [], earlier = [], meanwhile }: Options = {}): Promise<Ran> {
@@ -76,14 +75,16 @@ async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake =
   const session = { ...createSession(host, tables), host };
   for (const text of earlier) assert.equal((await run(text, session)).outcome, "ok", text);
   const left = [...replies];
-  const state = await runPlan(plan, approve === false ? undefined : approve === true ? await approvalCode(plan) : approve, {
+  const approval = approve === true ? await approvalCode(plan) : approve;
+  const state = await runPlan({ plan, zone: "UTC", ...(approval === false ? {} : { approval }) }, {
     session,
     write: (line) => {
       lines.push(line);
       meanwhile?.(line, session, calls);
     },
     ask: async (put) => (asked.push(put), left.shift()),
-    things: UI_THINGS,
+    clock: { now: () => 0, sleep: async () => assert.fail("nothing here waits") },
+    things: uiThings(host),
     agent: "ezuyon",
   });
   assert.ok(!("refused" in state), JSON.stringify(state));
@@ -91,7 +92,9 @@ async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake =
   const before = calls.length;
   assert.deepEqual(endOf(readRecord(readLines(lines.map(writeLine).join("\n")), tables)), endOf(state));
   assert.equal(calls.length, before);
-  return { calls, lines, asked, end: endOf(state)!, session };
+  const end = endOf(state);
+  const open = restOf(state).questions[0]?.english;
+  return { calls, lines, asked, ...(end ? { end } : {}), ...(open === undefined ? {} : { open }), session };
 }
 const of = <K extends RecordLine["kind"]>(lines: readonly RecordLine[], kind: K): Extract<RecordLine, { kind: K }>[] => lines.filter((l): l is Extract<RecordLine, { kind: K }> => l.kind === kind);
 /** The calls that act: those that a lookup made are left out. */
@@ -102,24 +105,24 @@ const say = (session: Session<Entity>, text: string): void => void (session.log 
 describe("permission", () => {
   it("an approved plan runs on silence, and one with no approval asks *may I?* before each call", async () => {
     const approved = await runIn(GIFT);
-    assert.deepEqual([acts(approved), approved.asked, approved.end.end], [["take", "give"], [], "done"]);
+    assert.deepEqual([acts(approved), approved.asked, approved.end!.end], [["take", "give"], [], "done"]);
     assert.equal(of(approved.lines, "run")[0]!.approval, await approvalCode(GIFT));
     const step = await runIn(GIFT, { approve: false, replies: ["1", "yaol."] });
-    assert.deepEqual([acts(step), step.asked.map((a) => a.asks), step.end.end], [["take", "give"], ["may", "may"], "done"]);
+    assert.deepEqual([acts(step), step.asked.map((a) => a.asks), step.end!.end], [["take", "give"], ["may", "may"], "done"]);
     assert.equal("approval" in of(step.lines, "run")[0]!, false);
     const unanswered = await runIn(GIFT, { approve: false });
-    assert.deepEqual([unanswered.calls, unanswered.end.end, unanswered.end.undone.map((u) => [u.number, u.why])], [[], "ended", [[1, "ended"], [2, "ended"]]]);
+    assert.deepEqual([unanswered.calls, unanswered.end, unanswered.open], [[], undefined, "May I use carry of eguyen?"]);
     const no = await runIn(GIFT, { approve: false, replies: ["nonsense", "yuol."] });
-    assert.deepEqual([no.calls, no.end.end, no.asked.length], [[], "not-done", 2]);
+    assert.deepEqual([no.calls, no.end!.end, no.asked.length], [[], "not-done", 2]);
   });
 
   it("a permission lets one with no approval run, and a ban stops an approved one", async () => {
     const may = await runIn("yol dumewel velobal.", { approve: false, policy: [MAY_CARRY] });
     assert.deepEqual([may.calls, may.asked], [["take"], []]);
     const never = await runIn(GIFT, { policy: [NEVER_CARRY] });
-    assert.deepEqual([never.calls, never.asked, never.end.undone.map((u) => u.why)], [[], [], ["refused", "stopped"]]);
-    assert.match(never.end.undone[0]!.reason!, /^forbidden/);
-    assert.equal(never.end.undone[1]!.after, 1);
+    assert.deepEqual([never.calls, never.asked, never.end!.undone.map((u) => u.why)], [[], [], ["refused", "stopped"]]);
+    assert.match(never.end!.undone[0]!.reason!, /^forbidden/);
+    assert.equal(never.end!.undone[1]!.after, 1);
   });
 
   /** Say `text` once the first sentence is done. */
@@ -127,35 +130,33 @@ describe("permission", () => {
 
   it("a ban or a permission given between two steps holds from the next call", async () => {
     const banned = await runIn(GIFT, { meanwhile: afterFirst(NEVER_GIVE) });
-    assert.deepEqual([acts(banned), banned.end.end], [["take"], "not-done"]);
+    assert.deepEqual([acts(banned), banned.end!.end], [["take"], "not-done"]);
     const allowed = await runIn(GIFT, { approve: false, replies: ["1"], meanwhile: afterFirst(MAY_GIVE) });
-    assert.deepEqual([acts(allowed), allowed.asked.length, allowed.end.end], [["take", "give"], 1, "done"]);
+    assert.deepEqual([acts(allowed), allowed.asked.length, allowed.end!.end], [["take", "give"], 1, "done"]);
   });
 
   it("a ban or a permission taken back between two steps counts no more", async () => {
     const lifted = await runIn(GIFT, { earlier: [NEVER_GIVE], meanwhile: afterFirst(MAY_GIVE) });
-    assert.deepEqual([acts(lifted), lifted.end.end], [["take", "give"], "done"]);
+    assert.deepEqual([acts(lifted), lifted.end!.end], [["take", "give"], "done"]);
     assert.deepEqual(acts(await runIn(GIFT, { earlier: [NEVER_GIVE] })), ["take"]);
     const allowed = { approve: false, policy: [MAY_CARRY], earlier: [MAY_GIVE] };
     assert.deepEqual(acts(await runIn(GIFT, allowed)), ["take", "give"]);
     assert.deepEqual(acts(await runIn(GIFT, { ...allowed, meanwhile: afterFirst(NEVER_GIVE) })), ["take"]);
   });
 
-  it("an approval for another text, and a plan that waits, start nothing and say why", async () => {
+  it("an approval for another text starts nothing and says why", async () => {
     const written: RecordLine[] = [];
     const host = createUiHost({ applications: [], tables, name: "ezuyon" });
-    const by = { session: { ...createSession(host, tables), host }, write: (l: RecordLine) => void written.push(l), ask: async () => undefined, things: UI_THINGS };
-    const other = await runPlan(BOX, await approvalCode(GIFT), by);
+    const by = { session: { ...createSession(host, tables), host }, write: (l: RecordLine) => void written.push(l), ask: async () => undefined, clock: { now: () => 0, sleep: async () => {} }, things: uiThings(host) };
+    const other = await runPlan({ plan: BOX, approval: await approvalCode(GIFT), zone: "UTC" }, by);
     assert.ok("refused" in other && /is not for this text/.test(other.refused.join()));
-    const waits = await runPlan(WAIT, undefined, by);
-    assert.ok("refused" in waits && /^sentence 1 waits/.test(waits.refused.join()));
     assert.deepEqual(written, []);
   });
 
   it("a record starts with its own approval, and a run with none has none, whatever ran before", async () => {
     const first = await runIn(GIFT);
     const again = await runIn(GIFT, { approve: false });
-    assert.deepEqual([of(first.lines, "run")[0], of(again.lines, "run")[0], again.calls], [{ kind: "run", plan: GIFT, approval: await approvalCode(GIFT) }, { kind: "run", plan: GIFT }, []]);
+    assert.deepEqual([of(first.lines, "run")[0], of(again.lines, "run")[0], again.calls], [{ kind: "run", plan: GIFT, zone: "UTC", approval: await approvalCode(GIFT) }, { kind: "run", plan: GIFT, zone: "UTC" }, []]);
   });
 });
 
@@ -196,7 +197,7 @@ describe("what really happened", () => {
 
   it("a gift is seen in the world, and an open box is not confirmed, which the end counts", async () => {
     const gift = await runIn(GIFT);
-    assert.deepEqual([found(gift), gift.end.notConfirmed], [["seen", "seen"], 0]);
+    assert.deepEqual([found(gift), gift.end!.notConfirmed], [["seen", "seen"], 0]);
     // Who ran the plan is *I*, and a thing has the plan's own noun.
     assert.deepEqual(of(gift.lines, "result").map((r) => spellGloss(r.gloss!, tables)), [{ text: "zuwen dumewel vohurol." }, { text: "zalazun dumewel vohurol." }]);
     const box = await runIn(BOX);
@@ -205,7 +206,7 @@ describe("what really happened", () => {
 
   it("a lookup nobody allowed isn't made or asked for, approved or not", async () => {
     const run = await runIn(GIFT, { policy: [] });
-    assert.deepEqual([run.calls, run.asked, found(run), run.end.notConfirmed], [["take", "give"], [], ["not confirmed", "not confirmed"], 2]);
+    assert.deepEqual([run.calls, run.asked, found(run), run.end!.notConfirmed], [["take", "give"], [], ["not confirmed", "not confirmed"], 2]);
   });
 
   it("what was said never makes a result seen: the plan's own sentences, or an earlier turn that states it", async () => {
@@ -224,7 +225,7 @@ describe("what really happened", () => {
 
     it("goes on as if it was done", async () => {
       const run = await stopped(["1"]);
-      assert.deepEqual([run.asked.map((a) => a.asks), acts(run), run.end.end, run.end.contradicted], [["contradicted"], ["take", "give", "open"], "done", 1]);
+      assert.deepEqual([run.asked.map((a) => a.asks), acts(run), run.end!.end, run.end!.contradicted], [["contradicted"], ["take", "give", "open"], "done", 1]);
     });
 
     it("goes on as if it was not, and its backup runs", async () => {
@@ -232,12 +233,12 @@ describe("what really happened", () => {
       assert.deepEqual([acts(run).slice(0, 3), run.asked.length], [["take", "give", "sit"], 1]);
     });
 
-    it("ends the run, and so does an answer that never comes", async () => {
-      for (const replies of [["4", "3"], []]) {
-        const run = await stopped(replies);
-        assert.deepEqual([acts(run), run.end.end, run.end.undone.map((u) => [u.number, u.why])], [["take", "give"], "ended", [[2, "ended"], [3, "ended"]]]);
-        assert.match(run.end.undone[0]!.reason!, replies.length ? /^you ended it/ : /^nobody answered/);
-      }
+    it("ends the run, and with no answer the run stops there", async () => {
+      const run = await stopped(["4", "3"]);
+      assert.deepEqual([acts(run), run.end!.end, run.end!.undone.map((u) => [u.number, u.why])], [["take", "give"], "ended", [[2, "ended"], [3, "ended"]]]);
+      assert.match(run.end!.undone[0]!.reason!, /^you ended it/);
+      const alone = await stopped([]);
+      assert.deepEqual([acts(alone), alone.end, openQuestion(alone.lines)?.asks], [["take", "give"], undefined, "contradicted"]);
     });
   });
 });
@@ -249,12 +250,12 @@ describe("a question of the plan", () => {
 
   it("goes to the person when the world has no answer, who names the thing in Ageben", async () => {
     const run = await runIn(WHO, { replies: ["3", "nonsense", "balazun."] });
-    assert.deepEqual([acts(run), run.end.end, answers(run)], [["take", "give"], "done", [{ front: "alazun" }]]);
+    assert.deepEqual([acts(run), run.end!.end, answers(run)], [["take", "give"], "done", [{ front: "alazun" }]]);
     assert.deepEqual(run.asked.map((a) => [a.asks, a.choices]), Array.from({ length: 3 }, () => ["blank", []]));
     assert.deepEqual(of(run.lines, "reply").map((l) => l.text), ["balazun."]);
     assert.equal(of(run.lines, "result").at(-1)!.found, "seen");
     const unanswered = await runIn(WHO, {});
-    assert.deepEqual([acts(unanswered), unanswered.end.end, unanswered.end.undone.map((u) => u.number)], [["take"], "ended", [2, 3]]);
+    assert.deepEqual([acts(unanswered), unanswered.end, unanswered.asked.length], [["take"], undefined, 1]);
   });
 
   /** What, call it O, does Alazun hold? Then burn O. */
@@ -272,10 +273,10 @@ describe("a question of the plan", () => {
 
   it("whose answer no rule about a kind can be checked for is put to the person, in an approved run too", async () => {
     const run = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), replies: ["2"] });
-    assert.deepEqual([burned(run), run.end.end], [[], "not-done"]);
+    assert.deepEqual([burned(run), run.end!.end], [[], "not-done"]);
     assert.match(run.asked[0]!.english, /No rule about what kind of thing «a bell» is could be checked/);
     const banned = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), policy: [MAY_HOLD, "zezuyon vavulul hwuvul."] });
-    assert.deepEqual([banned.asked, burned(banned), banned.end.end], [[], [], "not-done"]);
+    assert.deepEqual([banned.asked, burned(banned), banned.end!.end], [[], [], "not-done"]);
   });
 
   it("may have a name with a quote in it, which a ban on the act holds for and which stops no run", async () => {
@@ -286,12 +287,12 @@ describe("a question of the plan", () => {
 
   it("asks for leave first in a run nobody approved, and goes to the person on *no*", async () => {
     const run = await runIn(HELD, { approve: false, policy: [], replies: ["2", "deboral.", "2"] });
-    assert.deepEqual([run.asked.map((a) => a.asks), run.calls, run.end.end], [["may", "blank", "may"], [], "not-done"]);
+    assert.deepEqual([run.asked.map((a) => a.asks), run.calls, run.end!.end], [["may", "blank", "may"], [], "not-done"]);
   });
 
   it("a word that stands for the answer and one more thing is never taken for one of them", async () => {
     const run = await runIn("yol dumewel dwol velobal. yel bar bwel zuwen dwor vewal. yol xan dwor vewal bwoer.", { replies: ["balazun."] });
-    assert.deepEqual([acts(run), run.end.undone.map((u) => u.number)], [["take"], [3]]);
+    assert.deepEqual([acts(run), run.end!.undone.map((u) => u.number)], [["take"], [3]]);
   });
 });
 
@@ -299,7 +300,7 @@ describe("the record", () => {
   it("has a line for each call before it, its answer, what was seen, and where the run went", async () => {
     const { lines } = await runIn(GIFT);
     const one = ["call", "answer", "call", "answer", "result", "went"];
-    assert.deepEqual(lines.map((l) => l.kind), ["run", ...one, ...one]);
+    assert.deepEqual(lines.map((l) => l.kind), ["run", "found", ...one, "found", ...one]);
     assert.deepEqual(of(lines, "call").map((l) => [l.call.tool, !!l.query]), [["take", false], ["held", true], ["give", false], ["held", true]]);
     assert.deepEqual(lines.at(-1), { kind: "went", at: "plan:1.0", way: "done" });
   });
@@ -313,7 +314,7 @@ describe("the record", () => {
       }),
       /the application is gone/,
     );
-    assert.deepEqual(lines.map((l) => l.kind), ["run", "call"]);
+    assert.deepEqual(lines.map((l) => l.kind), ["run", "found", "call"]);
     assert.equal(endOf(readRecord(lines, tables)), undefined);
   });
 
@@ -327,18 +328,18 @@ describe("the record", () => {
 describe("the end", () => {
   it("names each sentence left undone, with why", async () => {
     const run = await runIn("yol dumewel vewal balazun. yol xan vowurol. yol dubogal vohel.");
-    assert.equal(run.end.end, "not-done");
-    const [give, walk] = run.end.undone;
+    assert.equal(run.end!.end, "not-done");
+    const [give, walk] = run.end!.undone;
     assert.deepEqual([give!.number, give!.words, give!.why, walk!.number, walk!.why, walk!.after], [1, "dumewel vewal balazun", "refused", 2, "stopped", 1]);
     assert.ok(give!.reason, "the tool's own reason");
     // The part is named only when it is less than the sentence.
     assert.equal("part" in give!, false);
     const two = await runIn("yol vehohel xan dumewel vewal balazun.", { policy: [NEVER_GIVE] });
-    assert.deepEqual(two.end.undone.map((u) => [u.number, u.part]), [[1, "dumewel vewal balazun"]]);
+    assert.deepEqual(two.end!.undone.map((u) => [u.number, u.part]), [[1, "dumewel vewal balazun"]]);
   });
 
   it("a step that no application takes is refused with what the rehearsal says of it", async () => {
     const run = await runIn("yol dumewel velobal balazun. yol dubogal vohel.");
-    assert.deepEqual([run.calls, run.end.undone.map((u) => u.number)], [["open"], [1]]);
+    assert.deepEqual([run.calls, run.end!.undone.map((u) => u.number)], [["open"], [1]]);
   });
 });

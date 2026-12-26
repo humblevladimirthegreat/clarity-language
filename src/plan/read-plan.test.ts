@@ -9,8 +9,8 @@ import { parseEntries } from "../knowledge/entries.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { rootOf } from "../realize/words.js";
-import { readPlanGloss } from "./read-gloss.js";
-import { readPlan, refusalText, type PlanSentence } from "./read-plan.js";
+import { readPlanGloss, readPlanText } from "./read-gloss.js";
+import { PLAN_RULES, readPlan, refusalText, type PlanSentence } from "./read-plan.js";
 
 const tables = loadDefaultTables();
 const root = (sense: string): string => rootOf({ sense }, tables)!;
@@ -85,7 +85,7 @@ describe("what a plan may hold", () => {
     assert.deepEqual(time!.steps.map((s) => [!!s.wait, !!s.wait?.by]), [[true, false], [false, false]]);
     const [event] = trialPlan("wait-answer");
     assert.deepEqual([event!.steps[0]!.wait?.until.hosted?.kind, event!.steps[0]!.wait?.by?.hosted?.kind], ["clause", "thing"]);
-    plan("y-command | v-wait | [h-until | bl-morning]");
+    for (const time of ["morning", "sunrise"]) assert.equal(plan(`y-command | v-wait | [h-until | bl-${time}]`)[0]!.steps[0]!.wait!.event, false);
   });
 
   it("making sure of a step is a step", () => assert.equal(trialPlan("send-check")[1]!.steps[0]!.verb, root("eye")));
@@ -119,6 +119,36 @@ describe("what a plan is refused for", () => {
     ["two faults at once", "y-command | v-wait . z-{lion} | v-walk", ["1 wait-end", "2 statement"]],
   ];
   for (const [name, gloss, expected] of cases) it(name, () => assert.deepEqual(rules(gloss), expected));
+
+  it("a number or a unit that says no time is no end of a wait by itself", () => {
+    const none = {
+      "a count, a percent, a rank": ["bl+3", "bl+3%", "bl#3"],
+      "a label with no digits, a plural one, one with a letter": ["blrel", "blroel", "bl_90x", "bl_b12"],
+      "no hour, minute or year": ["bl_24", "bl_9,75", "bl_930"],
+      "no day of any year, and a year of two digits": ["bl_#32", "bl_#22,13", "bl_#31,2", "bl_#29,2,2027", "bl_#22,7,27"],
+      "a unit with a rank, a label, a percent or no digits": ["blugorum grogel", "blazurom g_3", "blamalom g#13", "blazurom g+30%", "blazurom g+"],
+      "part of a day, a range, and an amount too big": ["blazurom g+1.5", "blugorum w+-1 g+3", "blovuvam g+1e6"],
+      "a time with more said of it": ["blugorum gragel gonumul", "blugorum grabal gradol", "blomurol grogel", "blomurolx"],
+    };
+    for (const [name, times] of Object.entries(none))
+      for (const time of times) {
+        const read = readPlanText(`yol vabahom harum ${time}.`, tables);
+        assert.deepEqual("refusals" in read && read.refusals.map((r) => r.rule), ["deadline"], `${name}: ${time}`);
+      }
+  });
+
+  it("a wait says nothing that nobody would read, and the refusal names it", () => {
+    const beside = {
+      "yol vabahom harum bl_#22,7 h_15,30.": "h_15,30",
+      "yol vabahom harum bl_#22,7 harum bl_15,30.": "harum bl_15,30",
+      "yol vabahom harum blazurom grabal huvahum bl_#22,7 huvahum bl_#23,7.": "huvahum bl_#23,7",
+      "yol dalazun vabahom harum blazurom grabal.": "dalazun",
+    };
+    for (const [text, word] of Object.entries(beside)) {
+      const read = readPlanText(text, tables);
+      assert.deepEqual("refusals" in read && read.refusals.map((r) => r.why), [`${PLAN_RULES.beyond} (${word})`], text);
+    }
+  });
 
   it("names the sentence by its own id and in words", () => {
     const read = readPlanGloss("y-command | v-stop . y-command | d-←tag.O | v-find", tables, "p");

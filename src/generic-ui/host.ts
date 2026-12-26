@@ -21,7 +21,7 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
-import type { Adapter, Look } from "./adapter.js";
+import { PURE, type Adapter, type CallResult, type Look, type WrittenAs } from "./adapter.js";
 import { describedBy, isValue, type Described, type Entity, type Open } from "./described.js";
 import { foreseer, type CallTaken, type Foreseen, type HostParts, type Judged, type ResultFound, type StepAhead } from "./foresee.js";
 import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
@@ -77,6 +77,12 @@ export type UiHost = Host<Entity> & {
   stepBeyond: (step: Pick<StepAhead, "reading" | "sentence" | "later">, session: Session<Entity>) => string[];
   /** What each result that a call's tool claims comes to now, by the `data` of the call's effect. */
   resultsOf: (made: CallMade, session: Session<Entity>) => Promise<ResultFound[]>;
+  /** Whether making a call a second time does no more than making it once: its tool is `pure`, or its binding says so with `repeat`. */
+  mayRepeat: (call: Pick<CallMade, "application" | "name">) => boolean;
+  /** This host's own object for a value, such as one read from a record: referents are compared by identity. */
+  remember: (value: Value) => Value;
+  /** A call that an earlier program made for a step, by what its record holds, so that `resultsOf` can look up its results. `claim` is the step's. */
+  retake: (made: Omit<CallMade, "text">, claim: Claim) => CallMade;
 };
 
 export type Slots = Partial<Record<Slot, Value>>;
@@ -480,10 +486,11 @@ export function createUiHost(options: UiHostOptions): UiHost {
     if ("ok" in gated) return gated;
     const { tool, returns, lines } = fn.binding;
     const call: Effect = { kind: fn.query ? "query" : "call", data: { application: fn.application, name: fn.name, tool, args: given.args, ...gated } satisfies CallMade };
-    await session.watch?.before(call);
-    const answer = await adapterOf(fn).call(tool, given.args, returns);
+    // What the watch gives is an answer it heard from this adapter.
+    const told = (await session.watch?.before(call)) as CallResult | undefined;
+    const answer = told ?? (await adapterOf(fn).call(tool, given.args, returns));
+    if (!told) await session.watch?.answered(call, answer);
     const result = answer.ok && lines ? linesOf(answer.values ?? [], lines, given.args) : answer;
-    await session.watch?.answered(call, result.ok ? { ok: true, ...(result.text === undefined ? {} : { text: result.text }) } : result);
     if (!result.ok) return { ok: false, reason: `${fn.application} ${tool}: ${result.reason}` };
     const values = returns ? (result.values ?? []).map((raw) => intern(valueOf(raw, returns, fn.application))) : [];
     return { made: { application: fn.application, name: fn.name, tool, args: given.args, ...gated, ...(result.text === undefined ? {} : { text: result.text }) }, values };
@@ -570,6 +577,33 @@ export function createUiHost(options: UiHostOptions): UiHost {
   const steps = new WeakMap<object, { landmark?: Entity; asked?: "application" | "place" | "may" }>();
   /** Each action's call that was made, by its effect's `data`: what its results are looked up from. */
   const taken = new WeakMap<CallMade, CallTaken>();
+
+  const functionOf = (call: Pick<CallMade, "application" | "name">): UiFunction | undefined => functions.find((f) => f.application === call.application && f.name === call.name);
+
+  /** The values a call took, from its arguments alone: each is one the host knows, which keeps its name and label, or a new one. */
+  function retake(made: Omit<CallMade, "text">, claim: Claim): CallMade {
+    const no = (why: string): Error => new Error(`the call ${made.application} ${made.name} ${JSON.stringify(made.args)}: ${why}`);
+    const fn = functionOf(made);
+    if (!fn) throw no("no application here has that function");
+    const bySlot = new Map<Slot, { arg: string | number; as: WrittenAs }[]>();
+    for (const [param, arg] of Object.entries(made.args)) {
+      const p = Object.hasOwn(fn.binding.params, param) ? fn.binding.params[param] : undefined;
+      if (!p) throw no(`its binding has no parameter ${param}`);
+      bySlot.set(p.from, [...(bySlot.get(p.from) ?? []), { arg, as: p.as }]);
+    }
+    const slots: Slots = {};
+    for (const [slot, params] of bySlot) {
+      const fits = (v: Value): boolean => params.every(({ arg, as }) => written(v, as, fn.application) === arg);
+      const own = params.map(({ arg, as }) => valueOf({ value: arg }, as, fn.application)).find(fits);
+      // A string and a number may be written alike, so the value of the parameter's own type comes first.
+      const value = (own && known.get(valueKey(own))) ?? [...known.values()].find(fits) ?? (own && intern(own));
+      if (!value) throw no(`no one value is written so in ${slotName(slot)}`);
+      slots[slot] = value;
+    }
+    const call: CallMade = { ...made };
+    taken.set(call, { fn, claim, slots });
+    return call;
+  }
 
   async function runStep(action: Action<Entity>): Promise<HandlerResult<Entity>> {
     // Keeping from an act calls nothing: the prohibition is in the log.
@@ -881,5 +915,11 @@ export function createUiHost(options: UiHostOptions): UiHost {
       invariant(call, () => `${made.application} ${made.tool} is no call this host made for a step`);
       return resultsOf(call, session);
     },
+    mayRepeat: (call) => {
+      const binding = functionOf(call)?.binding;
+      return binding?.protocol === PURE || binding?.repeat === true;
+    },
+    remember: intern,
+    retake,
   };
 }

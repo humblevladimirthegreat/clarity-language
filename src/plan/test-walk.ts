@@ -12,10 +12,10 @@ import { parseEntries } from "../knowledge/entries.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { planMachine, type MachineState, type Move, type PlanMachine, type StateId, type Undone } from "./machine.js";
-import { drive, type Put } from "./driver.js";
+import { drive, type Put, type RunBy } from "./driver.js";
 import { readPlanGloss } from "./read-gloss.js";
 import type { PlanSentence } from "./read-plan.js";
-import { startOf, takeIn, type RecordLine, type RunState } from "./record.js";
+import { isOver, restOf, startOf, takeIn, type RecordLine, type RunState } from "./record.js";
 
 export const tables = loadDefaultTables();
 const plansOf = (file: string): [string, string][] =>
@@ -168,26 +168,36 @@ function placeOf({ position, states }: RunState): { at: string; ways: string[] }
   return { at, ways: Object.keys({ ...state.on, ...state.after }).map((event) => event.slice(0, event.indexOf(":"))) };
 }
 
+/** When a stub run starts. */
+const START = Date.parse("2026-12-26T12:00:00Z");
+
 export const startOfGloss = (gloss: string): RunState => {
   const spelled = spellGloss(gloss, tables);
   assert.ok("text" in spelled);
-  return startOf({ kind: "run", plan: spelled.text }, tables);
+  return startOf({ kind: "run", plan: spelled.text, zone: "UTC" }, tables);
 };
 
 export type DriverRun = Walk & { made: string[]; lines: RecordLine[]; state: RunState };
 
 /**
- * The driver's run of a plan with stub tools, its handlers, conditions and sets answering as `choose` says. Where the run
- * is comes from the lines written so far, so a record that lacks something shows here. `ask` answers for the person.
+ * The driver's run of a plan with stub tools, its handlers, conditions, sets and waits answering as `choose` says. Where
+ * the run is comes from the lines written so far, so a record that lacks something shows here. `ask` answers for the
+ * person. `before` are the lines of a run that ended there: this one goes on from them. A run that stops for a wait is
+ * gone on with once the wait is over.
  */
-export async function driverRun(start: RunState, choose: Choose, size: number, ask: (put: Put) => string | undefined = () => assert.fail("nobody should be asked")): Promise<DriverRun> {
+export async function driverRun(start: RunState, choose: Choose, size: number, ask: (put: Put) => string | undefined = () => assert.fail("nobody should be asked"), before: readonly RecordLine[] = []): Promise<DriverRun> {
   const lines: RecordLine[] = [];
   const calls: string[] = [];
   const made: string[] = [];
-  let now = start;
+  let now = before.reduce(takeIn, start);
+  let time = Math.max(START, ...restOf(now).waits.map((w) => w.ends - 1));
+  /** An event is asked about more than once, and its way is chosen once. */
+  const events = new Map<string, string>();
   const pick = (): string => {
     const { at, ways } = placeOf(now);
-    return choose(at, ways);
+    if (!ways.includes("by")) return choose(at, ways);
+    if (!events.has(at)) events.set(at, choose(at, ways));
+    return events.get(at)!;
   };
   const host: Host<string> = {
     handler: (verb) => async (action) => {
@@ -207,19 +217,28 @@ export async function driverRun(start: RunState, choose: Choose, size: number, a
     },
     verdict: (question) => {
       const way = pick();
+      if (way === "happened" || way === "by") return { kind: way === "happened" ? "yes" : "unknown", because: [] };
       if (way === "answered") return { kind: "fill", answers: blankSites(question.claim).map(({ at }) => ({ at, leaf: { leaf: "", english: "", entity: "thing" } })), because: [] };
       return way === "refused" ? { kind: "refused", reason: "no" } : { kind: way === "yes" || way === "no" ? way : "unknown", because: [] };
     },
   };
-  const state = await drive(start, {
+  const by: RunBy<string> = {
     session: { ...createSession(host, tables), host },
     write: (line) => {
       lines.push(line);
       now = takeIn(now, line);
+      // A wait for a time asks nothing of the host.
+      if (line.kind === "wait" && line.until !== undefined) choose(placeOf(now).at, ["until"]);
     },
     ask: async (put) => ask(put),
-    things: { show: (e) => e, key: (e) => e, ruled: () => true },
-  });
+    clock: { now: () => time, sleep: async (ms) => void (time += ms) },
+    things: { show: (e) => e, key: (e) => e, ruled: () => true, save: (e) => e, load: (e) => e as string },
+  };
+  let state = await drive(now, by);
+  while (!isOver(state) && !restOf(state).questions.length) {
+    time = Math.min(...restOf(state).waits.map((w) => w.ends));
+    state = await drive(state, by);
+  }
   return { end: state.position.end ?? "ended", undone: [...state.position.undone], calls, made, lines, state };
 }
 

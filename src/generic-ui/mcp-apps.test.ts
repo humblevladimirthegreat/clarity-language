@@ -8,7 +8,7 @@ import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { createUiHost, type CallMade, type RehearsedStep } from "./host.js";
 import { filesManifest, filesServer, gameData, over, wizardManifest, wizardServer } from "./stub-apps.js";
-import type { StubSpec } from "./stub-server.js";
+import { stubServer, text, type StubSpec } from "./stub-server.js";
 import { tables } from "./test-apps.js";
 
 before(warmSolver);
@@ -124,6 +124,18 @@ describe("the wizard over MCP", () => {
     assert.deepEqual((r.effects[0]!.data as { steps: RehearsedStep[] }).steps.map((s) => [s.application, s.tool]), [["eguyen", "open"], ["eguyen", "talk"]]);
     assert.deepEqual([t.wizard.calls, t.files.calls, t.wizard.world.entities["box"]!.state], [[], [], ["closed"]]);
   });
+});
+
+it("a server's hint that a tool may be called twice counts for nothing: only the binding says so", async () => {
+  const listed = { delete_file: { annotations: { idempotentHint: true } }, list_gifts: { annotations: { readOnlyHint: true } } };
+  const manifest = filesManifest();
+  const mayRepeat = async (functions: typeof manifest.functions): Promise<boolean[]> => {
+    const server = stubServer({ tools: { delete_file: () => text(), list_gifts: () => text() }, listed });
+    const host = createUiHost({ applications: [await over({ ...manifest, functions }, server)], tables, name: "ezuyon" });
+    return ["burn", "give"].map((name) => host.mayRepeat({ application: "avonan", name }));
+  };
+  assert.deepEqual(await mayRepeat(manifest.functions), [false, false]);
+  assert.deepEqual(await mayRepeat(manifest.functions.map((f) => (f.query ? { ...f, binding: { ...f.binding, repeat: true } } : f))), [false, true]);
 });
 
 describe("the file store over MCP, beside the wizard", () => {

@@ -25,8 +25,11 @@ export type PathSpellings = { paths: readonly string[]; folders: readonly string
 
 export type Args = Readonly<Record<string, string | number>>;
 
-/** What a call gave: a query's values, or what an action's tool said of it as `text`; or why it was refused. */
-export type CallResult = { ok: true; values?: readonly RawValue[]; text?: string } | { ok: false; reason: string };
+/**
+ * What a call gave: a query's values, or what an action's tool said of it as `text`; or why it was refused. `lost`: no
+ * answer came, so the call may still have happened.
+ */
+export type CallResult = { ok: true; values?: readonly RawValue[]; text?: string } | { ok: false; reason: string; lost?: true };
 
 /**
  * One protocol's way to an application. `call` is told what a query's values are (`returns`), and nothing for an action.

@@ -1,8 +1,9 @@
 /** A rehearsal as the lines a person reads before they approve a plan (docs/meta/plan-executor.md#rehearsal). Browser-safe: no Node APIs. */
 import { assertNever } from "../assert.js";
 import { siteName, type ResultAhead, type Ruling } from "../generic-ui/foresee.js";
+import { formatClock } from "./clock.js";
 import { callsWith, type MostCalls, type StateId } from "./machine.js";
-import { setsIn, type Rehearsal, type StepRow } from "./rehearse.js";
+import { setsIn, type Rehearsal, type StepRow, type WaitRow } from "./rehearse.js";
 
 export const list = (words: readonly string[], last = "and"): string => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}`);
 export const count = (n: number, what: string): string => `${n} ${what}${n === 1 ? "" : "s"}`;
@@ -30,13 +31,13 @@ function resultLines(results: readonly ResultAhead[]): string[] {
 }
 
 /** The rehearsal's lines: the steps in order, the waits, the questions, then the most calls. */
-export function formatRehearsal({ machine, sentences, steps, waits, questions, sets, lookups }: Rehearsal): string[] {
+export function formatRehearsal({ machine, sentences, steps, waits, zone, questions, sets, lookups }: Rehearsal): string[] {
   const numbers = new Map(steps.map((s) => [s.at, s.number]));
   const within = (at: StateId, sentence: string): boolean => at === sentence || at.startsWith(`${sentence}/`);
   const nameOf = (at: StateId): string => {
     const step = numbers.get(at);
     if (step !== undefined) return `step ${step}`;
-    return `the ${waits.some((w) => within(at, w.sentence)) ? "wait" : "question"} in sentence ${sentences.findIndex((s) => within(at, s)) + 1}`;
+    return `the ${waits.some((w) => within(at, w.meta.sentence)) ? "wait" : "question"} in sentence ${sentences.findIndex((s) => within(at, s)) + 1}`;
   };
   const thing = (row: StepRow, sites: readonly Parameters<typeof siteName>[0][]): string => list(sites.map((s) => (s !== "place" && row.meta.roles[s] ? quoted(row.meta.roles[s]) : siteName(s))));
 
@@ -73,6 +74,13 @@ export function formatRehearsal({ machine, sentences, steps, waits, questions, s
     ...conditions.map((c) => `${c.sense === "only-if" ? "only if" : c.sense} ${quoted(c.words)}`),
   ];
 
+  function waitLine({ meta, members, from, after, ends }: WaitRow): string {
+    const clock = (at: number | undefined): string => (at === undefined ? "" : `: ${formatClock(at, zone)}${at > from ? "" : after ? ", past by then" : ", already past"}`);
+    const until = `aits until ${quoted(meta.until)}${clock(ends.until)}${meta.by === undefined ? "" : `, and gives up at ${quoted(meta.by)}${clock(ends.by)}`}.`;
+    const counted = after === undefined ? "" : ` This is counted from ${formatClock(from, zone)}, when ${nameOf(after)} ends at the latest.`;
+    return `${members.length ? `For ${members.join(", ")}, w` : "W"}${until}${counted}`;
+  }
+
   const most = (m: MostCalls): string => {
     const parts = (m.perMember ?? []).map(({ set, most: inner }) => {
       const now = sets.get(set)!;
@@ -95,7 +103,7 @@ export function formatRehearsal({ machine, sentences, steps, waits, questions, s
       return [`${n}  ${first}`, ...[...underOf(row), ...rest].map((l) => `${" ".repeat(n.length)}    ${l}`)];
     }),
     ...(lookups.length ? [`Looked up with your permission: ${list(lookups.map((l) => `${l.application} ${l.tool}`))}.`] : []),
-    ...waits.map((w) => `Waits until ${quoted(w.until)}${w.by === undefined ? "" : `, and gives up at ${quoted(w.by)}`}.`),
+    ...waits.map(waitLine),
     asks.length ? `Will be asked: ${asks.join("; ")}.` : unknown ? "Nothing is sure to be asked; a step that isn't known yet may ask." : "Nothing will be asked.",
     `At most ${sure ? count(callsWith(bound, (set) => sets.get(set)!.members.length), "call") : most(bound)}.`,
   ];

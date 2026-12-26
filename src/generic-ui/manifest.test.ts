@@ -68,6 +68,12 @@ describe("loadManifest", () => {
     assert.deepEqual(give({ params: { from: { from: "z", as: "string", act: { class: "list", role: "z" } }, to: { from: "b", as: "string" } } }), ["give: the parameter from's act gives a class (read, write, run, send) and a role (d or b)"]);
   });
 
+  it("a binding's repeat is true or left out", () => {
+    const repeat = (value: unknown): readonly string[] => problems(files, changed((f) => Object.assign(f.functions["burn"] as object, { repeat: value })));
+    assert.deepEqual(repeat(true), []);
+    for (const value of [false, "true", 1, null]) assert.deepEqual(repeat(value), ["burn: repeat is true, or is left out"]);
+  });
+
   it("only a query's input names a second act", () => {
     const params = { file: { from: "d", as: "handle", act: { class: "write", role: "d" } } };
     assert.deepEqual(problems(files, changed((f) => (f.functions["burn"] = { protocol: "stub", tool: "delete_file", params }))), ["burn: the parameter file names an act, and a command is asked about as its own"]);

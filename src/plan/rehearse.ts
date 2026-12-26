@@ -14,6 +14,7 @@ import { bindingEach, membersOf, stepReferents, type Referred } from "../interpr
 import { firstPlace, type Referent, type Session } from "../interpret/host.js";
 import type { Claim, Reading, ReadingId, Term } from "../interpret/types.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
+import { waitEnds, type WaitEnds } from "./clock.js";
 import { idOf, planMachine, statesIn, type MostCalls, type PlanMachine, type StateId, type StateMeta } from "./machine.js";
 import type { PlanSentence } from "./read-plan.js";
 import type { PlanTree } from "./tree.js";
@@ -41,12 +42,20 @@ export type StepRow = {
 /** A set of the plan. `members` holds what is in it now, and `sure` is set when nothing in the plan comes before it that could change that. */
 export type SetNow = { meta: Meta<"each">; members: string[]; sure: boolean };
 
+/** The moment a part of the plan starts at the latest: that of the check, or the end of the wait `after`. Only waits take time. */
+type Start = { from: number; after?: StateId };
+
+/** One wait of the plan, or of one member of its sets, with the clock times it ends at when it starts at `from`. */
+export type WaitRow = Start & { at: StateId; meta: Meta<"wait">; members: string[]; ends: WaitEnds };
+
 export type Rehearsal = {
   machine: PlanMachine;
   /** The plan's sentences, in order. */
   sentences: ReadingId[];
   steps: StepRow[];
-  waits: Meta<"wait">[];
+  waits: WaitRow[];
+  /** The time zone the clock times are read in. */
+  zone: string;
   questions: Meta<"hole">[];
   sets: ReadonlyMap<StateId, SetNow>;
   /** Each query the host called to find a described thing. */
@@ -75,10 +84,10 @@ export const answeredSites = (step: Reading, sentence: PlanSentence): Map<Site, 
   new Map(sitesOf(step.claim).flatMap((s) => { const from = answerTo(termOf(step.claim, s), sentence); return from ? [[s, from] as const] : []; }));
 
 /** What a walk has around a node: the steps and waits that may be past by then, and what the step stands under. */
-type Around = Pick<StepRow, "members" | "conditions" | "backupFor"> & { before: readonly StateId[] };
+type Around = Pick<StepRow, "members" | "conditions" | "backupFor"> & { before: readonly StateId[]; start: Start };
 
-/** What the plan `sentences` would do, by the host of `session`; reading ids start with `id`. */
-export async function rehearse(sentences: readonly PlanSentence[], session: Session<Entity> & { host: UiHost }, id = "plan"): Promise<Rehearsal> {
+/** What the plan `sentences` would do from the moment `now`, by the host of `session`; reading ids start with `id`. `zone` is the person's time zone (an IANA name). */
+export async function rehearse(sentences: readonly PlanSentence[], session: Session<Entity> & { host: UiHost }, { now, zone }: { now: number; zone: string }, id = "plan"): Promise<Rehearsal> {
   const machine = planMachine(sentences, id);
   const states = statesIn(machine.states);
   const metaOf = <K extends StateMeta["kind"]>(at: StateId, kind: K): Meta<K> => {
@@ -88,7 +97,7 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
   };
   const numbers = new Map([...states.values()].filter(({ state }) => state.meta?.kind === "call").map(({ state }, i) => [state.id, i + 1]));
   const steps: StepRow[] = [];
-  const waits: Meta<"wait">[] = [];
+  const waits: WaitRow[] = [];
   const questions: Meta<"hole">[] = [];
   const sets = new Map<StateId, SetNow>();
   const lookups: CallMade[] = [];
@@ -119,17 +128,29 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
     return until.length ? { kind: "later", sites: found.sites, until } : { kind: "nothing", sites: found.sites };
   }
 
+  /** The end of each wait at the latest; of one in a set, for the last member. */
+  const over = new Map<StateId, number>();
+  /** Where the next part starts once what is in `ran` is past. */
+  const startAfter = (start: Start, ran: readonly StateId[]): Start =>
+    ran.reduce((s, x) => { const end = over.get(x); return end !== undefined && end > s.from ? { from: end, after: x } : s; }, start);
+
   /** Go over a node, and give the steps and waits that may be past once it is. */
   async function walk(node: PlanTree, sentence: PlanSentence, around: Around): Promise<StateId[]> {
     const at = idOf(sentence.id, node.path);
     if (node.kind === "condition") return walk(node.yes, sentence, { ...around, conditions: [...around.conditions, { sense: node.sense, words: metaOf(at, "condition").words }] });
     if (node.kind === "step") {
       if (states.get(at)?.state.meta?.kind === "wait") {
-        if (!waits.includes(metaOf(at, "wait"))) waits.push(metaOf(at, "wait"));
+        const { wait } = sentence.steps.find((s) => s.path === node.path)!;
+        invariant(wait, () => `${at} has no wait`);
+        const { members, start } = around;
+        const ends = waitEnds(wait, start.from, zone, session.tables);
+        waits.push({ at, meta: metaOf(at, "wait"), members, ...start, ends });
+        // A deadline ends a wait too, and one that is past ends it at once.
+        over.set(at, Math.max(start.from, Math.min(ends.until ?? Infinity, ends.by ?? Infinity)));
         live.add(at);
         return [at];
       }
-      const { before, ...row } = around;
+      const { before, start: _, ...row } = around;
       const ahead = await stepAhead(node, at, sentence, before);
       steps.push({ at, number: numbers.get(at)!, meta: metaOf(at, "call"), ...row, ahead });
       if (changes(ahead)) live.add(at);
@@ -138,10 +159,13 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
     if (node.kind === "join") {
       const past: StateId[] = [];
       const tried: StateId[][] = [];
+      let { start } = around;
       for (const member of node.members) {
         const backup = node.run === "backup";
-        const ran = await walk(member, sentence, { ...around, before: [...around.before, ...past], ...(backup ? { backupFor: [...around.backupFor, ...tried] } : {}) });
+        const ran = await walk(member, sentence, { ...around, start, before: [...around.before, ...past], ...(backup ? { backupFor: [...around.backupFor, ...tried] } : {}) });
         tried.push(ran);
+        // Steps in either order start together, so none starts later for another's wait.
+        if (node.run !== "anyOrder") start = startAfter(start, ran);
         // A try that failed left its last step undone; once a try is done, no other is.
         past.push(...(backup && member.kind !== "each" ? ran.slice(0, -1) : ran));
       }
@@ -152,18 +176,26 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
     const names = members.map((m) => (m.kind === "one" && isValue(m.entity) ? show(m.entity) : metaOf(at, "each").words));
     if (!sets.has(at)) sets.set(at, { meta: metaOf(at, "each"), members: names, sure: !around.before.some((x) => live.has(x)) });
     const ran = new Set<StateId>();
+    let { start } = around;
     // With no member now, the body is gone over once, for a thing nobody knows yet.
-    for (const [i, member] of (members.length ? members : [{ kind: "none" } as const]).entries())
-      for (const x of await bindingEach(referred, each.list, member, () => walk(body, sentence, { ...around, members: [...around.members, ...(members.length ? [names[i]!] : [])] }))) ran.add(x);
+    for (const [i, member] of (members.length ? members : [{ kind: "none" } as const]).entries()) {
+      const done = await bindingEach(referred, each.list, member, () => walk(body, sentence, { ...around, start, members: [...around.members, ...(members.length ? [names[i]!] : [])] }));
+      done.forEach((x) => ran.add(x));
+      start = startAfter(start, done);
+    }
     return [...ran];
   }
 
   const before: StateId[] = [];
+  let start: Start = { from: now };
   for (const sentence of sentences) {
-    if (sentence.tree) before.push(...(await walk(sentence.tree, sentence, { members: [], conditions: [], backupFor: [], before })));
-    else questions.push(metaOf(sentence.id, "hole"));
+    if (sentence.tree) {
+      const ran = await walk(sentence.tree, sentence, { members: [], conditions: [], backupFor: [], before, start });
+      before.push(...ran);
+      start = startAfter(start, ran);
+    } else questions.push(metaOf(sentence.id, "hole"));
   }
-  return { machine, sentences: sentences.map((s) => s.id), steps, waits, questions, sets, lookups };
+  return { machine, sentences: sentences.map((s) => s.id), steps, waits, zone, questions, sets, lookups };
 }
 
 /** The sets of a bound, at any depth. */

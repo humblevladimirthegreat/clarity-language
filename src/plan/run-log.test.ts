@@ -22,7 +22,7 @@ const HOLDS = "z-speaker | d-book | v-hold";
 const GIVEN = "z-{lion} | d-book | v-hold";
 const call = (name: string, query?: true): RecordLine => ({ kind: "call", at: "plan:0.0", call: { application: manifest.application, name, tool: name, args: {}, basis: "allowed" } as Extract<RecordLine, { kind: "call" }>["call"], ...(query ? { query } : {}) });
 const result = (found: "seen" | "not confirmed" | "contradicted", gloss?: string): RecordLine => ({ kind: "result", at: "plan:0.0", result: "what the\ntool claims", found, ...(gloss === undefined ? {} : { gloss }) });
-const START: RecordLine = { kind: "run", plan: "yol danal velobal." };
+const START: RecordLine = { kind: "run", plan: "yol danal velobal.", zone: "UTC" };
 const log = (lines: readonly RecordLine[], goal?: string): Promise<string> => runLog([START, ...lines], [manifest], tables, goal);
 const hash = (name: string) => hashOfTool(manifest.functions.find((f) => f.name === name)!, tables);
 
