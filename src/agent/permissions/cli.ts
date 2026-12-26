@@ -38,7 +38,7 @@ to put to the person.`,
 });
 
 /** The log file's turns, its one case read as the solver fixture's line format. */
-function turnsOf(text: string): Turn[] {
+export function turnsOf(text: string): Turn[] {
   const cases = parseProbe(text);
   if (cases.length > 1) throw new Error("the log file holds more than one case: no `---` line");
   return (cases[0]?.turns ?? []).map(({ speaker, at, text: t }) => ({ speaker, at, text: t }));

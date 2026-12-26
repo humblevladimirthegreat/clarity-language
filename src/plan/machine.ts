@@ -78,7 +78,7 @@ function wordsOf(part: Part, reading: Reading): string {
   return [...words].sort((a, b) => a.at! - b.at!).map((w) => w.raw).join(" ");
 }
 
-const idOf = (sentence: ReadingId, path: string): StateId => (path ? `${sentence}/${path}` : sentence);
+export const idOf = (sentence: ReadingId, path: string): StateId => (path ? `${sentence}/${path}` : sentence);
 
 /** The state a node is entered at: a join in order has none of its own. */
 const startOf = (sentence: ReadingId, node: PlanTree): StateId => (node.kind === "join" && node.run !== "anyOrder" ? startOf(sentence, node.members[0]!) : idOf(sentence, node.path));

@@ -142,6 +142,17 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 - **A path has several spellings,** and a rule may use any: relative to a folder the server was given, or absolute, and either of these with every link in the path followed. The function's [adapter](#adapters) says them, or every adapter that knows paths when its own does not. The check is given each folder in every spelling, and is asked about the call once for each spelling of the path. *Forbidden* for one spelling holds the call back, and *allow* for one is enough for a query the person did not ask for. The call itself keeps the path as the person wrote it.
 - **What the spellings leave out.** A rule that names a link is held to a path written with that link, and not to the file's real path: the adapter follows links and does not search for them. A path in a rule has no `./` in front, and the exact path of one file or folder no slash at its end. A later leave for one file takes back a ban over its folder, whichever spelling each uses; between two rules on one exact path, the leave takes the ban back only in the ban's own spelling.
 
+## Foreseeing a step
+<a id="foresee"></a>
+
+The host can say what one step of a command would do without doing it (`foresee`, `src/generic-ui/foresee.ts`). [The rehearsal of a plan](plan-executor.md#rehearsal) is made of these. It uses the functions the handler uses, so a step is foreseen as it would run:
+
+- **A call,** with its values and the gate's ruling on it: allowed, allowed only with the person's approval, or banned, with the turns that hold the ban. A rule the check can't read is named as well.
+- **Each result** that the tool's gives lines claim, with the query that could look it up and whether the host may call that query unasked. A query fits a result as it fits a yes / no question. A result with a word such as *already* on it has none, since the query would drop the word.
+- **Or why there is no call:** no application has the act or takes the value, two of them do, several things fit, or nothing is found now.
+
+The only tool it calls is the query that finds [a described role](#described), and only on *allow*. Where the gate would ask *may I?*, it asks nobody and the thing stays unknown.
+
 ## Adapters
 <a id="adapters"></a>
 

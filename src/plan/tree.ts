@@ -12,13 +12,14 @@ export type PlanTree =
   | { kind: "step"; path: string; reading: Reading; verb: string; prohibition: boolean }
   | { kind: "condition"; path: string; sense: string; condition: Reading; yes: PlanTree }
   | { kind: "join"; path: string; run: JoinRun; members: PlanTree[] }
-  | { kind: "each"; path: string; each: Each; body: PlanTree };
+  | { kind: "each"; path: string; each: Each; reading: Reading; body: PlanTree };
 
 /** An act of a tree, with the clauses it is done under and the sets it is done once for each member of, outermost first. */
 export type TreeStep = Extract<PlanTree, { kind: "step" }> & { conditions: Reading[]; repeats: Term[] };
 
 type Part = { shape: Shape; path: string };
-type SetAt = { each: Each; path: string };
+/** `reading` is the act the set is given in. */
+type SetAt = { each: Each; path: string; reading: Reading };
 
 export const under = (path: string, seg: string): string => (path ? `${path}/${seg}` : seg);
 
@@ -28,7 +29,7 @@ function actsAndSets({ shape: s, path }: Part): { acts: Reading[]; sets: SetAt[]
   if (s.kind === "condition") return actsAndSets({ shape: s.yes, path: under(path, "if") });
   if (s.kind === "each") {
     const { acts, sets } = actsAndSets({ shape: s.body, path: under(path, "e") });
-    return { acts, sets: [...(s.each.every ? [{ each: s.each, path }] : []), ...sets] };
+    return { acts, sets: [...(s.each.every ? [{ each: s.each, path, reading: s.reading }] : []), ...sets] };
   }
   const parts = s.members.map((m, i) => actsAndSets({ shape: m, path: under(path, `m${i}`) }));
   return { acts: parts.flatMap((p) => p.acts), sets: parts.flatMap((p) => p.sets) };
@@ -42,7 +43,7 @@ function build({ shape: s, path }: Part, placed: ReadonlySet<Each>): PlanTree {
   if (s.kind === "condition") return { kind: "condition", path, sense: s.hinge.sense, condition: s.condition, yes: build({ shape: s.yes, path: under(path, "if") }, placed) };
   if (s.kind === "each") {
     const body = build({ shape: s.body, path: under(path, "e") }, placed);
-    return placed.has(s.each) ? body : { kind: "each", path, each: s.each, body };
+    return placed.has(s.each) ? body : { kind: "each", path, each: s.each, reading: s.reading, body };
   }
   return group(s.members.map((m, i) => ({ shape: m, path: under(path, `m${i}`) })), path, s.run, placed);
 }

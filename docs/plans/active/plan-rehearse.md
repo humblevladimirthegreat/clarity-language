@@ -49,7 +49,7 @@ None.
 ## Decisions settled
 
 - **The host foresees one step** (technical): `createUiHost` returns a host with one more method that says what a step would call and why not, from the same functions its handler uses. The rehearsal in `src/plan/` holds nothing about any application.
-- **The code is 12 hex digits** (technical) of the digest of the spelled text, less spacing and case outside payloads. The epic's six could be matched by trying out other texts.
+- **The code is 16 hex digits** (technical) of the digest of the spelled text, less spacing and case outside payloads. The epic's six could be matched by trying out other texts.
 - **Not `hashOf`** (technical): it gives one hash to two texts that say the same, and an approval is for one exact text.
 - **A wait's clock time is left out** (scope): `plan-resume`'s Definition of Done has the module and says that `check` shows it.
 - **A question is listed, not answered ahead** (scope): this story's Definition of Done asks for the list, and `plan-resume` has `--answer`.
