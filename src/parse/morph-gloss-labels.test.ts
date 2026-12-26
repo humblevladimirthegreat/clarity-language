@@ -5,7 +5,9 @@ import { loadDefaultTables } from "./default-tables.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
-import { membersOfText, memberText } from "../forms/set-jobs.js";
+import { memberJobs, membersOfText, memberText } from "../forms/set-jobs.js";
+import { morphGlossLine } from "./morph-gloss.js";
+import { unlessRejected } from "./try-parse.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
@@ -14,6 +16,33 @@ const ROOT = [...tables.published.keys()][0]!;
 
 /** A word the classifier would never build, to feed a label builder a state it was not written for. */
 const word = (raw: string, rest: Record<string, unknown>): LexWord => ({ raw, ...rest }) as never;
+
+/** Where a hook can stand: at the front, after a join or a linker, between two ends, before a landmark, pointing back, and beside another hook. */
+const HOOK_PLACES: ((hook: string) => string)[] = [
+  (hook) => `${hook} zazozon vowurol.`,
+  (hook) => `${hook} blohahal zazozon vowurol.`,
+  (hook) => `zazozon vowurol xam ${hook} zalazun vezuvel.`,
+  (hook) => `zahelan veruvol. xahom ${hook} zalazun vezuvel.`,
+  (hook) => `zazozon ${hook} zalazun vowurol.`,
+  (hook) => `zazozon vowurol h_9 ${hook} h_17.`,
+  (hook) => `zazozon vowurol ${hook} blohahal.`,
+  (hook) => `zazozon vowurol el blohahal ${hook} blowodel.`,
+  (hook) => `zazozon vowurol ${hook}.`,
+  (hook) => `zazozon vowurol ${hook} al blohahal.`,
+  (hook) => `zazozon vowurol el blohahal ${hook} el blezahol.`,
+  (hook) => `zazozon vowurol hual ${hook} al blohahal.`,
+];
+
+describe("each hook the parser accepts has a gloss (hooks.md)", () => {
+  it("glosses every hook in every place the parser takes it, and takes each in some place", () => {
+    const unplaced = memberJobs("parser.HOOK_EXTRA_NOUN").filter((job) => {
+      const hook = memberText("parser.HOOK_EXTRA_NOUN", job);
+      // Strict: a rejected sentence throws its rejection, and a hook with no label throws a GlossLabelError, which fails here.
+      return !HOOK_PLACES.map((place) => unlessRejected(() => morphGlossLine(place(hook), tables, { strict: true }))).some((line) => line !== undefined);
+    });
+    assert.deepEqual(unplaced, []);
+  });
+});
 
 describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#fail-loudly)", () => {
   it("labelOf returns a row and throws on a missing key, never a placeholder", () => {

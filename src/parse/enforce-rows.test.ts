@@ -34,7 +34,7 @@ const OVERLAY_SETS = Object.keys(GRAMMAR_SETS).filter((set) => set.startsWith("o
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
 const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "retiredNotYet", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides", "stackedPointBackBeforeVerb"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
-const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
+const UNIT_LIST_ROWS = ["hookSameRoleStack", "rangeHookPair", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
 const SIDES_ROWS = ["hookSameRole"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */

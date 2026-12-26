@@ -24,6 +24,18 @@ const LINES: [string, string][] = [
   // glosses a listed citation in a clause like a hook, open on -m and closed on -l
   ["zazozon vowurol erol vazuvol.", "z-Azozon | v-walk | while.closed | v-swim"],
   ["yel abam zar zazozon vowurol.", "y-question | before.open | z-wh | z-Azozon | v-walk"],
+  // an -r on a word built with x points back by its whole stem, with an earlier word to resume or none
+  ["zalazun gonumuthul. zalazun gonumuthur.", "z-Alazun | g-angry-th-episode . z-Alazun | g-←angry-th-episode"],
+  ["zazozon dodozexohahar vayebel.", "z-Azozon | d-←dog-x-house | v-see"],
+  ["zazozoxalazur vowurol.", "z-←Azozon-x-Alazun | v-walk"],
+  ["zrawaxolamar vowurol.", "z-←infinity-x-love | v-walk"],
+  // a compound host keeps every root before a bid, an ability or a label reach
+  ["yazozoxalazuxon.", "y-Azozon-x-Alazun-minutes"],
+  ["zazozon vezuvexowuroxol. zalazun vezuvexowuroxor.", "z-Azozon | v-sleep-x-walk-unable-temporary . z-Alazun | v-←sleep-x-walk-unable-temporary"],
+  ["zazozon gagamaxolamathul.", "z-Azozon | g-crush-x-love-th-episode"],
+  // an overlay word keeps its label under a label reach
+  ["zalazun hewethum blazozon vowurol.", "z-Alazun | [h-like-th-episode | bl-Azozon] | v-walk"],
+  ["zazozon gorethul blalazun.", "z-Azozon | [g-IDENTITY-th-episode | bl-Alazun]"],
   // keeps a lone listed citation the root's own word
   ["yal abam.", "y-statement | preparation"],
   // glosses a point-back hook, and on /h/ a time

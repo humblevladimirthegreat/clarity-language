@@ -130,6 +130,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol uar blohahal.", rejection: "hookResumeNoun", valid: "zazozon vowurol ual blohahal." },
   { invalid: "aor zazozon vowurol.", rejection: "hookDiscourseStack", valid: "zazozon vowurol aor." },
   { invalid: "zuvayal ael zazozon.", rejection: "hookSameRoleStack", valid: "zuvayal am zazozon" },
+  { invalid: "zazozon vowurol oel al blohahal.", rejection: "rangeHookPair", valid: "zazozon vowurol oel blohahal." },
+  { invalid: "zahelan veruvol hual uol al bledavol.", rejection: "rangeHookPair", valid: "zahelan veruvol hual uol bledavol." },
   { invalid: "zragel oel zrodol.", rejection: "rangeEndpointKind", valid: "zragel oel zrazal" },
   { invalid: "zrodol oel zrawal.", rejection: "rangeEndpointKind", valid: "zrodol oel zrowal" },
   { invalid: "zahelan veruvol. uel zalazun veruvol.", rejection: "hookDiscourseStack", valid: "zahelan veruvol. xugohul zalazun veruvol." },

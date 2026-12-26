@@ -775,7 +775,7 @@ export function readCountRow(row: ConstructionRow, scope: Scope, units: readonly
  * this list stands in for one. A `placement` row rejects the hook its slots pick out; a `partner` row reads the unit
  * right after it (`checkUnitPartner`).
  */
-const UNIT_LIST_HOOK_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
+const UNIT_LIST_HOOK_ROWS = ["hookSameRoleStack", "rangeHookPair", "hookResumeNoun"];
 let unitListHookRows: RejectionRow[] | undefined;
 
 /**

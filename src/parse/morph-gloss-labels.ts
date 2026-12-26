@@ -6,7 +6,7 @@ import { CLOSED } from "../closed-roots.js";
 import { pronounRoot } from "./pronoun-parts.js";
 import { assertNever, invariant } from "../assert.js";
 import { linkerEnglish } from "./linkers.js";
-import { degreeJob } from "../forms/word-reads.js";
+import { degreeJob, senseKey } from "../forms/word-reads.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isSingleVowel } from "../forms/vowel-parts.js";
@@ -633,7 +633,7 @@ function abilityReadingPieces(word: LexWord, family: XFamily, host: string, tabl
         ? senseLabel(antecedent, tables, {})
         : antecedentHost === tables.hostlessAbilityRoot
           ? "ABIL"
-          : rootSense(antecedentHost, antecedent.ending, tables, { pos: antecedent.pos });
+          : seamedRoots(antecedentFamily.kind === "x" ? antecedentFamily.leftRoots : [], antecedent.ending, tables, { pos: antecedent.pos });
     return [`←${resumed}-${stance}`];
   }
   // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`), and
@@ -646,14 +646,19 @@ function abilityReadingPieces(word: LexWord, family: XFamily, host: string, tabl
   return [`${host}-${stance}`];
 }
 
-/** A sake or ability family: its host root's sense, then the greeting, sake or ability reading. */
+/** A host's roots, each as the word's ending has it, a compound host's joined by its seam (`sleep-x-walk`; glosses.md § Mid-word `x` families). */
+function seamedRoots(roots: readonly string[], ending: Ending | undefined, tables: ClassifyTables, opts: { named?: boolean; sake?: boolean; pos?: Pos | undefined }): string {
+  return roots.map((root, i) => rootSense(root, ending, tables, { ...opts, nameLast: Boolean(opts.named) && i === roots.length - 1 })).join("-x-");
+}
+
+/** A sake or ability family: its host's sense, then the greeting, sake or ability reading. */
 function sakeOrAbilityPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
   const hostRoot = family.leftRoots[0];
   invariant(hostRoot !== undefined, () => `${family.xFamily} word with no host root: ${word.raw}`);
   const host =
     tables.hostlessAbilityRoot && hostRoot === tables.hostlessAbilityRoot
       ? "ABIL"
-      : rootSense(hostRoot, word.ending, tables, {
+      : seamedRoots(family.leftRoots, word.ending, tables, {
           named: word.reading === "greeting" || isNameEnding(word.ending),
           sake: word.reading === "sake",
           pos: word.pos,
@@ -722,8 +727,11 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
   if (family.xFamily === "sake" || family.xFamily === "ability") return sakeOrAbilityPieces(word, family, tables, antecedent);
 
   if (family.xFamily === "scope") {
-    const host = family.leftRoots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos }));
-    return [...host, labelOf(REACH_VOWEL, family.stanceVowel, "scope reach")];
+    const reach = labelOf(REACH_VOWEL, family.stanceVowel, "scope reach");
+    // The host reads as it does with no seam: an overlay word keeps its label (`hewem` *like*, `hewethum` → `h-like-th-episode`).
+    const overlay = family.leftRoots.length === 1 && word.pos && word.ending ? tables.overlays.get(senseKey(word.pos, family.leftRoots[0]!, word.ending, tables.inventory)) : undefined;
+    const host = overlay ? overlay.gloss : seamedRoots(family.leftRoots, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos });
+    return [host, reach];
   }
 
   if (family.xFamily === "numeric") {

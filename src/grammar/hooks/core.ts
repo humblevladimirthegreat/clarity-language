@@ -144,6 +144,21 @@ export const grammar = {
       accept: ["zazozon vehohel ael blehohel.", "zahelan veruvol. ael zalazun vowurol.", "zazozon vehohel aem bledohel."],
       reject: ["zazozon ael zalazun vowurol.", "zazozon aem zalazun vowurol.", "zazozon aen zalazun vowurol."],
     },
+    // Reserved (unassigned-reserved.md, Hooks — in-clause): a range hook with no pair of ends and no `bl-` word right after
+    // it (job `clause`: between two ends its job is `span`, before a `bl-` word `extraNoun`), so another hook follows it.
+    {
+      id: "rangeHookPair",
+      shape: "placement",
+      rejection: "rangeHookPair",
+      slots: [{ kind: "hook", vowels: ["backFront", "closeFront", "closeOpen", "closeBack", "openBack"], job: ["clause"] }],
+      status: "open",
+      note: "A range hook right before another hook has no second end and no landmark: *toward in the house* and *out of near me* have no reading yet.",
+      advice: "Put an end on each side of the hook (`zazozon oel zahelan vowurol.`), or put its `bl-` word right after it (`zazozon vowurol oel blohahal.`).",
+      message: "a two-vowel hook (oel uel ual uol aol) goes between the two ends of a range, or right before its own bl- word (`oel blohahal`), never right before another hook",
+      messageAt: "ranges.md#ranges",
+      accept: ["zazozon oel zahelan vowurol.", "zazozon vowurol oel blohahal.", "zazozon vowurol al blohahal oel blowodel."],
+      reject: ["zazozon vowurol oel al blohahal.", "zazozon vowurol uem ul blohahal.", "zazozon vowurol el blohahal ual el blezahol.", "zazozon uol er vowurol."],
+    },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook + a `/b/` stand-in right after it. A hook with a
     // time reading on the `/h/` hooked join takes the stand-in of series `a` (`blarl`) with that reading: the exact
     // `al` `uel` `el` `ul` `oel` and the loose `am` `em` `oem`, the partner's two `except` pairs. The loose hook `uom`
