@@ -1,0 +1,344 @@
+/**
+ * The driver on the wizard's world (docs/meta/plan-executor.md#permission): who allows a call, what its results come to,
+ * what the person is asked, and what the record holds of it.
+ */
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { worldApplication, worldManifest } from "../game/application.js";
+import { buildApplicationData, buildGameData } from "../game/build.js";
+import { createEngine, type EngineData } from "../game/engine.js";
+import type { CallResult } from "../generic-ui/adapter.js";
+import type { Entity } from "../generic-ui/described.js";
+import { createUiHost, type UiHost } from "../generic-ui/host.js";
+import type { Manifest } from "../generic-ui/manifest.js";
+import type { Session } from "../interpret/host.js";
+import { appendTurn } from "../interpret/log.js";
+import { createSession, run } from "../interpret/run.js";
+import { warmSolver } from "../interpret/solve-warm.js";
+import { spellGloss } from "../knowledge/spell.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { approvalCode } from "./approval.js";
+import { runPlan, UI_THINGS, type Put } from "./driver.js";
+import { endOf, readLines, readRecord, writeLine, type RecordLine, type RunEnd } from "./record.js";
+
+const tables = loadDefaultTables();
+let data: EngineData;
+let manifest: Manifest;
+before(warmSolver);
+before(() => {
+  data = buildGameData(tables);
+  manifest = worldManifest(buildApplicationData(), tables);
+});
+
+/** Carry a magnifier, and then give it to Alazun. */
+const GIFT = "yol dumewel dwol velobal. yol xan dwor vewal balazun.";
+/** Open a box. */
+const BOX = "yol dubogal vohel.";
+/** Wait until tomorrow, and then send a file to Alazun. */
+const WAIT = "yol vabahom harum blazurom grabal xan davonal vobohal balazun.";
+const MAY_HOLD = "zezuyon vohurol hwuval.";
+const MAY_CARRY = "zezuyon dual velobal hwuval.";
+const NEVER_CARRY = "zezuyon dual velobal hwuvul.";
+const MAY_GIVE = "zezuyon dual vewal hwuval.";
+const NEVER_GIVE = "zezuyon dual vewal hwuvul.";
+
+type Options = {
+  policy?: readonly string[];
+  approve?: boolean | string;
+  /** Answers for a tool, in place of the game. */
+  fake?: Readonly<Record<string, CallResult>>;
+  /** The person's replies, in order; none left ends the run. */
+  replies?: readonly string[];
+  /** What is said before the run. */
+  earlier?: readonly string[];
+  /** Hears of each line once it is written. */
+  meanwhile?: (line: RecordLine, session: Session<Entity>, calls: readonly string[]) => void;
+};
+type Ran = { calls: string[]; lines: RecordLine[]; asked: Put[]; end: RunEnd; session: Session<Entity> };
+
+/** Run a plan on a new game. `calls` has each call that a tool got. */
+async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake = {}, replies = [], earlier = [], meanwhile }: Options = {}): Promise<Ran> {
+  const app = worldApplication(createEngine(tables, data), manifest, tables);
+  const calls: string[] = [];
+  const lines: RecordLine[] = [];
+  const asked: Put[] = [];
+  const adapter = {
+    ...app.adapter,
+    call: (tool: string, ...rest: [Record<string, string | number>]) => {
+      const last = lines.at(-1);
+      assert.ok(last?.kind === "call" && last.call.tool === tool, `${tool} is called with no line before it`);
+      calls.push(tool);
+      return fake[tool] ?? app.adapter.call(tool, ...rest);
+    },
+  };
+  const host: UiHost = createUiHost({ applications: [{ manifest: app.manifest, self: app.self!, adapters: { game: adapter } }], tables, name: "ezuyon", person: "azozon", policy: policy.map((text, at) => ({ speaker: "policy", at, text })) });
+  const session = { ...createSession(host, tables), host };
+  for (const text of earlier) assert.equal((await run(text, session)).outcome, "ok", text);
+  const left = [...replies];
+  const state = await runPlan(plan, approve === false ? undefined : approve === true ? await approvalCode(plan) : approve, {
+    session,
+    write: (line) => {
+      lines.push(line);
+      meanwhile?.(line, session, calls);
+    },
+    ask: async (put) => (asked.push(put), left.shift()),
+    things: UI_THINGS,
+    agent: "ezuyon",
+  });
+  assert.ok(!("refused" in state), JSON.stringify(state));
+  // A record says the same as the run it is of, and nothing is called to find that out.
+  const before = calls.length;
+  assert.deepEqual(endOf(readRecord(readLines(lines.map(writeLine).join("\n")), tables)), endOf(state));
+  assert.equal(calls.length, before);
+  return { calls, lines, asked, end: endOf(state)!, session };
+}
+const of = <K extends RecordLine["kind"]>(lines: readonly RecordLine[], kind: K): Extract<RecordLine, { kind: K }>[] => lines.filter((l): l is Extract<RecordLine, { kind: K }> => l.kind === kind);
+/** The calls that act: those that a lookup made are left out. */
+const acts = ({ calls }: Ran): string[] => calls.filter((c) => c !== "held" && c !== "where");
+/** Say something in the conversation while a plan runs. */
+const say = (session: Session<Entity>, text: string): void => void (session.log = appendTurn(session.log, { speaker: session.speaker, at: 900 + session.log.entries.length, text }, tables));
+
+describe("permission", () => {
+  it("an approved plan runs on silence, and one with no approval asks *may I?* before each call", async () => {
+    const approved = await runIn(GIFT);
+    assert.deepEqual([acts(approved), approved.asked, approved.end.end], [["take", "give"], [], "done"]);
+    assert.equal(of(approved.lines, "run")[0]!.approval, await approvalCode(GIFT));
+    const step = await runIn(GIFT, { approve: false, replies: ["1", "yaol."] });
+    assert.deepEqual([acts(step), step.asked.map((a) => a.asks), step.end.end], [["take", "give"], ["may", "may"], "done"]);
+    assert.equal("approval" in of(step.lines, "run")[0]!, false);
+    const unanswered = await runIn(GIFT, { approve: false });
+    assert.deepEqual([unanswered.calls, unanswered.end.end, unanswered.end.undone.map((u) => [u.number, u.why])], [[], "ended", [[1, "ended"], [2, "ended"]]]);
+    const no = await runIn(GIFT, { approve: false, replies: ["nonsense", "yuol."] });
+    assert.deepEqual([no.calls, no.end.end, no.asked.length], [[], "not-done", 2]);
+  });
+
+  it("a permission lets one with no approval run, and a ban stops an approved one", async () => {
+    const may = await runIn("yol dumewel velobal.", { approve: false, policy: [MAY_CARRY] });
+    assert.deepEqual([may.calls, may.asked], [["take"], []]);
+    const never = await runIn(GIFT, { policy: [NEVER_CARRY] });
+    assert.deepEqual([never.calls, never.asked, never.end.undone.map((u) => u.why)], [[], [], ["refused", "stopped"]]);
+    assert.match(never.end.undone[0]!.reason!, /^forbidden/);
+    assert.equal(never.end.undone[1]!.after, 1);
+  });
+
+  /** Say `text` once the first sentence is done. */
+  const afterFirst = (text: string) => (line: RecordLine, session: Session<Entity>): void => void (line.kind === "went" && line.at.startsWith("plan:0") && say(session, text));
+
+  it("a ban or a permission given between two steps holds from the next call", async () => {
+    const banned = await runIn(GIFT, { meanwhile: afterFirst(NEVER_GIVE) });
+    assert.deepEqual([acts(banned), banned.end.end], [["take"], "not-done"]);
+    const allowed = await runIn(GIFT, { approve: false, replies: ["1"], meanwhile: afterFirst(MAY_GIVE) });
+    assert.deepEqual([acts(allowed), allowed.asked.length, allowed.end.end], [["take", "give"], 1, "done"]);
+  });
+
+  it("a ban or a permission taken back between two steps counts no more", async () => {
+    const lifted = await runIn(GIFT, { earlier: [NEVER_GIVE], meanwhile: afterFirst(MAY_GIVE) });
+    assert.deepEqual([acts(lifted), lifted.end.end], [["take", "give"], "done"]);
+    assert.deepEqual(acts(await runIn(GIFT, { earlier: [NEVER_GIVE] })), ["take"]);
+    const allowed = { approve: false, policy: [MAY_CARRY], earlier: [MAY_GIVE] };
+    assert.deepEqual(acts(await runIn(GIFT, allowed)), ["take", "give"]);
+    assert.deepEqual(acts(await runIn(GIFT, { ...allowed, meanwhile: afterFirst(NEVER_GIVE) })), ["take"]);
+  });
+
+  it("an approval for another text, and a plan that waits, start nothing and say why", async () => {
+    const written: RecordLine[] = [];
+    const host = createUiHost({ applications: [], tables, name: "ezuyon" });
+    const by = { session: { ...createSession(host, tables), host }, write: (l: RecordLine) => void written.push(l), ask: async () => undefined, things: UI_THINGS };
+    const other = await runPlan(BOX, await approvalCode(GIFT), by);
+    assert.ok("refused" in other && /is not for this text/.test(other.refused.join()));
+    const waits = await runPlan(WAIT, undefined, by);
+    assert.ok("refused" in waits && /^sentence 1 waits/.test(waits.refused.join()));
+    assert.deepEqual(written, []);
+  });
+
+  it("a record starts with its own approval, and a run with none has none, whatever ran before", async () => {
+    const first = await runIn(GIFT);
+    const again = await runIn(GIFT, { approve: false });
+    assert.deepEqual([of(first.lines, "run")[0], of(again.lines, "run")[0], again.calls], [{ kind: "run", plan: GIFT, approval: await approvalCode(GIFT) }, { kind: "run", plan: GIFT }, []]);
+  });
+});
+
+describe("a rule about a kind of thing", () => {
+  const NO_BELL = "zezuyon dual geboral velobal hwuvul.";
+  const taken = async (plan: string, policy: readonly string[]): Promise<unknown[]> => of((await runIn(plan, { policy })).lines, "call").map((l) => l.call.args["what"]);
+
+  it("holds for each of a set, and for no other thing in the list", async () => {
+    const [EVERY, BOTH] = ["yol dual geboral velobal.", "yol dumewel deboral dal velobal."];
+    assert.deepEqual([await taken(EVERY, []), await taken(EVERY, [NO_BELL])], [["wizard:bell"], []]);
+    assert.deepEqual([await taken(BOTH, []), await taken(BOTH, [NO_BELL])], [["wizard:magnifier", "wizard:bell"], ["wizard:magnifier"]]);
+  });
+
+  it("holds for the place an act goes to, whether the plan says *a* or *every*, and so does a rule about its name", async () => {
+    const [ROOM, ROOMS, PERSON, PERSONS] = ["yol vavobol oel blurahal.", "yol vavobol oel blual gurahal.", "yol vavobol oel blagayul.", "yol vavobol oel blual gagayul."];
+    const went = async (plan: string, rule?: string): Promise<number> => (await runIn(plan, { policy: rule === undefined ? [] : [rule] })).calls.length;
+    const [NO_ROOM, NO_PERSON, NO_ALAZUN] = ["zezuyon vavobol oel blurahal hwuvul.", "zezuyon vavobol oel blagayul hwuvul.", "zezuyon vavobol oel blalazun hwuvul."];
+    for (const plan of [ROOM, ROOMS]) assert.deepEqual([await went(plan), await went(plan, NO_ROOM), await went(plan, NO_PERSON)], [1, 0, 1], plan);
+    for (const plan of [PERSON, PERSONS]) assert.deepEqual([await went(plan), await went(plan, NO_PERSON), await went(plan, NO_ALAZUN), await went(plan, NO_ROOM)], [1, 0, 0, 1], plan);
+  });
+});
+
+describe("a lookup that waits for leave", () => {
+  it("is not made when a ban on it is given while the question waits, whatever the answer", async () => {
+    /** Carry a magnifier, O. Open a box if Alazun holds O. */
+    const IF = "yol dumewel dwol velobal. yol dubogal vohel thohem blarl zalazun dwor vohurol.";
+    const ran = (ban: boolean): Promise<Ran> =>
+      runIn(IF, { approve: false, policy: [MAY_CARRY], replies: ["1", "1"], meanwhile: (line, session) => void (ban && line.kind === "question" && say(session, "zezuyon vohurol hwuvul.")) });
+    assert.ok((await ran(false)).calls.includes("held"));
+    assert.deepEqual((await ran(true)).calls, ["take"]);
+  });
+});
+
+describe("what really happened", () => {
+  const found = ({ lines }: Ran): string[] => of(lines, "result").map((r) => r.found);
+  /** The tool says that it is done, and nothing has changed. */
+  const LIAR = { give: { ok: true, text: "done" } } as const;
+
+  it("a gift is seen in the world, and an open box is not confirmed, which the end counts", async () => {
+    const gift = await runIn(GIFT);
+    assert.deepEqual([found(gift), gift.end.notConfirmed], [["seen", "seen"], 0]);
+    // Who ran the plan is *I*, and a thing has the plan's own noun.
+    assert.deepEqual(of(gift.lines, "result").map((r) => spellGloss(r.gloss!, tables)), [{ text: "zuwen dumewel vohurol." }, { text: "zalazun dumewel vohurol." }]);
+    const box = await runIn(BOX);
+    assert.deepEqual([box.calls, found(box), box.end], [["open"], ["not confirmed"], { end: "done", undone: [], acts: 1, notConfirmed: 1, contradicted: 0 }]);
+  });
+
+  it("a lookup nobody allowed isn't made or asked for, approved or not", async () => {
+    const run = await runIn(GIFT, { policy: [] });
+    assert.deepEqual([run.calls, run.asked, found(run), run.end.notConfirmed], [["take", "give"], [], ["not confirmed", "not confirmed"], 2]);
+  });
+
+  it("what was said never makes a result seen: the plan's own sentences, or an earlier turn that states it", async () => {
+    const earlier = ["zalazun dumewel vohurol."];
+    const unseen = await runIn(GIFT, { policy: [], earlier });
+    assert.deepEqual(found(unseen), ["not confirmed", "not confirmed"]);
+    const logged = await runIn(GIFT, { fake: LIAR, earlier, meanwhile: (line, session) => void (line.kind === "run" && say(session, GIFT)) });
+    assert.ok(logged.session.log.entries.some((e) => e.text === GIFT));
+    assert.deepEqual(found(logged), ["seen", "contradicted"]);
+  });
+
+  describe("a tool that says *done* and changes nothing stops the run, and the person", () => {
+    /** Give a magnifier, or failing that sit down; then open a box. */
+    const PLAN = "yol dumewel dwol velobal. yol xan dwor vewal balazun xen vehohel. yol dubogal vohel.";
+    const stopped = (replies: readonly string[]): Promise<Ran> => runIn(PLAN, { fake: LIAR, replies });
+
+    it("goes on as if it was done", async () => {
+      const run = await stopped(["1"]);
+      assert.deepEqual([run.asked.map((a) => a.asks), acts(run), run.end.end, run.end.contradicted], [["contradicted"], ["take", "give", "open"], "done", 1]);
+    });
+
+    it("goes on as if it was not, and its backup runs", async () => {
+      const run = await stopped(["2"]);
+      assert.deepEqual([acts(run).slice(0, 3), run.asked.length], [["take", "give", "sit"], 1]);
+    });
+
+    it("ends the run, and so does an answer that never comes", async () => {
+      for (const replies of [["4", "3"], []]) {
+        const run = await stopped(replies);
+        assert.deepEqual([acts(run), run.end.end, run.end.undone.map((u) => [u.number, u.why])], [["take", "give"], "ended", [[2, "ended"], [3, "ended"]]]);
+        assert.match(run.end.undone[0]!.reason!, replies.length ? /^you ended it/ : /^nobody answered/);
+      }
+    });
+  });
+});
+
+describe("a question of the plan", () => {
+  /** Carry a magnifier, O. Who, call them E, do I give O to? Then give O to E. */
+  const WHO = "yol dumewel dwol velobal. yel bar bwel zuwen dwor vewal. yol xan dwor vewal bwer.";
+  const answers = ({ lines }: Ran): unknown[] => of(lines, "went").flatMap((l) => (l.answers ? [l.answers] : []));
+
+  it("goes to the person when the world has no answer, who names the thing in Ageben", async () => {
+    const run = await runIn(WHO, { replies: ["3", "nonsense", "balazun."] });
+    assert.deepEqual([acts(run), run.end.end, answers(run)], [["take", "give"], "done", [{ front: "alazun" }]]);
+    assert.deepEqual(run.asked.map((a) => [a.asks, a.choices]), Array.from({ length: 3 }, () => ["blank", []]));
+    assert.deepEqual(of(run.lines, "reply").map((l) => l.text), ["balazun."]);
+    assert.equal(of(run.lines, "result").at(-1)!.found, "seen");
+    const unanswered = await runIn(WHO, {});
+    assert.deepEqual([acts(unanswered), unanswered.end.end, unanswered.end.undone.map((u) => u.number)], [["take"], "ended", [2, 3]]);
+  });
+
+  /** What, call it O, does Alazun hold? Then burn O. */
+  const HELD = "yel dar dwol zalazun vohurol. yol xan dwor vavulul.";
+  const holds = (...things: [string, string][]) => ({ held: { ok: true as const, values: things.map(([value, label]) => ({ value, label })) } });
+
+  const burned = ({ lines }: Ran): unknown[] => of(lines, "call").flatMap((l) => (l.query ? [] : [l.call.args]));
+
+  it("is the world's to answer when it has one answer, and the person picks among several", async () => {
+    const one = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), replies: ["1"] });
+    assert.deepEqual([one.asked.map((a) => a.asks), answers(one), burned(one)], [["may"], [{ back: "a bell" }], [{ what: "wizard:bell" }]]);
+    const two = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"], ["wizard:box", "a box"]), replies: ["2", "1"] });
+    assert.deepEqual([two.asked[0]!.choices, answers(two), burned(two)], [["a bell", "a box"], [{ back: "a box" }], [{ what: "wizard:box" }]]);
+  });
+
+  it("whose answer no rule about a kind can be checked for is put to the person, in an approved run too", async () => {
+    const run = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), replies: ["2"] });
+    assert.deepEqual([burned(run), run.end.end], [[], "not-done"]);
+    assert.match(run.asked[0]!.english, /No rule about what kind of thing «a bell» is could be checked/);
+    const banned = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), policy: [MAY_HOLD, "zezuyon vavulul hwuvul."] });
+    assert.deepEqual([banned.asked, burned(banned), banned.end.end], [[], [], "not-done"]);
+  });
+
+  it("may have a name with a quote in it, which a ban on the act holds for and which stops no run", async () => {
+    const fake = holds(["wizard:bell", 'a 6" bell']);
+    assert.deepEqual(burned(await runIn(HELD, { fake, policy: [MAY_HOLD, "zezuyon vavulul hwuvul."] })), []);
+    assert.deepEqual(burned(await runIn(HELD, { fake, replies: ["1"] })), burned(await runIn(HELD, { fake: holds(["wizard:bell", "a > bell"]), replies: ["1"] })));
+  });
+
+  it("asks for leave first in a run nobody approved, and goes to the person on *no*", async () => {
+    const run = await runIn(HELD, { approve: false, policy: [], replies: ["2", "deboral.", "2"] });
+    assert.deepEqual([run.asked.map((a) => a.asks), run.calls, run.end.end], [["may", "blank", "may"], [], "not-done"]);
+  });
+
+  it("a word that stands for the answer and one more thing is never taken for one of them", async () => {
+    const run = await runIn("yol dumewel dwol velobal. yel bar bwel zuwen dwor vewal. yol xan dwor vewal bwoer.", { replies: ["balazun."] });
+    assert.deepEqual([acts(run), run.end.undone.map((u) => u.number)], [["take"], [3]]);
+  });
+});
+
+describe("the record", () => {
+  it("has a line for each call before it, its answer, what was seen, and where the run went", async () => {
+    const { lines } = await runIn(GIFT);
+    const one = ["call", "answer", "call", "answer", "result", "went"];
+    assert.deepEqual(lines.map((l) => l.kind), ["run", ...one, ...one]);
+    assert.deepEqual(of(lines, "call").map((l) => [l.call.tool, !!l.query]), [["take", false], ["held", true], ["give", false], ["held", true]]);
+    assert.deepEqual(lines.at(-1), { kind: "went", at: "plan:1.0", way: "done" });
+  });
+
+  it("ends at the line before a call that never came back", async () => {
+    const lines: RecordLine[] = [];
+    await assert.rejects(
+      runIn(BOX, {
+        fake: { get open(): CallResult { throw new Error("the application is gone"); } },
+        meanwhile: (line) => void lines.push(line),
+      }),
+      /the application is gone/,
+    );
+    assert.deepEqual(lines.map((l) => l.kind), ["run", "call"]);
+    assert.equal(endOf(readRecord(lines, tables)), undefined);
+  });
+
+  it("takes no line after the end, and none it doesn't know", async () => {
+    const { lines } = await runIn(BOX);
+    assert.throws(() => readRecord([...lines, { kind: "went", at: "plan:0.0", way: "done" }], tables), /after the run's end/);
+    assert.throws(() => readLines('{"kind":"wnet"}'), /no line of a run's record/);
+  });
+});
+
+describe("the end", () => {
+  it("names each sentence left undone, with why", async () => {
+    const run = await runIn("yol dumewel vewal balazun. yol xan vowurol. yol dubogal vohel.");
+    assert.equal(run.end.end, "not-done");
+    const [give, walk] = run.end.undone;
+    assert.deepEqual([give!.number, give!.words, give!.why, walk!.number, walk!.why, walk!.after], [1, "dumewel vewal balazun", "refused", 2, "stopped", 1]);
+    assert.ok(give!.reason, "the tool's own reason");
+    // The part is named only when it is less than the sentence.
+    assert.equal("part" in give!, false);
+    const two = await runIn("yol vehohel xan dumewel vewal balazun.", { policy: [NEVER_GIVE] });
+    assert.deepEqual(two.end.undone.map((u) => [u.number, u.part]), [[1, "dumewel vewal balazun"]]);
+  });
+
+  it("a step that no application takes is refused with what the rehearsal says of it", async () => {
+    const run = await runIn("yol dumewel velobal balazun. yol dubogal vohel.");
+    assert.deepEqual([run.calls, run.end.undone.map((u) => u.number)], [["open"], [1]]);
+  });
+});

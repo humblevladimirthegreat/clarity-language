@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; the [plan executor](plan-executor.md) says what a plan would do; nothing runs one or makes one from a method yet  
+**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; the [plan executor](plan-executor.md) says what a plan would do and runs it; nothing makes one from a method yet  
 **Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan, why others are refused, what state machine a plan makes, and what a method may hold; it teaches no form and decides no reading.
 
 **Ageben Plan** writes what an agent is about to do in Ageben, so that a person can read a plan, say one, correct it and compare two. It is no separate language. A plan is ordinary Ageben kept to a subset, as [Ageben Spec](ageben-spec.md) is a mapping onto existing forms.
@@ -115,19 +115,19 @@ A plan written out in full order needs no planner: its state machine is read off
 | A step | a state that names the call, its roles, and whether it is a prohibition |
 | *And then*, a backup | a move on success, a move on failure |
 | Steps in either order | regions side by side |
-| A set | one nested machine, run for each member in turn, around every step the set reaches; the set is fixed on entry |
-| A condition | a state with three ways out: yes, no, can't tell |
+| A set | one nested machine, run for each member in turn, around every step the set reaches; the set is fixed on entry, and one the text lists is refused when nothing is found for one of its items |
+| A condition | a state with four ways out: yes, no, can't tell, and refused when its lookup may not run or fails |
 | A wait | a state with a timed move: a success for a time, a failure at an event's deadline |
 | A hole | a state that waits for the answer |
 | A step that can't be done, with no backup | a move to the next sentence that doesn't start with `xan` or `xun`, or to the end |
 | The end | `done`, or `not-done` with the sentences not done and why |
 
 - **One meaning.** What a join, a condition or a set does is read off the [evaluator's](interpreter-hosts.md#the-host) own tree. `src/plan/tree.ts` changes one thing in it: the evaluator can't run a set that reaches a later step, so the tree puts the set around each step it reaches ([bound tags](/universals-domains#bound-tags)). For the plans the loop can run, a test walks every way they can go beside the loop's own run of the same text.
-- **Plain data, in the shape of an XState configuration.** It holds no function: a move names its guard and its actions, and whatever walks the machine supplies those. No library is used here, and whether XState loads the data unchanged is not checked: each id holds a dot, which XState may take for a step in a path.
+- **Plain data, in the shape of an XState configuration.** It holds no function: a move names its guard and its actions, and whatever walks the machine supplies those. No library is used here. [One module](plan-executor.md#driver) makes an XState configuration of it.
 - **Each state has its sentence's id,** with the evaluator's path to the step after it.
 - **The sentences not done are kept in the context,** where each move that leaves one undone records it. End states that listed them would double in number with each step that stands alone.
 - **A question is asked even after a failure,** because it starts with no `xan`. A command after it that follows the failed one is still stopped, so the move out of the question checks the record.
-- **A condition that can't be told stops nothing,** as in the loop. The end is still `not-done` and names it, since nobody can say that the step wasn't needed.
+- **A condition that is refused stops what follows it,** as a refused step does. One that can't be told stops nothing, as in the loop. The end is then still `not-done` and names it, since nobody can say that the step wasn't needed.
 - **One refusal ends a group in either order,** as in the loop. What the other regions have done stays done.
 
 ## The most calls

@@ -233,7 +233,7 @@ z-door | g-openness
 = The door is open.
 ```
 
-`readRun(text, tables)` (`src/knowledge/runs.ts`) reads which hashes the run used, and whether it reached its goal. The caller keeps the logs and passes their texts.
+`readRun(text, tables)` (`src/knowledge/runs.ts`) reads which hashes the run used, and whether it reached its goal. The caller keeps the logs and passes their texts. The plan executor makes the log of a plan's run [from its record](plan-executor.md#run-log).
 
 - **A run uses a [hash](#hash), not a name**, so its log still tells which entry it was after the name moves. It uses a tool by the tool's own hash. `usedGloss(hash)` writes the line.
 - **A goal is a line that says the agent wants something, and nothing more.** A line that says what Hibiscus told of Lion's wants is no goal.

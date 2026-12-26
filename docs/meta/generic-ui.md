@@ -132,15 +132,28 @@ A question that no query fits, or that carries a frame, a detail or [a described
 Every call goes through `checkPermission`, over the standing policy's turns and then the conversation's. The host has a name word, which the check takes as its agent, so a grant or a ban names the host as it would any agent.
 
 - **A command the person gave**, and the body of a standing order, run unless the check's basis is `forbidden`. Silence does not hold them back: the person's own command is their say.
+- **Each of a set is asked about as itself.** *Carry every bell* is asked about once for each, as a bell, and an item of a list as what the item says. So a ban over a kind holds for them too.
+- **A place is asked about under each name it has:** as it was said, as the one of a set that it is, and by its own name word. *Go to a person* is refused when the person is Alazun and going to Alazun is banned.
 - **A question the person asked** is held to the same rule. The act checked is the query's own call, since the host is who calls it, with each input under the noun the question gave it. So a ban over every book holds back *where is the book?*, though the question has no verb.
 - **What a query amounts to.** The host is on `/z/` in the act checked, so an input that the query's call has there has no place in it: *Ezuyon holds* does not say which folder is listed. The input's binding may then name a second act, its `act`, and the gate asks about both. The filesystem's list reads the folder, so `zezuyon d<notes> vanalayebel hwuvul.` (*Ezuyon may not read notes*) holds `yel dar z<notes> vovonal.` back. A ban on either act holds the query back, and leave for either is enough for a query the person did not ask for. With no `act`, a query is allowed or banned by its own verb alone, as the wizard's *what does the guard hold?* is.
 - **A query the person did not ask for**, here the one that finds [a described role](#described), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`, with its text and why: a ban that was missed is never silent. A command or a prohibition is one of these, with a say word (`yul yal … hwovul`) or as a norm without one, since [it states no say](agent-permissions.md#turns-it-cannot-read). The same ban as a plain statement is read.
 
-- **A value that no span can hold,** such as a path with `>` in it, is left out of the act that is asked about. A ban over the whole verb, or over the verb and another role, still holds the call back. No other rule is held to such a value, a ban over *every file* included: the person's own command runs, and its effect has the basis `payload`.
+- **A value that no span can hold,** such as a path with `>` or `"` in it, is left out of the act that is asked about. A ban over the whole verb, or over the verb and another role, still holds the call back. No other rule is held to such a value, a ban over *every file* included: the person's own command runs, and its effect has the basis `payload`.
 - **What the check knows of a value** is its kind, from the parameter's `resource` or the query's `lines`, so a rule over *every file* is held to a path. Of a string that is a file's or a folder's path it is told every folder the path sits in, at any depth, so a rule over what a folder holds is held to it too.
 - **A path has several spellings,** and a rule may use any: relative to a folder the server was given, or absolute, and either of these with every link in the path followed. The function's [adapter](#adapters) says them, or every adapter that knows paths when its own does not. The check is given each folder in every spelling, and is asked about the call once for each spelling of the path. *Forbidden* for one spelling holds the call back, and *allow* for one is enough for a query the person did not ask for. The call itself keeps the path as the person wrote it.
 - **What the spellings leave out.** A rule that names a link is held to a path written with that link, and not to the file's real path: the adapter follows links and does not search for them. A path in a rule has no `./` in front, and the exact path of one file or folder no slash at its end. A later leave for one file takes back a ban over its folder, whichever spelling each uses; between two rules on one exact path, the leave takes the ban back only in the ban's own spelling.
+
+### Calls that nobody asked for
+<a id="unasked"></a>
+
+A plan that no person approved is nobody's command. Its session says so (`unasked`, `src/interpret/host.ts`), and then the host makes each call only on *allow*, a step's and a question's alike:
+
+- **On silence it asks** *may I?*, since the *deny* default would leave the person no say. A host that was told what silence means keeps to that.
+- **A yes is for that one call,** and the effect's basis is `agreed`. The gate reads the rules again after the answer, so a ban said meanwhile still holds.
+- **A question that needs leave** comes back from `holds` with `may`, and `holds` is called again with the answer. In any other session a question is never held back to ask the person.
+
+**The word before a call.** A session may have a `watch`. The host tells it of each call once the gate lets it through and before it is made, and again with the tool's answer. It waits for the watch both times, so a record can hold a call before the call is made.
 
 ## Foreseeing a step
 <a id="foresee"></a>
@@ -152,6 +165,19 @@ The host can say what one step of a command would do without doing it (`foresee`
 - **Or why there is no call:** no application has the act or takes the value, two of them do, several things fit, or nothing is found now.
 
 The only tool it calls is the query that finds [a described role](#described), and only on *allow*. Where the gate would ask *may I?*, it asks nobody and the thing stays unknown.
+
+### What a step brought about
+<a id="results"></a>
+
+`resultsOf` looks up each result of a call that was made, by the queries that `foresee` names. It takes only what the applications answer. The log doesn't count, since it holds what was said, by the plan too.
+
+| The query | The result is |
+|-----------|---------------|
+| gives the thing | *seen*, or *contradicted* when the gives line says that it no longer holds |
+| doesn't give it | *contradicted*, or *seen* for such a line; for a place, *not confirmed*, since a thing on the table is in the room as well |
+| may not run unasked, fails, or isn't there | *not confirmed*, with why |
+
+`stepBeyond` says what of a step no application takes. [The loop](interpreter-hosts.md#the-host) asks this of a whole turn before it runs, and a plan's step is asked when it comes.
 
 ## Adapters
 <a id="adapters"></a>

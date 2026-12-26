@@ -53,7 +53,8 @@ function valueTerms(call: CommandCall, tables: ClassifyTables): { terms: Map<Cla
   for (const [role, value] of given) {
     const word = "name" in value ? nameLeaf(role, value.name, tables) : span(role, value.payload);
     if (word === undefined) throw new Error(`the ${at(role)} name ${"name" in value ? value.name : ""} is no name word`);
-    const text = spell({ gloss: `${word} | ${verb}`, english: "" }, tables);
+    // A gloss writes the text between quotes, so one with a quote in it can't be spelled from its gloss.
+    const text = "payload" in value && value.payload.includes('"') ? undefined : spell({ gloss: `${word} | ${verb}`, english: "" }, tables);
     const term = text === undefined ? undefined : readText(text, tables)[0]?.claim.roles[role];
     if ("payload" in value) {
       if (!term || !literal(term, value.payload)) {
@@ -66,9 +67,10 @@ function valueTerms(call: CommandCall, tables: ClassifyTables): { terms: Map<Cla
   return { terms, unheld };
 }
 
-/** The root and ending of the noun a role was said with: its own, its antecedent's, or the stem a resume pronoun repeats. */
+/** The root and ending of the noun a role was said with: its own, its antecedent's, or the stem a resume pronoun repeats. A question's blank, which a later word can recall by its tag, has none. */
 function nounOf(term: Term): { root: string; ending: string | undefined } | undefined {
   const t = throughAntecedent(term);
+  if (t.kind === "thing" && t.head.family.kind === "joinMarker") return undefined;
   if (t.kind === "thing") return t.named ? undefined : { root: t.root, ending: t.values?.["ending"] };
   const root = t.kind === "pronoun" ? t.values?.["root"] : undefined;
   return root === undefined ? undefined : { root, ending: undefined };
