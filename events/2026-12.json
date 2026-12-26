@@ -194595,5 +194595,225 @@
       "id": "solver-every-order",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T07:03:34.844Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-command",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "cells": {
+          "opus/session": 1.64
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.64
+      }
+    },
+    "seq": 9793,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:03:34.892Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T07:03:34.876Z",
+      "id": "full-check-command",
+      "kind": "step-begun",
+      "main": "02206b6d96ca2adca263034adc02e8e6ee547ce3",
+      "step": "rebase",
+      "tip": "fb7e0143fcac537fed0b56ad3b21a0308cb39472"
+    },
+    "seq": 9794,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:03:35.031Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T07:03:35.012Z",
+      "id": "full-check-command",
+      "kind": "step-begun",
+      "main": "02206b6d96ca2adca263034adc02e8e6ee547ce3",
+      "step": "rebase",
+      "tip": "d0661a21280e45be34f0562b4b3c16a2cb8df8de"
+    },
+    "seq": 9795,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:03:36.914Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T07:03:36.898Z",
+      "id": "full-check-command",
+      "kind": "step-begun",
+      "main": "02206b6d96ca2adca263034adc02e8e6ee547ce3",
+      "step": "verify",
+      "tip": "39816c15a31b98d93ae5a0a1ee31f038dd6e3a56"
+    },
+    "seq": 9796,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:09:25.878Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-command",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9797,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:09:25.947Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T07:09:25.930Z",
+      "id": "full-check-command",
+      "kind": "step-begun",
+      "main": "02206b6d96ca2adca263034adc02e8e6ee547ce3",
+      "step": "merge",
+      "tip": "39816c15a31b98d93ae5a0a1ee31f038dd6e3a56"
+    },
+    "seq": 9798,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:09:26.157Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T07:09:26.138Z",
+      "id": "full-check-command",
+      "kind": "step-begun",
+      "main": "eaf4dc64925338a3606e115e9a3de42de986b288",
+      "step": "fold",
+      "tip": "39816c15a31b98d93ae5a0a1ee31f038dd6e3a56"
+    },
+    "seq": 9799,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:09:26.632Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T07:09:26.615Z",
+      "id": "full-check-command",
+      "kind": "step-begun",
+      "main": "eaf4dc64925338a3606e115e9a3de42de986b288",
+      "step": "cleanup",
+      "tip": "39816c15a31b98d93ae5a0a1ee31f038dd6e3a56"
+    },
+    "seq": 9800,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T07:09:27.118Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 28,
+        "lines": {
+          "backlog": {
+            "added": 236,
+            "moved": 0,
+            "removed": 10
+          },
+          "code": {
+            "added": 932,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 70,
+            "moved": 4,
+            "removed": 5
+          },
+          "other": {
+            "added": 345,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 302,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 1885,
+        "lines_modified": 7,
+        "lines_removed": 15
+      },
+      "id": "full-check-command",
+      "kind": "done"
+    },
+    "seq": 9801,
+    "subject": {
+      "id": "full-check-command",
+      "kind": "story"
+    }
   }
 ]
