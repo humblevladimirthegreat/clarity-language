@@ -1,7 +1,7 @@
 # Full check command: handoff
 
-**Status:** IN PROGRESS, 2026-12-26, phase 1 done.
-**Landable cut:** C2: D1, D2, D3, D4, D5 and D6 hold through it.
+**Status:** IN PROGRESS, 2026-12-26, phase 2 done but for the last verify.
+**Landable cut:** C3: D1, D2, D3, D4, D5, D6 and D7 hold through it.
 
 ## Work map
 
@@ -11,8 +11,8 @@
 - D4: C1, holds.
 - D5: C1, holds.
 - D6: C2, holds.
-- D7 (one whole run on this machine, its verdicts and times here, its failures filed, the passes saved): C3, open.
-- D8 (`npm test` passes): C3, open; rerun it after C3's last edit.
+- D7: C3, holds; see *Facts*.
+- D8 (`npm test` passes): C3, open: the full verify runs it.
 - D9 (`npm run verify -- --since origin/main` passes): C3, open.
 
 - C1 (D1, D2, D3, D4, D5): not landable (a command no page describes, and no agent is routed to).
@@ -21,7 +21,7 @@
 
 ## Done items that hold
 
-- D1: phase 1; `CHECKS` in `scripts/full-check.ts`, and the first test of `scripts/lib/full-check-run.test.ts`. Three checks have run through the command for real; see *Facts* for the four that have not.
+- D1: phase 1; `CHECKS` in `scripts/full-check.ts`, and the first test of `scripts/lib/full-check-run.test.ts`. All seven checks have run through the command.
 - D2, D3, D4: phase 1; `scripts/lib/full-check-run.test.ts`.
 - D5: phase 1; `scripts/lib/full-check-records.test.ts`.
 - D6: phase 1; `docs/meta/full-check.md` and its row in `AGENTS.md`.
@@ -47,26 +47,27 @@
 
 ## Clusters left
 
-1. C3 (D7, D8, D9), the run and what it finds, in this order:
-   1. Before any edit, start the run in the background: `npx --no-install tsx tmp/scratch/full-run.ts > tmp/scratch/full-run.log 2>&1` (the script is under *Facts*). The branch may be edited while it runs. With names after the script's own, it runs those checks alone.
-   2. Fix what turns out wrong in how a check's output is read, in the closed file, and run that check again by name.
-   3. File each failure by cause: a story with `npm run backlog -- new <id> --epic full-check.md --kind K --audit review --areas A,B --effort E --cloud|--no-cloud` and no `--priority`, or an item in `docs/backlog/follow-ups.md`.
-   4. Save the passes in `scripts/lib/full-check-passes.json` with `npx --no-install tsx tmp/scratch/save-passes.ts`, and put the verdicts and times in this file.
-   5. `npm run verify`, then `npm run verify -- --since origin/main --reuse`, and land the story.
+1. C3 (D8, D9): `npm run verify`, then `npm run verify -- --since origin/main --reuse`, and land the story. Every edit is made.
 
 ## Open files
 
-- `scripts/lib/full-check-passes.json`: holds `{}`; the passes of D7's run go in.
+None.
 
 ## Facts
 
-- `tmp/scratch/` is not in git. Should `full-run.ts` be gone, write it again: `makeSnapshot(REPO_ROOT, treeCode(REPO_ROOT).main, STORE_GIT, ".full-check.baseline")` (`scripts/lib/verify-snapshot.ts`, `scripts/lib/full-check-passes.ts`) gives `root`; then `runAndKeep(checks, root, commands, REPO_ROOT)` from `scripts/full-check.ts`, with `commands = new Commands()` from `scripts/lib/full-check-run.ts`, its `stop(signal)` on SIGINT, SIGTERM and SIGHUP; and `removeSnapshot` in a `finally`. The results land in this checkout's `tmp/logs/full-check.json` and `.txt`, and each command's output in `tmp/logs/full-check-NAME.log`.
-- `save-passes.ts` calls `passesAfter(readPasses(REPO_ROOT), checks, () => [], names)` on those results and `writePasses`: the run's worktree held the commit's own code, so nothing differs from it. `npm run full-check -- --save-passes` refuses on this branch, as it should.
-- Runs on `813860d68`, each through the command: `claims-every-word` passed in 43 s, `grammar-check` in 2 min, `cheat-sheet-print` in 58 s.
-- `truth-check`, `solver-laws`, `no-cache-build` and `read-records` have not finished once through the command; their readers are tested on written output only. `truth-check --full` ran 15 min with no kept answers before the phase stopped it, and printed nothing in that time. The page `solver.md#truth-run` gives it most of an hour.
-- At the phase's start three build jobs had no current record (`page readers`, `grammar rows`, `grammar exceptions`), so `read-records` leaves them out and says so in its note.
-- `--blame` has not run for real: with `{}` as passes it says there is no range.
-- Forecast: 2 phases, as the story's `size` says.
+- D7's run, 2026-12-26 on `813860d68`, 1 h 43 min in all, 5 of 7 passed. The five passes are in `scripts/lib/full-check-passes.json`.
+
+| Check | Verdict | Time |
+|-------|---------|------|
+| `truth-check` | passed | 29 min |
+| `solver-laws` | failed, 1: the story `solver-say-contrary` | 8 min |
+| `claims-every-word` | passed | 33 s |
+| `grammar-check` | passed | 2 min |
+| `cheat-sheet-print` | passed | 31 s |
+| `no-cache-build` | passed | 12 min |
+| `read-records` | failed, 1709, of which about 1300 are real: the story `cache-records-fresh` | 52 min |
+
+- `read-records` counted about 400 paths that no key could hold (what git ignores, a path looked for in vain, `package.json`). `scripts/lib/full-check-records.ts` now leaves them out, and three tests and five jobs run again through the real recorders give only real gaps.
 
 ## Decisions settled
 
@@ -75,3 +76,5 @@
 - Autonomous: `solver-laws` runs with `--jobs 4`, as the truth check does; the answers are the same.
 - Autonomous: `--save-passes` runs nothing and reads the last run's results, each of which holds the commit its check ran on. It refuses when the code differed then or differs now; `docs/plans/`, `docs/backlog/`, `tmp/` and the passes file are not code.
 - Autonomous: `--blame` tries the last run's own commit first, so a case that fails by luck is not laid at a merge, and it tells apart cases that two merges broke.
+- Autonomous: `read-records` was not run whole again after its fix, 52 minutes more: the fix only takes failures away, so it was applied to the run's saved list, and tried on eight readers.
+- Autonomous: the 1300 gaps are one story, since one cause explains them all: the record stays as it was when what a run reads changes.

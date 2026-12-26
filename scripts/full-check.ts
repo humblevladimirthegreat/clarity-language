@@ -33,7 +33,7 @@ const isCheck = (value: string): true | string => NAMES.includes(value) || `a ch
 
 const cli = defineCli({
   summary: [
-    "Runs the checks too slow for a build, one after another, and carries on past one that fails: several hours in all.",
+    "Runs the checks too slow for a build, one after another, and carries on past one that fails: about two hours in all.",
     `Prints a line for each, its verdict and its time. Every failure is in ${LINES_REL}, one line each, and in`,
     `${RESULTS_REL}, and what a check's command printed in ${tmpRel("logs", "full-check-NAME.log")}. A check that crashed or`,
     "did not get the memory it needs is `not run`, neither a pass nor a failure. Nothing else runs this command.",

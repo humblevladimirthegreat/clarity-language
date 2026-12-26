@@ -29,7 +29,7 @@ A lint does not belong here, since what it finds is most often the edit just mad
 | `read-records` | [test caches](test-caches.md) | the record of each test or job a change edits |
 
 - **`no-cache-build`** marks a failure as the cache's fault when the keys the caches held before the run would have skipped that job or test. The fix is then the key or the record, as well as what failed.
-- **`read-records`** makes each test's and each build job's record of what it reads again, and fails on a file the record in git lacks: a change to that file skips the test. A file that only the old record names is no failure. It leaves out a test or job with no current record, which always runs, and it puts both record files back.
+- **`read-records`** makes each test's and each build job's record of what it reads again, and fails on a file the record in git lacks: a change to that file skips the test. A file that only the old record names is no failure, and neither is one that every key holds or that git ignores. It leaves out a test or job with no current record, which always runs, and it puts both record files back.
 - **Not run is not passed.** A check that crashed, or did not get the memory it needs, is `not run`. Run it again alone with `--check NAME`.
 - **Beside other work.** Each check waits for the free memory a heavy run needs. Only the build in `no-cache-build` takes a heavy-build slot: the solver's checks run for most of an hour, and a held slot would stop every other verify.
 
