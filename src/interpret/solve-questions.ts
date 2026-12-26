@@ -2,8 +2,8 @@
 // and the `follows` and `couldBe` jobs.
 import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
-import { normalize } from "./normalize.js";
-import { allReadings } from "./read.js";
+import { normalize, renamed, type Renamed } from "./normalize.js";
+import { allReadings, readTogether } from "./read.js";
 import { Model, negOf, splitAtom, tooLarge, worlds, consequences, call } from "./solve-clingo.js";
 import { marked, sourcesOf, statedBy } from "./solve-marks.js";
 import { sameSaid } from "./translate-answers.js";
@@ -29,6 +29,34 @@ export function normalQuestion<Q extends Reading | Claim>(question: Q): Q {
   if ("claim" in question) return normalize([question])[0] as Q;
   const holder: Reading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };
   return normalize([holder])[0]!.claim as Q;
+}
+
+/** What starts every id of a question and of what is nested in it: no text of a log has such a name. */
+const ASKED = "?";
+
+/**
+ * The question under ids that no reading of the log has, so the program never takes one for the other: `?` before its
+ * own id, and before the id of whatever is nested in it. A link to a sentence of the log keeps its target. One to a
+ * sentence of the question's own text that the log does not hold (`zual vowurol. ul zuwen vowurol vul.`, its second
+ * sentence asked alone) is the question's too, so it finds nothing, whatever the log has under that id.
+ */
+function askedAs(question: Reading, log: readonly Reading[]): Renamed {
+  const text = question.id.slice(0, question.id.lastIndexOf(":") + 1);
+  let logged: Map<string, Reading> | undefined;
+  const inLog = (id: string): boolean => {
+    const target = (logged ??= new Map(allReadings([...log]).map((r) => [r.id, r]))).get(id);
+    return !!target && readTogether(target, question);
+  };
+  const own = (id: string): boolean => id === question.id || id.startsWith(`${question.id}/`);
+  return renamed(question, (id) => (own(id) || (id.startsWith(text) && !inLog(id)) ? `${ASKED}${id}` : id));
+}
+
+/** A bare claim as a question's reading, `?`. What is nested in it has the id of the reading it was taken from, which `?` stands for. */
+function askedClaim(claim: Claim): Renamed {
+  const reading: Reading = { id: ASKED, source: undefined as never, frames: [], order: [], unordered: [], claim, links: [], unread: [] };
+  const nested = allReadings([reading])[1]?.id;
+  const from = nested?.slice(0, nested.lastIndexOf("/") + 1);
+  return renamed(reading, (id) => (from && id.startsWith(from) ? `${ASKED}/${id.slice(from.length)}` : id));
 }
 
 export const framesBesideAsk = (reading: Reading): Reading["frames"] => reading.frames.filter((f) => f.family !== "force" && !questionMay(reading, f));
@@ -106,6 +134,8 @@ export type Prepared =
       /** The rules and facts of the log and the question together, the question's own lines on. */
       lines: readonly string[];
       ctx: Context;
+      /** A part of the normal question as the program's reading of it holds it ({@link askedAs}). */
+      partOf: Renamed["partOf"];
     }
   | { ok: false; answer: Answer };
 
@@ -117,20 +147,22 @@ export type Prepared =
  */
 export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | undefined, options: SolveOptions, keepClaim = false, blanks?: ReadonlySet<object>): Prepared {
   const switches = { widen: !!options.widen, defaults: !!options.defaults, closed: !!options.closedWorld };
-  let qReading: Reading | undefined;
+  let as: Renamed | undefined;
   let isQuestion = false;
   const normal = question && normalQuestion(question);
   if (normal && "claim" in normal) {
     if (normal.unread.length) {
-      return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: normal.id, construction: normal.unread[0]!.construction, key: undefined, reason: "noRow" }] } };
+      return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: `${ASKED}${normal.id}`, construction: normal.unread[0]!.construction, key: undefined, reason: "noRow" }] } };
     }
-    qReading = { ...normal, id: `?${normal.id}`, frames: framesBesideAsk(normal) };
+    as = askedAs({ ...normal, frames: framesBesideAsk(normal) }, log.readings);
     isQuestion = normal.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined);
   } else if (normal) {
-    qReading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: normal, links: [], unread: [] };
+    as = askedClaim(normal);
   }
+  const qReading = as?.reading;
+  const partOf: Renamed["partOf"] = (part) => as?.partOf(part) ?? part;
   const readings = qReading ? [...log.readings.filter((r) => r !== question && r !== normal), qReading] : log.readings;
-  const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined, asked: qReading?.id, asker: options.asker });
+  const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks: blanks && new Set([...blanks].map(partOf)), question: isQuestion ? qReading!.id : undefined, asked: qReading?.id, asker: options.asker });
   const left = translation.left.filter((l) => l.reading !== qReading?.id || !leftWhole(l));
   if (qReading && translation.left.length !== left.length) {
     return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: translation.left } };
@@ -174,7 +206,7 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
   }
   const ctx: Context = { translation: { ...translation, left }, options, question: qReading?.id, open: openReadings(program) };
   const asked = qReading && positive(existenceClaim(qReading) ?? qReading.claim);
-  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, goal, self, howMany: asked && self?.size && asksHowMany(asked.claim) ? new Set(allReadings(readings).filter(existenceClaim).map((r) => r.id)) : undefined, ownMay: !!question && mayQuestion(question), lines: programLines(translation.program), ctx };
+  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, goal, self, howMany: asked && self?.size && asksHowMany(asked.claim) ? new Set(allReadings(readings).filter(existenceClaim).map((r) => r.id)) : undefined, ownMay: !!question && mayQuestion(question), lines: programLines(translation.program), ctx, partOf };
 }
 
 /**

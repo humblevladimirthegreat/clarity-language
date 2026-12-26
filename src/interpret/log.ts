@@ -339,7 +339,7 @@ function addressed(entries: LogEntry[], goodbyes: ReadonlySet<string>, participa
 export type QuestionOptions = {
   /** Who asks: the carried frames are kept per speaker. Unset: a speaker of its own, not one of the log's. */
   speaker?: string;
-  /** The text id that starts every reading id of the question. */
+  /** The text id that starts every reading id of the question, never the log's own. Unset: `q`. */
   text?: string;
 };
 
@@ -365,7 +365,9 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
     const own = loggedId(id);
     return own === undefined ? undefined : (byId ??= new Map(allReadings(log.readings).map((r) => [r.id, r]))).get(own);
   };
-  const readings = readParse(parse, { tables, text: options.text ?? "q", logged });
+  const name = options.text ?? "q";
+  invariant(name !== (log.options.text ?? "t"), `a question's text id is not the log's, or its links to the log would name its own sentences (${name})`);
+  const readings = readParse(parse, { tables, text: name, logged });
   const question = readings.filter((r) => (index.get(`${r.source.utterance}.${r.source.body}`) ?? -1) >= before);
   for (const l of allReadings(question).flatMap((r) => r.links)) {
     const own = loggedId(l.to);

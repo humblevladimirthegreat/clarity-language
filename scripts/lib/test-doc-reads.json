@@ -8658,6 +8658,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/solve-question-ids.test.ts": {
+    "hash": "a52bd3895c3d",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/solve-replies.test.ts": {
     "hash": "e7aaab096991",
     "reads": [

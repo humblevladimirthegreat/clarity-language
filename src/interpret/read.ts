@@ -714,8 +714,19 @@ function firstAt(units: Unit[]): number {
   return 0;
 }
 
-function emptyReading(id: ReadingId, utterance: number, body: number, clause: Clause): Reading {
-  return { id, source: { utterance, body, clause }, frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [], unread: [] };
+/** Which read made a reading, by its `source`, which its normal copy shares: the read's own list of sentences stands for it. */
+const READ_IN = new WeakMap<Reading["source"], Ctx["sentences"]>();
+
+/** Whether one read made both readings, so an id names the same sentence in each: two texts read apart give the same ids. */
+export function readTogether(a: Reading, b: Reading): boolean {
+  const read = READ_IN.get(a.source);
+  return read !== undefined && read === READ_IN.get(b.source);
+}
+
+function emptyReading(id: ReadingId, utterance: number, body: number, clause: Clause, ctx: Ctx): Reading {
+  const source = { utterance, body, clause };
+  READ_IN.set(source, ctx.sentences);
+  return { id, source, frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [], unread: [] };
 }
 
 /**
@@ -723,7 +734,7 @@ function emptyReading(id: ReadingId, utterance: number, body: number, clause: Cl
  * inside frames that chunk only (rule 2).
  */
 export function readIsland(clause: Clause, outer: Here, path = `i${firstAt(clause.units)}`): Reading {
-  const reading = emptyReading(`${outer.reading.id}/${path}`, outer.utterance, outer.body, clause);
+  const reading = emptyReading(`${outer.reading.id}/${path}`, outer.utterance, outer.body, clause, outer.ctx);
   const clauseFrames = copyScope(reading, outer.ctx.scopes.get(clause), outer.ctx);
   const here: Here = { ...outer, reading };
   for (const coord of titledPhrases(clause.units)) here.ctx.titled.add(coord);
@@ -881,7 +892,7 @@ function earlierMembers(reading: Reading, ctx: Ctx): void {
 }
 
 function readClause(clause: Clause, utterance: number, body: number, id: ReadingId, ctx: Ctx): Reading {
-  const reading = emptyReading(id, utterance, body, clause);
+  const reading = emptyReading(id, utterance, body, clause, ctx);
   const clauseFrames = copyScope(reading, ctx.scopes.get(clause), ctx);
   const here: Here = { ctx, reading, utterance, body };
   for (const coord of titledPhrases(clause.units)) ctx.titled.add(coord);
@@ -1067,7 +1078,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     bodies.forEach((body, bi) => {
       const id = `${text}:${ui}.${bi}`;
       const marks = { pairings: ctx.pairings.length, shares: ctx.shares.length };
-      const said = body ? readClause(body.clause, ui, bi, id, ctx) : emptyReading(id, ui, bi, { units: [] });
+      const said = body ? readClause(body.clause, ui, bi, id, ctx) : emptyReading(id, ui, bi, { units: [] }, ctx);
       // A short reply says the sentence before with its words put in: its reading is that full sentence's (fill-ask-jobs.md#short-replies).
       const whole = body ? replies(ui, bi, said, marks) : undefined;
       if (whole) full.add(id);
