@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { RULES } from "./bash.mjs";
 // @ts-expect-error: a plain .mjs module with no type declarations
 import { BASH_DENIALS, bashDenial, NO_DENIAL } from "./bash-denials.mjs";
 
 const call = (command: string) => ({ tool_name: "Bash", tool_input: { command }, cwd: REPO_ROOT, session_id: "s1" });
 
 describe("bash-denials", () => {
-  it("names every hook .claude/settings.json runs before a Bash call, as one that denies or one that does not", () => {
-    const settings = JSON.parse(readFileSync(join(REPO_ROOT, ".claude/settings.json"), "utf8")) as { hooks: { PreToolUse: { matcher: string; hooks: { command: string }[] }[] } };
-    const wired = settings.hooks.PreToolUse.filter((h) => new RegExp(`^(?:${h.matcher})$`).test("Bash")).flatMap((h) => h.hooks.map((k) => /scripts\/hooks\/([\w-]+)\.mjs/.exec(k.command)![1]));
+  it("names every hook bash.mjs runs before a Bash call, as one that denies or one that does not", () => {
+    // `launch.test.ts` holds .claude/settings.json to bash.mjs as its one hook there.
+    const wired = (RULES as [string, unknown][]).map(([name]) => name);
     assert.deepEqual([...new Set(wired)].sort(), [...Object.keys(BASH_DENIALS), ...Object.keys(NO_DENIAL)].sort());
   });
 

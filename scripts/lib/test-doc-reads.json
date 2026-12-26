@@ -467,9 +467,8 @@
     "tracked": true
   },
   "scripts/hooks/bash-denials.test.ts": {
-    "hash": "ceb761dddd68",
+    "hash": "1ac038a59d6f",
     "reads": [
-      ".claude/settings.json",
       "package.json",
       "tsconfig.json"
     ],
@@ -795,6 +794,28 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/launch.test.ts": {
+    "hash": "6d66b636aa40",
+    "reads": [
+      ".claude/settings.json",
+      "package.json",
+      "scripts/hooks/bash.mjs",
+      "scripts/hooks/check-new-skills.mjs",
+      "scripts/hooks/context-threshold.mjs",
+      "scripts/hooks/count-calls.mjs",
+      "scripts/hooks/deny-generic-agent.mjs",
+      "scripts/hooks/deny-run-queue.mjs",
+      "scripts/hooks/diagnose-background.mjs",
+      "scripts/hooks/grant-run-queue.mjs",
+      "scripts/hooks/guard-long-read.mjs",
+      "scripts/hooks/launch.mjs",
+      "scripts/hooks/model-override.mjs",
+      "scripts/hooks/nudge-leaf-cap.mjs",
+      "scripts/hooks/procedure-at-edit.mjs",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/model-override.test.ts": {
     "hash": "daf63842811c",
     "reads": [
@@ -895,7 +916,7 @@
     "tracked": true
   },
   "scripts/hooks/parser-missing.test.ts": {
-    "hash": "650bf298c835",
+    "hash": "464f1aa1e768",
     "reads": [
       "tsconfig.json"
     ],

@@ -14,6 +14,7 @@ import { WITHOUT_PARSER } from "./without-parser.ts";
 
 /** Each hook, with a command it reads. */
 const HOOKS: Record<string, string> = {
+  bash: "git status",
   "deny-run-queue": "git status",
   "deny-release": "git status",
   "deny-merge-main": "git merge topic",

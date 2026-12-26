@@ -10,67 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard-long-output.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard-wait-loop.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard-worktree-cd.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-prettier.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-run-queue.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/grant-run-queue.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/inject-run-story-session.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-release.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-merge-main.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-stdin-read.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-pattern-kill.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/nudge-read-before-edit.mjs\"",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/procedure-at-edit.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" bash",
             "timeout": 10
           }
         ]
@@ -80,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard-long-read.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" guard-long-read",
             "timeout": 10
           }
         ]
@@ -90,12 +30,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-run-queue.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-run-queue",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/procedure-at-edit.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" procedure-at-edit",
             "timeout": 10
           }
         ]
@@ -105,17 +45,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-generic-agent.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-generic-agent",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/model-override.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" model-override",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/nudge-leaf-cap.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" nudge-leaf-cap",
             "timeout": 10
           }
         ]
@@ -125,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/grant-run-queue.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue",
             "timeout": 10
           }
         ]
@@ -136,12 +76,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/check-new-skills.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" check-new-skills",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/grant-run-queue.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue",
             "timeout": 10
           }
         ]
@@ -153,12 +93,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/count-calls.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" count-calls",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/context-threshold.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" context-threshold",
             "timeout": 10
           }
         ]
@@ -168,7 +108,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/diagnose-background.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" diagnose-background",
             "timeout": 10
           }
         ]
