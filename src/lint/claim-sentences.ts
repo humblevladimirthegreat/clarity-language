@@ -1,9 +1,9 @@
 // The sentences claims are about (grammar-tables.md#claims): whether a claim quotes whole sentences of its section
 // (`quoteProblem`), and the sentences that say one thing works like another (`likenessSentences`), which
 // `npm run grammar-rows -- --claims` lists with the claims of each. It reads pages and parses nothing.
-import { normalizeQuote, splitAnchor } from "../grammar/check.js";
+import { normalizeQuote, splitAnchor } from "../grammar/cites.js";
 import type { Cite, Claim } from "../grammar/types.js";
-import { proseSentences } from "./grammar-absolutes.js";
+import { proseSentences } from "./prose-sentences.js";
 import { pageSections } from "./learning-order.js";
 
 /** What is wrong with the quote of a claim or a truth rule on its page: no such section, or a quote that is not one or more whole sentences of it, one after the other. */

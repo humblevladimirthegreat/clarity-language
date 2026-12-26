@@ -26,7 +26,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { CLASSES } from "../src/interpret/classes.js";
-import { citesIn, splitAnchor } from "../src/grammar/check.js";
+import { citesIn, splitAnchor } from "../src/grammar/cites.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { loadSoundNames, SOUND_NAME_FILE } from "../src/sound-names.js";
 import { FAMILY_TERMS } from "../src/interpret/inspect-notes.js";

@@ -24,7 +24,7 @@ import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { clusterMain, tokensOf } from "./lib/cluster-size.ts";
 import { advancedLessons, beginnerLessons, intermediateLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { stripFormTags } from "../src/forms/form-tag.ts";
-import { proseSentences } from "../src/lint/grammar-absolutes.ts";
+import { proseSentences } from "../src/lint/prose-sentences.ts";
 import { pageSections, withinSection, type Section as PageSection } from "../src/lint/learning-order.ts";
 import { sectionRules, type SectionRule } from "../src/lint/section-rules.ts";
 import { defineCli } from "../src/define-cli.mjs";

@@ -1,7 +1,7 @@
 // The coverage report of the agent summaries, `grammar-rows --own-summaries`: a page's summary sentences at a base
 // commit beside those it has now (`pairSentences`). Pure, with no Node API.
 import { headingSummaries } from "../lint/agent-summaries.js";
-import { splitTagged } from "../lint/grammar-absolutes.js";
+import { splitTagged } from "../lint/prose-sentences.js";
 
 /** The text of a summary line, its fragment tags kept. */
 const summaryBody = (line: string): string => line.trim().replace(/^<!-- Agent summary:\s*/, "").replace(/\s*-->$/, "");

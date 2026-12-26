@@ -1,5 +1,5 @@
 /** The page quotes of the word test's harmless list (word-test-lists.ts): `npm test` holds each to its page, since the word test's own job reads no prose. */
-import { citeProblem, normalizeQuote, sectionQuoteText, splitAnchor } from "../grammar/check.js";
+import { citeProblem, normalizeQuote, sectionQuoteText, splitAnchor } from "../grammar/cites.js";
 import { pageSections } from "../lint/learning-order.js";
 import type { HarmlessWord } from "./word-test.js";
 

@@ -4,7 +4,7 @@
 // is in the sentence: its words quoted, or its forms named in backticks. `sentenceProblems` gives all of it.
 import { claimOptions, fillTries, framesOf, isTried, picksOf, wordsIn, type TriedClaim } from "./claims.js";
 import { frameWord, isGroupPick, wordsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
-import { normalizeQuote } from "./check.js";
+import { normalizeQuote } from "./cites.js";
 import { memberJobs } from "../forms/set-jobs.js";
 import { endingPattern } from "../forms/word-endings.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
