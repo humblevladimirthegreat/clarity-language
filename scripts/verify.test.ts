@@ -10,8 +10,8 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { verifyIssues } from "./lib/phase-gate.ts";
-import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
+import { UNRECORDED_MARK, verifyIssues } from "./lib/phase-gate.ts";
+import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -156,6 +156,13 @@ describe("verify's new keys", () => {
     const changed = ["src/x.ts", "a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts", "gone.test.ts"];
     assert.deepEqual(unrecordedChanged(changed, tests, map, (test) => `h${test[0]}`), ["b.test.ts", "c.test.ts", "d.test.ts"]);
     assert.deepEqual(unrecordedChanged(["src/x.ts"], tests, map, () => "none"), []);
+  });
+
+  it("--changed: warns of the change's own unrecorded test files with the command that records them, in words the gate does not read", () => {
+    const [line, ...rest] = unrecordedWarning(["b.test.ts", "c.test.ts"]);
+    assert.match(line!, /^warning: .*npm run test-doc-reads -- --write b\.test\.ts c\.test\.ts$/);
+    assert.ok(!line!.includes(UNRECORDED_MARK));
+    assert.deepEqual([rest, unrecordedWarning([])], [[], []]);
   });
 
   it("--since --reuse: refuses a full run while a changed test file has no current doc-reads record, and takes it once each has one", () => {

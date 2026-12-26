@@ -427,6 +427,11 @@ export function unrecordedChanged(paths: readonly string[], testFiles: ReadonlyS
   return [...new Set(paths)].filter((path) => testFiles.has(path) && !recorded(map, path, hashOf(path))).sort();
 }
 
+/** --changed without --since: the warning that names the change's test files with no current doc-reads record; none when each has one. It fails nothing, so it never holds `UNRECORDED_MARK`, which the runner's gate reads. */
+export function unrecordedWarning(tests: readonly string[]): string[] {
+  return tests.length ? [`warning: this change's own test(s) lack a current doc-reads record; before the commit: npm run test-doc-reads -- --write ${tests.join(" ")}`] : [];
+}
+
 /**
  * --since --reuse: why a full run may not stand for the check of `paths`, or null when it may: a changed test file with
  * no current doc-reads record (`unrecordedChanged`), which no key of a full run names, so only the scoped check fails on it.
@@ -922,8 +927,9 @@ async function main(options: VerifyOptions): Promise<void> {
   const baselineRan = baseline.ran ? new Set(baseline.ran) : undefined;
   const result = compare(keys, baseline.keys, ran, options.allowGenerate ? generatePages() : undefined, baselineRan);
   const { fresh } = result;
-  // --since: a test file the branch changed needs a current doc-reads record.
-  const unrecorded = changed && options.since !== undefined ? unrecordedChanged(changed.paths, new Set(globSync(TEST_PATTERNS, { cwd: REPO_ROOT })), docReadsMap(), testHash) : [];
+  // --since: a test file the branch changed needs a current doc-reads record. An uncommitted change is only warned, on the last line.
+  const lacking = changed ? unrecordedChanged(changed.paths, new Set(globSync(TEST_PATTERNS, { cwd: REPO_ROOT })), docReadsMap(), testHash) : [];
+  const unrecorded = options.since !== undefined ? lacking : [];
   const pass = fresh.length === 0 && missed.length === 0 && unrecorded.length === 0;
   const parts = [
     `${fresh.length} new`,
@@ -973,6 +979,7 @@ async function main(options: VerifyOptions): Promise<void> {
     keepFailedLog(LAST_LOG);
     console.log(`  full log: ${LAST_LOG_REL}, kept past the next run that passes as ${failedLogOf(LAST_LOG_REL)}`);
   }
+  if (options.since === undefined) for (const line of unrecordedWarning(lacking)) console.log(`  ${line}`);
   process.exit(pass ? 0 : 1);
 }
 

@@ -5223,7 +5223,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "a375c256a735",
+    "hash": "df7f005906a8",
     "reads": [
       "package.json",
       "tsconfig.json"
