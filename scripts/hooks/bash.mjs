@@ -21,6 +21,7 @@ import { rule as guardWaitLoop } from "./guard-wait-loop.mjs";
 import { rule as guardWorktreeCd } from "./guard-worktree-cd.mjs";
 import { rule as injectRunStorySession } from "./inject-run-story-session.mjs";
 import { rule as nudgeReadBeforeEdit } from "./nudge-read-before-edit.mjs";
+import { rule as nudgeScratchWait } from "./nudge-scratch-wait.mjs";
 import { rule as procedureAtEdit } from "./procedure-at-edit.mjs";
 import { runRules } from "./rules.mjs";
 
@@ -38,6 +39,7 @@ export const RULES = [
   ["deny-stdin-read", denyStdinRead],
   ["deny-pattern-kill", denyPatternKill],
   ["nudge-read-before-edit", nudgeReadBeforeEdit],
+  ["nudge-scratch-wait", nudgeScratchWait],
   ["procedure-at-edit", procedureAtEdit],
 ];
 

@@ -35,6 +35,7 @@ export const BASH_DENIALS = {
 export const NO_DENIAL = {
   "inject-run-story-session": "sets a variable on a call the run-queue hook lets through",
   "nudge-read-before-edit": "adds context only",
+  "nudge-scratch-wait": "adds context only",
   "procedure-at-edit": "adds context, or holds a call once until its sections are read",
 };
 
