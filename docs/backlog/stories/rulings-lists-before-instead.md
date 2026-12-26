@@ -5,7 +5,7 @@
   "related": [
     "simplify-joins-front-joins"
   ],
-  "effort": "high",
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "cloud": true,
@@ -18,6 +18,8 @@
 }
 ---
 States on the grammar pages who does what in a sentence with a list or with two phrases of one role (*instead*, *before*), and makes the solver, the reader, the gloss and the truth check agree with the pages.
+
+**Why `xhigh`:** decisions 4 and 6 change reach rules across lists, same-role words and hooks, and the owner judges whether decision 4 also settles *never* and a denial.
 
 *Its ideas are quoted as they were found: phase 1 [checks each one](../../meta/procedures/conducting.md#check-items) before its work map.*
 
