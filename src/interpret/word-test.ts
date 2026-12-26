@@ -45,7 +45,7 @@ type Program = { text: string; whole: boolean; words: FoundWord[] };
 /**
  * The sentence's own program lines with its comments left out; undefined for a text the parser rejects or that has no
  * reading. It parses past the corpus cache (`src/parse/corpus-parse.ts`), which would hold every changed sentence's parse
- * to the end of the process, about a gigabyte.
+ * to the end of the process.
  */
 function programOf(text: string, tables: ClassifyTables): Program | undefined {
   const parsed = parseExample(text, "sentence", tables, CURRENT_PARSER);
