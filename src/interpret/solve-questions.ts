@@ -11,6 +11,7 @@ import { type SolveOptions, type SolveSwitch, type Context, type Answer, openRea
 import { unnamedMember } from "./steps.js";
 import { claimTerms, detailRange, elsewhere, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { inRange } from "./value.js";
+import { howOften } from "./value.js";
 import { type Translation, type LeftOut, type TermSource, leftWhole, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
@@ -467,7 +468,10 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
     const sources = sourcesOf(model, p.translation, held, inner ?? atom);
     // A universal's own claim of such a member comes after the question's, and takes its details from it.
     if (lacks && !inner && sources[0]?.reading === p.qid) continue;
+    // *Once a day* says nothing of the moment a plain denial is about, so only *never* rules it out (number-roles.md#number-as-adverb-by-marker).
+    const momentary = !!inner && howOften(asked.claim) && !model.atoms.has(`never(${held.replace(`neg(${inner})`, () => inner)})`);
     const fits = sources.flatMap((source) => {
+      if (momentary && !howOften(source.claim)) return [];
       if (!inner && p.howMany && !p.howMany.has(source.reading)) return [];
       // A denial rules the question out when the question says at least the denied claim.
       const stated = p.translation.site(source.reading);
@@ -624,6 +628,12 @@ function brought(goal: Goal): Set<string> {
   return out;
 }
 
+/** The marker rule that says at least what a marker over a part of the times does: `always(T)` for `always(except(T, O))`, `always(within(T, O))` or `always(each(T, D))`. */
+function narrowed(rule: string): string | undefined {
+  const part = /^(always)\((except\(.*\))\) :- (.*)$/.exec(rule) ?? /^(always|never)\(((?:within|each)\(.*\))\) :- (.*)$/.exec(rule);
+  return part ? `${part[1]}(${splitAtom(part[2]!).args[0]}) :- ${part[3]}` : undefined;
+}
+
 /** Whether a rule of the goal only says who is in the set another one speaks of: row 89's label rule, which claims nothing of them. */
 function namesSet(rule: string, goal: Goal): boolean {
   const head = rule.slice(0, rule.indexOf(" :- "));
@@ -654,9 +664,10 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   const [set] = bodyOf(rule);
   const everyone = set && /^holds\(.*\bX\b/.test(set) ? rule.replace(` :- ${set},`, () => " :- any(X),") : rule;
   // *Always* says *always except when it rains* too (restrictors.md#always-hual), and *always* and *never* say the same
-  // of any stretch of time (hooked-joins.md#hooked-joins-time).
-  const part = /^(always)\((except\(.*\))\) :- (.*)$/.exec(rule) ?? /^(always|never)\((within\(.*\))\) :- (.*)$/.exec(rule);
-  const said = [rule, ...(everyone === rule ? [] : [everyone]), ...(part ? [`${part[1]}(${splitAtom(part[2]!).args[0]}) :- ${part[3]}`] : []), ...(always ? [`always(may(${always[1]})) :- ${always[2]}`] : [])];
+  // of any stretch of time (hooked-joins.md#hooked-joins-time) and of each time of a kind (restrictors.md#time-after-restrictor).
+  const wider: string[] = [];
+  for (let part = narrowed(rule); part; part = narrowed(part)) wider.push(part);
+  const said = [rule, ...(everyone === rule ? [] : [everyone]), ...wider, ...(always ? [`always(may(${always[1]})) :- ${always[2]}`] : [])];
   const states = (id: string): boolean => said.some((r) => statesRule(id, r));
   const statesRule = (id: string, asked: string): boolean => {
     const name = JSON.stringify(id);

@@ -31,6 +31,13 @@ List the **occasions** (times or cases) in the adverb role `/h/`, then end with 
 | [Sometimes](/restrictors#sometimes-anytime-some-other-time) | `zalazun veruvol har.` | *Alazun runs sometimes.* | B |
 | [Anytime](/restrictors#sometimes-anytime-some-other-time) | `zahelan vowurol her.` | *Ahelan walks anytime.* (whichever time you pick) | B |
 | [Some other time](/restrictors#sometimes-anytime-some-other-time) | `zahelan vowurol hur.` | *Ahelan walks at some other time.* | B |
+| [Every day](/restrictors#time-after-restrictor): a time after the restrictor | `zazozon vowurol hual blazurom.` | *Azozon walks every day.* (no day missed) | B |
+| [Every day, as a rule](/restrictors#time-after-restrictor): open | `zazozon vowurol huam blazurom.` | *Azozon walks daily.* | B |
+| [On some days](/restrictors#time-after-restrictor) | `har blazurom` | *on some days* | B |
+| [On any day](/restrictors#time-after-restrictor) | `her blazurom` | *on any day* (whichever you pick) | B |
+| [On some other day](/restrictors#time-after-restrictor) | `hur blazurom` | *on some other day* | B |
+| [On no day](/restrictors#time-after-restrictor) | `hal blazurom` | *on no day* | B |
+| [On which day?](/fill-ask-jobs#when) | `yel har blazurom zahelan vowurol.` | *On which day does Ahelan walk?* | B |
 | [When and at other times too](/restrictors#listed-occasions-open): open | `zazozon vezuvel herulal hanurul ham.` | *Azozon sleeps when it rains and at night, among other times.* | B |
 | [Only the adjective](/restrictors#on-the-following-adjective-w) | `zazozon wal guzemel.` | *Azozon is never sleepy.* | B |
 | [Only the adjective, listed](/restrictors#on-the-following-adjective-w) | `zazozon werulal wal guzemel.` | *Azozon is sleepy only when it rains.* | B |

@@ -20,13 +20,14 @@ Page shape read by code:
 Sections named by data:
 - #a-number-in-other-roles: 2 grammar row cites (src/grammar/)
 - #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
-- #number-as-adverb-by-marker: 10 grammar row cites (src/grammar/)
+- #number-as-adverb-by-marker: 20 grammar row cites (src/grammar/)
 - #number-as-interjection-by-marker: 1 construction home, 7 grammar row cites (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #number-as-degree: 1 rejection, 14 grammar row cites (src/grammar/)
 - #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 24 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #grid-exceptions: 7 grammar row cites (src/grammar/)
-- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
+- #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->
 
@@ -51,16 +52,16 @@ In the other six roles, what the number means comes from two things together: th
 ### A number as the action {#number-as-verb-by-marker}
 <!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra`{data-form=form.numberMarker.plus} add N / increase by N (`vradol`), `ru`{data-form=form.numberMarker.minus} remove N / decrease by N (`vrudol`), the rank marker take or assign rank N from the start (`vrogel`), `re`{data-form=form.numberMarker.label} enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re`{data-form=form.numberMarker.label} the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Setting a quantity to a value → an ordinary verb + the number as object or adverb; multiplying or dividing → an ordinary verb + `h+N` / `h-N`. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that amount / code / rank, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-verb-by-marker | rows 1f5f554e2893 | prose 70da18935965 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #number-as-verb-by-marker | rows b8a59fadeb27 | prose 70da18935965 | confirmed by agent 2026-12-26, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
 form pos.verb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.reading.number | word | allowed
   slot: *
   reads: structure | key lexReading:number
   prefer: slot detailsBefore | realizer prefersNumberShorthand
-  also cites: numbers.md#counts, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker
+  also cites: numbers.md#counts, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker
   accept: zalazun dodoram vradol.
-  teach: zalazun dodoram vradol. ; zogozelx gragel vuzuvem. ; zogozelx vehohel. zogozerx gragel veruvol. ; zragel vezuvel. ; zalazun vowurol hrogel. ; zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.
+  teach: zalazun dodoram vradol. ; zogozelx gragel vuzuvem. ; zogozelx vehohel. zogozerx gragel veruvol. ; zragel vezuvel. ; zalazun vowurol hrogel. ; zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel. ; zazozon dogozelx gragel hrudol blazurom vayebel.
 row number.pos.verb | word | allowed
   slot: root pos.verb {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker
@@ -105,7 +106,7 @@ With `re`{data-form=form.numberMarker.label}, the digits you enter are in the ve
 The endings mean what they mean on any number word ([number endings](number-markers.md#number-endings)). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *about* that amount, code, or rank (`vragem` *add about three*), and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with a digit resumes a number you gave earlier. With no digits, `vrar` and `vrer` are blanks: the amount or the code is left open.
 
 ### A number as how often {#number-as-adverb-by-marker}
-<!-- Agent summary: number on `/h/` = adverb; marker decides the kind: `ra`{data-form=form.numberMarker.plus} (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru`{data-form=form.numberMarker.minus} (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); the rank marker (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re`{data-form=form.numberMarker.label} (`h_…`) clock and date. `zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time. `h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5). *Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v). A channel, a frequency or another code → a relation word + a `/b/` code (or `/ɡ/` on a noun). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that many times / that clock or date, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks. -->
+<!-- Agent summary: number on `/h/` = adverb; marker decides the kind: `ra`{data-form=form.numberMarker.plus} (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru`{data-form=form.numberMarker.minus} (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); the rank marker (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re`{data-form=form.numberMarker.label} (`h_…`) clock and date. `zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time. `h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5). *Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v). Divider + a unit of time (`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}) = the count for each stretch of that many units: `hragel hrubal blazurom` three times a day, `hrubal blazurom` once a day, `hrudol blazurom` once every two days = every other day, `hrugel blogorom` once every three weeks, `hradol hrugel blazurom` twice every three days; no count = one; a counted object is the count (`zazozon dogozelx gragel hrudol blazurom vayebel.` three cats every two days). It is an average: two walks one day and none the next fit `hrubal blazurom` and make `hual blazurom` *every day* false. Not `hual blazurom grodol` for *every other day*: a rank after the time picks out one day in some order (*every second day of the month*). A channel, a frequency or another code → a relation word + a `/b/` code (or `/ɡ/` on a noun). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that many times / that clock or date, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks. -->
 
 *Three times* and *for the third time* are both adverbs built on a number. In Ageben both are the number word on `/h/`, and the marker decides what kind of adverb it is.
 
@@ -133,6 +134,27 @@ To say *apiece* or *per person*, use `hrubal` (÷1). Put the count on the object
 > [z-Azozon | z-Alazun | z-and] | [d-cat-x | g-three] | [h-divided-by-one | bl-person] | v-see
 >
 > "Azozon and Alazun see three cats each." (three cats per person)
+
+A unit of time goes right after the divider too, and then the count is for each day, week or month. The number on the divider says how many units go together, so `hrudol blazurom` is one count for every two days:
+
+| Ageben | English |
+|--------|---------|
+| `hragel hrubal blazurom` | *three times a day* |
+| `hrubal blazurom` | *once a day* |
+| `hrudol blazurom` | *once every two days* / *every other day* |
+| `hrugel blogorom` | *once every three weeks* |
+| `hradol hrugel blazurom` | *twice every three days* |
+
+When you leave the count out, it's one: `hrabal hrubal blazurom` says the same as `hrubal blazurom`. When the object has a count, that is the count:
+
+> `zazozon dogozelx gragel hrudol blazurom vayebel.`
+> z-Azozon | [d-cat-x | g-three] | [h-divided-by-two | bl-day] | v-see
+>
+> "Azozon sees three cats every two days."
+
+**Compare with:** `hrubal blazurom` *once a day* is an average, and [`hual blazurom`](restrictors.md#time-after-restrictor) *every day* is a claim about each day. If Azozon walks twice today and not at all tomorrow, *once a day* is still true and *every day* is false. Use the divider for a pace, such as how much you train, and `hual` for something that can't skip a day, such as feeding the cat.
+
+*Every other day* is never `hual blazurom grodol`. A rank after the time picks out one day in some order, so that phrase is about each day that comes second, such as the second day of each month.
 
 With `re`{data-form=form.numberMarker.label}, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A channel, a frequency, or another code goes after a relation word, as a `/b/` code: *on* (on `/h/`) + `b_101`. After a noun, a code goes on `/ɡ/`.
 
@@ -391,6 +413,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**. Use
 | *run* | `veruvol` |
 | *punch* | `vabuvul` |
 | *big* | `gelazem` |
+| *week* | `ogorom` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -438,6 +461,14 @@ z-Azozon | v-punch | th-70-percent-likely
 The rank marker on `/w/` gives the place on the scale.
 :::
 
+**6.** *Alazun runs every other week.*
+
+::: details Show answer
+`zalazun veruvol hrudol blogorom.`
+
+z-Alazun | v-run | [h-divided-by-two | bl-week]
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `y_3.`
@@ -474,6 +505,14 @@ z-Azozon | v-punch | h-two
 *Alazun is the second biggest.*
 :::
 
+**5.** `zahelan veruvol hradol hrubal blogorom.`
+
+::: details Show answer
+z-Ahelan | v-run | h-two | [h-divided-by-one | bl-week]
+
+*Ahelan runs twice a week.*
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *Three more!* (three more punches to go) `yragel.` or `y_3.`
@@ -494,4 +533,14 @@ y-three
 z-Alazun | v-punch | h-3rd
 
 A rank on `/h/` (**`ro`{data-form=form.numberMarker.rank}**) is the third time the event happens. A count (**`ra`{data-form=form.numberMarker.plus}**) is *three times*.
+:::
+
+**3.** *Alazun runs every week, and never skips one.* `zalazun veruvol hual blogorom.` or `zalazun veruvol hrubal blogorom.`
+
+::: details Show answer
+`zalazun veruvol hual blogorom.`
+
+z-Alazun | v-run | [h-always | bl-week]
+
+`hual blogorom` is a claim about each week. `hrubal blogorom` is *once a week* on average, which is still true when two runs one week make up for none the next.
 :::

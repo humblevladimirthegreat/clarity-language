@@ -66,7 +66,8 @@ function restrictorPieces(frame: MeaningFrame, pos: typeof ROLE.adverb | typeof 
   const onResume = hook !== undefined && hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).ending === ENDING.resume;
   const pointsBack = onResume && frame.hosted?.kind === "pronoun" && frame.hosted.bind === "landmark";
   const landmark = pointsBack ? undefined : frame.hosted;
-  if ((hook === undefined || onResume) !== !landmark) throw noRule("a restrictor whose hook and landmark do not match");
+  // With no hook the `bl-` word is the time it counts over, which it may take or not (restrictors.md#time-after-restrictor).
+  if (hook !== undefined && onResume !== !landmark) throw noRule("a restrictor whose hook and landmark do not match");
   const occasions = frame.occasions ?? [];
   if (hook !== undefined && occasions.length) throw noRule("a hooked restrictor with occasions");
   if (degrees.length && (occasions.length || landmark)) throw noRule("a graded restrictor with occasions or a landmark");

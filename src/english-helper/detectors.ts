@@ -424,11 +424,65 @@ export function stanceOwner(word: { normal: string; cls: string }): "speaker" | 
   return undefined;
 }
 
+/** English times a restrictor or the divider can count by: units, parts of a day, seasons, weekdays and months. */
+const WEEKDAYS_AND_MONTHS = new Set([
+  ...["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+  ...["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"],
+]);
+const TIME_NOUNS = new Set([
+  ...["second", "minute", "hour", "day", "week", "weekend", "month", "year", "decade", "century"],
+  ...["morning", "noon", "afternoon", "evening", "night", "midnight"],
+  ...["spring", "summer", "autumn", "fall", "winter", "season"],
+]);
+/** Words that say how many times (*twice a month*); *times* does with a number before it. */
+const TIMES_WORDS = new Set(["once", "twice", "thrice"]);
+const EACH = new Set(["every", "each"]);
+const PER = new Set(["a", "an", "per", "each"]);
+
+/** A phrase that counts by a time: on each one (`units` undefined), or an average for each stretch of `units` of them. */
+export type TimeCount = { hit: DetectorHit; units?: number };
+
+/** The time noun at `k`, past adjectives (*every cold morning*). */
+function timeNoun(terms: readonly TaggedTerm[], k: number): string | undefined {
+  while (terms[k]?.cls === "adjective" && !TIME_NOUNS.has(terms[k]!.lemma)) k++;
+  const word = [terms[k]?.lemma.toLowerCase(), terms[k]?.normal].find((w) => w !== undefined && (TIME_NOUNS.has(w) || WEEKDAYS_AND_MONTHS.has(w)));
+  return word;
+}
+
+/**
+ * *Every night* (restrictors.md#time-after-restrictor), *every other week* / *every three days* and *three times a month*
+ * (number-roles.md#number-as-adverb-by-marker): the class of phrase behind the recipe rows, at its first word.
+ */
+export function detectTimeCount(terms: readonly TaggedTerm[], i: number): TimeCount | undefined {
+  const [t, next, after] = [terms[i]!, terms[i + 1], terms[i + 2]];
+  if (!next) return undefined;
+  if (EACH.has(t.normal)) {
+    const units = next.normal === "other" ? 2 : next.value;
+    if (units !== undefined && units > 1 && timeNoun(terms, i + 2)) {
+      return { units, hit: { id: "every-few-times", label: `*${t.normal} ${next.normal} …*: once for every ${units}, the divider with the unit after it`, links: ["number-roles.md#number-as-adverb-by-marker", "say-amounts.md#per-unit"] } };
+    }
+    const time = timeNoun(terms, i + 1);
+    if (!time) return undefined;
+    const ranked = WEEKDAYS_AND_MONTHS.has(time) ? ["digit-strings.md#time"] : [];
+    return { hit: { id: "every-time", label: `*${t.normal}* + a time: *always*, with the time right after it`, links: ["restrictors.md#time-after-restrictor", "say-amounts.md#frequency-words", ...ranked] } };
+  }
+  const counts = TIMES_WORDS.has(t.normal) || (t.normal === "times" && terms[i - 1]?.cls === "number");
+  if (!counts || !PER.has(next.normal) || !after || !timeNoun(terms, i + 2)) return undefined;
+  return { units: 1, hit: { id: "times-per", label: `*${t.normal} ${next.normal} …*: the count, then the divider with the unit after it`, links: ["say-amounts.md#per-unit", "number-roles.md#number-as-adverb-by-marker"] } };
+}
+
+/** The restrictor of *every* + a time: *always* on `/h/`, before the time (`hual`). */
+export const everyRestrictor = (): string => `${memberText("form.roleLetter", ROLE.adverb)}${ALL}`;
+
+/** The sections {@link detectTimeCount} links. */
+const TIME_COUNT_LINKS = ["restrictors.md#time-after-restrictor", "say-amounts.md#frequency-words", "digit-strings.md#time", "number-roles.md#number-as-adverb-by-marker", "say-amounts.md#per-unit"];
+
 /** Every link the detector table names, for the anchor test. */
 export function detectorLinks(): string[] {
   return [
     ...HOLDER_LINKS,
     ...SPEAKER_ONLY_LINKS,
+    ...TIME_COUNT_LINKS,
     ...FEELING_LINKS,
     ...HOLDER_FEELING.links,
     ...Object.values(SAME_ROLE_HOOKS),

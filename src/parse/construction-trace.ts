@@ -625,6 +625,8 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
       const graded = (words: readonly LexWord[]) => words.some((w, i) => w.reading === "restrictor" && i > 0 && gradesRestrictor(words[i - 1]!, tables.inventory));
       if (node.kind === "hUnit" && graded([...node.unit.modifiers, node.unit.word])) out.add("restrictor.degree");
       if (node.kind === "adjectivePackage" && graded(node.pkg.modifiers)) out.add("restrictor.degree");
+      // A time or event right after a restrictor with no hook (restrictors.md#time-after-restrictor).
+      if (node.kind === "hUnit" && node.unit.hosted && node.unit.word.pos === ROLE.adverb && node.unit.word.reading === "restrictor" && !(node.unit.word.family.kind === "joinMarker" && node.unit.word.family.hook)) out.add("restrictor.period");
       if (node.kind === "clauseCoord" && covaryingScales(node.coord)) out.add("reading.covarying");
       if (node.kind !== "shared" || !isScaleShared(node.item)) return;
       if (node.item.word.pos === ROLE.adjective) out.add("reading.amountScale");

@@ -45,7 +45,8 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: Le
   const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${leafLabel(plain)}`, term.values));
   const details = [...(term.details ?? [])];
   const landmark: string[] = [];
-  if (hook !== undefined) {
+  // The time an asked restrictor counts over (`har blazurom`, restrictors.md#time-after-restrictor) follows it the same way.
+  if (hook !== undefined || details[0]?.key === "lexReading:restrictor") {
     const bound = details.shift();
     if (bound?.kind !== "bound" || !bound.hosted || bound.details?.length || bound.frames?.length || bound.content) throw noRule("a hooked blank with no landmark");
     landmark.push(landmarkOf(bound.hosted, tables, style));

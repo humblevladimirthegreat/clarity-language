@@ -420,6 +420,7 @@ const ROWS: Row[] = [
   { invalid: "zahelan thomam blalazun vezuvel.", rejection: "hostedJob", valid: "zahelan thomamalazun vezuvel." },
   { invalid: "zazozon danal helam blodozel veham.", rejection: "hostedJob", valid: "zazozon danal helam veham." },
   { invalid: "zazozon danal helam blodozel grazal veham.", rejection: "hostedJob", valid: "zazozon dodozel grazal helam veham." },
+  { invalid: "zazozon vowurol hual blazurom gradol.", rejection: "hostedJob", valid: "zazozon vowurol hrudol blazurom." },
   { invalid: "zazozon hagom vowurol.", rejection: "retiredIntentionRoot", valid: "zazozon thagom vowurol." },
   { invalid: "zazozon hogem vowurol.", rejection: "retiredIntentionRoot", valid: "zazozon thogem vowurol." },
   { invalid: "zuwen vowurol hovam blarl zuwen vehohel.", rejection: "retiredPurposeHinge", valid: "zuwen vowurol thovam blarl zuwen vehohel." },

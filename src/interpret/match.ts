@@ -23,7 +23,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
@@ -872,21 +872,35 @@ function askedMatch(asks: NonNullable<ReturnType<typeof askedOf>>, query: Claim,
 }
 
 /**
- * A count per unit (`hrubal blugorum`, *per hour*; say-amounts.md) is a detail of the claim beside its count. With
+ * A count per unit (`hrubal blugorum`, *per hour*, `hrugel blazurom`, *every three days*; say-amounts.md) is a detail of the claim beside its count. With
  * `bleyel` it is each member's count (number-roles.md#number-as-adverb-by-marker), which is a count all the same.
  */
 const isRate = (d: Detail): boolean => {
   const number = detailNumber(d);
   const value = number && wordValue(number);
-  return d.kind === "adverb" && value?.kind === "scalar" && value.value === -1 && d.hosted?.kind === "thing" && d.hosted.root !== pronounRoot("generic");
+  return d.kind === "adverb" && value?.kind === "scalar" && value.value < 0 && d.hosted?.kind === "thing" && d.hosted.root !== pronounRoot("generic");
 };
+
+/** A count on `/h/` of its own (`hragel` *three times*), with nothing after it. */
+const timesCount = (d: Detail): number | undefined => {
+  const number = d.kind === "adverb" && !d.hosted ? detailNumber(d) : undefined;
+  const value = number && wordValue(number);
+  return value?.kind === "scalar" && !value.percent && value.value > 0 ? value.value : undefined;
+};
+
+/** A count left out of a rate per unit of time is one (number-roles.md#number-as-adverb-by-marker), so `hrabal hrubal blazurom` is read as `hrubal blazurom`. */
+function ratedOnce(claim: Claim): Claim {
+  if (!howOften(claim)) return claim;
+  const details = claim.details.filter((d) => timesCount(d) !== 1 || d.values["ending"] !== ENDING.concrete);
+  return details.length === claim.details.length ? claim : { ...claim, details };
+}
 
 /** Whether a claim gives or asks a count, on a noun or on `/h/`. */
 const counted = (claim: Claim): boolean => [...claim.details, ...Object.values(claim.roles).flatMap((t) => termDetails(throughAntecedent(t)))].some((d) => !isRate(d) && !!detailNumber(d));
 
 function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
-  const query = contentOnD(genitiveOnZ(queryClaim));
-  const target = contentOnD(genitiveOnZ(targetClaim));
+  const query = ratedOnce(contentOnD(genitiveOnZ(queryClaim)));
+  const target = ratedOnce(contentOnD(genitiveOnZ(targetClaim)));
   wrapsAbility(query, state);
   wrapsAbility(target, state);
   const prefix = at ? `${at}/` : "";
@@ -912,6 +926,8 @@ function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: stri
     if (!predicateOk) return false;
     // *Five kilometers per hour* does not say *five kilometers*.
     if (target.details.some(isRate) && !query.details.some(isRate) && counted(query)) return false;
+    // *Three times a day* does not say *once a day*, as `hragel` does not say `hrabal`.
+    if (howOften(target) && howOften(query) && target.details.some((d) => timesCount(d)) && !counted(query)) return false;
     if (query.clauses && !(target.clauses && termMatch(query.clauses, target.clauses, state, `${prefix}clauses`))) return false;
     return detailsSubset(query.details, target.details, state, `${prefix}claim`);
   } finally {

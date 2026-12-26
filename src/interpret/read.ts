@@ -141,7 +141,12 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // the frame the scope stage filed (scope.ts `clauseFrames`).
   const filed = here.ctx.scopes.get(clause)?.frames.some((f) => f.word === word);
   if (word.pos === ROLE.adverb && word.reading === "restrictor" && here.ctx.blanks.has(word) && !filed) {
-    here.reading.claim.details.push({ ...detailOf("unit:adverb", word, "adverb", here.ctx.options.tables), hosted: buildHeadTerm(word, here, clause) });
+    const blank = buildHeadTerm(word, here, clause);
+    // *On which day?*: the time after `har` is the kind of time asked for (restrictors.md#time-after-restrictor).
+    const period = hostedTerm(unit.hosted, here, clause);
+    // A name is no time (`yel har blazozon …`), so it stays unread.
+    if (blank.kind === "blank" && (period?.kind === "list" || (period?.kind === "thing" && !period.named))) blank.details = [...(blank.details ?? []), { ...detailOf(key, word, "bound", here.ctx.options.tables), hosted: period }];
+    here.reading.claim.details.push({ ...detailOf("unit:adverb", word, "adverb", here.ctx.options.tables), hosted: blank });
     return;
   }
   const restrictor = occasionOf(word, here, clause);

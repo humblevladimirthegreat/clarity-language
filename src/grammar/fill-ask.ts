@@ -367,7 +367,7 @@ export const grammar = {
     ],
     order: [
       { anchor: "fill-ask-jobs.md#what-kind", order: ["sentence.adjectiveCoordPart.standaloneJoin#what-kind-what", "link.answer (src/grammar/questions/core.ts)", "sentence.adjectiveCoordPart.standaloneJoin#what-else-is", "sentence.adjectiveCoordPart.standaloneJoin#near-miss"] },
-      { anchor: "fill-ask-jobs.md#when", order: ["restrictor.sometimes#when-in-what (src/grammar/restrictors/core.ts)", "replyLetterMismatch", "restrictor.sometimes#bare-sometimes-in (src/grammar/restrictors/core.ts)", "word.reading.restrictor (src/grammar/restrictors/core.ts)"] },
+      { anchor: "fill-ask-jobs.md#when", order: ["restrictor.sometimes#when-in-what (src/grammar/restrictors/core.ts)", "replyLetterMismatch", "restrictor.sometimes#bare-sometimes-in (src/grammar/restrictors/core.ts)", "restrictor.period#period-asked (src/grammar/restrictors/core.ts)", "word.reading.restrictor (src/grammar/restrictors/core.ts)"] },
       { anchor: "fill-ask-jobs.md#where", order: ["token.hookHosting (src/grammar/hooks/core.ts)", "sentence.extraNounCoordPart.standaloneJoin (src/grammar/joins/lists.ts)", "sentence.hookUnit.ExtraNoun (src/grammar/hooks/core.ts)", "sentence.extraNounCoordPart.standaloneJoin#near-miss (src/grammar/joins/lists.ts)"] },
       { anchor: "fill-ask-jobs.md#whose", order: ["genitiveHost (src/grammar/relations/core.ts)", "reader hookJob.genitive (src/grammar/relations/core.ts)", "reading.shortReply", "replyHookMismatch"] },
       { anchor: "fill-ask-jobs.md#how", order: ["noise", "overlay.like.adverb (src/grammar/clause/core.ts)", "replyLetterMismatch", "word.bl (src/grammar/clause/core.ts)", "sentence.hookUnit.ExtraNoun (src/grammar/hooks/core.ts)"] },
