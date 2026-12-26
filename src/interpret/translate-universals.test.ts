@@ -395,3 +395,47 @@ describe("translate: a hinge over bound tags and over two sets (row 22, universa
     assert.deepEqual(left(`thomam ${sees} zwar guzemel.`), ["noRow joinSeries:everythingBut"]);
   });
 });
+
+describe("translate: which of an *every* phrase and a new noun covers the other (word-reach.md#earlier-covers-later)", () => {
+  const EACH = "zual godozel dogozel vayebel.";
+  const ONE = "dogozel zual godozel vayebel.";
+
+  it("*one cat that every dog sees* says that every dog sees a cat, and not the other way round", async () => {
+    assert.deepEqual([await askNew([EACH], ONE), await askNew([ONE], EACH)], ["unknown", "yes"]);
+    assert.deepEqual([await askNew([EACH], EACH), await askNew([ONE], ONE)], ["yes", "yes"]);
+    assert.deepEqual([await askNew([EACH], "zogozel vuzuvem."), await askNew([ONE], "zogozel vuzuvem.")], ["unknown", "yes"]);
+    for (const text of [EACH, ONE]) assert.equal(await askNew([text, "zahelan godozel."], "zahelan dogozel vayebel."), "yes", text);
+    assert.equal(await askNew([ONE, "zahelan godozel."], "zahelan dogozer vayebel."), "yes");
+  });
+
+  it("so with an open *every*, a place, a count and a say word", async () => {
+    const pairs = [
+      ["zuam godozel dogozel vayebel.", "dogozel zuam godozel vayebel."],
+      ["zual godozel vezuvel aen blohahal.", "aen blohahal zual godozel vezuvel."],
+      ["zual godozel dogozel gragel vayebel.", "dogozel gragel zual godozel vayebel."],
+      ["zual godozel dogozel vayebel hwuvam blalazun.", "dogozel zual godozel vayebel hwuvam blalazun."],
+    ] as const;
+    for (const [each, one] of pairs) assert.deepEqual([await askNew([each], one), await askNew([one], each)], ["unknown", "yes"], one);
+    assert.equal(await askNew(["hwuvam blalazun zual godozel dogozel vayebel."], "hwuvam blalazun dogozel zual godozel vayebel."), "unknown");
+    assert.equal(await askNew(["hwuvam blalazun dogozel zual godozel vayebel."], "zogozel vuzuvem."), "unknown");
+    assert.equal(await askNew(["hwuvam blalazun dogozel zual godozel vayebel."], "hwuvam blalazun dogozel zual godozel vayebel."), "yes");
+  });
+
+  it("*a cat that no dog sees* leaves the other cats open, and so does one that none may see", async () => {
+    const none = "dogozel zul godozel vayebel.";
+    assert.equal(await askNew([none], "zul godozel dogozel vayebel."), "unknown");
+    assert.equal(await askNew(["zul godozel dogozel vayebel."], none), "unknown");
+    assert.equal(await askNew(["dogozel zual godozel vayebel hwuvum blalazun."], "zual godozel dogozel vayebel hwuvum blalazun."), "unknown");
+    assert.equal(await askNew(["zual godozel dogozel vayebel hwuvum blalazun."], "zual godozel dogozel vayebel hwuvum blalazun."), "yes");
+    const clash = async (...texts: string[]) => (await clashes(logOf(...texts), { lexicon: tables })).clashes.length > 0;
+    const seen = ["zazozon godozel.", "zazozon dogozel vayebel."];
+    assert.deepEqual([await clash(none, ...seen), await clash("zul godozel dogozel vayebel.", ...seen)], [false, true]);
+    assert.equal(await clash(none, "zazozon godozel.", "zazozon dogozer vayebel."), true);
+  });
+
+  it("someone who sees everyone is one and the same for all of them", async () => {
+    const [each, one] = ["dual zodozel vayebel.", "zodozel dual vayebel."];
+    assert.deepEqual([await askNew([each], one), await askNew([one], each)], ["unknown", "yes"]);
+    assert.equal(await askNew(["zodozel gamayam dual vayebel."], one), "yes");
+  });
+});

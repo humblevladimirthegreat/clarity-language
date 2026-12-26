@@ -9003,7 +9003,7 @@
     "tracked": true
   },
   "src/interpret/translate-marks.test.ts": {
-    "hash": "c0d8cceb4b13",
+    "hash": "f777c570f81a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9194,7 +9194,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "62ee5b88178e",
+    "hash": "3eff261d1747",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11328,6 +11328,7 @@
       "docs/grammar/intermediate/contrary-to.md",
       "docs/grammar/intermediate/discourse-hooks.md",
       "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/feelings.md",
       "docs/grammar/intermediate/for-a-sake.md",
       "docs/grammar/intermediate/holder.md",
       "docs/grammar/intermediate/mirative.md",
@@ -11335,6 +11336,7 @@
       "docs/grammar/intermediate/number-roles.md",
       "docs/grammar/intermediate/topic.md",
       "docs/grammar/intermediate/verb-and-stance-joins.md",
+      "docs/grammar/intermediate/word-reach.md",
       "package.json",
       "tsconfig.json"
     ],
