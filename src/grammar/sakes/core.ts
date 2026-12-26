@@ -10,7 +10,7 @@ export const grammar = {
       anchor: "sakes.md#word-shape",
       traits: { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" },
       // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception.
-      layerCite: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves" },
+      layerCite: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
       textCites: [
         { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] },
         // A feeling word beside NOTIONAL: notional.md states the pair in each order.
@@ -121,8 +121,8 @@ export const grammar = {
       cite: [
         { anchor: "sakes.md#word-shape", quote: "Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending." },
         { anchor: "sakes.md#sake-inventory", quote: "Nine roots are the sakes you can name, and no other root takes the sake form." },
-        { anchor: "can-and-cant.md#ability", quote: "a [sake](sakes.md) word puts `th` and a vowel after a sake root: `tha` / `thu` is met / unmet" },
-        { anchor: "sakes.md#met", quote: "write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." },
+        { anchor: "can-and-cant.md#ability", quote: "**Compare with:** a [sake](sakes.md) word puts `th` and a vowel after a sake root: `tha` / `thu` is met / unmet (`thuwathum` *competence unmet*)." },
+        { anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." },
       ],
       agentText: [
         { anchor: "can-and-cant.md#ability", says: "Not a sake word: sake root + `th`{data-form=form.wordMark.reachSeam} + vowel (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet) vs verb or adjective root + `x`{data-form=form.wordMark.compoundSeam} + vowel." },
@@ -171,7 +171,7 @@ export const grammar = {
         { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." },
         { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*." },
         { anchor: "sakes.md#met", quote: "The sake word on `/ɡ/` already says the house is yours." },
-        { anchor: "social-ties.md#genitive", quote: "A [sake](sakes.md) word on `/ɡ/` also marks the noun as yours, together with how it serves you" },
+        { anchor: "social-ties.md#genitive", quote: "A [sake](sakes.md) word on `/ɡ/` also marks the noun as yours, together with how it serves you: `zanal guwatham.` is *My book serves competence.*" },
         { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." },
         { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
       ],
@@ -214,7 +214,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: [
-        { anchor: "thanks-and-sorry.md#saying-thanks", quote: "a [sake word on `/th/`](sakes.md#word-shape) with the stance vowel `a`, the word that says an event serves your sake. Alone, it's a whole sentence about you, and saying it to the one who acted is the thanks." },
+        { anchor: "thanks-and-sorry.md#saying-thanks", quote: "The word is one you know: a [sake word on `/th/`](sakes.md#word-shape) with the stance vowel `a`, the word that says an event serves your sake. Alone, it's a whole sentence about you, and saying it to the one who acted is the thanks." },
         { anchor: "thanks-and-sorry.md#saying-sorry", quote: "The word for that is the sake word on `/th/` with the stance vowel `u`, followed right away by a `bl-` word that names the person." },
       ],
       agentText: [

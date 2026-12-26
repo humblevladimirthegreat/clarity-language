@@ -102,7 +102,7 @@ export const grammar = {
         { anchor: "knowing.md#live-vs-memory", quote: "Ageben keeps the ordinary verb and adds a `/th/` stance word for that, called an **evidential**." },
         { anchor: "evidentiality.md#evidence-clause", quote: "A channel is not part of what you claim, only what backs it." },
         { anchor: "evidentiality.md#source", quote: "Because its host is the channel, the `bl-` word is the source, not someone who receives anything." },
-        { anchor: "evidentiality.md#forecast", quote: "In a [question](/questions#question), the channel asks what the listener's answer rests on:" },
+        { anchor: "evidentiality.md#forecast", quote: "In a [question](/questions#question), the channel asks what the listener's answer rests on: *going by the pattern you see, will it rain?*" },
         { anchor: "evidentiality.md#forecast", quote: "On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a duration ending, before `goyom`), the channel and offset date the stimulus." },
         { anchor: "evidentiality.md#deduction", quote: "DEDUCED says you know that link by deduction, and the link is all you assert." },
         { anchor: "evidentiality.md#deduction", quote: "The ending grades how far you checked the steps ([evidence strength](#evidence-strength)): `thanal` when you could write out every step, `thanam` when you could name the premises and the rule, `thanar` when it only seems to follow." },
@@ -238,7 +238,7 @@ export const grammar = {
       decision: "D-38",
       advice: "First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).",
       message: "th#N counts the hands between the event and you, from 2 (th#2 second-hand, a secondary source); first-hand is a channel word",
-      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "with the rank marker, next to the channel: **`th#N`** (from 2) is *N-th hand*." }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`th#1` is not used, because first-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`)." }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus with digits (`th-N`) and an end-relative rank (`th#-N`) are not used." }],
+      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker, next to the channel: **`th#N`** (from 2) is *N-th hand*." }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`th#1` is not used, because first-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`)." }, { anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus with digits (`th-N`) and an end-relative rank (`th#-N`) are not used." }],
       agentText: [
         { anchor: "evidentiality.md#hand-depth", says: "`th#N` = stance number with the rank marker, before or after the channel with one reading, N from 2: *N-th hand* (`zalazun throdol thebam vudurul.` = `zalazun thebam throdol vudurul.`).", name: "stance-number-with" },
         { anchor: "evidentiality.md#hand-depth", says: "`throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid.", name: "one-step-removed" },
@@ -275,7 +275,7 @@ export const grammar = {
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
       advice: "Give the count (`throdol`), or ask it with the blank `thror` under a question.",
-      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "with the rank marker, next to the channel: **`th#N`** (from 2) is *N-th hand*." }],
+      cite: [{ anchor: "evidentiality.md#hand-depth", quote: "To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker, next to the channel: **`th#N`** (from 2) is *N-th hand*." }],
       agentText: [
         { anchor: "evidentiality.md#hand-depth", saidBy: "handDepth#endings-about-n" },
       ],
@@ -368,9 +368,9 @@ export const grammar = {
       prefer: { preferSlot: "grounds", realize: "offsetGroundsOf" },
       status: "allowed",
       cite: [
-        { anchor: "evidentiality.md#evidence-clause", quote: "The main sentence stops after `blarl`, and the next sentence is the grounds" },
-        { anchor: "evidentiality.md#evidence-clause", quote: "and after a reasoned channel it is your grounds." },
-        { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "The main sentence stops after `blarl`, and the next sentence is the grounds, as in any [dependent clause](/dependents#dependent-clauses)." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "After `thahum` it is the cause, after a condition hinge (`thohem` *if*, `thebem` *only if*, `thewum` *if and only if*) it is a condition, and after a reasoned channel it is your grounds." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "**Compare with:** a `bl-` noun after any channel is its [source](#source), who or what the claim came from (`thebam blazozon` *according to Azozon*), and no other channel takes `blarl`." },
         { anchor: "evidentiality.md#deduction", quote: "Put DEDUCED (`thanam`) on the conclusion and the premises after `blarl`, as in any [evidence clause](#evidence-clause), where the sentence after `blarl` is your grounds." },
         { anchor: "holder.md#what-the-holder-covers", quote: "Grounds on the seam word itself are yours." },
       ],
@@ -409,7 +409,7 @@ export const grammar = {
       status: "allowed",
       message: "only the three reasoned channels take `blarl`, with your grounds in the next sentence: CLUES (`theyom`), PATTERN (`thubom`) and DEDUCED (`thanam`); a `bl-` noun after any other channel is its source",
       cite: [
-        { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "**Compare with:** a `bl-` noun after any channel is its [source](#source), who or what the claim came from (`thebam blazozon` *according to Azozon*), and no other channel takes `blarl`." },
         { anchor: "evidentiality.md#evidence-clause", quote: "The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises)." },
         { anchor: "stance-bars.md#ranking-a-kind", quote: "A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from." },
       ],

@@ -44,7 +44,7 @@ export const grammar = {
           anchor: "number-markers.md#letter-codes",
           quote: "A code with a letter always shows its ending by a mark, and no mark is `-l`: `z_nl` is `-l`, `z@_nl` is `-n`, `z=_nl` is `-r`.",
         },
-        { anchor: "initials.md#initials", quote: "say each root's first consonant by its letter name" },
+        { anchor: "initials.md#initials", quote: "The whole rule is *say each root's first consonant by its letter name*, so you can make the initials while you talk, in the middle of a sentence." },
         { anchor: "phonotactics.md#number-word-exception", quote: "A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time." },
         { anchor: "letter-names.md#letter-names", quote: "There the pause before a vowel is required, and you write it `'` (`zre'ebal`)." },
       ],
@@ -159,9 +159,9 @@ export const grammar = {
       status: "allowed",
       message: "a number -r needs an earlier number with the same marker and digits",
       cite: [
-        { anchor: "number-markers.md#number-endings", quote: "resume of a number, code, or rank already stated (needs a digit)" },
+        { anchor: "number-markers.md#number-endings", quote: "`=` after PoS: `g=+3`, `g=#2`, `d=_12` | `-r` | resume of a number, code, or rank already stated (needs a digit) | displaced: said earlier, not in this word" },
         { anchor: "number-markers.md#number-endings", quote: "A number in `-r` with no earlier number to match is not a word." },
-        { anchor: "number-markers.md#number-endings", quote: "Use the same marker and the same digits as the number you repeat" },
+        { anchor: "number-markers.md#number-endings", quote: "Use the same marker and the same digits as the number you repeat: after `gragel`, `grager` points back to it, and `grahur` does not." },
         { anchor: "number-markers.md#number-endings", quote: "With no digits, `-r` is not a resume." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings), where `-r` with a digit is a resume: it points back to a number already stated." },
         { anchor: "special-values.md#special-values", quote: "`-r` resumes an earlier special value with the same marker and the same exponent mark, so `g=+e` is *that +∞ again* and `g=-e-` is *that same hair-short amount again*." },
@@ -287,8 +287,8 @@ export const grammar = {
       noWord: true,
       cite: [
         { anchor: "number-markers.md#marker-not-written-as-r-v", quote: "A `_` label never takes a sign ([Sign](#sign))." },
-        { anchor: "number-markers.md#sign", quote: "Labels are unsigned." },
-        { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "Labels are unsigned." },
+        { anchor: "number-markers.md#sign", quote: "Digit-string (`e`, written `_`) | Labels are unsigned." },
+        { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "Digit-string (`e`, written `_`) | Labels are unsigned." },
       ],
       agentText: [
         { anchor: "number-markers.md#marker-vowel-referential-identity", saidBy: "number.marker.scalarNeg#sign-on-scalar" },

@@ -25,7 +25,7 @@ export const grammar = {
       prefer: { realize: "verbWord" },
       status: "allowed",
       cite: [
-        { anchor: "list-verbs.md#list-verbs", quote: "Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n`" },
+        { anchor: "list-verbs.md#list-verbs", quote: "Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n` (`van`, `ven`, …)." },
         { anchor: "list-verbs.md#list-verbs", quote: "List verbs are ordinary content verbs, with one difference: they have no `-r` resume." },
         { anchor: "list-verbs.md#list-verbs", quote: "A list verb's stem is only its join vowel, and that vowel with `-r` is a join word, so `var` is *does something*, not *adds it too*." },
         { anchor: "list-verbs.md#list-verbs", quote: "`-x` on the verb itself is [collective](collectives.md#verbs-v): one shared act." },
@@ -60,7 +60,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "overlay:list_verb:verb", classNote: "as `lexReading:listVerb`" },
       status: "allowed",
       cite: [
-        { anchor: "list-verbs.md#list-verbs", quote: "The four single vowels are the four join vowels, and the cues below read each as a move" },
+        { anchor: "list-verbs.md#list-verbs", quote: "The four single vowels are the four join vowels, and the cues below read each as a move: `a` add, `e` choice, `u` undo, `o` rank." },
         { anchor: "list-verbs.md#list-verbs", quote: "After `ven` the peanuts are the only pick." },
         { anchor: "list-verbs.md#list-verbs", quote: "These ten are ten different acts, so there is no fallback among them: pick by what was done." },
       ],

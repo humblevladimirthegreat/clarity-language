@@ -29,7 +29,7 @@ export const grammar = {
       ],
       boundaryColumn: "outerFrames",
       // Its layer gives the other value; a `/th/` word drops (read-reply.ts `carries`).
-      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words" } },
+      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words, which say how the speaker stands to the claim, as `thomam` *maybe* does." } },
       // No wrap: a hinge writes a term, `if(c(Id), o(Id))`, and rules; a wrap over it acts on that term.
       // The holder's view over a hinge wraps the term, the heads and the premises (the holder's row lists the pair too).
       // MAY over a hinge is row 15 on the conditional term (MAY 17); *because* over MAY is row 10 with the outcome a
@@ -51,7 +51,7 @@ export const grammar = {
         { head: "holds(say(Who, Part, Reach, Answer, Ending, Out))", body: ["fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
         { head: "holds(neg(Cond))", body: ["fits(P, o(Id))", "holds(neg(say(Who, Part, Reach, Answer, Ending, P)))", "on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "solver.md#holders-and-say-words", quote: "rows 5 to 7 with the say term as the outcome and no conditional term" },
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "**A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term." },
     },
     {
       // *because* over a say word has no row (`hinge`, translate-conditions.ts: `sayOut && because`).
@@ -70,7 +70,7 @@ export const grammar = {
         { head: "holds(if(c(Id), may(o(Id))))", body: ["on(Id)"], kind: "holds" },
         { head: "{ holds(Out) }", body: ["holds(if(c(Id), may(o(Id))))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
       ],
-      cite: { anchor: "solver.md#may-and-or-worlds", quote: "then row 5's forward rule as a choice" },
+      cite: { anchor: "solver.md#may-and-or-worlds", quote: "**A hinge over MAY:** the term `if(c(Id), may(o(Id)))`, held plainly, then row 5's forward rule as a choice, and no backward rule; `c(Id)` is the hinge's condition and `o(Id)` its outcome." },
     },
     {
       // R4a-9 for *only-if*: no conditional term; the say term is the outcome, the condition stays your own claim.
@@ -81,7 +81,7 @@ export const grammar = {
         { head: "holds(neg(say(Who, Part, Reach, Answer, Ending, Out)))", body: ["fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
         { head: "holds(Cond)", body: ["fits(o(Id), P)", "holds(say(Who, Part, Reach, Answer, Ending, P))", "on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "solver.md#holders-and-say-words", quote: "rows 5 to 7 with the say term as the outcome and no conditional term" },
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "**A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term." },
     },
     {
       // R4a-9 for *iff*: no conditional term; the say term is the outcome, the condition stays your own claim.
@@ -94,7 +94,7 @@ export const grammar = {
         { head: "holds(neg(say(Who, Part, Reach, Answer, Ending, Out)))", body: ["fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
         { head: "holds(Cond)", body: ["fits(o(Id), P)", "holds(say(Who, Part, Reach, Answer, Ending, P))", "on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "solver.md#holders-and-say-words", quote: "rows 5 to 7 with the say term as the outcome and no conditional term" },
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "**A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term." },
     },
     {
       // MAY 17 for *only-if* (R4b-26, D19): the outcome possible when the condition holds, and row 6's forward rule plain.
@@ -106,7 +106,7 @@ export const grammar = {
         { head: "{ holds(Out) }", body: ["holds(onlyif(c(Id), may(o(Id))))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
         { head: "holds(neg(Out))", body: ["holds(onlyif(c(Id), may(o(Id))))", "fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "solver.md#may-and-or-worlds", quote: "*Only if* over MAY" },
+      cite: { anchor: "solver.md#may-and-or-worlds", quote: "**_Only if_ over MAY:** `onlyif(c(Id), may(o(Id)))` and row 6's forward rule, plain, since without the condition the outcome is not even possible, and no backward rule." },
     },
     {
       // MAY 17 for *iff* (R4b-26, D19): the outcome possible when the condition holds, and row 6's forward rule plain.
@@ -118,7 +118,7 @@ export const grammar = {
         { head: "{ holds(Out) }", body: ["holds(iff(c(Id), may(o(Id))))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
         { head: "holds(neg(Out))", body: ["holds(iff(c(Id), may(o(Id))))", "fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "solver.md#may-and-or-worlds", quote: "*Only if* over MAY" },
+      cite: { anchor: "solver.md#may-and-or-worlds", quote: "**_Only if_ over MAY:** `onlyif(c(Id), may(o(Id)))` and row 6's forward rule, plain, since without the condition the outcome is not even possible, and no backward rule." },
     },
     {
       // Because 13, *only because*: `thebem` over `thahum`, two hinges on one condition, row 10 and then row 6.

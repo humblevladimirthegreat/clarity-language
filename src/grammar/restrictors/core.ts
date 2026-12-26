@@ -98,7 +98,7 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "So put `hual` first to say the thing is possible on every occasion: `hual zazozon vowurol thomam.` is *Azozon may walk any time*." },
         { anchor: "restrictors.md#always-hual", quote: "That can't be true together with *Azozon never walks* (`zazozon vowurol hal.`)." },
         { anchor: "fill-ask-jobs.md#when", quote: "To ask when one adjective holds, put `war` right before that adjective instead, the same place an [`/w/` restrictor](restrictors.md#on-the-following-adjective-w) goes." },
-        { anchor: "label-seams.md#reach-vowels", quote: "add a [restrictor](restrictors.md), a word such as *only when* or *always* that says on which occasions the claim holds. Put it on `/w/` immediately before a `/ɡ/` word with a reach vowel" },
+        { anchor: "label-seams.md#reach-vowels", quote: "To say *when* that claim counts (*only at school*, *always except when it rains*), add a [restrictor](restrictors.md), a word such as *only when* or *always* that says on which occasions the claim holds. Put it on `/w/` immediately before a `/ɡ/` word with a reach vowel, with the circumstance words on `/w/` too." },
       ],
       agentText: [
         { anchor: "fill-ask-jobs.md#when", says: "To ask when one adjective holds: `war` right before that adjective (`yel war guzemel zahelan.`)." },
@@ -212,8 +212,8 @@ export const grammar = {
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`her` says any one particular time will do, whichever you pick, and the claim about every time is `hual`:" },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`hur` is about an occasion outside the times already under discussion." },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "With occasion words before it, `hur` means a time other than the listed ones, so you can also name the occasion yourself:" },
-        { anchor: "fill-ask-jobs.md#when", quote: "Under `yel` it's the blank, and in a statement the same word says *sometimes*" },
-        { anchor: "restrictors.md#again", quote: "`hur` *some other time* is about an occasion outside the times already under discussion." },
+        { anchor: "fill-ask-jobs.md#when", quote: "Under `yel` it's the blank, and in a statement the same word says *sometimes*, the way `zar` is *who?* under `yel` and *someone* in a statement." },
+        { anchor: "restrictors.md#again", quote: "**Compare with:** `hur` *some other time* is about an occasion outside the times already under discussion." },
         { anchor: "digitless-exponents.md#how-big", quote: "`har` is a [restrictor](/restrictors), the word for *sometimes*, and in a question it asks *when?*:" },
         { anchor: "more-occasions.md#unspecified-member-r", quote: "With `-r`, a restrictor says the claim holds at some time without saying which." },
       ],
@@ -271,7 +271,7 @@ export const grammar = {
       cite: [
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "A degree word also goes right before a [restrictor](restrictors.md#only-when-never-hal), on `/h/` or on `/w/`, and grades it as it grades an adverb: the restrictor's claim stands, and the degree word says how strongly." },
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "So `zazozon vowurol wamezem hal.` still says Azozon never walks, and `zazozon wamezem wal guzemel.` still says Azozon is never sleepy." },
-        { anchor: "special-values.md#special-number-as-verb-and-adverb", quote: "The pair also goes right before a [restrictor](restrictors.md#only-when-never-hal), as a degree word does" },
+        { anchor: "special-values.md#special-number-as-verb-and-adverb", quote: "The pair also goes right before a [restrictor](restrictors.md#only-when-never-hal), as a degree word does: `zazozon vowurol wruwul hual.` is *Azozon almost always walks*, and `zazozon vowurol wrawul har.` is *Azozon hardly ever walks*." },
       ],
       agentText: [
         { anchor: "very-and-slightly.md#grading-a-quality", says: "Before a restrictor (`/h/` or `/w/`) it grades the restrictor as it grades an adverb: the restrictor's claim stands (`welazem hual` = always, very much so; `wamezem hal` still = never)." },

@@ -21,7 +21,7 @@ export const grammar = {
         { form: "`a`{data-form=none}", says: "/ä/ (*spa*)" },
         { form: "`e`{data-form=none}", says: "/e̞/ (*bet*)" },
       ],
-      cite: { anchor: "phonology.md#vowels", quote: "Ageben has four vowel letters, and each one has the same sound in every word" },
+      cite: { anchor: "phonology.md#vowels", quote: "Ageben has four vowel letters, and each one has the same sound in every word, so once you know the four sounds you can read any word aloud from its spelling." },
     },
     {
       id: "sound.oppositeVowels",
@@ -34,7 +34,7 @@ export const grammar = {
       so: "some forms swap a vowel for its opposite",
       cite: [
         { anchor: "phonology.md#vowels", quote: "The four vowels make two pairs of **opposites**: `u` with `a`, and `o` with `e`." },
-        { anchor: "phonology.md#opposite-vowels", quote: "some forms are built by swapping a vowel for its opposite" },
+        { anchor: "phonology.md#opposite-vowels", quote: "Learn the pairs along with the sounds, because some forms are built by swapping a vowel for its opposite." },
       ],
     },
     {
@@ -42,7 +42,7 @@ export const grammar = {
       of: "letter",
       when: "where the four vowels give four meanings",
       rule: "`u`{data-form=none} undoes or means none, the opposite end from `a`{data-form=none}",
-      cite: { anchor: "phonology.md#vowels", quote: "`u` is the one that undoes or means none, at the opposite end from `a`" },
+      cite: { anchor: "phonology.md#vowels", quote: "Where a word gives you the four vowels to choose from, each with its own meaning, `u` is the one that undoes or means none, at the opposite end from `a`." },
     },
     {
       id: "sound.vowelPitch",
@@ -56,7 +56,7 @@ export const grammar = {
       ],
       so: "each is measured up from the home note (the note of `a`{data-form=none}, any comfortable one)",
       cite: [
-        { anchor: "phonology.md#vowels", quote: "`a` is low, `o` mid-low, `e` mid-high, and `u` high" },
+        { anchor: "phonology.md#vowels", quote: "You can also say each vowel on its own **pitch** (how high or low the note is), always the same one: `a` is low, `o` mid-low, `e` mid-high, and `u` high." },
         { anchor: "phonology.md#vowel-pitch", quote: "Pitch is optional and adds no meaning of its own." },
       ],
     },
@@ -72,7 +72,7 @@ export const grammar = {
       when: "two vowels together",
       rule: "a pair starting with `u`{data-form=none} falls in pitch, the other pairs the grammar uses rise",
       so: "the fall echoes the undo",
-      cite: { anchor: "phonology.md#vowels", quote: "a pair that starts with `u` falls in pitch, and the other pairs the grammar uses rise" },
+      cite: { anchor: "phonology.md#vowels", quote: "When two vowels stand together, a pair that starts with `u` falls in pitch, and the other pairs the grammar uses rise, so the fall is a second sign of the undo that the `u` already says." },
     },
     {
       id: "sound.trustSound",
@@ -92,7 +92,7 @@ export const grammar = {
       id: "sound.consonantLetters",
       of: "letter",
       rule: "fourteen consonant letters: `b`{data-form=none} `d`{data-form=none} `g`{data-form=none} `h`{data-form=none} `z`{data-form=none} `v`{data-form=none} `r`{data-form=none} `l`{data-form=none} `n`{data-form=none} `m`{data-form=none} `th`{data-form=none} `w`{data-form=none} `y`{data-form=none} `x`{data-form=none}",
-      cite: { anchor: "phonology.md#consonants", quote: "the ten letters that start a digit come first, then `th`, `w`, `y`, `x`" },
+      cite: { anchor: "phonology.md#consonants", quote: "The table is in alphabet order: the ten letters that start a digit come first, then `th`, `w`, `y`, `x`." },
     },
     {
       id: "sound.voicedPairs",
@@ -150,13 +150,13 @@ export const grammar = {
       when: "inside an ordinary word (no seam, prefix or kept cluster inside it)",
       rule: "a consonant only starts a syllable and never closes one: split just before each consonant",
       examples: ["`azozon` = *a-zo-zon*", "`odozel` = *o-do-zel*"],
-      cite: { anchor: "phonology.md#word-edges", quote: "always starts a syllable and never closes one, so to split a word into beats, start a new beat just before each consonant" },
+      cite: { anchor: "phonology.md#word-edges", quote: "A consonant inside an ordinary word (one with no seam joining two parts, no prefix, and no consonant cluster kept from a foreign name) always starts a syllable and never closes one, so to split a word into beats, start a new beat just before each consonant." },
     },
     {
       id: "sound.wordClose",
       of: "syllable",
       rule: "the final consonant closes the last syllable and is the audible end of the word",
-      cite: { anchor: "phonology.md#word-edges", quote: "In an ordinary word no other syllable ends in a consonant, so the closing consonant is the audible end of the word" },
+      cite: { anchor: "phonology.md#word-edges", quote: "In an ordinary word no other syllable ends in a consonant, so the closing consonant is the audible end of the word: a listener hears `azozon` stop at the `n` of *zon*, and `odozel` at the `l` of *zel*." },
     },
     {
       id: "sound.evenSyllables",
@@ -184,7 +184,7 @@ export const grammar = {
       id: "sound.wordBoundary",
       of: "stress",
       rule: "word boundaries: the closing consonant ends a word, the stressed first beat starts the next",
-      cite: { anchor: "phonology.md#rhythm-and-stress", quote: "A word's closing consonant already tells a listener where it stops; the stressed beat tells them where the next word starts" },
+      cite: { anchor: "phonology.md#rhythm-and-stress", quote: "A word's closing consonant already tells a listener where it stops; the stressed beat tells them where the next word starts, so fast speech still divides into words." },
     },
     {
       id: "sound.holdEnding",
@@ -203,13 +203,13 @@ export const grammar = {
       id: "sound.pauseThinking",
       of: "timing",
       rule: "*mmm* with lips closed = I am thinking it over → the listener waits",
-      cite: { anchor: "phonology.md#thinking-sounds", quote: "| *mmm*, lips closed | I am thinking it over | waits and leaves the silence |" },
+      cite: { anchor: "phonology.md#thinking-sounds", quote: "*mmm*, lips closed | I am thinking it over | waits and leaves the silence | Lips closed: not ready to speak" },
     },
     {
       id: "sound.pauseWord",
       of: "timing",
       rule: "a held `a`{data-form=none}, `e`{data-form=none} or `o`{data-form=none} (any of them), at its own pitch = I know what I mean but cannot find the word → the listener may offer one",
-      cite: { anchor: "phonology.md#thinking-sounds", quote: "(any of them), at its own pitch | I know what I mean but cannot find the word | may offer a word |" },
+      cite: { anchor: "phonology.md#thinking-sounds", quote: "A held `a`, `e` or `o` (any of them), at its own pitch | I know what I mean but cannot find the word | may offer a word | Mouth open: the word is on its way" },
     },
     {
       id: "sound.neverHoldU",
@@ -225,8 +225,8 @@ export const grammar = {
       so: "`l`{data-form=none} and `r`{data-form=none} inside a root always have a vowel after them",
       examples: ["`zobulol` = `z`{data-form=form.roleLetter.subject} + `obulo` + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}"],
       cite: [
-        { anchor: "phonotactics.md#phonotactics-word-shape", quote: "Any other consonant inside a word starts a syllable." },
-        { anchor: "phonotactics.md#phonotactics-word-shape", quote: "Inside a root they always have a vowel after them, so they start a syllable there" },
+        { anchor: "phonotactics.md#phonotactics-word-shape", quote: "Any other consonant inside a word starts a syllable. <!-- D-56 --> `l` and `r` are endings too, so you might expect one in the middle of a word to close a syllable." },
+        { anchor: "phonotactics.md#phonotactics-word-shape", quote: "Inside a root they always have a vowel after them, so they start a syllable there: `zobulol` is role letter `z`, root `obulo`, ending `-l`, said *zo-bu-lol*, and only the last `l` is the ending." },
       ],
     },
     {
@@ -246,7 +246,7 @@ export const grammar = {
       of: "pitch",
       rule: "each vowel keeps its pitch → the three `u`{data-form=none} stacks fall, the other three rise",
       so: "a `u`{data-form=none} stack is usually the undo or set-aside member of its family; direction and vowels disagree → trust the vowels",
-      cite: { anchor: "phonotactics.md#phonotactics-word-shape", quote: "The three stacks that start with `u` fall, and the other three rise" },
+      cite: { anchor: "phonotactics.md#phonotactics-word-shape", quote: "The three stacks that start with `u` fall, and the other three rise (cue: a fall means `u`)." },
     },
     {
       id: "sound.codeNoRoot",
@@ -266,7 +266,7 @@ export const grammar = {
       when: "before a vowel",
       rule: "`bl`{data-form=none} is one ordinary start of a beat",
       examples: ["`blazozon`"],
-      cite: { anchor: "phonotactics.md#syllabic-l", quote: "Before a vowel, `bl` is one ordinary start of a beat" },
+      cite: { anchor: "phonotactics.md#syllabic-l", quote: "Before a vowel, `bl` is one ordinary start of a beat (`blazozon` /blä.zo̞.zo̞n/)." },
     },
     {
       id: "sound.syllabicL",
@@ -274,7 +274,7 @@ export const grammar = {
       when: "when the hosted word is a number (`r`{data-form=none} next)",
       rule: "the `l`{data-form=none} is a beat of its own, like the end of English *bottle*, and `r`{data-form=none} starts the next beat",
       examples: ["`bragel` /bɹä.ɡe̞l/ vs `blragel` /bl̩.ɹä.ɡe̞l/ = *bl-ra-gel*"],
-      cite: { anchor: "phonotactics.md#syllabic-l", quote: "When the hosted word is a number, say the `l` as a beat of its own, like the end of English *bottle*" },
+      cite: { anchor: "phonotactics.md#syllabic-l", quote: "When the hosted word is a number, say the `l` as a beat of its own, like the end of English *bottle* <IpaPlay file=\"En-us-bottle.mp3\" label=\"bottle\" />." },
     },
     {
       id: "sound.syllabicNoClose",
@@ -326,7 +326,7 @@ export const grammar = {
       id: "sound.digitNames",
       of: "name",
       rule: "digit letter name = the digit syllable's consonant + the opposite vowel (`a`{data-form=none} ↔ `u`{data-form=none}, `o`{data-form=none} ↔ `e`{data-form=none}): `ba`{data-form=form.digit.one} (1) → `bu`{data-form=form.letterName.labialStop} … `mo`{data-form=form.digit.zero} (0) → `me`{data-form=form.letterName.labialNasal}, so naming a letter never sounds like counting",
-      cite: { anchor: "letter-names.md#letter-names", quote: "(`a` swaps with `u`, and `o` with `e`), so naming a letter never sounds like counting." },
+      cite: { anchor: "letter-names.md#letter-names", quote: "A digit letter's name keeps that consonant and takes the [opposite vowel](phonology.md#opposite-vowels) of the digit (`a` swaps with `u`, and `o` with `e`), so naming a letter never sounds like counting." },
     },
     {
       id: "sound.nameInClause",
@@ -338,7 +338,7 @@ export const grammar = {
       id: "sound.pitchDrill",
       of: "pitch",
       rule: "drill that plays vowel stacks and runs of letter names on their vowel pitches: choose a pattern, say each note back on its pitch; the voice sings only the vowels and the learner adds the consonants",
-      cite: { anchor: "letter-names.md#vowel-pitch-practice", quote: "Choose a pattern, then say each note back on its pitch. The voice sings only the vowels, and you add the consonants" },
+      cite: { anchor: "letter-names.md#vowel-pitch-practice", quote: "Choose a pattern, then say each note back on its pitch. The voice sings only the vowels, and you add the consonants: when it sings `u` `e` `o` `a` in the **Alphabet** pattern, you say `bu` `de` `go` `ha`." },
     },
     {
       id: "sound.drillPatterns",
@@ -349,7 +349,7 @@ export const grammar = {
         { form: "Digits", says: "(the ten digits in digit order, `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} `ge`{data-form=form.digit.three} `hu`{data-form=form.digit.four} …, up the vowel pitches)" },
         { form: "Alphabet", says: "(every letter name in alphabet order, `bu`{data-form=form.letterName.labialStop} `de`{data-form=form.letterName.alveolarStop} `go`{data-form=form.letterName.velarStop} `ha`{data-form=form.letterName.glottalFricative} …, back down)" },
       ],
-      cite: { anchor: "letter-names.md#vowel-pitch-practice", quote: "when it sings `u` `e` `o` `a` in the **Alphabet** pattern, you say `bu` `de` `go` `ha`" },
+      cite: { anchor: "letter-names.md#vowel-pitch-practice", quote: "The voice sings only the vowels, and you add the consonants: when it sings `u` `e` `o` `a` in the **Alphabet** pattern, you say `bu` `de` `go` `ha`." },
     },
     // ---- singability.md
     {
@@ -358,7 +358,7 @@ export const grammar = {
       rule: "word shapes kept easy to sing: one vowel per letter (stacked vowels = separate syllables); few clusters; voiced preferred (unvoiced = style only); no mid-word syllable-final consonant (roots V(CV)+; a consonant closes a syllable at the word edge, mid-word only in the few places of the word-shape table on the phonotactics page; the syllabic `l`{data-form=none} is a held beat); no lexical stress (same beat always, unwritten, music may move it; first syllable best on a strong beat); song drops vowel pitch; spelling = pronunciation; audible word edges (every content word and stand-in ends in one of the endings of that table)",
       cite: [
         { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "The first four are about the sounds inside a word: one vowel per letter, few clusters, voiced consonants, and no consonant closing a syllable mid-word." },
-        { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "stress isn't written and may move to fit the beat, and in song you drop the vowel pitches" },
+        { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "The next two leave emphasis and pitch to the music: stress isn't written and may move to fit the beat, and in song you drop the vowel pitches." },
       ],
     },
     {
@@ -371,7 +371,7 @@ export const grammar = {
         { form: "`e`{data-form=none}", says: "+5" },
         { form: "`u`{data-form=none}", says: "+7 (scale degrees 1, ♭3, 4, 5; piano D♯3, F♯3, G♯3, A♯3 = the finger code's vowel keys with D♯3 as home)" },
       ],
-      cite: { anchor: "singability.md#vowel-pitch-values", quote: "The steps are counted in semitones above your home note and not as fixed notes" },
+      cite: { anchor: "singability.md#vowel-pitch-values", quote: "The steps are counted in semitones above your home note and not as fixed notes, since voices differ by an octave or more:" },
     },
     {
       id: "sound.matchSteps",
@@ -383,7 +383,7 @@ export const grammar = {
       id: "sound.pentatonic",
       of: "pitch",
       rule: "one pentatonic scale → any two pitches sound well together",
-      cite: { anchor: "singability.md#vowel-pitch-values", quote: "The four pitches belong to one pentatonic (five-note) scale, so any two sound well together" },
+      cite: { anchor: "singability.md#vowel-pitch-values", quote: "The four pitches belong to one pentatonic (five-note) scale, so any two sound well together, and a line said on its vowel pitches sounds like music." },
     },
     {
       id: "sound.pitchIntervals",
@@ -414,13 +414,13 @@ export const grammar = {
       id: "sound.syllabicPitch",
       of: "pitch",
       rule: "syllabic `l`{data-form=none}: fixed +4, between `o`{data-form=none} and `e`{data-form=none}, never copies a neighbor",
-      cite: { anchor: "singability.md#vowel-pitch-values", quote: "has a fixed pitch of +4 semitones, between `o` and `e`. It keeps that pitch whatever vowels are next to it." },
+      cite: { anchor: "singability.md#vowel-pitch-values", quote: "The [syllabic `l`](/phonotactics#syllabic-l), the `l` you say as a beat of its own in `blr` and `blw`, has a fixed pitch of +4 semitones, between `o` and `e`. It keeps that pitch whatever vowels are next to it." },
     },
     {
       id: "sound.neverQuiet",
       of: "stress",
       rule: "give these words full stress and a clear pitch on each vowel, even when the words around them are light: the `u`{data-form=parser.JOIN_SERIES.not} joins (negation; missing one flips the claim: `zazozon vowurol.` vs `zazozon vowurol vul.`); MAY and its follow-up endings (missing one makes a guess sound certain: `zazozon thomam vowurol.`); how you know and how strong the evidence is (missing one hides where the claim came from); the kind of *can't* (missing one turns *not right now* into *not ever*)",
-      cite: { anchor: "singability.md#never-quiet", quote: "give these words their full stress and a clear [pitch on each vowel](#vowel-pitch-values)" },
+      cite: { anchor: "singability.md#never-quiet", quote: "In Ageben, give these words their full stress and a clear [pitch on each vowel](#vowel-pitch-values), the vowel's own step above your home note, even when the words around them are light:" },
     },
     {
       id: "sound.wordsCarry",
@@ -471,8 +471,8 @@ export const grammar = {
       of: "timing",
       rule: "break = the next beat comes half a beat late; rest = one whole silent beat",
       cite: [
-        { anchor: "singability.md#speech-edges", quote: "a **break**: the next beat comes half a beat late" },
-        { anchor: "singability.md#speech-edges", quote: "a **rest**: one whole silent beat" },
+        { anchor: "singability.md#speech-edges", quote: "a **break**: the next beat comes half a beat late;" },
+        { anchor: "singability.md#speech-edges", quote: "a **rest**: one whole silent beat." },
       ],
     },
     {
@@ -508,7 +508,7 @@ export const grammar = {
       id: "sound.missedRest",
       of: "timing",
       rule: "a listener may miss the rest at a period, especially in singing or with free word order",
-      cite: { anchor: "singability.md#audible-start", quote: "a listener may miss it, especially in singing or with free word order" },
+      cite: { anchor: "singability.md#audible-start", quote: "In speech the period is a rest, one silent beat, and a listener may miss it, especially in singing or with free word order." },
     },
     {
       id: "sound.oneNote",

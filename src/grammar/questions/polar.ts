@@ -182,7 +182,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },
         { anchor: "questions.md#polar-particle", quote: "Write `y`, then two vowels, then `-l` (firm) or `-m` (softer)." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "To learn the six, read the two vowels one at a time. The first vowel names the family: `u` not, `a` add, `o` pass." },
-        { anchor: "polar-inventory.md#confirming-a-negative", quote: "*yes* and *no* still say whether *that claim* matches. `yaol` confirms the denial (*true: they didn’t*). `yuol` says the denial is false (*they did*)." },
+        { anchor: "polar-inventory.md#confirming-a-negative", quote: "When the question already contains *not* (*Didn’t Azozon run?*), *yes* and *no* still say whether *that claim* matches. `yaol` confirms the denial (*true: they didn’t*). `yuol` says the denial is false (*they did*)." },
       ],
       agentText: [
         { anchor: "questions.md#polar-particle", says: "polar particle = `y`{data-form=form.roleLetter.act} + two vowels + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (firm) or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (softer).", name: "polar-particle-two" },
@@ -213,7 +213,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "`yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way." },
         { anchor: "questions.md#polar-particle", quote: "`yael` does a different job, taking up an option someone offered, as English *sure* does." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`)." },
-        { anchor: "firm-soft.md#firm-or-soft-act", quote: "The other person takes up a request or an offer with the polar word `yael` (*sure*)" },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "The other person takes up a request or an offer with the polar word `yael` (*sure*), which so far you have seen after a question:" },
       ],
       agentText: [
         { anchor: "firm-soft.md#firm-or-soft-act", says: "`yael` takes up a request or offer, after `yom` or `yem` (`yom vowurol zayan. yael.`)." },

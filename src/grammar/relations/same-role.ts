@@ -94,11 +94,11 @@ export const grammar = {
         { anchor: "same-role-words.md#before-and-after", quote: "B fills the same role, so in a line of walkers both walk." },
         { anchor: "same-role-words.md#same-role-words", quote: "The word itself has no role letter, like a hook." },
         { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." },
-        { anchor: "same-role-words.md#before-and-after", quote: "When B is a new noun, it brings its own thing in" },
-        { anchor: "same-role-words.md#before-and-after", quote: "When the sentence gives someone else's view, B's part is [in that view](/holder#what-the-holder-covers) too" },
+        { anchor: "same-role-words.md#before-and-after", quote: "When B is a new noun, it brings its own thing in, as [any new noun](/predication#existence) does." },
+        { anchor: "same-role-words.md#before-and-after", quote: "When the sentence gives someone else's view, B's part is [in that view](/holder#what-the-holder-covers) too:" },
         // The one A rule of a word between two phrases, a hook or a same-role word (`hookSameRole`, hooks/core.ts, cites the same sentence).
         { anchor: "hooks.md#closed-open", quote: "A is the phrase right before the hook, and it plays the same role as B." },
-        { anchor: "same-role-words.md#same-role-words", quote: "In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks" },
+        { anchor: "same-role-words.md#same-role-words", quote: "In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks ([parallel chains](/in-clause-hooks#parallel-chains))." },
       ],
       agentText: [
         { anchor: "same-role-words.md#same-role-words", says: "same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B.", name: "same-role-word" },

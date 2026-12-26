@@ -107,7 +107,7 @@ export const grammar = {
         { anchor: "locative-relations.md#path-and-far-side", quote: "Here are the four, each with its verb form and its noun form:" },
         { anchor: "locative-relations.md#locative-relations", quote: "A relation root says it with its role letter: `hedam` on `/h/` describes the act, and `gedam` on `/ɡ/` describes the noun right before it." },
         // The house form (settling rule 9): the page names the place `preferSlot` states.
-        { anchor: "locative-relations.md#locative-relations", quote: "Like any [adverb](/clause#adverbs-h), it may go anywhere in the sentence with its landmark right after it, and the usual place is right before the verb" },
+        { anchor: "locative-relations.md#locative-relations", quote: "Like any [adverb](/clause#adverbs-h), it may go anywhere in the sentence with its landmark right after it, and the usual place is right before the verb: `zalazun hedam bledavol blezahol bal vehohel.` says the same as the first example." },
       ],
       agentText: [
         { anchor: "locative-relations.md#locative-relations", says: "*Between*, *across*, *around* = relation root + landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the shape of `hewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}; `/h/` form on the verb, `/ɡ/` form on a noun.", name: "between-across-around" },

@@ -200,7 +200,7 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." },
         { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
         // A one-word `@` cite is a form, only less usual than the plain `-n` word (`zahelan d@[onuren] vozuyel.`)
-        { anchor: "spans.md#exact-approximate-proper", quote: "An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.`" },
+        { anchor: "spans.md#exact-approximate-proper", quote: "A work or a person with a one-word name usually needs no span: the name is an ordinary `-n` word, so *Ahelan sang Onuren* is usually `zahelan donuren vozuyel.` An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.` You need one when a role letter or an ending is part of the title itself." },
         { anchor: "proper-names.md#titled-phrases", quote: "A span is named at its fence, the `@` mark; a span exists only in writing, and aloud you say its marks as words." },
         { anchor: "spans-as-words.md#mention", quote: "A cite with `@` is the work itself, and that span is for a title of several words (`d@[onuren alazun]`)." },
       ],
@@ -237,7 +237,7 @@ export const grammar = {
         { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
         // `lowerNative` (span-scan.ts) lowers every capital outside `<…>` before a word is read, as phonology.md teaches.
         { anchor: "spans.md#loans", quote: "A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>." },
-        { anchor: "spans.md#y-spans", quote: "the inside of an opaque span is kept as spelled, unread." },
+        { anchor: "spans.md#y-spans", quote: "As everywhere on this page, the words in a cite `[…]` are read as Ageben, and the inside of an opaque span is kept as spelled, unread." },
         { anchor: "spans-as-words.md#written-only", quote: "Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do not want read as Ageben:" },
       ],
       agentText: [
@@ -306,7 +306,6 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "A cite or an opaque span fills a slot, the way a word does, so it takes the letter of the slot it fills." },
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
         { anchor: "span-nesting.md#nesting", quote: "The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>." },
-        { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`" },
         { anchor: "spans-as-words.md#written-only", quote: "`[…]` and <code>&lt;…&gt;</code> take the same role letters in the same places, the same `~` / `@` marks, and the same topic and `/y/` rules." },
         { anchor: "quote-contents.md#topic-quotes", quote: "A cite or opaque span can also be a topic word itself, under `/x/`: a titled work, a word as spelling (with the mention marker before it), or a foreign name." },
       ],

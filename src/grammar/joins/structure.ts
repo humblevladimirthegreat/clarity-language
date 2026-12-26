@@ -33,9 +33,9 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "list-structure.md#respectively", quote: "put **`wubam`** right before the join word of one of the two lists" },
-        { anchor: "list-structure.md#respectively", quote: "`wubam` can go on either list" },
-        { anchor: "list-structure.md#respectively", quote: "`wubam` on both lists means the same" },
+        { anchor: "list-structure.md#respectively", quote: "When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of one of the two lists." },
+        { anchor: "list-structure.md#respectively", quote: "`wubam` can go on either list." },
+        { anchor: "list-structure.md#respectively", quote: "`wubam` on both lists means the same: `zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`" },
       ],
       agentText: [
         { anchor: "list-structure.md#respectively", says: "two `a`{data-form=parser.JOIN_SERIES.and} lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals).", name: "two-lists-in" },
@@ -99,7 +99,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#respectively", quote: "A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it." },
-        { anchor: "list-structure.md#respectively", quote: "with a list of adjectives `wubam` goes on the adjective list, not on the subject list" },
+        { anchor: "list-structure.md#respectively", quote: "For that reason, with a list of adjectives `wubam` goes on the adjective list, not on the subject list." },
       ],
       agentText: [
         { anchor: "list-structure.md#respectively", says: "Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own.", name: "without-right-after" },
@@ -125,8 +125,8 @@ export const grammar = {
       status: "allowed",
       message: "the only /w/ before a join word is respectively (`wubam`), and it goes only there, on a closed (-l) or open (-m) and-list; the one other is the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on -m",
       cite: [
-        { anchor: "list-structure.md#respectively", quote: "right before the `a` join word (`-l` or `-m`) of one of the two lists" },
-        { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`" },
+        { anchor: "list-structure.md#respectively", quote: "Where | right before the `a` join word (`-l` or `-m`) of one of the two lists" },
+        { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`." },
         { anchor: "list-structure.md#respectively", quote: "Before a choice join such as `del`, `wubam` is an error." },
         { anchor: "join-limits.md#allowed-joins-by-pos", quote: "A `/w/` word goes in the [`/w/` slot](/list-structure#respectively) of another letter's join, right before the join word." },
       ],
@@ -158,7 +158,7 @@ export const grammar = {
       predicate: "isUnpickedJoinHost",
       status: "allowed",
       message: "before a join word the unpicked marker `wohevem` goes only on the tie `zoem` or a hooked join on -m (`zexam`), whose ending picks from a set; an and-list's or rank join's ending is never left open",
-      cite: { anchor: "list-structure.md#respectively", quote: "except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`" },
+      cite: { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`." },
       accept: [{ text: "zazozon zalazun wohevem zoem gamahum.", teach: true }],
       reject: [
         "zazozon zalazun wohevem zal vowurol.",
@@ -178,8 +178,8 @@ export const grammar = {
       status: "allowed",
       message: "a respectively list pairs with another and-list of the same length in its clause",
       cite: [
-        { anchor: "list-structure.md#respectively", quote: "the two lists must have the same number of items" },
-        { anchor: "list-structure.md#respectively", quote: "another `a` list in the same clause with the same number of items" },
+        { anchor: "list-structure.md#respectively", quote: "For the same reason, the two lists must have the same number of items:" },
+        { anchor: "list-structure.md#respectively", quote: "Partner | another `a` list in the same clause with the same number of items" },
       ],
       agentText: [
         { anchor: "list-structure.md#respectively", says: "With a list of adjectives, `wubam` goes on the adjective list.", name: "with-list-of" },
@@ -338,7 +338,7 @@ export const grammar = {
         { says: "{A} zol wrodol gamahum.", line: 32, truth: { all: [{ not: { fact: "ranksHighest", who: "A" } }, { count: "X", of: "people", is: { exactly: 1 }, holds: { more: "X", than: "A" } }] }, cite: { anchor: "comparative-arity.md#place-on-a-scale", quote: "A name holds only one place on a scale: if Azozon is the second biggest, Azozon is neither the biggest nor the third biggest." } },
       ],
       status: "allowed",
-      cite: [{ anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." }, { anchor: "comparatives.md#superlatives-zol-one-name", quote: "With an adjective after the join, the sentence says who ranks highest on that quality:" }, { anchor: "rank-joins.md#rank-single-standalone", quote: "A SHARED scale right after the join makes a rank of one a superlative, and a last place of one *least*:" }, { anchor: "rank-joins.md#rank-joins", quote: "*more / most* and *less / least* use `o` / `uo` plus the same shared adjective ([comparatives](/comparatives))." }, { anchor: "comparative-arity.md#full-comparative-arity", quote: "The pattern is the names, then a rank join, then the shared adjective that names the scale." }, { anchor: "comparative-arity.md#amount-scale", quote: "Another digitless number after a rank join names the scale of its own kind: `grol` (*some rank*) ranks by placing, `grul` (*some negative amount*) by a negative amount, and `grel` (*some code*) by code." }],
+      cite: [{ anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." }, { anchor: "comparatives.md#superlatives-zol-one-name", quote: "With an adjective after the join, the sentence says who ranks highest on that quality:" }, { anchor: "rank-joins.md#rank-single-standalone", quote: "A SHARED scale right after the join makes a rank of one a superlative, and a last place of one *least*:" }, { anchor: "rank-joins.md#rank-joins", quote: "**Compare with:** *more / most* and *less / least* use `o` / `uo` plus the same shared adjective ([comparatives](/comparatives))." }, { anchor: "comparative-arity.md#full-comparative-arity", quote: "The pattern is the names, then a rank join, then the shared adjective that names the scale." }, { anchor: "comparative-arity.md#amount-scale", quote: "Another digitless number after a rank join names the scale of its own kind: `grol` (*some rank*) ranks by placing, `grul` (*some negative amount*) by a negative amount, and `grel` (*some code*) by code." }],
       agentText: [
         { anchor: "comparatives.md#superlatives-zol-one-name", says: "*the most ADJ* / *the ADJ-est* = one name, then `zol`, then the adjective: that one ranks highest on the quality, in the group you have in mind (`zazozon zol gamahum.` = Azozon is the most challenging).", name: "most-adj-adj" },
         { anchor: "comparatives.md#superlatives-zol-one-name", says: "Count the names before `zol`: one = *the most*; two = *more than* (`zazozon zalazun zol gamahum.`).", name: "count-names-before" },
@@ -397,8 +397,8 @@ export const grammar = {
       reads: { class: "structure", classKey: "joinSeries:inOrder", classNote: "A list term, in order" },
       status: "allowed",
       cite: [
-        { anchor: "rank-joins.md#route-ao", quote: "write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner." },
-        { anchor: "rank-joins.md#route-ao", quote: "A route does not say which item is better. With a SHARED quality it sorts the list from low to high" },
+        { anchor: "rank-joins.md#route-ao", quote: "When English says *A, then B* (an itinerary, a turn order, *from 3 to 5*), write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner." },
+        { anchor: "rank-joins.md#route-ao", quote: "A route does not say which item is better. With a SHARED quality it sorts the list from low to high:" },
       ],
       agentText: [
         { anchor: "rank-joins.md#route-ao", says: "*A, then B* (an itinerary, a turn order, *from 3 to 5*) = the items in that order, closed with `ao`{data-form=parser.JOIN_SERIES.inOrder} (`zazozon zalazun zahelan zaol`).", name: "then-b-itinerary" },
@@ -422,10 +422,10 @@ export const grammar = {
       reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:rankLess", reach: "clause" },
       status: "allowed",
       cite: [
-        { anchor: "rank-joins.md#invert-u-stacks", quote: "**`uo`** reverses a ranking" },
-        { anchor: "rank-joins.md#invert-u-stacks", quote: "With plain `o` the first name ranks highest, and with `uo` it ranks last" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "With plain `o` the first name ranks highest, and with `uo` it ranks last:" },
         { anchor: "rank-joins.md#rank-single-standalone", quote: "The vowels are `o` for rank, `oe` for a tie, `ao` for a route, and `uo` for last place." },
-        { anchor: "comparative-arity.md#full-comparative-arity", quote: "reverse rank **`uo`** puts the first name below the second." },
+        { anchor: "comparative-arity.md#full-comparative-arity", quote: "The first is the join: reverse rank **`uo`** puts the first name below the second." },
       ],
       agentText: [
         { anchor: "comparative-arity.md#full-comparative-arity", says: "Join: `zol` first name higher (`zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun); reverse rank `uo`{data-form=parser.JOIN_SERIES.rankLess}, `zuol` first name lower (`zazozon zalazun zuol gamahum.` = less challenging than)." },
@@ -461,9 +461,9 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "rank-joins.md#invert-u-stacks", quote: "**`ue`** offers everything outside the list" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "`ue` also rules the listed items out, while `ua` says nothing about them: after *anything but tea and coffee*, neither tea nor coffee will do." },
-        { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` and `ue` both set the listed items aside. `ua` then takes all the rest, and `ue` offers the rest as a free choice" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` and `ue` both set the listed items aside. `ua` then takes all the rest, and `ue` offers the rest as a free choice:" },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "As two-vowel joins, these three stacks don't take `-r` ([endings on a join](/joins#join-endings))." },
       ],
       agentText: [
@@ -487,7 +487,7 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Closed `zael` says the item is enough, and open `zaem` says *at least* that item" },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Closed `zael` says the item is enough, and open `zaem` says *at least* that item:" },
         { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would allow several listed items at once (*and/or*), stack `a` then `e` (**`ae`**)." },
       ],
       agentText: [
@@ -527,7 +527,7 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "rank-joins.md#rank-joins", quote: "use a tie: a rank join with two vowels, `o` then `e` (**`zoel`**, or open **`zoem`**)" },
+        { anchor: "rank-joins.md#rank-joins", quote: "When English would say two people are *as ADJ as* each other, use a tie: a rank join with two vowels, `o` then `e` (**`zoel`**, or open **`zoem`**)." },
         { anchor: "rank-joins.md#rank-joins", quote: "In a tie, the order of the names doesn't matter." },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Write both names, then the tie **`zoel`**, then the shared adjective (`/ɡ/`)." },
       ],

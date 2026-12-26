@@ -35,14 +35,14 @@ export const grammar = {
       over: "phase.no-longer",
       under: "say",
       rules: [{ head: "holds(nolonger(S))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
-      cite: { anchor: "solver.md#holders-and-say-words", quote: "and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word)" },
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "A later say with the opposite answer and the same `Who`, `Part`, `Reach`, `Ending` and act withdraws the earlier one, whichever is the ban, and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word); say over phase, and `huvur` (*paused*), withdraw nothing." },
     },
     {
       // *Paused* (`huvur`) over a say word withdraws nothing: no row.
       over: "phase.no-longer.for-now",
       under: "say",
       rules: "noRow",
-      cite: { anchor: "solver.md#holders-and-say-words", quote: "say over phase, and `huvur` (*paused*), withdraw nothing" },
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "A later say with the opposite answer and the same `Who`, `Part`, `Reach`, `Ending` and act withdraws the earlier one, whichever is the ban, and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word); say over phase, and `huvur` (*paused*), withdraw nothing." },
     },
   ],
   constructions: [
@@ -60,7 +60,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is not expected to change back" },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is not expected to change back, `-m` could change back, and `-r` holds only for now: it is likely to change back soon." },
       ],
       accept: ["zazozon havel vowurol.", { text: "zalazun havel vudurul.", teach: true }],
       reject: [],
@@ -116,11 +116,11 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` could change back" },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is not expected to change back, `-m` could change back, and `-r` holds only for now: it is likely to change back soon." },
         // *Already* over a restrictor, by text order: with `har` it is *has ever*, and with `hal` *has never so far*
         // (the plain *has never* is `hal` alone).
-        { anchor: "already-still-yet.md#ever-never", quote: "For *has ever*, use *already* `havem` with *sometimes* `har`" },
-        { anchor: "already-still-yet.md#ever-never", quote: "`havem` with `hal` also works, and adds *so far*" },
+        { anchor: "already-still-yet.md#ever-never", quote: "For *has ever*, use *already* `havem` with *sometimes* `har`, the [restrictor](restrictors.md) for some occasion you aren't naming: the change has come, on some unnamed occasion." },
+        { anchor: "already-still-yet.md#ever-never", quote: "`havem` with `hal` also works, and adds *so far*: by now it hasn't happened on any occasion, and it still might." },
       ],
       agentText: [
         { anchor: "already-still-yet.md#stage-of-change", says: "`/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped).", name: "already-change-has" },
@@ -154,7 +154,7 @@ export const grammar = {
       reject: [],
       members: {
         alreadyForNow: {
-          cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "`-r` holds only for now: it is likely to change back soon" }],
+          cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is not expected to change back, `-m` could change back, and `-r` holds only for now: it is likely to change back soon." }],
           accept: ["zazozon haver vowurol.", { text: "zalazun haver vudurul.", teach: true }],
           differ: [["zazozon haver vowurol.", "zazozon havel vowurol."], ["zazozon haver vowurol.", "zazozon hawur vowurol."]],
         },
@@ -210,7 +210,7 @@ export const grammar = {
       members: {
         notYetSure: {
           cite: [
-            { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is sure to come" },
+            { anchor: "already-still-yet.md#stage-of-change", quote: "On *not yet*, the scale reads as how firmly you expect the change instead: `-l` is sure to come, `-m` is expected, and `-r` may never come. [When you're not sure](knowing.md#when-unsure), use `-m`." },
           ],
           agentText: [
             { anchor: "already-still-yet.md#stage-of-change", says: "On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come." },
@@ -220,7 +220,7 @@ export const grammar = {
         },
         notYet: {
           cite: [
-            { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` is expected" },
+            { anchor: "already-still-yet.md#stage-of-change", quote: "On *not yet*, the scale reads as how firmly you expect the change instead: `-l` is sure to come, `-m` is expected, and `-r` may never come. [When you're not sure](knowing.md#when-unsure), use `-m`." },
           ],
           agentText: [
             { anchor: "already-still-yet.md#stage-of-change", says: "`/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come).", name: "stance-word-like" },
@@ -232,7 +232,7 @@ export const grammar = {
         },
         notYetMaybeNever: {
           cite: [
-            { anchor: "already-still-yet.md#stage-of-change", quote: "`-r` may never come" },
+            { anchor: "already-still-yet.md#stage-of-change", quote: "On *not yet*, the scale reads as how firmly you expect the change instead: `-l` is sure to come, `-m` is expected, and `-r` may never come. [When you're not sure](knowing.md#when-unsure), use `-m`." },
           ],
           agentText: [
             { anchor: "already-still-yet.md#stage-of-change", saidBy: "overlay.notYetSure.stance" },

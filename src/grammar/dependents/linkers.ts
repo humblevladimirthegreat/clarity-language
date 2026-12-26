@@ -96,7 +96,7 @@ export const grammar = {
         },
         { anchor: "sentence-linkers.md#past-a-period", quote: "A conversation can't open with *yes* or with *however*." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none." },
-        { anchor: "sentence-linkers.md#past-a-period", quote: "`yaol` before a goodbye still reads the sentence before it" },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "`yaol` before a goodbye still reads the sentence before it, so the reply in the example below agrees and leaves at once." },
         {
           anchor: "word-reach.md#past-the-period",
           quote: "The sentence before has no fallback either: with none there, a linker, a discourse hook, or a polar word can't open a sentence, and a short reply is not a sentence.",
@@ -167,7 +167,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "An `e` join such as `xel` can't start a sentence: the sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "With an `e` join, move the group to the front instead." },
-        { anchor: "list-verbs.md#list-verbs", quote: "`xaen` can't start a sentence, and neither can an `e` clause join such as `xen`" },
+        { anchor: "list-verbs.md#list-verbs", quote: "`xaen` can't start a sentence, and neither can an `e` clause join such as `xen`." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "An `e` join such as `xel` can't start a sentence, though." },
         { anchor: "scope-islands.md#clause-groups", quote: "An `e` join such as `xel` can't start a sentence, but it can take an island:" },
       ],

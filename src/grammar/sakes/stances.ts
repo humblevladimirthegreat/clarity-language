@@ -34,7 +34,7 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "That sentence says the singing *ought* to happen." },
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "A sake word with no `/b/` is about *your* sake, so advice for the other person's own good names them in a `bl-` word right after the sake word." },
         { anchor: "for-a-sake.md#whose-stake", quote: "A sake word with no `/b/` is about your sake." },
-        { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "prescription `the`, which says the act *ought* to serve this sake." },
+        { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "**Not the same job as:** prescription `the`, which says the act *ought* to serve this sake." },
       ],
       agentText: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} + ending (a prescription: you have the advice, not the act yet).", name: "advice-for-named" },
@@ -209,7 +209,7 @@ export const grammar = {
       status: "allowed",
       message: "prescription (the) goes on /th/ only: it is about an act, not a noun",
       messageAt: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
-      cite: [{ anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." }, { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "put a `/th/` word on the clause: sake root, mid-word `th`, **`e`**, then an ending." }],
+      cite: [{ anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." }, { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "When English puts *should* / *ought to* on doing something for a named sake (*Ahelan ought to sing; it's good for their health*), put a `/th/` word on the clause: sake root, mid-word `th`, **`e`**, then an ending." }],
       agentText: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", saidBy: "sake.stance.front#advice-for-named" },
         { anchor: "for-a-sake.md#attachment-sites", says: "`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on `/th/` only (it is about an act; a noun is not an act); what a noun is for → `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}." },

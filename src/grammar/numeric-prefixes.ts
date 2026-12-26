@@ -59,7 +59,7 @@ export const grammar = {
           { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
-      cite: [{ anchor: "numeric-derivation.md#numeric-derivation", quote: "The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word" }],
+      cite: [{ anchor: "numeric-derivation.md#numeric-derivation", quote: "The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word, and you can use that word in any role." }],
       agentText: [
         { anchor: "numeric-derivation.md#numeric-derivation", says: "Body = a free number minus its role letter and ending (`grawal` → `rawa`{data-form=form.numberMarker.plus+form.numberWord.exponentUp}); one role letter and one ending for the whole word; usable in any role.", name: "body-free-number" },
         { anchor: "numeric-derivation.md#numeric-derivation", says: "Ending as on any `x`{data-form=form.wordMark.compoundSeam} compound: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract sense, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume.", name: "ending-as-on" },
@@ -83,7 +83,7 @@ export const grammar = {
       noWord: true,
       cite: [
         { anchor: "numeric-derivation.md#numeric-derivation-page", quote: "The root comes last, as in every `x` compound, so the word is a kind of the root." },
-        { anchor: "numeric-derivation.md#numeric-derivation", quote: "Any content root (`V(CV)+`), or an ordinary [`x` compound](/compound-families#ordinary-compound-order), whose last root is the kind" },
+        { anchor: "numeric-derivation.md#numeric-derivation", quote: "**ROOT** | Any content root (`V(CV)+`), or an ordinary [`x` compound](/compound-families#ordinary-compound-order), whose last root is the kind |" },
       ],
       accept: ["zragexezuyol vayebel.", "zragexolamaxezuyol vayebel."],
       reject: ["zragemxal vayebel."],
@@ -275,7 +275,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#numeric-derivation", quote: "An `m` before the `x` makes the number approximate, as the ending `-m` does on a free number:" },
-        { anchor: "numeric-derivation.md#numeric-derivation", quote: "The letters between number and root: `x` the number is exact; `mx` approximately that number" },
+        { anchor: "numeric-derivation.md#numeric-derivation", quote: "**seam** | The letters between number and root: `x` the number is exact; `mx` approximately that number | the same `m` as `gragem` *about three*" },
       ],
       agentText: [
         { anchor: "numeric-derivation.md#numeric-derivation", says: "Seam: `x`{data-form=form.wordMark.compoundSeam} exact, `mx`{data-form=form.wordMark.approximateSeam} approximate (`dragemxezuyol`)." },
@@ -292,8 +292,8 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "Before a root, they say what the kind is, not how many there are." },
-        { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "essence / absolute / pure type of ROOT" },
-        { anchor: "numeric-derivation.md#hyperbole-sense", quote: "`rawa` alone, with no mantissa, is the essence" },
+        { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`+exROOT`** | essence / absolute / pure type of ROOT | `zrawaxolamal`: *essence of love* | `+e` = plus with no cap: nothing left to add" },
+        { anchor: "numeric-derivation.md#hyperbole-sense", quote: "`rawa` alone, with no mantissa, is the essence:" },
       ],
       agentText: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", says: "Digitless body + `x`{data-form=form.wordMark.compoundSeam} + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many.", name: "digitless-body-root" },
@@ -309,7 +309,7 @@ export const grammar = {
       slots: [{ family: ["x"], body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "grain", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "grain / seed / infinitesimal of ROOT" }],
+      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`+e-xROOT`** | grain / seed / infinitesimal of ROOT | `zrawuxolamal`: *grain of love* | `+e-` = that same plus, at the tiny end: a speck" }],
       agentText: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", saidBy: "numeric.body.infinity#essence-grain-void" },
         { anchor: "numeric-derivation.md#limit-polarity-stage", says: "Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.`" },
@@ -323,7 +323,7 @@ export const grammar = {
       slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "void", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "void of / absolute anti-ROOT" }],
+      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`-exROOT`** | void of / absolute anti-ROOT | `zruwaxevemul`: *void of fear* | `-e` = minus with no floor: none of the kind" }],
       agentText: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", saidBy: "numeric.body.infinity#essence-grain-void" },
       ],
@@ -336,7 +336,7 @@ export const grammar = {
       slots: [{ family: ["x"], body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "quasi", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "quasi-ROOT: the shape of ROOT without treating it as fully real (English `quasi-`)" }, { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", quote: "Spell that as `-e-xROOT`, which is `ruwu` and then `x` before the root. The word gives the kind's shape without fully claiming that the thing is that kind." }],
+      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`-e-xROOT`** | **quasi-ROOT**: the shape of ROOT without treating it as fully real (English **`quasi-`**); **`-e-1xROOT`** / **`-e-2xROOT`** = quasi-N | `zruwuxahuyayel`: *quasi-friend*; `zruwudoxewum`: *quasi-pair* | `-e-` = imaginary amount: the outline, not the ledger" }, { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", quote: "Spell that as `-e-xROOT`, which is `ruwu` and then `x` before the root. The word gives the kind's shape without fully claiming that the thing is that kind." }],
       agentText: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", saidBy: "numeric.body.infinity#essence-grain-void" },
         { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "`-e-xROOT` (spelled `ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown} + `x`{data-form=form.wordMark.compoundSeam}) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind.", name: "spelled-quasi-root" },
@@ -356,7 +356,7 @@ export const grammar = {
       slots: [{ family: ["x"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "origin", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "origin / prototype / onset-form of ROOT" }],
+      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`#e-xROOT`** | origin / prototype / onset-form of ROOT | `zrowuxolamal`: *love in its beginning form* | `#e-` = start-place: the first rung" }],
       agentText: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", saidBy: "numeric.body.infinity#essence-grain-void" },
         { anchor: "numeric-derivation.md#limit-polarity-stage", saidBy: "numeric.body.grain" },
@@ -370,7 +370,7 @@ export const grammar = {
       slots: [{ family: ["x"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
       reads: { class: "label", classKey: "xFamily:numeric", label: "telos", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "telos / culmination / final form of ROOT" }],
+      cite: [{ anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`#exROOT`** | telos / culmination / final form of ROOT | `zrowaxonom`: *story’s final form* | `#e` = last place: where the kind finishes" }],
       agentText: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", saidBy: "numeric.body.infinity#essence-grain-void" },
         { anchor: "numeric-derivation.md#limit-polarity-stage", says: "Spelled: marker `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} / `ro`{data-form=form.numberMarker.rank} + `wa`{data-form=form.numberWord.exponentUp} (far end) or `wu`{data-form=form.numberWord.exponentDown} (near end), as on a special value; marker alone: `ra`{data-form=form.numberMarker.plus} multi-, `ru`{data-form=form.numberMarker.minus} de-." },
@@ -386,7 +386,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", label: "poly", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
-        { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "poly- / multi-ROOT (unspecified >1)" },
+        { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`+xROOT`** | poly- / multi-ROOT (unspecified >1) | `zraxehaham`: *multi-faith* | `+` = more than one, how many unnamed" },
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "The last pair has no `wa` or `wu`." },
       ],
       agentText: [
@@ -403,7 +403,7 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", label: "de", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
-        { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "de- / un- / deficit-ROOT" },
+        { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`-xROOT`** | de- / un- / deficit-ROOT | `vruxonom`: *to de-tale* | `-` = take that structure away" },
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "The last pair has no `wa` or `wu`." },
       ],
       agentText: [
@@ -467,7 +467,7 @@ export const grammar = {
       slots: [{ family: ["x"], body: { markers: ["ra", "ru"], digit: { max: 0 }, plain: false } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: [{ anchor: "numeric-derivation.md#zero-exponent-derivation", quote: "they say the kind is wiped out, or leaves a residue, instead of naming an amount." }, { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", quote: "In Ageben the [zero × exponent](special-values.md#zero-exponent) bodies from free numbers do this before a root: they say the kind is wiped out, or leaves a residue, instead of naming an amount." }, { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", quote: "`+0eKxROOT` is the kind measured as zero at the 10ᴷ place, and `-0eKxROOT` is a residue of the kind, too small for the 10ᴷ place to show:" }],
+      cite: [{ anchor: "numeric-derivation.md#zero-exponent-derivation", quote: "In Ageben the [zero × exponent](special-values.md#zero-exponent) bodies from free numbers do this before a root: they say the kind is wiped out, or leaves a residue, instead of naming an amount." }, { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", quote: "In Ageben the [zero × exponent](special-values.md#zero-exponent) bodies from free numbers do this before a root: they say the kind is wiped out, or leaves a residue, instead of naming an amount." }, { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", quote: "`+0eKxROOT` is the kind measured as zero at the 10ᴷ place, and `-0eKxROOT` is a residue of the kind, too small for the 10ᴷ place to show:" }],
       agentText: [
         { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", says: "Zero × exponent body + `x`{data-form=form.wordMark.compoundSeam} + ROOT = the kind wiped out, or left as a residue, not an amount.", name: "zero-exponent-body" },
         { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", says: "Digitless bodies, marker `+0` wipe / `-0` residue, with scale `e`{data-form=form.writtenExponent.exponentUp} total, `e-`{data-form=form.writtenExponent.exponentDown} tiny end: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`).", name: "digitless-bodies-marker" },
@@ -530,9 +530,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#label-code-sense", quote: "Put the digit-string marker `_` before the `x`; its digits are the code." },
-        { anchor: "numeric-derivation.md#label-code-sense", quote: "With no digits after the marker, `_xROOT` is a thing that bears a code, with the code unnamed" },
-        { anchor: "numeric-derivation.md#label-code-sense", quote: "A label body may have fields, with `the` between them as in a free [code](/digit-strings#code-fields)" },
-        { anchor: "numeric-derivation.md#label-code-sense", quote: "The code may also have a decimal point, said `ye` as [in a free code](/digitless-exponents#exponents)" },
+        { anchor: "numeric-derivation.md#label-code-sense", quote: "With no digits after the marker, `_xROOT` is a thing that bears a code, with the code unnamed: `zrexubewal` is *a coded sample*, a sample as an ID." },
+        { anchor: "numeric-derivation.md#label-code-sense", quote: "A label body may have fields, with `the` between them as in a free [code](/digit-strings#code-fields): `zrebadothegexohahal`, with the body `_12,3`, is *house 12-3* as a coded kind." },
+        { anchor: "numeric-derivation.md#label-code-sense", quote: "The code may also have a decimal point, said `ye` as [in a free code](/digitless-exponents#exponents): `zrebamobayenaxarowel`, with `_101.9`, is *station 101.9*, a station named by its frequency." },
       ],
       agentText: [
         { anchor: "numeric-derivation.md#label-code-sense", says: "`_NxROOT` = item #N: the body reads as a free label (digits = a name, not a count), and the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12.", name: "item-n-body" },
@@ -832,8 +832,8 @@ export const grammar = {
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [
-        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "A rank past the ninth takes more digits, said one after another as in a free rank" },
-        { anchor: "numeric-derivation.md#longer-part-count", quote: "A body of a thousand or more is said in groups" },
+        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*." },
+        { anchor: "numeric-derivation.md#longer-part-count", quote: "A body of a thousand or more is said in groups, with `the` where English writes the comma, and each group after the first has three digits." },
       ],
       accept: ["zrobathemomomoxobewom vayebel.", { text: "zalazun drobathemomomoxobewom varuyol.", teach: true }, { text: "zalazun drobathemomomoxobeval vayebel.", teach: true }],
       reject: [],

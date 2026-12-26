@@ -129,7 +129,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." },
-        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "So the word after `blual` names its range, and the *every* phrase covers what comes after it, as `zual` does" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "So the word after `blual` names its range, and the *every* phrase covers what comes after it, as `zual` does:" },
         { anchor: "join-relations.md#join-relations", quote: "The list means what it means in a role, so `zazozon han blalazun blual vowurol` is *Azozon walks with everyone but Alazun*." },
         { anchor: "universals-domains.md#universals-domains-generics", quote: "You know `zual` from [joins](/joins#everything-ua): on its own it's *everything* or *everyone*, and one item before it is the one thing left out." },
         { anchor: "universals-domains.md#not-every", quote: "Use closed `zual` plus kind when the claim allows no exceptions, and open `zuam` plus kind when you leave the exceptions open." },
@@ -365,7 +365,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "Repeating the same join word keeps the list flat, as in the three clauses above." },
         { anchor: "joins.md#clause-joins", quote: "A different join word closes everything before it as one group." },
         { anchor: "joins.md#clause-joins", quote: "As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left." },
-        { anchor: "list-verbs.md#list-verbs", quote: "`/x/` forms connect clauses and keep one speech act" },
+        { anchor: "list-verbs.md#list-verbs", quote: "The `/x/` forms connect clauses and keep one speech act." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause." },
         { anchor: "list-structure.md#fence-nesting", quote: "Only the join word's place differs: between its clauses, not after them ([clause joins](/joins#clause-joins))." },
         { anchor: "set-joins.md#named-phrase-n", quote: "Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*" },
@@ -423,7 +423,6 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#clause-joins", quote: "A join word with no clause before it stands for a clause of its own: `xal.` *nothing happened*, `xar` *something happened*, `xur` *something else happened*, `xual` *everything happened*." },
         { anchor: "joins.md#clause-joins", quote: "That join word can also be one item of a clause list:" },
-        { anchor: "joins.md#clause-joins", quote: "A join word with no clause before it stands for a clause of its own" },
       ],
       agentText: [
         { anchor: "joins.md#clause-joins", says: "A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table)." },

@@ -22,7 +22,7 @@ export const grammar = {
           anchor: "stand-in-vowels.md#stand-in",
           quote: "In every other case, an inner sentence with no `/z/` word [says nothing about who does it](/no-subject#no-subject), like any sentence: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/`.",
         },
-        { anchor: "cause.md#make", quote: "*Ask* or *tell someone to* is *tell* with a *to* [stand-in](stand-in-vowels.md#stand-in): `dorl`, the word that holds a place for the instruction in the next sentence." },
+        { anchor: "cause.md#make", quote: "**Compare with:** *Ask* or *tell someone to* is *tell* with a *to* [stand-in](stand-in-vowels.md#stand-in): `dorl`, the word that holds a place for the instruction in the next sentence." },
       ],
       agentText: [
         { anchor: "cause.md#make", says: "*Ask* / *tell someone to* ≠ *make*: tell + a *to* stand-in (`zazozon vezuyol balazun dorl vezuyol.` = Azozon tells Alazun to speak)." },

@@ -282,7 +282,7 @@ export const grammar = {
       status: "closed",
       decision: "D-33",
       advice: "Write `gorel` (or `gorem` for basically the same).",
-      cite: { anchor: "predication.md#identity", quote: "Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`)" },
+      cite: { anchor: "predication.md#identity", quote: "Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`), then the other label as an [extra noun](clause.md#extra-nouns) on `bl-`." },
       accept: [],
       reject: [],
       differ: [

@@ -30,10 +30,10 @@ export const grammar = {
       prefer: { realize: "itemOrder" },
       status: "allowed",
       cite: [
-        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "a word before a verb belongs to that verb." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A verb's [head side](/joins#right-close) is before it, so one rule places every word: a word before a verb belongs to that verb." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An `/h/`, `/d/`, or `/b/` word, or a hook with its `/b/`, between two joined verbs belongs to the verb after it." },
         // A stance word or intention adverb among the items leaves them for the clause (verb-items.ts `liftClaimWords`).
-        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Two kinds of word are never item words, wherever they sit" },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Two kinds of word are never item words, wherever they sit: a [stance](/clause#stance-th) `/th/` word, which says how you stand toward the whole claim, and an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word that is also about the whole claim." },
       ],
       agentText: [
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", says: "Items: an item = a verb + its words and ends at its verb; a word before a verb belongs to that verb (a verb's head side is before it, joins#right-close); an `/h/`, `/d/` or `/b/` word, or a hook with its `/b/`, between two joined verbs → the verb after it (`zazozon vowurol dahelan vayebel val.` = walks, and sees Ahelan; `vowurol hadurom veruvol val` = hastily is on run).", name: "items-item-verb" },
@@ -114,7 +114,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Words that every verb shares go in one of two places: after the join, or before the subject." },
-        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it" },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it." },
       ],
       agentText: [
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", says: "SHARED (every verb takes it; the words that could go with one verb, list-structure#a-word-for-the-whole-list) = after the join (`/d/` object, recipient `/b/`, `/h/` adverb: `zazozon vugudol vozedal val dabedal.`; the join counts as the verb, so a recipient right after it is in its usual place) or before the subject (scene-setting words; a shared object when the verbs should come last: `dabedal zazozon vugudol vozedal val.`)." },
@@ -243,7 +243,7 @@ export const grammar = {
         { anchor: "rank-joins.md#rank-single-standalone", quote: "In these tables, `-n` makes a fixed phrase on `o` and `oe`, and `-r` goes on `o`." },
         { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },
         { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`-r` goes on a one-vowel join ([endings on a join](/joins#join-endings)). The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*" },
-        { anchor: "join-limits.md#constraints", quote: "`-r` goes on a one-vowel join only. The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*" },
+        { anchor: "join-limits.md#constraints", quote: "`-r` goes on a one-vowel join only. The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?* ([table above](#allowed-joins-by-pos))." },
       ],
       agentText: [
         { anchor: "joins.md#unspecified-member-r-phrase", says: "*Endings on a join* box (#join-endings), the ending traits on a join: pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the claim exact and the list complete (`zazozon zalazun zal` both and nobody else, `zazozon zalazun zel` one of the two and nobody else); open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = exactness or completeness dropped, *(and possibly more)*, the one to say when unsure (`zom` mainly X; standalone `zam` nothing, as far as I know); displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = one unnamed member, one-vowel joins only, `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} a group; designated `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the join as one fixed unit; exception: plain `zem` *optional*.", name: "endings-on-join" },
@@ -331,7 +331,7 @@ export const grammar = {
       slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
-      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words" },
+      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds." },
       accept: [{ text: "zazozon vowurol thahum blerulal thul.", teach: true }, { text: "zazozon vowurol thul.", teach: true }],
       reject: [],
     },
@@ -378,9 +378,9 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: [
-        { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "put a `/th/` join with no stance words before it" },
+        { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "When English would say how to take a claim without naming any grounds (*at face value*, *no judgment*, *all things considered*), put a `/th/` join with no stance words before it." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A standalone stance join is optional." },
-        { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A standalone stance join is optional" },
+        { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A standalone stance join is optional." },
       ],
       agentText: [
         { anchor: "verb-and-stance-joins.md#stance-joins", says: "A standalone stance join is optional: unsure which one fits → leave it out; vowel known, ending unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zazozon vowurol thum.`)." },
@@ -398,7 +398,7 @@ export const grammar = {
       reads: { class: "frame:polarity", family: "polarity", reach: "clause", classKey: "joinSeries:not:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
-      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "`thul` says outright that you give none" },
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "`thul` says outright that you give none: after `zazozon vowurol thul.` the listener shouldn't read a cause, a likelihood or a value into *Azozon walks*." },
       agentText: [
         { anchor: "verb-and-stance-joins.md#stance-joins", says: "No stance word = your stance is unsaid and the listener may guess one; `thul` says outright that you give none (no cause, likelihood or value to read into the claim); a *no chance* stance number is a stance that the claim is false." },
       ],

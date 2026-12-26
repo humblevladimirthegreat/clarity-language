@@ -47,12 +47,12 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
-        { anchor: "knowing.md#ending-traits", quote: "On an ordinary content word such as `azozol` or `azozom`, `-l`, `-m` and `-n` pick which reading of the root the lexicon gives" },
-        { anchor: "phonology.md#word-edges", quote: "ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable." },
+        { anchor: "knowing.md#ending-traits", quote: "On an ordinary content word such as `azozol` or `azozom`, `-l`, `-m` and `-n` pick which reading of the root the lexicon gives, and that choice isn't one of the four traits." },
+        { anchor: "phonology.md#word-edges", quote: "A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable." },
         { anchor: "word-endings.md#named-n-beginner", quote: "On a content word the ending picks which reading of the root the lexicon gives: `-l` the concrete sense, `-m` the published abstract sense, and `-n` a name." },
-        { anchor: "phonotactics.md#phonotactics", quote: "Every content word you met in Beginner had a role letter, a root, and one of the endings `-l` / `-m` / `-n` / `-r`" },
+        { anchor: "phonotactics.md#phonotactics", quote: "Every content word you met in Beginner had a role letter, a root, and one of the endings `-l` / `-m` / `-n` / `-r`: `zazozon` is `z` + `azozo` + `-n`." },
         { anchor: "proper-names.md#countries-traditions", quote: "So `-l` gives the symbol and `-m` belonging to its people, and `-n` and `-ln` stay the usual name endings:" },
-        { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag*" },
+        { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." },
         { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "A content word or a stand-in ends in one of a short list of endings, so you can hear where it stops even when a song removes the pauses of speech." },
       ],
       agentText: [
@@ -377,7 +377,7 @@ export const grammar = {
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "word-endings.md#greeting", quote: "Write it exactly as the citation, with no first letter added." },
         { anchor: "word-endings.md#greeting", quote: "**Compare with:** in a list or a heading, the same citation has no period, and there it isn't a greeting or a goodbye." },
-        { anchor: "word-endings.md#citation-forms", quote: "your own name said as a hello or a goodbye, is the named citation followed by a period (`SELFn.`)." },
+        { anchor: "word-endings.md#citation-forms", quote: "A [greeting](#greeting), your own name said as a hello or a goodbye, is the named citation followed by a period (`SELFn.`)." },
       ],
       agentText: [
         { anchor: "word-endings.md#greeting", says: "greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`.", name: "greeting-simple-goodbye" },

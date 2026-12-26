@@ -18,7 +18,7 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
         { anchor: "relations.md#likeness", quote: "The event or thing itself is real, and the `bl-` word only names what you compare it to." },
-        { anchor: "relations.md#likeness", quote: "With `gewem` and no verb, the sentence says what Azozon is like" },
+        { anchor: "relations.md#likeness", quote: "With `gewem` and no verb, the sentence says what Azozon is like, where the first example said how Azozon walks:" },
         { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
         { anchor: "relations.md#likeness", quote: "With `gewem` in the same place, the dog resembles a house and no quality is named:" },
         { anchor: "relations.md#exactly-like", quote: "The model still sits in a `bl-` word right after the likeness word, and the event or thing is still real." },

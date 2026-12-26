@@ -100,7 +100,7 @@ export const grammar = {
         { anchor: "resume-sense.md#how-english-approximates-r", quote: "Every other closed root resumes with `-r` like any content root, so `thoher` after `thohem` is the same condition again:" },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "To recast it, change only the first letter to the new role letter, and keep the whole stem and `-r`." },
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "A resume reaches a word of another kind only when no word of its own kind has the stem." },
-        { anchor: "proper-names.md#multipart-names", quote: "A resume repeats the given name’s stem, so `zalor` points back to Alon Olowon" },
+        { anchor: "proper-names.md#multipart-names", quote: "A resume repeats the given name’s stem, so `zalor` points back to Alon Olowon, and you can drop the family name once the person is known." },
         { anchor: "resume-sense.md#resume-sense", quote: "The two words share one whole stem, and you write a resume from the stem, so plain `-r` means the most recent word with that stem, whichever sense it had." },
         { anchor: "resume-sense.md#resume-sense", quote: "When both senses are in the conversation, you can pin the one you mean: `-rl` resumes the concrete sense and `-rm` the abstract sense." },
         { anchor: "collectives.md#reciprocal", quote: "`zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` means Azozon again." },

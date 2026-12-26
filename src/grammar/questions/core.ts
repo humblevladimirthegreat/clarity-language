@@ -53,7 +53,7 @@ export const grammar = {
         { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "One item names the kind you ask within, and several items are the ones you ask among." },
         { anchor: "questions.md#question", quote: "When the body names every person and action, the reply you're asking for is *yes* or *no*." },
         { anchor: "questions.md#question", quote: "A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *nothing happened*, still asks for *yes* or *no*. It doesn't ask *who*." },
-        { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "*who* / *which* still uses join `-r` ([fill-ask](/questions#fill-ask-r)). There the join is a blank for the listener to fill, and here it names the item and asks only for *yes* or *no*." },
+        { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "**Compare with:** *who* / *which* still uses join `-r` ([fill-ask](/questions#fill-ask-r)). There the join is a blank for the listener to fill, and here it names the item and asks only for *yes* or *no*." },
       ],
       agentText: [
         { anchor: "questions.md#question", says: "Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*." },
@@ -268,7 +268,7 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "A join `-r` in a reply is not a blank." },
         { anchor: "questions.md#fill-ask", quote: "As in any statement, it stands for one you aren't naming, so in `yel zar vowurol. zar.` the reply is *Someone.*" },
         { anchor: "questions.md#fill-all", quote: "A blank can also stay where its word sits in a statement, after a known word: `yel zazozon dar vayebel.` asks *What does Azozon see?*, as `yel dar zazozon vayebel.` does." },
-        { anchor: "questions.md#fill-all", quote: "the answer lists them with a join" },
+        { anchor: "questions.md#fill-all", quote: "To ask for several members of one role (*who all?*), put [`-x`](joins.md#unspecified-member-r-phrase) after the blank, and the answer lists them with a join." },
       ],
       agentText: [
         { anchor: "questions.md#fill-ask", says: "A join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in a reply is not a blank but *someone* / *something*, as in any statement (`yel zar vowurol. zar.` = *Who walks?* *Someone.*)." },

@@ -55,25 +55,24 @@ export const grammar = {
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Only the stance right after `uom` is what the event goes against." },
         {
           anchor: "contrary-to.md#contrary-to-stance",
-          quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first",
+          quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first, as with `thomam` here:",
         },
-        { anchor: "contrary-to.md#contrary-to-stance", quote: "it still says what it says about the claim, and the event still goes against the stance after `uom`." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Any other comment of yours on the whole claim works the same way beside the pair, such as a channel, a [speaker attitude](/feelings#speaker-attitude), or a sake word on the clause: it still says what it says about the claim, and the event still goes against the stance after `uom`." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not happen." },
         { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: it is not something the event could go against." },
         { anchor: "contrary-to.md#channel-zone", quote: "The three channels that take grounds, CLUES `theyom`, PATTERN `thubom` and DEDUCED `thanam`, keep them after `uom`." },
-        { anchor: "contrary-to.md#channel-zone", quote: "Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on" },
+        { anchor: "contrary-to.md#channel-zone", quote: "Put `blarl` right after the channel, and the next sentence is the fact your expectation rested on, as in an [evidence clause](/evidentiality#evidence-clause):" },
         { anchor: "contrary-to.md#channel-zone", quote: "No other stance after `uom` takes `blarl`." },
         { anchor: "contrary-to.md#contrary-to-say", quote: "Put `uom` right before the say word for that rule or refusal." },
         {
           anchor: "contrary-to.md#contrary-to-say",
           quote: "A yes only lifts a restriction, so no say word with answer `a` follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`).",
         },
-        { anchor: "contrary-to.md#channel-zone", quote: "and the channel then says nothing about how you know the claim" },
-        { anchor: "contrary-to.md#channel-zone", quote: "A channel after `uom` keeps its [source](/evidentiality#source) too, as it does without `uom`" },
-        { anchor: "dated-channel.md#counting-from-now", quote: "an offset or a date still dates the event, and the channel's own sign rule still holds" },
+        { anchor: "contrary-to.md#channel-zone", quote: "A channel after `uom` keeps its [source](/evidentiality#source) too, as it does without `uom`: a `bl-` noun right after the channel says who or what led you to expect otherwise." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "After `uom` and a channel or PLAN ([contrary to a channel](/contrary-to#channel-zone)), an offset or a date still dates the event, and the channel's own sign rule still holds:" },
       ],
       agentText: [
         { anchor: "contrary-to.md#contrary-to-stance", says: "hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → `uom` + that word = one unit, about just that word: it says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan.", name: "hook-contrary-to" },
@@ -264,7 +263,7 @@ export const grammar = {
       predicate: "enforceDirectiveRemarks",
       status: "allowed",
       message: "a command, request or prohibition is not news, so MIRATIVE has nothing to overturn on it",
-      cite: [{ anchor: "mirative.md#mirative", quote: "an order is not news, so it cannot run against what you expected." }],
+      cite: [{ anchor: "mirative.md#mirative", quote: "And leave it off a [command, request, or prohibition](/speech-moves#speech-act-beginner): an order is not news, so it cannot run against what you expected." }],
       agentText: [
         { anchor: "mirative.md#mirative", saidBy: "overlay.mirative.stance#never-comparison-bar" },
       ],
@@ -277,14 +276,14 @@ export const grammar = {
       family: "contrary",
       anchor: "contrary-to.md#contrary-to-stance",
       traits: { reach: "operand", order: "none", layer: "remark", owner: "view" },
-      layerCite: { anchor: "contrary-to.md#contrary-to-stance", quote: "In a question, `uom` and its stance stay yours and outside what is asked" },
+      layerCite: { anchor: "contrary-to.md#contrary-to-stance", quote: "In a question, `uom` and its stance stay yours and outside what is asked, as a [speaker attitude](/feelings#speaker-attitude) does." },
       // `uom` and the stance or intention word right after it are one frame (the operand), so a stance or intention
       // elsewhere in the clause is a frame of its own and commutes with it (scope-profiles.ts, rule `operand`).
       operand: {
         families: ["stance", "intention"],
         cite: {
           anchor: "contrary-to.md#contrary-to-stance",
-          quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first",
+          quote: "A stance anywhere else in the clause, MAY or a plan alike, still applies to the claim on its own, so neither it nor the `uom` pair covers the other, whichever comes first, as with `thomam` here:",
         },
       },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["ability", "phase", "residue", "occasion"] }],

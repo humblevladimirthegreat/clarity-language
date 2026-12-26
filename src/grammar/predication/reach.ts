@@ -263,7 +263,7 @@ export const grammar = {
       cite: [
         { anchor: "label-seams.md#reach-relative", quote: "On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `gwezeduyol blalazun` is *is a teacher to Alazun*." },
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
-        { anchor: "role-parts.md#reach", quote: "with pair reach `e` on `/ɡ/` the party goes in a `bl-` word:" },
+        { anchor: "role-parts.md#reach", quote: "Each one reads as it does in the `th` seam, and each pair as in [stacked reach](/label-seams#reach-stacks): `zwazeduyol` is *a teacher type*, `gwuozeduyol` *is not acting as a teacher here*, and with pair reach `e` on `/ɡ/` the party goes in a `bl-` word:" },
       ],
       agentText: [
         { anchor: "role-parts.md#reach", saidBy: "role.scope.open" },
@@ -300,7 +300,7 @@ export const grammar = {
       summary: "toward the role oe",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
-      cite: [{ anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." }, { anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`" }],
+      cite: [{ anchor: "label-seams.md#reach-stacks", quote: "On a role compound the same pairs go after `w`, as the single vowels do." }],
       agentText: [
         { anchor: "label-seams.md#reach-stacks", says: "On a role compound the same pairs go after `w`{data-form=form.wordMark.roleMarker} (`gwoezeduyol` = is becoming a teacher)." },
       ],

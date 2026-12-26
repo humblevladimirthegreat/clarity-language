@@ -231,7 +231,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#as-of", quote: "(cue: same root as `enal` *ledger*: a ledger holds the dated line) Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#as-of", quote: "A bare person as the snapshot is odd, because a person is not a moment: `zazozon henam blalazun vehohel.` leaves open which moment of Alazun's is meant." },
       ],
       agentText: [
@@ -248,7 +248,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#as-of", quote: "(cue: same root as `enal` *ledger*: a ledger holds the dated line) Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
       ],
       accept: ["zalazun dohahal gunom bl_#22,7 vudurul.", { text: "zazozon dohahal gunom bl_#23,7 vayebel.", teach: true }],
@@ -261,7 +261,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#as-of", quote: "(cue: same root as `enal` *ledger*: a ledger holds the dated line) Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
       ],
       accept: ["zalazun wunom b_#22,7 gamahum vudurul.", { text: "zazozon zalazun zol wunom b_#23,7 gamahum.", teach: true }],
@@ -275,7 +275,7 @@ export const grammar = {
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
-        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#as-of", quote: "(cue: same root as `enal` *ledger*: a ledger holds the dated line) Use **`hunom`** when the moment is only a placeholder you are not claiming." },
         { anchor: "as-of.md#stance-as-of", quote: "To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`." },
       ],
       agentText: [

@@ -25,7 +25,7 @@ export const grammar = {
       cite: [
         { anchor: "knowing.md#follow-up-endings-may", quote: "There are three follow-ups, on `-l`, `-m` and `-r`." },
         { anchor: "knowing.md#follow-up-endings-may", quote: "MAY goes on a yes/no question too, a sentence that starts with `yel`." },
-        { anchor: "evidentiality.md#evidence-clause", quote: "[MAY](/knowing#may) is different. It is part of the claim, so it keeps [text order](/clause#which-covers-which), where the earlier word covers the later." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "That's why it is never under your feeling, your surprise, a sake or a cause: with an [attitude](feelings.md#speaker-attitude), a word of surprise, a [sake](for-a-sake.md#whose-stake) on the clause (a sake word, or a feeling word for someone's sake), or a cause or condition anywhere in the sentence, the channel still says how you know the whole claim. [MAY](/knowing#may) is different. It is part of the claim, so it keeps [text order](/clause#which-covers-which), where the earlier word covers the later." },
       ],
       agentText: [
         { anchor: "knowing.md#follow-up-endings-may", says: "ending on MAY = follow-up on the guess.", name: "ending-on-may" },
@@ -89,7 +89,7 @@ export const grammar = {
       message: "a command, request or prohibition is not a claim, so MAY has no reading on it",
       cite: [
         { anchor: "knowing.md#may", quote: "MAY goes only on a claim, a sentence that says how things are or could be." },
-        { anchor: "knowing.md#may", quote: "so it isn't a claim, and MAY has no meaning there" },
+        { anchor: "knowing.md#may", quote: "A [command, request, or prohibition](/speech-moves#speech-act-beginner) tells someone what to do or not to do, so it isn't a claim, and MAY has no meaning there." },
       ],
       agentText: [
         { anchor: "knowing.md#may", says: "Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`)." },
@@ -115,7 +115,7 @@ export const grammar = {
       ],
       cite: [
         { anchor: "fault.md#fault", quote: "Right before the hinge, MAY hedges only the link: the reason and any fault." },
-        { anchor: "solver.md#because-fault-and-contrary-to", quote: "`holds(Out)` and `holds(Cond)` stay claimed" },
+        { anchor: "solver.md#because-fault-and-contrary-to", quote: "With MAY right before a *because* hinge, `holds(Out)` and `holds(Cond)` stay claimed; a gate `{ maybe(Id) } :- on(Id).` takes the link and its `fault` / `share` marker." },
       ],
     },
     {
@@ -132,7 +132,7 @@ export const grammar = {
         { head: "holds(Cond)", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
         { head: "holds(cause(Cond, Out))", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "solver.md#because-fault-and-contrary-to", quote: "MAY earlier in the clause covers the whole" },
+      cite: { anchor: "solver.md#because-fault-and-contrary-to", quote: "MAY earlier in the clause covers the whole: the same gate takes the outcome, the condition, the link and the marker, and each but the marker is also claimed as `may(..)`." },
     },
     {
       // Row 59: MAY right before `thezem` (marked `values.reach: "expectation"` when the reading copies its scope) hedges

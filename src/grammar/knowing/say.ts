@@ -266,7 +266,7 @@ export const grammar = {
       family: "say",
       anchor: "permission-consent.md#say-words",
       traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
-      orderCite: { anchor: "permission-consent.md#say-words", quote: "the earlier of the two words covers the later" },
+      orderCite: { anchor: "permission-consent.md#say-words", quote: "When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the earlier of the two words covers the later ([which word covers which](/clause#which-covers-which))." },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "sake", "intention", "ability", "occasion"] }],
       forms: [{ key: "wordFamily:say", reach: "clause", anchor: "permission-consent.md#say-words", note: "Covers the whole clause. Fixed by word shape: reach, whose say (`party`), answer, ending are `values` (`permission-consent.md#say-reach`)" }],
       boundaryColumn: "outerFrames",

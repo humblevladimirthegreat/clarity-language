@@ -362,8 +362,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "Only a [goodbye](word-endings.md#greeting) stops it." },
         { anchor: "pronouns.md#role-pointers", quote: "Quoted words are kept apart: a pointer inside a quote finds only a sentence the quote holds, and one outside it never finds a sentence inside it." },
         { anchor: "pronouns.md#role-pointers", quote: "Only sentences count, not nouns that name an event: a storm named as a noun gives a pointer no doer to find." },
-        { anchor: "spans-as-words.md#span-noun", quote: "a pointer outside never reaches a word inside one." },
-        { anchor: "spans-as-words.md#span-noun", quote: "a pointer outside never reaches a word inside one" },
+        { anchor: "spans-as-words.md#span-noun", quote: "A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one." },
         { anchor: "topic.md#topic-resets", quote: "A role pointer such as `zwuder` names someone by the part they played in an earlier event, and a topic change doesn't stop it." },
       ],
       agentText: [
@@ -464,7 +463,7 @@ export const grammar = {
       note: "A new-one pointer copies a kind, and an unsaid filler has none.",
       advice: "Write the noun out (`dugedel`).",
       message: "a new one (-l) needs a filler to copy the kind of; an unsaid pointer (u) has none",
-      cite: [{ anchor: "pronouns.md#a-new-one", quote: "It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*." }, { anchor: "pronouns.md#a-new-one", quote: "no reading with `u`" }],
+      cite: [{ anchor: "pronouns.md#a-new-one", quote: "It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*." }],
       agentText: [
         { anchor: "pronouns.md#a-new-one", saidBy: "pointer.new#vowels-and-every" },
       ],
@@ -500,7 +499,7 @@ export const grammar = {
       note: "A share is a part of an event, so it cannot be the very event it describes.",
       advice: "Use pointer vowel `e`, `a` or `u` (`zwuzem`).",
       message: "a share (-m) never takes the self vowel (o): it would name a part in the very event being described",
-      cite: [{ anchor: "pronouns.md#share", quote: "`o` has no reading with `-m`, because a share can't be part of the very event being described." }, { anchor: "pronouns.md#share", quote: "`o` has no reading with `-m`" }],
+      cite: [{ anchor: "pronouns.md#share", quote: "`o` has no reading with `-m`, because a share can't be part of the very event being described." }],
       agentText: [
         { anchor: "pronouns.md#share", saidBy: "pointer.share#vowels-as-before" },
       ],

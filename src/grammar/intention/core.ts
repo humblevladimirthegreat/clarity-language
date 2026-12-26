@@ -16,7 +16,7 @@ export const grammar = {
       // (`intention × intention`).
       textCites: [
         { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "ability"] },
-        { cites: [{ anchor: "intention.md#plan", quote: "Next to another word about the whole sentence, the earlier of the two covers the later" }], with: ["intention"] },
+        { cites: [{ anchor: "intention.md#plan", quote: "Next to another word about the whole sentence, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which))." }], with: ["intention"] },
       ],
       members: [{ id: "aim", keys: ["overlay:want:stance", "overlay:plan:stance", "overlay:decision:stance"], claims: false, anchor: "evidentiality.md#carry-forward" }],
       // The four forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.

@@ -19,7 +19,7 @@ export const grammar = {
       prefer: { preferSlot: "standInClause", realize: "standInWords" },
       status: "allowed",
       cite: [
-        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
       ],
       accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, "zazozon vowurol thahum blarl zalazun veruvol."],
@@ -36,7 +36,7 @@ export const grammar = {
       prefer: { realize: "standInLeaf" },
       status: "allowed",
       cite: [
-        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "The clause can also be the next sentence: a period closes the main sentence right after the stand-in, and the sentence after the rest fills the stand-in's role." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "A stand-in with no hinge works the same way: in `zazozon vezuyol balazun darl. zodozel veruvol.`, the next sentence, *the dog runs*, is what Azozon tells Alazun." },
@@ -63,7 +63,7 @@ export const grammar = {
       reads: { class: "link", classKey: "ending:standInLocked", classNote: "Stand-in for the dependent that follows" },
       status: "allowed",
       cite: [
-        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
       ],
       accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, "zazozon vowurol thahum blarl zalazun veruvol."],
@@ -79,7 +79,7 @@ export const grammar = {
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [
-        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
       ],
       agentText: [
@@ -96,7 +96,7 @@ export const grammar = {
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [
-        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },
         { anchor: "dependents.md#beginner-pick-one", quote: "*Whether* leaves a yes-or-no open, so the stand-in takes **`e`**; `darl` would be *sees that Azozon runs*." },
       ],
@@ -122,7 +122,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "slot:dependent", classNote: "`Clause.dependent`: a nested reading in the stand-in's term" },
       status: "allowed",
       cite: [
-        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." },
         { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun." },
         { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." },

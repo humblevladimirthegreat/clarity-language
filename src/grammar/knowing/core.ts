@@ -149,7 +149,6 @@ export const grammar = {
         },
         { anchor: "dated-channel.md#counting-from-now", quote: "A date is not counted from now, so it has no sign, and the sign rules above do not apply to it." },
         { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do LIVE, MEMORY and PLAN." },
-        { anchor: "dated-channel.md#counting-from-now", quote: "an offset may not go against the word's own time, and zero has no sign" },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
         { anchor: "evidentiality.md#evidentiality", quote: "LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
       ],
@@ -187,8 +186,8 @@ export const grammar = {
       decision: "D-10",
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "The time of LIVE `thugem` is now, so an offset of either sign goes against it, and only zero fits." },
-        { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.`" },
-        { anchor: "dated-channel.md#counting-from-now", quote: "After LIVE `thugem` the date is today's, since the scene is in view now" },
+        { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.` On MEMORY the event is in the part of that hour or day that has already passed, and on PLAN in the part still to come:" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "After LIVE `thugem` the date is today's, since the scene is in view now: `zazozon thugem bl_#22,7 vowurol.` is *I see Azozon walk, today, 22 July.*" },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
         { anchor: "evidentiality.md#evidentiality", quote: "LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
       ],
@@ -222,7 +221,7 @@ export const grammar = {
           anchor: "dated-channel.md#counting-from-now",
           quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
         },
-        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.*" },
       ],
       agentText: [
         { anchor: "dated-channel.md#counting-from-now", saidBy: "channelOffsetSign#sign-per-channel" },
@@ -249,23 +248,23 @@ export const grammar = {
       advice: "Put the word where it has a job: an offset on a channel beside the stance word (`zazozon thomam thebam blugorum grugel vowurol.`), a date on a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`), someone else's view, want or plan in a holder (`zazozon theyomazozon thogem vowurol.`), a noun in a role of its own (`zazozon helam dodozel grazal vayebel.`).",
       message: "a /b/ right after a stance word or an /h/ word holds only what that word has a job for",
       cite: [
-        { anchor: "dated-channel.md#counting-from-now", quote: "An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge in a clause that allows one, as described above; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge in a clause that allows one, as described above; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it. [RESIDUE](/residue-and-former#residue) and [FORMER](/residue-and-former#former-climate) do not locate time, and [MAY](/knowing#may) names no channel." },
         { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it." },
-        { anchor: "dated-channel.md#counting-from-now", quote: "To date a MAY claim, put the offset on a channel word beside it" },
-        { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "To date a MAY claim, put the offset on a channel word beside it, as in `zazozon thomam thebam blugorum grugel vowurol.` *I hear Azozon may have walked three hours ago.*" },
+        { anchor: "dated-channel.md#dated-channel-sitting", quote: "English counts time from now (*three hours ago*, *in three hours*); in Ageben you put that amount of time right after the word that says how you know, so a dated claim always says how you know it." },
         { anchor: "evidentiality.md#forecast", quote: "Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION." },
         { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know." },
-        { anchor: "for-a-sake.md#whose-stake", quote: "so a time measure such as *three hours ago*, or a date, isn't a sentence there" },
-        { anchor: "permission-consent.md#permission", quote: "so a time measure such as *three hours ago*, or a date, isn't a sentence after a say word" },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "so it isn't a sentence right after one of these hinges, `thahum` included" },
-        { anchor: "dependents.md#hinges", quote: "so a time measure such as *three hours ago*, or a date, isn't a sentence there" },
-        { anchor: "dependents.md#so-that", quote: "or a date, isn't a sentence after `thovam`" },
+        { anchor: "for-a-sake.md#whose-stake", quote: "The `/b/` after a sake word names whose stake it is, not when the act happens, so a time measure such as *three hours ago*, or a date, isn't a sentence there." },
+        { anchor: "permission-consent.md#permission", quote: "That `bl-` word is who says it, not when, so a time measure such as *three hours ago*, or a date, isn't a sentence after a say word." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A time measure such as *three hours ago*, or a date, isn't a condition either, so it isn't a sentence right after one of these hinges, `thahum` included." },
+        { anchor: "dependents.md#hinges", quote: "The noun is the obstacle, an act or a thing, so a time measure such as *three hours ago*, or a date, isn't a sentence there." },
+        { anchor: "dependents.md#so-that", quote: "The outcome is an event, so a time measure such as *three hours later*, or a date, isn't a sentence after `thovam`." },
         { anchor: "feelings.md#speaker-attitude", quote: "Nothing goes in `/b/` right after an attitude, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence." },
-        { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "The example below hosts one on a word that says how you know something, there *from memory*. In that place the number is a time offset with no amount claimed:" },
+        { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "The example below hosts one on a word that says how you know something, there *from memory*. In that place the number is a time offset with no amount claimed: the positive marker `ra` gives **`blral`** *later*, and the negative marker `ru` gives **`blrul`** *earlier*." },
         { anchor: "dated-channel.md#now", quote: "Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event is no time away from that moment." },
-        { anchor: "dated-channel.md#counting-from-now", quote: "After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel" },
-        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead" },
-        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel: `zazozon thomam bl_#22,7 vowurol.` is *Azozon may walk on 22 July.*" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead, as in `zazozon vowurol harum bl_#22,7.` *Azozon walks until 22 July.*" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.*" },
         { anchor: "dated-channel.md#counting-from-now", quote: "Nothing else goes in that `/b/`: a noun or a name right after MAY or NOTIONAL, such as *five dogs* or *Alazun*, isn't a sentence." },
         { anchor: "residue-and-former.md#former-climate", quote: "Nothing goes in `/b/` right after either word, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence." },
         { anchor: "knowing.md#may", quote: "A noun or a name, such as *five dogs* or *Alazun*, has no job in `/b/` right after MAY, so it isn't a sentence there." },
@@ -282,7 +281,6 @@ export const grammar = {
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/` for a person or a thing, not even a number label such as `bl_5`." },
         // The user's decision 7 of grammar-rulings (2026-12-15): a time offset names when, not whose.
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in a `/b/` after WANT is no person: it says when, not whose, so WANT takes it, and it dates the bar as it [dates a channel](/dated-channel#counting-from-now):" },
-        { anchor: "want-and-decide.md#decision-revisability", quote: "takes no `/b/`, not even a time offset" },
         { anchor: "want-and-decide.md#whose-intention", quote: "A count or a number label changes nothing: *five dogs* or `bl_5` (*number 5*) right after WANT or PLAN would still say whose it is, so neither is a sentence there." },
         { anchor: "want-and-decide.md#want", quote: "WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY." },
         { anchor: "resume-sense.md#how-english-approximates-r", quote: "So a `bl-` word right after `hewer` isn't a sentence." },
@@ -435,7 +433,7 @@ export const grammar = {
       message: "a number in /b/ right after a channel word is the offset, a signed time measure (`blugorum grugel`); a rank number there (`blrol`, `blrogel`, `blruol`) has no reading",
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
-        { anchor: "dated-channel.md#counting-from-now", quote: "so a noun with a rank after it is a source too, and not an offset" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A [rank](/numbers#ordinals) counts no time, so a noun with a rank after it is a source too, and not an offset: `thebam blugorum grogel` is *according to the third hour*." },
       ],
       agentText: [
         { anchor: "dated-channel.md#counting-from-now", says: "offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now.", name: "offset-time-measure" },
@@ -533,7 +531,7 @@ export const grammar = {
           anchor: "evidentiality.md#evidence-clause",
           // Its layer ground derives its cases (traits.ts `groundCases`): it commutes with each remark and covers the hinge.
           // The hand count is its companion, in either order with one reading, as the remarks are.
-          cases: [{ with: "stance", member: "handCount", order: "commutes", cites: [{ anchor: "evidentiality.md#hand-depth", quote: "The count goes before or after the channel, with one reading" }] }],
+          cases: [{ with: "stance", member: "handCount", order: "commutes", cites: [{ anchor: "evidentiality.md#hand-depth", quote: "The count goes before or after the channel, with one reading." }] }],
           caseCites: {
             attitude: [{ anchor: "evidentiality.md#evidence-clause" }],
             mirative: [{ anchor: "evidentiality.md#evidence-clause" }],
@@ -564,9 +562,9 @@ export const grammar = {
       boundaryColumn: "outerFrames",
       // A channel carries forward with its offset (carry.ts `CARRY_KEYS`, `overlay:evidential:stance` → `channel`); MAY does not.
       // The channel's own traits (`layer: ground`, `carry: frame`) carry it in `carriedFrame` (traits.ts `carriesOf`).
-      carryCite: { anchor: "dated-channel.md#counting-from-now", quote: "your later claims with no channel keep it, and they keep its offset too" },
+      carryCite: { anchor: "dated-channel.md#counting-from-now", quote: "A channel [carries forward](/evidentiality#carry-forward): your later claims with no channel keep it, and they keep its offset too." },
       // Its layer gives the other value; a `/th/` word drops (read-reply.ts `carries`).
-      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words" } },
+      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words, which say how the speaker stands to the claim, as `thomam` *maybe* does." } },
     },
   ],
   prose: {
