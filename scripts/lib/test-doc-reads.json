@@ -8747,6 +8747,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/solve-small-readings.test.ts": {
+    "hash": "b9e96d0d93b3",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/solve.test.ts": {
     "hash": "1dabcbe47a1e",
     "reads": [
@@ -9007,7 +9018,7 @@
     "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "b9ec7ca02436",
+    "hash": "ee7ac3dfe5ea",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11356,6 +11367,7 @@
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
+      "docs/grammar/beginner/digit-strings.md",
       "docs/grammar/beginner/hooks.md",
       "docs/grammar/beginner/joins.md",
       "docs/grammar/beginner/knowing.md",

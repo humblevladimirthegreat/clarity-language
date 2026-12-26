@@ -15,7 +15,7 @@ import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { listKey, type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
-import { detailNumber, phraseHookOf, wordValue } from "./value.js";
+import { detailNumber, isNameInstance, phraseHookOf, wordValue } from "./value.js";
 import { assertNever, invariant } from "../assert.js";
 import { hookMemberOfParts, hookParts } from "../forms/hook-members.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -342,10 +342,10 @@ function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, set: Unive
   return set.leftovers.every(named);
 }
 
-/** A leftover the log names: a name (not one of a name, `-ln`, nor the kind itself) or a literal. */
+/** A leftover the log names: a name or a span's literal (not one of a name, `-ln` or `^@`), and not the kind itself. */
 function named(m: Term): boolean {
   const x = throughAntecedent(m);
-  return x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["ending"] !== ENDING.nameInstance && x.values?.["reading"] !== "kind");
+  return !isNameInstance(x) && (x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["reading"] !== "kind"));
 }
 
 /** Whole-list denial (row 4): the items cannot all hold. */
@@ -506,7 +506,8 @@ function timeBound(restrictor: Frame): Detail | undefined {
 /** A clock time or a date on `/h/` (`h_9`, *at 9:00*; digit-strings.md#time). */
 function clockTime(d: Detail): boolean {
   const number = d.kind === "adverb" ? detailNumber(d) : undefined;
-  return !!number && wordValue(number)?.kind === "code";
+  const value = number && wordValue(number);
+  return value?.kind === "code" || value?.kind === "date";
 }
 
 /**

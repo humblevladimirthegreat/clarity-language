@@ -15,7 +15,7 @@ import { resumedWord } from "./read-context.js";
 const SENSED: ReadonlySet<XFamily> = new Set(["role", "hookPrefix", "scope", "ability", "numeric", "compound"]);
 
 /** Whether a word's ending is its root's, so that it picks a sense. */
-const endsAsRoot = ({ family }: LexWord): boolean => (family.kind === "x" ? SENSED.has(family.xFamily) : family.kind === "content");
+export const endsAsRoot = ({ family }: LexWord): boolean => (family.kind === "x" ? SENSED.has(family.xFamily) : family.kind === "content");
 
 /**
  * The sense a word has, or undefined for a name, a word whose ending says something else, and a resume that reaches no

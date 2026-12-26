@@ -11,7 +11,9 @@
  * - `#-` (`ruo`): a rank from the end (stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo).
  * - `#` with a generation on a noun letter or `/ɡ/` (`growubal`): a **kin** number, whose digit is a closeness and not a
  *   count (generations.md#kin-generations). Only the word tells it from a rank (`x#2e1`), so `wordValue` gives it.
- * - `_` (`re`): a **code**, read digit by digit; unsigned. A calendar ordinal is a code too (digit-strings.md#time).
+ * - `_` (`re`): a **code**, read digit by digit; unsigned.
+ * - `_#` (`roe`): a **date**, its day, month and year (digit-strings.md#time), never the code or clock time of the same
+ *   digits. "Zero-padding is optional", so `h_#09,07` is `h_#9,7`.
  * A digitless word, a digitless exponent, a negative label (`_-`) or an error bound (`+-`, stacked-markers.md#stacked-markers)
  * has no value here: such words compare by their stem only. Nor has a `-` / `ru` residue at a stated precision (`g-0e-3`,
  * `g-0e2`: mantissa `0` with exponent digits): it is not zero but too small for the 10^K place to show
@@ -31,7 +33,7 @@ export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }
   | { kind: "rank"; ranks: number[]; fromEnd?: true }
   | ({ kind: "kin" } & KinNumber)
-  | { kind: "code"; fields: string[] };
+  | { kind: "code" | "date"; fields: string[] };
 
 /** A unit noun with its amount (measures-and-percent.md#measure-phrases): the unit's root and the amount's value. */
 export type MeasureValue = { unit: string; amount: NumberValue; approx?: true };
@@ -72,10 +74,11 @@ function isResidueAtPrecision(groups: readonly NumberGroup[]): boolean {
 /** The value of a number stem; undefined when the stem has none (digitless, or a marker not listed above). */
 export function numberValue(stem: NumberStem): NumberValue | undefined {
   if (stem.digitlessExp !== undefined || stem.groups.length === 0) return undefined;
-  const kind = stem.calendarOrdinal ? "code" : MARKERS[stem.marker];
+  const kind = MARKERS[stem.marker];
   if (!kind) return undefined;
-  if (kind === "code") {
-    return { kind: "code", fields: stem.groups.map((g) => g.code ?? `${g.exponentDigits ?? ""}${g.mantissa ?? ""}`) };
+  if (stem.calendarOrdinal || kind === "code") {
+    const fields = stem.groups.map((g) => g.code ?? `${g.exponentDigits ?? ""}${g.mantissa ?? ""}`);
+    return stem.calendarOrdinal ? { kind: "date", fields: fields.map((f) => f.replace(/^0+(?=.)/, "")) } : { kind: "code", fields };
   }
   if (kind === "scalar-" && isResidueAtPrecision(stem.groups)) return undefined;
   const amounts = stem.groups.map(groupAmount);
@@ -119,7 +122,7 @@ export function sameValue(a: NumberValue, b: NumberValue): boolean {
   if (a.kind === "scalar" && b.kind === "scalar") return a.value === b.value && a.percent === b.percent;
   if (a.kind === "rank" && b.kind === "rank") return a.fromEnd === b.fromEnd && a.ranks.length === b.ranks.length && a.ranks.every((r, i) => r === b.ranks[i]);
   if (a.kind === "kin" && b.kind === "kin") return a.generation === b.generation && a.closeness === b.closeness;
-  if (a.kind === "code" && b.kind === "code") return a.fields.length === b.fields.length && a.fields.every((f, i) => f === b.fields[i]);
+  if ("fields" in a && "fields" in b) return a.fields.length === b.fields.length && a.fields.every((f, i) => f === b.fields[i]);
   return false;
 }
 
@@ -225,6 +228,15 @@ export function sameNumberWord(a: LexWord, b: LexWord): boolean {
   if (va && vb) return sameValue(va, vb);
   if (va || vb) return false;
   return JSON.stringify(wordStem(a)) === JSON.stringify(wordStem(b));
+}
+
+/**
+ * Whether a term is one thing a name applies to and not the named thing: a name on **-ln** (proper-names.md#name-instance--ln),
+ * or a span with `^@` (spans-as-words.md#one-of-a-title).
+ */
+export function isNameInstance(t: Term): boolean {
+  if (t.kind === "literal") return t.word.family.kind === "writingSpan" && t.word.family.marks.includes("^@");
+  return t.kind === "thing" && t.values?.["ending"] === ENDING.nameInstance;
 }
 
 /** Literal payload equality: a foreign or quoted payload matches only itself, character for character. */

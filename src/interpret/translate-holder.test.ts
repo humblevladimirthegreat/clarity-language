@@ -294,7 +294,7 @@ describe("translate: the hosted words of the stance after \`uom\` (row 63) and a
       ["blalazun", `source("t:0.0",alazu)`],
       ["blawan", `source("t:0.0",listener(0))`],
       ["blazurom grubal", `at("t:0.0",rel(azuro,v(-1)))`],
-      ["bl_#22,7", `at("t:0.0",cd("22","7"))`],
+      ["bl_#22,7", `at("t:0.0",date("22","7"))`],
     ] as const) {
       const channel = hosted.startsWith("bl_") || hosted.startsWith("blazurom") ? "thevum" : "thebam";
       for (const text of [`zazozon vowurol ${channel} ${hosted}.`, `zazozon vowurol uom ${channel} ${hosted}.`]) {
@@ -302,7 +302,7 @@ describe("translate: the hosted words of the stance after \`uom\` (row 63) and a
         assert.equal(await ask([text], "zazozon vowurol."), "yes", text);
       }
     }
-    assert.match(program("zazozon vowurol uom thagom bl_#22,7."), line(`at("t:0.0",cd("22","7"))`));
+    assert.match(program("zazozon vowurol uom thagom bl_#22,7."), line(`at("t:0.0",date("22","7"))`));
     assert.match(program("zazozon vowurol thebamalazun blazozon."), line(`source("t:0.0",azozo)`));
     assert.equal(await ask(["zazozon vowurol thebamalazun blazozon."], "zazozon vowurol thebamalazun blazozon."), "yes");
     // A channel's date dates the claim as `h_#22,7` does, so a question with `h_#22,7` asks the same claim: your own
@@ -311,12 +311,12 @@ describe("translate: the hosted words of the stance after \`uom\` (row 63) and a
     assert.equal(await ask(["zazozon vowurol thevumalazun bl_#22,7."], "zazozon vowurol thevumalazun h_#22,7."), "yes");
     // PLAN's date or offset is row 93's too, yours or a holder's.
     for (const [text, fact] of [
-      ["zuwen thagom bl_#22,7 vudurul.", `at("t:0.0",cd("22","7"))`],
+      ["zuwen thagom bl_#22,7 vudurul.", `at("t:0.0",date("22","7"))`],
       ["zuwen thagom blazurom grabal vudurul.", `at("t:0.0",rel(azuro,v(1)))`],
-      ["zazozon thebamazozon thagom bl_#22,7 vowurol.", `at("t:0.0",cd("22","7"))`],
+      ["zazozon thebamazozon thagom bl_#22,7 vowurol.", `at("t:0.0",date("22","7"))`],
     ] as const) assert.match(program(text), line(fact), text);
     assert.equal(await ask(["zazozon thebamazozon thagom bl_#22,7 vowurol."], "zazozon vowurol thebamazozon thagom h_#22,7."), "yes");
     // MAY's date and NOTIONAL's too.
-    for (const text of ["zazozon thomam bl_#22,7 vowurol.", "zazozon theyum bl_#22,7 vowurol."]) assert.match(program(text), line(`at("t:0.0",cd("22","7"))`), text);
+    for (const text of ["zazozon thomam bl_#22,7 vowurol.", "zazozon theyum bl_#22,7 vowurol."]) assert.match(program(text), line(`at("t:0.0",date("22","7"))`), text);
   });
 });

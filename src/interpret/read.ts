@@ -250,7 +250,7 @@ export const DATED_STANCE_KEYS: ReadonlySet<string> = new Set(["overlay:plan:sta
  * 22 July, as `h_#22,7` does, and the channel still says how you know it"): the claim gets the detail `h_#22,7` gives,
  * with the label's values and no word of its own, and the channel keeps the label as its hosted term, where the word sits.
  * The detail names the label's word as the one it stands for (`label`), so the solver spells and matches its date as
- * `h_#22,7`'s (`cd("22","7")`) while the word keeps its one place. So it is on every channel word, a holder's seam word among them (its host channel holds the label); on PLAN, where the
+ * `h_#22,7`'s (`date("22","7")`) while the word keeps its one place. So it is on every channel word, a holder's seam word among them (its host channel holds the label); on PLAN, where the
  * date is the planned act's ("A date goes after any channel word, even after PLAN `thagom`"); and on MAY and NOTIONAL
  * ("After MAY `thomam`, and after NOTIONAL, a date dates the event too").
  */

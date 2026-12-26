@@ -92,7 +92,7 @@ export function valueText(value: NumberValue): string {
   if (value.kind === "scalar") return `${value.percent === "percent" ? "pct" : value.percent === "points" ? "pts" : "v"}(${numberText(value.value)})`;
   if (value.kind === "rank") return `${value.fromEnd ? "rke" : "rk"}(${value.ranks.map(numberText).join(",")})`;
   if (value.kind === "kin") return `kin(${value.generation},${value.closeness})`;
-  return `cd(${value.fields.map(str).join(",")})`;
+  return `${value.kind === "date" ? "date" : "cd"}(${value.fields.map(str).join(",")})`;
 }
 
 // ── Ranges ──────────────────────────────────────────────────────────────────

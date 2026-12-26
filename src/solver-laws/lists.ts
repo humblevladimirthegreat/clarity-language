@@ -62,13 +62,14 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
     why: "asked after the statement, the pointer picks a part of the statement's own act, so the question is about something else",
     quotes: [{ anchor: "pronouns.md#role-pointers", quote: "Pointer vowel `e` picks the latest sentence that had someone in that part." }],
   },
+  // ── Two word orders that say one thing ──
+  {
+    law: "differ",
+    rows: ["reading.fromTo"],
+    why: "*from X to Y* is one unit before the verb or two halves around it, and the claim is the same",
+    quotes: [{ anchor: "digit-strings.md#time", quote: "With one verb, the two halves may also sit on either side of it, as two extra nouns:" }],
+  },
 ];
 
 /** The wrong answers the laws have found and nobody has fixed yet, each under a story of the epic. */
-export const KNOWN_BREAKS: readonly KnownBreak[] = [
-  { law: "differ", rows: ["number.calendar"], line: ["h_9 zazozon vowurol.", "h_#9 zazozon vowurol."], story: "solver-small-readings" },
-  { law: "differ", pairs: [["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."]], line: ["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."], story: "solver-small-readings" },
-  { law: "differ", rows: ["span.mark.^@"], line: ["zalazun d@<iPhone> vayebel.", "zalazun d^@<iPhone> vayebel."], story: "solver-small-readings" },
-  { law: "differ", rows: ["reading.fromTo"], line: ["zazozon ul bl_9 oel bl_17 vowurol.", "zazozon ul bl_9 vowurol oel bl_17."], story: "solver-small-readings" },
-  { law: "differ", rows: ["sake.ending.open.concrete", "sake.ending.close.resume"], line: ["zanal guwathal.", "zanal guwathar."], story: "solver-small-readings" },
-];
+export const KNOWN_BREAKS: readonly KnownBreak[] = [];

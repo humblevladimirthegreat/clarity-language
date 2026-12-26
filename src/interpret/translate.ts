@@ -28,7 +28,7 @@ import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { detailNumber, hedgeOf, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, hedgeOf, isNameInstance, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
@@ -391,8 +391,9 @@ export class Translator {
     switch (t.kind) {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
-        // written as a first mention of the name's kind, never as the named one's constant.
-        if (t.named && t.values?.["ending"] === ENDING.nameInstance && ctx.asserted === true) return this.firstMention(t, place, ctx);
+        // written as a first mention of the name's kind where it is claimed and as `bearer(R)` elsewhere, never as the
+        // named one's constant: who doesn't see an Azozon may see Azozon.
+        if (t.named && isNameInstance(t)) return ctx.asserted === true ? this.firstMention(t, place, ctx) : `bearer(${this.described(t, ctx)})`;
         if (t.named) {
           // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is one individual, `kind(R)`, kept
           // apart from a name with the same root.
@@ -470,6 +471,7 @@ export class Translator {
         const mention = t.details?.find((d) => d.key === "lexReading:mention");
         if (mention) this.write(mention);
         const lit = `lit(${str(t.payload)})`;
+        if (!mention && isNameInstance(t)) return this.titleInstance(t, lit, place, ctx);
         const text = mention ? `mention(${name(mention.values["ending"]!.toLowerCase())},${lit})` : lit;
         this.individuals.set(text, t);
         return text;
@@ -498,6 +500,23 @@ export class Translator {
     const text = valueTerm(word);
     const value = wordValue(word);
     if (value) this.values.set(text, value);
+    return text;
+  }
+
+  /**
+   * One thing a title applies to (`d^@<iPhone>`, spans-as-words.md#one-of-a-title): "it brings a new thing into the
+   * conversation", so where it is claimed it is a first mention, a constant of its own of the kind `bearer(lit(..))`,
+   * and elsewhere (a denial, a question) that kind. It is never the title's own `lit(..)`.
+   */
+  private titleInstance(t: Extract<Term, { kind: "literal" }>, lit: string, place: string, ctx: Ctx): string {
+    const kind = `bearer(${lit})`;
+    const text = ctx.asserted === true ? `nm(${holderId(ctx)},${place})` : kind;
+    if (text === kind) return kind;
+    this.individuals.set(text, t);
+    this.consts.set(t, text);
+    const isa = `isa(${text},${kind})`;
+    this.witness(ctx, isa);
+    if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate: [], details: [] } });
     return text;
   }
 
