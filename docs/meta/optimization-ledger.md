@@ -18388,3 +18388,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /TIMEFORMAT=/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-254 Name a cite the row check will refuse at the render
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `c665b408d`, `tips-from_rulings-lists-before-instead.md` #3
+- **Cause:** in `rulings-lists-before-instead` P3 a cite quoted part of a sentence; the `grammar-row-edit` warning named the row check, but the owner ran only `grammar-rows -- --render --write` (call 26), which said nothing of the fault, and the full `verify` (call 36, 360 s) failed on the `grammar rows` job, so it ran twice (high confidence on the cause, medium on the fix). OPT-138 and OPT-235, both `kept`, target the same cause with warnings
+- **Change:** `scripts/grammar-rows.ts` (`partCites`: after `--render --write`, a last list of the cites on grammar pages whose quote is no whole sentence or table row of its section, with the `--check` command to run; the exit code stays as it was), `scripts/grammar-rows.test.ts`
+- **Expected:** about 65k weighted tokens and 5 critical-path minutes per run that writes such a cite and skips the row check
+- **Watch:** phase owners that run `grammar-rows -- --render --write` after a row edit: whether they fix a cite it names before their next `verify`, and whether a `verify` still fails on a cite the render did not name
+- **Harm:** a cite named that `--check` accepts, or an owner that takes a render with no such list for a passed row check
+- **Probe:** `phase-owner: bash /grammar-rows -- --render --write/`
+- **Status:** trial
+- **Runs:**
