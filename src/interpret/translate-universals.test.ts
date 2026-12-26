@@ -40,6 +40,26 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
     assert.equal(await ask([...CATS, text], "zahelan vezuvel."), "unknown");
   });
 
+  it("a kind with a second adjective covers what both describe (list-structure.md#a-word-for-the-whole-list)", async () => {
+    const text = "zual godozel gelazem vowurol.";
+    const t = tr(text);
+    assert.deepEqual(t.left, []);
+    assert.deepEqual(rules(t.program, 0), ['owuro(z(X)) :- holds(isa(X,odoze)), detail(X,dt("slot:adj","gelazem"))']);
+    assert.equal(await askNew(["zodozel gelazem vehohel.", text], "yel zodozer vowurol."), "yes");
+    assert.equal(await askNew(["zodozel gonumul vehohel.", text], "yel zodozer vowurol."), "unknown");
+    assert.equal(await askNew([text], "yel zual godozel vowurol."), "unknown");
+    assert.equal(await askNew(["zul godozel gelazem vowurol."], "yel zodozel gelazem vowurol."), "no");
+    const owned = "zual godozel gelazem om blazozon vowurol.";
+    assert.deepEqual(left(owned), []);
+    assert.equal(await askNew([owned], "yel zodozel gelazem om blazozon vowurol."), "yes");
+    assert.equal(await askNew([owned], "yel zodozel om blazozon vowurol."), "unknown");
+    // The kind itself (universals-domains.md#kind-reference): the big cat's extinction is not the cat's.
+    const extinct = "zuan gogozel gelazem guyazum.";
+    assert.deepEqual(left(extinct), []);
+    assert.equal(await askNew([extinct], "yel zuan gogozel gelazem guyazum."), "yes");
+    assert.equal(await askNew([extinct], "yel zuan gogozel guyazum."), "unknown");
+  });
+
   it("a kind with an owner covers that owner's only (social-ties.md#genitive, list-structure.md#a-word-for-the-whole-list)", async () => {
     const text = "zual godozel om blazozon vowurol.";
     const t = tr(text);

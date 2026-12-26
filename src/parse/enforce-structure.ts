@@ -110,6 +110,9 @@ function isRankPlace(word: LexWord): boolean {
 export function enforceShared(join: LexWord | undefined, shared: CoordShared[], tables: ClassifyTables): void {
   const s = series(join);
   if (!s) return;
+  // A further adjective of the kind itself is one of its adjectives, which stay singular ({@link enforceKindSingular}).
+  const plural = s === SERIES.everythingBut && join!.ending === ENDING.named ? shared.slice(1).find((item) => item.word.plural) : undefined;
+  if (plural) throw new ConstructionError("pluralKindReference", `${join!.raw} ${shared[0]!.word.raw} ${plural.word.raw}`);
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
     if (isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {

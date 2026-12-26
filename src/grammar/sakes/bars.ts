@@ -34,7 +34,7 @@ export const grammar = {
           { name: "join", slot: { roles: ["subject"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
-      at: ["beforeJoin"],
+      at: ["listLast"],
       reads: { class: "frame:bar", family: "bar", classKey: "slot:bar", reach: "nested" },
       // The realizer writes a holder-seam bar from its `slot:bar` frame's gloss and party (`th-INTUITION-Alazun`), not the
       // bar thing's stem (`barLeaf`, terms.ts).
@@ -119,7 +119,7 @@ export const grammar = {
           { name: "join", slot: { roles: ["object"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
-      at: ["beforeJoin"],
+      at: ["listLast"],
       reads: { class: "frame:bar", family: "bar", classKey: "slot:bar", reach: "nested" },
       status: "allowed",
       cite: [
@@ -153,7 +153,7 @@ export const grammar = {
           { name: "join", slot: { roles: ["extraNoun"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
-      at: ["beforeJoin"],
+      at: ["listLast"],
       reads: { class: "frame:bar", family: "bar", classKey: "slot:bar", reach: "nested" },
       status: "allowed",
       cite: [

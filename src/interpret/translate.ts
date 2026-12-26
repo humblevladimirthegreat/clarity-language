@@ -396,8 +396,11 @@ export class Translator {
         if (t.named && isNameInstance(t)) return ctx.asserted === true ? this.firstMention(t, place, ctx) : `bearer(${this.described(t, ctx)})`;
         if (t.named) {
           // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is one individual, `kind(R)`, kept
-          // apart from a name with the same root.
-          const text = t.values?.["reading"] === "kind" ? `kind(${rootName(t.head, t.root)})` : name(t.root);
+          // apart from a name with the same root. A second adjective names a narrower kind (`zuan godozel gelazem`, the
+          // big dog), of which nothing follows for the wider one, so it is part of the name.
+          const narrower = t.values?.["reading"] === "kind" ? t.details.filter((d) => d.key === "slot:adj").map((d) => this.detail(d, ctx)) : [];
+          const kind = rootName(t.head, t.root);
+          const text = t.values?.["reading"] === "kind" ? `kind(${narrower.length ? `kd(${kind},w(${narrower.join(",")}))` : kind})` : name(t.root);
           this.individuals.set(text, t);
           this.namedAdjectives(t, text, ctx);
           return text;

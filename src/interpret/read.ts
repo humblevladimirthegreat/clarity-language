@@ -24,6 +24,7 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { BodyCarry, CarryKind, Clause, AdjectivePackage, HUnit, LeftEdge, LexWord, NpCoord, NpLevel, ParseResult, Pos, Series, TurnWordMods, Unit } from "../parse/types.js";
 import { assertNever, invariant } from "../assert.js";
 import { coverage } from "./coverage.js";
+import { hedgeOf } from "./value.js";
 import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
@@ -60,7 +61,8 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
 /**
  * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`): a plain degree word before a sake word
  * is a `slot:nextDescriber` degree detail of its frame, as it is of a `/w/` feeling word's own sake frame (feelings.md#feeling-strength:
- * "right before the feeling word"); a `w(…)` aside is an aside detail of the frame whose word it comes before, as it is of
+ * "right before the feeling word"), and one before a hinge grades that relation (longer-chains.md#complex-chaining: "A
+ * `/w/` word that grades the relation goes right before the relation word"), unless it hedges the link; a `w(…)` aside is an aside detail of the frame whose word it comes before, as it is of
  * an `/h/` word (spans.md#asides-th: "the next `/ɡ/`, `/h/`, or `/th/` word"); any other detail no frame holds is unread,
  * not dropped.
  */
@@ -68,8 +70,9 @@ function frameDetails(frame: Frame, details: Detail[], here: Here): void {
   for (const d of details) {
     const sakeDegree = frame.family === "sake" && d.key === "slot:nextDescriber" && d.kind === "degree";
     const restrictorDegree = frame.key === "lexReading:restrictor" && d.kind === "degree" && gradesRestrictorHere(d.words[0]!, here);
+    const hingeDegree = frame.family === "hinge" && d.key === "slot:nextDescriber" && d.kind === "degree" && !hedgeOf(d);
     const aside = d.key === "unit:writingSpan" && d.kind === "aside";
-    if (sakeDegree || restrictorDegree || aside) frame.details = [...(frame.details ?? []), d];
+    if (sakeDegree || restrictorDegree || hingeDegree || aside) frame.details = [...(frame.details ?? []), d];
     else unread(here, "unplaced", d.key, d.words[0]);
   }
 }

@@ -42,6 +42,22 @@ describe("reader: a degree word before a /th/ feeling word", () => {
   });
 });
 
+describe("reader: a degree word before a hinge (longer-chains.md#complex-chaining)", () => {
+  const hinges = (text: string) => {
+    const [reading, ...more] = readTurn(text, tables);
+    assert.ok(reading && more.length === 0, `${text}: one reading`);
+    return [reading.frames.filter((f) => f.family === "hinge").map((f) => [f.words[0]?.raw, ...(f.details ?? []).map((d) => `${d.kind} ${d.words[0]?.raw}`)]), reading.unread.map((u) => [u.word?.raw, u.reason])];
+  };
+
+  it("grades the hinge it stands before", () => {
+    for (const degree of ["wuhuram", "welazem", "wemem"]) assert.deepEqual(hinges(`zahelan vudurul ${degree} thahum blerulal.`), [[["thahum", `degree ${degree}`]], []]);
+  });
+
+  it("leaves a word that hedges the link unread, so the link is not claimed", () => {
+    assert.deepEqual(hinges("zahelan vudurul waburom thahum blerulal."), [[["thahum"]], [["waburom", "unplaced"]]]);
+  });
+});
+
 describe("reader: a degree word or a special number before a restrictor", () => {
   /** Each occasion frame of the text's one reading, as its key, its word, its details and its occasions; and its unread. */
   function occasionFrames(text: string): { frames: string[]; unread: number } {

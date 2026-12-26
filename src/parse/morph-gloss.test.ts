@@ -36,6 +36,13 @@ const LINES: [string, string][] = [
   // an overlay word keeps its label under a label reach
   ["zalazun hewethum blazozon vowurol.", "z-Alazun | [h-like-th-episode | bl-Azozon] | v-walk"],
   ["zazozon gorethul blalazun.", "z-Azozon | [g-IDENTITY-th-episode | bl-Alazun]"],
+  // a second adjective after a join's SHARED one is SHARED too, and a hook after it, as after a single noun
+  ["zuan godozel gelazem om blazozon vowurol.", "[z-the-kind | g-dog | g-big | [used-by | bl-Azozon]] | v-walk"],
+  ["zual godozel gelazem om blazozon vowurol.", "[z-everything | g-dog | g-big | [used-by | bl-Azozon]] | v-walk"],
+  ["zazozon vayebel dodozel dogozel dal gamahum gelazem.", "z-Azozon | v-see | [d-dog | d-cat | d-and | g-challenge | g-big]"],
+  ["zodozel zogozel zal gamahum gelazem gubulel.", "[z-dog | z-cat | z-and | g-challenge | g-big] | g-black"],
+  // a `/w/` word on a hinge grades the hinge
+  ["zahelan vudurul wuhuram thahum blerulal.", "z-Ahelan | v-departure | [[w-completely | th-because] | bl-rain]"],
   // keeps a lone listed citation the root's own word
   ["yal abam.", "y-statement | preparation"],
   // glosses a point-back hook, and on /h/ a time

@@ -7,6 +7,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { hingePair } from "./details-hinge.js";
+import { plainDegree } from "./frames-sake.js";
+import { plainWord, unit } from "./terms.js";
 import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js";
 import { coversLater, type EarlyFrame } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
@@ -29,20 +31,26 @@ const HINGE_FRONT: Readonly<Record<string, LeafFront>> = {
 };
 
 /**
- * True when the frame is a hinge with nothing on it but its gloss, its ending and the condition it hosts. A hinge with
+ * True when the frame is a hinge with nothing on it but its gloss, its ending, the condition it hosts and the degree
+ * words that grade it ({@link hingeWord}). A hinge with
  * no condition is a hinge word cited on its own (because-and-iff.md#choosing-a-hinge: `thebem thahum`), written bare.
  */
 export function isHinge(frame: MeaningFrame): boolean {
   if (frame.family !== "hinge" || !HINGE_FRONT[frame.key]) return false;
-  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions || frame.holderHost) return false;
+  if (frame.party || frame.content || frame.inner?.length || !(frame.details ?? []).every(plainDegree) || frame.occasions || frame.holderHost) return false;
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending");
 }
 
-/** A hinge's word: its letter and the reader's gloss of its sense (`th-if`, `th-because.share`), which holds its ending's meaning. */
-export function hingeWord(frame: MeaningFrame): string {
+/**
+ * A hinge's word: its letter and the reader's gloss of its sense (`th-if`, `th-because.share`), which holds its ending's
+ * meaning. The degree words on it go right before it (longer-chains.md#complex-chaining: `wuhuram thahum`, *entirely because of*).
+ */
+export function hingeWord(frame: MeaningFrame, tables: ClassifyTables): string {
   const gloss = frame.values["gloss"];
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
-  return frontLeaf(HINGE_FRONT[frame.key]!, gloss);
+  const word = frontLeaf(HINGE_FRONT[frame.key]!, gloss);
+  const degrees = (frame.details ?? []).map((d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables));
+  return degrees.length ? unit([...degrees, word]) : word;
 }
 
 /** A clause term: a hinge's condition written by its stand-in word. */
@@ -55,8 +63,8 @@ export type ClauseTerm = Extract<MeaningTerm, { kind: "clause" }>;
  */
 export function hingeGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string {
   const hosted = frame.hosted;
-  if (!hosted) return hingeWord(frame);
-  return hingePair(hingeWord(frame), hostedLandmark(hosted, writers, tables));
+  if (!hosted) return hingeWord(frame, tables);
+  return hingePair(hingeWord(frame, tables), hostedLandmark(hosted, writers, tables));
 }
 
 const sameTerm = (a: MeaningFrame, b: MeaningFrame): boolean => JSON.stringify(a.hosted) === JSON.stringify(b.hosted);
@@ -120,7 +128,7 @@ function hingePieces(view: MeaningReading, hinges: readonly number[], tables: Cl
   for (const top of ordered) {
     const stack = stacks.get(top)!;
     const held = top === linked[0] ? beforeHinge : [];
-    const words = [...held, ...stack.slice(0, -1).map((i) => hingeWord(view.frames[i]!)), hingeGloss(view.frames[stack.at(-1)!]!, tables, writers)];
+    const words = [...held, ...stack.slice(0, -1).map((i) => hingeWord(view.frames[i]!, tables)), hingeGloss(view.frames[stack.at(-1)!]!, tables, writers)];
     if (stack.some((i) => coversLater(view, i))) first.push({ index: top, pieces: words });
     else pieces.push(...words);
   }

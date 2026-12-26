@@ -324,6 +324,24 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual([kind.details.map((d) => [d.key, d.values["role"]]), claim.details], [[["hookJob:genitive", undefined]], []]);
   });
 
+  it("list-structure.md#a-word-for-the-whole-list: a second adjective after a join is SHARED as the first is, with the `om` after it, and a verbless clause keeps its last as the predicate", () => {
+    const keys = (details: Detail[] | undefined) => (details ?? []).map((d) => [d.words[0]?.raw, d.values["role"]]);
+    const every = readText("zual godozel gelazem om blazozon vowurol.", tables)[0]!.claim;
+    assert.ok(every.roles.subject?.kind === "list");
+    assert.deepEqual([keys(every.roles.subject.sharedDetails), every.predicate, every.details], [[["godozel", "kind"], ["gelazem", "kind"], ["om", "distribute"]], [], []]);
+    // The kind itself is one individual, so both are its own.
+    const kind = readText("zuan godozel gelazem om blazozon vowurol.", tables)[0]!.claim;
+    assert.ok(kind.roles.subject?.kind === "thing" && kind.roles.subject.values?.["reading"] === "kind");
+    assert.deepEqual([kind.roles.subject.details.map((d) => d.words[0]?.raw), kind.predicate, kind.details], [["gelazem", "om"], [], []]);
+    const both = readText("zodozel zogozel zal gamahum gelazem vowurol.", tables)[0]!.claim;
+    assert.ok(both.roles.subject?.kind === "list");
+    assert.deepEqual([keys(both.roles.subject.sharedDetails), both.predicate], [[["gamahum", "distribute"], ["gelazem", "distribute"]], []]);
+    const heads = (text: string) => readText(text, tables)[0]!.claim.predicate.map((t) => t.kind === "thing" && t.head.raw);
+    assert.deepEqual([heads("zual godozel gelazem."), heads("zual godozel gelazem gubulel.")], [["gelazem"], ["gubulel"]]);
+    // After a rank join the shared word is the one scale.
+    assert.deepEqual(heads("zodozel zogozel zol garolem gelazem vowurol."), ["gelazem"]);
+  });
+
   it("holder.md:84: a topic-pronoun holder carries the topic it is bound to", () => {
     const reading = readText("xazozon theyomalen zalazun vudurul.", tables)[0]!;
     const party = frame(reading, "holder").party;
