@@ -52,7 +52,7 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
-        { anchor: "word-reach.md#doubling", quote: "A doubled tone mark is a stronger tone, so `??` in `zazozon ??dodozel vayebel.` is very unsure about the dog" },
+        { anchor: "word-reach.md#doubling", quote: "A doubled tone mark is a stronger tone, so `??` in `zazozon ??dodozel vayebel.` is very unsure about the dog ([tone marks](tone-marks.md#showing-your-tone))." },
       ],
       agentText: [
         { anchor: "word-reach.md#doubling", says: "**intensify**: the same word twice is stronger, and the two commute: an act word (`yul yul vozuyul.` = don't sneak, I mean it; still forbids), a tone mark (`zazozon ??dodozel vayebel.` = very unsure about the dog)." },
@@ -291,7 +291,7 @@ export const grammar = {
       { anchor: "tone-marks.md#showing-your-tone", quote: "A mark adds no syllables in speech: you say the words it applies to in that voice.", why: "how a mark is said; no form is ruled out" },
       { anchor: "tone-marks.md#emphasis-and-clefts", quote: "The [speech act](/speech-moves#act-word-order) sets a default order, and a sentence in any other order means the same, so word order carries no emphasis.", why: "word order is speech-moves.md's (`act-word-order`); a pointer, no form is ruled out here" },
       { anchor: "tone-marks.md#emphasis-and-clefts", quote: "- If it only puts the new part first, with nothing to set it against (answering *What does Azozon see?* with *It's a cat that Azozon sees*), write the plain sentence.", why: "advice on translating an English cleft; no form is ruled out" },
-      { anchor: "tone-marks.md#intermediate-pick-one", quote: "`?` only raises the voice; **`yem`** makes the whole turn a soft question. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "tone-marks.md#intermediate-pick-one", quote: "`?` only raises the voice; **`yem`** makes the whole turn a soft question.", why: "a practice answer's meaning; no form is ruled out" },
     ],
     pending: [],
   },

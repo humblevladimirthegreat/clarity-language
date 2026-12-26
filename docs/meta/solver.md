@@ -188,12 +188,10 @@ Some words add to a claim and change nothing the claim's term holds: when the ev
 
 The generic rules are in every program. `fits(Q, P)` is a fact computed before solving: `match(Q, P)` succeeds, so P says at least Q.
 
-```prolog
-clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
-clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).
-holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
-holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
-```
+- A claim clashes with its own denial: `clash(P) :- holds(P), holds(neg(P)), not apart(P, P).`
+- The denial of Q clashes with a claim that says at least Q: `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`
+- With the `widen` switch, whatever is of a kind is of the kind that its last root names: `holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).`
+- With the `closed` switch, a candidate that does not hold is denied: `holds(neg(P)) :- candidate(P), not holds(P), switch(closed).`
 
 ## Translation table
 

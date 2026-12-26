@@ -13,7 +13,7 @@ checkpoint:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #left-bound-adjectives: 2 construction homes, 2 rejections, 23 grammar row cites (src/grammar/)
+- #left-bound-adjectives: 2 construction homes, 2 rejections, 24 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- left-bound-adjectives.md
 -->
 
@@ -22,7 +22,7 @@ Inbound links: npm run page-refs -- left-bound-adjectives.md
 ### Adjectives before the noun (`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}) {#left-bound-adjectives}
 <!-- Agent summary: `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective = `/ɡ/` + `l`{data-form=form.wordMark.hosted} + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). The plain `/ɡ/` word after the noun is the usual form; use `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Several `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} words can stand before one noun, each describing it (`glonumul glelazem zodozel` = `zodozel gonumul gelazem`). Between two nouns the `l`{data-form=form.wordMark.hosted} decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`glonumul zodozel vowurol.`). Attachment (clause.md#role-letters): plain `/ɡ/` binds left, `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} binds right, to the next noun; its `l`{data-form=form.wordMark.hosted} = bound by position, like `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}'s but toward the next word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yalazun.`). On `/b/`, `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is a different job, not a different order. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #left-bound-adjectives | rows ab401f91b34a | prose 74ae91e17317 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #left-bound-adjectives | rows 5d674550dd15 | prose 74ae91e17317 | confirmed by agent 2026-12-26, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
@@ -44,7 +44,7 @@ row glNoNoun | predicate | open | rejects glNoNoun
   predicate: diagnoseParseError (kept as code)
   note: A `gl-` adjective with no noun after it: it describes the next noun, and there is none.
   advice: An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).
-  also cites: left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans
+  also cites: left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans, left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
   teach: glonumul zodozel vowurol.
   reject: zazozon globulol.

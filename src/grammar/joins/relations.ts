@@ -35,9 +35,9 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
-        { anchor: "join-relations.md#join-relations", quote: "After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated" },
-        { anchor: "join-relations.md#join-relations", quote: "a join with no items before it, as the only `/b/` word (`gan blar` is *including something*, and `guan blal` is *excluding nothing*)" },
+        { anchor: "join-relations.md#join-relations", quote: "Keep the pair together: `gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb." },
+        { anchor: "join-relations.md#join-relations", quote: "After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated:" },
+        { anchor: "join-relations.md#join-relations", quote: "For an unnamed member or none at all, use a [standalone](/joins#standalone-phrase) `/b/` join, a join with no items before it, as the only `/b/` word (`gan blar` is *including something*, and `guan blal` is *excluding nothing*)." },
       ],
       agentText: [
         { anchor: "join-relations.md#join-relations", says: "join-relation = adjective `g`{data-form=form.roleLetter.adjective} or adverb `h`{data-form=form.roleLetter.adverb} + join vowel (same ten as the list verbs) + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, then right away one `/b/` word (a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word) naming the extra thing; keep the pair together.", name: "join-relation-adjective" },
@@ -92,9 +92,9 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "join-relations.md#join-relations", quote: "The pair goes wherever an adverb goes, with the `bl-` word right after `han`" },
-        { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
-        { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is Azozon walks with someone or something left unstated" },
+        { anchor: "join-relations.md#join-relations", quote: "The pair goes wherever an adverb goes, with the `bl-` word right after `han`: `zazozon vowurol han blalazun.` says the same as `zazozon han blalazun vowurol.`" },
+        { anchor: "join-relations.md#join-relations", quote: "Keep the pair together: `gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb." },
+        { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is *Azozon walks with someone or something left unstated*." },
       ],
       agentText: [
         { anchor: "join-relations.md#join-relations", saidBy: "token.joinRelationG#join-relation-adjective" },
@@ -150,7 +150,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" }, { anchor: "join-relations.md#join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" }],
+      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark." }, { anchor: "join-relations.md#join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them (`gan bluwedal blugedam bal`; `zazozon han blalazun blahelan bal vowurol`, *Azozon walks with Alazun and Ahelan*)." }],
       agentText: [
         { anchor: "join-relations.md#join-relations", says: "Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`), read as in a role (`zazozon han blalazun blual vowurol` = with everyone but Alazun); unnamed member or none → a standalone `/b/` join as the only `/b/` word (`gan blar` including something, `guan blal` excluding nothing)." },
         { anchor: "locative-relations.md#locative-relations", says: "`hedam` / `gedam` between: both landmarks as one join, each item in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, join word bare or `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`); not the hook `uol`, which is a range with both ends out between two same-role phrases and *against* before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word.", name: "between-both-landmarks" },
@@ -185,7 +185,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark." },
       accept: ["zugedal gan bluwedal blugedam bal.", "zodozel gewem blalazun blahelan bal.", { text: "zazozon gedam bledavol blezahol bal vehohel.", teach: true }],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
@@ -201,7 +201,7 @@ export const grammar = {
       at: ["hosted"],
       placement: { scope: "list", positions: [{ name: "members", slot: { roles: ["extraNoun"] }, min: 0 }] },
       status: "allowed",
-      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`" }],
+      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word." }],
       agentText: [
         { anchor: "locative-relations.md#locative-relations", saidBy: "sentence.hUnitRule.boundJoinTail#between-both-landmarks" },
       ],
@@ -217,7 +217,7 @@ export const grammar = {
       at: ["hosted"],
       placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["extraNoun"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       status: "allowed",
-      cite: { anchor: "locative-relations.md#locative-relations", quote: "the join word needs none (`bl-` on it is also correct)" },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word." },
       accept: ["zugedal gan bluwedal bal.", "zugedal gan bluwedal blugedam bam.", "zazozon han blalazun blahelan bar vowurol.", { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true }],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
@@ -236,7 +236,7 @@ export const grammar = {
       memberId: "overlay.{member}.adjective",
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:adjective", attaches: "noun", named: false },
       status: "allowed",
-      cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" }],
+      cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb:" }],
       agentText: [
         { anchor: "join-relations.md#join-relations", says: "Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing.", name: "ten-pairs-including" },
         { anchor: "join-relations.md#join-relations", says: "Close pairs: `zugedal gun blumudel` / `zugedal guan blumudel`; `zugedal guan bluwedal` / `zugedal guen bluwedal`; `zuhunam gen blazozon` / `zuhunam gaen blazozon`; `zobeval gon blurewem` / `zobeval gaon blurewem`.", name: "close-pairs" },
@@ -258,7 +258,7 @@ export const grammar = {
       memberId: "overlay.{member}.adverb",
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:adverb", attaches: "clause", named: false },
       status: "allowed",
-      cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" }],
+      cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb:" }],
       agentText: [
         { anchor: "join-relations.md#join-relations", saidBy: "overlay.joinRelation.adjective#ten-pairs-including" },
       ],

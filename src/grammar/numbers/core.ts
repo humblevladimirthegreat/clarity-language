@@ -39,7 +39,7 @@ export const grammar = {
         { anchor: "digit-strings.md#digit-strings", quote: "The word is built like a [count](numbers.md#counts) word, with `re` where a count has `ra`: the role letter `d`, the marker `re`, one syllable for each digit, and the ending `-l`." },
         { anchor: "digit-strings.md#time", quote: "The ending is the last letter of the spoken word, so *at 15:30* exactly is `hrebazathegemol`, and *around 15:30* is `hrebazathegemom`." },
         { anchor: "phonotactics.md#number-word-exception", quote: "A number word puts `r` right after the role letter." },
-        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "A [citation](/word-endings#citation-forms), the word written with no first letter, has no role letter in shorthand either, and takes any ending:" },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "A [citation](/word-endings#citation-forms), the word written with no first letter, has no role letter in shorthand either, and takes any ending: `+12` (`rabadol`) *twelve*, `#2` (`rodol`) *second*, `=+3` (`rager`) *those three again*, `=+` (`rar`) *some number*." },
         { anchor: "number-markers.md#number-endings", quote: "A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`." },
         { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount is a number word like any other, so it takes the usual number endings." },
         { anchor: "number-markers.md#word-shape", quote: "In Beginner you built a number as one word: role letter, marker, digit syllables, ending. Every **free number** has those same four slots." },
@@ -98,7 +98,7 @@ export const grammar = {
       summary: "+ count",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
       status: "allowed",
-      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "phonotactics.md#number-word-exception", quote: "You've used three of them: `ra` on a count (`gragel` *three*)" }, { anchor: "measures-and-percent.md#measure-phrases", quote: "To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun." }],
+      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "phonotactics.md#number-word-exception", quote: "You've used three of them: `ra` on a count (`gragel` *three*), `ro` on a rank (`grogel` *third*), and `re` on a code (`gregel`, written `g_3`)." }, { anchor: "measures-and-percent.md#measure-phrases", quote: "To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun." }],
       agentText: [
         { anchor: "numbers.md#counts", says: "count = one word on `/ɡ/` after the noun: role letter `g`{data-form=form.roleLetter.adjective} + count marker `ra`{data-form=form.numberMarker.plus} + one syllable per digit + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gragel` three, `gradomol` twenty)." },
         { anchor: "measures-and-percent.md#measure-phrases", says: "amount of a unit (*two meters*) = unit noun in abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} + `/ɡ/` number after it, like a count on a noun: `zazozon bozerom gradol vowurol.` = Azozon walks two meters." },
@@ -210,7 +210,10 @@ export const grammar = {
       reader: "A date: `_22,7` is day 22 of month 7 (22 July); a third field is the year (`_22,7,2026`).",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "calendar" }],
       status: "allowed",
-      cite: [{ anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." }],
+      cite: [
+        { anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." },
+        { anchor: "digit-strings.md#time", quote: "**Calendar date** | Digit-string `_` with `oe` (spoken `hroe`, written `h_#…`). Fields: day, month, optional year (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`). Zero-padding is optional. Write a year as one digit group (`2026` is one group). A date may stop after the day (`h_#12`, *on the 12th*); context gives the month. You may also name the relation with a *date* word plus `/b/`, but you do not need to." },
+      ],
       agentText: [
         { anchor: "digit-strings.md#time", says: "`h_9` at 9:00 vs `h_#9` on the 9th." },
         { anchor: "digit-strings.md#time", says: "Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes.", name: "near-misses-three" },
@@ -241,7 +244,7 @@ export const grammar = {
       decision: "D-101",
       advice: "Write the year as one digit group (`h_#22,7,2026`).",
       message: "a date has at most three fields, day, month and year, and the year is one digit group (`h_#22,7,2026`), with no comma inside it",
-      cite: [{ anchor: "digit-strings.md#time", quote: "Write a year as one digit group (`2026` is one group)." }],
+      cite: [{ anchor: "digit-strings.md#time", quote: "**Calendar date** | Digit-string `_` with `oe` (spoken `hroe`, written `h_#…`). Fields: day, month, optional year (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`). Zero-padding is optional. Write a year as one digit group (`2026` is one group). A date may stop after the day (`h_#12`, *on the 12th*); context gives the month. You may also name the relation with a *date* word plus `/b/`, but you do not need to." }],
       agentText: [
         { anchor: "digit-strings.md#time", says: "Date: calendar-ordinal `oe`{data-form=form.vowelSeries.backFront}, spoken `hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`." },
       ],

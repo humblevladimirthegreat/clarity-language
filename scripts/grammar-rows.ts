@@ -10,7 +10,8 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
-import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
+import { checkGrammarFiles, coverage, pairId, rejectionStatuses, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
+import { citesIn, splitAnchor } from "../src/grammar/cites.js";
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
@@ -18,7 +19,8 @@ import { BLOCK_START, blockSite, headingLines, NO_CITE, pageBlocks, placeBlocks,
 import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
 import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, staleStamps, stampWriter, type StampContext } from "../src/grammar/stamp.js";
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
-import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, splitTagged, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { splitTagged } from "../src/lint/prose-sentences.js";
 import { headingSummaries } from "../src/lint/agent-summaries.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
 import { likenessSentences, quoteProblem, quotes } from "../src/lint/claim-sentences.js";

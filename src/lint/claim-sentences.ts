@@ -1,9 +1,9 @@
 // The sentences claims are about (grammar-tables.md#claims): whether a claim quotes whole sentences of its section
 // (`quoteProblem`), and the sentences that say one thing works like another (`likenessSentences`), which
 // `npm run grammar-rows -- --claims` lists with the claims of each. It reads pages and parses nothing.
-import { normalizeQuote, splitAnchor } from "../grammar/check.js";
+import { normalizeQuote, quotesSentences, quoteUnits, splitAnchor } from "../grammar/cites.js";
 import type { Cite, Claim } from "../grammar/types.js";
-import { proseSentences } from "./grammar-absolutes.js";
+import { proseSentences } from "./prose-sentences.js";
 import { pageSections } from "./learning-order.js";
 
 /** What is wrong with the quote of a claim or a truth rule on its page: no such section, or a quote that is not one or more whole sentences of it, one after the other. */
@@ -13,14 +13,7 @@ export function quoteProblem({ anchor, quote }: Cite, markdownOf: (page: string)
   if (markdown === undefined) return `${anchor}: no page ${page}`;
   const section = pageSections(page, markdown).anchors.get(id);
   if (!section) return `${anchor}: no such anchor on ${page}`;
-  const sentences = proseSentences(markdown).filter((s) => section.offset <= s.start && s.start < section.end).map((s) => normalizeQuote(s.text));
-  const want = normalizeQuote(quote);
-  for (let from = 0; from < sentences.length; from++) {
-    let text = "";
-    for (let to = from; to < sentences.length && text.length < want.length; to++) text += sentences[to]!;
-    if (text === want) return undefined;
-  }
-  return `${anchor}: "${quote}" is not one or more whole sentences of the section`;
+  return quotesSentences(quoteUnits(markdown), section, quote) ? undefined : `${anchor}: "${quote}" is not one or more whole sentences of the section`;
 }
 
 /** The phrases that say one thing works like another: the trial's list. */

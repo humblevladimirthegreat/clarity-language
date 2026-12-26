@@ -33,7 +33,7 @@ export const grammar = {
       cite: [
         { anchor: "more-turn-words.md#doubled-act", quote: "In Ageben you say the act word twice among the opening `/y/` words." },
         { anchor: "more-turn-words.md#doubled-act", quote: "The repeat never cancels it, so two prohibition words still forbid." },
-        { anchor: "more-turn-words.md#insisting", quote: "act word | say it twice ([doubling an act word](#doubled-act))" },
+        { anchor: "more-turn-words.md#insisting", quote: "act word | say it twice ([doubling an act word](#doubled-act)) | `yul yul vozuyul.`" },
       ],
       agentText: [
         { anchor: "more-turn-words.md#doubled-act", says: "the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid).", name: "act-word-said" },
@@ -68,8 +68,8 @@ export const grammar = {
         { anchor: "more-turn-words.md#stacked-acts", quote: "Two different act words say both: the *first* is what you really do, and the *second* is how it sounds." },
         { anchor: "more-turn-words.md#stacked-acts", quote: "The listener always knows the real act from the first word, and answers that act." },
         { anchor: "more-turn-words.md#stacked-acts", quote: "The second word only says how the turn sounds and never moves the verb." },
-        { anchor: "more-turn-words.md#stacked-acts", quote: "`yul yel` puts the prohibition first, so it forbids and only sounds like a question" },
-        { anchor: "word-reach.md#earlier-covers-later", quote: "Of two different act words, the first is the act you really do and covers the second:" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yul yel` puts the prohibition first, so it forbids and only sounds like a question:" },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "Of two different act words, the first is the act you really do and covers the second: `yol yel vabuvul dubogal zawan.` is a request, *Could you punch the box?* ([stacking two act words](more-turn-words.md#stacked-acts))." },
         { anchor: "word-reach.md#doubling", quote: "Two different act words aren't a doubling: they follow *text* order, and the first is the act you really do." },
       ],
       agentText: [
@@ -108,9 +108,9 @@ export const grammar = {
       reads: { class: "frame:force", family: "force", classKey: "edge:force" },
       status: "allowed",
       cite: [
-        { anchor: "more-turn-words.md#stacked-acts", quote: "The body is an ordinary yes/no question or fill-ask, in a statement's default order" },
-        { anchor: "more-turn-words.md#stacked-acts", quote: "`yal yel ? zazozon vowurol.` is *Doesn't Azozon walk?*" },
-        { anchor: "more-turn-words.md#stacked-acts", quote: "`yal yel` rhetorical question" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "The body is an ordinary yes/no question or fill-ask, in a statement's default order:" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "`yal yel ? zazozon vowurol.` is *Doesn't Azozon walk?* (of course Azozon does)." },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "**`yal`** (nothing) | **`yal yal`** insisted: *I'm telling you…* | **`yal yel`** rhetorical question: *Who cares?* | **`yal yol`** *Note that…* | **`yal yul`** said anyway: *I won't even mention that he lied.*" },
       ],
       agentText: [
         { anchor: "more-turn-words.md#stacked-acts", saidBy: "sentence.leftEdge.ForceStack#named-cells-rhetorical" },
@@ -135,8 +135,8 @@ export const grammar = {
       reads: { class: "frame:force", family: "force", classKey: "edge:force" },
       status: "allowed",
       cite: [
-        { anchor: "more-turn-words.md#stacked-acts", quote: "In `yel yal`, the **quiz**, you already hold the answer and want the other person to say it, and the body takes a question's default order" },
-        { anchor: "more-turn-words.md#stacked-acts", quote: "Order picks the act: `yel yal ? zazozon vowurol.` asks *Does Azozon walk?*" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "In `yel yal`, the **quiz**, you already hold the answer and want the other person to say it, and the body takes a question's default order:" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "Order picks the act: `yel yal ? zazozon vowurol.` asks *Does Azozon walk?* (you say it), and `yal yel ? zazozon vowurol.` is the rhetorical *Doesn't Azozon walk?*" },
       ],
       agentText: [
         { anchor: "more-turn-words.md#stacked-acts", saidBy: "sentence.leftEdge.ForceStack#named-cells-rhetorical" },
@@ -178,7 +178,7 @@ export const grammar = {
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) right before it, to say how strongly it holds." },
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A degree word grades the word right after it, so here it grades the reaction." },
-        { anchor: "more-turn-words.md#insisting", quote: "reaction | a [degree word](/very-and-slightly#grading-a-quality) before it, as on any content word" },
+        { anchor: "more-turn-words.md#insisting", quote: "reaction | a [degree word](/very-and-slightly#grading-a-quality) before it, as on any content word | `welazem yemem.`" },
       ],
       agentText: [
         { anchor: "more-turn-words.md#describe-turn-word", says: "A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing!", name: "reaction-also-takes" },
@@ -230,7 +230,7 @@ export const grammar = {
       message: "/w/ goes before a reaction, not a call",
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A call takes none: the person you call is not more or less called." },
-        { anchor: "more-turn-words.md#insisting", quote: "call | only a louder voice: the person you call is not more or less called" },
+        { anchor: "more-turn-words.md#insisting", quote: "call | only a louder voice: the person you call is not more or less called | `yalazun.`" },
       ],
       agentText: [
         { anchor: "more-turn-words.md#insisting", saidBy: "sentence.leftEdge.ForceEcho" },

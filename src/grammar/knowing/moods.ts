@@ -94,7 +94,7 @@ export const grammar = {
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [
-        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess" },
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam` is the one to say when you're [not sure](/knowing#when-unsure)." },
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:" },
       ],
       agentText: [

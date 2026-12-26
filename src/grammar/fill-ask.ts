@@ -17,9 +17,9 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: [
-        { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
+        { anchor: "joins.md#right-close", quote: "Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone." },
         { anchor: "fill-ask-jobs.md#what-kind", quote: "To ask what something is like (*What color is it?*, *What kind of dog?*), make the blank an adjective: **`gar`**." },
-        { anchor: "fill-ask-jobs.md#what-kind", quote: "So `yel gur zodozel.` is *What else is the dog like?*" },
+        { anchor: "fill-ask-jobs.md#what-kind", quote: "So `yel gur zodozel.` is *What else is the dog like?*, and with `e`, `yel ger zodozel.` asks whether the dog is like anything in particular." },
       ],
       agentText: [
         { anchor: "fill-ask-jobs.md#what-kind", says: "*what kind?* / *what is it like?* = the blank on an adjective, `gar` (`yel gar zodozel.`).", name: "what-kind-what" },
@@ -49,9 +49,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question." },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "(a subject with a `/ɡ/` word, for example) is a **short reply**." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A sentence with no clause in it, such as a polar word (a word for *yes* or *no*, like `yuol` *no*), a call, or an interjection, is skipped, so a reply can follow *No*." },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "It answers a yes/no question with a plain `vul` *no*, or with how often or how sure" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "It answers a yes/no question with a plain `vul` *no*, or with how often or how sure, as `har` *sometimes* does above and [MAY](knowing.md#may) (`thomam` *maybe*) does in the first example below." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A short reply says that sentence again without the words that were its speaker's own, then puts its own words in by their letters." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words, which say how the speaker stands to the claim, as `thomam` *maybe* does." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "Person pointers, words such as *I* and *you*, keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*." },
@@ -61,16 +61,16 @@ export const grammar = {
         { anchor: "word-reach.md#past-the-period", quote: "For a short reply, a sentence with no clause in it, such as a lone *no*, is skipped." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "It says the sentence before again with a denial added where that sentence would put one: the [`u` join](joins.md#negation-u) in the letter of the word it denies." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "For a verb that denial is `vul`, so the reply answers a yes/no question as English *She doesn't* does." },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "If the sentence before already has that denial, the reply's denial takes its place, so the two never cancel out and the reply agrees:" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "If the sentence before already has that denial, the reply's denial takes its place, so the two never cancel out and the reply agrees: `zahelan vowurol vul. vul.` means *Ahelan doesn't walk.* *She doesn't.*" },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "After a claim with no verb, the reply denies what the claim says of its subject." },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a `/ɡ/` word or a list of `/ɡ/` words the denial is `gul`:" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "After a `/ɡ/` word or a list of `/ɡ/` words the denial is `gul`: `zodozer gelazem. vul.` means *The dog is big.* *It isn't.*, as `zodozer gelazem gul.` does." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "After a [place claim](hooks.md#extra-noun) it is `blul` after the landmark: `zazozon el blohahal. vul.` means the same as `zazozon el blohahal blul.`, *Azozon isn't at the house*." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },
         // A reply of `om` + `bl-` alone goes to the one `om` + `bl-` before it; with none, or several, it is `genitiveHost`'s (relations/core.ts).
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply of `om` and a `bl-` word alone is never added." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "`om` needs a noun on its left and the reply has none, so the reply takes the place of the `om` and `bl-` word in the sentence before." },
-        { anchor: "fill-ask-jobs.md#whose", quote: "Answer with the hook and the user, keeping the `bl-` word:" },
-        { anchor: "fill-ask-jobs.md#where", quote: "Answer with the hook and the landmark, keeping the `bl-` word: `yel el blar zahelan vowurol. el blohahal.`" },
+        { anchor: "fill-ask-jobs.md#whose", quote: "Answer with the hook and the user, keeping the `bl-` word: `yel zodozel om blar vowurol. om blazozon.` (\"Whose dog walks?\"" },
+        { anchor: "fill-ask-jobs.md#where", quote: "Answer with the hook and the landmark, keeping the `bl-` word: `yel el blar zahelan vowurol. el blohahal.` (\"Where does Ahelan walk?\"" },
         { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "A *yes/no* question can also check a *named* item: put a single-item join after `yel` instead of a fill-ask blank." },
       ],
       agentText: [
@@ -143,7 +143,7 @@ export const grammar = {
       ],
       // A reply inside a quote does not reach the sentence before the quote: the quoted `hal.` is not *Azozon never walks*
       // (a short reply at the start of a quote has no sentence before it, so the quote's words stay unread).
-      differ: [["zazozon vowurol. zalazun d[hal.] varuyol.", "zazozon vowurol. zalazun d[zazozon vowurol hal.] varuyol."]],
+      differ: [["zazozon vowurol. zalazun d[hal.] varuyol.", "zazozon vowurol. zalazun d[zazozon vowurol hal.] varuyol."], ["zazozon vowurol. zalazun gelazem.", "zazozon vowurol. zalazun gelazem vowurol."]],
     },
     // The reply's letters against the blank's letters in the question before (`fillAnswers`, resolve.ts): no field
     // compares letters across sentences (run-state R4, Fields).
@@ -158,9 +158,9 @@ export const grammar = {
       message: "a reply that answers a question's blank keeps the blank's letter: a /w/ word for a /w/ blank, an /h/ word for an /h/ blank, a /b/ noun for a /b/ blank, a lone verb for `var`, and for a blank after a describing word that word again with a bl- noun (`hewem bladozal` for `hewem blar`)",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply that fills a blank keeps the blank's letter." },
-        { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "*Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`" },
+        { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "*When is Azozon sleepy?* *Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`" },
         { anchor: "fill-ask-jobs.md#when", quote: "The answer names the time or the case. Give it as the `/h/` word alone." },
-        { anchor: "fill-ask-jobs.md#how", quote: "Answer with `hewem` and the model, keeping the `bl-` word: `yel hewem blar zazozon vowurol. hewem bladozal.`" },
+        { anchor: "fill-ask-jobs.md#how", quote: "Answer with `hewem` and the model, keeping the `bl-` word: `yel hewem blar zazozon vowurol. hewem bladozal.` (\"How does Azozon walk?\"" },
       ],
       agentText: [
         { anchor: "fill-ask-jobs.md#when", says: "Reply = the `/h/` word alone: a time (`hanurul`) or an occasion word (`hal` never, `hual` always, `huam` usually, `har` sometimes)." },
@@ -191,9 +191,9 @@ export const grammar = {
       advice: "A blank answer keeps its blank's hook (`om blazozon`).",
       message: "a reply that answers a `bl-` blank after a hook keeps the blank's hook: `om` + the user for `om blar` (`om blazozon`), `el` + a place for `el blar`",
       cite: [
-        { anchor: "fill-ask-jobs.md#whose", quote: "The reply keeps the blank's hook: `el blohahal` (*at home*) answers *where?*, not *whose?*" },
-        { anchor: "fill-ask-jobs.md#where", quote: "Answer with the hook and the landmark, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel el blar zahelan vowurol. el blohahal.`" },
-        { anchor: "fill-ask-jobs.md#whose", quote: "Answer with the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel zodozel om blar vowurol. om blazozon.`" },
+        { anchor: "fill-ask-jobs.md#whose", quote: "The reply keeps the blank's hook: `el blohahal` (*at home*) answers *where?*, not *whose?*, so as a reply to this question it is not well formed." },
+        { anchor: "fill-ask-jobs.md#where", quote: "Answer with the hook and the landmark, keeping the `bl-` word: `yel el blar zahelan vowurol. el blohahal.` (\"Where does Ahelan walk?\"" },
+        { anchor: "fill-ask-jobs.md#whose", quote: "Answer with the hook and the user, keeping the `bl-` word: `yel zodozel om blar vowurol. om blazozon.` (\"Whose dog walks?\"" },
       ],
       agentText: [
         { anchor: "fill-ask-jobs.md#whose", says: "The reply keeps the blank's hook: another hook (`el blohahal`) is refused." },
@@ -320,7 +320,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "In Ageben the blank stays in the inner clause both times (it never moves to the front of the outer sentence), and the stand-in's vowel says which question it belongs to." },
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "`derl` (*whether*) is itself question-like, so its blank belongs to it, and the outer `yel` is yes/no." },
-        { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "the whole sentence is a statement, with no `yel` at its start." },
+        { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "Under a statement, `derl` plus a blank is a [reported question](/questions#embedded-whether): the whole sentence is a statement, with no `yel` at its start." },
         { anchor: "questions.md#embedded-whether", quote: "Write the stand-in [`derl`](dependents.md#dependent-clauses) as the object, with the inner question right after it." },
       ],
       agentText: [

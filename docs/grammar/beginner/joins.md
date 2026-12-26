@@ -36,7 +36,7 @@ Sections named by data:
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 24 grammar row cites (src/grammar/)
 - #join-endings: 2 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
-- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 37 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 36 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -192,7 +192,7 @@ In a command, a list in one role asks for the act once for each member, in the o
 <a id="join-series-ending-shared"></a>
 <!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. Grouping rule (every join): a join takes every item back to the last fence; a fence an earlier same-role join closed counts as one item; so a group always sits on the left; a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`, another role). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). A second same-role noun with a noun or verb of another role between = not a sentence; an `/h/` or `/th/` word between two nouns doesn't end the list (`zazozon hadurom zalazun zal vowurol.` = Azozon and Alazun walk hastily). Exception: a clause join (`x`{data-form=form.roleLetter.joiner}) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x`{data-form=form.roleLetter.joiner} join. Letter traits: role-filling `/z/` `/d/` `/b/` `/v/` (one per clause, join required; a second same-role noun or verb = a list has started) vs stacking `/ɡ/` `/h/` `/th/` (a row needs no join, so only the join shows a list; the row must be adjacent, any other word ends it). A single denied word is a list of one, with its join right after it. Head side: an item's own words go after a noun, so an adjective between two nouns stays on the earlier (`zodozel gerulol zogozel zal`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows 445977fb3958 | prose 6a2fb0ad8002 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #right-close | rows 068811387778 | prose 6a2fb0ad8002 | confirmed by agent 2026-12-26, prose unchanged
 rows: 15 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.reading.join | word | allowed
@@ -287,7 +287,7 @@ row joinlessRun | placement | allowed | rejects joinlessRun
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows d58041b5560f | prose 6a2fb0ad8002 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #right-close | rows d58041b5560f | prose 6a2fb0ad8002 | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.family.joinMarker | word | allowed
@@ -299,7 +299,7 @@ row word.family.joinMarker | word | allowed
   reject: zazozon zalazun zuaol vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows 8a640b9923a2 | prose 6a2fb0ad8002 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #right-close | rows 8a640b9923a2 | prose 6a2fb0ad8002 | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
 row sentence.adjectiveCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
@@ -309,7 +309,7 @@ row sentence.adjectiveCoordPart.standaloneJoin | placement | allowed
   teach: yel gar zodozel. ; yel gur zodozel. ; yel ger zodozel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #right-close | rows 35e782bba0cc | prose 6a2fb0ad8002 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #right-close | rows 35e782bba0cc | prose 6a2fb0ad8002 | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/comparatives/core.ts)
 row sentence.npJoinClose.W | partner | allowed
   slot: w
@@ -959,7 +959,7 @@ row sentence.clause.midJoin | placement | allowed
 row sentence.clauseItem.standIn | placement | allowed
   slot: x {parser.JOIN_SERIES}
   prefer: realizer clauseOfItsOwn
-  also cites: joins.md#clause-joins, joins.md#clause-joins
+  also cites: joins.md#clause-joins
   accept: xal.
   teach: xal. ; xar. ; xur. ; xual. ; zazozon vowurol xam xar. ; zazozon vowurol xel xal. ; zazozon vowurol xol xur.
 row sentence.bodyClause.crossJoin | placement | allowed

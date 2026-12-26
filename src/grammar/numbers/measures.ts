@@ -52,7 +52,9 @@ export const grammar = {
       cite: [{
         anchor: "measures-and-percent.md#percent-and-percentage-points",
         quote: "To give a percent of a whole (*25% of the cats*), end the digits of a count number (`ra` / `ru`) with **`yo`**.",
-      }, { anchor: "digitless-exponents.md#exponents", quote: "`yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*." }],
+      }, { anchor: "digitless-exponents.md#exponents", quote: "`yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*." },
+        { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Inside the number word the order is fixed: the integer digits, then `ye` and the fractional digits if there are any, then `yo` or `yu`, then the ending." },
+      ],
       agentText: [
         { anchor: "digitless-exponents.md#exponents", says: "`yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu`{data-form=form.numberWord.percentagePoints} = percentage-point closer (*+2 pp*)." },
         { anchor: "measures-and-percent.md#percent-and-percentage-points", says: "percent of a whole = count number (`ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus}) with `yo`{data-form=form.numberWord.percent} after its digits, on the noun for the whole in the `/ɡ/` role of a count: `zogozelx g+25%` (spoken `zogozelx gradozayol`) = 25% of the cats.", name: "percent-of-whole" },
@@ -134,7 +136,7 @@ export const grammar = {
       slots: [{ family: ["number", "x"], body: { percentGroups: { min: 2 } } }],
       status: "allowed",
       message: "a number word has at most one `yo` or `yu` group (`g+2,300%`)",
-      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group" }],
+      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group, and you leave the exponent syllables `wa` and `wu` off it." }],
       agentText: [
         { anchor: "measures-and-percent.md#percent-and-percentage-points", saidBy: "number.percent#only-at-most" },
       ],
@@ -151,7 +153,7 @@ export const grammar = {
       slots: [{ family: ["number", "x"], body: { percentNotLast: true } }],
       status: "allowed",
       message: "`yo` or `yu` goes on the last digit group (`g+2,300%`)",
-      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "then `yo` or `yu`, then the ending" }],
+      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Inside the number word the order is fixed: the integer digits, then `ye` and the fractional digits if there are any, then `yo` or `yu`, then the ending." }],
       accept: ["zogozelx g+2,300% vehohel.", { text: "zogozelx g+25% vehohel.", teach: true }],
       reject: ["zogozelx g+2%,300 vehohel."],
     },
@@ -165,7 +167,7 @@ export const grammar = {
       slots: [{ family: ["number", "x"], body: { percent: true, exponent: {} } }, { family: ["number", "x"], body: { percentPoints: true, exponent: {} } }],
       status: "allowed",
       message: "a number with `yo` or `yu` takes no exponent (`wa`, `wu`); say the digits you mean (`g+2000%`)",
-      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "you leave the exponent syllables `wa` and `wu` off it" }],
+      cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group, and you leave the exponent syllables `wa` and `wu` off it." }],
       agentText: [
         { anchor: "measures-and-percent.md#percent-and-percentage-points", saidBy: "number.percent#order-in-word" },
         { anchor: "measures-and-percent.md#percent-and-percentage-points", saidBy: "number.percent#only-at-most" },

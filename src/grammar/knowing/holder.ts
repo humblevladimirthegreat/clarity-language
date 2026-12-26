@@ -78,8 +78,8 @@ export const grammar = {
         { anchor: "holder.md#naming-a-holder", quote: "The generic pronoun takes no `-x`." },
         // `theguyomazozon` reads only as an unlisted compound, which the row check counts as rejected (second sitting); the
         // parser raises no rejection, so the witness sits here, not on the parser's `holderHost` row.
-        { anchor: "holder.md#what-the-holder-covers", quote: "and `theguyom` *hopefully* is still your hope." },
-        { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "Pronouns, speech moves, and [speaker attitudes](feelings.md#speaker-attitude) stay yours: `uwen` is still you, the sentence is still your turn, and `theguyom` *hopefully* is still your hope." },
+        { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." },
         { anchor: "holder.md#what-the-holder-covers", quote: "The seam word still covers both claims and the link between them." },
       ],
       agentText: [
@@ -188,7 +188,7 @@ export const grammar = {
       message: "a tag is never a holder: the seam letter before `w` would end a syllable mid-word (D-56); for a holder you don't name, name the kind of person (`theyomeyel`)",
       cite: [{
         anchor: "holder.md#naming-a-holder",
-        quote: "never goes in the seam, since the seam letter before its `w` would end a syllable mid-word.",
+        quote: "A [tag](tag-pronouns.md#naming-with-a-tag), a label word that stays on the same person or thing, never goes in the seam, since the seam letter before its `w` would end a syllable mid-word.",
       }],
       agentText: [
         { anchor: "holder.md#naming-a-holder", says: "No tag in the seam." },
@@ -224,10 +224,10 @@ export const grammar = {
       message: "only an evidential or MAY stance takes a holder seam (`theyomazozon`, `thebamazozon`); other /th/ stances (`thagom`, `themem`, `theyum`) take none: someone else's plan goes through a holder (`theyomazozon thagom`)",
       messageAt: "holder.md#naming-a-holder",
       cite: [
-        { anchor: "holder.md#what-the-holder-covers", quote: "Only the seven channels and MAY take a holder" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "Only the seven channels and MAY take a holder: they are the ways you can have access to someone else's view." },
         {
           anchor: "holder.md#what-the-holder-covers",
-          quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on",
+          quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`).",
         },
       ],
       agentText: [
@@ -346,7 +346,7 @@ export const grammar = {
         anchor: "holder.md#what-the-holder-covers",
         quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
       },
-      underForce: { anchor: "holder.md#what-the-holder-covers", quote: "the sentence is still your turn" },
+      underForce: { anchor: "holder.md#what-the-holder-covers", quote: "Pronouns, speech moves, and [speaker attitudes](feelings.md#speaker-attitude) stay yours: `uwen` is still you, the sentence is still your turn, and `theguyom` *hopefully* is still your hope." },
       forms: [{ key: "xFamily:holder", reach: "clause", anchor: "holder.md#naming-a-holder", note: "Fixed by word shape: the seam sits on its stance; `party` is the holder, marked `named` on `-n` / `-ln` as the same name in a role is, and on `-r` (\"someone already named\", read as the name it resumes). The topic pronoun is a pronoun with the topic it is bound to as its antecedent (`topic.md#topic-pronoun`); the listener is the listener term, as `zawan` is in a role" }],
       boundaryColumn: "holder",
       boundaryCells: [
@@ -361,7 +361,7 @@ export const grammar = {
       // Its traits (`layer: ground`, `carry: frame`) carry it in `carriedFrame` (traits.ts `carriesOf`).
       carryCite: {
         anchor: "holder.md#naming-a-holder",
-        quote: "After a holder, your bare claims go on giving that person's view, until a new frame",
+        quote: "After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it.",
       },
       wrap: [{ kind: "view", premises: "wrapped" }],
       // Another channel is how the holder knows, and an attitude is still yours (holder.md#what-the-holder-covers): each
@@ -379,21 +379,21 @@ export const grammar = {
         { head: "{ holds(view(H, T)) }", body: ["on(Id)"], kind: "choice" },
         { head: "holds(may(view(H, T)))", body: ["on(Id)"], kind: "holds", trace: "Id" },
       ],
-      cite: { anchor: "holder.md#what-the-holder-covers", quote: "Joined to the name it is your guess about Azozon's view" },
+      cite: { anchor: "holder.md#what-the-holder-covers", quote: "Joined to the name it is your guess about Azozon's view, as in `zalazun thomamazozon vudurul.`, *maybe Azozon thinks Alazun left*." },
     },
     {
       // MAY as its own word under a holder: the holder's guess, a term inside the view, with no choice.
       over: "holder",
       under: "stance.may",
       rules: [{ head: "holds(view(H, may(T)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
-      cite: { anchor: "holder.md#what-the-holder-covers", quote: "As a word of its own under a holder, it is Azozon's guess" },
+      cite: { anchor: "holder.md#what-the-holder-covers", quote: "As a word of its own under a holder, it is Azozon's guess:" },
     },
     {
       // A channel as the seam word: data beside the view (`via`), outside the term.
       over: "holder",
       under: { anyOf: ["stance.channel"], seam: true },
       rules: "data",
-      cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
+      cite: { anchor: "holder.md#naming-a-holder", quote: "Now the leaving is what Azozon thinks, and CLUES says how you know that Azozon thinks so." },
     },
     {
       // An intention under a holder is the holder's (one slot, the first of plan, want or decision): `W` is the
@@ -402,7 +402,7 @@ export const grammar = {
       over: "holder",
       under: "intention",
       rules: [{ head: "holds(W(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
-      cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a seam word in the clause, the plan is the holder's" },
+      cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a seam word in the clause, the plan is the holder's, and the seam word says how you know what they plan." },
     },
     {
       // A motive word under a holder: the act and the stake are the holder's, `Who` the `bl-` party, else the holder.
@@ -414,7 +414,7 @@ export const grammar = {
       ],
       cite: {
         anchor: "holder.md#what-the-holder-covers",
-        quote: "A sake word or a feeling word under a holder gives the holder's stake and the holder's feeling",
+        quote: "A sake word or a feeling word under a holder gives the holder's stake and the holder's feeling:",
       },
     },
     { over: "holder", under: "mirative", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
@@ -429,7 +429,7 @@ export const grammar = {
       over: "holder",
       under: "notional",
       rules: [{ head: "holds(view(H, view(S, T)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
-      cite: { anchor: "notional.md#follow-up-endings-notional", quote: "The holder's view covers the imagined scene, so the imagining is theirs" },
+      cite: { anchor: "notional.md#follow-up-endings-notional", quote: "The holder's view covers the imagined scene, so the imagining is theirs:" },
     },
     {
       // The seam word over a frame the holder owns (the scope stage's seam cases): a channel's `via` is data beside the
@@ -438,7 +438,7 @@ export const grammar = {
       over: { anyOf: ["stance.channel"], seam: true },
       under: { anyOf: ["polarity", "occasion", "binder", "stance.channel", "intention", "sake", "notional"] },
       rules: "data",
-      cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
+      cite: { anchor: "holder.md#naming-a-holder", quote: "Now the leaving is what Azozon thinks, and CLUES says how you know that Azozon thinks so." },
     },
     {
       // The seam word over a frame the holder has no row for: the holder's own pair leaves the reading.

@@ -269,7 +269,7 @@ export const grammar = {
       cite: [
         { anchor: "bars.md#bars", quote: "A stance that sets no value can't be a bar. MAY weighs how sure you are, a cause or condition hinge gives a reason, ATTEMPT commits to an act, and a ban or *their call* on a [say word](/permission-consent#say-words) says who may act." },
         { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value." },
-        { anchor: "stance-bars.md#limits-and-hopes", quote: "A want sets the level wanted, but a decision or an attempt commits to an act and sets no level" },
+        { anchor: "stance-bars.md#limits-and-hopes", quote: "A want sets the level wanted, but a decision or an attempt commits to an act and sets no level, so *more than decided* is the [plan](/intention#plan-predict) bar `thagom`: `zazozon thagom zol bral vavurol.` *Azozon arrives later than planned* is also how you say *later than decided*." },
       ],
       agentText: [
         { anchor: "bars.md#bars", says: "A stance that sets no value is never a bar (MAY, a cause or condition hinge, ATTEMPT, a ban, *their call*; of the sake words only a met one is a bar, #sake-bars)." },
@@ -314,9 +314,9 @@ export const grammar = {
       cite: [
         { anchor: "bars.md#bars", quote: "A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar." },
         { anchor: "bars.md#bars", quote: "A bar takes its owner the way its stance does on a clause." },
-        { anchor: "bars.md#bars", quote: "So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner" },
+        { anchor: "bars.md#bars", quote: "So a holder word right before a PLAN or WANT bar is not a second bar: it is that bar's owner (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*)." },
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "It covers only that pair, so the want is Alazun's and the ranking is still your claim." },
-        { anchor: "stance-bars.md#ranking-a-kind", quote: "the whole closed fence counts as the one ranked item" },
+        { anchor: "stance-bars.md#ranking-a-kind", quote: "Write the [universal fence](/universals-domains#universals-domains-generics) first, then the bar: the whole closed fence counts as the one ranked item, the way an inner list sits inside an outer one ([fence nesting](/list-structure#fence-nesting))." },
       ],
       agentText: [
         { anchor: "bars.md#bars", saidBy: "barKind" },
@@ -365,7 +365,7 @@ export const grammar = {
       forms: [{ key: "slot:bar", reach: "nested", anchor: "bars.md#bars", note: "Inside the rank fence: covers only the ranking, so it nests (rule 2) and is never in a pair. A holder word right before a PLAN or WANT bar (`theyomalazun thalom`) is a holder frame in the bar frame's `inner`, with its host stance nested in it as after `uom`; no holder frame reaches the clause" }],
       boundaryColumn: "outerFrames",
       // Its layer gives the other value; a `/th/` word drops (read-reply.ts `carries`).
-      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words" } },
+      shortReply: { value: "dropped", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words, which say how the speaker stands to the claim, as `thomam` *maybe* does." } },
     },
   ],
   prose: {

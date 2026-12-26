@@ -4,7 +4,7 @@
 // Every prose sentence of a grammar page with an absolute (*always*, *never*, *only*, *every*, *no*) gets a verdict:
 // - backed: a row that the row check runs (a rejection row, a closed exception, or a row with witnesses) has a cite
 //   that quotes the sentence (the quote lies inside the sentence, or the sentence inside the quote, compared as the
-//   cite check compares them: `normalizeQuote`, src/grammar/check.ts). A row backs it only while the engine rejects
+//   cite check compares them: `normalizeQuote`, src/grammar/cites.ts). A row backs it only while the engine rejects
 //   each of its reject witnesses: a witness that parses with a word the lexicon lacks (an unlisted compound) is not
 //   accepted, as `parse.mjs --check-lexicon` reports it.
 // - noise or pending: an entry in some file's `prose.noise` or `prose.pending` quotes it, the same way.
@@ -17,12 +17,12 @@
 // skipped. Inline code is kept, masked, so a sentence never splits inside it.
 // `formTriggers` reads the prose sentences that pair a backticked form with a word of order or requirement (the
 // form-trigger report, never a gate).
-import { citesIn, normalizeQuote, sectionQuoteText, splitAnchor } from "../grammar/check.js";
-import { BADGE_END, BADGE_START } from "../grammar/trait-badge.js";
+import { citesIn, normalizeQuote, sectionQuoteText, splitAnchor } from "../grammar/cites.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
 import { pageSections } from "./learning-order.js";
 import { lineIndex } from "../retie/tokens.js";
 import { stripFormTags } from "../forms/form-tag.js";
+import { maskCode, proseSentences } from "./prose-sentences.js";
 
 /** Whether the engine accepts a text; it lives with the row check, which counts reject witnesses the same way. */
 export { acceptedWith } from "../grammar/check.js";
@@ -144,100 +144,6 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
   }
   return out;
 }
-
-type Span = { start: number; end: number };
-
-/** The page's prose spans: the text outside front matter, comments, fences, block quotes, tables and headings. */
-function proseSpans(markdown: string): Span[] {
-  const spans: Span[] = [];
-  let at = 0;
-  let fence = false;
-  let comment = false;
-  let badge = false;
-  let front = markdown.startsWith("---\n");
-  let first = true;
-  for (const line of markdown.split("\n")) {
-    const start = at;
-    at += line.length + 1;
-    const trimmed = line.trim();
-    if (front) {
-      if (!first && trimmed === "---") front = false;
-      first = false;
-      continue;
-    }
-    if (comment) {
-      if (trimmed.includes("-->")) comment = false;
-      continue;
-    }
-    if (badge || trimmed === BADGE_START) {
-      badge = trimmed !== BADGE_END;
-      continue;
-    }
-    if (trimmed.startsWith("<!--")) {
-      comment = !trimmed.includes("-->");
-      continue;
-    }
-    if (/^(```|~~~)/.test(trimmed)) {
-      fence = !fence;
-      continue;
-    }
-    if (fence || trimmed === "" || /^(#|>|\|)/.test(trimmed)) continue;
-    spans.push({ start, end: start + line.length });
-  }
-  return spans;
-}
-
-/** Inline code masked with `x`, so a sentence never splits inside it; the offsets stay. */
-const maskCode = (text: string) => text.replace(/`[^`\n]*`/g, (m) => "`" + "x".repeat(m.length - 2) + "`");
-
-/** An italic run on one line, `*…*` or `_…_` (never bold `**…**`, nor a `_` inside a word). */
-const ITALIC = /(?<!\*)\*(?![\s*])[^*\n]*?(?<!\s)\*(?!\*)|(?<![_\w])_(?![\s_])[^_\n]*?(?<!\s)_(?![_\w])/g;
-
-/** Sentence ends (`.`, `?`, `!`) inside italics masked with `x`, after {@link maskCode}; the offsets stay. */
-const maskItalics = (text: string) => text.replace(ITALIC, (m) => m.replace(/[.?!]/g, "x"));
-
-/**
- * The sentences of one run of text, with their offsets in it: split after `.`, `?`, `!` (and a closing mark) before a
- * space and a capital, an emphasis mark, a backtick, a paren or a quote, never inside inline code or italics or after
- * *e.g.* or *i.e.*, and before a list item on a line of its own. `→`, `≈` and `;` split nothing. A sentence whose last
- * mark sits inside italics (`*A trace remains!* Next.`) therefore joins the next one.
- */
-export function splitSentences(raw: string): { start: number; text: string }[] {
-  return splitTagged(raw).map((s) => ({ start: s.start, text: stripFormTags(s.text) }));
-}
-
-/** The sentences of {@link splitSentences} with their fragment tags kept, as a grammar file owns them. */
-export function splitTagged(raw: string): { start: number; text: string }[] {
-  const out: { start: number; text: string }[] = [];
-  const masked = maskItalics(maskCode(raw));
-  let from = 0;
-  const cut = /(?<!\b(?:e\.g|i\.e))[.?!][*_)"”]*\s+(?=[A-Z*_`("“])|\n\s*(?=[-*+] |\d+\. )/g;
-  for (let m = cut.exec(masked); ; m = cut.exec(masked)) {
-    const to = m ? m.index + m[0].length : raw.length;
-    const text = raw.slice(from, to).trim();
-    if (text) out.push({ start: from + (raw.slice(from, to).length - raw.slice(from, to).trimStart().length), text });
-    if (!m) break;
-    from = to;
-  }
-  return out;
-}
-
-/** The sentences of a paragraph run, with their offsets ({@link splitSentences}). */
-function sentences(markdown: string, spans: Span[]): { start: number; text: string }[] {
-  const out: { start: number; text: string }[] = [];
-  // Join the lines of one paragraph: consecutive spans whose gap is one newline.
-  const runs: Span[] = [];
-  for (const s of spans) {
-    const last = runs[runs.length - 1];
-    if (last && s.start === last.end + 1) last.end = s.end;
-    else runs.push({ ...s });
-  }
-  for (const run of runs) for (const s of splitSentences(markdown.slice(run.start, run.end))) out.push({ start: run.start + s.start, text: s.text });
-  return out;
-}
-
-/** Every prose sentence of a page, with its offset: what {@link grammarAbsolutes} and {@link formTriggers} read. */
-export const proseSentences = (markdown: string): { start: number; text: string }[] => sentences(markdown, proseSpans(markdown));
 
 /** The words of `pattern` in a sentence outside its inline code and link targets, lowercased. */
 function wordsOf(sentence: string, pattern: RegExp): string[] {

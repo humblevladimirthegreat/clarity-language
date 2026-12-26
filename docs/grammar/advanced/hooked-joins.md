@@ -28,7 +28,7 @@ Sections named by data:
 - #hooked-joins: 2 construction homes, 2 rejections, 1 interpreter class, 18 grammar row cites (src/grammar/)
 - #hooked-joins-hooks: 16 grammar row cites (src/grammar/)
 - #hooked-joins-endings: 20 grammar row cites (src/grammar/)
-- #hooked-joins-point-back: 1 construction home, 2 rejections, 1 interpreter class, 1 discourse slot cell, 23 grammar row cites (src/grammar/)
+- #hooked-joins-point-back: 1 construction home, 2 rejections, 1 interpreter class, 1 discourse slot cell, 22 grammar row cites (src/grammar/)
 - #hooked-joins-time: 2 rejections, 22 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 7 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)
@@ -43,7 +43,7 @@ English narrows a word like *everyone* or *someone* by adding a place or a relat
 ### Bounding who counts {#hooked-joins}
 <!-- Agent summary: hooked join = role letter (`/z/`, `/d/`, `/b/`, `/h/`) + extra-noun hook vowels (the hook's `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} unwritten; optional `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the hook's looser relation, or `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} point back) + seam `x`{data-form=form.wordMark.compoundSeam} + standalone join (vowels + ending), then the landmark right after as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `zexual blohahal vezuvel.` = everyone at the house sleeps. The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending. Near miss: a free hook after a join is an extra of the whole clause, `zual vezuvel el blohahal.` = everyone sleeps at the house; both in one clause: `zaxual bluzahal vezuvel el blohahal.` Landmark = any `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house). A sweeping claim names its bound: `zuoxual bluwen` closed = every one of them, `zuoxuam` open = as far as I know. Speech: `x`{data-form=form.wordMark.compoundSeam} starts the join's syllable, `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hooked-joins | rows a09216cb1aa0 | prose 1ff888c6058c | confirmed by agent 2026-12-25, prose unchanged
+stamp: #hooked-joins | rows 5158301ad346 | prose 1ff888c6058c | confirmed by agent 2026-12-26, prose unchanged
 rows: 3 (src/grammar/hooks/joined.ts)
 row word.hookedJoin | word | allowed
   template: [word] PoS:z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u hookEnd:m|r? seam:x JOIN:{parser.JOIN_SERIES} ending:l|m|r plural:x?
@@ -221,7 +221,7 @@ rows: 4 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
-  also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.

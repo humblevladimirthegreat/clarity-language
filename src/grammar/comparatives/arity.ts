@@ -96,10 +96,10 @@ export const grammar = {
       prefer: { preferSlot: "afterHost", realize: "sharedNumberLeaf" },
       status: "allowed",
       cite: [
-        { anchor: "vague-amounts.md#vague-amounts", quote: "After the join comes the scale you already know" },
+        { anchor: "vague-amounts.md#vague-amounts", quote: "After the join comes the scale you already know: `gral` for [amount](comparative-arity.md#amount-scale), `hral` for the [frequency scale](comparative-arity.md#frequency-scale), or `bral` for the [time scale](comparative-arity.md#time-scale)." },
         { anchor: "comparative-arity.md#amount-scale", quote: "After a rank join it means *by amount*." },
         { anchor: "comparative-arity.md#amount-scale", quote: "A count needs no unit noun: the unit is the thing counted." },
-        { anchor: "comparative-arity.md#amount-scale", quote: "`gral` names the scale only after a rank join." },
+        { anchor: "comparative-arity.md#amount-scale", quote: "**Compare with:** `gral` names the scale only after a rank join." },
       ],
       agentText: [
         { anchor: "comparative-arity.md#amount-scale", says: "rank how many or how much = names, rank join, digitless `gral` as the shared word (after a rank join = *by amount*), then the verb: `zogozelx zodozelx zol gral vuzuvem.` = there are more cats than dogs; `zuol` = fewer (`zogozelx zodozelx zuol gral vuzuvem.`); `zoel` = as many as (`zogozelx zodozelx zoel gral vuzuvem.`).", name: "rank-how-many" },
@@ -207,7 +207,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." },
-        { anchor: "comparative-arity.md#factor", quote: "then a factor number right after the adjective" },
+        { anchor: "comparative-arity.md#factor", quote: "Use the [equative](/comparatives#equatives) `zoel` (*as … as*) and its shared adjective, then a factor number right after the adjective: `/h/` plus the marker `ra`, a [number used as an adverb](number-roles.md#number-as-adverb-by-marker)." },
         { anchor: "comparative-arity.md#factor", quote: "The factor hosts nothing, so no `bl-` word comes after it." },
       ],
       agentText: [

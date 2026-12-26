@@ -1,7 +1,7 @@
 /**
  * Text that quotes a text the closed-form retie respelled (retie.ts), such as a row's `quote` of a page or a test's
  * pattern on a row's message, moved as the quoted text moved: the retie respells letter runs and adds or drops none, so
- * run for run the text before is the text after. A quote is found as the row check finds it (check.ts `citeProblem`):
+ * run for run the text before is the text after. A quote is found as the row check finds it (cites.ts `citeProblem`):
  * without form tags, spaces, `*` and `_`.
  */
 import { stripFormTags } from "./form-tag.js";

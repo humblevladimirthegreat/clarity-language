@@ -6,7 +6,8 @@ import { describe, it } from "node:test";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.ts";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, onPage, proseVerdicts, rowCites, splitSentences, verdictProblems } from "./grammar-absolutes.ts";
+import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, onPage, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
+import { splitSentences } from "./prose-sentences.ts";
 
 const PAGE = [
   "---",

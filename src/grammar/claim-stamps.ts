@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 
 import { invariant } from "../assert.js";
 import { parseCsv, serializeCsv } from "../csv.js";
-import { normalizeQuote } from "./check.js";
+import { normalizeQuote } from "./cites.js";
 import { bySentence, type FiledClaim } from "./claims.js";
 import type { StampBy } from "./stamp.js";
 import { WORD_GROUPS } from "./word-groups.js";

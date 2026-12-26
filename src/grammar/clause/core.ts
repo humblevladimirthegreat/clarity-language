@@ -20,7 +20,7 @@ export const grammar = {
       cite: [
         { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
         { anchor: "clause.md#who-acts-and-the-action", quote: "With only a subject and a verb, the order is Subject – Verb." },
-        { anchor: "no-subject.md#no-subject", quote: "Ageben leaves out the `/z/` word, the subject. The verb and its object stay the same, and the sentence says nothing about who did it" },
+        { anchor: "no-subject.md#no-subject", quote: "Ageben leaves out the `/z/` word, the subject. The verb and its object stay the same, and the sentence says nothing about who did it: it fits whether or not you know." },
       ],
       agentText: [
         { anchor: "clause.md#who-acts-and-the-action", says: "Subject + verb only → order Subject – Verb.", name: "subject-verb-only" },
@@ -54,7 +54,7 @@ export const grammar = {
       },
       truth: [{ says: "{A} {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." } }],
       status: "allowed",
-      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#stance-th", quote: "The claim is still `zodozel vowurol.`, *a dog walks*" }],
+      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#stance-th", quote: "The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence." }],
       agentText: [
         { anchor: "clause.md#who-acts-and-the-action", says: "subject (who acts) = `/z/`, verb (the action) = `/v/`." },
         { anchor: "clause.md#stance-th", says: "`thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it." },
@@ -75,7 +75,7 @@ export const grammar = {
       },
       reads: { class: "structure", classKey: "unit:vp" },
       status: "allowed",
-      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }],
+      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }],
       accept: [{ text: "zodozel vowurol.", teach: true }],
       reject: [],
     },
@@ -89,7 +89,7 @@ export const grammar = {
       },
       reads: { class: "structure", classKey: "unit:np" },
       status: "allowed",
-      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "predication.md#classification", quote: "on `/z/`, the kind word is the one who acts, and the sentence has a verb." }],
+      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "predication.md#classification", quote: "**Compare with:** on `/z/`, the kind word is the one who acts, and the sentence has a verb." }],
       agentText: [
         { anchor: "clause.md#who-acts-and-the-action", saidBy: "sentence.unit.vpCoord" },
         { anchor: "predication.md#classification", says: "The same root on `/z/` is the one who acts, in a sentence with a verb (`zodozel vowurol.` = a dog walks)." },
@@ -196,7 +196,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       prefer: { preferSlot: "after" },
       status: "allowed",
-      cite: [{ anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." }, { anchor: "speech-moves.md#act-word-order", quote: "The person who receives (`/b/`) stays right after the verb, wherever the verb goes" }],
+      cite: [{ anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." }, { anchor: "speech-moves.md#act-word-order", quote: "The person who receives (`/b/`) stays right after the verb, wherever the verb goes: `yol varal bazozon.` *Pay Azozon!*" }],
       agentText: [
         { anchor: "clause.md#extra-nouns", says: "extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job." },
         { anchor: "clause.md#extra-nouns", saidBy: "sentence.npPackage.B#plain-who-receives" },
@@ -216,10 +216,10 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: [
-        { anchor: "clause.md#extra-nouns", quote: "A plain `/b/` word is whoever receives what the verb passes on" },
+        { anchor: "clause.md#extra-nouns", quote: "A plain `/b/` word is whoever receives what the verb passes on: the person who gets the thing given, or hears what's told." },
         { anchor: "clause.md#extra-nouns", quote: "A plain `/b/` word is never a host's partner, so the receiver can stand next to any word." },
         { anchor: "no-subject.md#no-subject", quote: "A plain `/b/` word, the one who receives what the verb passes on, keeps its letter in the same way." },
-        { anchor: "proper-names.md#multipart-names", quote: "The person who receives is a plain `/b/` word, so it may stand right after the family name and still belongs to the verb" },
+        { anchor: "proper-names.md#multipart-names", quote: "The person who receives is a plain `/b/` word, so it may stand right after the family name and still belongs to the verb: `zalon golowon balazun vezuyol.` is *Alon Olowon tells Alazun*, the same as `zalon golowon vezuyol balazun.`" },
       ],
       agentText: [
         { anchor: "clause.md#extra-nouns", says: "Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B).", name: "plain-who-receives" },
@@ -408,7 +408,7 @@ export const grammar = {
       status: "open",
       note: "It completes the word before it, and that word names no relation.",
       advice: "The recipient is a plain `/b/` (`balazun`).",
-      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "[`bl-`](clause.md#extra-nouns) marks the second person or thing of a relation word and goes right after that word." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside the island or both outside." }],
+      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "**Compare with:** on `/b/`, a second-letter `l` is a different job, not a different order. [`bl-`](clause.md#extra-nouns) marks the second person or thing of a relation word and goes right after that word." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside the island or both outside." }],
       agentText: [
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "On `/b/`, `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is a different job, not a different order." },
         { anchor: "scope-islands.md#scope-islands", says: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning)." },
@@ -433,16 +433,16 @@ export const grammar = {
       status: "open",
       note: "Every item of the hosted slot takes `bl-`.",
       advice: "Write each item with `bl-` (`hazam blodahal blozedel bal`).",
-      message: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word does not",
+      message: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word needs none",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
-        { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`, the join word needs none" },
-        { anchor: "spans-as-words.md#span-noun", quote: "A span with plain `b` there is an error, as a plain `/b/` noun is" },
+        { anchor: "locative-relations.md#locative-relations", quote: "A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word." },
+        { anchor: "spans-as-words.md#span-noun", quote: "A span with plain `b` there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list." },
       ],
       agentText: [
         { anchor: "spans-as-words.md#span-noun", saidBy: "word.bl" },
       ],
-      accept: [],
+      accept: ["zalazun vehohel hedam bledavol blezahol blal.", "zalazun vehohel hedam bledavolx."],
       reject: [
         "hazam blodahal bozedel bal",
         "zazozon hazam blodahal bozedel bal vowurol.",

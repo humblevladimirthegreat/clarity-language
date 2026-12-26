@@ -383,7 +383,7 @@ export const grammar = {
       { anchor: "scope-islands.md#scope-islands", quote: "Without the braces, `gul` would close every adjective before it and deny each one: `zodozel gerulol gamezem gul vowurol.` is *A dog that is neither red nor small walks.*", why: "the reading of a sentence with no island; how `gul` closes is the joins page's rule" },
       { anchor: "scope-islands.md#scope-islands", quote: "Islands only group so a binder inside can apply to that chunk.", why: "a contrast with spans; no form is ruled out" },
       { anchor: "scope-islands.md#scope-islands", quote: "Because an island never runs past one phrase, a listener who misses the closing break is off by at most part of that phrase.", why: "how an island is heard; the rule is `islandOneSlot`'s" },
-      { anchor: "scope-islands.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk; outside, it applies to the whole seeing. :::", why: "a practice answer's reading (`zazozon { hogugem denumul } vayebel.`, a `sentence.islandUnit.unit` witness); no form is ruled out" },
+      { anchor: "scope-islands.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk; outside, it applies to the whole seeing.", why: "a practice answer's reading (`zazozon { hogugem denumul } vayebel.`, a `sentence.islandUnit.unit` witness); no form is ruled out" },
     ],
     pending: [],
   },

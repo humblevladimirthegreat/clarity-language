@@ -147,7 +147,7 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "dependents.md#hinges", quote: "*so that* is your own aim for the event" },
+        { anchor: "dependents.md#hinges", quote: "*Because* is your [stance](clause.md#stance-th) on why the claim holds, *so that* is your own aim for the event, and *although* is your expectation that the other event would normally have stopped this one, so they take `/th/`, the letter for how you stand toward a claim." },
         { anchor: "dependents.md#so-that", quote: "Use the hinge `thovam` with `blarl`, the same pair shape as *because*, and put the outcome in the sentence after `blarl`." },
         { anchor: "fill-ask-jobs.md#why", quote: "In a statement, the aim `thovam` names is yours, even when someone else does the act ([so that](/dependents#so-that))." },
       ],
@@ -187,7 +187,7 @@ export const grammar = {
         { says: "{A} {P} hezem blarl {B} {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "B" }] }, cite: { anchor: "dependents.md#hinges", quote: "**Compare with:** *whereas* sets two facts side by side and expects nothing either way." } },
       ],
       status: "allowed",
-      cite: [{ anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." }],
+      cite: [{ anchor: "dependents.md#hinges", quote: "**Compare with:** *whereas* sets two facts side by side and expects nothing either way." }],
       agentText: [
         { anchor: "dependents.md#hinges", saidBy: "retiredDespiteHinge" },
       ],
@@ -220,7 +220,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
-        { anchor: "dependents.md#time-hinges", quote: "The time hinges take a noun the same way as *despite*" },
+        { anchor: "dependents.md#time-hinges", quote: "The time hinges take a noun the same way as *despite*: put the event or period in a `bl-` word right after `herom` *during*, `habam` *before*, `halam` *after*, or `harum` *until*." },
       ],
       agentText: [
         { anchor: "dependents.md#hinges", saidBy: "overlay.because.stance#hinge-letter-speaker" },
@@ -358,7 +358,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it:" },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens." },
       ],
       agentText: [
         { anchor: "more-hinges.md#time-hinge-on-noun", says: "a time hinge with `g`{data-form=form.roleLetter.adjective} in place of `h`{data-form=form.roleLetter.adverb}, right after a noun, + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner)." },
@@ -411,7 +411,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "*Before*, for example, is `gabam`" },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "*Before*, for example, is `gabam` (cue: same root as `abal` *backpack*: you pack it ahead of time), and as an ordinary noun `zabal` still means *a backpack*." },
       ],
       noTeaching: {
         "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",

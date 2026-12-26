@@ -106,7 +106,7 @@ export const grammar = {
         { anchor: "because-and-iff.md#closed-hinges", quote: "A hinge with `-l` keeps its own reading and adds *and B is the only one*." },
         { anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say *if and only if*." },
         { anchor: "because-and-iff.md#closed-hinges", quote: "Closing *if* gives *if and only if*, because `thohel` still says B is enough." },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "*if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "**Compare with:** *if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows." },
       ],
       agentText: [
         { anchor: "because-and-iff.md#choosing-a-hinge", says: "*If and only if* also = the *if* or *only if* hinge closed with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (see Closed hinges); `thewum` says both ways in one word." },

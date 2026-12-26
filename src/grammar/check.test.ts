@@ -6,7 +6,8 @@ import { onEnding } from "../forms/word-endings.js";
 import { ENDING } from "./jobs.generated.js";
 import type { OverlayPhasalJob } from "./sets.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, sectionQuoteText, wordFailure, type CoverageRegistries } from "./check.js";
+import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, rejectionStatuses, wordFailure, type CoverageRegistries } from "./check.js";
+import { normalizeQuote, sectionQuoteText } from "./cites.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { pageSections } from "../lint/learning-order.js";
@@ -147,9 +148,14 @@ describe("grammar row check", () => {
 
   it("checks a list of cites cite by cite", () => {
     const good = { anchor: "fixture.md#ends", quote: "A sentence ends in a period." };
-    assert.deepEqual(check({ ...base, cite: [good, { anchor: "fixture.md#ends", quote: "ends in a" }] }).findings, []);
+    assert.deepEqual(check({ ...base, cite: [good, { anchor: "design-decisions.md#ruled-out", quote: "No." }] }).findings, []);
     const { findings } = check({ ...base, cite: [good, { anchor: "fixture.md#ends", quote: "A sentence ends in a comma." }] });
     assert.deepEqual(findings.map((f) => f.kind), ["cite"]);
+  });
+
+  it("fails a quote that stops inside its sentence, and gives the whole one", () => {
+    const { findings } = check({ ...base, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a" } });
+    assert.deepEqual(findings.map((f) => `${f.kind} ${f.message}`), ['cite fixture.md#ends: "A sentence ends in a" is no whole sentence, table row or list item of the section: quote "A sentence *ends* in a period."']);
   });
 
   it("checks a set row as its member rows, each with its own witnesses", () => {

@@ -17,7 +17,7 @@ const row: ConstructionRow = {
   id: "sentenceEndMark",
   shape: "word",
   status: "allowed",
-  cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period" },
+  cite: { anchor: "fixture.md#ends", quote: "A sentence *ends* in a period, as `zazozon` shows." },
   accept: [{ text: "zazozon vowurol.", teach: true }, "zugedal gan."],
   reject: ["zazozon vowurol?"],
 };
@@ -66,7 +66,7 @@ describe("teaching witnesses", () => {
   it("marks the plain witnesses the cited section shows, and reports a quoted section with no teaching witness", () => {
     const shown = sectionsFrom(page("zugedal gan."));
     assert.deepEqual(markableWitnesses(row, shown), ["zugedal gan."]);
-    assert.deepEqual(teachingGaps([row], shown), [{ row: "sentenceEndMark", anchor: "fixture.md#ends", page: "fixture.md", quote: "A sentence ends in a period" }]);
+    assert.deepEqual(teachingGaps([row], shown), [{ row: "sentenceEndMark", anchor: "fixture.md#ends", page: "fixture.md", quote: "A sentence *ends* in a period, as `zazozon` shows." }]);
     assert.deepEqual(teachingGaps([row], sectionsFrom(page("zazozon vowurol."))), []);
   });
 

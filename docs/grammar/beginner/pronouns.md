@@ -28,8 +28,8 @@ Sections named by data:
 - #themself: 1 construction home, 1 rejection, 6 grammar row cites (src/grammar/)
 - #the-other-one: 1 construction home, 6 grammar row cites (src/grammar/)
 - #whoever-it-was: 1 construction home, 13 grammar row cites (src/grammar/)
-- #a-new-one: 1 construction home, 2 rejections, 19 grammar row cites (src/grammar/)
-- #share: 1 construction home, 2 rejections, 14 grammar row cites (src/grammar/)
+- #a-new-one: 1 construction home, 2 rejections, 18 grammar row cites (src/grammar/)
+- #share: 1 construction home, 2 rejections, 13 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 interpreter class, 9 grammar row cites (src/grammar/)
 - #generic-pronoun: 2 rejections, 1 closed word, 12 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -225,7 +225,7 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   depends on: antecedent
   bind: pointer unbound
-  also cites: joins.md#unspecified-member-r-phrase, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
+  also cites: joins.md#unspecified-member-r-phrase, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, spans-as-words.md#span-noun, topic.md#topic-resets
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel. ; zar vowurol. zwuzer vezuvel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
   reject: zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.
@@ -474,7 +474,6 @@ row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
   slot: -l pointer u
   note: A new-one pointer copies a kind, and an unsaid filler has none.
   advice: Write the noun out (`dugedel`).
-  also cites: pronouns.md#a-new-one
   reject: dugedel vayebel. zwuzul veruvol.
 row reserved.pointerNewSpecial | word | open | rejects pointerNewSpecial
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
@@ -553,7 +552,6 @@ row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   slot: -m pointer o
   note: A share is a part of an event, so it cannot be the very event it describes.
   advice: Use pointer vowel `e`, `a` or `u` (`zwuzem`).
-  also cites: pronouns.md#share
   reject: zazozon dalazun vabuvul. zahelan dwuzom vayebel.
 row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
   slot: -m plural

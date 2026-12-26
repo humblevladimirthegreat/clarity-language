@@ -126,6 +126,8 @@ export const grammar = {
         ["zazozon zalazun zal zul vowurol hwuvol.", "zazozon zalazun zal vowurol hwuvul."],
         ["hwuvam zazozon vowurol thohem blerulal.", "zazozon vowurol thohem blerulal hwuvam."],
         ["zazozon thomam vowurol hwuvam.", "hwuvam zazozon thomam vowurol."],
+        ["zazozon vowurol hwuvam thahum blerulal.", "zazozon vowurol thahum blerulal hwuvam."],
+        ["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."],
       ],
       reader: { says: [
         { anchor: "permission-consent.md#consent", says: "`hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise." },
@@ -266,7 +268,7 @@ export const grammar = {
       family: "say",
       anchor: "permission-consent.md#say-words",
       traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
-      orderCite: { anchor: "permission-consent.md#say-words", quote: "the earlier of the two words covers the later" },
+      orderCite: { anchor: "permission-consent.md#say-words", quote: "When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the earlier of the two words covers the later ([which word covers which](/clause#which-covers-which))." },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "sake", "intention", "ability", "occasion"] }],
       forms: [{ key: "wordFamily:say", reach: "clause", anchor: "permission-consent.md#say-words", note: "Covers the whole clause. Fixed by word shape: reach, whose say (`party`), answer, ending are `values` (`permission-consent.md#say-reach`)" }],
       boundaryColumn: "outerFrames",

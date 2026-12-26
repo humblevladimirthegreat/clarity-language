@@ -22,8 +22,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
-- #counting-from-now: 4 rejections, 1 discourse slot cell, 59 grammar row cites (src/grammar/)
-- #now: 10 grammar row cites (src/grammar/)
+- #counting-from-now: 4 rejections, 1 discourse slot cell, 58 grammar row cites (src/grammar/)
+- #now: 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->
 
@@ -67,7 +67,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after family number body(sign +) [forbidden, adjacent, or amount family number body(sign +)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#now
   accept: zazozon thevum blugorum grugel vowurol.
   teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
@@ -83,16 +83,16 @@ row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
   slot: th {overlay.plan}
   partner: after family number body(sign -) [forbidden, adjacent, or amount family number body(sign -)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#now
   accept: zuwen thagom blazurom grabal vudurul.
-  teach: zuwen thagom blazurom grabal vudurul. ; zuwen thagom bl_#22,7 vudurul.
+  teach: zuwen thagom blazurom grabal vudurul. ; zuwen thagom blazurom gramol vudurul. ; zuwen thagom bl_#22,7 vudurul.
   reject: zuwen thagom blazurom grubal vudurul.
 row hostedJob | partner | closed | rejects hostedJob
   slot: th|h
   partner: after * [forbidden, adjacent, unless the word has a job for it]
   decision: D-103
   advice: Put the word where it has a job: an offset on a channel beside the stance word (`zazozon thomam thebam blugorum grugel vowurol.`), a date on a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`), someone else's view, want or plan in a holder (`zazozon theyomazozon thogem vowurol.`), a noun in a role of its own (`zazozon helam dodozel grazal vayebel.`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, for-a-sake.md#whose-stake, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#so-that, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, residue-and-former.md#former-climate, knowing.md#may, notional.md#notional-as-if-framing, mirative.md#mirative, already-still-yet.md#stage-of-change, try.md#trying, can-and-cant.md#ability-fallback, number-roles.md#number-as-stance-by-marker, tone-marks.md#speech-manner, holder.md#naming-a-holder, want-and-decide.md#whose-intention, want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#decision-revisability, want-and-decide.md#whose-intention, want-and-decide.md#want, resume-sense.md#how-english-approximates-r
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, for-a-sake.md#whose-stake, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#so-that, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, residue-and-former.md#former-climate, knowing.md#may, notional.md#notional-as-if-framing, mirative.md#mirative, already-still-yet.md#stage-of-change, try.md#trying, can-and-cant.md#ability-fallback, number-roles.md#number-as-stance-by-marker, tone-marks.md#speech-manner, holder.md#naming-a-holder, want-and-decide.md#whose-intention, want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#whose-intention, want-and-decide.md#want, resume-sense.md#how-english-approximates-r
   accept: zazozon thomam thebam blugorum grugel vowurol.
   teach: zazozon thomam thebam blugorum grugel vowurol. ; zuwen thagom bl_#22,7 vudurul. ; zazozon vowurol harum bl_#22,7. ; zazozon thomam bl_#22,7 vowurol. ; zazozon theyomazozon thogem vowurol. ; zanal thalom blugorum gragel zuol garolem.
   reject: zazozon haram blugorum grugel vowurol.

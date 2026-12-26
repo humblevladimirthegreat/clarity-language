@@ -86,7 +86,7 @@ export const grammar = {
         { anchor: "compounds.md#two-roots-one-word", quote: "The root before `x` is written without an ending: `uwedal` *peanut* and `ubudal` *butter* make `uwedaxubudal`." },
         { anchor: "compounds.md#two-roots-one-word", quote: "The last root is the kind of thing, and the root before `x` specifies it, by its field or by an extra label." },
         { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*." },
-        { anchor: "compounds.md#one-thing-or-two", quote: "Joined with `x` they name one person, and as two words with a join they name two people" },
+        { anchor: "compounds.md#one-thing-or-two", quote: "Joined with `x` they name one person, and as two words with a join they name two people: `zazozoxalazun vowurol.` is *Azozon-Alazun walks*, and `zazozon zalazun zal vowurol.` is *Azozon and Alazun walk*." },
         { anchor: "proper-names.md#multipart-names", quote: "A **hyphenated name** (*Mary-Kate*, *Coffee-Tea*) is one word: roots join left to right with mid-word `x`, and `-n` names the whole." },
         { anchor: "compound-families.md#families-by-shape", quote: "When a full root follows `x`, the word is an ordinary compound." },
         { anchor: "compound-families.md#ordinary-compound-order", quote: "To narrow a compound further, or to build a hyphenated name from several labels, add another root with another `x`." },
@@ -186,7 +186,7 @@ export const grammar = {
         { anchor: "conversation-length.md#conversation-length", quote: "A bid on `o`, `e` or `u` from a name that has already greeted is its departure." },
         { anchor: "conversation-length.md#conversation-length", quote: "The table gives `a` no departure reading, so there are three forms for leaving:" },
         { anchor: "compound-families.md#families-by-shape", quote: "On a name with `-n`, said as a greeting or a call, the vowel says how long you can talk: `yalazuxon.` is *Alazun, I have a few minutes*." },
-        { anchor: "compound-families.md#which-family-is-this", quote: "On a name with `-n`, said as a conversation-length bid, it's how long you can talk (`yalazuxon.`)" },
+        { anchor: "compound-families.md#which-family-is-this", quote: "On a name with `-n`, said as a conversation-length bid, it's how long you can talk (`yalazuxon.`); on a verb, an adjective or the special word `oda`, it's whether someone can (`vozuyexol`)." },
       ],
       agentText: [
         { anchor: "compound-families.md#families-by-shape", says: "`x`{data-form=form.wordMark.compoundSeam} rows, by what follows `x`{data-form=form.wordMark.compoundSeam}: one vowel + the ending → the vowel's meaning depends on the word: on a name with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, as a greeting or a call = conversation length (`yalazuxon.`); on a verb, an adjective or the special word `oda` = ability (`vozuyexol`)." },

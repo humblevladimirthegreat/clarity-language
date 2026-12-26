@@ -72,7 +72,7 @@ describe("word test: the lists", () => {
     assert.deepEqual(problems("A name keeps its ending."), []);
     assert.deepEqual(problems("A name keeps its ending. The rest follows."), []);
     assert.deepEqual(problems("A name loses its ending."), ['page.md#kinds: the section no longer holds "A name loses its ending."']);
-    assert.deepEqual(problems("keeps its ending."), ['page.md#kinds: "keeps its ending." is no whole sentence']);
+    assert.deepEqual(problems("keeps its ending."), ['page.md#kinds: "keeps its ending." is no whole sentence, table row or list item of the section: quote "A name *keeps* its ending."']);
   });
 
   it("reads a hook's job in an entry's slot", () => {

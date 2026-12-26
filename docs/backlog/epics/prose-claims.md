@@ -148,6 +148,16 @@ That story wrote the trial's claims anew, each on the whole group its sentence s
 | [Which family is this?](../../grammar/intermediate/compound-families.md#which-family-is-this) | *after any other root*, a second root says whose facing is meant | only a direction root takes one | *after a direction root* |
 | [A word for the whole list](../../grammar/intermediate/list-structure.md#a-word-for-the-whole-list) | a hook and its noun can belong to *one item the same way* as an adjective, just after an example with the adjective on the first item | a hook on any item but the last is refused (`listHookNotLast`), as the page says further down | *to the last item alone in the same way* |
 
+### By `row-quotes-whole`
+
+That story read the 26 sentences whose left-out words could limit their row. The rows now say as much as each of them. One waits for the user, since either way out changes what the parser accepts or how it reads a form. Its sentence is `pending` in `src/grammar/numeric-prefixes.ts`:
+
+| Page | The sentence says | The parser |
+|---|---|---|
+| [A longer count of parts](../../grammar/advanced/numeric-derivation.md#longer-part-count) | a body of a thousand or more is said in groups, each after the first with three digits, and `#1,000` before a root is *a thousandth* (`zrobathemomomoxobewom`) | takes a rank body with a group of any length (`zrobathegexobewom`), since in a [free rank](../../grammar/intermediate/digitless-exponents.md#nested-rank) a comma opens a place within a place: `g#2,3` is seat 2 in row 3, and a thousandth is `g#1000`. The parser follows the free rank, so the prefix page may be the side to change: *a thousandth draft* is then `zrobamomomoxobewom`, which already parses and reads *1000th* |
+
+Another was a rule that the page left out: a hook with `-r` may [come before the verb](../../grammar/intermediate/in-clause-hooks.md#hook-resume), except `aer`. The page now says so.
+
 ## Open decisions
 <a id="open-decisions"></a>
 

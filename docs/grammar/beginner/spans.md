@@ -28,7 +28,7 @@ Sections named by data:
 - #loans: 1 construction home, 1 interpreter class, 20 grammar row cites (src/grammar/)
 - #y-spans: 2 rejections, 9 grammar row cites (src/grammar/)
 - #asides-th: 1 construction home, 1 rejection, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 28 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #pos: 1 rejection, 21 grammar row cites (src/grammar/)
+- #pos: 1 rejection, 20 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
 -->
@@ -41,7 +41,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #writing | rows 756ec91ff516 | prose 0197fcfd6fc2 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #writing | rows 4698f8bc5a95 | prose 0197fcfd6fc2 | confirmed by agent 2026-12-26, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)
 family quote | seat body | order text | forms unit:writingSpan/nested
   in a short reply: carried
@@ -392,7 +392,7 @@ row spanSlot.aside | word | allowed | rejects spanSlot
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
-  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans.md#pos, spans-as-words.md#written-only, quote-contents.md#topic-quotes
+  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans-as-words.md#written-only, quote-contents.md#topic-quotes
   accept: zazozon d[azozon] vezuyol.
   teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol. ; zalazun dazozon v<google>. ; zalazun d[odoze] varuyol. ; x@[onuren alazun] dalen vozuyel. ; x@<Sam> zalen vowurol.
   reject: zazozon vezuvel th[odoze].

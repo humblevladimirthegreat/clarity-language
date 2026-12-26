@@ -122,7 +122,13 @@ A `noWord` row raises no rejection id, so a second pass (`wordShapeHit`, `src/fo
 
 A cite is `{ anchor: "page.md#id", quote }`, and the quote must stand in the anchor's section, compared with whitespace, `*` and `_` removed, so the check fails when a page loses the sentence. A row's first cite is where the row sits, and its generated block goes beside that section's agent summary.
 
-A row quotes what a learner reads: the section's prose sentence that states the rule, or where none does, the example or table row that shows it. Where the section has none of the three, the cite is **bare**: `{ anchor, noQuote: "<reason>" }`. The check fails a row's cite with no quote and no reason, and a reason beside a quote. No cite quotes an agent summary, which only agents read: the check fails a quote that only a summary holds, on any page.
+**What a row quotes.** A row quotes what a learner reads, and quotes it whole, so an exception that a sentence gains is in the quote or fails the check:
+
+- **the sentence that states the rule,** or several that follow each other. Rows that each rest on one clause of a sentence all quote the same one;
+- **a list item,** with its mark or without. One sentence of a longer item will do;
+- **a table row,** all its cells, with its outer bars or without, where no sentence states the rule.
+
+The check fails a part of any of these and prints the whole to quote (`src/grammar/cites.ts`). The row then says as much as its quote: what the quote adds (*unless*, *only*, *back to the last fence*) is a field, a witness or an exception of a row, or the difference is [settled](#settling). An example line is no quote. Where the section shows the rule in none of the three, the cite is **bare**: `{ anchor, noQuote: "<reason>" }`. The check fails a row's cite with no quote and no reason, and a reason beside a quote. No cite quotes an agent summary, which only agents read: the check fails a quote that only a summary holds, on any page.
 
 Every sentence with an absolute (*always*, *never*, *only*, *every*, *no*) on a judged page has a verdict:
 
@@ -202,7 +208,7 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 
 **What keeps a claim honest.** A claim that says less than its sentence would pass unseen, so a claim fails when:
 
-- its quote is not one or more whole sentences of the section, so an exception added to the sentence breaks it
+- its quote is not one or more whole sentences of the section, so an exception added to the sentence breaks it (a claim quotes no table row)
 - a fill finds no word to try
 - its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence; a written number (`+25%`) is named by a spoken word that holds it, where `±` stands for either sign and a capital letter for any digits
 - its sentence says *any*, *every*, *all*, *each*, *no* or *other* of a [group](#claims-groups), and no claim of the sentence has a fill of that group

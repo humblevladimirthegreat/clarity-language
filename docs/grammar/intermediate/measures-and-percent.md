@@ -24,7 +24,7 @@ Page shape read by code:
 Sections named by data:
 - #measure-phrases: 1 construction home, 1 rejection, 19 grammar row cites (src/grammar/)
 - #stock-units: 1 grammar row cite (src/grammar/)
-- #percent-and-percentage-points: 1 construction home, 4 rejections, 24 grammar row cites (src/grammar/)
+- #percent-and-percentage-points: 1 construction home, 4 rejections, 25 grammar row cites (src/grammar/)
 - #fractions: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- measures-and-percent.md
 -->
@@ -155,7 +155,7 @@ rows: 5 (src/grammar/numbers/measures.ts)
 form percent | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.percent | word | allowed
   slot: root percent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents
+  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points
   accept: zogozelx g+25% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx gradoyoyezal vehohel.

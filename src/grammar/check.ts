@@ -2,7 +2,7 @@
  * The row check of the grammar tables (`npm run grammar-rows -- --check`, scripts/grammar-rows.ts). For each row of a
  * grammar file: every `accept` text parses and every `reject` text fails with the row's rejection id; every `same` and
  * `differ` pair holds (`sameReadings`; `unsettled` is a finding either way); every cite's anchor resolves and its
- * section still holds the quoted sentence; every solver template uses only the placeholders in `PLACEHOLDERS`; a
+ * section still holds the quoted sentence, and holds it whole (cites.ts); every solver template uses only the placeholders in `PLACEHOLDERS`; a
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
@@ -31,7 +31,7 @@ import { corpusParse, plainParse } from "../parse/corpus-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
-import { pageSections, type PageSections, type Section } from "../lint/learning-order.js";
+import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { GRAMMAR_SOURCES } from "./index.js";
 import { pairName, summaryTextProblems } from "./summary-text.js";
 import { templateProblem } from "./summary-templates.js";
@@ -43,7 +43,6 @@ import { OVERLAY_PREFIX, entrySources, messageSources, promptNote } from "./regi
 import { membersOf } from "./sets.generated.js";
 import { invariant } from "../assert.js";
 import { isDeepStrictEqual } from "node:util";
-import { stripFormTags } from "../forms/form-tag.js";
 import { ANAPHORS } from "./anaphors.js";
 import { isParseRejection, tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import {
@@ -81,6 +80,7 @@ import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wor
 import { checkShapeRows } from "./check-shape-rows.js";
 import { sharedWitnesses, slotMiss, slotRuleProblems } from "./check-slots.js";
 import type { AnaphorKind, ParseResult } from "../parse/types.js";
+import { citeProblem, citesIn, partQuote } from "./cites.js";
 
 /** The file of the numeric prefix rows, where a word row's `prefixTwin` is (slotRuleProblems). */
 const PREFIX_FILE = "src/grammar/numeric-prefixes.ts";
@@ -182,7 +182,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
-        const message = citeProblem(cite, sectionsOf);
+        const message = citeProblem(cite, sectionsOf) ?? partQuote(cite, sectionsOf);
         if (message) add(row, "cite", message);
       }
     }
@@ -919,73 +919,6 @@ function checkPair(row: string, kind: "same" | "differ", a: string, b: string, t
   else if (result.verdict === "unsettled") add(row, kind, `${pair}: unsettled (${(result.pairs ?? []).map((p) => p.join(" vs ")).join("; ")})`);
   else if (kind === "same" && result.verdict !== "same") add(row, kind, `${pair}: read differently`);
   else if (kind === "differ" && result.verdict !== "different") add(row, kind, `${pair}: read the same`);
-}
-
-// ---------------------------------------------------------------- cites
-
-type Cite = { anchor: string; quote?: string; noQuote?: string };
-
-/** Every cite in a row: any object with a string `anchor` (and a `quote` when the row quotes the page). A row's owned summary text is one with no quote, so its anchor is checked as a cite's is. */
-export function citesIn(value: unknown): Cite[] {
-  if (Array.isArray(value)) return value.flatMap(citesIn);
-  if (!value || typeof value !== "object") return [];
-  const obj = value as Record<string, unknown>;
-  const own: Cite[] = typeof obj["anchor"] === "string" ? [{ anchor: obj["anchor"], ...(typeof obj["quote"] === "string" ? { quote: obj["quote"] } : {}), ...(typeof obj["noQuote"] === "string" ? { noQuote: obj["noQuote"] } : {}) }] : [];
-  return [...own, ...Object.entries(obj).flatMap(([k, v]) => (k === "anchor" || k === "quote" ? [] : citesIn(v)))];
-}
-
-/**
- * Split a cite's anchor into page and id. Every cite names its page (`page.md#id`): a row's first cite is the page it
- * sits on, so a bare `id` or `#id` has no page (`page` is empty) and the check reports it.
- */
-export function splitAnchor(anchor: string): { page: string; id: string } {
-  const hash = anchor.indexOf("#");
-  if (hash < 0) return { page: "", id: anchor };
-  return { page: anchor.slice(0, hash), id: anchor.slice(hash + 1) };
-}
-
-/** A quote and a section compared with whitespace and Markdown emphasis (`*`, `_`) removed. */
-export function normalizeQuote(text: string): string {
-  return stripFormTags(text).replace(/[\s*_]+/g, "");
-}
-
-/** A text of each section of a page, built when first asked for: keyed by the page's sections object, then the section. */
-function perSection(textOf: (markdown: string) => string): (sections: { markdown: string }, section: Section) => string {
-  const texts = new WeakMap<object, Map<Section, string>>();
-  return (sections, section) => {
-    let bySection = texts.get(sections);
-    if (!bySection) texts.set(sections, (bySection = new Map()));
-    let text = bySection.get(section);
-    if (text === undefined) bySection.set(section, (text = normalizeQuote(textOf(sections.markdown.slice(section.offset, section.end)))));
-    return text;
-  };
-}
-
-/** A section's text as the cite check compares it ({@link normalizeQuote}), normalized once per section. */
-export const sectionQuoteText = perSection((markdown) => markdown);
-
-/** A section's text with its agent summary lines left out, as the cite check compares it: what a learner reads there. */
-export const learnerText = perSection((markdown) => markdown.split("\n").filter((l) => !l.startsWith("<!-- Agent summary:")).join("\n"));
-
-/**
- * What is wrong with a cite: its anchor names no section, or the section no longer holds its quote. A section runs
- * from its heading, but its agent summary is written for agents, from the rows on a stage page: a quote only the summary
- * holds fails on any page, since a cite points at what a learner reads.
- */
-export function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
-  const { page, id } = splitAnchor(cite.anchor);
-  if (!page) return `${cite.anchor}: names no page; write page.md#${id}`;
-  const sections = sectionsOf(page);
-  if (!sections) return `${cite.anchor}: no page ${page}`;
-  const section = sections.anchors.get(id);
-  if (!section) return `${cite.anchor}: no such anchor on ${page}`;
-  if (cite.noQuote !== undefined && cite.quote !== undefined) return `${cite.anchor}: a cite with a quote gives a \`noQuote\` reason too: drop one`;
-  if (cite.noQuote !== undefined && !cite.noQuote.trim()) return `${cite.anchor}: the \`noQuote\` reason is empty`;
-  if (cite.quote === undefined) return undefined;
-  if (!sectionQuoteText(sections, section).includes(normalizeQuote(cite.quote))) return `${cite.anchor}: the section no longer holds "${cite.quote}"`;
-  if (!learnerText(sections, section).includes(normalizeQuote(cite.quote)))
-    return `${cite.anchor}: only the agent summary holds "${cite.quote}", which no learner reads: quote the prose, an example or a table row, or give a \`noQuote\` reason`;
-  return undefined;
 }
 
 // ---------------------------------------------------------------- placeholders

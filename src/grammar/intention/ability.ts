@@ -35,7 +35,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability", quote: "It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid." },
-        { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "`u` is the settled end, *never*; `e` is the middle, *not yet*; and `o` is the passing end, *just for now*." },
+        { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "For *can't*, the vowel after `x` says which kind, and the three kinds are the [settled-to-passing scale](knowing.md#settled-to-passing) on the vowel, in the same order as [*never again*, *no longer* and *paused*](already-still-yet.md#stage-of-change) (`huvul`, `huvum`, `huvur`): `u` is the settled end, *never*; `e` is the middle, *not yet*; and `o` is the passing end, *just for now*." },
         { anchor: "can-and-cant.md#can-xa", quote: "As a quality, the same word goes on `/ɡ/`: `zazozon gozuyexal` (*Azozon is able to sing*)." },
         // The user's decision 4 of 2026-12-23 (story solver-reading-rulings): a denied *can* never clashes with the act (row 61).
         { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "The *not* denies being able, so the sentence says no more than the weakest *can't*: it may be just for now." },
@@ -124,7 +124,7 @@ export const grammar = {
         { anchor: "can-and-cant.md#can-xa", quote: "The first letter stays `/v/` for an action or `/ɡ/` for a quality, and no separate word for *can* is needed." },
         { anchor: "can-and-cant.md#can-xa", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*." },
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
-        { anchor: "can-and-cant.md#ability", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not" },
+        { anchor: "can-and-cant.md#ability", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*." },
       ],
       agentText: [
         { anchor: "can-and-cant.md#ability", says: "`/v/` for an action, `/ɡ/` for a quality; no separate word for can.", name: "for-action-for" },

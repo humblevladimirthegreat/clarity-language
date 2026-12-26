@@ -213,7 +213,7 @@ export const grammar = {
       status: "open",
       note: "Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.",
       advice: "Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).",
-      cite: [{ anchor: "special-values.md#special-number-as-discourse", quote: "End-relative discourse points use `x#-N`" }, { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "`#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson." }],
+      cite: [{ anchor: "special-values.md#special-number-as-discourse", quote: "End-relative discourse points use `x#-N` ([from the end](stacked-markers.md#from-the-end))." }, { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "`#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson." }],
       agentText: [
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", saidBy: "numeric.reserved.rankFromEndSpecial (src/grammar/numeric-prefixes.ts)" },
       ],

@@ -5,10 +5,10 @@ import { describe, it } from "node:test";
 
 import { cleanPageMarkdown } from "../../scripts/lib/llms-txt.js";
 import { pageTables } from "../find/english.js";
-import { normalizeQuote } from "../grammar/check.js";
+import { normalizeQuote } from "../grammar/cites.js";
 import { proseHash } from "../grammar/stamp.js";
 import { headingSummaries } from "../lint/agent-summaries.js";
-import { splitSentences } from "../lint/grammar-absolutes.js";
+import { splitSentences } from "../lint/prose-sentences.js";
 import { grammarHeadings } from "../lint/grammar-anchors.js";
 import { pageSections } from "../lint/learning-order.js";
 import { proseStyleIssues } from "../lint/prose-style.js";

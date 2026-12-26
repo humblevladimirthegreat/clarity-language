@@ -24,7 +24,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: [
-        { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
+        { anchor: "joins.md#right-close", quote: "Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone." },
         { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "The marker goes only before `zoem`." },
       ],
       noTeaching: {

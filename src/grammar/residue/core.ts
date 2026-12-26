@@ -31,11 +31,11 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now" },
-        { anchor: "residue-and-former.md#residue", quote: "LIVE is how you know, and `haram` is what is left over, so one sentence can hold both" },
+        { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now, as with an unpaid tab or a door that is still locked." },
+        { anchor: "residue-and-former.md#residue", quote: "LIVE is how you know, and `haram` is what is left over, so one sentence can hold both:" },
         { anchor: "residue-and-former.md#former-climate", quote: "Put RESIDUE and FORMER on `/h/`, anywhere in the sentence." },
         // The `uom` zone takes no residue word: `zoneKind` (the contrary-to page's row) rejects it.
-        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
+        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom` *contrary to* ([contrary to](/contrary-to#channel-zone)): neither is something the event could go against." },
       ],
       agentText: [
         { anchor: "residue-and-former.md#residue", says: "RESIDUE = `haram` (the root of `zaram` *debt*, on `/h/`): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone.", name: "residue-root-outcome" },
@@ -98,10 +98,10 @@ export const grammar = {
       ],
       status: "allowed",
       cite: [
-        { anchor: "residue-and-former.md#former-climate", quote: "FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now" },
+        { anchor: "residue-and-former.md#former-climate", quote: "FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now: *Azozon always sings* as a past habit." },
         { anchor: "residue-and-former.md#former-climate", quote: "`helam` works with LIVE and in a forecast too." },
-        { anchor: "residue-and-former.md#former-climate", quote: "`helam` right before the rank word ranks against how it used to be, *than it used to be*." },
-        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
+        { anchor: "residue-and-former.md#former-climate", quote: "FORMER also works as a [comparison bar](bars.md#bars), the value the comparison ranks against: `helam` right before the rank word ranks against how it used to be, *than it used to be*." },
+        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom` *contrary to* ([contrary to](/contrary-to#channel-zone)): neither is something the event could go against." },
       ],
       agentText: [
         { anchor: "residue-and-former.md#former-climate", says: "FORMER = `helam` (the root of `zelam` *emptiness*, on `/h/`): a usual pattern held, and you are not claiming it holds now.", name: "former-root-usual" },
@@ -161,7 +161,7 @@ export const grammar = {
         },
         { anchor: "notional.md#notional-as-if-framing", quote: "This word is called **NOTIONAL**, and its default form is `theyum`." },
         // The `uom` zone takes no NOTIONAL: `zoneKind` (the contrary-to page's row) rejects it.
-        { anchor: "notional.md#follow-up-endings-notional", quote: "an imagined scene is not something the event could go against" },
+        { anchor: "notional.md#follow-up-endings-notional", quote: "It doesn't follow [`uom`](contrary-to.md#contrary-to-stance) *contrary to*: an imagined scene is not something the event could go against." },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-m`** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking." },
       ],
       agentText: [
@@ -263,7 +263,7 @@ export const grammar = {
               cites: [
                 {
                   anchor: "residue-and-former.md#former-climate",
-                  quote: "FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it",
+                  quote: "FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.",
                 },
               ],
             },
@@ -300,7 +300,7 @@ export const grammar = {
       // traits are the holder's (`ground`, `frame`), which carry in `carriedFrame`, so the slot is an override.
       carrySlot: {
         slot: "supposition",
-        cite: { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`" },
+        cite: { anchor: "notional.md#notional-as-if-framing", quote: "It is a **world frame**: your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`." },
       },
       wrap: [{ kind: "view", premises: "wrapped", term: "view(notional(Id), T)" }],
     },

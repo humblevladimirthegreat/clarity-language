@@ -218,9 +218,9 @@ export const grammar = {
       { anchor: "more-occasions.md#exclusive-and-ranked-times", quote: "It then gives the rest of the restrictor vowel map, for *either when A or when B* and *always except when…*.", why: "the page's intro; the absolute is an English gloss" },
       { anchor: "more-occasions.md#more-occasions", quote: "Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *sometimes* / *anytime* / *some other time* (`har` / `her` / `hur`).", why: "a recap of restrictors.md, whose rows are restrictors/core.ts's" },
       // Practice
-      { anchor: "more-occasions.md#intermediate-ageben-to-english", quote: "*When it's icy, Alazun walks only as a last resort.* :::", why: "a practice answer" },
-      { anchor: "more-occasions.md#intermediate-ageben-to-english", quote: "*Alazun climbs during a thunderstorm, or never.* :::", why: "a practice answer" },
-      { anchor: "more-occasions.md#intermediate-pick-one", quote: "Rank **`hol`** names the preferred time; **`hal`** would say *only* when foggy. :::", why: "a practice answer; restates the ranked section" },
+      { anchor: "more-occasions.md#intermediate-ageben-to-english", quote: "*When it's icy, Alazun walks only as a last resort.*", why: "a practice answer" },
+      { anchor: "more-occasions.md#intermediate-ageben-to-english", quote: "*Alazun climbs during a thunderstorm, or never.*", why: "a practice answer" },
+      { anchor: "more-occasions.md#intermediate-pick-one", quote: "Rank **`hol`** names the preferred time; **`hal`** would say *only* when foggy.", why: "a practice answer; restates the ranked section" },
     ],
     pending: [],
   },

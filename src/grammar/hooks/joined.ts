@@ -197,7 +197,7 @@ export const grammar = {
       status: "open",
       note: "A named bounded set, or a named hook inside a word, has no job yet.",
       site: "hooked-joins.md#hooked-joins",
-      cite: [{ anchor: "hooked-joins.md#hooked-joins-endings", quote: "so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it" }],
+      cite: [{ anchor: "hooked-joins.md#hooked-joins-endings", quote: "The join inside a hooked join is still a join, so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it here." }],
       agentText: [
         { anchor: "hooked-joins.md#hooked-joins-endings", says: "the join part takes every join ending but `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} with its usual reading, under any hook ending, and the hook takes no `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} there either; the hook's ending sits before `x`{data-form=form.wordMark.compoundSeam} and the join's at the end of the word, chosen separately (`zemxuam bluwen` = everyone around here, as far as I know)." },
       ],
@@ -291,9 +291,9 @@ export const grammar = {
         { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is always a five-letter root from the dictionary." },
         { anchor: "hook-compounds.md#hook-compounds", quote: "Every hook in the extra-noun grid can fuse this way." },
         { anchor: "hook-compounds.md#hook-compounds", quote: "There's no `x` in the middle of the word." },
-        { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter" },
-        { anchor: "hook-compounds.md#hook-compounds", quote: "The left word keeps its own ending inside the fused verb, so you can always find the two pieces" },
-        { anchor: "hook-compounds.md#hook-compounds", quote: "same-role *including* / *rather* / *instead* / *except* never fuse." },
+        { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." },
+        { anchor: "hook-compounds.md#hook-compounds", quote: "The left word keeps its own ending inside the fused verb, so you can always find the two pieces: the five letters of the root, its `-l` or `-m`, and then the hook (`owuro` + `l` + `ul`)." },
+        { anchor: "hook-compounds.md#hook-compounds", quote: "**Compare with:** same-role *including* / *rather* / *instead* / *except* never fuse." },
         { anchor: "hook-compounds.md#hook-compounds", quote: "They are always separate hook words." },
         { anchor: "review-advanced.md#advanced-what-changes", quote: "With **`um`**, Azozon only recedes from it, moving away without leaving it behind." },
         { anchor: "hook-compounds.md#hook-prefixes", quote: "The stem doesn't have to be a single root. It may be an ordinary compound (`guoxohahaxowurol` *against walking in houses*) or a [hook compound](#hook-compounds) citation:" },
@@ -413,9 +413,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
-        { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "works here, with the reading it has as a free hook." },
-        { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "it keeps its `m` before the seam: `em` *near* gives `zemxual`." },
-        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, written in separate places" },
+        { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "Every hook in the [extra-noun grid](/extra-noun-hooks#extra-noun-intermediate) works here, with the reading it has as a free hook." },
+        { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "A free hook on `-m` is a [looser version](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) of its `-l` relation (for a place, the zone, where the landmark is only the general surroundings), and it keeps its `m` before the seam: `em` *near* gives `zemxual`." },
+        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, written in separate places: the hook's sits before the seam, and the join's at the end of the word." },
         { anchor: "hooked-joins.md#hooked-joins-clause", quote: "You can tell the two apart by what follows `x`, which is a root in a prefix and only vowels and an ending in a hooked join." },
       ],
       agentText: [
@@ -461,6 +461,7 @@ export const grammar = {
         "zexarx blohahal vezuvel.",
         "zexam blohahal vezuvel.",
         "zexual blual vezuvel.",
+        "zoexual blohahal vezuvel.",
       ],
       reject: [],
       differ: [
@@ -504,7 +505,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
-        { anchor: "hooked-joins.md#hooked-joins", quote: "comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*." },
+        { anchor: "hooked-joins.md#hooked-joins", quote: "A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*." },
         { anchor: "hooked-joins.md#hooked-joins-endings", quote: "With a closed or open ending, the join then lists the whole set within the bound:" },
         { anchor: "hooked-joins.md#hooked-joins-endings", quote: "On `-r`, the join stands for one of the items, and the hook says which one: the item in that relation to the landmark." },
       ],
@@ -555,7 +556,7 @@ export const grammar = {
       status: "allowed",
       message: "a hooked join on hook -l or -m takes its landmark: the bl- word right after it",
       messageAt: "hooked-joins.md#hooked-joins",
-      cite: [{ anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "every other hooked join needs its `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*." }],
+      cite: [{ anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*." }],
       agentText: [
         { anchor: "hooked-joins.md#hooked-joins", saidBy: "sentence.npJoinClose.joinLandmark#near-miss-free" },
         { anchor: "hooked-joins.md#hooked-joins-point-back", says: "A hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} needs a landmark already in play; every other hooked join needs its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word." },
@@ -647,7 +648,7 @@ export const grammar = {
       note: "Another join bounded by a time has no reading yet.",
       message: "an /h/ hooked join's join is a bare restrictor (`al` `am` `ual` `uam` `ar` `or` `ur` `er`)",
       cite: [
-        { anchor: "hooked-joins.md#hooked-joins-time", quote: "On `/h/`, the join part of a hooked join is a bare" },
+        { anchor: "hooked-joins.md#hooked-joins-time", quote: "On `/h/`, the join part of a hooked join is a bare [restrictor](/restrictors)." },
         { anchor: "hooked-joins.md#hooked-joins-time", quote: "Its spelling is what follows the `h` of `hal` *never*, `ham`, `hual` *always*, `huam`, `har` *sometimes*, `her`, `hur`, or `hor`." },
         { anchor: "hooked-joins.md#hooked-joins-time", quote: "Here `huxam` is the open *never*, `ham`, with the hook `u` and the seam `x` written after its `h`." },
       ],
@@ -694,7 +695,7 @@ export const grammar = {
       status: "open",
       note: "No reading for a set bounded by a clause yet.",
       message: "only an /h/ hooked join takes blarl: the time the next sentence names",
-      cite: [{ anchor: "hooked-joins.md#hooked-joins-clause", quote: "put the stand-in `blarl` after an `/h/` hooked join" }],
+      cite: [{ anchor: "hooked-joins.md#hooked-joins-clause", quote: "To name it with a sentence (*never, in all the time since we moved in*), put the stand-in `blarl` after an `/h/` hooked join, as a [free hook with a time reading](#hooked-joins-time) takes one." }],
       agentText: [
         { anchor: "hooked-joins.md#hooked-joins-clause", says: "a sentence as the time bound: the stand-in `blarl` after an `/h/` hooked join, then the sentence that names the time (as a free time hook takes one, #hooked-joins-time); that sentence runs to the period, so the hooked join comes last in the main clause: `zawan vebal huxal blarl zayan vavobol al blohahal.` = you haven't listened since we moved into the house." },
       ],

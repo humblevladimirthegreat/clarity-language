@@ -130,7 +130,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After an ordinary list's join word, a tag names the whole group: `zodozel zogozel zam zwal` is *a dog and a cat, call them A*." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag that brings in someone new goes first when it's listed with something else, because after an item it would name that item: `zwal zodozel zam` is *A and a dog*." },
-        { anchor: "universals-domains.md#bound-tags", quote: "After an ordinary list, a tag still names the whole group (`zodozel zogozel zam zwal` is *a dog and a cat, call them A*)" },
+        { anchor: "universals-domains.md#bound-tags", quote: "After an ordinary list, a tag still names the whole group (`zodozel zogozel zam zwal` is *a dog and a cat, call them A*), and *all of them together* stays [collective `-x`](/plurality) on the verb." },
       ],
       agentText: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Lists: inside a join fence a tag names the item right before it (`zodozel zwal zogozel zwol zam`); after an ordinary list's join word, the whole group (`zodozel zogozel zam zwal`); after a `zual`, `zuam`, or `zul` fence, each member in turn, lasting to the end of its sentence and the sentences its stand-ins point to; a new tag in a list goes first (`zwal zodozel zam`)." },
@@ -151,7 +151,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`zwar` resumes `zwal`, so it picks the latest `zwal`, which is the one that assigned the tag." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After that, `zwan` alone recalls her, the way `zwar` does:" },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On `-n`, `zwaon` recalls two people you named with `-n`, both together, as `zwaor` does." },
-        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`zwar` recalls a pseudonym too" },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`zwar` recalls a pseudonym too." },
       ],
       agentText: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", saidBy: "token.tagAssign" },
@@ -194,7 +194,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag has no reading like that." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-r` or `-m` and no assignment earlier in the conversation is not a sentence." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A bare `zwan` never brings anyone in: like `zwar`, it is not a sentence with no assignment earlier in the conversation." },
-        { anchor: "spans-as-words.md#span-noun", quote: "does not hold outside a cite or an aside it was assigned in" },
+        { anchor: "spans-as-words.md#span-noun", quote: "A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On every ending, both tags must already be assigned." },
       ],
       agentText: [

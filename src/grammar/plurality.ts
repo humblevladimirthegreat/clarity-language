@@ -30,7 +30,7 @@ export const grammar = {
         { anchor: "plurality.md#associative", quote: "With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on." },
         { anchor: "plurality.md#associative", quote: "With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates." },
         { anchor: "collectives.md#where-x-sits", quote: "`-x` and a count can combine (`zogozelx gragel`)." },
-        { anchor: "plurality.md#person-role-x", quote: "In Ageben you put `-x` on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*), and each root's place in the conversation decides who is in the set" },
+        { anchor: "plurality.md#person-role-x", quote: "In Ageben you put `-x` on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*), and each root's place in the conversation decides who is in the set, so the word says whether the listener is in it." },
         { anchor: "collectives.md#associate-set-resolution", quote: "Ageben [`-x`](/plurality#associative) on a name is the same: who counts as an associate is **open** unless you say." },
         { anchor: "collectives.md#adjectives-g", quote: "For *red books*, put `-x` on the noun and leave the color word plain, since each book is red on its own:" },
       ],

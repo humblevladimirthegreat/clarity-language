@@ -200,7 +200,7 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." },
         { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
         // A one-word `@` cite is a form, only less usual than the plain `-n` word (`zahelan d@[onuren] vozuyel.`)
-        { anchor: "spans.md#exact-approximate-proper", quote: "An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.`" },
+        { anchor: "spans.md#exact-approximate-proper", quote: "A work or a person with a one-word name usually needs no span: the name is an ordinary `-n` word, so *Ahelan sang Onuren* is usually `zahelan donuren vozuyel.` An `@` span is also correct, only less usual: `zahelan d@[onuren] vozuyel.` You need one when a role letter or an ending is part of the title itself." },
         { anchor: "proper-names.md#titled-phrases", quote: "A span is named at its fence, the `@` mark; a span exists only in writing, and aloud you say its marks as words." },
         { anchor: "spans-as-words.md#mention", quote: "A cite with `@` is the work itself, and that span is for a title of several words (`d@[onuren alazun]`)." },
       ],
@@ -222,6 +222,7 @@ export const grammar = {
         { text: "zazozon d@<Sam> vayebel.", teach: true },
         { text: "zahelan d@[onuren] vozuyel.", teach: true },
         { text: "zazozon d@[onuren alazun] vegugum.", teach: true },
+        "zahelan d@[zonuren] vozuyel.",
       ],
       reject: [],
     },
@@ -237,7 +238,7 @@ export const grammar = {
         { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
         // `lowerNative` (span-scan.ts) lowers every capital outside `<…>` before a word is read, as phonology.md teaches.
         { anchor: "spans.md#loans", quote: "A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>." },
-        { anchor: "spans.md#y-spans", quote: "the inside of an opaque span is kept as spelled, unread." },
+        { anchor: "spans.md#y-spans", quote: "As everywhere on this page, the words in a cite `[…]` are read as Ageben, and the inside of an opaque span is kept as spelled, unread." },
         { anchor: "spans-as-words.md#written-only", quote: "Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do not want read as Ageben:" },
       ],
       agentText: [
@@ -306,7 +307,6 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "A cite or an opaque span fills a slot, the way a word does, so it takes the letter of the slot it fills." },
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
         { anchor: "span-nesting.md#nesting", quote: "The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>." },
-        { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`" },
         { anchor: "spans-as-words.md#written-only", quote: "`[…]` and <code>&lt;…&gt;</code> take the same role letters in the same places, the same `~` / `@` marks, and the same topic and `/y/` rules." },
         { anchor: "quote-contents.md#topic-quotes", quote: "A cite or opaque span can also be a topic word itself, under `/x/`: a titled work, a word as spelling (with the mention marker before it), or a foreign name." },
       ],
@@ -618,10 +618,10 @@ export const grammar = {
       { anchor: "spans.md#loans", quote: "On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either.", why: "a citation form outside a sentence, which the sentence grammar does not parse; no sentence form is ruled out" },
       { anchor: "spans.md#loans", quote: "The span is still correct anywhere else, only less usual.", why: "a usage convention (respelling a name); no form is ruled out" },
       { anchor: "spans.md#asides-th", quote: "A one-word comment needs no aside.", why: "advice: `zazozon vowurol h(hugowul).` parses (`spanSlot.aside`); no form is ruled out" },
-      { anchor: "spans.md#beginner-pick-one", quote: "What was said is the object, so it is a cite in `/d/`; an aside only comments on the sentence. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "spans.md#beginner-pick-one", quote: "What was said is the object, so it is a cite in `/d/`; an aside only comments on the sentence.", why: "a practice answer's meaning; no form is ruled out" },
       { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Only one span is open here, so that one is what `|` closes.", why: "the reading of one example (`d[abezum#|]`, a `closedSpanBracket` witness); no form is ruled out" },
       { anchor: "span-nesting.md#advanced-english-to-ageben", quote: "*Ahelan said “flaw…”* (the quote trails off; close every open bracket at once)", why: "a practice prompt; no form is ruled out" },
-      { anchor: "span-nesting.md#advanced-what-changes", quote: "Both quotes trail off; with **`|`**, the closer also shuts every span still open. :::", why: "a practice answer; the rule is `closedSpanBracket`" },
+      { anchor: "span-nesting.md#advanced-what-changes", quote: "Both quotes trail off; with **`|`**, the closer also shuts every span still open.", why: "a practice answer; the rule is `closedSpanBracket`" },
     ],
     pending: [
       { anchor: "spans.md#exact-approximate-proper", quote: "You claim its whole meaning, and its words only roughly.", why: "a reading of `~`: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },

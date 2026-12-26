@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { isMemberJob, memberSpelling } from "../src/forms/set-jobs.js";
-import { splitAnchor } from "../src/grammar/check.js";
+import { splitAnchor } from "../src/grammar/cites.js";
 import { rowSite, sideString } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";

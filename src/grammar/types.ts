@@ -32,7 +32,7 @@ export type Ending = ParserWordEndingConstructionsJob;
 /** A page sentence a row rests on. `quote` is compared with whitespace and Markdown emphasis removed. */
 export type Cite = { anchor: string; quote: string };
 /**
- * A cite of a section that teaches the row in no prose sentence, example or table row, with the reason (`noQuote`).
+ * A cite of a section that teaches the row in no prose sentence, list item or table row, with the reason (`noQuote`).
  * The row check fails a row's cite that has neither a quote nor a reason, and one that has both.
  */
 export type BareCite = { anchor: string; noQuote: string };

@@ -25,7 +25,7 @@ Sections named by data:
 - #reach-relative: 2 construction homes, 5 grammar row cites (src/grammar/)
 - #reach-type: 1 construction home, 3 grammar row cites (src/grammar/)
 - #reach-role: 5 grammar row cites (src/grammar/)
-- #reach-stacks: 12 construction homes, 30 grammar row cites (src/grammar/)
+- #reach-stacks: 12 construction homes, 29 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- label-seams.md
 -->
 
@@ -309,7 +309,6 @@ row role.scope.openBack | word | allowed
   teach: zuwen gwaozeduyol.
 row role.scope.backFront | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-stacks
   accept: zalazun gwoezeduyol.
   teach: zalazun gwoezeduyol.
 row role.scope.closeOpen | word | allowed

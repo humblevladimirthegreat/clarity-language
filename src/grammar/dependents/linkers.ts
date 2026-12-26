@@ -96,7 +96,7 @@ export const grammar = {
         },
         { anchor: "sentence-linkers.md#past-a-period", quote: "A conversation can't open with *yes* or with *however*." },
         { anchor: "sentence-linkers.md#past-a-period", quote: "Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none." },
-        { anchor: "sentence-linkers.md#past-a-period", quote: "`yaol` before a goodbye still reads the sentence before it" },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "`yaol` before a goodbye still reads the sentence before it, so the reply in the example below agrees and leaves at once." },
         {
           anchor: "word-reach.md#past-the-period",
           quote: "The sentence before has no fallback either: with none there, a linker, a discourse hook, or a polar word can't open a sentence, and a short reply is not a sentence.",
@@ -167,7 +167,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "An `e` join such as `xel` can't start a sentence: the sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "With an `e` join, move the group to the front instead." },
-        { anchor: "list-verbs.md#list-verbs", quote: "`xaen` can't start a sentence, and neither can an `e` clause join such as `xen`" },
+        { anchor: "list-verbs.md#list-verbs", quote: "`xaen` can't start a sentence, and neither can an `e` clause join such as `xen`." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "An `e` join such as `xel` can't start a sentence, though." },
         { anchor: "scope-islands.md#clause-groups", quote: "An `e` join such as `xel` can't start a sentence, but it can take an island:" },
       ],
@@ -203,7 +203,7 @@ export const grammar = {
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "On a topic word, `-l`, `-m` and `-n` keep their content jobs (`xodozel` *the dog*, `xodozem` *loyalty*, `xazozon` *Azozon*); only `-r` changes what the word does.", why: "a reading (the endings on a topic word); no form is ruled out" },
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "With no earlier linker of that stem, `-r` falls back to the topic return (`xezer` *back to the zebra*).", why: "a reading (`-r` with no earlier linker); no form is ruled out" },
       { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "(the contrast holds no matter what) `zahelan veruvol. xezel zalazun vehohel.` or `zahelan veruvol. xezem zalazun vehohel.`", why: "a practice question on firm `xezel` against `xezem`; no form is ruled out" },
-      { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "Firm **-l** says the contrast holds no matter what; **`xezem`** is plain *however*. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "Firm **-l** says the contrast holds no matter what; **`xezem`** is plain *however*.", why: "a practice answer's meaning; no form is ruled out" },
     ],
     pending: [
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists; firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, a reading `reserved.firmLinker` reserves" },

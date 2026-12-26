@@ -50,7 +50,7 @@ export const grammar = {
         { anchor: "feelings.md#emotion-compose", quote: "`ae` and `ue` have no landmark, like `a`: holding still and not knowing which way to go point at no one." },
         { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one." },
         { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about." },
-        { anchor: "how-you-feel.md#urges", quote: "`a`, like *in*, keeps you where you are, in the feeling. The other three are **directed**: they move you in relation to someone or something" },
+        { anchor: "how-you-feel.md#urges", quote: "`a`, like *in*, keeps you where you are, in the feeling. The other three are **directed**: they move you in relation to someone or something, `e` at them, `o` for them, and `u` away from them." },
       ],
       agentText: [
         { anchor: "how-you-feel.md#urges", says: "Directed column: `a`{data-form=form.vowelSeries.open} no, keeps you where you are; `e`{data-form=form.vowelSeries.front} `o`{data-form=form.vowelSeries.back} `u`{data-form=form.vowelSeries.close} yes, move you relative to someone or something (the landmark, #urge-landmark)." },

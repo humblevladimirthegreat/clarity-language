@@ -195,7 +195,7 @@ export function enforceSameRoleEndings(tokens: IToken[], tables: ClassifyTables)
 /**
  * A `bl-` word completes the `/ɡ/`, `/h/` or `/th/` word, the hook, the likeness `/w/` word or the hooked join right
  * before it, so it needs that host; a plain `/b/` there is the recipient. In a hosted list, a hook's landmark list
- * included, every `/b/` item takes `bl-`, and the join word does not (clause.md#extra-nouns). Only an `/h/` hooked join
+ * included, every `/b/` item takes `bl-`, and the join word needs none (clause.md#extra-nouns). Only an `/h/` hooked join
  * takes a clause (hooked-joins.md#hooked-joins-clause). A `bl-` `u` join right after a landmark list's bare join is
  * hosted by that list (`blohahal blezahol bal blul`, set-joins.md#and-or-and-denying-a-whole-list).
  */

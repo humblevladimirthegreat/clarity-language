@@ -97,7 +97,7 @@ describe("grammar-rows --impact --trait", () => {
       ["asks", "carries", "inShortReply", ...slot],
     );
     assert.ok(moved!.lines.includes("family.holder  inShortReply: dropped → carried  from layer claim  cite (no cite)"));
-    assert.ok(moved!.lines[1]!.endsWith('cite holder.md#naming-a-holder "After a holder, your bare claims go on giving that person\'s view, until a new frame"'));
+    assert.ok(moved!.lines[1]!.endsWith('cite holder.md#naming-a-holder "After a holder, your bare claims go on giving that person\'s view, until a new frame, so you can tell a stretch of the story as they see it."'));
     assert.deepEqual(overrides!.lines, []);
     assert.deepEqual(pairs!.lines, []);
   });
