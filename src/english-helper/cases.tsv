@@ -224,3 +224,24 @@ There are cats.	are	not:predication.md#classification	the copula after *there* i
 Alazun and Ahelan eat.		block:{form.roleLetter.subject+parser.JOIN_SERIES.and+parser.WORD_ENDING_CONSTRUCTIONS.concrete}	an *and*-list links the join section, so the join table spells the word
 The cat naps on the red mat.		block:{parser.HOOK_EXTRA_NOUN.at}	a place hook links the hooks section, so the hook table spells the word
 A dog sleeps.		no-block	no slot links a section with a cheat sheet table
+# Every day and once a day
+Azozon walks every day.	every day	form:hual	*every day* is *always* with the day after it
+Azozon walks every day.	every day	link:say-amounts.md#frequency-words	the recipe row answers
+Alazun runs daily.	daily	form:huam	*daily* is a habit, on the open restrictor
+Alazun runs weekly.	weekly	form:huam	*weekly* is a habit, on the open restrictor
+Ahelan sings every Monday.	every Monday	form:hual	a weekday goes after the restrictor
+Ahelan sings every Monday.	every Monday	link:say-amounts.md#frequency-words	the recipe row answers
+Azozon runs every other day.	every other day	form:hrudol	*every other day* is the divider on two
+Azozon runs every other day.	every other day	link:say-amounts.md#per-unit	an average, not a claim about each day
+Alazun sings twice a week.	twice a week	form:hrubal	a count per week is the count and the divider
+Alazun sings twice a week.	twice a week	link:say-amounts.md#per-unit	the recipe row answers
+Azozon walks every Tuesday.	every	form:hual	any weekday, not only the row's Monday
+Azozon walks every Tuesday.	every	link:digit-strings.md#time	a weekday is a rank on *weekday*
+Azozon sleeps each afternoon.	each	link:restrictors.md#time-after-restrictor	*each* and a part of the day
+Azozon walks every cold morning.	every	form:hual	an adjective may stand before the time
+Azozon walks every other month.	every	form:hrudol	*every other* with any unit
+Azozon walks every three weeks.	every	form:hrugel	the number goes on the divider
+Azozon walks three times a month.	times	form:hrubal	a count per any unit
+Azozon walks once a year.	once	form:hrubal	*once a* and a unit is a rate
+Azozon sees every dog.	every	not:restrictors.md#time-after-restrictor	a dog is no time to count over
+Azozon walks three times.	times	not:say-amounts.md#per-unit	a count with no unit is no rate

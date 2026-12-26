@@ -16,7 +16,7 @@ import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
 import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueIndex, type CueMatch, type GrammarJob } from "./cues.js";
 import type { CompoundRow } from "../lexicon-compounds.js";
-import { BOUNDABLE_JOINS, BOUNDABLE_RESTRICTORS, COMPOUND_LINKS, DEFAULT_HOLDER_CHANNEL, FEELING_LINKS, HOLDER_CHANNELS, HOLDER_FEELING, HOLDER_LINKS, holderHost, stanceOwner, detectClause, detectClauseOpener, detectHook, detectWord, extraNounHook, ROLE_LINKS, ROUTE_LINKS, ROUTE_QUALIFIERS, SAKE_ENDINGS, SPEAKER_ONLY_LINKS, SAME_ROLE_HOOKS, shownRole, type DetectorHit } from "./detectors.js";
+import { BOUNDABLE_JOINS, BOUNDABLE_RESTRICTORS, COMPOUND_LINKS, DEFAULT_HOLDER_CHANNEL, FEELING_LINKS, HOLDER_CHANNELS, HOLDER_FEELING, HOLDER_LINKS, holderHost, stanceOwner, detectClause, detectClauseOpener, detectHook, detectTimeCount, detectWord, everyRestrictor, extraNounHook, ROLE_LINKS, ROUTE_LINKS, ROUTE_QUALIFIERS, SAKE_ENDINGS, SPEAKER_ONLY_LINKS, SAME_ROLE_HOOKS, shownRole, type DetectorHit } from "./detectors.js";
 import { lookupLexicon, rootsByForm, sideEnding, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
 import type { ParadigmBlock } from "./paradigms.js";
 import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordClass } from "./tag.js";
@@ -654,6 +654,13 @@ function numberWord(data: HelperData, t: TaggedTerm): string | undefined {
   return !data.wordParses || data.wordParses(word) ? word : undefined;
 }
 
+/** The divider on `/h/` for a stretch of `units` (`hrubal` one, `hrudol` two). */
+function dividerWord(data: HelperData, units: number): string | undefined {
+  if (!Number.isInteger(units)) return undefined;
+  const word = onEnding(`${memberText("form.roleLetter", ROLE.adverb)}${markerToSpeech("-")}${digitsToSyllables(String(units))}`, ENDING.concrete);
+  return !data.wordParses || data.wordParses(word) ? word : undefined;
+}
+
 const spelled = (form: string | undefined) => (form ? { form } : {});
 
 /** The role letters a row writes a number on, the adjective's as written and as the pages name its sound. */
@@ -952,6 +959,13 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
           ? []
           : run.flatMap((r) => (r.cls === "number" ? detectWord(r).flatMap((d) => (d.id === "number" ? (filterDetector(data, d, stage) ?? []) : [])).map((d) => ({ ...d, ...spelled(numberWord(data, r)) })) : []));
         const detectors = one ? detectWord(t, terms[end]).flatMap((d) => filterDetector(data, d, stage) ?? []) : runNumbers;
+        // *Every night*, *every other week*, *three times a month*: the word before the time, with the time in `/b/`.
+        const times = one ? detectTimeCount(terms, i) : undefined;
+        const timed = times && filterDetector(data, times.hit, stage);
+        if (timed) {
+          const word = times.units === undefined ? everyRestrictor() : dividerWord(data, times.units);
+          detectors.unshift({ ...timed, ...spelled(word && `${word} + /b/`) });
+        }
         // A number next to another (*twenty one*) is one amount the words alone do not spell.
         const count = one && t.cls === "number" && terms[i - 1]?.cls !== "number" && terms[end]?.cls !== "number" ? numberWord(data, t) : undefined;
         for (const d of detectors) if (d.id === "number" && count) d.form = count;
