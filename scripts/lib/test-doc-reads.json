@@ -923,7 +923,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "637953fb80f7",
+    "hash": "3bf4c02c3ba4",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -1663,7 +1663,7 @@
     "tracked": true
   },
   "scripts/lib/claims-run.test.ts": {
-    "hash": "623a684fdde3",
+    "hash": "ba52eaefa952",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -1671,6 +1671,18 @@
       "data/lexicon-published.csv",
       "package.json",
       "scripts/lib/build-job-reads.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/claims-solver.test.ts": {
+    "hash": "c74e6eb706d8",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7908,20 +7920,8 @@
     ],
     "tracked": true
   },
-  "src/grammar/claims-solved.test.ts": {
-    "hash": "9619d9f9e29f",
-    "reads": [
-      "data/closed-words.csv",
-      "data/lexicon-compounds.csv",
-      "data/lexicon-overlays.csv",
-      "data/lexicon-published.csv",
-      "package.json",
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
   "src/grammar/claims.test.ts": {
-    "hash": "86dea0cf94c6",
+    "hash": "9be4a170f556",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
