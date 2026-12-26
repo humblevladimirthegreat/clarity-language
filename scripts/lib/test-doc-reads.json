@@ -12916,7 +12916,7 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "774f401bdfc2",
+    "hash": "53c9ccb67711",
     "reads": [
       "tsconfig.json"
     ],
