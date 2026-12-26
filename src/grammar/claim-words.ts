@@ -12,7 +12,6 @@
 import { invariant } from "../assert.js";
 import { loadClosedWords } from "../closed-words.js";
 import { spellBuilt } from "../forms/code-respell.js";
-import { parseWord } from "../forms/word.js";
 import { membersByJob } from "../forms/inventory.js";
 import { classify, type ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
@@ -21,7 +20,7 @@ import { pronounRoot } from "../parse/pronoun-parts.js";
 import type { ClosedPronounJob } from "./sets.generated.js";
 import { enforceWord } from "../parse/enforce-word.js";
 import { checkSlot, slotMatches } from "../parse/slot-match.js";
-import { unlessRejected } from "../parse/try-parse.js";
+import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "./jobs.generated.js";
 import type { GrammarFile, GroupPick, Limit, Place, Slot, SlotRoot, WordGroup, WordPick, WordSlot } from "./types.js";
@@ -255,8 +254,10 @@ function readWord(text: string, tables: ClassifyTables): LexWord | undefined {
 
 /** A word read alone, or undefined for text that is no word of the dictionary, or a word no sentence takes: one that breaks a rule on its own, whatever its place (a retired root in its old role, an ending it has no reading for). A hooked join is read as one after a hook when it needs to be. */
 function readAlone(text: string, tables: ClassifyTables): LexWord | undefined {
+  const morph = tryParseWord(text, tables.wordParser);
+  if (!morph) return undefined;
   const word = unlessRejected(() => {
-    const read = classify(parseWord(text, tables.wordParser), tables);
+    const read = classify(morph, tables);
     enforceWord(read, tables, read.family.kind === "joinMarker" && read.family.hook !== undefined);
     return read;
   });
@@ -294,10 +295,15 @@ export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions
   });
 }
 
-/** The words of the roots a slot names, which the pool may lack: each in every shape, and each left root joined to each right one. */
+/**
+ * The words of the roots a slot names, which the pool may lack, and each left root joined to each right one. A root of
+ * `root` or `roots` is the only root of its word (`slotRoot`, slot-match.ts), so it is spelled with an ending and no more; one
+ * of `leftRoots` or `rightRoots` in every shape.
+ */
 function ownWords(slot: WordSlot, { tables }: PoolOptions): PoolWord[] {
   const parts = partsOf(tables, rolesOf(slot));
-  const texts = new Set(slotRoots(slot).flatMap((root) => [...rootSpellings(root, NAME_ROOT, everyWay, parts)]));
+  const sides = new Set(slotRoots({ leftRoots: slot.leftRoots, rightRoots: slot.rightRoots } as WordSlot));
+  const texts = new Set(slotRoots(slot).flatMap((root) => (sides.has(root) ? [...rootSpellings(root, NAME_ROOT, everyWay, parts)] : pairs(pairs(parts.fronts, [root]), parts.endings))));
   for (const left of (slot.leftRoots ?? []).filter((root) => typeof root === "string"))
     for (const right of (slot.rightRoots ?? []).filter((root) => typeof root === "string"))
       for (const text of [...pairs(pairs(parts.fronts, [`${left}x${right}`]), parts.plain), ...pairs(pairs(parts.facing, [`${left}th${right}`]), parts.plain)]) texts.add(text);

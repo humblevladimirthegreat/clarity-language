@@ -150,13 +150,8 @@ function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
 // error. Cleared past the cap, for the long-lived browser game and editor.
 const WORD_MEMO_CAP = 50_000;
 
-/**
- * Parse one Ageben word from surface text (Stage 1 Peggy grammar), under `parser` (the default inventory's when none is
- * given). The result is memoized by the lowered surface and shared between callers, so a caller must not mutate it; a
- * word that does not parse throws a fresh {@link WordParseError}.
- */
-export function parseWord(input: string, parser: WordParser = DEFAULT_WORD_PARSER): MorphWord {
-  const surface = input.trim();
+/** The word a surface reads as under `parser`, or the grammar's error; memoized by the lowered surface. */
+function readSurface(surface: string, parser: WordParser): MorphWord | PeggySyntaxError {
   const key = lowerNative(surface);
   let parsed = parser.words.get(key);
   if (parsed === undefined) {
@@ -165,6 +160,17 @@ export function parseWord(input: string, parser: WordParser = DEFAULT_WORD_PARSE
     if (parser.words.size >= WORD_MEMO_CAP) parser.words.clear();
     parser.words.set(key, parsed);
   }
+  return parsed;
+}
+
+/**
+ * Parse one Ageben word from surface text (Stage 1 Peggy grammar), under `parser` (the default inventory's when none is
+ * given). The result is memoized by the lowered surface and shared between callers, so a caller must not mutate it; a
+ * word that does not parse throws a fresh {@link WordParseError}.
+ */
+export function parseWord(input: string, parser: WordParser = DEFAULT_WORD_PARSER): MorphWord {
+  const surface = input.trim();
+  const parsed = readSurface(surface, parser);
   if (parsed instanceof Error) {
     const error = new WordParseError(parsed, surface);
     // The hit is memoized in word-shape-rows.ts, and cleared there when a test's `withWordShapeRows` swaps the rows.
@@ -173,6 +179,12 @@ export function parseWord(input: string, parser: WordParser = DEFAULT_WORD_PARSE
     throw error;
   }
   return parsed;
+}
+
+/** {@link parseWord}, or `undefined` for a word that does not parse: it builds no error and lays no reserved shape over the word, the slow part of a failure. */
+export function parseWordOrMiss(input: string, parser: WordParser = DEFAULT_WORD_PARSER): MorphWord | undefined {
+  const parsed = readSurface(input.trim(), parser);
+  return parsed instanceof Error ? undefined : parsed;
 }
 
 /** Parse a pre-segmented word list (writing spans already one token), under `parser`. */
