@@ -368,7 +368,7 @@ Notified is none until the first notice.
 - **Fix size:** medium, `solverKey` in `scripts/lib/truth-check-run.ts`, `scripts/truth-check.ts` and `scripts/solver-laws.ts`: key each kept answer by the program the solver builds for the question, the code that reads the solver's models, and the `clingo-wasm` version; over 1,500 page examples in one process building took 2.8 ms each, against about 19 ms of process time a question in the full truth check, so allow 30% for the build; a key that misses an input would keep a wrong answer, so one full run with `--no-cache` has to match a kept run after a solver change before anyone relies on it (low confidence on the saving)
 - **Source:** `tips-from_solver-laws.md`, `tips-from_event-roots-walking-walks.md`, `tips-from_solver-group-words.md`, `tips-from_solver-verb-senses.md`, `tips-from_solver-noun-endings.md`
 - **Notified:** 2026-12-25, about 29 critical-path minutes
-- **Status:** open
+- **Status:** queued: solver-keeps-clingo-runs
 
 ### long-run-stopped-at-phase-end
 
