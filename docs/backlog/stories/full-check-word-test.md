@@ -5,7 +5,7 @@
   "related": [],
   "effort": "high",
   "size": 1,
-  "defer_until": "2026-12-27",
+  "defer_until": null,
   "cloud": false,
   "areas": [
     "tooling"
