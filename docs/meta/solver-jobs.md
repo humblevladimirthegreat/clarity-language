@@ -11,6 +11,7 @@ The questions the [solver](solver.md) answers over a log, each a job, and what e
 | `follows` | An `Answer`, cautious: what holds in every world |
 | `couldBe` | An `Answer`, brave: what holds in some world |
 | `clashes` | The log's clashes, each with its atom and its readings in log order |
+| `everyClash` | Every smallest clash among some of the log's readings. `clashes` gives one set for each atom of a one-world log, so of two sets that rest on one atom it gives one |
 | `giveUp` | A smallest set of readings whose removal leaves a world with no clash |
 | `stands` | Each reading's label, the attacks and the extensions ([What stands](solver.md#what-stands)) |
 | `sayStands` | The say words that fit the act, which were withdrawn and which hold, and a verdict on the act ([holders and say words](solver.md#holders-and-say-words)) |

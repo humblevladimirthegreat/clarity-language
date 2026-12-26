@@ -8619,7 +8619,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "b8fa665618e6",
+    "hash": "6777873fad30",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
