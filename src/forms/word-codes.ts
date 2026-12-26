@@ -57,15 +57,6 @@ export function formJob(sets: CodeSets, form: Spelling, inventory: FormInventory
   return undefined;
 }
 
-/** The set and job a code names, in the first of `sets` that holds it. */
-export function codeJob(sets: CodeSets, code: Code): { set: CodeSetName; job: string } | undefined {
-  for (const set of setsOf(sets)) {
-    const job = holdsCodes(set) ? jobOfCodeIn(set, code) : undefined;
-    if (job !== undefined) return { set, job };
-  }
-  return undefined;
-}
-
 /**
  * The code of a word part `form` in `inventory`: that of its job in the first of `sets` that holds it
  * at `at`; undefined when none does. `form` is the part as `inventory` holds a member of its set (`heldSpelling` for a

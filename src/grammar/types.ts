@@ -16,7 +16,7 @@ import type { GapKind } from "../realize/realize.js";
 import type { NoTruth, TruthRule } from "../truth-check/truth.js";
 import type { Traits } from "./traits.js";
 
-export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
+export type { FrameFamily, FrameReach };
 
 /** An inventory set's name, and a job id from an inventory row (`closed-words.csv` or `lexicon-overlays.csv`, column `job`): `npm run grammar-sets -- --write`. */
 export type { JobId, SetName } from "./sets.generated.js";
@@ -1050,7 +1050,6 @@ export const PLACEHOLDERS = [
   "@to",
   "…k",
 ] as const;
-export type Placeholder = (typeof PLACEHOLDERS)[number];
 
 /**
  * A rule's kind. `always` and `never` are the restrictor markers (`always(T)`, `never(T)`); `via` a channel fact

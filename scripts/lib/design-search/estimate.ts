@@ -58,9 +58,6 @@ export const RATES_SCHEMA = {
   required: ["rates"],
 };
 
-/** One model call: a prompt in, the reply out. */
-export type Caller = (prompt: string) => Promise<CompleteResult>;
-
 /** The calls of a run: each pass shuffles the keys and splits them into batches, so each of a key's estimates is a separate call. */
 export function planCalls(briefs: readonly KeyBrief[], seed: number, passes = PASSES, batch = BATCH): KeyBrief[][] {
   const random = rng(seed);
