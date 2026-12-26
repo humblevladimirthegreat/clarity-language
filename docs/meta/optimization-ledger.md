@@ -15626,3 +15626,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /vitepress(\.js)? (?:preview|dev)/` or `bash /from "playwright"/` or `bash /remote-debugging-port/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `9a7e85ac2`, `tips-from_solver-verb-senses.md` #1 (sketch 1)
+- **Cause:** `row-quotes-whole` added a `differ` pair to the row `word.family.say` that the solver answers alike, and landed without running `solver-laws`, which is no build job and which the `grammar-row-edit` warning did not name; `solver-verb-senses` P1 (calls 51 to 57, and part of 62) then traced the break on `main` and marked it in `KNOWN_BREAKS`, at 32k to 42k a turn (high confidence on the cause, medium on the total)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-row-edit` warning: after adding or changing a `same` or `differ` pair, run `solver-laws -- --law same differ --sentences FILE` on it before the commit, and fix or mark a new break), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 190k weighted tokens and 3 critical-path minutes per run that would otherwise trace a law break an earlier story's pair left on `main`
+- **Watch:** phase owners that add or change a `same` or `differ` pair of a row: whether they run `solver-laws` with `--sentences` on it before the commit, and whether a later story still finds a break that such a pair left on `main`
+- **Harm:** an owner that runs the laws, or waits on them, after a row edit that changes no pair
+- **Probe:** `phase-owner: bash /solver-laws -- [^;&|]*--sentences/` or `phase-owner: bash /src\/grammar\/[\s\S]*(?:same|differ):/`
+- **Status:** trial
+- **Runs:**
