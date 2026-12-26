@@ -274,6 +274,9 @@ describe("procedure-at-edit", () => {
     assert.ok(!warning.applies("docs/grammar/beginner/index.md"));
     assert.match(warning.text, /`node node_modules\/\.bin\/vitepress preview docs\/grammar --port N`/);
     assert.match(warning.text, /stop the preview server and start it again/);
+    assert.match(warning.text, /`from "playwright"` \(a dev dependency\)/);
+    assert.match(warning.text, /Every URL starts with `\/grammar\/`, and the built site is in `dist\/grammar`/);
+    assert.match(warning.text, /repeat the first input until the page reacts, not after a fixed sleep/);
   });
 
   it("warns once an edit of a realizer file what it may import, and what to do with a rule it may not", () => {

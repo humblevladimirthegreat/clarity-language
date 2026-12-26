@@ -301,9 +301,11 @@ export const WARNINGS = [
     id: "site-probe",
     applies: (path) => /^docs\/grammar\/\.vitepress\/.*(?<!\.test)\.(?:vue|ts)$/.test(path),
     text:
-      "site-probe: to check the site with a Playwright script, start each server as `node node_modules/.bin/vitepress preview docs/grammar --port N` " +
-      "(`dev` for the dev site), not through `npx`, so the pid you save is the server's. After every build, stop the preview server and start it " +
-      "again, and read its log before you probe: an old one returns 404 for the new assets. Pass `page.evaluate` a string when its code names a " +
+      "site-probe: to check the site in a browser, write a script in `tmp/scratch/` that imports `from \"playwright\"` (a dev dependency), and start " +
+      "each server as `node node_modules/.bin/vitepress preview docs/grammar --port N` (`dev` for the dev site), not through `npx`, so the pid you " +
+      "save is the server's. Every URL starts with `/grammar/`, and the built site is in `dist/grammar`. After every build, stop the preview server " +
+      "and start it again, and read its log before you probe: an old one returns 404 for the new assets. A page takes no input until its scripts " +
+      "have started: repeat the first input until the page reacts, not after a fixed sleep. Pass `page.evaluate` a string when its code names a " +
       "function (`tsx` adds a helper the page lacks), and scope locators to the component, since the site's header has a *Search* button too. Load " +
       "the page on the dev server once before you measure, since Vite reloads it when it finds new dependencies.",
   },
