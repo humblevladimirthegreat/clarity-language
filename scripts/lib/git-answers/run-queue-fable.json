@@ -533,33 +533,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000x.md\u0000",
-          "tree": "ceba63a4ac0164e5"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "ceba63a4ac0164e5"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1410,33 +1383,6 @@
           ],
           "ok": true,
           "out": "[run/alpha de6b9a0] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "ceba63a4ac0164e5"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "ceba63a4ac0164e5"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000x.md\u0000",
           "tree": "ceba63a4ac0164e5"
         },
         {

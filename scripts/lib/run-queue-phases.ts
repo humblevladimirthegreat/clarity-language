@@ -5,7 +5,6 @@
  */
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, relative, join } from "node:path";
-import { isBoundaryPath } from "../../src/forms/boundary.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { type Backlog, closeFinishedEpic, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -24,7 +23,7 @@ import { LOW_MEMORY } from "./heavy-lock.mjs";
 import { statusEntries } from "./git-status.ts";
 import { changedFiles, resultPath } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
-import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt, drillFixPrompt } from "./run-queue-prompts.ts";
+import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
 import { checkerAgent, resolveModel, storyOwnerModel } from "./runner-models.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
@@ -853,21 +852,11 @@ function beginEnd(tr: QueueRun, id: string, step: JournalStep): void {
  * refused `git merge`) owes a verify again only when the branch tip moved since it began, a rebase made after it.
  * Once a full verify has passed in this pass, a later round's verify checks what main brought since (`verifyAfterRebase`),
  * unless that round's rebase had a conflict to settle, whose lines no verify has seen.
- *
- * The forms drill's compare (`drillCompare`) is owed once per merge whether or not a verify is, since what it checks is
- * the branch's own change: a merge owes it until one begun its `merge` step on the tip it has now. A rebase whose
- * changes reach the build, or a verify's fix that moves the tip, makes it owed again. A drill fix that moves the tip
- * makes the full verify owed, as its lines are ones no verify has seen; a second one with no rebase between stops the
- * story, since the two checks' fixes are then undoing each other.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = runBranch(id);
   const { end } = narrow(tr.get(id), "finishing").life;
-  // The merge step is begun only once both checks have passed, so one begun on this tip owes neither.
-  const checked = end?.step === "merge" && endCommits(tr, id).tip === end.tip;
-  let owed = end?.step === "verify" || (end?.step === "merge" && !checked);
-  let drillOwed = !checked;
-  let drillFixed = false;
+  let owed = end?.step === "verify" || (end?.step === "merge" && endCommits(tr, id).tip !== end.tip);
   // A full verify has passed in this pass, and main's commit it took in, once main has moved past it.
   let verified = false;
   let since: string | null = null;
@@ -875,7 +864,7 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   // the rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
   for (let rebases = 0; ; ) {
     const moved = mainMoved(tr, id);
-    if (!moved && !owed && !drillOwed) break;
+    if (!moved && !owed) break;
     if (moved) {
       rebases++;
       if (rebases > MERGE_REBASES) return stop(tr, id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`, "story");
@@ -885,28 +874,19 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
       const { base, changed, settled } = await rebaseOntoMain(tr, id, cwd, "rebase");
       since ??= base;
       if (settled) verified = false;
-      if (buildReads(changed)) owed = drillOwed = true;
-      drillFixed = false;
-    } else if (owed) {
-      // The verify an earlier, stopped pass owed after its rebase, or a drill fix made owed, measured as part of the rebase.
+      if (buildReads(changed)) owed = true;
+    } else {
+      // The verify an earlier, stopped pass owed after its rebase, measured as part of the rebase.
       tr.begin(id, cwd, "rebase");
     }
     if (owed) {
       // Begun again after each rebase, so the entry holds the tip the verify checks.
       beginEnd(tr, id, "verify");
       await checkStop(tr, id, "the verify after the rebase");
-      if (await verifyAfterRebase(tr, id, cwd, verified ? since : null)) drillOwed = true;
+      await verifyAfterRebase(tr, id, cwd, verified ? since : null);
       owed = false;
       verified = true;
       since = null;
-    }
-    if (drillOwed) {
-      drillOwed = false;
-      if (await drillCompare(tr, id, cwd)) {
-        if (drillFixed) return stop(tr, id, "the forms drill's compare needed a second fix after the verify's own, so the two fixes undo each other; settle them on the run branch", "story");
-        drillFixed = owed = true;
-        verified = false;
-      }
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
     spend(tr, id);
@@ -956,112 +936,44 @@ function logAreaNotes(tr: QueueRun, id: string): void {
 /**
  * The verify the merge owes (`queues.md#the-merge`): the full one, or, with `since` (main's commit that the full verify
  * before it took in), `verify --since` it, the scoped check of the branch with what main brought after; the full verify
- * still runs when that check does not pass, so it alone decides a failure, which takes one fix (`fixOnce`). Gives
- * whether that fix moved the branch's tip.
+ * still runs when that check does not pass, so it alone decides a failure. A failure gets one fix, as the gate's does:
+ * the run-merger agent fixes the cause on the run branch and commits, and the verify runs once more. A fix that stops,
+ * writes no usable result, or leaves the verify failing stops the story; a fix's note is logged.
  */
-async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string, since: string | null): Promise<boolean> {
+async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string, since: string | null): Promise<void> {
   const scoped = since !== null && (await tr.deps.npm(cwd, "verify", "--since", since));
   if (since !== null && !scoped) tr.deps.log(`run-queue: ${id} the scoped check of what main brought since the full verify did not pass; the full verify runs`);
-  if (scoped) return false;
-  return fixOnce(tr, id, cwd, {
-    run: () => tr.deps.npmExit(cwd, "verify"),
-    what: "the full verify",
-    at: "after the rebase onto main",
-    see: "see tmp/logs/verify-last.log in the run worktree",
-    tag: "verify",
-    prompt: (result) => verifyFixPrompt(id, cwd, result),
-    passes: "the verify passes",
-  });
-}
-
-/**
- * The forms drill's compare with `src/forms/drill-baseline.json`, when the run branch changes a path of the spelling
- * boundary (`isBoundaryPath`); any other branch runs nothing. Code outside the boundary holds codes alone, which
- * `lint inventory sides` checks in the verify by the same list, so no trade of spellings can change what it computes.
- * With no verify or rebase before it in its round, it asks for a stop first and is measured as part of the rebase. A
- * failure takes one fix (`fixOnce`), which begins the `verify` step first, so a merge stopped in the fix owes a verify
- * of its commits when it goes on. Gives whether that fix moved the branch's tip.
- */
-async function drillCompare(tr: QueueRun, id: string, cwd: string): Promise<boolean> {
-  let changed: string[];
-  try {
-    // A rename listed by its new path alone would hide a file moved out of the boundary.
-    changed = changedFiles(cwd, ["--no-renames", "main...HEAD"], tr.deps.git);
-    // fallback: an unread diff stops the story with git's message
-  } catch (e) {
-    return stop(tr, id, `the paths ${runBranch(id)} changes could not be read for the forms drill: ${(e as Error).message}`, "story");
-  }
-  if (!changed.some(isBoundaryPath)) return false;
-  if (!tr.open.has(id)) {
-    await checkStop(tr, id, "the forms drill's compare");
-    tr.begin(id, cwd, "rebase");
-  }
-  const compare = async (): Promise<number> => {
-    const exit = await tr.deps.npmExit(cwd, "forms", "--drill", "--compare");
-    if (exit !== LOW_MEMORY) tr.deps.log(`run-queue: ${id} forms drill compare ${exit === 0 ? "PASS" : "FAIL"}`);
-    return exit;
-  };
-  return fixOnce(tr, id, cwd, {
-    run: compare,
-    what: "the forms drill's compare",
-    at: "before the merge",
-    see: "see tmp/logs/forms-drill.log in the run worktree",
-    tag: "drill",
-    prompt: (result) => drillFixPrompt(id, cwd, result),
-    passes: "the forms drill's compare passes",
-    fixing: () => beginEnd(tr, id, "verify"),
-  });
-}
-
-/**
- * A check the merge owes (`verifyAfterRebase`, `drillCompare`): its run, giving its exit code, the check's name, when it
- * ran and where its output is, its run merger's result tag and prompt, the words of its pass after the fix, and what to
- * do before the fix starts.
- */
-type MergeCheck = { run: () => Promise<number>; what: string; at: string; see: string; tag: string; prompt: (result: string) => string; passes: string; fixing?: () => void };
-
-/**
- * Whether `check` passes. One that gives up waiting for memory (`LOW_MEMORY`) checked nothing, so there is nothing to
- * fix: it runs once more, which waits for the memory again (`HEAVY_MEMORY_WAIT_MS`), and a second give-up stops story
- * `id`, whose resume runs the check it still owes.
- */
-async function checkPasses(tr: QueueRun, id: string, check: MergeCheck): Promise<boolean> {
-  let exit = await check.run();
-  if (exit === LOW_MEMORY) {
-    tr.deps.log(`run-queue: ${id} ${check.what} gave up waiting for memory and checked nothing; it runs once more`);
-    exit = await check.run();
-  }
-  if (exit === LOW_MEMORY) return stop(tr, id, `${check.what} gave up waiting for memory twice ${check.at}, so nothing was checked; resume once the machine has memory free`, "story");
-  return exit === 0;
-}
-
-/**
- * Runs `check` in story `id`'s run worktree `cwd`. A failure gets one fix, as the gate's does: the run-merger agent
- * fixes the cause on the run branch and commits, and the check runs once more. A fix that stops, writes no usable
- * result, or leaves the check failing stops the story; a fix's note is logged. Gives whether a fix moved the branch's
- * tip; a tip git cannot read counts as moved, so the checks a new tip owes are not skipped on a guess.
- */
-async function fixOnce(tr: QueueRun, id: string, cwd: string, check: MergeCheck): Promise<boolean> {
-  if (await checkPasses(tr, id, check)) return false;
-  const { see } = check;
-  const failed = `${check.what} failed ${check.at}`;
-  check.fixing?.();
-  const before = tr.deps.git(cwd, "rev-parse", "HEAD");
+  if (scoped || (await verifyPasses(tr, id, cwd))) return;
+  const failed = "the full verify failed after the rebase onto main";
+  const see = "see tmp/logs/verify-last.log in the run worktree";
   tr.deps.log(`run-queue: ${id} ${failed}; the run-merger agent fixes it once`);
-  const launch = { role: "run-merger", id, tag: check.tag } as const;
+  const launch = { role: "run-merger", id, tag: "verify" } as const;
   const result = resultPath(cwd, launch);
   const s = tr.settings;
-  const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt: check.prompt(result), ...sessionTransport(tr) });
+  const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt: verifyFixPrompt(id, cwd, result), ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return stop(tr, id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
   const parsed = verifyFixSchema.safeParse(run.result);
   if (!parsed.success) return stop(tr, id, `${failed}, and the run merger's fix: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
   const { outcome, note } = parsed.data;
   if (outcome !== "fixed") return stop(tr, id, `${failed}, and the run merger's fix needs the user: ${note ?? `see ${run.log}`}`, "story");
-  if (!(await checkPasses(tr, id, check))) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
-  tr.deps.log(`run-queue: ${id} ${check.passes} after the run merger's fix${note ? `: ${note}` : ""}`);
-  const after = tr.deps.git(cwd, "rev-parse", "HEAD");
-  return !before.ok || !after.ok || after.out !== before.out;
+  if (!(await verifyPasses(tr, id, cwd))) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
+  tr.deps.log(`run-queue: ${id} the verify passes after the run merger's fix${note ? `: ${note}` : ""}`);
+}
+
+/**
+ * Whether the full verify passes in story `id`'s run worktree `cwd`. One that gives up waiting for memory
+ * (`LOW_MEMORY`) checked nothing, so there is nothing to fix: it runs once more, which waits for the memory again
+ * (`HEAVY_MEMORY_WAIT_MS`), and a second give-up stops the story, whose resume runs the verify it still owes.
+ */
+async function verifyPasses(tr: QueueRun, id: string, cwd: string): Promise<boolean> {
+  let exit = await tr.deps.npmExit(cwd, "verify");
+  if (exit === LOW_MEMORY) {
+    tr.deps.log(`run-queue: ${id} the full verify gave up waiting for memory and checked nothing; it runs once more`);
+    exit = await tr.deps.npmExit(cwd, "verify");
+  }
+  if (exit === LOW_MEMORY) return stop(tr, id, "the full verify gave up waiting for memory twice after the rebase onto main, so nothing was checked; resume once the machine has memory free", "story");
+  return exit === 0;
 }
 
 /** How many more times the merge reads main's dirty files after the first, and the wait before each read. */

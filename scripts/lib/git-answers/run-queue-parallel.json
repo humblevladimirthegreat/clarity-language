@@ -464,33 +464,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/two",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/two.md\u0000docs/backlog/stories/two.md\u0000scripts/shared.ts\u0000work/two-1.md\u0000work/two-2.md\u0000",
-          "tree": "6019849b1807fbdc"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/two"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "6019849b1807fbdc"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1140,33 +1113,6 @@
           ],
           "ok": true,
           "out": "[run/one b23bae6] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
-          "tree": "ec6760a4f58bf392"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/one"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "ec6760a4f58bf392"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/one",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/one.md\u0000docs/backlog/stories/one.md\u0000work/one-1.md\u0000work/one-2.md\u0000",
           "tree": "ec6760a4f58bf392"
         },
         {
@@ -1930,33 +1876,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/one",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/one.md\u0000docs/backlog/stories/one.md\u0000scripts/lib/runner-lock.ts\u0000work/one-1.md\u0000work/one-2.md\u0000",
-          "tree": "835da31bb3b7f8b3"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/one"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "835da31bb3b7f8b3"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -2625,33 +2544,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/three",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/three.md\u0000docs/backlog/stories/three.md\u0000work/three-1.md\u0000work/three-2.md\u0000",
-          "tree": "04600eb5742cdecb"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/three"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "04600eb5742cdecb"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -3301,33 +3193,6 @@
           ],
           "ok": true,
           "out": "[run/two 80bd5e0] two: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/two.md (100%)",
-          "tree": "93077a3bc26db922"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/two"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "93077a3bc26db922"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/two",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/two.md\u0000docs/backlog/stories/two.md\u0000work/two-1.md\u0000work/two-2.md\u0000",
           "tree": "93077a3bc26db922"
         },
         {
@@ -4074,33 +3939,6 @@
           ],
           "ok": true,
           "out": "[run/one 7fcbc89] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
-          "tree": "82a51a88e1a8c99a"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/one"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "82a51a88e1a8c99a"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/one",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/one.md\u0000docs/backlog/stories/one.md\u0000scripts/lib/runner-lock.ts\u0000work/one-1.md\u0000work/one-2.md\u0000",
           "tree": "82a51a88e1a8c99a"
         },
         {

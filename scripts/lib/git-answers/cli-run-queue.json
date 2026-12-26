@@ -401,33 +401,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1163,33 +1136,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1908,33 +1854,6 @@
           ],
           "ok": true,
           "out": "[run/alpha 8b9c94b] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "7912eaba488fb72f"
         },
         {
@@ -3300,33 +3219,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "ce31e4f3c4ea96e4"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "ce31e4f3c4ea96e4"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -4195,20 +4087,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "0718269fe9643422"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -4282,20 +4160,6 @@
           ],
           "ok": true,
           "out": "3fed1f59fe17f7c78b9ad9e3d4b4c292302bbecd",
-          "tree": "0718269fe9643422"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "0718269fe9643422"
         },
         {
@@ -5181,20 +5045,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "0718269fe9643422"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -5299,20 +5149,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "94afe54a0786f17d"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -5413,20 +5249,6 @@
           ],
           "ok": true,
           "out": "4e9e90e8e7ffff1019393be9023e763046b23e90",
-          "tree": "bdedba2894aa73dd"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "bdedba2894aa73dd"
         },
         {
@@ -5974,33 +5796,6 @@
           ],
           "ok": true,
           "out": "[run/alpha 479f162] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "ce31e4f3c4ea96e4"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "ce31e4f3c4ea96e4"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000scripts/x.ts\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "ce31e4f3c4ea96e4"
         },
         {
@@ -7246,33 +7041,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000docs/meta/doc-style.md\u0000docs/plans/run-state/alpha/alpha-phase-1.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "ce31e4f3c4ea96e4"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "ce31e4f3c4ea96e4"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -8009,33 +7777,6 @@
           ],
           "ok": true,
           "out": "[run/alpha 96a4acf] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "255f80abd3de0295"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "255f80abd3de0295"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": ".claude/agents/worker.md\u0000docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000src/interpret/solve.ts\u0000src/tts/say.ts\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "255f80abd3de0295"
         },
         {
@@ -8804,33 +8545,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -9538,33 +9252,6 @@
           ],
           "ok": true,
           "out": "[run/alpha 8b9c94b] alpha: done, its story file moved to docs/backlog/done/\n 2 files changed, 7 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "7912eaba488fb72f"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "7912eaba488fb72f"
         },
         {
