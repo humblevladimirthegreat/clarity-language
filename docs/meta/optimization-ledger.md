@@ -15288,3 +15288,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /truth-check -- [^;&|]*--sentences/`
 - **Status:** deferred: a later retro finds another solver change reverted because a test had settled the answer
 - **Runs:**
+
+### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `e794be77c`, `tips-from_solver-group-words.md` #4 (sketch 4)
+- **Cause:** in `solver-group-words` the owner ran `page-readers -- --write` (call 59), then added an exception to `src/solver-laws/lists.ts` that quotes two pages (call 62), so the full `verify` (call 65, 5.2 minutes) failed on their stale read-by blocks alone, and the Done item's `verify -- --since origin/main` had no pass to reuse and ran whole (call 66, 9.8 minutes); the quote also failed its test twice, ending in a colon and then with a link changed (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `law-exceptions` warning in `WARNINGS`, for an edit of `src/solver-laws/lists.ts`), with a case in `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 9.8 critical-path minutes and 45k weighted tokens per run that adds a law exception
+- **Watch:** phase owners that edit `src/solver-laws/lists.ts`: whether the new quote passes `src/solver-laws/laws.test.ts` the first time, and whether they run `page-readers -- --write` after the edit and commit the pages before the full `verify`
+- **Harm:** an owner that reruns `page-readers -- --write` or the laws test after an edit that changes no quote
+- **Probe:** `phase-owner: edit src/solver-laws/lists.ts` or `phase-owner: bash /solver-laws\/lists\.ts/`
+- **Status:** trial
+- **Runs:**
