@@ -391,8 +391,9 @@ export class Translator {
     switch (t.kind) {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
-        // written as a first mention of the name's kind, never as the named one's constant.
-        if (t.named && t.values?.["ending"] === ENDING.nameInstance && ctx.asserted === true) return this.firstMention(t, place, ctx);
+        // written as a first mention of the name's kind where it is claimed and as `bearer(R)` elsewhere, never as the
+        // named one's constant: who doesn't see an Azozon may see Azozon.
+        if (t.named && isNameInstance(t)) return ctx.asserted === true ? this.firstMention(t, place, ctx) : `bearer(${this.described(t, ctx)})`;
         if (t.named) {
           // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is one individual, `kind(R)`, kept
           // apart from a name with the same root.

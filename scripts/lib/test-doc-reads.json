@@ -8748,7 +8748,7 @@
     "tracked": true
   },
   "src/interpret/solve-small-readings.test.ts": {
-    "hash": "2b1da995245c",
+    "hash": "22814f822615",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -66,6 +66,17 @@ describe("two forms a page tells apart answer apart", () => {
     assert.equal(await clashed("zalazun d^@<iPhone> vayebel vul. zalazun d^@<iPhone> vayebel."), true);
   });
 
+  it("one of a name is not the named one, denied either (proper-names.md#name-instance--ln)", async () => {
+    await answers([
+      ["zalazun dazozoln vayebel.", "zalazun dazozoln vayebel.", "yes"],
+      ["zalazun dazozoln vayebel vul.", "zalazun dazozoln vayebel.", "no"],
+      ["zalazun dazozoln vayebel vul.", "zalazun dazozon vayebel.", "unknown"],
+      ["zalazun dazozon vayebel vul.", "zalazun dazozoln vayebel.", "unknown"],
+    ]);
+    assert.equal(await clashed("zalazun dazozoln vayebel vul. zalazun dazozon vayebel."), false);
+    assert.equal(await clashed("zalazun dazozoln vayebel vul. zalazun dazozoln vayebel."), true);
+  });
+
   it("the ending of a sake word says how long, and resumes nothing (sakes.md#time-horizon-endings-on-met)", async () => {
     await answers([
       ["zanal guwathal.", "zanal guwathar.", "unknown"],
