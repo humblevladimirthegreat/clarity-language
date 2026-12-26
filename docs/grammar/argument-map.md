@@ -24,7 +24,7 @@ Enter two names to start. You can both write on one screen, or send each other a
 | A badge | Chooses the badge as the part you reply to, such as the word that says how the writer knows a claim, or the *because* that links two claims. On the keyboard, reach it with <kbd>Tab</kbd> and press <kbd>Enter</kbd>. |
 | ↩ and a name | Marks a part that has a reply. Choose it to go to that reply. |
 | **Who writes** | Sets whose turn it is. It changes to the other person after each turn. |
-| **Send** | Adds your turn. A turn that does not parse is not sent, and the page shows the reason. If your reply answers a whole sentence when you chose only a part of it, the page says so first and offers a reply to that part alone. |
+| **Send** | Adds your turn. A turn that does not parse is not sent, and the page shows the reason. If your reply answers a whole sentence when you chose only a part of it, the page says so first and offers a reply to that part alone. If your turn contradicts something you said earlier, a note says so first ([the note](#the-note-before-you-send)). |
 | **English helper** | Opens the helper of the [Inspect](/inspect) page beside your turn. It suggests roots and grammar sections for English words. |
 | **Make a link** | Makes a link that holds the whole exchange, and copies it. An exchange too long for a link needs a file instead, and the page tells you when. |
 | **Save as a file**, **Open a file** | Saves the exchange as a text file, or opens one you were sent. |
@@ -45,3 +45,28 @@ After each turn, the page compares what each of you claims and lists the claims 
 | **Not checked** | The page could not tell what one of you does with the claim. |
 
 A short list does not mean that you agree on little. The page lists two claims only when they say the same thing, so it misses a pair that you would see at once.
+
+## The crux and the open steps
+<!-- Agent summary: Crux = each smallest set of claims, taken from both people, that can't all be so; giving up any one ends that disagreement. Never lists a set that is one person's alone. Open step = a reason (*because*) that nobody has supported or challenged. "Not checked for the crux" = sentences the page could not compare; none found ≠ no contradiction there. -->
+
+Some disagreements take more than one step to see. If you say that every dog barks, and the other person says that Azozon is a dog and doesn't bark, no single claim denies another, but the three can't all be so. **The crux** lists each smallest set like that, taken from what both of you claim. If either of you gives up one claim of a set, the rest can all be so.
+
+The page shows a set only when it holds claims of both of you. If one person's own claims contradict each other, the other person is not told.
+
+**Not checked for the crux** lists the sentences that the page could not compare, such as a call for an act. A contradiction there would not show.
+
+**Open steps** lists each reason, given with a *because*, that nobody has supported or challenged. To support a reason, say that you accept it, or give a reason for it. To challenge it, deny it, deny that it is why, or reply to the badge that says how the writer knows it.
+
+## The note before you send
+<!-- Agent summary: Before a turn goes, the page compares it with the writer's own earlier claims; a contradiction → a note for the writer alone, with 4 exits: take the earlier claim back, say it held then and no longer does, narrow the new claim, send as is. Never in the exchange, link or file. Sentences it could not compare are named as not checked. -->
+
+Before your turn is sent, the page compares it with what you said earlier. If the two can't both be so, a note tells you, and you choose what to do:
+
+- **Take the earlier claim back.** The page offers the words when it can.
+- **Say that it held then and no longer does.** The page offers these words too.
+- **Narrow what you say now**, by changing your turn.
+- **Send it as it is.**
+
+The note is for you alone. It is not in the exchange, the link or the file, and it goes away when you send your turn or change it. If you are both at one screen, the other person can see it there.
+
+The page needs a moment for this the first time. If you don't want to wait, press the button again to send your turn without the check.
