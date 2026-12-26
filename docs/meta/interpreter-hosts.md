@@ -38,7 +38,7 @@ With no host `verdict`, the loop's `defaultVerdict` counts a match only when it 
 
 ## Writing a host
 
-1. **Choose `E`**, the entity a role refers to. Give `refer` for any command with roles, and `referent` too when `E` is not a string or number, so `ask` can match by it.
+1. **Choose `E`**, the entity a role refers to. Give `refer` for any command with roles, and `referent` too when `E` is not a string or number, so `ask` can match by it. Give `members` when an *every* can say its things by what they are in, and only a call finds them.
 2. **Give a `handler` per root** the host acts on, named by concrete sense and not by spelling. It gets the reading, the referred roles and `prohibition`, and returns effects or a `Refusal` with a reason the user sees.
 3. **Give `told`** for what a statement does beyond being logged; a refusal keeps the turn out of the log, and a question asks the person first.
 4. **Give `holds`** for live state the log does not hold, or a refusal when it cannot check the question. Key a fill answer by its blank's `at`, from `blankSites`.

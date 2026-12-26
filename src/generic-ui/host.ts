@@ -8,7 +8,7 @@ import { checkPermission, type PermissionResult, type Silence } from "../agent/p
 import type { CommandCall, RoleValue } from "../agent/permissions/command.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 import { plan, joinMembers, joinReadings, stepVerb, type PlanNode } from "../interpret/evaluate.js";
-import { blankSites, firstPlace, isEvery, passThrough, type Action, type Answer, type Asking, type Bound, type Effect, type HandlerResult, type Held, type HeldRefusal, type Host, type ReferCtx, type Referent, type Refusal, type Session, type Verdict } from "../interpret/host.js";
+import { blankSites, firstPlace, isEvery, passThrough, type Action, type Answer, type Asking, type Bound, type Effect, type HandlerResult, type Held, type HeldRefusal, type Host, type ListTerm, type MembersFound, type ReferCtx, type Referent, type Refusal, type Session, type Verdict } from "../interpret/host.js";
 import { statementKind } from "../interpret/kinds.js";
 import type { Turn } from "../interpret/log.js";
 import type { Match } from "../interpret/ask.js";
@@ -22,8 +22,9 @@ import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import { PURE, type Adapter, type CallResult, type Look, type WrittenAs } from "./adapter.js";
-import { describedBy, isValue, type Described, type Entity, type Open } from "./described.js";
+import { describedBy, isValue, type Described, type Description, type Entity, type Open } from "./described.js";
 import { foreseer, type CallTaken, type Foreseen, type HostParts, type Judged, type ResultFound, type StepAhead } from "./foresee.js";
+import { heldSet } from "./held.js";
 import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
 import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
 import { claimAsCall, kindFits, queryCall, queryFit, type QueryFit } from "./query.js";
@@ -274,7 +275,11 @@ export function createUiHost(options: UiHostOptions): UiHost {
   /** A term's referent when a sentence describes it: the queries that can find it, or why there is none (generic-ui.md#described). */
   function described(term: Term, session: Session<Entity>): Described | undefined {
     const d = describes(term, session);
-    if (!d) return undefined;
+    return d && fitted(d, term, session);
+  }
+
+  /** The queries that can find what a description says, or why there is none; `term` is the word that wants it. */
+  function fitted(d: Description, term: Term, session: Session<Entity>): Described {
     const { text } = d;
     const no = (why: string): Described => ({ type: "described", text, why });
     if ("why" in d) return no(d.why);
@@ -303,6 +308,29 @@ export function createUiHost(options: UiHostOptions): UiHost {
   }
   const siteOf = (ctx: ReferCtx<Entity>): Site => ctx.role ?? "place";
 
+  /** The sets whose query waits on the person, by the words that say them. */
+  const setsAsked = new WeakMap<Term, Described>();
+
+  /** A set that its words bound by what holds its members, as a description of each (held.ts); undefined for any other term. */
+  function describedSet(term: Term | undefined, at: Reading, session: Session<Entity>): Described | undefined {
+    const set = heldSet(term, names);
+    if (!set) return undefined;
+    if ("why" in set) return { type: "described", text: "", why: set.why };
+    return fitted({ text: set.text, reading: { ...at, claim: set.claim }, role: ROLE.object }, term!, session);
+  }
+
+  /** The members of such a set: its query, gated as one that nobody asked for, and called each time the set is run. */
+  async function members(set: ListTerm, ctx: ReferCtx<Entity>, answer?: Answer<Entity>): Promise<MembersFound<Entity> | undefined> {
+    const { reading, sentence, session } = ctx;
+    if (!reading || !session) return undefined;
+    const d = (answer && setsAsked.get(set)) ?? describedSet(set, reading, session);
+    if (!d) return undefined;
+    setsAsked.set(set, d);
+    const found = await candidatesOf(d, slotAt(siteOf(ctx)), { reading, session, ...(answer ? { answer } : {}) }, actsFor(reading, {}, session, sentence));
+    if ("ok" in found) return found;
+    return { ok: true, members: found, effects: [{ kind: "call", data: d.made! }] };
+  }
+
   /** What the host acts as, in each application that says. */
   const selves = (): Value[] => applications.flatMap((a) => (a.self === undefined ? [] : [intern(valueOf({ value: a.self }, "handle", a.manifest.application))]));
 
@@ -312,7 +340,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
     if ("unread" in sought) return { kind: "none" };
     let found: Value[];
     if (sought.kind === "host") found = [self];
-    else if (sought.kind === "value") found = [intern(valueOf(sought, typeof sought.value === "number" ? "number" : "string", name))];
+    else if (sought.kind === "value") found = [intern(valueOf({ value: sought.value }, typeof sought.value === "number" ? "number" : "string", name))];
     else if (sought.kind === "look") found = await lookUp(sought.look, sought.of);
     else {
       found = person === undefined ? [] : await lookUp({ name: person });
@@ -388,6 +416,12 @@ export function createUiHost(options: UiHostOptions): UiHost {
   async function itemsFor(term: Term | undefined, v: Value): Promise<(Term | undefined)[]> {
     if (term?.kind !== "list") return [term];
     const { members } = term;
+    const held = heldSet(term, names);
+    if (held) {
+      // A set that a query found says its members' kind by its noun, or else the query's answer does.
+      const root = "why" in held ? undefined : (held.noun ?? kindOf(v));
+      return [root === undefined ? term : { kind: "thing", head: term.sharedDetails![0]!.words[0]!, root, named: false, values: { ending: ENDING.concrete }, details: [] }];
+    }
     if (isEvery(term)) {
       const sought = soughtBy(term, names);
       const word = term.sharedDetails?.find((d) => d.values["role"] === "kind")?.words[0];
@@ -510,25 +544,25 @@ export function createUiHost(options: UiHostOptions): UiHost {
     return fits.length === 1 ? fits[0] : undefined;
   }
 
+  /** The root of the noun for what a value is, when its application said that. */
+  const kindOf = ({ resource }: Value): string | undefined => resource && publishedRoot({ sense: KIND_SENSES[resource] }, tables);
+
   /** Whether a value is of the kind a noun names (*a file*, of all that a folder holds); undefined when nothing says what kind it is. */
-  function isOfKind({ resource }: Value, noun: Term | undefined): boolean | undefined {
-    const kind = resource && publishedRoot({ sense: KIND_SENSES[resource] }, tables);
+  function isOfKind(v: Value, noun: Term | undefined): boolean | undefined {
+    const kind = kindOf(v);
     return kind === undefined ? undefined : kindFits({ kind }, noun, tables);
   }
 
-  /** The value of a described role: its query, gated and called once, and *which one?* over several candidates. */
-  async function resolve(d: Described, slot: Slot, action: Action<Entity>, act: UiFunction): Promise<Value | Refusal | Asking<Entity>> {
-    if (d.value) return d.value;
+  /** What a description's query lists, gated and called once: its call goes in `made`. `slot` is where `acts` would take one of the values. */
+  async function candidatesOf(d: Described, slot: Slot, { reading, answer, session }: Pick<Action<Entity>, "reading" | "answer" | "session">, acts: readonly UiFunction[]): Promise<Value[] | Refusal | Asking<Entity>> {
     if ("why" in d) return { ok: false, reason: d.why };
-    const { answer, session } = action;
     const { asked, text } = d;
     delete d.asked;
-    if (asked === "which" && answer?.kind === "which" && isValue(answer.entity)) return (d.value = answer.entity);
     if (asked === "application" && answer?.kind === "which" && isValue(answer.entity)) d.named = new Set([answer.entity.name!]);
-    const queries = queriesFor(d, [act], slot, session);
+    const queries = queriesFor(d, acts, slot, session);
     if (queries.length > 1) {
       d.asked = "application";
-      return askApplication(queries.map((f) => f.fn), action.reading);
+      return askApplication(queries.map((f) => f.fn), reading);
     }
     const fit = queries[0]!;
     const { fn } = fit;
@@ -543,7 +577,20 @@ export function createUiHost(options: UiHostOptions): UiHost {
     d.made = done.made;
     // The description's noun may name one kind of what the query lists.
     const noun = termAt(d.reading.claim, fit.site);
-    const candidates = [...new Set(done.values)].filter((v) => isOfKind(v, noun) !== false);
+    return [...new Set(done.values)].filter((v) => isOfKind(v, noun) !== false);
+  }
+
+  /** The value of a described role: its query's one candidate, and *which one?* over several. */
+  async function resolve(d: Described, slot: Slot, action: Action<Entity>, act: UiFunction): Promise<Value | Refusal | Asking<Entity>> {
+    if (d.value) return d.value;
+    const { answer } = action;
+    const { text } = d;
+    if (d.asked === "which" && answer?.kind === "which" && isValue(answer.entity)) {
+      delete d.asked;
+      return (d.value = answer.entity);
+    }
+    const candidates = await candidatesOf(d, slot, action, [act]);
+    if ("ok" in candidates) return candidates;
     if (!candidates.length) return { ok: false, reason: `nothing fits «${text}»` };
     if (candidates.length === 1) return (d.value = candidates[0]!);
     d.asked = "which";
@@ -680,6 +727,9 @@ export function createUiHost(options: UiHostOptions): UiHost {
     return parts.some((p) => !p.length) ? [] : [...new Set(parts.flat())];
   }
 
+  /** Why the host cannot read a term in a command's role; a set that a query finds is judged by {@link setsBeyond}. */
+  const unreadAt = (term: Term): string | undefined => (heldSet(term, names) && term.kind === "list" ? term.members.map((m) => unreadIn(m, names)).find((w) => w) : unreadIn(term, names));
+
   /** What of a command's clause one action does not take. */
   function partsBeyond(fn: UiFunction, { claim }: Reading, later?: ReadonlySet<Site>): string[] {
     const slots = new Set(fn.record.roles.map(slotOf));
@@ -689,13 +739,13 @@ export function createUiHost(options: UiHostOptions): UiHost {
       const term = claim.roles[role];
       if (!term || role === ROLE.subject) continue;
       const slot = memberText("form.roleLetter", role) as Slot;
-      const unread = slots.has(slot) ? !later?.has(role) && unreadIn(term, names) : `${fn.name} takes none`;
+      const unread = slots.has(slot) ? !later?.has(role) && unreadAt(term) : `${fn.name} takes none`;
       if (unread) out.push(`${slotName(slot)}: ${unread}`);
     }
     if (place) {
       // The hook is part of the call: *go in* is not *go to*.
       const same = fn.record.roles.some(({ place: p }) => "detail" in p && p.detail === place.key && sameValues(p.values, place.values));
-      const unread = same ? !later?.has("place") && unreadIn(place.hosted!, names) : `${fn.name} takes none`;
+      const unread = same ? !later?.has("place") && unreadAt(place.hosted!) : `${fn.name} takes none`;
       if (unread) out.push(`the place: ${unread}`);
     }
     // A detail no parameter takes would be dropped in silence; the loop names or runs a time hinge itself.
@@ -710,8 +760,12 @@ export function createUiHost(options: UiHostOptions): UiHost {
   const leftOut = ({ claim }: Reading, session: Session<Entity>): string[] =>
     [...Object.values(claim.roles), firstPlace(claim)?.hosted].flatMap((t) => (isEvery(t) && t.members.some((m) => describes(m, session)) ? ["a described item left out of an *every*"] : []));
 
+  /** The sets of a clause that a query would find, and of these why one has none. */
+  const heldSets = (clause: Reading, session: Session<Entity>): Described[] => [...Object.values(clause.claim.roles), firstPlace(clause.claim)?.hosted].flatMap((t) => describedSet(t, clause, session) ?? []);
+  const setsBeyond = (clause: Reading, session: Session<Entity>): string[] => heldSets(clause, session).flatMap((d) => ("why" in d ? [d.why] : []));
+
   async function commandParts(command: Reading, session: Session<Entity>, turn: readonly Reading[]): Promise<string[]> {
-    const parts = [...callBeyond(command), ...clausesOf(command).flatMap((c) => [...clauseBeyond(c, command, session), ...leftOut(c, session)])];
+    const parts = [...callBeyond(command), ...clausesOf(command).flatMap((c) => [...clauseBeyond(c, command, session), ...leftOut(c, session), ...setsBeyond(c, session)])];
     if (parts.length) return parts;
     const out = new Set<string>();
     for (const step of stepsOf(await plan(command, session, { turn }))) {
@@ -835,7 +889,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
 
   // ── The host ──
 
-  const stepBeyond: HostParts["stepBeyond"] = (clause, sentence, session, later) => [...callBeyond(sentence), ...clauseBeyond(clause, sentence, session, later), ...leftOut(clause, session)];
+  const stepBeyond: HostParts["stepBeyond"] = (clause, sentence, session, later) => [...callBeyond(sentence), ...clauseBeyond(clause, sentence, session, later), ...leftOut(clause, session), ...setsBeyond(clause, session)];
   const { foresee, resultsOf } = foreseer({
     functions,
     tables,
@@ -862,6 +916,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
 
   const host: Host<Entity> = {
     refer,
+    members,
     // `refer` waits, so matching the log goes by root.
     referent: () => undefined,
     handler: (root) => {
@@ -878,7 +933,9 @@ export function createUiHost(options: UiHostOptions): UiHost {
       if (force === "prohibition" || !rehearses(reading)) return [];
       const act = rehearsed(reading);
       const beyond = commandBeyond(act, "command", host).map((p) => p.name);
-      return beyond.length ? beyond : commandParts(act, session, turn);
+      // A scene calls nothing, and only a call says what such a set holds.
+      const unseen = clausesOf(act).flatMap((c) => heldSets(c, session)).map((d) => ("why" in d ? d.why : `what «${d.text}» is takes a lookup, which a scenario doesn't make`));
+      return beyond.length || unseen.length ? [...beyond, ...unseen] : commandParts(act, session, turn);
     },
     told: async (reading, session): Promise<Effect[]> => {
       if (!rehearses(reading)) return [];

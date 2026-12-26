@@ -92,6 +92,9 @@ describe("each construct in the machine", () => {
     assert.deepEqual(set.entry, [{ type: "fixSet", params: { set: set.id } }]);
     assert.deepEqual(Object.keys(set.states!), ["p:0.0/m0/next", "p:0.0/m0/e", "p:0.0/m1"]);
     assert.deepEqual(walk(m, () => "done", 2).calls, ["p:0.0/m0/e0", "p:0.0/m1", "p:0.0/m0/e1", "p:0.0/m1", "p:1.0"]);
+    // Each file, and each file that the lion holds: only the second is found by a lookup, which may be refused.
+    const every = (of: string) => machineOf(`y-command | [d-everything | g-file-box${of}] | v-open`).states["p:0.0"]!;
+    assert.deepEqual([every("").on, Object.keys(every(" | [g-pair-patient-hold | bl-{lion}]").on!)], [undefined, ["refused:p:0.0"]]);
     const two = statesOf(machine("two-things")).get("p:0.0/m0")!.meta!;
     assert.equal(two.kind === "each" && two.members?.length, 2);
   });

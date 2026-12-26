@@ -1,13 +1,14 @@
 {
   "application": "ovonan",
   "functions": {
-    "read": { "protocol": "mcp", "tool": "read_text_file", "params": { "path": { "from": "d", "as": "string", "resource": "file" } } },
+    "read": { "protocol": "mcp", "tool": "read_text_file", "params": { "path": { "from": "d", "as": "string", "resource": "file" } }, "repeat": true },
     "list": {
       "protocol": "mcp",
       "tool": "list_directory",
       "params": { "path": { "from": "z", "as": "string", "resource": "folder", "act": { "class": "read", "role": "d" } } },
       "returns": "string",
-      "lines": { "under": "path", "kinds": { "[FILE] ": "file", "[DIR] ": "folder" } }
+      "lines": { "under": "path", "kinds": { "[FILE] ": "file", "[DIR] ": "folder" } },
+      "repeat": true
     }
   }
 }

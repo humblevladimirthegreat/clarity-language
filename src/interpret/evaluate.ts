@@ -31,6 +31,7 @@ import {
   type Answer,
   type Effect,
   type Host,
+  type MembersFound,
   type Question,
   type Referent,
   type ClaimRole,
@@ -297,7 +298,7 @@ const entitiesOf = <E>(r: Referent<E>): E[] => (r.kind === "one" ? [r.entity] : 
  * set of one, none an empty set), less each leftover item, referred the same way, compared by identity. An and-list:
  * each item referred in turn, whatever it gives.
  */
-export async function membersOf<E>(each: Each, at: Site, session: Session<E>, referred: Referred): Promise<Referent<E>[]> {
+export async function membersOf<E>(each: Each, at: Site, session: Session<E>, referred: Referred, found?: readonly E[]): Promise<Referent<E>[]> {
   const list = each.list;
   if (list.kind !== "list") return [];
   const role = each.place ? undefined : each.role;
@@ -309,7 +310,7 @@ export async function membersOf<E>(each: Each, at: Site, session: Session<E>, re
   };
   if (!each.every) return items();
   const refer = session.host.refer;
-  const all = entitiesOf<E>(refer ? await refer(list, { ...at, ...(role ? { role } : {}), session }) : { kind: "none" });
+  const all = found ?? entitiesOf<E>(refer ? await refer(list, { ...at, ...(role ? { role } : {}), session }) : { kind: "none" });
   const left = new Set((await items()).flatMap((m) => entitiesOf(m)));
   return all.filter((e) => !left.has(e)).map((entity) => ({ kind: "one", entity }));
 }
@@ -502,12 +503,25 @@ export async function askInTurn<E>(question: Reading, by: Runner<E>): Promise<Ve
   return verdict;
 }
 
+/** What the host finds by a call for a set ({@link Host.members}), with nobody asked yet; undefined when `refer` says its members. */
+export const membersFound = <E>(each: Each, at: Site, session: Session<E>, answer?: Answer<E>): Promise<MembersFound<E> | undefined> =>
+  each.every && each.list.kind === "list" && session.host.members ? session.host.members(each.list, { ...at, ...(each.place ? {} : { role: each.role }), session }, answer) : Promise.resolve(undefined);
+
 /**
- * Fix the members a set is run for, each one entity: an and-list's item that refers to several asks *which one?*, and
+ * Fix the members a set is run for, each one entity, with what the host called to find them: an and-list's item that refers to several asks *which one?*, and
  * one that refers to none refuses the set before any member runs.
  */
-export async function fixMembers<E>(each: Each, site: Site, by: Runner<E>): Promise<{ outcome: "ok"; members: Referent<E>[] } | { outcome: "refused"; refused: string } | typeof DROPPED> {
-  const members = await membersOf(each, site, by.session, by.referred);
+export async function fixMembers<E>(each: Each, site: Site, by: Runner<E>): Promise<{ outcome: "ok"; members: Referent<E>[]; effects: Effect[] } | { outcome: "refused"; refused: string } | typeof DROPPED> {
+  let found = await membersFound(each, site, by.session);
+  while (found && !found.ok && "ask" in found) {
+    const { ask } = found;
+    const answer = await by.ask(ask, site);
+    if (!answer) return DROPPED;
+    if (answer.kind === "may" && !answer.yes) return { outcome: "refused", refused: `${ask.about}: no` };
+    found = await membersFound(each, site, by.session, answer);
+  }
+  if (found && !found.ok) return { outcome: "refused", refused: found.reason };
+  const members = await membersOf(each, site, by.session, by.referred, found?.members);
   if (members.some((m) => m.kind === "none")) return { outcome: "refused", refused: `${eachName(each)}: no referent` };
   for (const [i, m] of members.entries()) {
     if (m.kind !== "several") continue;
@@ -517,7 +531,7 @@ export async function fixMembers<E>(each: Each, site: Site, by: Runner<E>): Prom
     const item = each.list.kind === "list" ? each.list.members[i] : undefined;
     if (item) by.referred.set(item, members[i]!);
   }
-  return { outcome: "ok", members };
+  return { outcome: "ok", members, effects: found?.effects ?? [] };
 }
 
 /**
@@ -564,6 +578,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
     if (s.kind === "each") {
       const fixed = await fixMembers(s.each, s, by);
       if (fixed.outcome !== "ok") return fixed;
+      out.effects.push(...fixed.effects.map((e) => ({ reading: s.reading.id, ...e })));
       let last: NodeOutcome = { outcome: "ok" };
       for (const [i, member] of fixed.members.entries()) {
         last = await bindingEach(referred, s.each.list, member, () => walk(s.body, under(path, `e${i}`)));

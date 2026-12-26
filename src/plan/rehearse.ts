@@ -10,7 +10,7 @@ import type { Foreseen } from "../generic-ui/foresee.js";
 import type { CallMade, UiHost } from "../generic-ui/host.js";
 import type { Site } from "../generic-ui/sites.js";
 import { show } from "../generic-ui/values.js";
-import { bindingEach, membersOf, stepReferents, type Referred } from "../interpret/evaluate.js";
+import { bindingEach, membersFound, membersOf, stepReferents, type Referred } from "../interpret/evaluate.js";
 import { firstPlace, type Referent, type Session } from "../interpret/host.js";
 import type { Claim, Reading, ReadingId, Term } from "../interpret/types.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
@@ -39,8 +39,8 @@ export type StepRow = {
   ahead: Ahead;
 };
 
-/** A set of the plan. `members` holds what is in it now, and `sure` is set when nothing in the plan comes before it that could change that. */
-export type SetNow = { meta: Meta<"each">; members: string[]; sure: boolean };
+/** A set of the plan. `members` holds what is in it now, or `unlisted` is set when only the run can look that up; `sure` is set when it is known and nothing in the plan comes before it that could change that. */
+export type SetNow = { meta: Meta<"each">; members: string[]; unlisted?: true; sure: boolean };
 
 /** The moment a part of the plan starts at the latest: that of the check, or the end of the wait `after`. Only waits take time. */
 type Start = { from: number; after?: StateId };
@@ -58,7 +58,7 @@ export type Rehearsal = {
   zone: string;
   questions: Meta<"hole">[];
   sets: ReadonlyMap<StateId, SetNow>;
-  /** Each query the host called to find a described thing. */
+  /** Each query the host called to find a described thing or a set's members. */
   lookups: CallMade[];
 };
 
@@ -83,8 +83,8 @@ function answerTo(term: Term | undefined, sentence: PlanSentence): ReadingId | u
 export const answeredSites = (step: Reading, sentence: PlanSentence): Map<Site, ReadingId> =>
   new Map(sitesOf(step.claim).flatMap((s) => { const from = answerTo(termOf(step.claim, s), sentence); return from ? [[s, from] as const] : []; }));
 
-/** What a walk has around a node: the steps and waits that may be past by then, and what the step stands under. */
-type Around = Pick<StepRow, "members" | "conditions" | "backupFor"> & { before: readonly StateId[]; start: Start };
+/** What a walk has around a node: the steps and waits that may be past by then, what the step stands under, and in `unlisted` why nobody can say yet what a set around it holds. */
+type Around = Pick<StepRow, "members" | "conditions" | "backupFor"> & { before: readonly StateId[]; start: Start; unlisted?: string };
 
 /** What the plan `sentences` would do from the moment `now`, by the host of `session`; reading ids start with `id`. `zone` is the person's time zone (an IANA name). */
 export async function rehearse(sentences: readonly PlanSentence[], session: Session<Entity> & { host: UiHost }, { now, zone }: { now: number; zone: string }, id = "plan"): Promise<Rehearsal> {
@@ -108,7 +108,7 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
   /** The states whose step has a term, by the word that said its thing first. */
   const holding = new Map<Term, StateId[]>();
 
-  async function stepAhead(node: Extract<PlanTree, { kind: "step" }>, at: StateId, sentence: PlanSentence, past: readonly StateId[]): Promise<Ahead> {
+  async function stepAhead(node: Extract<PlanTree, { kind: "step" }>, at: StateId, sentence: PlanSentence, past: readonly StateId[], unlisted?: string): Promise<Ahead> {
     const before = past.filter((x) => live.has(x));
     if (node.prohibition) return { kind: "keeps" };
     const { reading } = node;
@@ -116,6 +116,7 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
     const to = await stepReferents({ reading, sentence: sentence.reading }, session, referred);
     const found = await session.host.foresee({ reading, sentence: sentence.reading, ...to, later: new Set(asked.keys()) }, session, lookups);
     const things = new Map(sitesOf(reading.claim).flatMap((s) => { const t = termOf(reading.claim, s); return t ? [[s, firstSaid(t)] as const] : []; }));
+    if (found.kind === "missing" && unlisted !== undefined) return { kind: "unfound", why: unlisted };
     // A step that finds nothing now still says which thing a later one waits for.
     const until = found.kind !== "missing" ? [] : [...new Set(found.sites.flatMap((s): StateId[] => {
       const question = asked.get(s);
@@ -150,8 +151,8 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
         live.add(at);
         return [at];
       }
-      const { before, start: _, ...row } = around;
-      const ahead = await stepAhead(node, at, sentence, before);
+      const { before, start: _, unlisted, ...row } = around;
+      const ahead = await stepAhead(node, at, sentence, before, unlisted);
       steps.push({ at, number: numbers.get(at)!, meta: metaOf(at, "call"), ...row, ahead });
       if (changes(ahead)) live.add(at);
       return node.prohibition ? [] : [at];
@@ -172,14 +173,19 @@ export async function rehearse(sentences: readonly PlanSentence[], session: Sess
       return tried.flat();
     }
     const { each, reading, body } = node;
-    const members: Referent<Entity>[] = await membersOf(each, { reading, sentence: sentence.reading }, session, referred);
+    const site = { reading, sentence: sentence.reading };
+    const found = await membersFound(each, site, session);
+    if (found?.ok) lookups.push(...found.effects.map((e) => e.data as CallMade));
+    // Nobody is asked here, so a set whose lookup needs leave is not known until the run.
+    const unlisted = !found || found.ok ? around.unlisted : "ask" in found ? found.ask.about : found.reason;
+    const members: Referent<Entity>[] = found && !found.ok ? [] : await membersOf(each, site, session, referred, found?.members);
     const names = members.map((m) => (m.kind === "one" && isValue(m.entity) ? show(m.entity) : metaOf(at, "each").words));
-    if (!sets.has(at)) sets.set(at, { meta: metaOf(at, "each"), members: names, sure: !around.before.some((x) => live.has(x)) });
+    if (!sets.has(at)) sets.set(at, { meta: metaOf(at, "each"), members: names, ...(found && !found.ok ? { unlisted: true as const } : {}), sure: !(found && !found.ok) && !around.before.some((x) => live.has(x)) });
     const ran = new Set<StateId>();
     let { start } = around;
     // With no member now, the body is gone over once, for a thing nobody knows yet.
     for (const [i, member] of (members.length ? members : [{ kind: "none" } as const]).entries()) {
-      const done = await bindingEach(referred, each.list, member, () => walk(body, sentence, { ...around, start, members: [...around.members, ...(members.length ? [names[i]!] : [])] }));
+      const done = await bindingEach(referred, each.list, member, () => walk(body, sentence, { ...around, start, ...(unlisted === undefined ? {} : { unlisted }), members: [...around.members, ...(members.length ? [names[i]!] : [])] }));
       done.forEach((x) => ran.add(x));
       start = startAfter(start, done);
     }
