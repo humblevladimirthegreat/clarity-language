@@ -16,8 +16,8 @@ import type { PlanTree } from "./tree.js";
 export type StateId = string;
 
 /**
- * A sentence not done, or not all of it. `at` is the state that a call was refused in, a deadline passed in, or a condition
- * could not be told in; for `stopped`, the sentence it follows, which was itself not done.
+ * A sentence not done, or not all of it. `at` is the state that a call, a condition's lookup or a set was refused in, a
+ * deadline passed in, or a condition could not be told in; for `stopped`, the sentence it follows, which was itself not done.
  */
 export type Undone = { sentence: ReadingId; why: "refused" | "deadline" | "cannot-tell" | "stopped"; at: StateId | ReadingId };
 
@@ -41,8 +41,9 @@ export type StateMeta =
 
 /**
  * A state. Its events and timers are named for it (`done:<id>`, `until:<id>`), since a call in one region is no news to
- * the region beside it. Events: `done` and `refused` for a call, `yes`, `no` and `cannot-tell` for a condition, `answered`
- * for a hole, `happened` for a wait for an event. Timers: `until` and `by`.
+ * the region beside it. Events: `done` and `refused` for a call, `yes`, `no`, `cannot-tell` and `refused` (its lookup may
+ * not run, or fails) for a condition, `answered` for a hole, `happened` for a wait for an event. A set the text lists is
+ * `refused` when nothing is found for one of its items, before any member is run. Timers: `until` and `by`.
  */
 export type MachineState = {
   id: StateId;
@@ -118,7 +119,7 @@ function commandStates(sentence: PlanSentence, exits: Exits): Record<StateId, Ma
         invariant(last, `${id}: a condition with a step after it`);
         const { condition, sense, yes } = node;
         const meta: StateMeta = { kind: "condition", sentence: own, condition: condition.id, sense, words: wordsOf(readingPart(condition), condition) };
-        into[id] = { id, meta, on: { [`yes:${id}`]: [to(start(yes))], [`no:${id}`]: [to(ok)], [`cannot-tell:${id}`]: [to(ok, [record(own, "cannot-tell", id)])] } };
+        into[id] = { id, meta, on: { [`yes:${id}`]: [to(start(yes))], [`no:${id}`]: [to(ok)], [`cannot-tell:${id}`]: [to(ok, [record(own, "cannot-tell", id)])], [`refused:${id}`]: [refused(id, "refused")] } };
         return add(yes, exits, into, last);
       }
       case "each": {
@@ -129,7 +130,7 @@ function commandStates(sentence: PlanSentence, exits: Exits): Record<StateId, Ma
           [next]: { id: next, always: [{ ...to(start(node.body), [{ type: "nextMember", params: { set: id } }]), guard: { type: "moreMembers", params: { set: id } } }, to(ok)] },
         };
         add(node.body, { ok: next, refused }, states, last);
-        into[id] = { id, meta: { kind: "each", sentence: own, role, words: wordsOf(termPart(list, undefined), sentence.reading), ...members }, entry: [{ type: "fixSet", params: { set: id } }], initial: next, states };
+        into[id] = { id, meta: { kind: "each", sentence: own, role, words: wordsOf(termPart(list, undefined), sentence.reading), ...members }, entry: [{ type: "fixSet", params: { set: id } }], ...(every ? {} : { on: { [`refused:${id}`]: [refused(id, "refused")] } }), initial: next, states };
         return;
       }
       case "join": {

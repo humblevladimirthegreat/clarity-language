@@ -619,13 +619,13 @@ async function boundOf<E>(reading: Reading, session: Session<E>): Promise<Bound<
 /**
  * The yes / no question path: ask the log, then live state (`holds`, with the question's roles referred), then the
  * host's verdict, awaited, or the default verdict. A question and a command's condition (evaluate.ts) both go through
- * it, so a framed match is decided by the verdict alone.
+ * it, so a framed match is decided by the verdict alone. `answer` is the person's to the *may I?* of the last asking.
  */
-export async function askVerdict<E>(reading: Reading, session: Session<E>): Promise<{ matches: Match[]; held: Held[]; verdict: Verdict }> {
+export async function askVerdict<E>(reading: Reading, session: Session<E>, answer?: Answer<E>): Promise<{ matches: Match[]; held: Held[]; verdict: Verdict }> {
   const { host } = session;
   const matches = ask(reading, session.log, host, { asker: session.speaker });
-  const held = host.holds ? await host.holds(reading.claim, await boundOf(reading, session), reading, session) : [];
-  if (!Array.isArray(held)) return { matches, held: [], verdict: { kind: "refused", reason: held.reason, ...(held.which ? { which: held.which } : {}), ...(held.ask ? { ask: held.ask } : {}) } };
+  const held = host.holds ? await host.holds(reading.claim, await boundOf(reading, session), reading, session, answer) : [];
+  if (!Array.isArray(held)) return { matches, held: [], verdict: { kind: "refused", reason: held.reason, ...(held.which ? { which: held.which } : {}), ...(held.ask ? { ask: held.ask } : {}), ...(held.may ? { may: held.may } : {}) } };
   const verdict = host.verdict ? await host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
   return { matches, held, verdict };
 }

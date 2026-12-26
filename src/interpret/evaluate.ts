@@ -389,10 +389,129 @@ export type Asked<E> = {
 type NodeOutcome = { outcome: "ok" | "refused" | "cannotSay" | "dropped"; refused?: string };
 
 /** The walk was dropped while a step's question waited: every node above returns it at once, and no backup runs. */
-const DROPPED: NodeOutcome = { outcome: "dropped" };
+const DROPPED = { outcome: "dropped" } as const;
 
 /** A question the walk is waiting on: its step, and how the loop's answer reaches it (undefined drops the walk). */
 type Ask<E> = { question: Question<E>; site: Site; reply: (answer: Answer<E> | undefined) => void; own: boolean };
+
+/**
+ * What a step, a condition or a set needs of whoever runs it: the loop ({@link evaluate}) or a plan's driver
+ * (src/plan/driver.ts). `ask` puts a question to the person, `own` when it is the walk's *which one?* and not the
+ * host's; it gives undefined when the walk is dropped.
+ */
+export type Runner<E> = { session: Session<E>; referred: Referred; ask: (question: Question<E>, site: Site, own?: boolean) => Promise<Answer<E> | undefined> };
+
+/** What became of a step: the handler call as it ran, when one was made, and what the loop says of its refusal. */
+export type StepRun<E> = { outcome: "ok" | "refused" | "dropped"; refused?: string; step?: StepResult<E>; reply?: Reply };
+
+/** *Which one?* for a role (or the place) that refers to several: the entity the person picks, or undefined when dropped. */
+async function whichOne<E>(role: ClaimRole, candidates: E[], site: Site, { ask }: Runner<E>, options: Parameters<typeof whichQuestion>[2] = {}): Promise<E | undefined> {
+  const answer = await ask(whichQuestion(role, candidates, options), site, true);
+  return answer?.kind === "which" ? answer.entity : undefined;
+}
+
+/**
+ * Do one step: refer each role, ask *which one?* where one refers to several, then call the verb's handler, again with
+ * the person's answer as long as it asks. What a role came to is kept in `referred` for the steps after it.
+ */
+export async function runStep<E>(s: Site & { verb: string; prohibition: boolean }, path: string, by: Runner<E>): Promise<StepRun<E>> {
+  const { session, referred } = by;
+  const r = s.reading;
+  const handler = session.host.handler?.(s.verb);
+  if (!handler) return { outcome: "refused", refused: `${s.verb}: no handler` };
+  const roles: Partial<Record<ClaimRole, E>> = {};
+  for (const role of CLAIM_ROLES) {
+    const term = r.claim.roles[role];
+    if (!term) continue;
+    const referent = await referRole(term, role, s, session, referred);
+    if (referent.kind === "none") return { outcome: "refused", refused: `${role}: no referent` };
+    if (referent.kind === "one") {
+      roles[role] = referent.entity;
+      continue;
+    }
+    const picked = await whichOne(role, referent.entities, s, by);
+    if (picked === undefined) return DROPPED;
+    roles[role] = picked;
+    referred.set(term, { kind: "one", entity: picked });
+  }
+  let placed = placeReferent<E>(r, referred);
+  if (placed?.kind === "several") {
+    const picked = await whichOne(ROLE.extraNoun, placed.entities, s, by, { place: true });
+    if (picked === undefined) return DROPPED;
+    placed = { kind: "one", entity: picked };
+  }
+  const place = placed?.kind === "one" ? { place: placed.entity } : {};
+  const action: Action<E> = { reading: r, sentence: s.sentence, prohibition: s.prohibition, roles, ...place, session };
+  let result = await handler(action);
+  // A handler that asks is called again with the answer; a *no* to *may I?* refuses the step without calling it.
+  while (!result.ok && "ask" in result) {
+    const question = result.ask;
+    const answer = await by.ask(question, s);
+    if (!answer) return DROPPED;
+    result = answer.kind === "may" && !answer.yes ? { ok: false, reason: `${question.about}: no` } : await handler({ ...action, answer });
+  }
+  const effects = result.ok ? (result.effects ?? []).map((e) => ({ reading: r.id, ...e })) : [];
+  const step: StepResult<E> = { path, reading: r.id, verb: s.verb, prohibition: s.prohibition, roles, ...place, outcome: result.ok ? "ok" : "refused", ...(result.ok ? {} : { refused: result.reason }), effects };
+  if (result.ok) return { outcome: "ok", step };
+  const draft = stepRefusedDraft(r, Object.keys(roles) as ClaimRole[], session.tables, { log: session.log, asker: session.speaker });
+  const reply = draft && firstReply("stepRefused", [draft], session.tables);
+  return { outcome: "refused", refused: result.reason, step, ...(reply ? { reply } : {}) };
+}
+
+/**
+ * The session a condition is asked in: its terms that point back take the turn's referents, through `refer`, and
+ * through the host's own `referent` when it has one (one string or number entity is its own referent, as in
+ * `referentOf`).
+ */
+function asking<E>({ session, referred }: Runner<E>): Session<E> {
+  const { host } = session;
+  const { refer, referent } = host;
+  if ((!refer && !referent) || !referred.size) return session;
+  const wrapped: Host<E> = { ...host };
+  if (refer) wrapped.refer = (term, ctx) => linkedReferent<E>(term, referred) ?? refer(term, ctx);
+  if (referent)
+    wrapped.referent = (term, side, site) => {
+      const linked = linkedReferent<E>(term, referred);
+      if (linked?.kind === "one" && (typeof linked.entity === "string" || typeof linked.entity === "number")) return String(linked.entity);
+      return referent(term, side, site);
+    };
+  return { ...session, host: wrapped };
+}
+
+/**
+ * Ask a command's condition, or a question that comes with commands: its verdict, or undefined when the walk is dropped
+ * at the host's *may I?*, which only an {@link Session.unasked} session gives. A *no* to that is a refused verdict.
+ */
+export async function askInTurn<E>(question: Reading, by: Runner<E>): Promise<Verdict | undefined> {
+  const session = asking(by);
+  let { verdict } = await askVerdict(question, session);
+  while (verdict.kind === "refused" && verdict.may) {
+    const { may } = verdict;
+    const answer = await by.ask(may, { reading: question, sentence: question });
+    if (!answer) return undefined;
+    if (answer.kind !== "may" || !answer.yes) return { kind: "refused", reason: `${may.about}: no` };
+    ({ verdict } = await askVerdict(question, session, answer));
+  }
+  return verdict;
+}
+
+/**
+ * Fix the members a set is run for, each one entity: an and-list's item that refers to several asks *which one?*, and
+ * one that refers to none refuses the set before any member runs.
+ */
+export async function fixMembers<E>(each: Each, site: Site, by: Runner<E>): Promise<{ outcome: "ok"; members: Referent<E>[] } | { outcome: "refused"; refused: string } | typeof DROPPED> {
+  const members = await membersOf(each, site, by.session, by.referred);
+  if (members.some((m) => m.kind === "none")) return { outcome: "refused", refused: `${eachName(each)}: no referent` };
+  for (const [i, m] of members.entries()) {
+    if (m.kind !== "several") continue;
+    const picked = await whichOne(each.role, m.entities, site, by, { name: eachName(each) });
+    if (picked === undefined) return DROPPED;
+    members[i] = { kind: "one", entity: picked };
+    const item = each.list.kind === "list" ? each.list.members[i] : undefined;
+    if (item) by.referred.set(item, members[i]!);
+  }
+  return { outcome: "ok", members };
+}
 
 /**
  * Run a command's walk: each condition asked and awaited, each step through the host alone, each call awaited. A step
@@ -400,7 +519,7 @@ type Ask<E> = { question: Question<E>; site: Site; reply: (answer: Answer<E> | u
  * `asked`, and the walk waits there for the answer ({@link Asked}).
  */
 export async function evaluate<E>(reading: Reading, session: Session<E>, options: EvaluateOptions = {}): Promise<Evaluation<E>> {
-  const { host, tables } = session;
+  const { tables } = session;
   const referred: Referred = options.referred ?? new Map();
   const fresh = (): Evaluation<E> => ({ outcome: "ok", steps: [], conditions: [], effects: [], replies: [] });
   // What ran since the walk last stopped: a resumed walk records into a fresh one.
@@ -413,79 +532,21 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
   let waiting = nextAsk();
   const askPerson = (question: Question<E>, site: Site, own = false): Promise<Answer<E> | undefined> => new Promise((reply) => signal({ question, site, reply, own }));
 
-  /** *Which one?* for a role (or the place) that refers to several: the entity the person picks, or undefined when dropped. */
-  const whichOne = async (role: ClaimRole, candidates: E[], site: Site, options: Parameters<typeof whichQuestion>[2] = {}): Promise<E | undefined> => {
-    const answer = await askPerson(whichQuestion(role, candidates, options), site, true);
-    return answer?.kind === "which" ? answer.entity : undefined;
-  };
-
-  const step = async (s: Extract<Shape, { kind: "step" }>, path: string): Promise<NodeOutcome> => {
-    const r = s.reading;
-    const handler = host.handler?.(s.verb);
-    if (!handler) return { outcome: "refused", refused: `${s.verb}: no handler` };
-    const roles: Partial<Record<ClaimRole, E>> = {};
-    for (const role of CLAIM_ROLES) {
-      const term = r.claim.roles[role];
-      if (!term) continue;
-      const referent = await referRole(term, role, s, session, referred);
-      if (referent.kind === "none") return { outcome: "refused", refused: `${role}: no referent` };
-      if (referent.kind === "one") {
-        roles[role] = referent.entity;
-        continue;
-      }
-      const picked = await whichOne(role, referent.entities, s);
-      if (picked === undefined) return DROPPED;
-      roles[role] = picked;
-      referred.set(term, { kind: "one", entity: picked });
-    }
-    let placed = placeReferent<E>(r, referred);
-    if (placed?.kind === "several") {
-      const picked = await whichOne(ROLE.extraNoun, placed.entities, s, { place: true });
-      if (picked === undefined) return DROPPED;
-      placed = { kind: "one", entity: picked };
-    }
-    const place = placed?.kind === "one" ? { place: placed.entity } : {};
-    const action: Action<E> = { reading: r, sentence: s.sentence, prohibition: s.prohibition, roles, ...place, session };
-    let result = await handler(action);
-    // A handler that asks is called again with the answer; a *no* to *may I?* refuses the step without calling it.
-    while (!result.ok && "ask" in result) {
-      const question = result.ask;
-      const answer = await askPerson(question, s);
-      if (!answer) return DROPPED;
-      result = answer.kind === "may" && !answer.yes ? { ok: false, reason: `${question.about}: no` } : await handler({ ...action, answer });
-    }
-    const effects = result.ok ? (result.effects ?? []).map((e) => ({ reading: r.id, ...e })) : [];
-    out.steps.push({ path, reading: r.id, verb: s.verb, prohibition: s.prohibition, roles, ...place, outcome: result.ok ? "ok" : "refused", ...(result.ok ? {} : { refused: result.reason }), effects });
-    out.effects.push(...effects);
-    if (result.ok) return { outcome: "ok" };
-    const draft = stepRefusedDraft(r, Object.keys(roles) as ClaimRole[], tables, { log: session.log, asker: session.speaker });
-    if (draft) push(firstReply("stepRefused", [draft], tables));
-    return { outcome: "refused", refused: result.reason };
-  };
-
-  /**
-   * The session a condition is asked in: its terms that point back take the turn's referents, through `refer`, and
-   * through the host's own `referent` when it has one (one string or number entity is its own referent, as in
-   * `referentOf`).
-   */
-  const asking = (): Session<E> => {
-    const { refer, referent } = host;
-    if ((!refer && !referent) || !referred.size) return session;
-    const wrapped: Host<E> = { ...host };
-    if (refer) wrapped.refer = (term, ctx) => linkedReferent<E>(term, referred) ?? refer(term, ctx);
-    if (referent)
-      wrapped.referent = (term, side, site) => {
-        const linked = linkedReferent<E>(term, referred);
-        if (linked?.kind === "one" && (typeof linked.entity === "string" || typeof linked.entity === "number")) return String(linked.entity);
-        return referent(term, side, site);
-      };
-    return { ...session, host: wrapped };
-  };
+  const by: Runner<E> = { session, referred, ask: askPerson };
 
   const walk = async (s: Shape, path: string): Promise<NodeOutcome> => {
-    if (s.kind === "step") return step(s, path);
+    if (s.kind === "step") {
+      const ran = await runStep(s, path, by);
+      if (ran.step) {
+        out.steps.push(ran.step);
+        out.effects.push(...ran.step.effects);
+      }
+      push(ran.reply);
+      return ran;
+    }
     if (s.kind === "condition") {
-      const { verdict } = await askVerdict(s.condition, asking());
+      const verdict = await askInTurn(s.condition, by);
+      if (!verdict) return DROPPED;
       out.conditions.push({ path, condition: s.condition.id, verdict });
       if (verdict.kind === "refused") return { outcome: "refused", refused: verdict.reason };
       if (verdict.kind === "yes") return walk(s.yes, under(path, "if"));
@@ -494,19 +555,10 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
       return { outcome: "cannotSay" };
     }
     if (s.kind === "each") {
-      const members = await membersOf(s.each, s, session, referred);
-      // An and-list item that refers to none refuses the node before any member runs; one that refers to several asks which.
-      if (members.some((m) => m.kind === "none")) return { outcome: "refused", refused: `${eachName(s.each)}: no referent` };
-      for (const [i, m] of members.entries()) {
-        if (m.kind !== "several") continue;
-        const picked = await whichOne(s.each.role, m.entities, s, { name: eachName(s.each) });
-        if (picked === undefined) return DROPPED;
-        members[i] = { kind: "one", entity: picked };
-        const item = s.each.list.kind === "list" ? s.each.list.members[i] : undefined;
-        if (item) referred.set(item, members[i]!);
-      }
+      const fixed = await fixMembers(s.each, s, by);
+      if (fixed.outcome !== "ok") return fixed;
       let last: NodeOutcome = { outcome: "ok" };
-      for (const [i, member] of members.entries()) {
+      for (const [i, member] of fixed.members.entries()) {
         last = await bindingEach(referred, s.each.list, member, () => walk(s.body, under(path, `e${i}`)));
         if (last.outcome === "refused" || last.outcome === "dropped") return last;
       }

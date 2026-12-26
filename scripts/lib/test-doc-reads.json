@@ -10603,7 +10603,7 @@
     "tracked": true
   },
   "src/plan/machine.test.ts": {
-    "hash": "8ac419610751",
+    "hash": "bf8124464362",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10763,6 +10763,19 @@
       "src/generic-ui/fixtures/post.json",
       "src/generic-ui/fixtures/post.txt",
       "src/interpret/fixtures/actions-wizard.txt",
+      "src/plan/fixtures/machine.gloss",
+      "src/plan/fixtures/trial.gloss",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/plan/xstate.test.ts": {
+    "hash": "e801948f87d8",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "src/plan/fixtures/machine.gloss",
       "src/plan/fixtures/trial.gloss",
       "tsconfig.json"

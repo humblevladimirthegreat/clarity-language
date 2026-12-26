@@ -51,7 +51,10 @@ export type Bound<E> = Partial<Record<ClaimRole, Referent<E>>>;
  * concrete sense, never a spelling. A blank that fills a role is keyed by its role letter; any blank, including one
  * hosted in a detail (a *where* blank), by its `at` ({@link blankSites}). `source` names the state, for *why*.
  */
-export type Held = { holds: boolean; source: string; answers?: Partial<Record<ClaimRole | string, { leaf: string; english: string }>> };
+export type Held = { holds: boolean; source: string; answers?: Partial<Record<ClaimRole | string, HeldLeaf>> };
+
+/** An answer from held state: its leaf and its English, and in `entity` the host's own entity, when it is one. */
+export type HeldLeaf = { leaf: string; english: string; entity?: unknown };
 
 /** A blank in a question's claim and its `at`: the same id a log match gives the blank it binds (match.ts). */
 export type BlankSite = { at: string; blank: Term; detail?: Detail };
@@ -111,9 +114,13 @@ export type Refusal = { ok: false; reason: string };
  * The host cannot check a question, and why. With `which`, the term in that role refers to several, and the loop asks
  * *which one?*. Nothing waits on it: the person asks again in short, the act word and the one meant (`yel zazozon.`),
  * which reads as the question with that word put in. A bare `zazozon.` would state the claim, as an answer does. `ask` is
- * a question of the host's own (*which application?*), shown and answered the same way.
+ * a question of the host's own (*which application?*), shown and answered the same way. `may` is only in an
+ * {@link Session.unasked} session: the lookup needs the person's leave, and `holds` is called again with their answer.
  */
-export type HeldRefusal = Refusal & { which?: ClaimRole; ask?: { gloss?: string; english: string } };
+export type HeldRefusal = Refusal & { which?: ClaimRole; ask?: { gloss?: string; english: string }; may?: MayAsk };
+
+/** *May I?*, as the permission check asks it. */
+export type MayAsk = { kind: "may"; about: string; gloss?: string; english: string };
 
 /**
  * A step's question to the person, which ends the turn (interpreter-hosts.md#the-host). `which`: one of `candidates`
@@ -133,7 +140,7 @@ export type Question<E> =
       gloss?: string;
       english: string;
     }
-  | { kind: "may"; about: string; gloss?: string; english: string };
+  | MayAsk;
 
 /** The person's answer to a step's question: the candidate picked, or *yes* / *no*. */
 export type Answer<E> = { kind: "which"; entity: E } | { kind: "may"; yes: boolean };
@@ -156,10 +163,10 @@ export type Handler<E> = (action: Action<E>) => HandlerResult<E> | Promise<Handl
 export type Verdict =
   | { kind: "yes" | "no" | "unknown"; because: string[] }
   | { kind: "fill"; answers: FillAnswer[]; because: string[] }
-  | { kind: "refused"; reason: string; which?: ClaimRole; ask?: { gloss?: string; english: string } };
+  | { kind: "refused"; reason: string; which?: ClaimRole; ask?: { gloss?: string; english: string }; may?: MayAsk };
 
 /** One answer to a fill question: the blank's role and the answer, a log term or a held leaf. */
-export type FillAnswer = { at: string; term?: Term; leaf?: { leaf: string; english: string } };
+export type FillAnswer = { at: string; term?: Term; leaf?: HeldLeaf };
 
 /** What an application supplies to the interpreter: how it refers terms, what it holds and does, and how it rules on questions (interpreter-hosts.md#the-host). */
 export type Host<E = string> = {
@@ -177,8 +184,9 @@ export type Host<E = string> = {
   /**
    * Live state, for a host with more than a log. `question` is the reading asked, for its frames. It may answer later (a
    * promise), which the loop awaits; a {@link HeldRefusal} makes the question `refused`, and no verdict is asked for.
+   * `answer` is the person's, to its *may I?*.
    */
-  holds?: (claim: Claim, bound: Bound<E>, question: Reading, session: Session<E>) => Held[] | HeldRefusal | Promise<Held[] | HeldRefusal>;
+  holds?: (claim: Claim, bound: Bound<E>, question: Reading, session: Session<E>, answer?: Answer<E>) => Held[] | HeldRefusal | Promise<Held[] | HeldRefusal>;
   /** What a verb does, by its root, for a host that acts. */
   handler?: (root: string) => Handler<E> | undefined;
   /**
@@ -230,6 +238,22 @@ export type Session<E = string> = {
    * `entries` entries: a line logged since stands between the two.
    */
   undone?: { by: ReadingId; entries: number };
+  /**
+   * Nobody has asked for what runs here (a plan that no person approved): the host makes a call only when a permission
+   * allows it, and else asks *may I?*. Unset, it runs as the person's own command does.
+   */
+  unasked?: true;
+  /** What hears of each call the host makes. */
+  watch?: CallWatch;
+};
+
+/**
+ * What hears of a call: `before` it is made, and once it is `answered`. The host awaits each, so that what `before`
+ * writes down is there when the call is made. The call is the effect it will give.
+ */
+export type CallWatch = {
+  before: (call: Effect) => void | Promise<void>;
+  answered: (call: Effect, answer: { ok: true; text?: string } | Refusal) => void | Promise<void>;
 };
 
 /**

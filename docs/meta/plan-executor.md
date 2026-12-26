@@ -54,6 +54,17 @@ A person approves one exact text, by the code that the rehearsal ends with. `app
 - **It isn't the knowledge store's [hash](knowledge-store.md#hash),** which two texts that say the same share.
 - **It has 16 digits,** so that trying texts until one has the same code would take years.
 
+## Driver
+<a id="driver"></a>
+
+The plan's [machine](ageben-plan.md#machine) says where a run can go. XState 5 walks it by its pure functions, `initialTransition` and `transition`: a position and an event give the next position, and nothing runs. So the same events always lead to the same place. `startPlan` (`src/plan/xstate.ts`) gives the first position, with the states that wait for an event, in text order. It is the one module that knows XState, and it changes three things in the machine's data:
+
+- **An id's dots are written another way,** since XState takes a dot for a step in a path.
+- **A timer is an event,** since whoever drives the machine keeps the time.
+- **A set waits for an event that says how many members it has.** XState would ask for the first member as it enters the set, before anything could look the members up.
+
+What a step, a condition or a set does is the evaluator's: `runStep`, `askInTurn` and `fixMembers` (`src/interpret/evaluate.ts`) are what the conversation loop itself calls, so a command can't mean one thing in a conversation and another in a plan.
+
 ## The command
 <a id="command"></a>
 
