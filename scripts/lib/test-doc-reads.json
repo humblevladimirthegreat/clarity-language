@@ -4689,7 +4689,7 @@
     "tracked": true
   },
   "scripts/plan.test.ts": {
-    "hash": "8d673270bf83",
+    "hash": "f6720ce5f20d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4818,6 +4818,7 @@
       "docs/grammar/intermediate/word-reach.md",
       "docs/grammar/introduction.md",
       "package.json",
+      "scripts/lib/backlog-store-version.json",
       "src/game/application.json",
       "src/interpret/fixtures/actions-wizard.txt",
       "tsconfig.json"
@@ -11082,7 +11083,7 @@
     "tracked": true
   },
   "src/plan/read-plan.test.ts": {
-    "hash": "10d1733748ef",
+    "hash": "0261cede26a7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

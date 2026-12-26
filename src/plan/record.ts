@@ -176,14 +176,21 @@ export function waitTimes(lines: readonly RecordLine[]): { until?: number; by?: 
   return line && { ...(line.until === undefined ? {} : { until: Date.parse(line.until) }), ...(line.by === undefined ? {} : { by: Date.parse(line.by) }) };
 }
 
-/** What a run that stopped before its end waits for: the questions nobody has answered, in text order, and each wait with the time it is over at the latest. */
-export function restOf({ position, open }: RunState): { questions: LineOf<"question">[]; waits: { at: StateId; ends: number }[] } {
+/** Whether a question holds up the whole run, and not its own step alone: nobody knows what an act came to. */
+export const stopsAll = ({ asks }: Pick<LineOf<"question">, "asks">): boolean => asks === "contradicted" || asks === "lost";
+
+/**
+ * What a run that stopped before its end waits for: the questions nobody has answered, the one to answer next first, and
+ * each wait with the time it is over at the latest; `event` when it may be over sooner.
+ */
+export function restOf({ position, open }: RunState): { questions: LineOf<"question">[]; waits: { at: StateId; ends: number; event: boolean }[] } {
   const at = position.waiting.map((id) => [id, open.get(id) ?? []] as const);
+  const questions = at.flatMap(([, lines]) => openQuestion(lines) ?? []);
   return {
-    questions: at.flatMap(([, lines]) => openQuestion(lines) ?? []),
+    questions: [...questions.filter(stopsAll), ...questions.filter((q) => !stopsAll(q))],
     waits: at.flatMap(([id, lines]) => {
       const times = waitTimes(lines);
-      return times ? [{ at: id, ends: Math.min(times.until ?? Infinity, times.by ?? Infinity) }] : [];
+      return times ? [{ at: id, ends: Math.min(times.until ?? Infinity, times.by ?? Infinity), event: times.until === undefined }] : [];
     }),
   };
 }

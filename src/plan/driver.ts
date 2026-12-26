@@ -26,7 +26,7 @@ import { approvalCode } from "./approval.js";
 import { waitEnds } from "./clock.js";
 import { idOf, type StateId } from "./machine.js";
 import { termKeys, termsIn, termsNamed, type PlanSentence, type PlanStep } from "./read-plan.js";
-import { isOver, lastCall, openQuestion, restOf, startOf, takeIn, triesOf, waitTimes, type Asks, type LineOf, type RecordLine, type RunState, type StartLine } from "./record.js";
+import { isOver, lastCall, openQuestion, restOf, startOf, stopsAll, takeIn, triesOf, waitTimes, type Asks, type LineOf, type RecordLine, type RunState, type StartLine } from "./record.js";
 import { answeredSites } from "./rehearse.js";
 import { seenGloss } from "./run-log.js";
 import type { PlanTree } from "./tree.js";
@@ -131,8 +131,12 @@ export async function runPlan<E>(start: Omit<StartLine, "kind">, by: RunBy<E>): 
   return drive(state, by);
 }
 
-/** Go on with a run from where its record stands, to its end or until only a person or a time can take it further. */
-export async function drive<E>(start: RunState, by: RunBy<E>): Promise<RunState> {
+/**
+ * Go on with a run from where its record stands, to its end or until only a person or a time can take it further.
+ * `answer` is the person's reply to the question that the record leaves open, the first of `restOf`. It counts for no
+ * other, whatever is asked before it, and is dropped when that question has changed since.
+ */
+export async function drive<E>(start: RunState, by: RunBy<E>, answer?: string): Promise<RunState> {
   const { tables, host } = by.session;
   const { show: shown, key, ruled, save, load } = by.things;
   const places = placesOf(start.sentences);
@@ -497,7 +501,7 @@ export async function drive<E>(start: RunState, by: RunBy<E>): Promise<RunState>
   }
 
   /** The question that stops the whole run: nobody knows what an act came to, and no other act may rest on it. */
-  const stopping = (): LineOf<"question"> | undefined => restOf(state).questions.find((q) => q.asks === "contradicted" || q.asks === "lost");
+  const stopping = (): LineOf<"question"> | undefined => restOf(state).questions.find(stopsAll);
 
   /** The first state that something can be done about now: not one that waits for a person or a time, nor any while the run is stopped for the person. */
   function next(): StateId | undefined {
@@ -532,6 +536,9 @@ export async function drive<E>(start: RunState, by: RunBy<E>): Promise<RunState>
     else for (const [tag, thing] of Object.entries(things)) give(id, tag, load(thing));
   }
 
+  const [first] = restOf(start).questions;
+  if (first && answer !== undefined) replies.set(first.at, answer.trim());
+
   /** The question the person is being asked now. */
   let asking: { of: LineOf<"question">; gone: AbortController; reply: Promise<string | undefined> } | undefined;
   /** Nobody is there to answer. */
@@ -550,7 +557,7 @@ export async function drive<E>(start: RunState, by: RunBy<E>): Promise<RunState>
     // Nothing can be done now: a reply or a time has to come.
     const stop = stopping();
     const rest = restOf(state);
-    const question = away ? undefined : (stop ?? rest.questions[0]);
+    const question = away ? undefined : rest.questions[0];
     const waits = stop ? [] : rest.waits;
     if (asking && asking.of !== question) {
       asking.gone.abort();

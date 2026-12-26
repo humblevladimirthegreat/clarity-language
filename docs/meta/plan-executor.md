@@ -2,10 +2,10 @@
 
 <!-- retie: skip -->
 
-**Status:** the rehearsal, the driver and the record are in `src/plan/`, and the command is `scripts/plan.ts`; a run can't wait or go on later yet  
+**Status:** the rehearsal, the driver and the record are in `src/plan/`, and the command is `scripts/plan.ts`, for the wizard's world so far  
 **Design authority:** none. What a plan means is [Ageben Plan](ageben-plan.md)'s, and what a step calls is the [generic UI](generic-ui.md)'s; this page teaches no form and decides no reading.
 
-The plan executor takes a [plan](ageben-plan.md#plans) to the applications that can do it. It says first what the plan would do, so that a person can approve it before anything happens. Then it runs the plan one step at a time, checks what each step really brought about, and keeps a record.
+The plan executor takes a [plan](ageben-plan.md#plans) to the applications that can do it. It says first what the plan would do, so that a person can approve it before anything happens. Then it runs the plan one step at a time, checks what each step really brought about, and keeps a record. From that record a run that stopped can go on later.
 
 ## Rehearsal
 <a id="rehearsal"></a>
@@ -96,13 +96,12 @@ The plan's [machine](ageben-plan.md#machine) says where a run can go. XState 5 w
 
 What a step, a condition or a set does is the evaluator's: `runStep`, `askInTurn` and `fixMembers` (`src/interpret/evaluate.ts`) are what the conversation loop itself calls, so a command can't mean one thing in a conversation and another in a plan.
 
-`runPlan` (`src/plan/driver.ts`) runs a plan from its start to its end, on the host of a session. It takes the first state that waits, does it, writes what happened to [the record](#record), and takes that line in to know where it is. So there is one call at a time, and steps in either order are done in text order.
+`runPlan` (`src/plan/driver.ts`) starts a plan on the host of a session, and `drive` goes on with one from where its record stands. Each takes the first state that something can be done about, does it, writes what happened to [the record](#record), and takes that line in to know where it is. So there is one call at a time, and steps in either order are done in text order, except that one which has to [wait](#stops) lets the others go first.
 
-- **It starts nothing** for a plan that waits, or with a code for another text, and says why.
+- **It starts nothing** with a code for another text, and says why.
 - **A step that no application takes** is refused when the run comes to it, with the reason that the rehearsal gives. Its backup then runs.
 - **A question of the plan** goes to the host first. Its one answer counts. With no answer, or several, the person is asked.
-- **The person answers** with the number of a choice, or in Ageben as in a conversation: `yaol.`, or a short reply such as `balazun.` A reply that answers nothing is asked for again. No reply ends the run.
-- **A question holds up the whole run** until it is answered.
+- **The person answers** with the number of a choice, or in Ageben as in a conversation: `yaol.`, or a short reply such as `balazun.` A reply that answers nothing is asked for again.
 
 ## Permission
 <a id="permission"></a>
@@ -132,8 +131,55 @@ After a step's call, the driver has the host look up each result that the tool's
 - **What was said never counts,** neither the plan's own sentences nor an earlier turn.
 - **A tool whose description says no result** gives one that is not confirmed.
 - **At a contradiction the person chooses:** go on as if the step was done, go on as if it was not, so that its backup runs, or end the run.
+- **A lookup with no answer** leaves the result not confirmed.
 
 `endOf` (`src/plan/record.ts`) says how the run ended: *done*, *not done* or *ended* early, each sentence left undone with why, and how many results were not confirmed or were contradicted.
+
+## Stopping and going on
+<a id="stops"></a>
+
+A run may have to wait for a time or a person, and its program may die in the middle of a call. It goes on from its [record](#record) in each case, in the same program or in a later one.
+
+| What happens | The run |
+|--------------|---------|
+| a call is refused, by the tool or by the gate | goes on as the machine says: to the backup, or with the step left undone |
+| *which one?*, *may I?*, or a question of the plan | that step waits for the person, and steps beside it go on |
+| a wait for a time or an event | that step waits, and steps beside it go on |
+| a result is [contradicted](#results) | stops for the person |
+| a call has no answer | stops for the person, unless the call may be repeated |
+
+A step that points back to a thing which a waiting step has yet to find waits too. While the run is stopped for the person, nothing else is done, not even a step whose time has come.
+
+**The program stays** while the person is there to answer, or while a wait ends within a minute. After that it ends, and says what the run waits for and how to go on.
+
+### A call with no answer
+<a id="lost"></a>
+
+A call has no answer when the tool takes too long, when the connection is lost, or when the program dies before the answer is in the record. The act may still have happened. So it is no refusal, and never starts a backup.
+
+- **A call that may be repeated** is made once more, and the run stops only when that has no answer either. `mayRepeat` says [which calls those are](generic-ui.md#manifests).
+- **The person says what is so:** it happened, and the run goes on with the step done and looks up its results; it did not happen, and the call is made again; or the run ends.
+- **A lookup that a step or a condition needs** may be made again, or the run ended. Its answer is lost whether it was made or not.
+
+### Waits
+<a id="waits"></a>
+
+- **A time** is fixed when its wait starts and stands in the record. So a resume two days later doesn't count *until tomorrow* anew.
+- **An event** is asked about at the start of its wait, each minute while the program runs, and at each resume. Once its deadline is past the step has failed, even when the event has happened by then, since nobody can say when it did.
+- **An event that no clause says,** as in *until the storm*, is one that no host can tell, so it fails at its deadline.
+
+### Going on later
+<a id="resume"></a>
+
+A later program has the record and what the application kept, and nothing else. It works out where the run is, and goes on by the same rules.
+
+- **What the first line says still holds:** the plan's text, its approval, the application, the file of rules and the time zone. The plan's own file is not read again, so changing it changes nothing.
+- **The rules are read again,** so a ban added since then holds. Without its file of rules the run doesn't go on, since a ban may be missing.
+- **An answer given with the command** counts for the question that the run stopped at. When that question has changed or is no longer asked, the answer is not used, and the command says so.
+- **Too early,** or with no answer to its question, it says so and changes nothing.
+- **One program at a time** may hold a record. A second one is refused while the first still runs. A program that died holds nothing.
+
+`src/plan/driver.test.ts` ends each fixture plan after every line of its record and goes on from there. The calls and the end are the same as without the break, except at a call with no answer.
 
 ## Record
 <a id="record"></a>
@@ -142,17 +188,21 @@ A run's record is a list of lines, each added when it happens and never changed 
 
 | Line | Says |
 |------|------|
-| `run` | the plan's Ageben, and the code it was approved by |
+| `run` | the plan's Ageben, the code it was approved by, the person's time zone, and in `setup` what a later program needs to go on |
+| `found` | which things the plan's words turned out to be, for the steps after |
 | `call` | a call about to be made, with its arguments; `query` when it only answers |
-| `answer` | what the tool said, or why it refused |
+| `answer` | what the tool said, with the values of a query, or why it refused; `lost` when no answer came |
 | `result` | what one result came to, with its gloss when it was seen |
 | `question`, `reply` | what the person was asked, and the reply that answered it |
-| `went` | how a state was left: a step done or refused, a condition's verdict, a set's members, a question's answers |
+| `wait` | that a wait began, with the clock times of its end and its deadline |
+| `went` | how a state was left: a step done or refused, a condition's verdict, a set's members, a question's answers, a wait's end |
 | `ended` | that the run ended early, and why |
 
 - **The line for a call is written before the call.** So a record that ends there says that the act may have happened.
 - **The position is in no line.** `readRecord` works it out by taking the lines through the machine again, which calls nothing. The driver does the same with each line that it writes, so a run and its record can't disagree.
-- **A record doesn't hold what its steps found,** so a run goes on only from its start.
+- **A step that is not over is begun again,** by the program that began it as by a later one. What its lines hold is used in place of asking or looking twice. So a run that goes on and one that is resumed do the same.
+- **The file belongs to one program at a time** (`scripts/lib/plan-record-file.ts`), by a lock beside it. Each line is on the disk before the run goes on. A last line that was cut off is dropped, since nothing was done on the strength of it.
+- **The wizard's world** is kept in another file beside the record (`src/game/kept-world.ts`), as the acts done in it and the world they gave. A later program does the acts again on a new game, and stops when they give another world, as after a change to the game.
 
 ## Run log
 <a id="run-log"></a>
@@ -173,6 +223,7 @@ A result that was not confirmed or was contradicted is not in the log. One that 
 `npm run plan -- run FILE --app wizard --approve CODE` runs the plan on a new game, by the code that `check` printed. For the plan above, with leave to look up who holds what:
 
 ```
+Record: tmp/state/plan-runs/2026-12-26T18-22-40-174Z.jsonl
 Approved by the code 1235ca2ad9258a74.
 eguyen carry (what: wizard:magnifier)
   seen: If A carries O, that makes A hold O.
@@ -180,10 +231,23 @@ eguyen give (what: wizard:magnifier, to: wizard:guard)
   seen: If A gives O to E, that makes E hold O.
 Done, with 2 calls that act.
 Results not confirmed: 0.
+Log in Ageben: tmp/state/plan-runs/2026-12-26T18-22-40-174Z.log.gloss
 ```
 
-- **Without `--approve`** it asks on the terminal before each call that no rule allows. A reply is one line, and the end of the input ends the run.
-- **An agent approves nothing.** In a Claude Code session (`CLAUDECODE` is set), `--approve` is refused and no question is answered. So a plan runs there only as far as the rules allow.
-- **The end** names each sentence left undone with why, and counts the results that were not confirmed. The exit code is 0 only when the plan is done.
-- **The record** goes to a new file in `tmp/state/plan-runs/`, or to the one that `--record` names, with [the run's log](#run-log) beside it. Each line is on the disk before the run goes on. A file that is there already is refused, since a record is for one run.
+- **Without `--approve`** it asks on the terminal before each call that no rule allows. A reply is one line, and at the end of the input nobody is there to answer.
+- **An agent approves nothing.** In a Claude Code session (`CLAUDECODE` is set), `--approve` and `--answer` are refused and no question is answered. So a plan that nobody approved runs there only as far as the rules allow.
+- **The end** names each sentence left undone with why, and counts the results that were not confirmed. The exit code is 0 when the plan is done, 3 when it is over and not done, 4 when the run is not over, and 1 when nothing was run.
+- **The record** goes to a new file in `tmp/state/plan-runs/`, or to the one that `--record` names. The world and [the run's log](#run-log) go beside it. A file that is there already is refused, since a record is for one run.
 - **When an application fails in the middle of a call,** the command says that the act may still have happened.
+
+`npm run plan -- resume RECORD` [goes on with a run](#stops). A run that is not over ends with the command to use. For the plan above with no approval, when nobody answers its second question:
+
+```
+The run is not over.
+  it waits for an answer: May I use give of eguyen?
+    1  yes
+    2  no
+To answer, with a number or in Ageben: npm run plan -- resume tmp/state/plan-runs/2026-12-26T18-22-40-174Z.jsonl --answer "…"
+```
+
+For a wait, that line gives the clock time to go on from.
