@@ -29,7 +29,7 @@ Sections named by data:
 - #rank-joins: 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 26 grammar row cites (src/grammar/)
 - #route-ao: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #rank-single-standalone: 19 grammar row cites (src/grammar/)
+- #rank-single-standalone: 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- rank-joins.md
 -->
