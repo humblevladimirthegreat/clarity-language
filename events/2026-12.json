@@ -191723,5 +191723,390 @@
       "id": "forms-trade-retie-gaps-2",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T02:35:32.016Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T02:35:32.001Z",
+      "id": "forms-trade-inner-endings",
+      "kind": "taken-up"
+    },
+    "seq": 9658,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T02:35:34.641Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-inner-endings",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9659,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T02:35:34.686Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-inner-endings",
+      "kind": "run-started"
+    },
+    "seq": 9660,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T02:58:29.921Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 9661,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T02:58:40.774Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T02:58:40.750Z",
+      "id": "argument-crux",
+      "kind": "taken-up"
+    },
+    "seq": 9662,
+    "subject": {
+      "id": "argument-crux",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T02:58:42.425Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-crux",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9663,
+    "subject": {
+      "id": "argument-crux",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T02:58:42.478Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-crux",
+      "kind": "run-started"
+    },
+    "seq": 9664,
+    "subject": {
+      "id": "argument-crux",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T02:59:15.685Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-26T07:00:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 9665,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T03:07:39.844Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-inner-endings",
+      "kind": "phase-started"
+    },
+    "seq": 9666,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:07:41.708Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.42
+      },
+      "finished": "1",
+      "id": "forms-trade-inner-endings",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 51
+        },
+        "cells": {
+          "opus/session": 3.42
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.42
+      }
+    },
+    "seq": 9667,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:07:42.010Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-inner-endings",
+      "kind": "finishing"
+    },
+    "seq": 9668,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:07:42.064Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T03:07:42.043Z",
+      "id": "forms-trade-inner-endings",
+      "kind": "step-begun",
+      "main": "e51424985baccc60043382bc700e8bf2e938f872",
+      "step": "retro",
+      "tip": "9a2a8cd5dd0d469df1d7c15ff8c468c97b479dd4"
+    },
+    "seq": 9669,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:13:08.438Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-inner-endings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 51
+        },
+        "cells": {
+          "opus/session": 1.18
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.18
+      }
+    },
+    "seq": 9670,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:13:08.472Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T03:13:08.458Z",
+      "id": "forms-trade-inner-endings",
+      "kind": "step-begun",
+      "main": "e51424985baccc60043382bc700e8bf2e938f872",
+      "step": "rebase",
+      "tip": "46504637b7e00ce164dad2ca385cf123222788d9"
+    },
+    "seq": 9671,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:14:48.377Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-inner-endings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 51
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9672,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:14:48.560Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T03:14:48.514Z",
+      "id": "forms-trade-inner-endings",
+      "kind": "step-begun",
+      "main": "e51424985baccc60043382bc700e8bf2e938f872",
+      "step": "merge",
+      "tip": "8ed5db001caf90595375e22a69f150618cde4451"
+    },
+    "seq": 9673,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:14:49.023Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T03:14:48.997Z",
+      "id": "forms-trade-inner-endings",
+      "kind": "step-begun",
+      "main": "e93048dd1bcb9f96207734c0f34c0b796e384b3c",
+      "step": "fold",
+      "tip": "8ed5db001caf90595375e22a69f150618cde4451"
+    },
+    "seq": 9674,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:14:49.980Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T03:14:49.953Z",
+      "id": "forms-trade-inner-endings",
+      "kind": "step-begun",
+      "main": "e93048dd1bcb9f96207734c0f34c0b796e384b3c",
+      "step": "cleanup",
+      "tip": "8ed5db001caf90595375e22a69f150618cde4451"
+    },
+    "seq": 9675,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T03:14:50.872Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 17,
+        "lines": {
+          "backlog": {
+            "added": 133,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 65,
+            "moved": 9,
+            "removed": 70
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 75,
+            "moved": 0,
+            "removed": 10
+          }
+        },
+        "lines_added": 279,
+        "lines_modified": 46,
+        "lines_removed": 86
+      },
+      "id": "forms-trade-inner-endings",
+      "kind": "done"
+    },
+    "seq": 9676,
+    "subject": {
+      "id": "forms-trade-inner-endings",
+      "kind": "story"
+    }
   }
 ]

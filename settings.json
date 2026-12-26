@@ -7,14 +7,14 @@
   "forceNext": null,
   "haltOnPark": false,
   "modelOverrides": null,
-  "parallel": 1,
+  "parallel": 2,
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": "2026-12-26T08:00:00.000Z",
+  "stopAt": "2026-12-26T07:00:00.000Z",
   "stories": null,
   "transport": "session"
 }
