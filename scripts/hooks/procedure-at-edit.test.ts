@@ -307,6 +307,7 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /before the cluster's first scoped verify, run/);
     assert.match(warning.text, /`npm run round-trip -- --check` names each trip in its log/);
     assert.match(warning.text, /`npm run wizard-pack -- --write`/);
+    assert.match(warning.text, /After an edit under `src\/parse\/`, also run `npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts`/);
   });
 
   it("warns once an edit of the interpreter or the truth check, not its tests, to run the fast tests that pin the solver", () => {

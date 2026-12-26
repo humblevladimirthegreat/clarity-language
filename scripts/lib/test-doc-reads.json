@@ -924,7 +924,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "259d46873416",
+    "hash": "0e60f780826c",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -950,6 +950,7 @@
       "docs/meta/flashcards.md",
       "docs/meta/form-tables.md",
       "docs/meta/forms-drill.md",
+      "docs/meta/full-check.md",
       "docs/meta/generic-ui.md",
       "docs/meta/glosses.md",
       "docs/meta/grammar-docs.md",
