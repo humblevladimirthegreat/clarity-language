@@ -148,6 +148,8 @@ A and B can play any role, as long as both play the same one. They can even be v
 >
 > "Azozon walks instead of running."
 
+When A is an *and* list, B takes the place of every item in it: `zazozon zalazun zal el zahelan vowurol.` is *Ahelan walks instead of Azozon and Alazun*, and neither of those two walks.
+
 `el` and `ol` both give a second word for one role, so ask whether B is the same thing as A. With `ol` it is, and B is a better word for it. With `el`, B is a different thing in A's place:
 
 > `zazozon gadamul ol guzemel.`

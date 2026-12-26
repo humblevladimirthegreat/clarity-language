@@ -296,7 +296,9 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     const besides: Phrase = { truth: { all: [does(first), does(second)] }, seats: { ...innerSeats, [first]: innerSeats[second], [second]: seats[second] }, hole: HOLE[sort], deniesEach: false };
     return { said, readings: [{ truth: outer.rule.truth, seats: { ...seats, [first]: innerSeats[first], [second]: besides } }], settled: true };
   }
-  // No page says whether a hook that replaces a list replaces it as a whole or each of its items.
+  // "When A is an *and* list, B takes the place of every item in it" (`hooks.md#instead-el`); of another list no page says
+  // whether the hook replaces it as a whole or each of its items.
+  if (own.hook && inner.row === AND_ROW && itemsOf(phrase, gap)) return { said, readings: [outerCovers(bareOf(inner, sort), true)], settled: true };
   if (own.hook) return { said, readings: [whole, outerCovers(bareOf(inner, sort), true)], settled: true };
   // The outer join adds to "whichever you pick" of an inner list (`list-structure.md#fence-nesting`), so the inner list
   // closes itself alone; but a denied or closed list of one item is that item and no other (`joins.md#standalone-phrase`).
