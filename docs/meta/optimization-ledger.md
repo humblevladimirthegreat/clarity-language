@@ -16716,3 +16716,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /--max-semi-space-size|--max-old-space-size|--heap-prof|--cpu-prof/`
 - **Status:** deferred: a later retro finds another owner that tuned one process's memory or speed before it measured the build the change is judged by
 - **Runs:**
+
+### OPT-241 Grep a message's old words before rewording it
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `26d80370e`, `tips-from_parser-gloss-follow-ups-2026-12-24.md` #3 (sketch 3)
+- **Cause:** a phase owner rewords a message without a search for the tests that quote it, since `phase-owner.md` asked for that search only when a cluster changes a spelling or a form (OPT-074); in `parser-gloss-follow-ups-2026-12-24` P1 changed the text of `pointerNewSpecial`, `src/parse/resolve.test.ts` matched the old words, and only the phase's full `verify` found it (calls 78 to 80) (high confidence on the cause)
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: the `grep -rlE` for the old form also covers a message's wording, on a short piece of it)
+- **Expected:** about 64k weighted tokens and 1 critical-path minute per run that rewords a message a test quotes
+- **Watch:** phase owners whose cluster rewords a message: whether they grep for a piece of the old words before the edit, and whether a test that quotes them still fails a scoped or full `verify`
+- **Harm:** an owner that spends many calls grepping for a message no test quotes, or whose short piece matches so widely that it reads unrelated files
+- **Probe:** `phase-owner: edit src/parse/enforce*.ts` or `phase-owner: bash /message:/`
+- **Status:** trial
+- **Runs:**
