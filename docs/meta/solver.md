@@ -125,7 +125,7 @@ The laws (`src/solver-laws/`, `npm run solver-laws`) say what holds of any answe
   - what an ending says beside the claim: what you will do about a guess, and what an imagined scene is for;
   - what stays yours in a question: a surprise, what the event goes against, and a sake word on the clause;
   - how a sentence goes with the talk: a hook at its front, a point's number and its topic;
-  - what no short question can name: which word a denial sits on, which dog is meant, the listener's part in a soft *we*, and the part of an act a pointer picks once the statement is said.
+  - what no short question can name: which word a denial sits on, which dog is meant, whether a list pointed back to is taken as one group, the listener's part in a soft *we*, and the part of an act a pointer picks once the statement is said.
 - **A known break** (`KNOWN_BREAKS`) is a wrong answer not yet fixed, with the story that fixes it and two statements that show it. It is asked before the exceptions. Take its mark off with the fix.
 - **An entry of either list that covers nothing** fails the full run.
 

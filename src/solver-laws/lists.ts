@@ -40,6 +40,15 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
   { law: "differ", pairs: [["zodozel vowurol. zodozer vehohel.", "zodozel vowurol. zodozel vehohel."]], why: "both say that a dog sits, and which dog it is has no question of its own", quotes: [{ anchor: "pronouns.md#resume-r", quote: "The pair doesn't say which guard Azozon talks to." }] },
   {
     law: "differ",
+    pairs: [["zazozon zalazun zal vowurol. zwuzer vehohel.", "zazozon zalazun zal vowurol. zwuzerx vehohel."]],
+    why: "both point to the whole list, and whether it is taken as one group has no question of its own",
+    quotes: [
+      { anchor: "joins.md#and-lists-a", quote: "Whatever its join, a list fills one role in the clause as a whole." },
+      { anchor: "plurality.md#associative", quote: "There is one exception: if the earlier sentence had a joined list in that part, the pointer with `-x` means the whole list, taken as one group." },
+    ],
+  },
+  {
+    law: "differ",
     rows: ["pointer.new", "pointer.part.act", "pointer.part.adjective", "pointer.part.adverb", "pointer.part.nextDescriber", "pointer.part.stance", "pointer.share", "pointer.vowel.close"],
     why: "asked after the statement, the pointer picks a part of the statement's own act, so the question is about something else",
     quotes: [{ anchor: "pronouns.md#role-pointers", quote: "Pointer vowel `e` picks the latest sentence that had someone in that part." }],
