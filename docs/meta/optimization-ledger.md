@@ -1417,6 +1417,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1645,6 +1646,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1868,6 +1870,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2342,6 +2345,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2548,6 +2552,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2753,6 +2758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3026,6 +3032,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3227,6 +3234,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3493,6 +3501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; none of the heredoc calls ran to its timeout (the longest, call 27, ended after 317 s of 600)
   - argument-sakes-endings 2026-12-26: helped, about 18 heredoc calls by the phase owner, none hung or reached its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - grammar-exceptions-audit 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 50 heredoc calls, none ran to its timeout
+  - plan-run 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; over 60 heredoc calls by the three owners, none ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3907,6 +3916,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, no follow-ups refill; the owner read the head of `follow-ups.md` only to add an item (call 29)
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4133,6 +4143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4394,6 +4405,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: helped, 1 fire (P3, 15:01, in the chain of calls 109 to 111, 29k); no chain of three one-lookup turns came after it
+  - plan-run 2026-12-26: helped, 1 fire (P1 call 43, after the lookups of calls 41 and 42, 51k); no chain of three one-lookup turns came after it
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4585,6 +4597,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4859,6 +4872,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5072,6 +5086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, no chain of three or more turns came after the one fire, so no second nudge was due
+  - plan-run 2026-12-26: not exercised, no chain of three or more turns came after the one fire, so no second nudge was due
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5259,6 +5274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5446,6 +5462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5632,6 +5649,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5818,6 +5836,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6099,6 +6118,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -6282,6 +6302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -6465,6 +6486,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -6648,6 +6670,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -6829,6 +6852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7010,6 +7034,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -7191,6 +7216,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -7371,6 +7397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -7552,6 +7579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -7732,6 +7760,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -7911,6 +7940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -8144,6 +8174,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -8316,6 +8347,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -8487,6 +8519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -8657,6 +8690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -8823,6 +8857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -8988,6 +9023,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -9153,6 +9189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -9329,6 +9366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, the preflight handoff was not a parked one
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -9503,6 +9541,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -9660,6 +9699,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -9856,6 +9896,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -10010,6 +10051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -10186,6 +10228,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -10339,6 +10382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -10492,6 +10536,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -10875,6 +10920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -11077,6 +11123,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -11239,6 +11286,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, trigger not met: the one fire came at about 118k context, and past 150k most lookup turns sent several searches at once
+  - plan-run 2026-12-26: not exercised, trigger not met: the one fire came at 212k context after three turns, and past 150k the other lookup turns chained several searches
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -11383,6 +11431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -11527,6 +11576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -11923,6 +11973,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -12062,6 +12113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -12200,6 +12252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -12333,6 +12386,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -12714,6 +12768,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, the one browser probe (call 37) ran once, with no fault in the probe or its server
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -12997,6 +13052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -13191,6 +13247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -13403,6 +13460,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -13508,6 +13566,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -13612,6 +13671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, the pack has no *Machine stops* section, and running commands explain all 4 gaps over 2 minutes
   - argument-sakes-endings 2026-12-26: not exercised, no machine stop: the 5.6 min gap is the full `verify` (331 s), and the heavy lock waited 0.0 min
   - grammar-exceptions-audit 2026-12-26: not exercised, no *Machine stops* section; other stories' builds explain the three longest lock waits (5.8, 5.4 and 5.1 min)
+  - plan-run 2026-12-26: not exercised, no *Machine stops* section; another story's baseline explains the one long lock wait (4.8 min)
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -13717,6 +13777,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, no foreign-word fence was written and no verify failed; the `style-editor` ran `lint-md-balance` once (call 10), which found nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -13822,6 +13883,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: helped, `--changed --lints` ran first (call 31, 100 s) and caught 2 `lint cli entries` faults; the scoped check after the fix (call 32, 124 s) passed first time; still `regressed`
   - argument-sakes-endings 2026-12-26: not exercised, the one scoped check (call 32) ran without `--lints` first and passed first time (96 s), so no check failed only on lint jobs
   - grammar-exceptions-audit 2026-12-26: helped, `--changed --lints` ran first in P1 (call 46, 80 s) and P3 (call 78, 80 s) and caught 2 failed jobs each time; the full scoped checks after them (calls 49 and 86) failed on no lint job. P2 ran none before its scoped check, which it stopped unfinished; still `regressed`
+  - plan-run 2026-12-26: no effect, `--changed --lints` ran before C1, C3, C4 and C5 (P1 call 48, P2 call 64, P3 calls 35, 55 and 63) and caught nothing; C2 ran none, and its scoped check (P1 call 57) failed only on a lint and ran again (call 58, about 1.5 min). C3 and C5 were committed on the lints and their own tests, and the full `verify` right after passed both times; still `regressed`
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -14051,6 +14113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, no full run showed a file over its budget; the owner timed its two changed files with `test-times -- --alone` (call 26)
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -14200,6 +14263,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, trigger not met: the recording steps (calls 31 and 32) named no failing test, and the one full `verify` passed (321 s)
   - argument-sakes-endings 2026-12-26: not exercised, the recording steps (calls 32 and 40) named no failing test, and the full `verify` passed first time
   - grammar-exceptions-audit 2026-12-26: not exercised, trigger not met: the test that failed P3's full `verify` had not been recorded before it
+  - plan-run 2026-12-26: not exercised, trigger not met: no recording step named a failing test, and all three full verifies passed first time
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -14305,6 +14369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -14716,6 +14781,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -14913,6 +14979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -15031,6 +15098,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -15103,6 +15171,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -15188,6 +15257,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -15257,6 +15327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -15361,6 +15432,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -15420,6 +15492,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -15478,6 +15551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, trigger not met: `slice.test.ts` took 11.5 s alone against 5 s (call 26), and the owner kept an allow row with no tuning round
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -15602,6 +15676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -15752,6 +15827,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, trigger not met: scripts asked the word grammar about each choice (calls 23, 25 and 27), and no list was sorted by hand
   - argument-sakes-endings 2026-12-26: not exercised, no list of over 100 examples; the scratch scripts ran a few short exchanges each
   - grammar-exceptions-audit 2026-12-26: not exercised, trigger not met: P1 sorted over 1,000 sentences by hand (158k), but they were page prose judged for stating an exception, which no engine answers, not examples
+  - plan-run 2026-12-26: not exercised, trigger not met: no list of over 100 examples was sorted by hand
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -15804,6 +15880,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, trigger not met: the full `verify` (call 34) was sent after the commits of call 33 had returned
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, trigger not met: P2 (calls 54 and 55) and P3 (calls 107 and 108) sent the full `verify` in the same message as a commit, and both commits passed
+  - plan-run 2026-12-26: not exercised, trigger not met: P2 sent the full `verify` (call 68) in the same message as a commit (call 67), and that commit passed
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -15854,6 +15931,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -15904,6 +15982,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -15954,6 +16033,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -16004,6 +16084,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -16093,6 +16174,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -16155,6 +16237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -16199,6 +16282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -16243,6 +16327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: no effect, the warning came once in each of the 3 phases; P2 then joined its checks with `&&` (call 44), but P1 (call 46, 13 s after the warning) and P3 (call 85) still put `;` between the row check and `verify -- --changed --lints`; no row check had failed, so it cost nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -16286,6 +16371,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -16329,6 +16415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, a piped `npm test` came before a commit in call 40, but the test had passed (9/9)
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -16432,6 +16519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -16471,6 +16559,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -16553,6 +16642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -16592,6 +16682,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, call 18 printed the summaries of two pages, not three or more
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -16629,6 +16720,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -16683,6 +16775,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -16717,6 +16810,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -16751,6 +16845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -16783,6 +16878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -16815,6 +16911,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-226 Print the law breaks by row with solver-laws --by-row
 
@@ -16846,6 +16943,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -16876,6 +16974,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -16905,6 +17004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, no cluster passed the context threshold: the phase ended at 228k of 300k
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, trigger not met: C3, which took P2 to 348k, was never sized; the lists sized in P1 call 37 cover C1, C2 and C5, and C3's main files did not exist yet
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -16934,6 +17034,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -16984,6 +17085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: helped, the warning came at call 36; the probe (call 37) imported Playwright, opened `/grammar/argument-map`, and worked on its first run, with 0 reruns
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -17008,6 +17110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-233 Start the solver's claims beside the sweep diff, in the background
 
@@ -17079,6 +17182,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-237 Record four tests at once in full-check's read-records
 
@@ -17100,6 +17204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, `full-check` ran only with `--check goal-slices` and `--check word-diff`, never `read-records`
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -17118,6 +17223,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, the one edit under `src/parse/` was a pinned value in `scope-profiles.test.ts`, after the full `verify`
+  - plan-run 2026-12-26: not exercised, no file under `src/parse/` was edited; the probe matched the text of a scratch script (P3 call 47)
 
 ### OPT-239 Say when a law exception's quote may end in a colon
 
@@ -17135,6 +17241,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -17152,6 +17259,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, probe matched nothing
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -17168,6 +17276,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, P1's match added a new message, and no test failed on a message's old words
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -17184,6 +17293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
   - argument-sakes-endings 2026-12-26: not exercised, probe matched nothing
   - grammar-exceptions-audit 2026-12-26: not exercised, P3 was compacted at 14:51 and nothing went wrong after it; the nearest case is the `;` after a row check in call 85, against a warning shown at 14:46, but P1 did the same with the warning still in its context, so the compaction is not shown to be the cause
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -17199,6 +17309,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - argument-sakes-endings 2026-12-26: not exercised, every scratch script finished in under 30 s
   - grammar-exceptions-audit 2026-12-26: not exercised, trigger not met: no scratch script ran for 3 minutes; every gap over 2 minutes was a verify or a build
+  - plan-run 2026-12-26: not exercised, trigger not met: no scratch script ran for 3 minutes
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -17212,6 +17323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- [^;&|]*--mark-teaching/`
 - **Status:** trial
 - **Runs:**
+  - plan-run 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -17225,6 +17337,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /test-doc-reads -- --write/` or `phase-owner: report /doc-reads record/`
 - **Status:** trial
 - **Runs:**
+  - plan-run 2026-12-26: not exercised, the owners recorded their changed tests before the scoped checks, so the line had none of the change's own to name; the gate after P2 passed
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -17237,4 +17350,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a handoff grown long with declarations the next cluster never calls, or an owner that trusts a copied declaration a later commit changed
 - **Probe:** `phase-owner: report /closed files|handoff gave/i`
 - **Status:** trial
+- **Runs:**
+
+### OPT-247 Probe one fault with one script over every stage and role
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `b2491b1ac`, `tips-from_plan-run.md` #3 (sketch 3)
+- **Cause:** a phase owner chases one fault through a chain of scratch scripts, each asking one more question; in `plan-run` P3 (calls 29 to 33) `seenGloss` gave no line for a thing known only by its label, and four new `seen-probe*.ts` with the same imports and an edit of the last cost 117k weighted tokens, where one script over every role and place would have cost about 45k (medium confidence on the cause, low on how often it comes up)
+- **Change:** not applied: `.claude/agents/phase-owner.md`, a sentence: when a function gives nothing for one input, write one probe that prints every stage for every role or shape it may meet, and extend that file instead of writing another
+- **Expected:** about 70k weighted tokens per run whose owner probes one fault in such a chain
+- **Watch:** phase owners that write scratch probes: whether four or more in a row chase one fault, and what one probe over every stage would have saved
+- **Harm:** a wide probe whose output costs more than the short ones it replaces
+- **Probe:** `phase-owner: bash /tmp\/scratch\/\S*probe\S*\.(?:ts|mjs)/`
+- **Status:** deferred: a later retro finds another owner that wrote four or more scratch probes in a row for one fault, for 50k weighted or more avoidable
 - **Runs:**
