@@ -1420,6 +1420,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1651,6 +1652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1877,6 +1879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2354,6 +2357,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2563,6 +2567,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, trigger not met: the two `git worktree add --detach` calls made scratch trees for the trade at the current commit, and no round-trip runs were compared
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2771,6 +2776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3047,6 +3053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3251,6 +3258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3520,6 +3528,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; over 60 heredoc calls by the three owners, none ran to its timeout
   - hygiene-dead-exports-2 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 3 heredoc calls, none ran to its timeout
   - forms-trade-compound-joins 2026-12-26: helped, 1 `diagnose-background` fire (after call 63) named pid 639124 as still using CPU; the owner stopped it in the next call and its faster scan ended in 6 s; 0 `deny-stdin-read` fires, and no heredoc call hung on stdin
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 13 heredoc calls, none hung or timed out
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3937,6 +3946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, no follow-ups refill: the owner only added an item (call 62)
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4166,6 +4176,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4430,6 +4441,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: helped, 1 fire (P1 call 43, after the lookups of calls 41 and 42, 51k); no chain of three one-lookup turns came after it
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4624,6 +4636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4901,6 +4914,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5117,6 +5131,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, no chain of three or more turns came after the one fire, so no second nudge was due
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5307,6 +5322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5497,6 +5513,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5686,6 +5703,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5875,6 +5893,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6159,6 +6178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -6345,6 +6365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -6531,6 +6552,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -6717,6 +6739,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -6901,6 +6924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7085,6 +7109,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -7269,6 +7294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -7452,6 +7478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -7636,6 +7663,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -7819,6 +7847,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -8001,6 +8030,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -8237,6 +8267,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -8412,6 +8443,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -8586,6 +8618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -8759,6 +8792,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -8928,6 +8962,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -9096,6 +9131,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -9264,6 +9300,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -9443,6 +9480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, no parked handoff; the match is a read of the fourth run's handoff (call 7)
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -9620,6 +9658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -9780,6 +9819,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -9979,6 +10019,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -10136,6 +10177,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -10315,6 +10357,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -10471,6 +10514,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -10627,6 +10671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -11013,6 +11058,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -11218,6 +11264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -11383,6 +11430,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, trigger not met: the one fire came at 212k context after three turns, and past 150k the other lookup turns chained several searches
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -11530,6 +11578,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -11677,6 +11726,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -12076,6 +12126,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -12218,6 +12269,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -12359,6 +12411,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -12495,6 +12548,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -12879,6 +12933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -13165,6 +13220,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -13362,6 +13418,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -13577,6 +13634,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -13685,6 +13743,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -13792,6 +13851,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, no *Machine stops* section; another story's baseline explains the one long lock wait (4.8 min)
   - hygiene-dead-exports-2 2026-12-26: not exercised, no *Machine stops* section, and the heavy lock waited 0.0 min
   - forms-trade-compound-joins 2026-12-26: not exercised, no *Machine stops* section, and the heavy lock waited 3.9 min in all, 3.3 of it for the first baseline, in the background
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, no *Machine stops* section; the long lock waits were `plan-resume`'s builds and baselines, and the run's own build
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -13900,6 +13960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -14008,6 +14069,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: no effect, `--changed --lints` ran before C1, C3, C4 and C5 (P1 call 48, P2 call 64, P3 calls 35, 55 and 63) and caught nothing; C2 ran none, and its scoped check (P1 call 57) failed only on a lint and ran again (call 58, about 1.5 min). C3 and C5 were committed on the lints and their own tests, and the full `verify` right after passed both times; still `regressed`
   - hygiene-dead-exports-2 2026-12-26: not exercised, the probe matched only text in the handoff and the report; no scoped check ran, since the one full `verify` (297 s, passed) stood in for it
   - forms-trade-compound-joins 2026-12-26: not exercised, the one scoped check (call 46, 388 s) ran without `--lints` first and failed on one test, on no lint job
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, no scoped check failed on a lint job: the first `verify -- --changed` (call 71) failed for want of `xstate`, and the second passed in 34 s
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -14240,6 +14302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -14392,6 +14455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, trigger not met: no recording step named a failing test, and all three full verifies passed first time
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, trigger not met: the recording steps (calls 45, 52 and 66) named no failing test, and the one full `verify` passed (310 s)
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -14500,6 +14564,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -14914,6 +14979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -15114,6 +15180,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -15235,6 +15302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -15310,6 +15378,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -15398,6 +15467,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -15470,6 +15540,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -15577,6 +15648,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -15639,6 +15711,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -15700,6 +15773,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -15827,6 +15901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -15980,6 +16055,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, trigger not met: no list of over 100 examples was sorted by hand
   - hygiene-dead-exports-2 2026-12-26: not exercised, the one scratch script deleted exports; no list of examples was sorted
   - forms-trade-compound-joins 2026-12-26: not exercised, trigger not met: scripts found and checked the 805 moved stems, and no list was sorted by hand
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, trigger not met: no list of over 100 examples was sorted by hand
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -16035,6 +16111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, trigger not met: P2 sent the full `verify` (call 68) in the same message as a commit (call 67), and that commit passed
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -16088,6 +16165,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -16141,6 +16219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -16194,6 +16273,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -16247,6 +16327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -16339,6 +16420,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -16404,6 +16486,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -16451,6 +16534,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -16498,6 +16582,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: no effect, the warning came once, on call 18, which followed `grammar-rows -- --check` with `;` and piped `npm test` to `tail`; both passed, so it cost nothing, and no later call ran either check
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: no effect, the warning came once, and calls 56 and 57 still put `;` after `grammar-rows -- --check`; in call 56 the row check failed and the named tests ran on, which the owner wanted, so it cost nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -16544,6 +16629,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -16590,6 +16676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -16696,6 +16783,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -16738,6 +16826,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -16823,6 +16912,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -16865,6 +16955,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -16905,6 +16996,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -16962,6 +17054,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -16999,6 +17092,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -17036,6 +17130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -17071,6 +17166,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -17082,7 +17178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `retie-docs -- --forms`: whether they read its last lines and run one test file that loads the tables before a whole `npm test`, and whether a whole run still fails on one error in most of its tests
 - **Harm:** a retied tree judged on the one test file alone, with no whole run after it
 - **Probe:** `phase-owner: bash /retie-docs -- --forms/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - forms-tree-trade-trial-2 2026-12-25: helped, the warning fired on the retie (call 14), and the owner read its last lines and finished the failed `--render` step (call 15) before any whole run; it skipped the one test file, and the build's `test` job then failed in 2 files, not on one error in most tests
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
@@ -17106,6 +17202,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, the `retie-forms` warning did not fire, since both reties ran from a scratch script; the owner read the last lines and ran two test files (call 58), and no whole `npm test` ran on the trial tree
+  - forms-tree-trade-trial-3 2026-12-26: no effect, the warning came with the retie; the owner read the retie's last lines, but went to the whole build (call 16) with no test file run first; no failure was one error in most tests, so it cost nothing
 
 ### OPT-226 Print the law breaks by row with solver-laws --by-row
 
@@ -17140,6 +17237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -17151,7 +17249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `engine-diff -- --forms`: whether the run goes to the background while other work is left, started before a retie in another worktree, and whether the owner waits for it in one foreground call before its turn ends
 - **Harm:** an oracle run whose tree was edited before it ended, an owner whose turn ended before it read the result, or a build held up longer behind the oracle than the background run saved
 - **Probe:** `phase-owner: bash /engine-diff -- --forms/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - one-bash-hook 2026-12-25: not exercised, probe matched nothing
   - solver-group-words 2026-12-25: not exercised, probe matched nothing
@@ -17173,6 +17271,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: helped, both oracles (calls 12 and 45) ran in the background, the first beside the retie; of its 7.0 minutes the owner waited about 1.4, in one foreground call (call 23)
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -17205,6 +17304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, trigger not met: C3, which took P2 to 348k, was never sized; the lists sized in P1 call 37 cover C1, C2 and C5, and C3's main files did not exist yet
   - hygiene-dead-exports-2 2026-12-26: not exercised, the one cluster was about 4k and the phase ended at 83k of context
   - forms-trade-compound-joins 2026-12-26: not exercised, trigger not met: the files were sized at 160k (call 8), over the split size, and the phase ended at 286k, under the 300k threshold
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -17237,6 +17337,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -17290,6 +17391,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -17317,6 +17419,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-233 Start the solver's claims beside the sweep diff, in the background
 
@@ -17391,6 +17494,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-237 Record four tests at once in full-check's read-records
 
@@ -17415,6 +17519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -17436,6 +17541,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, no file under `src/parse/` was edited; the probe matched the text of a scratch script (P3 call 47)
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, the warning did not fire, since scratch scripts edited `classify.ts` and `default-tables.ts`; the owner ran no `translate*` or `read*` test by name, and no check failed on one
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-239 Say when a law exception's quote may end in a colon
 
@@ -17456,6 +17562,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -17476,6 +17583,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -17495,6 +17603,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -17514,6 +17623,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -17532,6 +17642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, trigger not met: no scratch script ran for 3 minutes
   - hygiene-dead-exports-2 2026-12-26: not exercised, the one scratch script was a short edit, over in seconds
   - forms-trade-compound-joins 2026-12-26: not exercised, trigger not met: the longest scratch script in the foreground ran about 2 minutes (calls 57 and 63)
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, trigger not met: no scratch script ran for 3 minutes
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -17548,6 +17659,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, probe matched nothing
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -17564,6 +17676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - plan-run 2026-12-26: not exercised, the owners recorded their changed tests before the scoped checks, so the line had none of the change's own to name; the gate after P2 passed
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
   - forms-trade-compound-joins 2026-12-26: not exercised, the owner had recorded its changed tests before the scoped check (call 45), which named none of them as unrecorded
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -17578,6 +17691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-247 Probe one fault with one script over every stage and role
 
@@ -17592,6 +17706,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that wrote four or more scratch probes in a row for one fault, for 50k weighted or more avoidable
 - **Runs:**
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -17605,6 +17720,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm (?:install|i|uninstall|update) /`
 - **Status:** trial
 - **Runs:**
+  - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -17618,3 +17734,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /build-last\.log/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `c02382ae3`, `tips-from_forms-tree-trade-trial-3.md` #3 (sketch 4)
+- **Cause:** in `forms-tree-trade-trial-3` P1 the owner installed the packages in its scratch tree only (call 32), though call 28 had shown that the run worktree lacked `xstate` too; its first `verify -- --changed` (call 71) failed for want of it, and the `npm ci` after it waited 2.8 minutes for the heavy slot (high confidence on the cause, medium on the saving)
+- **Change:** not applied: `scripts/hooks/procedure-at-edit.mjs`, a warning, once per context, on a call that runs `npm-ci.mjs` in a tree under `tmp/scratch/` while the run worktree's own `node_modules` is a link: the run worktree lacks the same package, so install there in the same call
+- **Expected:** about 5 critical-path minutes per run that installs packages in a scratch tree first
+- **Watch:** phase owners that run `npm-ci.mjs` in a scratch tree: whether a later check in the run worktree fails for want of the same package
+- **Harm:** an install in a run worktree that lacked nothing, which holds the heavy slot for no gain
+- **Probe:** `phase-owner: bash /tmp\/scratch\/[^\n]*npm-ci\.mjs/`
+- **Status:** deferred: a later retro finds another owner that installed packages in a scratch tree and then failed a check in its run worktree for want of the same package
+- **Runs:**
+
