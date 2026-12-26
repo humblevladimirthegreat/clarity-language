@@ -15980,3 +15980,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm run (?:-s )?solver-laws -- --jobs/` or `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-235 Put the row check in front of a full verify too
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `d06981e69`, `tips-from_solver-every-order.md` #2 (sketch 2)
+- **Cause:** in `solver-every-order` P1 call 50 added a sentence to a note of the row `slot.newMember` and refreshed the golden, but did not run `grammar-rows -- --check --render`, so the full `verify` (call 58, 4.4 minutes) failed on one stale section stamp and ran again (2.3 minutes); the `grammar-row-edit` warning put the row check in front of `verify -- --changed` only, and this owner's next check was the full one (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-row-edit` warning: the row check goes in front of the next verify, scoped or full, and an edit of a row's note counts), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 70k weighted tokens and 2.8 critical-path minutes per run whose full `verify` would fail on a stale section stamp
+- **Watch:** phase owners that edit a file under `src/grammar/`: whether `grammar-rows -- --check --render` runs, joined with `&&`, before the next verify, scoped or full, and whether a full `verify` still fails on a stale stamp
+- **Harm:** an owner that runs a full `verify` where a scoped one would do because the warning names it, or a unit worktree that checks with `--render`
+- **Probe:** `phase-owner: edit src/grammar/**/*.ts` or `phase-owner: bash /src\/grammar\/[\s\S]*\.write\(/`
+- **Status:** trial
+- **Runs:**
