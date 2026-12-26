@@ -59,9 +59,15 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
     assert.equal(await askNew(["zodozel om blalazun vehohel.", say], "yel zodozer vowurol hwuval."), "unknown");
     assert.equal(await askNew([say], "yel hwuval zual godozel om blazozon vowurol."), "yes");
     assert.equal(await askNew([say], "yel hwuval zual godozel vowurol."), "unknown");
-    // No row under a hinge, nor where the reader leaves the hook on the claim.
+    // The owner is the kind's with an item left out too (row 8): every dog of Alazun's but this one.
+    const but = "zazozon zual godozel om blalazun vowurol.";
+    assert.deepEqual(left(but), []);
+    assert.equal(await askNew([but], "yel zodozel om blalazun vowurol."), "yes");
+    assert.equal(await askNew([but], "yel zodozel om blahelan vowurol."), "unknown");
+    assert.equal(await askNew([but], "yel zazozon vowurol."), "unknown");
+    assert.equal(await askNew(["zodozel om blahelan vehohel.", but], "yel zodozer vowurol."), "unknown");
+    // No row under a hinge.
     assert.deepEqual(left(`${text.slice(0, -1)} thohem blarl zalazun vehohel.`), ["noRow joinSeries:everythingBut"]);
-    assert.deepEqual(left("zazozon zual godozel om blalazun vowurol."), ["noRow joinSeries:everythingBut"]);
   });
 
   it("*everything* and *everything but X* range over everyone, named or not (row 88, rank-joins.md#invert-u-stacks)", async () => {

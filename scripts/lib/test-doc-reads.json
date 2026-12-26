@@ -9230,7 +9230,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "3eff261d1747",
+    "hash": "f652107c826d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
