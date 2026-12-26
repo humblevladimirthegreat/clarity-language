@@ -34,6 +34,7 @@ scripts/lib/git-run.test.ts	9
 scripts/lib/heavy-lock.test.ts	44
 scripts/lib/mem-guard.test.ts	2
 scripts/lib/meta-docs-commands.test.ts	3
+scripts/lib/plan-record-file.test.ts	2
 scripts/lib/reload-command.test.ts	1
 scripts/lib/run-bundled.test.ts	8
 scripts/lib/run-queue-procs.test.ts	1
