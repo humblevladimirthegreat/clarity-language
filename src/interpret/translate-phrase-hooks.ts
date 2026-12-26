@@ -161,11 +161,5 @@ export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, c
     for (const claim of denied.flat()) out.push({ claim, denied: true });
     tr.write(...p.hooks, ...(p.own ? [p.own] : []));
   });
-  // A list with the hook among its shared words is written as a copy without it ({@link without}), so it is written too.
-  for (const r of CLAIM_ROLES) {
-    const [own, less] = [reading.claim.roles[r], bare.roles[r]];
-    // Whether it was closed or open says nothing more once B is in its place, which `leftOpen` reports.
-    if (own?.kind === "list" && less?.kind === "list" && own !== less && tr.wrote.has(less)) tr.write(own);
-  }
   return out;
 }

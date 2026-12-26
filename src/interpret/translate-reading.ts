@@ -221,7 +221,8 @@ function closeReading(tr: Translator, r: Checked, bare: boolean): void {
   // R1-3: a first mention in a nested reading is written as its kind, as one under a hinge is.
   for (const v of tr.visited) tr.use(...v.frames.filter((f) => f.key === "slot:newMember"));
   const parts = tr.visited.flatMap((v) => readingParts(v, v === reading));
-  // A list that *instead* put B in the place of is no part of the claim written first (row 99), and each item of it is denied.
+  // *Instead* after a list's join is one of the list's shared words, and the list is no part of the claim written first, which
+  // has B in its place (row 99). So the hook, which `hookedClaims` wrote, is counted from the claim as the reader gives it.
   const replaced = r.hooked.length ? readingParts({ ...reading, claim: r.said }).filter(({ of }) => tr.wrote.has(of) && !parts.some((p) => p.of === of)) : [];
   replaced.forEach((p) => tr.used.add(p.of));
   parts.push(...replaced);
