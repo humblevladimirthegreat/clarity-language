@@ -249,7 +249,7 @@ export type Session<E = string> = {
 
 /**
  * What hears of a call: `before` it is made, and once it is `answered`. The host awaits each, so that what `before`
- * writes down is there when the call is made. The call is the effect it will give.
+ * writes down is there when the call is made. The call is the effect it will give, or of kind `query` when it only answers.
  */
 export type CallWatch = {
   before: (call: Effect) => void | Promise<void>;

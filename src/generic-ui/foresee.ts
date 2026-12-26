@@ -35,6 +35,16 @@ export type Ruling = { kind: "allowed" } | { kind: "silent"; unchecked?: string 
 /** One result that a tool's description claims, in its words. `by` is the query that could look it up, and `allowed` whether the host may call that unasked. */
 export type ResultAhead = { result: string; by?: { application: string; name: string; allowed: boolean } };
 
+/**
+ * One result that a tool's description claims, once the call is made, as the applications' own state has it: `seen`,
+ * `contradicted`, or `not confirmed` with why nobody can say. `said` is the claim it was looked up as, with the step's own
+ * terms and values, `denied` when the description says that it no longer holds.
+ */
+export type ResultFound = { result: string; found: "seen" | "not confirmed" | "contradicted"; why?: string; said?: { claim: Claim; denied: boolean; values: Partial<Record<Site, Value>> } };
+
+/** A call that an action's tool did: its function, the step's claim, and the values it took. */
+export type CallTaken = { fn: UiFunction; claim: Claim; slots: Slots };
+
 export type Foreseen =
   | { kind: "call"; application: string; name: string; tool: string; args: CallMade["args"]; with: Record<string, string>; ruling: Ruling; unreadRules?: UnreadRule[]; results: ResultAhead[] }
   /** No application can take the step as it is written. */
@@ -67,6 +77,8 @@ export type HostParts = {
   resolve: (d: Described, slot: Slot, action: Action<Entity>, act: UiFunction) => Promise<Value | Refusal | Asking<Entity>>;
   argsOf: (fn: UiFunction, slots: Slots) => { args: CallMade["args"] } | { why: string };
   judge: (fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>) => Promise<Judged>;
+  /** Call a query that nobody asked for: only on *allow*, and with no question to the person. */
+  look: (fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>) => Promise<{ values: Value[] } | { why: string }>;
   twoHave: (fns: readonly UiFunction[]) => string;
 };
 
@@ -81,8 +93,11 @@ function rulingOf({ ban, settling }: Judged): Ruling {
   return { kind: "silent", ...(settling.reason === undefined ? {} : { unchecked: settling.reason }) };
 }
 
-/** The host's way to foresee a step. `lookups` takes each query it had to call. */
-export function foreseer(host: HostParts): (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen> {
+/** The host's way to foresee a step, where `lookups` takes each query it had to call, and to look up the results of one that ran. */
+export function foreseer(host: HostParts): {
+  foresee: (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen>;
+  resultsOf: (taken: CallTaken, session: Session<Entity>) => Promise<ResultFound[]>;
+} {
   const { functions, tables, hostTerm, takes } = host;
 
   /** The value of a step at each site of a result's claim, by the tag the description has there. */
@@ -99,7 +114,7 @@ export function foreseer(host: HostParts): (step: StepAhead, session: Session<En
   }
 
   /** The queries that could say whether a result of this step holds, each with its inputs. A result that says more than its claim, such as *already*, has none. */
-  function checksOf(give: ActionGive, claim: Claim, slots: Slots): { fit: QueryFit; asked: Claim; inputs: Slots }[] {
+  function checksOf(give: ActionGive, claim: Claim, slots: Slots): { fit: QueryFit; asked: Claim; inputs: Slots; value: Value; negated: boolean }[] {
     const { claim: plain, negated } = positive(give.result.claim);
     const frames = commandFrames(give.result).filter((f) => !isCause(f) && !(negated && f.key === "joinSeries:not"));
     const asked = about({ ...give.result, claim: plain }, termsOfTags(give.act, claim, hostTerm), true)?.claim;
@@ -110,9 +125,10 @@ export function foreseer(host: HostParts): (step: StepAhead, session: Session<En
         const fit = queryFit(fn, asked, site, tables);
         const { returns } = fn.binding;
         const lists = (v: Value): boolean => (v.type === "handle" ? returns === "handle" && v.application === fn.application : v.type === returns);
-        if (!fit || !valueAt(site, lists)) return [];
+        const value = valueAt(site, lists);
+        if (!fit || !value) return [];
         const inputs = [...fit.inputs].map(([slot, at]) => [slot, valueAt(at, (v) => takes(fn, slot, v))] as const);
-        return inputs.every(([, v]) => v) ? [{ fit, asked, inputs: Object.fromEntries(inputs) as Slots }] : [];
+        return inputs.every(([, v]) => v) ? [{ fit, asked, inputs: Object.fromEntries(inputs) as Slots, value, negated }] : [];
       }),
     );
   }
@@ -127,6 +143,33 @@ export function foreseer(host: HostParts): (step: StepAhead, session: Session<En
       if (allowed) break;
     }
     return { result, ...(by ? { by } : {}) };
+  }
+
+  /**
+   * Whether a result holds now, by the first query that can tell. Only what the applications answer counts: the log holds
+   * what was said, the plan's own words included. A place that is not among a query's values is not denied, as for a
+   * question: a thing on the table is in the room as well.
+   */
+  async function resultFound(give: ActionGive, { claim, slots }: CallTaken, session: Session<Entity>): Promise<ResultFound> {
+    const result = give.entry.english ?? give.entry.text;
+    let why = "no query looks it up";
+    for (const { fit, asked, inputs, value, negated } of checksOf(give, claim, slots)) {
+      const looked = await host.look(fit.fn, queryCall(fit, asked), inputs, session);
+      const listed = "values" in looked && looked.values.includes(value);
+      if ("why" in looked || (!listed && termAt(asked, "place"))) {
+        why = "why" in looked ? looked.why : `${fit.fn.name} of ${fit.fn.application} does not name it`;
+        continue;
+      }
+      const values = Object.fromEntries([[fit.site, value], ...[...fit.inputs].map(([slot, site]) => [site, inputs[slot]])]) as Partial<Record<Site, Value>>;
+      return { result, found: listed === negated ? "contradicted" : "seen", said: { claim: asked, denied: negated, values } };
+    }
+    return { result, found: "not confirmed", why };
+  }
+
+  async function resultsOf(taken: CallTaken, session: Session<Entity>): Promise<ResultFound[]> {
+    const out: ResultFound[] = [];
+    for (const give of taken.fn.record.gives) out.push(await resultFound(give, taken, session));
+    return out;
   }
 
   /** What a role's entity comes to for `fn`, or why it is no one value yet. */
@@ -148,7 +191,7 @@ export function foreseer(host: HostParts): (step: StepAhead, session: Session<En
     return asked === "application" ? { kind: "tied", why, applications: candidates } : { kind: "which", why, candidates };
   }
 
-  return async ({ reading, sentence, roles, place, later = NONE }, session, lookups = []) => {
+  async function foresee({ reading, sentence, roles, place, later = NONE }: StepAhead, session: Session<Entity>, lookups: CallMade[] = []): Promise<Foreseen> {
     const root = stepVerb(reading, sentence)?.root;
     if (!functions.some((f) => f.root === root)) return { kind: "unfit", why: ["no application has this act"] };
     const beyond = host.stepBeyond(reading, sentence, session, later);
@@ -200,7 +243,9 @@ export function foreseer(host: HostParts): (step: StepAhead, session: Session<En
       ...(judged.unreadRules.length ? { unreadRules: judged.unreadRules } : {}),
       results,
     };
-  };
+  }
+
+  return { foresee, resultsOf };
 }
 
 /** The role letter or *place* of a site, as a message names it. */

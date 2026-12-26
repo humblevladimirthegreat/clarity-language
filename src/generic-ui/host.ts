@@ -8,7 +8,7 @@ import { checkPermission, type PermissionResult, type Silence } from "../agent/p
 import type { CommandCall, RoleValue } from "../agent/permissions/command.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 import { plan, joinMembers, joinReadings, stepVerb, type PlanNode } from "../interpret/evaluate.js";
-import { blankSites, firstPlace, isEvery, passThrough, type Action, type Asking, type Bound, type Effect, type HandlerResult, type Held, type HeldRefusal, type Host, type ReferCtx, type Referent, type Refusal, type Session, type Verdict } from "../interpret/host.js";
+import { blankSites, firstPlace, isEvery, passThrough, type Action, type Answer, type Asking, type Bound, type Effect, type HandlerResult, type Held, type HeldRefusal, type Host, type ReferCtx, type Referent, type Refusal, type Session, type Verdict } from "../interpret/host.js";
 import { statementKind } from "../interpret/kinds.js";
 import type { Turn } from "../interpret/log.js";
 import type { Match } from "../interpret/ask.js";
@@ -22,7 +22,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import type { Adapter, Look } from "./adapter.js";
 import { describedBy, isValue, type Described, type Entity, type Open } from "./described.js";
-import { foreseer, type Foreseen, type Judged, type StepAhead } from "./foresee.js";
+import { foreseer, type CallTaken, type Foreseen, type HostParts, type Judged, type ResultFound, type StepAhead } from "./foresee.js";
 import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
 import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
 import { claimAsCall, kindFits, queryCall, queryFit, type QueryFit } from "./query.js";
@@ -68,8 +68,15 @@ export type RehearsedStep = { path: string; application?: string; tool?: string;
 /** What the terms of a claim refer to, by where each sits. */
 type SiteReferents = Partial<Record<Site, Referent<Entity>>>;
 
-/** The host, which can also say what one step would do without doing it (docs/meta/generic-ui.md#foresee); `lookups` takes each query that called. */
-export type UiHost = Host<Entity> & { foresee: (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen> };
+/** The host, which can also say what one step would do, and what one did, for whoever runs a plan (docs/meta/generic-ui.md#foresee). */
+export type UiHost = Host<Entity> & {
+  /** What a step would do, without doing it; `lookups` takes each query that called. */
+  foresee: (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen>;
+  /** What of a step no application takes, `later` holding the sites whose thing the run found itself. The loop asks `accepts` this of a whole turn; a step of a plan is asked when it comes. */
+  stepBeyond: (step: Pick<StepAhead, "reading" | "sentence" | "later">, session: Session<Entity>) => string[];
+  /** What each result that a call's tool claims comes to now, by the `data` of the call's effect. */
+  resultsOf: (made: CallMade, session: Session<Entity>) => Promise<ResultFound[]>;
+};
 
 export type Slots = Partial<Record<Slot, Value>>;
 export type Filled = Partial<Record<Slot, readonly Entity[]>>;
@@ -397,10 +404,12 @@ export function createUiHost(options: UiHostOptions): UiHost {
   /** What the permissions check says of a call, over each act it is asked about (verdicts.ts). */
   async function judge(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>): Promise<Judged> {
     const turns = [...policy, ...session.log.entries].map(({ speaker, text }, at) => ({ speaker, at, text }));
+    // What nobody asked for is put to the person, unless the host was told what silence means.
+    const onSilence = silence ?? (session.unasked ? "ask" : undefined);
     const byAct: PermissionResult[][] = [];
     for (const spelled of await actsOf(fn, claim, slots)) {
       const checked: PermissionResult[] = [];
-      for (const act of spelled) checked.push(await checkPermission(turns, act, { tables, ...(silence ? { silence } : {}) }));
+      for (const act of spelled) checked.push(await checkPermission(turns, act, { tables, ...(onSilence ? { silence: onSilence } : {}) }));
       byAct.push(checked);
     }
     const ban = byAct.flatMap((r) => forbidding(r) ?? [])[0];
@@ -429,15 +438,21 @@ export function createUiHost(options: UiHostOptions): UiHost {
     return { basis: asker === "agreed" && verdict !== "allow" ? "agreed" : basis, ...(unreadRules.length ? { unreadRules } : {}) };
   }
 
+  /** Who stands behind a call that a step or a question names: the person, unless nobody asked for what runs here ({@link Session.unasked}), and then their *yes* to `may`. */
+  const askerOf = (session: Session<Entity>, answer: Answer<Entity> | undefined, may: boolean): Asker => (!session.unasked ? "person" : may && answer?.kind === "may" && answer.yes ? "agreed" : "host");
+
   /** Gate and make one call. */
-  async function callTool(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker = "person"): Promise<{ made: CallMade; values: Value[] } | Refusal | Asking<Entity>> {
+  async function callTool(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<{ made: CallMade; values: Value[] } | Refusal | Asking<Entity>> {
     const given = argsOf(fn, slots);
     if ("why" in given) return { ok: false, reason: given.why };
     const gated = await gate(fn, claim, slots, session, asker);
     if ("ok" in gated) return gated;
     const { tool, returns, lines } = fn.binding;
+    const call: Effect = { kind: fn.query ? "query" : "call", data: { application: fn.application, tool, args: given.args, ...gated } satisfies CallMade };
+    await session.watch?.before(call);
     const answer = await adapterOf(fn).call(tool, given.args, returns);
     const result = answer.ok && lines ? linesOf(answer.values ?? [], lines, given.args) : answer;
+    await session.watch?.answered(call, result.ok ? { ok: true, ...(result.text === undefined ? {} : { text: result.text }) } : result);
     if (!result.ok) return { ok: false, reason: `${fn.application} ${tool}: ${result.reason}` };
     const values = returns ? (result.values ?? []).map((raw) => intern(valueOf(raw, returns, fn.application))) : [];
     return { made: { application: fn.application, tool, args: given.args, ...gated, ...(result.text === undefined ? {} : { text: result.text }) }, values };
@@ -521,7 +536,9 @@ export function createUiHost(options: UiHostOptions): UiHost {
 
   // A step's landmark once found, and whether it waits on *which application?*, by the step's roles, which are one object
   // through all the calls of a step that asks.
-  const steps = new WeakMap<object, { landmark?: Entity; asked?: "application" | "place" }>();
+  const steps = new WeakMap<object, { landmark?: Entity; asked?: "application" | "place" | "may" }>();
+  /** Each action's call that was made, by its effect's `data`: what its results are looked up from. */
+  const taken = new WeakMap<CallMade, CallTaken>();
 
   async function runStep(action: Action<Entity>): Promise<HandlerResult<Entity>> {
     // Keeping from an act calls nothing: the prohibition is in the log.
@@ -563,8 +580,12 @@ export function createUiHost(options: UiHostOptions): UiHost {
       if ("ok" in v) return v;
       slots[slot] = v;
     }
-    const done = await callTool(fn, reading.claim, slots, session);
-    if ("ok" in done) return done;
+    const done = await callTool(fn, reading.claim, slots, session, askerOf(session, answer, asked === "may"));
+    if ("ok" in done) {
+      if ("ask" in done) step.asked = "may";
+      return done;
+    }
+    taken.set(done.made, { fn, claim: reading.claim, slots });
     const effects: Effect[] = [];
     for (const e of Object.values(found)) {
       if (e.type !== "described" || !e.made) continue;
@@ -695,7 +716,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
    * No values answer a role's blank with *nothing*, as a claim that does not hold ({@link verdict}). A place that is not
    * among them, or that nothing was found for, is left to the log: a thing on the table is in the room as well.
    */
-  async function holds(claim: Claim, bound: Bound<Entity>, question: Reading, session: Session<Entity>): Promise<Held[] | HeldRefusal> {
+  async function holds(claim: Claim, bound: Bound<Entity>, question: Reading, session: Session<Entity>, answer?: Answer<Entity>): Promise<Held[] | HeldRefusal> {
     const [fit, ...others] = queriesOf(question, session);
     if (!fit) return [];
     if (others.length) {
@@ -716,8 +737,11 @@ export function createUiHost(options: UiHostOptions): UiHost {
       if (to.kind === "several" && !(s === site && firstMention(termAt(claim, s)))) return { ok: false, reason: `${s}: several referents`, ...(s === "place" ? { ask: { english: "Which one?" } } : { which: s }) };
     }
     const slots = firstOf(inputsOf(fit, found));
-    const done = await callTool(fn, queryCall(fit, claim), slots, session);
-    invariant(!("ask" in done), "a question the person asked is never held back to ask them");
+    const done = await callTool(fn, queryCall(fit, claim), slots, session, askerOf(session, answer, true));
+    if ("ask" in done) {
+      invariant(session.unasked && done.ask.kind === "may", "a question the person asked is never held back to ask them");
+      return { ok: false, reason: done.ask.about, may: done.ask };
+    }
     if ("ok" in done) return done;
     const source = `${done.made.application} ${done.made.tool}`;
     if (byKind) {
@@ -731,7 +755,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
       return listed || !landmark ? [{ holds: listed, source }] : [];
     }
     if (!done.values.length && site !== "place") return [{ holds: false, source, answers: { [asked.at]: nothingLeaf(site) } }];
-    return done.values.map((v) => ({ holds: true, source, answers: { [asked.at]: answerLeaf(v, site === "place" ? ROLE.extraNoun : site, tables) } }));
+    return done.values.map((v) => ({ holds: true, source, answers: { [asked.at]: { ...answerLeaf(v, site === "place" ? ROLE.extraNoun : site, tables), entity: v } } }));
   }
 
   /** The loop's own verdict, and *nothing* where a query found nothing and the log holds no answer either. */
@@ -746,13 +770,14 @@ export function createUiHost(options: UiHostOptions): UiHost {
 
   // ── The host ──
 
-  const foresee = foreseer({
+  const stepBeyond: HostParts["stepBeyond"] = (clause, sentence, session, later) => [...callBeyond(sentence), ...clauseBeyond(clause, sentence, session, later), ...leftOut(clause, session)];
+  const { foresee, resultsOf } = foreseer({
     functions,
     tables,
     hostTerm,
     doers: () => [self, ...selves()],
     actsFor,
-    stepBeyond: (clause, sentence, session, later) => [...callBeyond(sentence), ...clauseBeyond(clause, sentence, session, later), ...leftOut(clause, session)],
+    stepBeyond,
     missingStep,
     takes,
     entities: (r) => (r?.kind === "one" ? [r.entity] : r?.kind === "several" ? r.entities : []),
@@ -761,6 +786,10 @@ export function createUiHost(options: UiHostOptions): UiHost {
     resolve,
     argsOf,
     judge,
+    look: async (fn, claim, slots, session) => {
+      const done = await callTool(fn, claim, slots, session, "host");
+      return "values" in done ? done : { why: "ask" in done ? done.ask.about : done.reason };
+    },
     twoHave: (fns) => twoHave("act", fns),
   });
 
@@ -812,5 +841,14 @@ export function createUiHost(options: UiHostOptions): UiHost {
       return [{ kind: "plan", data: { tree, steps } }];
     },
   };
-  return { ...host, foresee };
+  return {
+    ...host,
+    foresee,
+    stepBeyond: ({ reading, sentence, later = new Set() }, session) => stepBeyond(reading, sentence, session, later),
+    resultsOf: (made, session) => {
+      const call = taken.get(made);
+      invariant(call, () => `${made.application} ${made.tool} is no call this host made for a step`);
+      return resultsOf(call, session);
+    },
+  };
 }

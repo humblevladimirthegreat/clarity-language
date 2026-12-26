@@ -142,6 +142,17 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 - **A path has several spellings,** and a rule may use any: relative to a folder the server was given, or absolute, and either of these with every link in the path followed. The function's [adapter](#adapters) says them, or every adapter that knows paths when its own does not. The check is given each folder in every spelling, and is asked about the call once for each spelling of the path. *Forbidden* for one spelling holds the call back, and *allow* for one is enough for a query the person did not ask for. The call itself keeps the path as the person wrote it.
 - **What the spellings leave out.** A rule that names a link is held to a path written with that link, and not to the file's real path: the adapter follows links and does not search for them. A path in a rule has no `./` in front, and the exact path of one file or folder no slash at its end. A later leave for one file takes back a ban over its folder, whichever spelling each uses; between two rules on one exact path, the leave takes the ban back only in the ban's own spelling.
 
+### Calls that nobody asked for
+<a id="unasked"></a>
+
+A plan that no person approved is nobody's command. Its session says so (`unasked`, `src/interpret/host.ts`), and then the host makes each call only on *allow*, a step's and a question's alike:
+
+- **On silence it asks** *may I?*, since the *deny* default would leave the person no say. A host that was told what silence means keeps to that.
+- **A yes is for that one call,** and the effect's basis is `agreed`. The gate reads the rules again after the answer, so a ban said meanwhile still holds.
+- **A question that needs leave** comes back from `holds` with `may`, and `holds` is called again with the answer. In any other session a question is never held back to ask the person.
+
+**The word before a call.** A session may have a `watch`. The host tells it of each call once the gate lets it through and before it is made, and again with the tool's answer. It waits for the watch both times, so a record can hold a call before the call is made.
+
 ## Foreseeing a step
 <a id="foresee"></a>
 
@@ -152,6 +163,19 @@ The host can say what one step of a command would do without doing it (`foresee`
 - **Or why there is no call:** no application has the act or takes the value, two of them do, several things fit, or nothing is found now.
 
 The only tool it calls is the query that finds [a described role](#described), and only on *allow*. Where the gate would ask *may I?*, it asks nobody and the thing stays unknown.
+
+### What a step brought about
+<a id="results"></a>
+
+`resultsOf` looks up each result of a call that was made, by the queries that `foresee` names. It takes only what the applications answer. The log doesn't count, since it holds what was said, by the plan too.
+
+| The query | The result is |
+|-----------|---------------|
+| gives the thing | *seen*, or *contradicted* when the gives line says that it no longer holds |
+| doesn't give it | *contradicted*, or *seen* for such a line; for a place, *not confirmed*, since a thing on the table is in the room as well |
+| may not run unasked, fails, or isn't there | *not confirmed*, with why |
+
+`stepBeyond` says what of a step no application takes. [The loop](interpreter-hosts.md#the-host) asks this of a whole turn before it runs, and a plan's step is asked when it comes.
 
 ## Adapters
 <a id="adapters"></a>
