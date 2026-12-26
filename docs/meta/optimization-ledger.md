@@ -1382,6 +1382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1593,6 +1594,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1799,6 +1801,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2256,6 +2259,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2445,6 +2449,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, trigger not met: the scratch worktree was at HEAD, for the trade, and compared no round-trip runs
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2633,6 +2638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2889,6 +2895,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3073,6 +3080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3322,6 +3330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: harm, 1 `deny-stdin-read` fire (P2 call 42) on `grep … $f`, where `f=$(ls docs/grammar/*/holder.md)` had just named a page that exists, so it would not have blocked; the probe was sent again in call 43; 1 `diagnose-background` fire on the truth check (P2 call 56), after which the owner waited in one call and started no second copy
   - forms-tree-trade-trial-2 2026-12-25: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; the 6 matched heredoc calls ran with no hang
   - event-roots-walking-walks 2026-12-25: not exercised, no `deny-stdin-read` or `diagnose-background` fire, and none of the 25 heredoc calls hung
+  - one-bash-hook 2026-12-25: helped, 1 `diagnose-background` fire on a binary search that outlived its 120 s (P1 call 22), and the next call (24) stopped that process by its pid with no `ps` or poll; 0 `deny-stdin-read` fires, and no heredoc call hung
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3719,6 +3728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, no refill: the owner printed one line of `follow-ups.md`
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, no follow-ups refill: the owner only read the file and added one item
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3928,6 +3938,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4172,6 +4183,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4346,6 +4358,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4603,6 +4616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4799,6 +4813,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4969,6 +4984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5139,6 +5155,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5308,6 +5325,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5477,6 +5495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5741,6 +5760,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5907,6 +5927,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, the report's *crash* is a test shard out of heap, not a phase that ended with no report
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -6073,6 +6094,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -6239,6 +6261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, the memory guard stopped no job; the crash was V8's own 2 GB heap cap
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -6403,6 +6426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -6567,6 +6591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -6731,6 +6756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -6894,6 +6920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -7058,6 +7085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -7221,6 +7249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -7383,6 +7412,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -7599,6 +7629,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -7754,6 +7785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -7908,6 +7940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -8061,6 +8094,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -8210,6 +8244,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -8358,6 +8393,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -8506,6 +8542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -8665,6 +8702,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, no parked handoff
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, no parked handoff; the match is a look at `docs/plans/active` before the first handoff
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -8822,6 +8860,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -8962,6 +9001,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -9141,6 +9181,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, trigger not met: no wave of leaves
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -9278,6 +9319,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -9437,6 +9479,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -9573,6 +9616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -9709,6 +9753,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -10075,6 +10120,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -10260,6 +10306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -10405,6 +10452,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -10532,6 +10580,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -10659,6 +10708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -11038,6 +11088,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -11160,6 +11211,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -11281,6 +11333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -11397,6 +11450,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -11646,6 +11700,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -11757,6 +11812,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -12023,6 +12079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -12200,6 +12257,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -12395,6 +12453,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -12483,6 +12542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -12570,6 +12630,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the lock wait (234 s behind another story's build)
   - forms-tree-trade-trial-2 2026-12-25: not exercised, no *Machine stops* section, and `heavy-runs.jsonl` accounts for each long wait (1.2, 4.3 and 6.2 minutes) as another story's run
   - event-roots-walking-walks 2026-12-25: not exercised, the pack has no *Machine stops* section, and a running command fills each long gap looked at
+  - one-bash-hook 2026-12-25: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the one lock wait (143 s, the baseline, in the background)
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -12658,6 +12719,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -12746,6 +12808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: helped, P1 ran `--changed --lints` first (call 49, 140 s), which failed on dead anchors with no tests run, and the one scoped check after the fix passed (call 51); P2's C3 added no file and edited no docs
   - forms-tree-trade-trial-2 2026-12-25: not exercised, the one `verify -- --changed` (call 54) passed at once, with no `--lints` run, so no scoped check failed on a lint job
   - event-roots-walking-walks 2026-12-25: harm, by its **Harm:** line: in C1 `--changed --lints` (call 40, 101 s) passed first time and the scoped check after it failed only on a heap crash, so the lint round caught nothing; C2 ran none, and the full `verify` (call 68, 306 s) failed only on a lint; still `regressed`
+  - one-bash-hook 2026-12-25: not exercised, no `--lints` run, and none of the scoped checks failed on a lint job
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -12958,6 +13021,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -13090,6 +13154,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, trigger not met: the recording steps named no failing test, and both full `verify` runs passed
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, trigger not met: the recording steps named no failing test, and the one failed full `verify` failed on a lint
+  - one-bash-hook 2026-12-25: not exercised, trigger not met: the one full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -13178,6 +13243,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -13572,6 +13638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -13640,6 +13707,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -13743,6 +13811,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -13844,6 +13913,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -13899,6 +13969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -13967,6 +14038,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -14019,6 +14091,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -14106,6 +14179,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -14148,6 +14222,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, trigger not met: the copied tree was an older commit for a replay, which a scene test's helper would not build
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -14189,6 +14264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -14296,6 +14372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, trigger not met: the prototype's long runs came from the number of cases, not from slow code that a smaller size had shown
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -14429,6 +14506,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, trigger not met: the 251 pairs P2 sorted by hand came from a script that had asked the solver about each
   - forms-tree-trade-trial-2 2026-12-25: not exercised, trigger not met: no list of over 100 examples was printed to sort; the oracle grouped its 102 cases
   - event-roots-walking-walks 2026-12-25: not exercised, trigger not met: the long list the owner judged was the lexicon's roots (call 22), not examples the engine can answer
+  - one-bash-hook 2026-12-25: not exercised, trigger not met: scripts grouped the replay's differences, and no list was sorted by hand
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -14464,6 +14542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -14497,6 +14576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -14530,6 +14610,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -14563,6 +14644,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -14596,6 +14678,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -14668,6 +14751,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -14713,6 +14797,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -14740,6 +14825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -14767,6 +14853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, call 48 ran `grammar-rows -- --check` and three other checks after `;` on purpose, to see each one's result on the hand-fixed tree
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -14793,6 +14880,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: helped, the `git-scene` warning fired in C1, and the owner recorded the scene (call 37) and ran `git-answers.test.ts` (call 38) before the commit (call 44); no check failed on a stale recording
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -14819,6 +14907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, trigger not met: the named tests piped before a commit (call 68) passed; the check that failed was a lint (finding 4)
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -14905,6 +14994,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -14916,7 +15006,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** runs of two phases or more: whether a map or a handoff's *Clusters left* holds a cluster of only the landing or the story's closing text, and whether a phase ran for it alone
 - **Harm:** an owner past the context warning that starts building work of another cluster as closing text, or an epic's line written before the work it describes holds
 - **Probe:** `phase-owner: report /only the landing/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
@@ -14927,6 +15017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -14969,6 +15060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: helped, the owners passed `--jobs` 5 and 9, but the check now asks 207,012 questions: 23.3 min in P1, 8.1 of them waited on alone, and 16.9 min in P2 (finding 3)
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: helped, the owner passed `--jobs` 4 and 9; the full run still held the phase up for about 20 minutes, since the solver change asked every question again (finding 3)
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-217 Start no baseline for a phase with only docs edits left
 
@@ -14980,7 +15072,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phases whose clusters left change only Markdown outside `docs/grammar/`: whether they waited on a start baseline
 - **Harm:** a phase that skipped the baseline and then changed code or a grammar page, so its checks could not tell new errors from old ones
 - **Probe:** `phase-owner: report /only the landing/i`
-- **Status:** deferred: a later retro finds a phase with only docs edits left that waited on its start baseline
+- **Status:** dormant (was deferred: a later retro finds a phase with only docs edits left that waited on its start baseline)
 - **Runs:**
   - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
@@ -14991,6 +15083,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -15002,7 +15095,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that run `outline -- --summaries` on several pages: whether they print them whole to find a few sections, and once applied, whether they use `--grep`
 - **Harm:** a `--grep` that misses the section the reader needed, so the summaries are printed whole after it
 - **Probe:** `phase-owner: bash /outline -- --summaries/`
-- **Status:** deferred: a later retro finds another agent that dumped the summaries of three or more pages to find a few sections
+- **Status:** dormant (was deferred: a later retro finds another agent that dumped the summaries of three or more pages to find a few sections)
 - **Runs:**
   - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
@@ -15013,6 +15106,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, trigger not met: each phase asked for the summaries of one page, `ranges.md`
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, trigger not met: calls 6 and 8 asked for the summaries of one page
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -15033,6 +15127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -15044,13 +15139,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose story has a Done item naming `verify -- --changed`: whether the last cluster goes straight to the full `verify`
 - **Harm:** a cluster that is not the last, or that runs `engine-diff` or a drill first, committed with no scoped check, or a full `verify` that fails on an error the scoped check would have shown sooner
 - **Probe:** `phase-owner: bash /verify -- --changed/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - forms-trade-page-spans 2026-12-25: not exercised, no Done item names `verify -- --changed`; the last clusters (C2 and C3) went straight to the full `verify`
   - forms-trade-source-text 2026-12-25: not exercised, the Definition of Done names no scoped check
   - solver-laws 2026-12-25: not exercised, the Done item names `verify -- --since origin/main`, which took the full `verify`'s result with `--reuse` in 4 s (P2 call 62)
   - forms-tree-trade-trial-2 2026-12-25: no effect, a Done item names `verify -- --changed`, and the last cluster ran it (call 54) and then `verify -- --since main` (call 55, 72 s); the story changed only docs, so no full `verify` applied
   - event-roots-walking-walks 2026-12-25: helped, weakly: C2 went to the full `verify` with no `verify -- --changed`, though a Done item names it (C1's took 392 s); C2 had run `engine-diff` first, so the rule asked for a scoped check before its commit, and the full `verify` failed on a lint, but the owner's own lint run had already printed it
+  - one-bash-hook 2026-12-25: no effect, a Done item names `verify -- --changed`; the last code cluster (C2) ran it (112 s, call 51) and then the full `verify` on the same commit (call 53), and C3 ran it twice more (61 s and 85 s, calls 61 and 62)
 
 ### OPT-221 Give a leaf's long check the timeout that moves it to the background
 
@@ -15068,6 +15164,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -15085,6 +15182,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -15102,6 +15200,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-laws 2026-12-25: not exercised, probe matched nothing
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: helped, the owner asked chosen sentences with `--sentences` twice (calls 75 and 79; 10 questions in 2.2 s in call 75) and wrote no script of its own
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -15117,6 +15216,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -15132,6 +15232,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-tree-trade-trial-2 2026-12-25: helped, the warning fired on the retie (call 14), and the owner read its last lines and finished the failed `--render` step (call 15) before any whole run; it skipped the one test file, and the build's `test` job then failed in 2 files, not on one error in most tests
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-226 Print the law breaks by row with solver-laws --by-row
 
@@ -15146,6 +15247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that printed over 100 law breaks pair by pair more than once
 - **Runs:**
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -15159,6 +15261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /engine-diff -- --forms/`
 - **Status:** trial
 - **Runs:**
+  - one-bash-hook 2026-12-25: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
