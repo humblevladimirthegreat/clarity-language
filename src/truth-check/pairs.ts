@@ -250,7 +250,7 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   // word that denies the act says all it says of both. *Never* is about the times, and a denial after a second act is a list
   // of its own, "finished first" (`in-clause-hooks.md#parallel-chains`).
   const [pair, share, at] = phrase.sameRole ? [inner, outer, seats] as const : [outer, inner, innerSeats] as const;
-  if (pair.row === SAME_ROLE_ROW && SHARED_ACT.test(share.rule.says) && deniesShared(share.rule.truth)) {
+  if (pair.row === SAME_ROLE_ROW && ONE_WORD.test(pair.rule.says) && SHARED_ACT.test(share.rule.says) && deniesShared(share.rule.truth)) {
     const people = gapsOf(pair.rule.says).includes("B");
     const [first, second] = people ? (["A", "B"] as const) : (["P", "Q"] as const);
     if (people || share.row !== NOT_ROW) {
@@ -345,6 +345,8 @@ const replaces = ({ row, rule: { says, truth } }: FiledRule): boolean => row ===
 
 /** A sentence of one person and one act, or a list of two, with one word after it. */
 const SHARED_ACT = /^\{A\} \{P\}(?: \{Q\})? \S+\.$/;
+/** A sentence with one word beside its gaps. */
+const ONE_WORD = /^(?:\{\w\} )+[^\s{]+(?: \{\w\})+\.$/;
 /** Whether a word on the act denies it at the plain time, *almost* among them, which leaves *never* out. */
 const deniesShared = (truth: Truth): boolean => deniesAct("event" in truth ? { all: truth.event } : truth, "A");
 

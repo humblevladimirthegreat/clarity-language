@@ -180,6 +180,8 @@ test("what a word says of the part a same-role word's two share, it says of each
   }
   assert.deepEqual(only(sentence("zazozon alam zalazun vowurol vozuyel vul.", "{A} alam {B} {P}.", "{A} {P} {Q} vul."), "zazozon vowurol.", "zalazun vozuyel."), ["no", "no"]);
   assert.deepEqual(only(sentence("zazozon abam zalazun vowurol hal.", before, "{A} {P} hal."), "zazozon vowurol.", "zalazun vowurol."), ["unknown", "unknown"]);
+  // *Not almost yet* says of neither that they almost walk, nor that they do not walk.
+  assert.deepEqual(only(sentence("zazozon abam zalazun vowurol hruwul thelom.", "{A} abam {B} {P} thelom.", "{A} {P} hruwul."), "zazozon vowurol.", "zalazun vowurol."), ["unknown", "unknown"]);
   // Between two acts too, but a denial after the second closes a list of its own, which denies that act alone.
   const acts = "{A} {P} abam {Q}.";
   assert.deepEqual(only(sentence("zazozon vowurol abam vozuyel thelom.", acts, "{A} {P} thelom."), "zazozon vowurol.", "zazozon vozuyel."), ["no", "no"]);
