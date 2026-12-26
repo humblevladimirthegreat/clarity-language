@@ -972,6 +972,7 @@ linking-clauses.md d8d28e8aca thebem blarl
 linking-clauses.md f8bde24519 thewum blarl
 list-structure.md 005f46d2dc zedudal zogudal zowulal zel
 list-structure.md 019b749d08 zodozel gamahum zogozel zal
+list-structure.md 043f89c751 zodozel zogozel zal gegunum blazozon om blahelan vowurol.
 list-structure.md 04d03e34e3 zazozon vowurol hewem blual godozel.
 list-structure.md 058a0e34a1 zodozel zogozel zal garolem.
 list-structure.md 175a7ff6c1 zodozel zogozel om blahelan zal vowurol.
@@ -1724,6 +1725,7 @@ same-role-words.md 62e6052ae2 yel zar vowurol. zazozon ewem zahelan.
 same-role-words.md 6bb9dd14a8 zazozon ewel zahelan vowurol.
 same-role-words.md 70356c11a5 zazozon vezuyol erol vowurol.
 same-role-words.md 7d43af1793 zazozon alal zahelan vowurol.
+same-role-words.md 85e9c6f43f zazozon abam zahelan thelom vowurol.
 same-role-words.md a1a503553c zazozon vowurol abam vazuvol.
 same-role-words.md b9988be838 zazozon abam zahelan abam zalazun vowurol.
 same-role-words.md ba9046caeb zazozon vezuyol erom vowurol.
