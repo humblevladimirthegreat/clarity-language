@@ -1,69 +1,24 @@
 # Grammar exceptions audit: handoff
 
-**Status:** IN PROGRESS (2026-12-26, phase 1 done: the field and its readers)
+**Status:** IN PROGRESS (2026-12-26, phase 2 done: the exceptions the prose states)
 
-**Landable cut:** C1: D2 and D4 hold through it
+**Landable cut:** C2: D2 and D4 hold through it
 
 ## Work map
 
 - D1 (each `pending` summary verdict that states an exception is held by a field, or stays pending because the engine disagrees): C3, open.
 - D2 (each new field has a kind in `KINDS`): C1, holds.
-- D3 (each exception outside the summaries is held by a field, or has a `noise` verdict): C2, open.
+- D3 (each exception outside the summaries is held by a field, or has a `noise` verdict): C2, all but two sentences, which C3 takes: the `bozerom grudol` row of `special-values.md#value-exceptions`, and the LIVE sentence of `as-of.md#as-of` (D5).
 - D4 (each `idiom` cell of `JOIN_ARITY` names its section, and the list links it): C1, holds.
-- D5 (an exception the engine does not enforce or read changes no reading; the mismatch is a decision for the user): C3, open.
-- D6 (`grammar-exceptions -- --write`, `grammar-rows -- --check` and the build pass): C3, open.
-- D7 (`engine-diff -- --diff` shows no change): C3, open.
+- D5 (an exception the engine does not enforce or read changes no reading; the mismatch is a decision for the user): C3, open; the mismatches found so far are under *Facts*.
+- D6 (`grammar-exceptions -- --write`, `grammar-rows -- --check` and the build pass): C3, open; all three held at the end of C2.
+- D7 (`engine-diff -- --diff` shows no change): C3, open; not run yet.
 
 Clusters:
 
-- C1 (D2, D4): landable. Done: the cite mark `exceptionTo`, its check, its kind in the list, and the fixed phrases' cites.
-- C2 (D3): landable. `exceptionTo` on the cites of the rows that hold the exceptions the pages' prose states, in the row files of `src/grammar/`, with their generated blocks.
-- C3 (D1, D5, D6, D7): landable. The pending summary sentences that state an exception; then the generated page, the checks and the engine diff.
-
-Exceptions outside the summaries (C2), each with the page section that states it:
-
-- `can-and-cant.md#can-xa`: the word for *When there is no single verb* takes the ability vowel on `/h/`.
-- `extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m` and `social-ties.md#genitive`: `om` is the one hook whose `-m` isn't a looser `-l`.
-- `joins.md#right-close`: a clause join goes between its clauses, not last.
-- `plurality.md#associative` (a pointer with `-x` after a joined list) and `plurality.md#person-role-x` (`awanx`).
-- `spans.md#pos` (no cite or opaque span on `/th/`) and `spans.md#y-spans` (`#` marks a cite as not Ageben).
-- `because-and-iff.md#closed-hinges`: `thahul`.
-- `contrary-to.md#contrary-to-stance`: hope is the one attitude after `uom`.
-- `evidentiality.md#carry-forward`: the one place a written `yal` changes the meaning.
-- `holder.md#what-the-holder-covers`: the grounds on the seam word stay yours.
-- `in-clause-hooks.md#hook-resume`: `aer` never comes before the verb.
-- `list-structure.md#respectively`: `wohevem` before a join word; a plain `/ɡ/` after an item's `/b/`.
-- `number-roles.md#a-number-in-other-roles`: the cells marked †.
-- `phonotactics.md`, `numbers.md#counts`: the number word's cluster and its stress; a final `th`.
-- `proper-names.md#proper-name--n`: `-n` on `/y/` makes a call.
-- `ranges.md#ranges`: `uol`, `aor`, and a first word that is a landmark.
-- `resume-sense.md#resume-sense`: words whose `-r` is no resume.
-- `tag-pronouns.md#naming-with-a-tag`: `-m` on a tag makes a share.
-- `viewpoint.md#a-side-of-a-facing-person`: a sake root is never a direction.
-- `as-of.md#as-of`: LIVE at the snapshot.
-- `hooked-joins.md#hooked-joins-endings`: no `-n`.
-- `join-limits.md#allowed-joins-by-pos`: `thuar`; `-n` on `/x/` makes a sequence.
-- `special-values.md`: `xrawum`'s discourse form; the struck point under `/x/`.
-- `list-structure.md#a-word-for-the-whole-list`, `verb-and-stance-joins.md#stance-joins`: nothing is SHARED after a `/ɡ/`, `/h/` or `/th/` join.
-- `join-limits.md#constraints`: the ten numbered limits that "don't follow from any trait", judged `noise` in `src/grammar/joins/universals.ts:405-410` today. Mark the row that holds each limit at its owning section (item 4, `zem` and `zuem`, and item 9, `zaol`, are done in the join grid), and leave the gathering sentences as noise.
-
-
-Pending summary sentences that may state an exception (C3), by section; the other pending ones state none (a word's shape, a reading, a composition, a standing order):
-
-- `because-and-iff.md#closed-hinges`: the hinges with no closed form.
-- `compounds.md#words-you-look-up-not-build`: the entries that end in a bare tail.
-- `compound-families.md#ordinary-compound-order` and `#which-family-is-this` (`word.xFamily.lateral`'s own `pending`, which opens *Exceptions:*).
-- `how-you-feel.md#feeling-no-object`: a feeling word alone is a whole sentence (`isLoneSake`), against `shortReplyNoSentence`.
-- `stand-in-vowels.md#stand-in-back` and `in-clause-hooks.md#hook-resume`: a greeting is passed over; the goodbye sentence itself still points back.
-- `measures-and-percent.md#percent-and-percentage-points`: `g-N` after a unit noun is a negative amount, not a fraction.
-- `scope-islands.md#scope-islands`: the binder alone stops at the braces (`sentence.unit.islandUnit` holds the stop).
-- `spans-as-words.md#span-noun`: a span on `/v/` has no resume.
-- `ranges.md#ranges` (`hookJob.span`) and `in-clause-hooks.md#hook-w` (`sentence.leftEdge.W`): a landmark after the hook keeps it an extra-noun hook.
-- `word-reach.md#boxes`: a channel reaches the clause after a hinge's `blarl`.
-- `word-reach.md#earlier-covers-later`, `#doubling`, and `speech-moves.md#vocative`: the call, the holder and the channel against text order. The families' traits hold these and the list shows them under *Scope order*, so each sentence can move to its family row's `agentText`.
-- `word-reach.md#whose-it-is`: a dependent with its own seam word.
-- `numeric-derivation.md#numeric-derivation`: the engine refuses bodies the page allows, so it stays pending.
-- `stand-in-vowels.md#stand-in`: the reader leaves the dropped subject empty where the page fills it, so it stays pending.
+- C1 (D2, D4): landable. Done.
+- C2 (D3): landable. Done but for the two sentences above: 52 marks in 27 row files, and 7 `noise` verdicts on sentences that restate an exception or state a lexicon fact.
+- C3 (D1, D3, D5, D6, D7): landable. The pending summary sentences that state an exception, the two sentences left of C2, then the engine diff, the checks and the decisions for the user.
 
 ## Done items that hold
 
@@ -78,6 +33,25 @@ Pending summary sentences that may state an exception (C3), by section; the othe
 - `src/grammar/render.ts`
 - `src/grammar/stamp.ts`
 - `src/grammar/joins/arity.ts`
+- `src/grammar/joins/clauses.ts`
+- `src/grammar/joins/lists.ts`
+- `src/grammar/joins/structure.ts`
+- `src/grammar/joins/verbs.ts`
+- `src/grammar/clause/modifiers.ts`
+- `src/grammar/dependents/linkers.ts`
+- `src/grammar/hooks/joined.ts`
+- `src/grammar/intention/ability.ts`
+- `src/grammar/intention/core.ts`
+- `src/grammar/numbers/core.ts`
+- `src/grammar/numbers/markers.ts`
+- `src/grammar/numbers/roles.ts`
+- `src/grammar/numbers/special-values.ts`
+- `src/grammar/plurality.ts`
+- `src/grammar/pronouns/pointers.ts`
+- `src/grammar/pronouns/tags.ts`
+- `src/grammar/relations/core.ts`
+- `src/grammar/residue/contrary.ts`
+- `src/grammar/sounds.ts`
 - `scripts/grammar-exceptions.ts`
 - `scripts/page-readers.ts`
 - `scripts/lib/grammar-rows-impact.ts`
@@ -85,23 +59,47 @@ Pending summary sentences that may state an exception (C3), by section; the othe
 
 ## Clusters left
 
-1. C2: mark the cites of the exceptions listed under the work map, and add a row where none holds the case. Files: the row files under `src/grammar/` that cite those sections (`grep -rn "PAGE.md#ID" src/grammar`), and the pages' generated blocks. Settles D3. Over about 100k, split it by band.
-2. C3: the pending summary sentences above, in the files whose `summaries.texts` hold them (`npm run grammar-rows -- --summaries` lists each with its file); then `grammar-exceptions -- --write`, `engine-diff -- --diff` and the full verify. Settles D1, D5, D6 and D7.
+1. C3 (D1, D3, D5, D6, D7), first part: the pending summary sentences. For each: move its `says` from the file's `summaries.texts` (or drop the `pending` key where the sentence already sits in a row's `agentText`) to the `agentText` of the row that holds the case, change its entry in the section's `order` from `pending#NAME` to `ROW#NAME`, and give that row a cite of the learner sentence with `exceptionTo`. The row and rule named here are proposals from reading; none is written yet.
+   - `because-and-iff.md#closed-hinges` (`src/grammar/causation/because.ts:364`): row `standInHost` (`src/grammar/dependents/stand-ins.ts:222`), sentence *The other hinges (…) have no closed form …*, rule that section. Drop the sentence's `noise` verdict in the same file.
+   - `compounds.md#words-you-look-up-not-build`, `few-entries-end` (`src/grammar/compounds.ts:267`): row `word.family.content`, sentence *A few dictionary words end in a bare tail …*, witness `zebahehal`, rule that section.
+   - `compound-families.md#ordinary-compound-order` (`src/grammar/compounds.ts:270`) and `#which-family-is-this` (`word.xFamily.lateral`'s `agentText`, `src/grammar/roles/core.ts:443`): row `word.xFamily.role`, sentence *A role compound can take a compound as its stem, but it is never one piece of another compound*, rule `word.xFamily.compound`. The sake-root part is marked already, on `word.xFamily.sake` at `viewpoint.md#a-side-of-a-facing-person`; the part on a direction root's `e` is not.
+   - `how-you-feel.md#feeling-no-object` (`src/grammar/feelings/core.ts:208`): sentence *A feeling word alone on `/th/` … is still a whole sentence*, rule `shortReplyNoSentence`; row `word.xFamily.sake` or `sake.emotion` (`src/grammar/feelings/core.ts:12`), not chosen.
+   - `stand-in-vowels.md#stand-in-back` (`src/grammar/dependents/stand-in-vowels.ts:672` and `:673`): row `word.reading.standInBack`, sentences on the goodbye sentence itself and on a hello.
+   - `in-clause-hooks.md#hook-resume` (`src/grammar/hooks/in-clause.ts:636`): row `hookJob.resume`, sentence *In the goodbye sentence itself, a hook with `-r` still points back …*.
+   - `in-clause-hooks.md#hook-w` (`src/grammar/hooks/in-clause.ts:26`): row `sentence.hookUnit.W`, sentence *With a `bl-` word right after it, a hook at the front is still an extra-noun hook …*, rule `sentence.leftEdge.W`. `ranges.md#ranges` (`:384`): row `sentence.hookUnit.ExtraNoun`, sentence *With a `bl-` word right after them …*, rule `hookJob.span`.
+   - `measures-and-percent.md#percent-and-percentage-points` (`src/grammar/numbers/measures.ts:299`), and the D3 row of `special-values.md#value-exceptions`: sentence *`g-N` right after a noun divides, unless the noun is a measure unit …*, rule the fractions section; row not chosen.
+   - `scope-islands.md#scope-islands` (`src/grammar/spans/islands.ts:393`): `sentence.unit.islandUnit` quotes *The binder is what stops at the braces …* already, so it needs the mark alone.
+   - `spans-as-words.md#span-noun` (`src/grammar/spans/words.ts:231`): row `reserved.spanResume` (`src/grammar/spans/core.ts`), sentence *A span on `/v/` has no resume pronoun*.
+   - `word-reach.md` (`src/grammar/word-reach.ts`): the scope-order ones, `covers-holder-s`, `free-call-changes`, `fixed-pairs-one`, `channel-and-remark` and the `#doubling` one, and `speech-moves.md#vocative` (`src/grammar/speech/turns.ts:758`), to their family row's `agentText`, with no `exceptionTo`: the list shows those exceptions under *Scope order*. `dependent-with-seam` (`:95`): row `word.xFamily.holder`, rule `family holder`; `whose-it-is` has a `prose.pending` twin at `:48`, and `holder.md` one more. In `#boxes` (`:88`), only *a channel is different …* is an exception: split it off.
+   - `numeric-derivation.md#numeric-derivation` and `stand-in-vowels.md#stand-in` (`one-control-rule`, `stand-in-is`) stay pending: the engine differs (D5).
+2. C3 (D5, D6, D7), its end: the generated files as in C2 (*Facts*), `engine-diff -- --diff`, the full verify, the D5 decisions, and the final report's list of each exception with its outcome.
 
 ## Open files
 
-None.
+- `src/grammar/causation/because.ts`: the `thahul` mark is in; C3's first item is left.
+- `src/grammar/dependents/stand-in-vowels.ts`: the `-rth` word-shape mark is in; the two stand-in-back items are left.
+- `src/grammar/hooks/in-clause.ts`: the range and `aer` marks are in; the three hook items are left.
+- `src/grammar/compounds.ts`: two `noise` verdicts are in; the two compound items are left.
+- `src/grammar/spans/core.ts`: the `/th/` and `#` marks are in; `reserved.spanResume` is left.
+- `src/grammar/spans/islands.ts`: the one-island mark is in; the binder's is left.
+- `src/grammar/sakes/core.ts`: the sake-root mark is in; the lone feeling word may go here.
+- `src/grammar/speech/turns.ts`: the `/y/` name mark is in; the call sentence is left.
+- `src/grammar/knowing/channels.ts`: the `yal`, grounds and hand-count marks are in; C3 may need it for the sentence that a channel reaches past a hinge's `blarl`.
 
 ## Facts
 
-- **The field:** a cite takes `exceptionTo: RULE`, beside its `quote`: `{ anchor, quote, exceptionTo: "clauseJoinSeries" }`. It sits on the row that holds the excepted case. RULE is a construction row's, word rule's or sound row's id, `family F`, or `page.md#id` where no row states the rule. It works on any cite: construction, member, family, pair and sound rows.
-- **What the check fails:** an `exceptionTo` with no quote, one naming its own row, and one naming no row, family or section. The quote is held to the page as any quote is, and an `allowed` row's cite needs its teaching witness.
-- **No stamp changes:** the mark lies inside `cite`, which stamps leave out. The block gains an `exception to:` line, so run `npm run grammar-rows -- --render --write` after marking rows, the golden (`UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts`), then `npm run grammar-exceptions -- --write`.
-- **The list:** kind `rule`, *Rule exceptions*, prints the rule and the page's sentence. `departuresIn(value)` (`src/grammar/cites.ts`) finds the marks. No row file under `src/grammar/` has one yet; the join grid has two (`zem`, `zuem`), so the list counts 69.
-- **Not marked:** an exception that another field already lists (a partner's `except`, a scope order, a pair) takes no `exceptionTo`.
-- **Search:** `tmp/scratch/exc.ts` (untracked, in this worktree while it stands) lists each sentence and table row worded as an exception with the rows that quote it: 463, of which 100 are on a row, 74 judged and 289 with no verdict, most of them glosses and practice. The 694 form-trigger sentences were read in phase 1, cut to 230 characters each, practice sections left out; the exceptions seen in both are the C2 list.
-- **Unchecked:** the C2 and C3 lists come from reading sentences. Only the join rows and `join-limits.md#constraints` were compared with their rows, so check each other case against its row and the engine when its turn comes.
-- Forecast: 2 phases, the story's size.
+- **The field:** a cite takes `exceptionTo: RULE` beside its `quote`, on the row that holds the excepted case. RULE is a construction row's, word rule's or sound row's id, `family F`, or `page.md#id` where no row states the rule. It may not name its own row, so a row that holds both the rule and its exception names the section.
+- **A quote** is one or more whole sentences, or a whole table row without its outer bars, form tags left out.
+- **An `allowed` row's quoted cite** needs a teaching witness in that section, or a `noTeaching` reason. `npm run grammar-rows -- --adopt-examples --from TSV` writes both. C2 took eleven `noTeaching` reasons, for sentences whose section shows no example.
+- **Folded rows:** a mark on the shared `cite` of a row with `members` spreads to every member, so put it in the member's own `cite`. An `eachMember` row has no such place: `overlay.plan.stance` carries the `thagor` mark for all three endings.
+- **After marking:** the golden (`UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts`), `grammar-rows -- --render --write`, `grammar-exceptions -- --write`, `page-readers -- --write`. A mark changes no stamp; a new accept witness does, and the section then needs `--confirm`.
+- **The list** has 121 entries, 54 of them rule exceptions.
+- **Checked against the engine in C2:** a pointer on `-x` after a joined list means the list, and after one person it does not; a written `yal` ends a carried channel; `thuar` parses in a question and is refused in a statement; the solver takes a seam word's grounds as said by you and a hinge's dependent under a holder as not; `xruwul`, `xromowal` and `d[tree#]` parse. The other marks were matched to their row by its text and quotes, with no probe of their own; the rows' witnesses pass.
+- **Seen for C3:** `thezel`, `hezel` and `harul` are refused before `blarl`; `zebahehal`, `zwuzodozexowurol` and `thawethumum.` parse; `-rth` passes over a hello. Not shown: the goodbye sentence itself (the probe's sentences did not parse), and a channel's reach past a hinge's `blarl` (the solver has no row for `thebam`, so its *unknown* says nothing).
+- **Mismatches for D5 so far:** (1) `as-of.md#as-of` says channel words *apart from LIVE at the snapshot* count from speech-now. The reader and the gloss treat `thugem` beside `henam` as they treat `thebam`, and a search of the pages for *LIVE at* finds no other sentence; the page has no example of it. (2) `numeric-derivation.md#numeric-derivation`: the engine refuses number bodies the page allows. (3) `stand-in-vowels.md#stand-in`: the reader leaves empty the dropped subject the page fills. The last two are from their `pending` reasons, not probed here.
+- **Not looked into:** the `holder` family's boundary cell for `grounds` (`src/grammar/knowing/holder.ts:356`) says `passes` by link, where the page leaves the grounds out of the holder's view. The solver answers as the page says.
+- **Scratch scripts** (untracked, in this worktree while it stands), under `tmp/scratch/`: `marks.ts FILE [--dry]` writes marks from lines `ROW ;; ANCHOR ;; START OF THE SENTENCE ;; RULE` (`-` for a plain cite), as in `c2.txt`; `sec.ts page.md#id…` prints a section's sentences with the rows that quote each; `row.ts [--page=REGEX] ID…` prints rows. Run them with `npx --no-install tsx`.
+- Forecast: 2 phases, the story's size; C3 makes a third.
 
 ## Decisions settled
 
@@ -110,3 +108,5 @@ None.
 - **The new kind counts in the design search's exceptions term** (autonomous, code shape): `design-search.md#cost` counts each line of the list but the solver pairs, and these are exceptions a learner is taught.
 - **The list shows the page's own sentence** (autonomous, code shape): a hand-written summary of the exception could misstate it with every check green.
 - **`zem` and `zuem` are rule exceptions, not fixed phrases** (autonomous, following the grammar): the pages call them exceptions to the open ending, and the `idiom` mark would print *(idiom)* beside them on a page.
+- **An exception stated twice is marked once** (autonomous, code shape): the row that holds it takes the mark at one section, and a sentence elsewhere that restates it takes a plain cite or a `noise` verdict, so the list has one line for it. The one kept twice is that nothing is SHARED after a clause, adverb or stance join, which two pages state in their own words.
+- **The join limits are marked at their owning sections** (autonomous, code shape): the gathering list on `join-limits.md#constraints` keeps its `noise` verdicts. The limit on a `/ɡ/` with a `/b/` (SHARED only for legal ownership) stays `noise`: its verdict says the form is allowed after any join, so it is advice on meaning.
