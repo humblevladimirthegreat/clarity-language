@@ -198719,5 +198719,296 @@
       "id": "grammar-exceptions-audit",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T15:27:13.716Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-rehearse",
+      "kind": "phase-started",
+      "session": "164658bb-d864-4a10-b78e-1f52ce368008"
+    },
+    "seq": 9980,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:27:15.263Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.24
+      },
+      "finished": "1",
+      "id": "plan-rehearse",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 5.24
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.24
+      }
+    },
+    "seq": 9981,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:27:15.527Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-rehearse",
+      "kind": "finishing"
+    },
+    "seq": 9982,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:27:15.574Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:27:15.555Z",
+      "id": "plan-rehearse",
+      "kind": "step-begun",
+      "main": "d45977577e5fb3c20bc45912790d69766424f774",
+      "step": "retro",
+      "tip": "39f6b24fe076050c6c747c9de054fb2887bc87d9"
+    },
+    "seq": 9983,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:27:15.646Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-rehearse",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 9984,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:27:15.690Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:27:15.671Z",
+      "id": "plan-rehearse",
+      "kind": "step-begun",
+      "main": "d45977577e5fb3c20bc45912790d69766424f774",
+      "step": "rebase",
+      "tip": "39f6b24fe076050c6c747c9de054fb2887bc87d9"
+    },
+    "seq": 9985,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:27:15.844Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:27:15.818Z",
+      "id": "plan-rehearse",
+      "kind": "step-begun",
+      "main": "d45977577e5fb3c20bc45912790d69766424f774",
+      "step": "rebase",
+      "tip": "d8fec90aa9bdaed593e8b56aa11986f590081ea8"
+    },
+    "seq": 9986,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:27:17.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:27:17.463Z",
+      "id": "plan-rehearse",
+      "kind": "step-begun",
+      "main": "d45977577e5fb3c20bc45912790d69766424f774",
+      "step": "verify",
+      "tip": "40d596dabbea338d1a691612ee51f86330ad8617"
+    },
+    "seq": 9987,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:32:03.203Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-rehearse",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9988,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:32:03.265Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:32:03.251Z",
+      "id": "plan-rehearse",
+      "kind": "step-begun",
+      "main": "d45977577e5fb3c20bc45912790d69766424f774",
+      "step": "merge",
+      "tip": "40d596dabbea338d1a691612ee51f86330ad8617"
+    },
+    "seq": 9989,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:32:03.441Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:32:03.427Z",
+      "id": "plan-rehearse",
+      "kind": "step-begun",
+      "main": "848208470697d0aecbcdeb8d3271c5b86b9ed01e",
+      "step": "fold",
+      "tip": "40d596dabbea338d1a691612ee51f86330ad8617"
+    },
+    "seq": 9990,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:32:03.922Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:32:03.906Z",
+      "id": "plan-rehearse",
+      "kind": "step-begun",
+      "main": "848208470697d0aecbcdeb8d3271c5b86b9ed01e",
+      "step": "cleanup",
+      "tip": "40d596dabbea338d1a691612ee51f86330ad8617"
+    },
+    "seq": 9991,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:32:04.300Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 23,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 746,
+            "moved": 9,
+            "removed": 63
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 75,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 305,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 315,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 1441,
+        "lines_modified": 43,
+        "lines_removed": 66
+      },
+      "id": "plan-rehearse",
+      "kind": "done"
+    },
+    "seq": 9992,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
   }
 ]
