@@ -336,10 +336,10 @@ Notified is none until the first notice.
 
 ### scratch-lookahead-probe-harness
 
-- **Cause:** nothing prints whether the saved lookahead cache fits the grammar or how many states a run still learns, so an owner that measures what a seeded parser gains writes its own probe; in `lint-ageben-seed-lookahead` P1 five tries (calls 27 to 31: a wrong import path, a script that never built the parser, a preload whose hook `useLookaheadCache` replaced, since `whenSentenceParserBuilt` keeps one hook) came before the call that answered (medium confidence)
-- **Estimate:** about 67k weighted tokens per run that measures what a seeded parser gains, 1 retro, about 67k weighted tokens in total
-- **Fix size:** small, `src/parse/lookahead-cache.ts`: with an environment variable set, `useLookaheadCache` prints one line on stderr at exit: whether the file fits the grammar, the states it held, and the states learned beyond it; it works in any script that opts in, with no preload
-- **Source:** `tips-from_lint-ageben-seed-lookahead.md`
+- **Cause:** nothing prints whether the saved lookahead cache fits the grammar or how many states a run still learns, so an owner that measures what a seeded parser gains writes its own probe; in `lint-ageben-seed-lookahead` P1 five tries (calls 27 to 31: a wrong import path, a script that never built the parser, a preload whose hook `useLookaheadCache` replaced, since `whenSentenceParserBuilt` keeps one hook) came before the call that answered; in `build-jobs-seed-by-field` P1 (calls 19 to 23) two timing rounds ran with a saved file that did not fit the grammar, so `seedLookahead` seeded nothing and said nothing, and three probe scripts went to finding that out (medium confidence)
+- **Estimate:** about 60k to 67k weighted tokens and up to 4 critical-path minutes per run that measures what a seeded parser gains, 2 retros, about 127k weighted tokens and 4 critical-path minutes in total (lint-ageben-seed-lookahead 67k, build-jobs-seed-by-field 60k and 4 minutes)
+- **Fix size:** small, `src/parse/lookahead-cache.ts`: with an environment variable set, `useLookaheadCache` prints one line on stderr at exit: first whether the file fits the grammar, then the states it held, and the states learned beyond it; it works in any script that opts in, with no preload
+- **Source:** `tips-from_lint-ageben-seed-lookahead.md`, `tips-from_build-jobs-seed-by-field.md`
 - **Notified:** none
 - **Status:** open
 
