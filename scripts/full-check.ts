@@ -9,7 +9,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { blameCases, blameLines, casesFailing, commitLine, mergesSince, removeBlameTree } from "./lib/full-check-blame.ts";
-import { cheatSheetPrint, claimsEveryWord, grammarCheck, noCacheBuild, solverLaws, truthCheck } from "./lib/full-check-output.ts";
+import { cheatSheetPrint, claimsEveryWord, grammarCheck, noCacheBuild, roundTripVariants, solverLaws, truthCheck } from "./lib/full-check-output.ts";
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
 import { readRecords } from "./lib/full-check-records.ts";
 import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, withResult, writeResults } from "./lib/full-check-run.ts";
@@ -24,6 +24,7 @@ export const CHECKS: readonly FullCheck[] = [
   { name: "cheat-sheet-print", finds: "a page break no <PageBreak /> asks for, or a split table, on a printed sheet", runs: "npm run lint:cheat-sheet-print", run: cheatSheetPrint },
   { name: "no-cache-build", finds: "a build job or a test that fails, and whether a cache would have skipped it", runs: "BUILD_NO_CACHE=1 TEST_NO_CACHE=1 npm run build", run: noCacheBuild },
   { name: "read-records", finds: "a file a test or a build job reads and its record lacks, so a change to it would be skipped", runs: "npm run test-doc-reads -- --write --jobs 4, npm run build-job-reads -- --write --jobs 4", run: readRecords },
+  { name: "round-trip-variants", finds: "a changed doc example the realizer no longer writes back, by the variants' stored ratchet", runs: "npm run round-trip -- --variants --check", run: roundTripVariants },
 ];
 const NAMES = CHECKS.map(({ name }) => name);
 /** How many failures of a check are printed; the lines file has them all. */
@@ -38,7 +39,7 @@ const cli = defineCli({
     `${RESULTS_REL}, and what a check's command printed in ${tmpRel("logs", "full-check-NAME.log")}. A check that crashed or`,
     "did not get the memory it needs is `not run`, neither a pass nor a failure. Nothing else runs this command.",
     "The checks:",
-    ...CHECKS.map(({ name, finds }) => `  ${name.padEnd(18)} ${finds}`),
+    ...CHECKS.map(({ name, finds }) => `  ${name.padEnd(20)} ${finds}`),
   ].join("\n"),
   flags: {
     check: { type: "string", value: "NAME", check: isCheck, help: "run one check only, and keep the last results of the others" },

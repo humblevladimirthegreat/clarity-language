@@ -1,7 +1,7 @@
 /**
  * How `npm run full-check` runs the checks that are commands of their own, and reads what each prints into failures
- * (docs/meta/full-check.md): the truth check, the laws, the claims on every word, the grammar check, the printed sheets, and
- * the build with neither cache. The check of the read records is full-check-records.ts.
+ * (docs/meta/full-check.md): the truth check, the laws, the claims on every word, the grammar check, the printed sheets, the
+ * build with neither cache, and the variants' round trip. The check of the read records is full-check-records.ts.
  */
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -254,4 +254,39 @@ async function failingTests(tree: Tree, files: readonly string[]): Promise<Found
   const { failures, ended } = buildFailures([{ label: "test", ok: ran.code === 0, lines }], tree.root, { jobs: new Set(), tests: new Set() });
   if (!failures.length && ended.length) throw new NotRun(`did not finish: ${ended.join(", ")}`);
   return { failures: failuresOf(ran, /^[✓✗] shard /m, () => failures) };
+}
+
+// ── The variants' round trip ──
+
+/** The indented lines under each heading of what `round-trip --check` printed (`checkRatchet`), by the heading's first word. */
+function ratchetLines(out: string): Map<string, string[]> {
+  const under = new Map<string, string[]>();
+  let lines: string[] = [];
+  for (const line of stripAnsi(out).split("\n")) {
+    if (line.startsWith("  ")) lines.push(line.trim());
+    else under.set(line.split(" ", 1)[0]!, (lines = []));
+  }
+  return under;
+}
+
+/** The failures of the variants' ratchet: each key that rose or is new, by the key alone, and each listed trip no longer ok. */
+export function variantFailures(out: string): Failure[] {
+  const under = ratchetLines(out);
+  return [
+    ...(under.get("listed") ?? []).map((trip) => ({ case: `no longer ok: ${trip}`, text: `no longer ok: ${trip}` })),
+    ...(under.get("rose") ?? []).map((line) => ({ case: `rose or new: ${/^(.*?) (?:\d+ → \d+|new \(\d+\))/.exec(line)?.[1] ?? missing("key", line)}`, text: `rose or new: ${line}` })),
+  ];
+}
+
+/** What a run that passed could lower the stored ratchet by, or undefined: a fall is no failure. */
+export function variantFalls(out: string): string | undefined {
+  const lines = ratchetLines(out).get("fell") ?? [];
+  const list = lines.find((line) => line.startsWith("ok list: "));
+  const fell = lines.length - (list ? 1 : 0);
+  return lines.length ? `${[...(fell ? [`${fell} key(s) fell`] : []), ...(list ? [list] : [])].join(", ")}; \`npm run round-trip -- --variants --lower\` records it` : undefined;
+}
+
+export async function roundTripVariants(tree: Tree): Promise<Found> {
+  const ran = await tree.npm(["round-trip", "--", "--variants", "--check"]);
+  return { failures: failuresOf(ran, /^The ratchet (?:rose|holds)/m, () => variantFailures(ran.stdout)), note: variantFalls(ran.stdout) };
 }

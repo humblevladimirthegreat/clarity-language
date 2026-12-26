@@ -57,7 +57,6 @@ export const NOT_SCOPED: Readonly<Record<string, string>> = {
   test: "runs on the change's own test files, not the full suite",
   "lint ageben": "runs on the changed grammar pages, or on every page for a change to checkpoint material or a form table",
   "lint game": "checks only the wizard game's authored content, which the full verify covers",
-  "round-trip variants": "trips every variant of the corpus; --since runs it when the build job cache holds no pass of it",
   "claims for the solver": "asks the solver every claim it answers after a change to the solver or the rows; --since runs it when the build job cache holds no pass of it",
   "word test": "changes each word of every example the solver takes; --since runs it when the build job cache holds no pass of it",
   eslint: "lints all of scripts, src and the site's components in one run",
