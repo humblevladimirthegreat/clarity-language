@@ -100,6 +100,8 @@ describe("the closed-form retie of a trade committed to the tree", () => {
     const row = (id: string, witness: string) => `const row = { id: "${id}", reject: ["${witness}"] };\n`;
     const moves: readonly [id: string, before: string, after: string][] = [
       ["reserved.sayN", "zazozon vowurol hwuvan.", "zazozol vowuron hwuval."],
+      // A name on a host's `-n`: respelled at its last letter alone it would be a name on a host.
+      ["word.xFamily.holder", "zalazun theyonazozon vudurul.", "zalazul theyolazozol vudurun."],
       ["reserved.hookedJoin.nEnding", "zoxuan blohahal vezuvel.", "zoxual blohahan vezuven."],
       ["reserved.hookedJoin.nEnding", "zonxual blohahal vezuvel.", "zolxuan blohahan vezuven."],
       ["reserved.hookedJoin.lx", "zolxual blohahal vezuvel.", "zonxuan blohahan vezuven."],
@@ -111,12 +113,6 @@ describe("the closed-form retie of a trade committed to the tree", () => {
       const { text, lines } = respellSourceForms(row(id, written(before)), "src/grammar/x.ts", ctx);
       assert.deepEqual([text, lines], [row(id, traded(after)), []]);
     }
-    // A name on a host's `-n`: respelled at its last letter alone it would be a name on a host.
-    const [id, host] = ["word.xFamily.holder", written("theyonazozon")];
-    const { text, lines } = respellSourceForms(row(id, `${written("zalazun")} ${host} ${written("vudurul")}.`), "src/grammar/x.ts", ctx);
-    assert.equal(text, row(id, `${traded("zalazul")} ${host} ${traded("vudurun")}.`));
-    assert.deepEqual(lines.map(({ level, text: word }) => [level, word]), [["review", host]]);
-    assert.match(lines[0]!.detail, /^a reject witness of word\.xFamily\.holder/);
     // Its shape's new spelling is a root with a cluster, so it stays as it is.
     const order = written("zolamalrawal");
     const kept = respellSourceForms(row("numeric.rootFirst", order), "src/grammar/x.ts", ctx);

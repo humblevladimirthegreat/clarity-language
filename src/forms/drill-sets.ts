@@ -24,7 +24,7 @@ import { FORM_TABLES, partsOfMember, writtenTwin } from "./tables.js";
 import { inventoryMovedBy } from "./moved-inventory.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 import { codeSets, overlaySetOf } from "./word-codes.js";
-import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
+import { endsOn, PLAIN_ENDINGS } from "./word-endings.js";
 import { type Spelling, asSpelling } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
@@ -408,11 +408,12 @@ export function holderHostStems(inventory: FormInventory): Set<string> {
 /**
  * What a holder compound's host reads (`Inventory.hosts`) when `endings`, each old spelling to its new, move: the host is
  * a sense form with its own graded ending in the middle of the word (`thebalazozon`), where no ending slot reads it. The
- * hosts are the channels' and MAY's stems, on each graded ending, as `from` spells them. Undefined when no such ending
- * moves: the senses then say it.
+ * hosts are the channels' and MAY's stems, on each plain ending, as `from` spells them: the named one is no grade, but a
+ * wrong form that a row rejects (`theyonazozon`) stays wrong only when it moves too. Undefined when no such ending moves:
+ * the senses then say it.
  */
 export function hostMoves(endings: ReadonlyMap<string, string>, senses: ReadonlyMap<string, string>, from: FormInventory): Map<string, string> | undefined {
-  const moved = [...endings].filter(([ending]) => endsOn(ending, SENSE_FORM_ENDINGS, from));
+  const moved = [...endings].filter(([ending]) => endsOn(ending, PLAIN_ENDINGS, from));
   if (moved.length === 0) return undefined;
   const stance = memberText("form.roleLetter", ROLE.stance);
   const hosts = new Map([...holderHostStems(from)].flatMap((stem) => moved.map(([was, now]) => [stance + stem + was, stem + now] as const)));

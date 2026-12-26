@@ -52,6 +52,11 @@ describe("code respell", () => {
     assert.deepEqual([respellWordAlone(written("theyom"), DEFAULT_INVENTORY, endings), respellWordAlone(written("theyomazozor"), DEFAULT_INVENTORY, endings)], ["theyol", "theyolazozor"].map((word) => written(word)));
     const senses = respellerInventory(traded(CLUES), tables.overlays.values());
     assert.equal(respellWordAlone(written("theyomazozor"), DEFAULT_INVENTORY, senses), written("theyolazozor"));
+    // Its role letter moves too, as a word built in codes has it.
+    const roles = traded(["form.roleLetter", "stance", "subject"], ENDINGS);
+    const holder = built(frontParts(ROLE.stance), part("root", "eyo"), endingPart(ENDING.abstract), part("root", "azozo"), endingPart(ENDING.resume));
+    const moved = `${memberText("form.roleLetter", "subject")}${written("theyolazozor").slice(memberText("form.roleLetter", "stance").length)}`;
+    assert.deepEqual([respellWordAlone(written("theyomazozor"), DEFAULT_INVENTORY, respellerInventory(roles, tables.overlays.values())), spellBuilt(holder, { ...tables, inventory: roles })], [moved, moved]);
   });
   it("spells a built holder's host as the sense form it is, and its anchor as its noun", () => {
     const word = built(frontParts(ROLE.stance), part("root", "eyo"), endingPart(ENDING.abstract), part("root", "azozo"), endingPart(ENDING.named));
