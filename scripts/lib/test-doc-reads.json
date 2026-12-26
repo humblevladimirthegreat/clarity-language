@@ -4925,11 +4925,12 @@
     "tracked": true
   },
   "scripts/runner-ui-process.test.ts": {
-    "hash": "fd62ba721cb1",
+    "hash": "6aeca100fc5c",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/backlog-story-edit.ts",
+      "scripts/lib/land-branch.ts",
       "scripts/lib/live-activity.ts",
       "scripts/lib/live-log.ts",
       "scripts/lib/live-stats.ts",
