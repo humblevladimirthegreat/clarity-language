@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { formsCorpus } from "../../src/forms/corpus.js";
 import { drillContext, drillSet } from "../../src/forms/drill.js";
 import { keepSolved } from "../../src/interpret/solve-clingo.js";
-import { childExecArgv } from "./engine-diff-shard.js";
+import { childExecArgv } from "./shares.js";
 import { drillOne, type SetOutcome, type SetWorker } from "./forms-drill-run.js";
 
 /**

@@ -18,7 +18,8 @@ import { morphGlossLine } from "../../src/parse/morph-gloss.js";
 import { markSaid, saidOf, type MeaningReading } from "../../src/realize/meaning.js";
 import type { Realized } from "../../src/realize/realize.js";
 import { realizeViews } from "../../src/round-trip/round-trip.js";
-import { dealShares, mergeShares, parseValue, realizeValue, textValue } from "./engine-diff-record.js";
+import { parseValue, realizeValue, textValue } from "./engine-diff-record.js";
+import { childExecArgv, dealShares, mergeShares } from "./shares.js";
 
 /** A throw's rejection id, or its class when it carries none. */
 function rejectionOf(error: unknown): string {
@@ -119,39 +120,6 @@ function ask(child: ChildProcess, job: ShardJob): Promise<string[]> {
     child.once("exit", onExit);
     child.send(job);
   });
-}
-
-/** Node's test-runner flags that take their value as the next argument when written without `=`. */
-const TEST_VALUE_FLAGS = new Set([
-  "--test-reporter",
-  "--test-reporter-destination",
-  "--test-name-pattern",
-  "--test-skip-pattern",
-  "--test-isolation",
-  "--test-concurrency",
-  "--test-timeout",
-  "--test-shard",
-  "--test-global-setup",
-  "--test-coverage-include",
-  "--test-coverage-exclude",
-  "--test-coverage-branches",
-  "--test-coverage-functions",
-  "--test-coverage-lines",
-]);
-
-/**
- * `execArgv` without node's test-runner flags. Inside `npm test` a shard's `execArgv` holds `--test` and its
- * reporters; a child forked with it runs as a test file, prints its own summary into the shard's output and
- * rewrites the shard's times log. The `tsx` loader flags stay.
- */
-export function childExecArgv(execArgv: readonly string[] = process.execArgv): string[] {
-  const kept: string[] = [];
-  for (let i = 0; i < execArgv.length; i++) {
-    const arg = execArgv[i]!;
-    if (!arg.startsWith("--test") && arg !== "--experimental-test-coverage") kept.push(arg);
-    else if (TEST_VALUE_FLAGS.has(arg)) i++;
-  }
-  return kept;
 }
 
 /** Forks `jobs` children of this file; they load the tables while the parent parses. */

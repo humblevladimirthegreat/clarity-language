@@ -10,12 +10,10 @@ import { replay } from "./lib/git-replay.ts";
 import { SCENES as GIT, writeRecordIn } from "./lib/git-scenes/engine-diff.ts";
 import {
   compact,
-  dealShares,
   diffRecords,
   differenceClass,
   fromSaved,
   inputsKey,
-  mergeShares,
   parseJobs,
   parseOnly,
   parseValue,
@@ -28,6 +26,7 @@ import {
   toSaved,
   type EngineRecords,
 } from "./lib/engine-diff-record.js";
+import { dealShares, mergeShares } from "./lib/shares.js";
 import { realizeItemOf, realizeOne } from "./lib/engine-diff-shard.js";
 import { flockFlags } from "./lib/heavy-lock-fake.ts";
 import { memberText } from "../src/forms/set-jobs.js";

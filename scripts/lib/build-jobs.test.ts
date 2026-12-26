@@ -38,6 +38,22 @@ describe("runBuildJobs", () => {
     assert.deepEqual(await done, ["lint a", "lint b", "test"], "results in run order");
   });
 
+  it("starts a job with an `after` once that job has ended, and refuses one that names no job above it", async () => {
+    const events: string[] = [];
+    let end = (): void => {};
+    const run = (job: { label: string }): Promise<string[]> => {
+      events.push(job.label);
+      return job.label === "first" ? new Promise((resolve) => (end = () => resolve(["first"]))) : Promise.resolve([job.label]);
+    };
+    const done = runBuildJobs([{ label: "first" }, { label: "second", after: "first" }, { label: "third" }], run);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(events, ["first", "third"]);
+    end();
+    assert.deepEqual(await done, ["first", "second", "third"], "results in the table's order");
+    assert.deepEqual(events, ["first", "third", "second"]);
+    await assert.rejects(runBuildJobs([{ label: "second", after: "first" }], run), /no job `first` stands above `second`/);
+  });
+
   it("runs the others alone when the test job is left out", async () => {
     const results = await runBuildJobs([{ label: "lint a" }], async (job) => [job.label]);
     assert.deepEqual(results, ["lint a"]);
