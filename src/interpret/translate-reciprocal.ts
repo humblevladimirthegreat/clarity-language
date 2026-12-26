@@ -1,6 +1,6 @@
 /**
  * Row 78, *each other* (collectives.md#reciprocal): root `ewu` on `/h/` after a joined subject of names, with no object
- * and no `bl-` word, is the act running between the members; the reader marks its detail `reciprocal` (read.ts
+ * and no `bl-` word, is the act running between the members; the reader marks its detail `reciprocal` (read-units.ts
  * `eachOtherRelations`).
  * - `-l` `hewul` is "strictly pairwise, every one of them does it to every other one": for each ordered pair A ≠ B of
  *   members, M is the clause with A as its subject and B as its object, without the word (`zazozon dalazun vayebel.`).

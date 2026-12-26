@@ -23,7 +23,7 @@
  * clause … is the holder's"), written by `memberRules` (translate-body.ts).
  */
 import { stemOf } from "./read-context.js";
-import { H_RELATION_KEYS } from "./read.js";
+import { H_RELATION_KEYS } from "./read-units.js";
 import { memberList, type ListTerm } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, plainView } from "./translate-helpers.js";
@@ -37,7 +37,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { memberSpelling, memberText } from "../forms/set-jobs.js";
 import { senseParts } from "../forms/word-codes.js";
 
-/** The keys of a same-role word's detail (`sameRoleKey`, read.ts). */
+/** The keys of a same-role word's detail (`sameRoleKey`, read-units.ts). */
 const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overlay:likeness:cite"]);
 
 

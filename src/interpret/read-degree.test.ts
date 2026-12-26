@@ -1,6 +1,6 @@
 /**
  * The reader on a degree word before a feeling word (feelings.md#feeling-strength: "right before the feeling word"). On
- * `/th/` the parse attaches it to the sake word's unit, and read.ts `frameDetails` keeps it as a `slot:nextDescriber` degree detail
+ * `/th/` the parse attaches it to the sake word's unit, and read-units.ts `frameDetails` keeps it as a `slot:nextDescriber` degree detail
  * of the sake frame, so nothing is left unread. On `/w/`, before `goyom`, read-terms.ts `modifier` puts it on the
  * feeling word's sake frame the same way, not on the stimulus: "before a `/w/` feeling word it grades the feeling".
  */

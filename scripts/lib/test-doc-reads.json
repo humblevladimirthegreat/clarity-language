@@ -8901,7 +8901,7 @@
     "tracked": true
   },
   "src/interpret/read-degree.test.ts": {
-    "hash": "d0862cd3cec3",
+    "hash": "7a9553464326",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -255,7 +255,7 @@ export const grammar = {
     },
     {
       // A degree word or a special number right before a restrictor grades it as it grades an adverb: the restrictor's
-      // claim stands, its occasion frame holding the degree detail (read.ts `frameDetails`, read-terms.ts `modifier`), and
+      // claim stands, its occasion frame holding the degree detail (read-units.ts `frameDetails`, read-terms.ts `modifier`), and
       // the restrictor reads bare. Any other `/w/` word before an `/h/` restrictor is `wNoHost`'s (mark-context.ts
       // `isOccasionBeforeH`); before a `/w/` restrictor it is an occasion word.
       id: "restrictor.degree",

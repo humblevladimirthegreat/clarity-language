@@ -346,7 +346,7 @@ export const grammar = {
     // ---- whose (`om` + `/b/`, social-ties.md) ----
     // The job `genitive` (hook-jobs.ts `hasGenitiveHost`): `om` + a `bl-` landmark right after a host (a noun phrase, a
     // recipient included, a hosted `/h/`, a predicate, a `/ɡ/` list, a writing span or an island). The reader
-    // takes the key from the unit's job (read.ts).
+    // takes the key from the unit's job (read-units.ts).
     {
       id: "hookJob.genitive",
       shape: "word",
