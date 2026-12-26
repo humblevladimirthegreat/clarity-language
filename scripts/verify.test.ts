@@ -250,7 +250,8 @@ describe("verify --wait", () => {
       holder.child.stdin?.end();
       const { code, out } = await waiting.done;
       assert.equal(code, 0);
-      assert.match(out, /^verify --wait: (BASELINE saved|no baseline saved|the saved baseline cannot be read).*\n {2}--wait waits for a baseline alone: a scoped check's/m);
+      // The baseline is this checkout's own, so the line may carry the warning for a package it was missing.
+      assert.match(out, /^verify --wait: (BASELINE saved|no baseline saved|the saved baseline cannot be read).*\n(?: {2}warning: missing from node_modules.*\n)? {2}--wait waits for a baseline alone: a scoped check's/m);
     } finally {
       holder.child.stdin?.end();
       await holder.done;

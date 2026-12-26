@@ -5612,7 +5612,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "12ce70ac32a3",
+    "hash": "a85edbd1cdca",
     "reads": [
       "package.json",
       "tsconfig.json"
