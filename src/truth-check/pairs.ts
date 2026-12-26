@@ -235,14 +235,36 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const ownAct = sort === "act" && !phrase.adverb && !phrase.words.includes(" w") && VERB_AND_ADVERBS.test(phrase.words) && HINGE.test(outer.rule.says) && "event" in ownTruth;
   const outerTruth = ownAct ? { all: ownTruth.event } : framedAfter(outer, gap, phrase, back?.truth ?? ownTruth);
   const outerCovers = (truth: Truth, deniesEach = false): Said => ({ truth: outerTruth, seats: { ...seats, ...(back ? { [OTHER[gap as "A"]]: filling(back.also) } : {}), [gap]: filling(truth, deniesEach) } });
-  // No page says whether *not yet* denies an *instead* as a whole or the phrase that takes the first one's place.
-  const notYet = phrase.hook && deniesAct(outer.rule.truth, "A");
+  // "When the sentence denies the act, or says *not yet*, it says so of B alone and leaves A open" (`hooks.md#instead-el`).
+  if (isOneSentence(outer.rule.says)) {
+    const [, second] = sort === "person" ? (["A", "B"] as const) : (["P", "Q"] as const);
+    if (replaces(inner) && phrase.words.includes(`{${second}}`) && deniesClaim(outer.rule.truth) && (sort === "person" || outer.row !== NOT_ROW)) {
+      return { said, readings: [{ truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats[second] } }], settled: true };
+    }
+    const people = gapsOf(outer.rule.says).includes("B");
+    if (replaces(outer) && sort === "act" && (people || gap === "Q") && deniesClaim(inner.rule.truth) && inner.row !== HOOK_ROW) {
+      return { said, readings: [{ truth: inner.rule.truth, seats: { ...innerSeats, A: seats[people ? "B" : "A"]! } }], settled: true };
+    }
+  }
+  // "Whatever the sentence says of that shared part, it says of each of the two" (`same-role-words.md#same-role-words`), so a
+  // word that denies the act says all it says of both. *Never* is about the times, and a denial after a second act is a list
+  // of its own, "finished first" (`in-clause-hooks.md#parallel-chains`).
+  const [pair, share, at] = phrase.sameRole ? [inner, outer, seats] as const : [outer, inner, innerSeats] as const;
+  if (pair.row === SAME_ROLE_ROW && ONE_WORD.test(pair.rule.says) && SHARED_ACT.test(share.rule.says) && deniesShared(share.rule.truth)) {
+    const people = gapsOf(pair.rule.says).includes("B");
+    const [first, second] = people ? (["A", "B"] as const) : (["P", "Q"] as const);
+    if (people || share.row !== NOT_ROW) {
+      // The act phrase with the word fills a gap of the pair's sentence: its own act is the one said there.
+      const seatOf = (name: Gap) => (share === outer ? innerSeats[name]! : name === gap ? innerSeats.P! : seats[name]!);
+      return { said, readings: [{ truth: { all: [share.rule.truth, renamed(share.rule.truth, first, second)] }, seats: { ...at, A: seats.A!, [first]: seatOf(first), [second]: seatOf(second) } }], settled: true };
+    }
+  }
   if (own?.adverb) {
     // The adverb comes after the inner act phrase, so the inner words come first, and each act they name may be what the adverb is about.
     const each = Object.fromEntries(gapsOf(phrase.words).filter(sortOf).map((name) => [name, { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats[name] }, hole: "A", deniesEach: false } satisfies Phrase]));
     const innerCovers: Said = { truth: inner.rule.truth, seats: { ...innerSeats, ...each, A: seats.A! } };
     // A stance "says how you stand toward the whole claim" (`verb-and-stance-joins.md#vp-clause-forms`), so what a list denies or closes is inside it.
-    if (!phrase.adverb && !notYet && VERB_AND_STANCE.test(own.words)) return { said, readings: [outerCovers(inner.rule.truth)], settled: true };
+    if (!phrase.adverb && VERB_AND_STANCE.test(own.words)) return { said, readings: [outerCovers(inner.rule.truth)], settled: true };
     return { said, readings: phrase.adverb ? [innerCovers] : [innerCovers, outerCovers(inner.rule.truth)], settled: true };
   }
   if (own && phrase.adverb && (VERB_AND_ADVERBS.test(own.words) || VERB_AND_STANCE.test(phrase.words))) {
@@ -260,10 +282,11 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const listed = place === "first" || (place === "only" && itemsOf(phrase, gap) > 1);
   const whole = outerCovers(listed || (outer.row === EXCEPT_ROW && sort === "person") ? bareOf(inner, sort) : inner.rule.truth);
   if (!own) {
-    const crossed = twoLists(outer, inner, seats, innerSeats);
-    // The page's lists are two of things. A list of acts takes the same *respectively*, but there "one clause holds several acts
-    // by one subject" (`verb-and-stance-joins.md#vp-clause-forms`), so each person doing each act is a reading too.
-    if (crossed) return { said, readings: [...crossed, whole], settled: true };
+    // Of a list of people and one of acts, "each of them does each act" (`verb-and-stance-joins.md#vp-clause-forms`), and
+    // whoever a closed one shuts out does none of the acts: "nobody else does any of them" (`joins.md#join-endings`).
+    if (!place && outer.row === AND_ROW && inner.row === AND_ROW) {
+      return { said, readings: [{ truth: outerTruth, seats: { ...seats, [gap]: { ...filling(inner.rule.truth, true), denied: bareOf(inner, sort) } } }], settled: true };
+    }
     // Beside *instead* a denial of who acts may be of each act, the one replaced and the one in its place, or of the
     // replacing: no page says which.
     if (twoDenials) return { said, readings: [outerCovers(inner.rule.truth)], settled: outer.row !== HOOK_ROW };
@@ -282,7 +305,7 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     const remark = [outer.rule.says, phrase.words].map((words) => words.includes(REMARK));
     // A stance is toward the whole claim, a denial or a closed list of the people included; *everyone* is before it in text order.
     if (isOneSentence(outer.rule.says) && !ordered.every(Boolean)) {
-      if (sort === "person" && !notYet && STANCE_CLAUSE.test(outer.rule.says)) return { said, readings: [whole], settled: true };
+      if (sort === "person" && STANCE_CLAUSE.test(outer.rule.says)) return { said, readings: [whole], settled: true };
       if (sort === "act" && VERB_AND_STANCE.test(phrase.words) && PEOPLE_AND_ACT.test(outer.rule.says)) return { said, readings: [whole], settled: false };
     }
     return { said, readings: [whole], settled: remark[0] || (sort === "act" && !remark[1] && (oneDenies || ordered.every(Boolean))) };
@@ -295,7 +318,9 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     const besides: Phrase = { truth: { all: [does(first), does(second)] }, seats: { ...innerSeats, [first]: innerSeats[second], [second]: seats[second] }, hole: HOLE[sort], deniesEach: false };
     return { said, readings: [{ truth: outer.rule.truth, seats: { ...seats, [first]: innerSeats[first], [second]: besides } }], settled: true };
   }
-  // No page says whether a hook that replaces a list replaces it as a whole or each of its items.
+  // "When A is an *and* list, B takes the place of every item in it" (`hooks.md#instead-el`); of another list no page says
+  // whether the hook replaces it as a whole or each of its items.
+  if (own.hook && inner.row === AND_ROW && itemsOf(phrase, gap)) return { said, readings: [outerCovers(bareOf(inner, sort), true)], settled: true };
   if (own.hook) return { said, readings: [whole, outerCovers(bareOf(inner, sort), true)], settled: true };
   // The outer join adds to "whichever you pick" of an inner list (`list-structure.md#fence-nesting`), so the inner list
   // closes itself alone; but a denied or closed list of one item is that item and no other (`joins.md#standalone-phrase`).
@@ -315,26 +340,18 @@ const isDenial = ({ row, rule: { truth } }: FiledRule): boolean => row === NOT_R
 /** Whether a truth denies that the person of a gap does an act. */
 const deniesAct = (truth: Truth, gap: Gap): boolean => ("all" in truth ? truth.all.some((part) => deniesAct(part, gap)) : "not" in truth && "does" in truth.not && truth.not.who === gap);
 
-/**
- * The truths of a clause with an *and*-list of two people and one of two acts: "Two *and*-lists in one clause do not say who
- * goes with what" (`list-structure.md#respectively`), so each of the four has a part and no pairing is claimed. What a
- * closed list of the two shuts out is kept as a second truth, since the page does not speak of it.
- */
-function twoLists(outer: FiledRule, inner: FiledRule, seats: Seats, innerSeats: Seats): Said[] | undefined {
-  const gaps = [...gapsOf(outer.rule.says), ...gapsOf(inner.rule.says)];
-  // A rule with a gap for each is no list of two people around the act phrase, or two acts around the person's.
-  const both = [outer, inner].some(({ rule }) => gapsOf(rule.says).includes("B") && gapsOf(rule.says).includes("Q"));
-  if (outer.row !== AND_ROW || inner.row !== AND_ROW || both || !gaps.includes("B") || !gaps.includes("Q")) return undefined;
-  const does = (who: "A" | "B" | "X", act: "P" | "Q" | "Y"): Truth => ({ does: act, who });
-  const parts: Truth[] = [{ some: [does("A", "P"), does("A", "Q")] }, { some: [does("B", "P"), does("B", "Q")] }, { some: [does("A", "P"), does("B", "P")] }, { some: [does("A", "Q"), does("B", "Q")] }];
-  const rests: Truth[] = [outer, inner].flatMap(({ rule }): Truth[] => {
-    if (withoutRest(rule.truth, "person")) return [{ every: "X", of: "people", but: ["A", "B"], holds: { all: [{ not: does("X", "P") }, { not: does("X", "Q") }] } }];
-    if (withoutRest(rule.truth, "act")) return [{ every: "Y", of: "acts", but: ["P", "Q"], holds: { all: [{ not: does("A", "Y") }, { not: does("B", "Y") }] } }];
-    return [];
-  });
-  const members = Object.fromEntries((["A", "B", "P", "Q"] as const).map((gap) => [gap, [seats[gap], innerSeats[gap]].find((at) => typeof at === "number")!]));
-  return [{ truth: { all: parts }, seats: members }, ...(rests.length ? [{ truth: { all: [...parts, ...rests] }, seats: members }] : [])];
-}
+/** Whether a rule's hook puts B in A's place (*instead*), so that A's part is denied. */
+const replaces = ({ row, rule: { says, truth } }: FiledRule): boolean => row === HOOK_ROW && / el /.test(says) && deniesAct(truth, "A");
+
+/** A sentence of one person and one act, or a list of two, with one word after it. */
+const SHARED_ACT = /^\{A\} \{P\}(?: \{Q\})? \S+\.$/;
+/** A sentence with one word beside its gaps. */
+const ONE_WORD = /^(?:\{\w\} )+[^\s{]+(?: \{\w\})+\.$/;
+/** Whether a word on the act denies it at the plain time, *almost* among them, which leaves *never* out. */
+const deniesShared = (truth: Truth): boolean => deniesAct("event" in truth ? { all: truth.event } : truth, "A");
+
+/** Whether a truth denies that A does the act, at the plain time or at any. */
+const deniesClaim = (truth: Truth): boolean => deniesAct(truth, "A") || ("every" in truth && truth.of === "times" && !truth.but && deniesAct(truth.holds, "A"));
 
 /** The words on a claim that say how it is known, and the one that starts an imagined scene. */
 const CHANNELS: ReadonlySet<string> = new Set(membersOf("overlay.evidential"));

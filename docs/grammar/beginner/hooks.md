@@ -29,7 +29,7 @@ Sections named by data:
 - #including: 1 grammar row cite (src/grammar/)
 - #rather-ol: 1 construction home, 5 grammar row cites (src/grammar/)
 - #rather: 1 word test quote (word-test-lists.ts)
-- #instead-el: 1 construction home, 9 grammar row cites (src/grammar/)
+- #instead-el: 1 construction home, 12 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 29 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
@@ -130,7 +130,7 @@ Use `ol` after you've said the word you want to fix. If you're still looking for
 
 ### Instead (`el`)
 <a id="instead"></a>
-<!-- Agent summary: `A el B` = *B instead of A*: A (left) is what you named or expected first, B (right) is what really belongs in that role; the reverse of the English order (`dedudal el dogudal` = coffee instead of tea). A and B can play any role, as long as it is the same one, even verbs (`zazozon veruvol el vowurol.` = Azozon walks instead of running). `ol` vs `el`: with `ol` B is the same thing, better worded; with `el` B is a different thing in A's place (`zazozon gadamul el guzemel.` = sleepy instead of tired). *On behalf of* is not `el`: nobody is replaced. -->
+<!-- Agent summary: `A el B` = *B instead of A*: A (left) is what you named or expected first, B (right) is what really belongs in that role; the reverse of the English order (`dedudal el dogudal` = coffee instead of tea). A and B can play any role, as long as it is the same one, even verbs (`zazozon veruvol el vowurol.` = Azozon walks instead of running). A an *and* list → B replaces every item of it (`zazozon zalazun zal el zahelan vowurol.` = Ahelan walks, and neither of the two does); a denial or *not yet* in the sentence is said of B alone and leaves A open (`zazozon el zalazun vowurol vul.` = Alazun doesn't walk; whether Azozon does is open). `ol` vs `el`: with `ol` B is the same thing, better worded; with `el` B is a different thing in A's place (`zazozon gadamul el guzemel.` = sleepy instead of tired). *On behalf of* is not `el`: nobody is replaced. -->
 
 For English *B instead of A*, use the same shape with the vowel `e`{data-form=form.vowelSeries.front}: `A el B`. A, on the left, is what you named or expected first, and B, on the right, is what really belongs in that role. That's the reverse of the English order, so say the replaced thing first. (cue: B replaces A)
 
@@ -147,6 +147,10 @@ A and B can play any role, as long as both play the same one. They can even be v
 > z-Azozon | v-run | instead | v-walk
 >
 > "Azozon walks instead of running."
+
+When A is an *and* list, B takes the place of every item in it: `zazozon zalazun zal el zahelan vowurol.` is *Ahelan walks instead of Azozon and Alazun*, and neither of those two walks.
+
+When the sentence denies the act, or says *not yet*, it says so of B alone and leaves A open: after `zazozon el zalazun vowurol vul.` (*Alazun, instead of Azozon, doesn't walk*), Azozon may walk or not.
 
 `el` and `ol` both give a second word for one role, so ask whether B is the same thing as A. With `ol` it is, and B is a better word for it. With `el`, B is a different thing in A's place:
 

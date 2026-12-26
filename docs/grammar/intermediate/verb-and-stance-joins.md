@@ -34,7 +34,7 @@ Page shape read by code:
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
-- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 41 grammar row cites (src/grammar/)
+- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 42 grammar row cites (src/grammar/)
 - #stance-joins: 3 construction homes, 32 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #stance-join-before-barl: 1 construction home, 3 grammar row cites (src/grammar/)
 - #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 32 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
@@ -130,6 +130,8 @@ English joins acts with *and* or *or*: *Azozon walks and runs*. Ageben joins the
 > z-Azozon | [v-walk | v-run | v-and]
 >
 > "Azozon walks and runs."
+
+When the subject is a list too, each of them does each act: `zazozon zalazun zal vowurol veruvol val.` is *Azozon and Alazun walk and run*, and both of them do both. To give each person an act of their own, use [*respectively*](list-structure.md#respectively).
 
 You can read every word in the table below in three parts. The first letter says what the word joins: `v`{data-form=form.roleLetter.verb} for verbs, `x`{data-form=form.roleLetter.joiner} for clauses, and `th`{data-form=form.roleLetter.stance} for stance words, which the next section teaches. The vowel and the ending mean what they mean on a phrase list. So `val` means the listed acts and no others, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*). The clause joins that end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, such as `xan` *and then*, are in [Sequence](/clause-sequence#sequence).
 

@@ -109,3 +109,22 @@ describe("*everyone* reaches each person (joins.md#everything-ua)", () => {
     assert.deepEqual((filled.fillers ?? []).map((f) => f.term.join()).sort(), ["zalazun", "zazozon"]);
   });
 });
+
+describe("a list of people beside a list of acts, and beside *instead*", () => {
+  it("shuts everyone else out of each act (joins.md#join-endings)", async () => {
+    assert.equal(await ask(["zazozon zal vowurol vozuyel vam."], "zalazun vowurol."), "no");
+    assert.equal(await ask(["zazozon zal vowurol vozuyel vam."], "zalazun vozuyel."), "no");
+  });
+  it("says that each person does each act (verb-and-stance-joins.md#vp-clause-forms), and of two lists of people and things nothing (list-structure.md#respectively)", async () => {
+    assert.equal(await ask(["zazozon zalazun zal vowurol vozuyel val."], "zalazun vozuyel."), "yes");
+    assert.equal(await ask(["zazozon zalazun zal dogozel dodozel dal vayebel."], "zazozon dogozel vayebel."), "unknown");
+  });
+  it("loses each person to *instead* (hooks.md#instead-el), which leaves open what *not yet* says nothing of", async () => {
+    assert.equal(await ask(["zazozon zalazun zal el zahelan vowurol."], "zazozon vowurol."), "no");
+    assert.equal(await ask(["zazozon zalazun zel el zahelan vowurol."], "zazozon vowurol."), "unknown");
+    assert.equal(await ask(["zazozon el zalazun vowurol thelom."], "zalazun vowurol."), "no");
+    assert.equal(await ask(["zazozon el zalazun vowurol thelom."], "zazozon vowurol."), "unknown");
+    // No row reads *not yet* over a list, in *instead*'s B too.
+    assert.equal(await ask(["zazozon el zalazun zam vowurol thelom."], "zalazun vowurol."), "unknown");
+  });
+});

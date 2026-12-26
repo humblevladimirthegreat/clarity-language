@@ -52,6 +52,40 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     assert.deepEqual(turned(tr("zazozon ewem zahelan vowurol.").program), []);
   });
 
+  it("says of each of the two what the sentence says of the shared part, a denial and *not yet* too (same-role-words.md#same-role-words)", async () => {
+    const each = async (texts: string[], ...asked: string[]) => { const got: string[] = []; for (const q of asked) got.push(await ask(texts, q)); return got; };
+    const walk = ["zazozon vowurol.", "zalazun vowurol."];
+    // *Almost* fell short for both, and so did what has not come yet, has stopped or is denied, wherever the word is said.
+    for (const word of ["hruwul", "thelom", "huvum", "vul"]) assert.deepEqual(await each([`zazozon abam zalazun vowurol ${word}.`], ...walk), ["no", "no"], word);
+    assert.deepEqual(await each(["zazozon abam zalazun thelom vowurol."], ...walk, "zalazun vowurol thelom.", "zahelan vowurol."), ["no", "no", "yes", "unknown"]);
+    assert.deepEqual(await each(["zazozon ewem zalazun vowurol vul."], ...walk), ["no", "no"]);
+    assert.deepEqual(await each(["zazozon vowurol abam vozuyel thelom."], "zazozon vowurol.", "zazozon vozuyel."), ["no", "no"]);
+    // A new noun, a chain, a denied object, and two roles.
+    assert.match(tr("zodozel abam zogozel vowurol thelom.").program, /^holds\(neg\(owuro\(z\(nm\("t:0\.0",z2\)\)\)\)\) :- /m);
+    assert.deepEqual(await each(["zazozon abam zalazun abam zahelan vowurol thelom."], ...walk, "zahelan vowurol."), ["no", "no", "no"]);
+    assert.deepEqual(await each(["zazozon abam zalazun dogozel dul vayebel."], "zazozon dogozel vayebel.", "zalazun dogozel vayebel."), ["no", "no"]);
+    assert.deepEqual(await each(["zazozon abam zalazun vowurol abam vozuyel thelom."], "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."), ["no", "no", "no"]);
+    // *Never* is about the times (restrictors.md#only-when-never-hal), and *not both* denies neither act.
+    assert.deepEqual(await each(["zazozon abam zalazun vowurol hal."], ...walk), ["unknown", "unknown"]);
+    assert.deepEqual(await each(["zazozon abam zalazun vowurol vozuyel val vul."], ...walk), ["unknown", "unknown"]);
+  });
+
+  it("denies each of the two wherever the denied claim holds: in a view, as an outcome, and in a clause of its own", async () => {
+    const walk = "zazozon abam zalazun vowurol vul";
+    for (const asked of ["zazozon vowurol.", "zalazun vowurol."]) {
+      assert.equal(await ask([`${walk} thohem blarl zahelan vozuyel.`], asked), "unknown");
+      assert.equal(await ask([`${walk} thohem blarl zahelan vozuyel.`, "zahelan vozuyel."], asked), "no");
+      assert.equal(await ask([`${walk} thahum blarl zahelan vozuyel.`], asked), "no");
+      assert.equal(await ask([`zahelan vozuyel herom blarl ${walk}.`], asked), "no");
+      assert.equal(await ask([`zuwen varn ${walk}.`], asked), "no");
+      assert.equal(await ask([`zahelan vozuyel xan ${walk}.`], asked), "no");
+    }
+    assert.equal(await ask(["zazozon abam zahelan theyomalazun vowurol vul."], "zahelan theyomalazun vowurol."), "no");
+    assert.equal(await ask(["zazozon abam zahelan theyomalazun vowurol vul."], "zahelan vowurol."), "unknown");
+    // What has stopped was so in the earlier turn, so the two do not clash.
+    assert.equal(await ask(["zalazun vowurol.", "zazozon abam zalazun vowurol huvum."], "zalazun vowurol."), "no");
+  });
+
   it("a shared adjective with *never* or *always* on it is left, as it is on one name (restrictors.md#on-the-following-adjective-w)", async () => {
     assert.equal(await ask(["zazozon zalazun zal gonumul."], "zazozon gonumul."), "yes");
     for (const word of ["wal", "wual"]) {

@@ -468,7 +468,7 @@ When the thing in front stays put, as a house does, use the direction word `hazu
 ### Matched lists and last resorts {#matched-lists}
 <!-- Agent summary: two *and*-lists in one clause do not say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before a list's join word: first item with first, second with second (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.`); the same shape works on adjectives and on verbs. *As a last resort* = the occasion + `huol` (`herulal huol`). -->
 
-Two *and*-lists in one clause don't say who goes with what. *Respectively* pairs them: the first item goes with the first, the second with the second. In Ageben that word is `wubam`, right before a list's join word.
+Two *and*-lists of people or things in one clause don't say who goes with what. *Respectively* pairs them: the first item goes with the first, the second with the second. In Ageben that word is `wubam`, right before a list's join word.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|

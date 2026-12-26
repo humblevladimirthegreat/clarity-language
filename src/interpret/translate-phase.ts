@@ -20,9 +20,10 @@ import { PHASE_KEYS, over, ownChannel, str } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { ruleText, rowRules } from "./translate-rows.js";
-import type { Frames, PhaseName, Why, Wrap } from "./translate-types.js";
+import type { Ctx, Frames, Literal, PhaseName, Why, Wrap } from "./translate-types.js";
 import type { Head, Translator } from "./translate.js";
 import type { Detail, Frame, Reading } from "./types.js";
+import { phraseHookOf } from "./value.js";
 
 export type PhaseWrap = Extract<Wrap, { kind: "phase" }>;
 
@@ -54,7 +55,9 @@ export function phaseOf(tr: Translator, reading: Reading, frames: Frames): Phase
   if (reading.links.some((l) => l.kind === "carriedFrame" && l.key !== "carry:channel")) return bad;
   const claim = reading.claim;
   if (verbAbility(claim) || predicateAbility(claim)) return bad;
-  if ([claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate].some((t) => t?.kind === "list")) return bad;
+  // The phrase *instead* puts in a role's place is the one the word is about (hooks.md#instead-el), a list no less.
+  const inPlace = claim.details.flatMap((d) => (phraseHookOf(d) === "instead" ? [d.hosted] : []));
+  if ([claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate, ...inPlace].some((t) => t?.kind === "list")) return bad;
   tr.use(f);
   return { kind: "phase", name };
 }
@@ -75,7 +78,7 @@ export const impliedStage = (tr: Translator, reading: Reading, stage: PhaseName)
 const STAGED = new WeakMap<Translator, { still: boolean; stopped: { id: string; act: string }[] }>();
 
 /** Record a phase word's stage over the claim `h`, for {@link stageSection}. `id` is the reading's as the program writes it. */
-export function noteStage(tr: Translator, reading: Reading, stage: PhaseName, h: Head, id: string): void {
+function noteStage(tr: Translator, reading: Reading, stage: PhaseName, h: Head, id: string): void {
   const noted = STAGED.get(tr) ?? { still: false, stopped: [] };
   if (stage === "still") noted.still = true;
   // A question's *no longer* is about the time the log's claims are, so it lapses none.
@@ -83,6 +86,14 @@ export function noteStage(tr: Translator, reading: Reading, stage: PhaseName, h:
   // *Never* covers a narrower claim that has stopped too, which `fits` gives for a claim.
   if (stage === "nolonger") poolClaim(tr, reading, h.text, h.claim, 1);
   STAGED.set(tr, noted);
+}
+
+/** Row 72: the reading's phase word, where it has one and no wrap, writes its stage beside the claim or the denial `h`. */
+export function stageRows(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, h: Head, body: Literal[]): void {
+  const stage = frames.phase && !ctx.wrap ? stageOf(frames.phase) : undefined;
+  if (!stage) return;
+  if (!impliedStage(tr, reading, stage)) tr.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
+  noteStage(tr, reading, stage, h, ctx.id);
 }
 
 /** Whether the program holds the rules by which an earlier turn's claim lapses, `lapsed(P)` ({@link stageSection}). */
