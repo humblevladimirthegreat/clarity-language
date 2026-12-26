@@ -50,8 +50,28 @@ export type BuildJob = {
   parts?: readonly string[];
   /** The label of a job above it in the table that it waits for, so the two do not hold their memory at once. */
   after?: string;
+  /**
+   * The job's sentence parser starts from the saved lookahead cache (docs/meta/parser-pipeline.md#lookahead-cache), in
+   * the processes it forks too: {@link seededJob} starts it with {@link SEED_PRELOAD} and leaves the file out of its key.
+   * For a `tsx` job whose user CPU the file cuts by 10% or more, since loading the file costs time too. Never for a job
+   * that reads the parser's ALL(*) ambiguity reports, which a seeded parser skips; a test holds the table to that.
+   */
+  seeds?: true;
   cache: JobCache;
 };
+
+/** The module a job with {@link BuildJob.seeds} is started with, from the repo root. */
+export const SEED_PRELOAD = "scripts/lib/lookahead-seed.ts";
+
+/** The lookahead cache's file, which changes no job's result. */
+const LOOKAHEAD_FILE = tmpRel("cache", "lookahead.json");
+
+/** A row of the table as every reader of {@link BUILD_JOBS} sees it: one that `seeds` with the preload and the file among its caches. */
+export function seededJob(job: BuildJob): BuildJob {
+  if (!job.seeds) return job;
+  invariant(job.command === "tsx" && "entry" in job.cache, () => `build job \`${job.label}\`: only a cached job tsx runs can take \`seeds\``);
+  return { ...job, args: [`--import=./${SEED_PRELOAD}`, ...job.args], cache: { ...job.cache, caches: [...(job.cache.caches ?? []), LOOKAHEAD_FILE] } };
+}
 
 /** A job as `npm run verify` starts it itself, outside the build: `cmd` is a path from the repo root, or a command on the PATH. */
 export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Record<string, string> };
@@ -128,8 +148,7 @@ export function commandLine(job: BuildJob): string {
 const tsx = (script: string, ...args: string[]): Pick<BuildJob, "command" | "args"> => ({ command: "tsx", args: [script, ...args] });
 const cached = (entry: string, more: Omit<Extract<JobCache, { entry: string }>, "entry"> = {}): JobCache => ({ entry, ...more });
 
-/** `npm run verify -- --changed` runs each of these too, unless `NOT_SCOPED` (scripts/lib/changed-scope.ts) names it with a reason. */
-export const BUILD_JOBS: readonly BuildJob[] = [
+const TABLE: readonly BuildJob[] = [
   // Four test shards, packed by recorded file times (about 7.5 GB at their peak under the shards' heap cap, scripts/test.mjs;
   // about 80 s), run alone after every other job
   // (runBuildJobs): the heavy lock keeps scoped checks out while the build runs.
@@ -152,7 +171,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "lint workarounds", ...tsx("scripts/lint-workarounds.ts"), cache: cached("scripts/lint-workarounds.ts") },
   { label: "lint cli entries", ...tsx("scripts/lint-cli-entries.ts"), cache: cached("scripts/lint-cli-entries.ts") },
   { label: "lint prose style", ...tsx("scripts/lint-prose-style.ts"), cache: cached("scripts/lint-prose-style.ts") },
-  { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), cache: cached("scripts/lint-agent-summaries.ts", { caches: ["tmp/cache/lookahead.json"] }) },
+  { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), seeds: true, cache: cached("scripts/lint-agent-summaries.ts") },
   { label: "lint cheat sheets", ...tsx("scripts/lint-cheat-sheets.ts"), cache: cached("scripts/lint-cheat-sheets.ts") },
   { label: "lint table sources", ...tsx("scripts/lint-table-sources.ts"), cache: cached("scripts/lint-table-sources.ts") },
   { label: "lint claritish editor", ...tsx("scripts/lint-claritish-editor.ts"), cache: cached("scripts/lint-claritish-editor.ts") },
@@ -166,7 +185,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
   // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
   // malformed line or an unknown target).
-  { label: "grammar rows", ...tsx("scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"), cache: cached("scripts/grammar-rows.ts", { caches: ["tmp/cache/lookahead.json"] }) },
+  { label: "grammar rows", ...tsx("scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"), seeds: true, cache: cached("scripts/grammar-rows.ts") },
   // The generated list of grammar-exceptions.md from the rows' exception fields (check mode: fails when stale).
   { label: "grammar exceptions", ...tsx("scripts/grammar-exceptions.ts", "--check"), cache: cached("scripts/grammar-exceptions.ts") },
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
@@ -175,7 +194,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"] }) },
   // The claims the solver answers, which take minutes when the solver changed: only a full build and verify --since run it.
   { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"] }) },
-  { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json", "tmp/cache/lookahead.json"] }) },
+  { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), seeds: true, cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
   // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
   // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to
   // prose does not run it. Only a full build and verify --since run it. Four processes, each with a parser of its own,
@@ -195,11 +214,14 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // .venv/bin/python packages the decks and runs the Anki import check: its scripts and the anki and genanki pins.
   {
     label: "flashcards",
-    command: "npm",
-    args: ["run", "-s", "flashcards"],
+    ...tsx("scripts/flashcards.ts"),
+    seeds: true,
     cache: cached("scripts/flashcards.ts", {
       outputs: ["tmp/out/flashcards/"],
       spawns: { ".venv/bin/python": ["scripts/flashcards-package.py", "scripts/flashcards-check.py", "requirements.txt", "requirements-publish.txt"] },
     }),
   },
 ];
+
+/** `npm run verify -- --changed` runs each of these too, unless `NOT_SCOPED` (scripts/lib/changed-scope.ts) names it with a reason. */
+export const BUILD_JOBS: readonly BuildJob[] = TABLE.map(seededJob);

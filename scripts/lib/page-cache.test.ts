@@ -51,6 +51,16 @@ describe("page cache", () => {
     writeFileSync(join(root, "extra.txt"), "y");
     assert.equal(misses({ "s.md": "a", "t.md": "a" }, reading), 2);
   });
+
+  it("keeps its pages when only the lookahead file a seeded parser read is new", () => {
+    const lookahead = join(root, "tmp", "cache", "lookahead.json");
+    mkdirSync(join(lookahead, ".."), { recursive: true });
+    writeFileSync(lookahead, "one");
+    const seeding = (text: string) => (readFileSync(lookahead, "utf8"), text);
+    assert.equal(misses({ "u.md": "a" }, seeding), 1);
+    writeFileSync(lookahead, "two");
+    assert.equal(misses({ "u.md": "a" }, seeding), 0);
+  });
 });
 
 describe("closureCode", () => {

@@ -120,13 +120,16 @@ describe("LINT_JOBS", () => {
     for (const { label, cmd, args } of LINT_JOBS) {
       const job = BUILD_JOBS.find((j) => j.label === label);
       if (job) assert.deepEqual([cmd.replace("node_modules/.bin/", ""), args], [job.command, job.args], label);
-      const script = args.find((arg) => /\.(?:ts|mjs)$/.test(arg));
+      const script = args.find((arg) => !arg.startsWith("--") && /\.(?:ts|mjs)$/.test(arg));
       if (script) assert.ok(existsSync(join(repo, script)), script);
     }
   });
 });
 
 describe("scopedJobs", () => {
+  /** The arguments the build starts `lint ageben` with, the preload that seeds its parser included. */
+  const agebenArgs = BUILD_JOBS.find((job) => job.label === "lint ageben")!.args;
+
   it("runs only the lints when nothing is scoped", () => {
     assert.deepEqual(
       scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label),
@@ -137,7 +140,7 @@ describe("scopedJobs", () => {
   it("adds lint ageben on the pages, then one-shard tests on the files", () => {
     const jobs = scopedJobs(full({ pages: ["docs/grammar/a.md"], tests: ["src/a.test.ts"], corpus: false }));
     const [ageben, test] = jobs.slice(-2);
-    assert.deepEqual(ageben!.args, ["scripts/lint-ageben-docs.ts", "docs/grammar/a.md"]);
+    assert.deepEqual(ageben!.args, [...agebenArgs, "docs/grammar/a.md"]);
     assert.equal(ageben!.env?.["INIT_CWD"], "", "the repo-relative pages resolve against the job's cwd");
     assert.equal(test!.label, "test");
     assert.deepEqual(test!.args, ["test", "--silent", "--", "src/a.test.ts"]);
@@ -155,7 +158,7 @@ describe("scopedJobs", () => {
   it("runs lint ageben with no page arguments for a checkpoint change, even with no pages", () => {
     for (const pages of [["docs/grammar/a.md"], []]) {
       const ageben = scopedJobs(full({ pages, tests: [], corpus: true })).find((j) => j.label === "lint ageben");
-      assert.deepEqual(ageben?.args, ["scripts/lint-ageben-docs.ts"]);
+      assert.deepEqual(ageben?.args, agebenArgs);
     }
   });
 

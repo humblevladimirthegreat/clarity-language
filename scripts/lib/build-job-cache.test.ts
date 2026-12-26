@@ -6,7 +6,7 @@ import { after, beforeEach, describe, it } from "node:test";
 
 import { sourceHash } from "./doc-reads.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { BUILD_JOBS, commandLine, splitParts, type BuildJob } from "./build-jobs.ts";
+import { BUILD_JOBS, commandLine, SEED_PRELOAD, seededJob, splitParts, type BuildJob } from "./build-jobs.ts";
 import { exampleView } from "./example-view.ts";
 import { planJobs, READS_FILE, recordedReason, savePartResults, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
 import { blobHash } from "./test-cache.ts";
@@ -111,6 +111,31 @@ describe("the build job cache", () => {
     assert.deepEqual(build(), ["lint words", "publish"]);
     write("src/unread.ts", "export const unread = 2;\n");
     assert.deepEqual(build(), ["lint words", "publish"], "a file no job imports or reads changes no key");
+  });
+
+  it("skips a job that seeds when only the lookahead file is new, and runs it when the preload changes", () => {
+    const seeded = seededJob({ ...LINT, seeds: true });
+    const LOOKAHEAD = "tmp/cache/lookahead.json";
+    const skips = (job: BuildJob): boolean => {
+      const plan = planJobs(root, true, [job], fakeGit);
+      if ("error" in plan) throw new Error(plan.error);
+      assert.ok("key" in plan.keys.get(job.label)!);
+      saveResults(root, plan, new Map([[job.label, plan.skip.has(job.label) ? "skipped" : "passed"]]));
+      return plan.skip.has(job.label);
+    };
+    write(SEED_PRELOAD, "export {};\n");
+    for (const [job, skipped] of [[seeded, true], [LINT, false]] as const) {
+      write(LOOKAHEAD, "one\n");
+      writeRecords({ [job.label]: record(job, { tmp: [LOOKAHEAD] }) });
+      skips(job);
+      assert.equal(skips(job), true, "nothing changed");
+      write(LOOKAHEAD, "two\n");
+      assert.equal(skips(job), skipped, job.seeds ? "a job that seeds" : "a job without the field");
+    }
+    writeRecords({ [seeded.label]: record(seeded, { tmp: [LOOKAHEAD] }) });
+    skips(seeded);
+    write(SEED_PRELOAD, "export const changed = 1;\n");
+    assert.equal(skips(seeded), false);
   });
 
   it("runs a job again when a file its record lists changes", () => {
