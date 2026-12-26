@@ -41,6 +41,15 @@ const LINES: [string, string][] = [
   ["zual godozel gelazem om blazozon vowurol.", "[z-everything | g-dog | g-big | [used-by | bl-Azozon]] | v-walk"],
   ["zazozon vayebel dodozel dogozel dal gamahum gelazem.", "z-Azozon | v-see | [d-dog | d-cat | d-and | g-challenge | g-big]"],
   ["zodozel zogozel zal gamahum gelazem gubulel.", "[z-dog | z-cat | z-and | g-challenge | g-big] | g-black"],
+  // an adjective in a list that fills a hosted `/b/`, or in a hook's landmark list, stays on the item before it
+  ["zalazun hedam bledavol gelazem blezahol bal vehohel.", "z-Alazun | [h-between | [[bl-train | g-big] | bl-station | b-and]] | v-sit"],
+  ["zalazun hedam bledavol blezahol welazem gelazem bal vehohel.", "z-Alazun | [h-between | [bl-train | [bl-station | [w-very | g-big]] | b-and]] | v-sit"],
+  ["zalazun hedam bledavol blezahol gelazem blazozon blahelan bal vehohel.", "z-Alazun | [h-between | [bl-train | [bl-station | g-big] | bl-Azozon | bl-Ahelan | b-and]] | v-sit"],
+  ["zazozon vowurol al blodozel gelazem blogozel bal.", "z-Azozon | v-walk | [in | [[bl-dog | g-big] | bl-cat | b-and]]"],
+  ["glewem blodozel gelazem blogozel bal zazozon vowurol.", "[[gl-like | [[bl-dog | g-big] | bl-cat | b-and]] | z-Azozon] | v-walk"],
+  // two or more `bl-` words after it are its own list, and so is any after a relation word
+  ["zazozon vowurol hewem blodozel gegunum blazozon blahelan bal.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-ownership | [bl-Azozon | bl-Ahelan | b-and]]]]"],
+  ["zalazun vehohel hedam bledavol gewem blazozon bal.", "z-Alazun | v-sit | [h-between | [bl-train | [g-like | [bl-Azozon | b-and]]]]"],
   // a `/w/` word on a hinge grades the hinge
   ["zahelan vudurul wuhuram thahum blerulal.", "z-Ahelan | v-departure | [[w-completely | th-because] | bl-rain]"],
   // keeps a lone listed citation the root's own word

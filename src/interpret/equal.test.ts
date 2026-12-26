@@ -45,6 +45,9 @@ describe("sameReadings: the practice-item cases", () => {
       // A pointer that names an unsaid part keeps the part, so it is neither another part's pointer nor the event
       // (pronouns.md#whoever-it-was); so does a content pointer with no word to read, and a state pointer, which is
       // not the participant (role-parts.md#content-of-the-event). The event pointer is the event noun resumed.
+      // A list that fills a relation word's `/b/` compares by its members, in order, each with its own adjectives.
+      ["zazozon hewem blodozel blogozel bal vowurol.", "zazozon hewem blodozel blazozon bal vowurol.", "different"],
+      ["zazozon hewem blodozel gelazem blogozel bal vowurol.", "zazozon hewem blodozel blogozel gelazem bal vowurol.", "different"],
       ["vayebel. zwuzur veruvol.", "vayebel. zwudur veruvol.", "different"],
       ["dugedel vayebel. zwuzur veruvol.", "dugedel vayebel. zayeber veruvol.", "different"],
       ["zazozon vowurol. zahelan dwuher vayebel.", "zazozon vowurol. zahelan dwuwer vayebel.", "different"],

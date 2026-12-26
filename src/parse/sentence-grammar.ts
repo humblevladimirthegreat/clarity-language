@@ -173,6 +173,7 @@ export class AgebenSentenceParser extends CstParser {
   public gSharedClosed!: ParserRule;
   public gListItem!: ParserRule;
   public gRespItem!: ParserRule;
+  public gOnItem!: ParserRule;
   public glPackageZ!: ParserRule;
   public glPackageD!: ParserRule;
   public glPackageB!: ParserRule;

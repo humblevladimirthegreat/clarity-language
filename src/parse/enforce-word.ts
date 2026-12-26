@@ -12,8 +12,9 @@ import { rolePronounRoots } from "./resolve.js";
 import { degreeJob } from "../forms/word-reads.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
+import { hostedListCloses } from "./mark-context.js";
 import { unlessRejected } from "./try-parse.js";
-import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
+import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, GOnItem } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 
@@ -227,7 +228,7 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
       if (!word.bl) throw new ConstructionError("blListItem", word.raw);
       continue;
     }
-    if (list && !isAny(token, [W, GPlain])) list = false;
+    if (list && !isAny(token, [W, GPlain, GOnItem])) list = false;
     if (word.bl && before) enforceAfterRow("hookedJoinClause", { word: before, after: word }, tables);
     // A hook's landmark list: `/b/` words, then a `/b/` join, after the first `bl-` member.
     if (word.bl && before && hostsLandmark(before)) {
@@ -260,13 +261,6 @@ function enforceUnitAmountHost(tokens: IToken[], at: number): void {
 /** A hook, or the likeness `/w/` word (`wewem`), takes its landmark as a `bl-` word (hooks.md#extra-noun). */
 function hostsLandmark(word: LexWord): boolean {
   return word.family.kind === "hook" || (word.pos === ROLE.nextDescriber && word.overlay?.kind === "likeness");
-}
-
-/** `/b/` words and written spans from `from` ({@link isBItemToken}), then a `/b/` join. */
-function hostedListCloses(tokens: IToken[], from: number): boolean {
-  let at = from;
-  while (isBItemToken(tokens[at])) at += 1;
-  return tokens[at]?.tokenType === JoinB;
 }
 
 function tokenWord(token: IToken | undefined): LexWord | undefined {

@@ -12,6 +12,7 @@ import {
   GAdj,
   GInList,
   GInRespList,
+  GOnItem,
   H,
   HostedB,
   HostedBNoun,
@@ -90,7 +91,7 @@ import { degreeJob } from "../forms/word-reads.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
-import type { LexWord, NumberMarker, Series } from "./types.js";
+import type { LexWord, NumberMarker, Series, XFamily } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs } from "./sentence-shapes.js";
 import type { NpLevel } from "./types.js";
@@ -176,7 +177,7 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     const payload = tok.payload as LexWord | undefined;
     const number = payload?.family?.kind === "number";
     const landmarkAdj = bound && tokenIs(tok, GPlain);
-    if (!(isStanceWord(tok) || tokenIs(tok, W, B, HostedB, JoinB, Odo, HostedOdo, LateOdo, Amount) || (tokenIs(tok, G) && number) || landmarkAdj)) return undefined;
+    if (!(isStanceWord(tok) || tokenIs(tok, W, B, HostedB, JoinB, GOnItem, Odo, HostedOdo, LateOdo, Amount) || (tokenIs(tok, G) && number) || landmarkAdj)) return undefined;
     if (tokenIs(tok, HostedB)) bound = true;
   }
   return undefined;
@@ -274,12 +275,44 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
 /** Past a host's hosted `/b/` (the list that fills it) and its amount, from `next`. */
 function skipHosted(tokens: IToken[], next: number): number {
   if (tokens[next]?.tokenType === HostedBJoined) {
-    next += 1;
-    while (isBItemToken(tokens[next])) next += 1;
+    next = skipHostedItems(tokens, next + 1);
     if (tokens[next]?.tokenType === JoinB) next += 1;
   } else if (tokens[next] && tokenIs(tokens[next]!, HostedB)) next += 1;
   if (tokens[next]?.tokenType === Amount) next += 1;
   return next;
+}
+
+/** Past the later items of a list that fills a hosted `/b/`, each with its own adjectives, from `next` to its join. */
+function skipHostedItems(tokens: IToken[], next: number): number {
+  for (;;) {
+    const past = skipItemAdjs(tokens, isBItemToken(tokens[next]) ? next + 1 : next);
+    if (past === next) return next;
+    next = past;
+  }
+}
+
+/** Past the adjectives on one item of such a list, each with the `/w/` words that grade it, from `next`. */
+function skipItemAdjs(tokens: IToken[], next: number): number {
+  for (;;) {
+    const adj = skipW(tokens, next);
+    if (!tokens[adj] || !isItemAdj(tokens[adj]!)) return next;
+    next = adj + 1;
+  }
+}
+
+/** The constructions of an `x` word whose form names a relation or a role, so the word has a `/b/` of its own. */
+const RELATION_X: ReadonlySet<XFamily> = new Set(["role", "pointer", "lateral", "holder", "sake"]);
+
+/**
+ * A plain adjective that may stay on its item in a list that fills a hosted `/b/`: one whose form names no relation.
+ * An overlay (`gewem`), a join relation (`gan`), a number or a role word always takes the `bl-` word after it. An ordinary root
+ * never shows whether it names a relation (clause.md#role-letters), so the list's join decides ({@link joinClosesAhead}).
+ */
+function isItemAdj(token: IToken): boolean {
+  if (token.tokenType === GOnItem) return true;
+  const word = token.payload as LexWord | undefined;
+  if (!tokenIs(token, GPlain) || !word?.family || word.overlay) return false;
+  return word.family.kind === "content" || (word.family.kind === "x" && !RELATION_X.has(word.family.xFamily));
 }
 
 /** Past a run of `/w/` words, each as-of or likeness one with its `/b/`, from `next`. */
@@ -445,11 +478,7 @@ function glTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   if (!tokenIs(tokens[at]!, GGl)) return undefined;
   let next = at + 1;
   while (tokens[next] && tokenIs(tokens[next]!, W, GPlain, GGl, HostedB, Amount)) {
-    const joined = tokens[next]!.tokenType === HostedBJoined;
-    next += 1;
-    if (!joined) continue;
-    while (isBItemToken(tokens[next])) next += 1;
-    if (tokens[next]?.tokenType === JoinB) next += 1;
+    next = tokens[next]!.tokenType === HostedBJoined ? skipHosted(tokens, next) : next + 1;
   }
   const head = tokens[next];
   const target = (head && GL_TARGET_HEADS.find(([, types]) => tokenIs(head, ...types))?.[0]) ?? "Other";
@@ -473,6 +502,7 @@ const W_TARGET_HEADS: [WTarget, TokenType[]][] = [
   ["GAdj", [GAdj]],
   ["GInList", [GInList]],
   ["GInRespList", [GInRespList]],
+  ["GOnItem", [GOnItem]],
   ["GlZ", [GGlBefore.Z]],
   ["GlD", [GGlBefore.D]],
   ["GlB", [GGlBefore.B]],
@@ -555,6 +585,9 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   if (tokenIs(token, Hook)) return hostsAhead(token, after, inventory) ? HookHosting : undefined;
   const host = before.at(-1);
   if (!host) return undefined;
+  if (tokenIs(token, G) && isItemAdj(token) && hostedListStart(before, before.length - 1) >= 0 && hostedListCloses(after, 0)) return GOnItem;
+  // The word after an item's adjective is the list's next item, or a number that nothing here counts.
+  if (host.tokenType === GOnItem || (tokenIs(host, GPlain) && isHookListItem(token, before, after))) return undefined;
   if (isStanceWord(token) && isZoneHook(host)) return HZone;
   if (host.tokenType === HZone && isHolderWord(host) && isIntentionStance(token)) return HZoneHeld;
   if (tokenIs(token, H) && isRankNounJoin(before[skipWBack(before, before.length - 1)], inventory)) return HScale;
@@ -627,15 +660,47 @@ function hostsAhead(hook: IToken, after: IToken[], inventory: FormInventory): bo
   return isZoneHook(hook) && isStanceWord(next);
 }
 
+/** Whether a token is a `bl-` word that may be a list's item. */
+function isBlItem(token: IToken | undefined): boolean {
+  return isBItemToken(token) && !!(token!.payload as LexWord | undefined)?.bl;
+}
+
 /**
  * A list that takes the hosted `/b/` before it as its first item (joins.md#right-close): shown by a second `bl-` word
  * right after it, or by `/b/` words and then a `/b/` join. A written span is such a word ({@link isBItemToken}).
+ * An adjective on that first item leaves it a list when one `bl-` word stands between the adjective and the join
+ * (`bledavol gelazem blezahol bal`), since that word as the adjective's own `/b/` would leave the join one item. With two or
+ * more there, they are the adjective's own list (`blodozel gegunum blazozon blahelan bal`).
  */
 function joinClosesAhead(after: IToken[]): boolean {
-  if (isBItemToken(after[0]) && (after[0]!.payload as LexWord | undefined)?.bl) return true;
+  if (isBlItem(after[0])) return true;
   let i = 0;
   while (isBItemToken(after[i])) i += 1;
-  return after[i]?.tokenType === JoinB;
+  if (after[i]?.tokenType === JoinB) return true;
+  const second = skipItemAdjs(after, 0);
+  return second > 0 && isBlItem(after[second]) && after[skipItemAdjs(after, second + 1)]?.tokenType === JoinB;
+}
+
+/** Whether `/b/` items, each with its own adjectives, and then a `/b/` join start at `from`. */
+export function hostedListCloses(tokens: IToken[], from: number): boolean {
+  return tokens[skipHostedItems(tokens, from)]?.tokenType === JoinB;
+}
+
+/**
+ * Whether a `bl-` word after an adjective is the next item of a hook's landmark list (`al blodozel gelazem blogozel bal`,
+ * clause.md#extra-nouns), by the rule of a list that fills a hosted `/b/` ({@link joinClosesAhead}).
+ */
+function isHookListItem(token: IToken, before: IToken[], after: IToken[]): boolean {
+  if (!isBlItem(token) || !hostedListCloses(after, 0)) return false;
+  let hook = before.length - 1;
+  while (before[hook] && (isBItemToken(before[hook]) || tokenIs(before[hook]!, W) || isItemAdj(before[hook]!))) hook -= 1;
+  return before[hook]?.tokenType === HookHosting && joinClosesAhead([...before.slice(hook + 2), token, ...after]);
+}
+
+/** The start of the hosted list whose items (with their adjectives) end at `i`, or -1. */
+function hostedListStart(before: IToken[], i: number): number {
+  while (before[i] && (isBItemToken(before[i]) || tokenIs(before[i]!, W, GOnItem))) i -= 1;
+  return before[i]?.tokenType === HostedBJoined ? i : -1;
 }
 
 /**
@@ -646,10 +711,7 @@ function isLateOdoAt(before: IToken[]): boolean {
   let i = before.length - 1;
   if (before[i]?.tokenType === JoinTh) return before[skipWBack(before, i - 1)]?.tokenType === HTh;
   if (before[i]?.tokenType === Amount) i -= 1;
-  if (before[i]?.tokenType === JoinB) {
-    i -= 1;
-    while (before[i]?.tokenType === B) i -= 1;
-  }
+  if (before[i]?.tokenType === JoinB) i = hostedListStart(before, i - 1);
   const offset = before[i];
   // The end mark of the sentence before has a payload with no family.
   const number = (offset?.payload as Partial<LexWord> | undefined)?.family?.kind === "number";
@@ -662,10 +724,7 @@ function isAmountAt(token: IToken, before: IToken[], inventory: FormInventory): 
   if (!tokenIs(token, G) || family?.kind !== "number") return false;
   if (isOrdinalMarker(family.stem.marker) || isLabelMarker(family.stem.marker)) return false;
   let i = before.length - 1;
-  if (before[i]?.tokenType === JoinB) {
-    i -= 1;
-    while (before[i]?.tokenType === B) i -= 1;
-  }
+  if (before[i]?.tokenType === JoinB) i = hostedListStart(before, i - 1);
   return !!before[i] && tokenIs(before[i]!, HostedB);
 }
 

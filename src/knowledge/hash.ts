@@ -10,7 +10,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { project, type MeaningReading, type MeaningRoot } from "../realize/meaning.js";
 
 /** The version of what a hash is made from: the canonical form, and the `concrete` senses that name the roots in it. */
-export const HASH_VERSION = 2;
+export const HASH_VERSION = 3;
 
 /** `<version>.<SHA-256 in hex>`. */
 export type Hash = string;

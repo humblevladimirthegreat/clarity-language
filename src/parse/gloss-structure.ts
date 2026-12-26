@@ -83,11 +83,11 @@ function hUnit(cur: Cursor, unit: HUnit): GlossNode | undefined {
   return group([host, group([bound, cur.take(unit.hosted?.amount), cur.take(unit.hosted?.grounds), ...adjs])]);
 }
 
-/** One hosted `/b/` slot: a single noun, or a join's members plus its join word. */
+/** One hosted `/b/` slot: a single noun, or a join's members, each with its own adjectives, plus its join word. */
 function boundSlot(cur: Cursor, bound: LexWord | undefined, join: BoundJoin | undefined): GlossNode | undefined {
-  const first = cur.take(bound);
-  if (!join) return first;
-  return group([first, ...join.members.map((m) => cur.take(m)), cur.take(join.join)]);
+  if (!join) return cur.take(bound);
+  const item = (word: LexWord | undefined, adjs: AdjectivePackage[] = []) => group([cur.take(word), ...adjs.map((adj) => adjectivePackage(cur, adj))]);
+  return group([item(bound, join.firstAdjs), ...join.members.map((m) => item(m.word, m.adjs)), cur.take(join.join)]);
 }
 
 function shared(cur: Cursor, item: CoordShared): GlossNode | undefined {

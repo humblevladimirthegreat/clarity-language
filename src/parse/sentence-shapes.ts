@@ -106,7 +106,7 @@ export const NP_JOIN = { [ROLE.subject]: JoinZ, [ROLE.object]: JoinD, [ROLE.extr
 export function wTargetOfHead(head: TokenType): WTarget | WGroupName {
   const gl = (Object.entries(GGlBefore) as [GlTarget, TokenType][]).find(([, type]) => type === head)?.[0];
   if (gl) return `Gl${gl}` as WTarget;
-  const plain = { GPlain: "G", GShareable: "Shareable", GAdj: "GAdj", GInList: "GInList", GInRespList: "GInRespList" } as const;
+  const plain = { GPlain: "G", GShareable: "Shareable", GAdj: "GAdj", GInList: "GInList", GInRespList: "GInRespList", GOnItem: "GOnItem" } as const;
   return plain[head.name as keyof typeof plain];
 }
 

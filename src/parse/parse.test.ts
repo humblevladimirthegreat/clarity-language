@@ -924,7 +924,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
   it("fills a hosted /b/ slot with the list that starts right after the host", () => {
     const [, , h] = units("zalazun vehohel hedam bledavol blezahol bal.");
     const boundJoin = h?.kind === ROLE.adverb ? h.unit.hosted?.boundJoin : undefined;
-    assert.deepEqual([boundJoin?.members.map((m) => m.raw), boundJoin?.join.raw], [["blezahol"], "bal"]);
+    assert.deepEqual([boundJoin?.members.map((m) => m.word.raw), boundJoin?.join.raw], [["blezahol"], "bal"]);
   });
 
   it("puts words between joined verbs on the later verb, and words before the first verb on the clause", () => {

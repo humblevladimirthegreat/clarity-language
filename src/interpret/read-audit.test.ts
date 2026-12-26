@@ -324,6 +324,16 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual([kind.details.map((d) => [d.key, d.values["role"]]), claim.details], [[["hookJob:genitive", undefined]], []]);
   });
 
+  it("locative-relations.md#locative-relations: an adjective in a relation word's list, or in a hook's, describes the item before it", () => {
+    const items = (term: Term | undefined) => (term?.kind === "list" ? term.members.map((m) => (m.kind === "thing" ? [m.head.raw, ...m.details.map((d) => d.words[0]?.raw)] : m.kind)) : term?.kind);
+    const hosted = (text: string) => items(readText(text, tables)[0]!.claim.details[0]?.hosted);
+    assert.deepEqual(hosted("zalazun hedam bledavol gelazem blezahol bal vehohel."), [["bledavol", "gelazem"], ["blezahol"]]);
+    assert.deepEqual(hosted("zalazun hedam bledavol blezahol gelazem bal vehohel."), [["bledavol"], ["blezahol", "gelazem"]]);
+    assert.deepEqual(hosted("zazozon vowurol al blodozel gelazem blogozel bal."), [["blodozel", "gelazem"], ["blogozel"]]);
+    // Two `bl-` words after it are its own list, so the place is one dog.
+    assert.equal(hosted("zazozon vowurol hewem blodozel gegunum blazozon blahelan bal."), "thing");
+  });
+
   it("list-structure.md#a-word-for-the-whole-list: a second adjective after a join is SHARED as the first is, with the `om` after it, and a verbless clause keeps its last as the predicate", () => {
     const keys = (details: Detail[] | undefined) => (details ?? []).map((d) => [d.words[0]?.raw, d.values["role"]]);
     const every = readText("zual godozel gelazem om blazozon vowurol.", tables)[0]!.claim;

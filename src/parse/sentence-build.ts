@@ -374,10 +374,22 @@ function childNodes(parent: CstNode, key: string): CstNode[] {
 function adjNodes(parent: CstNode): CstNode[] {
   return childNodes(parent, "adjectivePackage").flatMap((node) => (node.name === "trailingAdjRun" ? adjNodes(node) : [node]));
 }
+/** The list that fills a hosted `/b/` slot, past its first item: each adjective goes on the item before it. */
 function buildBoundJoin(parent: CstNode): BoundJoin | undefined {
   const tail = childNodes(parent, "boundJoinTail")[0];
   if (!tail) return undefined;
-  return { members: childTokens(tail, "B").map(lexWordFromToken), join: lexWordFromToken(childToken(tail, "JoinB")!) };
+  const items = childTokens(tail, "B");
+  const adjsFrom = (from: number, to: number) => {
+    const adjs = adjNodes(tail).filter((adj) => firstOffset(adj) > from && firstOffset(adj) < to).map(buildAdjectivePackage);
+    return adjs.length > 0 ? adjs : undefined;
+  };
+  const end = (at: number) => items[at]?.startOffset ?? Infinity;
+  const firstAdjs = adjsFrom(-1, end(0));
+  const members = items.map((item, at) => {
+    const adjs = adjsFrom(item.startOffset, end(at + 1));
+    return { word: lexWordFromToken(item), ...(adjs ? { adjs } : {}) };
+  });
+  return { ...(firstAdjs ? { firstAdjs } : {}), members, join: lexWordFromToken(childToken(tail, "JoinB")!) };
 }
 
 function childToken(parent: CstNode, key: string, index = 0): IToken | undefined {

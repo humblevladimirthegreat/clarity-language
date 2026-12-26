@@ -110,6 +110,12 @@ export const GAdj = wordToken("GAdj", [GPlain, GShareable]);
 export const GInList = wordToken("GInList", [GPlain, GShareable]);
 /** A plain adjective that `wazem` and a `/ɡ/` join close (see {@link GAdj}). */
 export const GInRespList = wordToken("GInRespList", [GPlain]);
+/**
+ * A plain adjective on an item of a list that fills a hosted `/b/` slot, before that list's join
+ * (`hedam bledavol gelazem blezahol bal`): the `bl-` word after it is the list's next item, never its own `/b/`
+ * (joins.md#right-close). Set by `markContext`.
+ */
+export const GOnItem = wordToken("GOnItem", [G]);
 /** A `gl-` adjective, which leans on the noun or call after it; `markContext` retypes it by that target ({@link GGlBefore}). */
 export const GGl = wordToken("GGl", [G]);
 /**
@@ -156,6 +162,7 @@ export const W_TARGETS = [
   "GAdj",
   "GInList",
   "GInRespList",
+  "GOnItem",
   "GlZ",
   "GlD",
   "GlB",
@@ -380,6 +387,7 @@ export const allTokens = [
   GAdj,
   GInList,
   GInRespList,
+  GOnItem,
   GGl,
   ...Object.values(GGlBefore),
   W,

@@ -33,6 +33,7 @@ import {
   G,
   GGl,
   GPlain,
+  GOnItem,
   Citation,
   Force,
   Interjection,
@@ -419,11 +420,11 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   // stops at the adjective (or a `/w/` before it) when no unit can start there, or at the word after it.
   let gl = -1;
   for (let i = at; i >= 0 && i < tokens.length && isAny(tokens[i]!, [W, GGl]); i += 1) if (tokenMatcher(tokens[i]!, GGl)) gl = i;
-  if (gl < 0) for (gl = (at < 0 ? tokens.length : at) - 1; gl >= 0 && isAny(tokens[gl]!, [HostedB, Amount, JoinB, B]); ) gl -= 1;
+  if (gl < 0) for (gl = (at < 0 ? tokens.length : at) - 1; gl >= 0 && isAny(tokens[gl]!, [HostedB, Amount, JoinB, GOnItem, B]); ) gl -= 1;
   let failAt = at;
   if (gl >= 0 && tokenMatcher(tokens[gl]!, GGl)) {
     let head = gl + 1;
-    while (head < tokens.length && isAny(tokens[head]!, [HostedB, Amount, JoinB, B, W, GPlain])) head += 1;
+    while (head < tokens.length && isAny(tokens[head]!, [HostedB, Amount, JoinB, B, W, GPlain, GOnItem])) head += 1;
     if (!tokens[head] || !isAny(tokens[head]!, LEAN_HEADS)) throw new ConstructionError("glNoNoun", tokens[gl]!.image);
     // A `/w/` right before the noun grades nothing (`glonumul welazem zodozel`, clause.md#adjective-detail-w): the row's
     // pattern picks it out.
