@@ -11708,7 +11708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that probe the site with a Playwright script: whether they start the server through `node` and restart it after each build, and how many probe reruns come from faults in the probe or its servers
 - **Harm:** a session that starts a browser check its story did not need because the warning names one
 - **Probe:** `bash /vitepress(\.js)? preview/` or `bash /from "playwright"/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-231
 - **Runs:**
   - rulings-binders-and-rank-glosses 2026-12-22: not exercised, probe matched nothing
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
@@ -15509,3 +15509,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-trade-inner-endings 2026-12-25: not exercised, probe matched nothing
+
+### OPT-231 Name the base path, Playwright and the page's start in the site-probe warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-25, `2e55f146e`, `tips-from_argument-crux.md` #1 (sketch 1)
+- **Cause:** refines OPT-136, which it replaces: in `argument-crux` P1 the `site-probe` warning reached the owner before its first browser probe, but 2 probe runs failed on faults it did not name: the URL left out the site's base path `/grammar/` (call 41), and on the built site the probe filled the names before the page had started (call 52); the owner also looked for the build in the wrong folder (call 53) and wrote its own driver over Chromium's debugging protocol, not knowing that Playwright is installed (high confidence on the cause, medium on the total)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `site-probe` warning also says that Playwright is a dev dependency to import, that every URL starts with `/grammar/`, that the built site is in `dist/grammar`, and to repeat the first input until the page reacts), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 95k weighted tokens and 3.5 critical-path minutes per run that checks a component in a browser
+- **Watch:** sessions that probe the site in a browser: whether they import Playwright, open pages under `/grammar/` and repeat the first input until the page reacts, and how many probe reruns come from faults in the probe or its servers; reruns that go on are the case for the shared script of OPT-137
+- **Harm:** a session that starts a browser check its story did not need because the warning names one
+- **Probe:** `bash /vitepress(\.js)? (?:preview|dev)/` or `bash /from "playwright"/` or `bash /remote-debugging-port/`
+- **Status:** trial
+- **Runs:**
