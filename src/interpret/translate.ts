@@ -639,7 +639,11 @@ export class Translator {
     return this.term(t, place, { ...ctx, asserted: false });
   }
 
-  /** A claim as one term: `isa(Z, K)` for a classification, `<verb root>(z(..), d(..), b(..), g(..), w(..))` otherwise. */
+  /**
+   * A claim as one term: `isa(Z, K)` for a classification, `<verb root>(z(..), d(..), b(..), g(..), w(..))` otherwise,
+   * with `joint` last for one shared act (`-x` on the verb, collectives.md#verbs-v): *Azozon sings jointly* and *Azozon
+   * sings* are two claims, so denying the first leaves the second open.
+   */
   claim(claim: Claim, ctx: Ctx): string {
     // Row 64 (stand-in-roles.md#speech-act-verbs): the sentence after a speech-act verb is its object, written as a
     // stand-in's dependent is; with a `/d/` of its own the clause has no row (`unrowed`).
@@ -667,6 +671,8 @@ export class Translator {
       const verb = ctx.subst.get(claim.verb)?.text ?? (throughAntecedent(claim.verb).kind === "thing" ? thingKind(this, throughAntecedent(claim.verb) as Extract<Term, { kind: "thing" }>) : undefined);
       // Row 60: a prefixed verb is `act(px(B, K), ..)`, its kind no functor.
       const own = ctx.subst.get(claim.verb)?.term ?? throughAntecedent(claim.verb);
+      // A denial's `vul` holds the verb as its item, so the verb put in for a list says it too.
+      if (collective({ ...claim, verb: own }) || collective(claim)) args.push("joint");
       if (verb && /^[a-z][a-z0-9_]*$/.test(verb)) {
         functor = verb;
         if (own.kind === "thing" && !this.verbs.has(verb)) this.verbs.set(verb, own);
@@ -1349,7 +1355,8 @@ export class Translator {
     const each: Claim = { ...claim, details: [...claim.details, ...shared, ...resumedDetails(this, claim, reading)] };
     // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
     const own = (m: Term): Claim | undefined => {
-      if (m.kind === "thing") return { ...each, verb: m };
+      // One shared act on the join (`valx`) is one on each verb.
+      if (m.kind === "thing") return { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
       if (m.kind !== "clause") return undefined;
       const inner = m.reading.claim;
       if (inner.verb?.kind !== "thing" || inner.predicate.length || m.reading.links.length) return undefined;

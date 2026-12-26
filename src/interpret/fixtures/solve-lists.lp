@@ -142,10 +142,10 @@ holds(only(ayebe(z(ls("t:0.2",z)),d(ls("t:0.2",d))))) :- on("t:0.2").
 fired("t:0.2",only(ayebe(z(ls("t:0.2",z)),d(ls("t:0.2",d))))) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
-holds(ehohe(z(ls("t:0.3",z)))) :- on("t:0.3").
-fired("t:0.3",ehohe(z(ls("t:0.3",z)))) :- on("t:0.3").
-holds(neg(ehohe(z(X)))) :- named(X), X!=ahela, X!=alazu, on("t:0.3").
-fired("t:0.3",neg(ehohe(z(X)))) :- named(X), X!=ahela, X!=alazu, on("t:0.3").
+holds(ehohe(z(ls("t:0.3",z)),joint)) :- on("t:0.3").
+fired("t:0.3",ehohe(z(ls("t:0.3",z)),joint)) :- on("t:0.3").
+holds(neg(ehohe(z(X),joint))) :- named(X), X!=ahela, X!=alazu, on("t:0.3").
+fired("t:0.3",neg(ehohe(z(X),joint))) :- named(X), X!=ahela, X!=alazu, on("t:0.3").
 % t:0.4
 on("t:0.4").
 holds(most(dt("slot:adj","guzemel"),ahela)) :- on("t:0.4").

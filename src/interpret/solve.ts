@@ -368,7 +368,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
     for (const source of sourcesOf(model, p.translation, held, held)) {
       if (source.reading === p.qid) continue;
       const targetSite = p.translation.site(source.reading);
-      const binding = match(asked, source.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite, joins: true });
+      const binding = match(asked, source.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite, joins: true, groups: true });
       if (!binding) continue;
       const says = (binding.unsaid ?? []).map((u) => sayerOf(model, p, u, { options, querySite, targetSite }));
       if (!says.every((held) => held !== undefined)) continue;

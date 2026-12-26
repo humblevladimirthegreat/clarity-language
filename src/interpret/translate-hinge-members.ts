@@ -227,7 +227,7 @@ function meeting(tr: Translator, e: EveryHinge, side: Side, { reading, claim }: 
   if (!firsts?.length || !seconds?.length) return [];
   const { words, claim: own } = side;
   const site = side.site.id;
-  const says = (query: Claim): boolean => !!match(query, claim, sites(tr, site, reading));
+  const says = (query: Claim): boolean => !!match(query, claim, { ...sites(tr, site, reading), groups: true });
   const said = (query: Claim, target: Claim): boolean => !!match(query, target, sites(tr, reading, site));
   const less = (c: Claim): Claim => lessWords(c, own, words.map(([word]) => word));
   const any = withMembers(side, new Map([[first, firsts[0]!], [second, seconds[0]!]]));

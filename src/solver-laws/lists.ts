@@ -48,7 +48,6 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
 
 /** The wrong answers the laws have found and nobody has fixed yet, each under a story of the epic. */
 export const KNOWN_BREAKS: readonly KnownBreak[] = [
-  { law: "differ", rows: ["word.plural.subject", "word.plural.verb"], line: ["zogozel vehohel.", "zogozelx vehohel."], story: "solver-group-words" },
   { law: "differ", rows: ["sentence.hookUnit.ExtraNoun", "word.xFamily.role"], line: ["zalazun vavobol oel blabowul.", "zalazun vavobol oel blabowum."], story: "solver-noun-endings" },
   {
     law: "differ",

@@ -8895,6 +8895,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-groups.test.ts": {
+    "hash": "8df5889d6da8",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-holder.test.ts": {
     "hash": "b9ec7ca02436",
     "reads": [
