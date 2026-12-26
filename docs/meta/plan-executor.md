@@ -2,15 +2,15 @@
 
 <!-- retie: skip -->
 
-**Status:** the rehearsal, the driver and the record are in `src/plan/`; the command in `scripts/plan.ts` only rehearses yet  
+**Status:** the rehearsal, the driver and the record are in `src/plan/`, and the command is `scripts/plan.ts`; a run can't wait or go on later yet  
 **Design authority:** none. What a plan means is [Ageben Plan](ageben-plan.md)'s, and what a step calls is the [generic UI](generic-ui.md)'s; this page teaches no form and decides no reading.
 
-The plan executor takes a [plan](ageben-plan.md#plans) to the applications that can do it. It says first what the plan would do, so that a person can approve it before anything happens.
+The plan executor takes a [plan](ageben-plan.md#plans) to the applications that can do it. It says first what the plan would do, so that a person can approve it before anything happens. Then it runs the plan one step at a time, checks what each step really brought about, and keeps a record.
 
 ## Rehearsal
 <a id="rehearsal"></a>
 
-`rehearse` (`src/plan/rehearse.ts`) goes over the states of the plan's [machine](ageben-plan.md#machine) in text order. It refers each step's words as the evaluator does, and asks the host to [foresee the step](generic-ui.md#foresee). `formatRehearsal` (`src/plan/format-rehearsal.ts`) writes it as lines. For *Carry the magnifier, and then give it to Alazun*, with leave to look up who holds what:
+`rehearse` (`src/plan/rehearse.ts`) goes over the states of the plan's [machine](ageben-plan.md#machine) in text order. It refers each step's words as the evaluator does, and asks the host to [foresee the step](generic-ui.md#foresee). `formatRehearsal` (`src/plan/format-rehearsal.ts`) writes it as lines. For *Carry a magnifier, and then give it to Alazun*, with leave to look up who holds what:
 
 ```
   1  eguyen carry (what: a magnifier)
@@ -138,3 +138,21 @@ A result that was not confirmed or was contradicted is not in the log. One that 
 <a id="command"></a>
 
 `npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error.
+
+`npm run plan -- run FILE --app wizard --approve CODE` runs the plan on a new game, by the code that `check` printed. For the plan above, with leave to look up who holds what:
+
+```
+Approved by the code 1235ca2ad9258a74.
+eguyen carry (what: wizard:magnifier)
+  seen: If A carries O, that makes A hold O.
+eguyen give (what: wizard:magnifier, to: wizard:guard)
+  seen: If A gives O to E, that makes E hold O.
+Done, with 2 calls that act.
+Results not confirmed: 0.
+```
+
+- **Without `--approve`** it asks on the terminal before each call that no rule allows. A reply is one line, and the end of the input ends the run.
+- **An agent approves nothing.** In a Claude Code session (`CLAUDECODE` is set), `--approve` is refused and no question is answered. So a plan runs there only as far as the rules allow.
+- **The end** names each sentence left undone with why, and counts the results that were not confirmed. The exit code is 0 only when the plan is done.
+- **The record** goes to a new file in `tmp/state/plan-runs/`, or to the one that `--record` names, with [the run's log](#run-log) beside it. Each line is on the disk before the run goes on. A file that is there already is refused, since a record is for one run.
+- **When an application fails in the middle of a call,** the command says that the act may still have happened.

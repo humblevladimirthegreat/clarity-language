@@ -4,9 +4,9 @@ import { siteName, type ResultAhead, type Ruling } from "../generic-ui/foresee.j
 import { callsWith, type MostCalls, type StateId } from "./machine.js";
 import { setsIn, type Rehearsal, type StepRow } from "./rehearse.js";
 
-const list = (words: readonly string[], last = "and"): string => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}`);
-const count = (n: number, what: string): string => `${n} ${what}${n === 1 ? "" : "s"}`;
-const quoted = (words: string): string => `«${words}»`;
+export const list = (words: readonly string[], last = "and"): string => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}`);
+export const count = (n: number, what: string): string => `${n} ${what}${n === 1 ? "" : "s"}`;
+export const quoted = (words: string): string => `«${words}»`;
 
 function rulingText(ruling: Ruling): string {
   switch (ruling.kind) {

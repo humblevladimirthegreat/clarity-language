@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; the [plan executor](plan-executor.md) says what a plan would do; nothing runs one or makes one from a method yet  
+**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; the [plan executor](plan-executor.md) says what a plan would do and runs it; nothing makes one from a method yet  
 **Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan, why others are refused, what state machine a plan makes, and what a method may hold; it teaches no form and decides no reading.
 
 **Ageben Plan** writes what an agent is about to do in Ageben, so that a person can read a plan, say one, correct it and compare two. It is no separate language. A plan is ordinary Ageben kept to a subset, as [Ageben Spec](ageben-spec.md) is a mapping onto existing forms.

@@ -4679,7 +4679,7 @@
     "tracked": true
   },
   "scripts/plan.test.ts": {
-    "hash": "bfa3115091d9",
+    "hash": "4e8045e15f1b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10739,7 +10739,7 @@
     "tracked": true
   },
   "src/plan/driver-world.test.ts": {
-    "hash": "3d70d937599e",
+    "hash": "936a82739dcb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10883,6 +10883,13 @@
       "package.json",
       "src/plan/fixtures/machine.gloss",
       "src/plan/fixtures/trial.gloss",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/plan/format-run.test.ts": {
+    "hash": "d9729b6afffb",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
