@@ -45,7 +45,7 @@ Code that meets a state it was not written for throws, naming the state, and nev
 
 Code shaped around what a function of ours does to its caller (it trims, drops, reorders, or gives a default) is a finding about that function, even when its comment says it does so. A comment beside the workaround reaches nobody who calls the function next.
 
-- **Fix the function, or log it, before you commit.** Fix it when it needs no decision and lies in a file you may change. Otherwise add an item to `docs/backlog/follow-ups.md` that names it as `<file>#<name>` ([follow-ups](procedures/backlog.md#follow-ups)), urgent when the next caller could get a wrong answer with no error.
+- **Fix the function, or log it, before you commit.** Fix it when it needs no decision and lies in a file you may change. Otherwise add an item to `docs/backlog/follow-ups.md` that names it as `<file>#<name>` ([follow-ups](procedures/backlog.md#follow-ups)), urgent only by the test there.
 - **Mark the workaround** `// works around: <file>#<name>: <what it does>`, the file from the repo's root. The fix takes out the marker and the workaround.
 - **The lint** (`scripts/lint-workarounds.ts`, run by the build as `npm run lint:workarounds`) fails on a marker of another shape, one whose file declares no such name, one no file under `docs/backlog/` names, and on a second marker for the same function: the second time, change the function. It sees only what is marked.
 - **Code that is not ours** (Node, git, a package) takes no marker. Put what it needs in one function every caller uses, as `scripts/lib/git-status.ts` reads git's status, and give the command [one reader](#one-reader).
