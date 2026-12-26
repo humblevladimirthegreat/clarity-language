@@ -1,0 +1,88 @@
+/**
+ * The reject witnesses of the grammar rows under a closed-form retie (retie.ts). A witness shows a wrong form
+ * (`hwuvan`, a say word on **-n**), which no word grammar reads as what it is, so its parts are not found by parse: they
+ * are those its row's `wordShape` states, each part the member of a set. A witness that the respelling would give another
+ * fault, or none, is left as written, with a line that names its row.
+ */
+import { ROLE } from "../grammar/jobs.generated.js";
+import { tryParseWord } from "../parse/try-parse.js";
+import type { MorphWord } from "../parse/types.js";
+import { holderHostStems } from "./map.js";
+import { respellWordAlone, DEFAULT_INVENTORY, spellSlot, type TradeSlot } from "./respell.js";
+import { respellWords, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine } from "./retie.js";
+import { memberSpelling } from "./set-jobs.js";
+import type { WordParser } from "./word.js";
+import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
+import { matchWordShape, setForms, wordShapeMembers } from "./word-shape.js";
+import { shapeRows, type WordShapeRow } from "./word-shape-rows.js";
+
+/** The slot whose map spells the members of each set a word shape names; a set of letters or marks moves by its own members alone. */
+const SLOT_OF_SET: Readonly<Record<string, TradeSlot>> = {
+  "form.roleLetter": "pos",
+  "form.vowelSeries": "seamVowel",
+  "parser.EXTRA_NOUN_HOOKS": "hook",
+  "parser.JOIN_SERIES": "series",
+  "parser.WORD_ENDING_CONSTRUCTIONS": "ending",
+};
+
+/** The letters of a member of `set`, as the map moves them. */
+function respellMember(set: string, letters: string, ctx: FormsRetieContext): string {
+  const slot = SLOT_OF_SET[set];
+  if (slot !== undefined) return spellSlot(slot, letters, ctx.inventory);
+  const job = Object.entries(setForms(set, ctx.source.inventory)).find(([, form]) => form === letters)?.[0];
+  return ctx.moved.get(`${set}.${job}`)?.to ?? letters; // fallback: a member the map does not move
+}
+
+/** Whether a word names a holder: a host's stem on a graded ending, then what reads as a noun (`theyom` + `azozon`), as `parser` spells them. */
+function namesHolder(raw: string, parser: WordParser): boolean {
+  const { inventory } = parser;
+  const stance = memberSpelling("form.roleLetter", ROLE.stance, inventory);
+  const noun = memberSpelling("form.roleLetter", ROLE.subject, inventory);
+  for (const stem of holderHostStems(inventory)) {
+    if (!raw.startsWith(stance + stem)) continue;
+    const end = stance.length + stem.length + 1;
+    if (endsOn(raw.slice(0, end), SENSE_FORM_ENDINGS, inventory) && tryParseWord(noun + raw.slice(end), parser)) return true;
+  }
+  return false;
+}
+
+/** Whether `next` is on the tree the kind of word, or of no word, that `old` was in the text's own spelling. */
+function readsAlike(old: MorphWord | undefined, word: string, next: string, ctx: FormsRetieContext): boolean {
+  return old?.family.kind === tryParseWord(next, ctx.tree)?.family.kind && namesHolder(word, ctx.source) === namesHolder(next, ctx.tree);
+}
+
+/** A wrong form by the shape of `row`: each part's member respelled, the letters between as they are; the first way the shape lays that keeps the fault. */
+function byShape(word: string, old: MorphWord | undefined, row: WordShapeRow, ctx: FormsRetieContext): string | undefined {
+  for (const members of wordShapeMembers(row.wordShape, word, { inventory: ctx.source.inventory })) {
+    let next = "";
+    let at = 0;
+    for (const { from, to, set } of members) {
+      next += word.slice(at, from) + respellMember(set, word.slice(from, to), ctx);
+      at = to;
+    }
+    next += word.slice(at);
+    if (matchWordShape(row.wordShape, next, { inventory: ctx.tree.inventory }) && readsAlike(old, word, next, ctx)) return next;
+  }
+  return undefined;
+}
+
+/** A reject witness of the row `id` respelled: a wrong form by its shape, the row's own before another's, and any other word as `respellWords` does. */
+export function respellWitness(text: string, id: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  const rows = [...shapeRows()].sort((a, b) => Number(b.id === id) - Number(a.id === id));
+  return respellWords(text, ctx, 0, changes, lines, (word, index) => {
+    const old = tryParseWord(word, ctx.source);
+    const known = old?.family.kind === "content" && old.family.roots.every((root) => ctx.inventory.isRoot?.(root));
+    if (!known) {
+      // A shape of a word that parses is one of a lexicon miss (`wordShapeMiss`).
+      for (const row of rows) {
+        if ((old !== undefined) !== (row.wordShapeMiss === true)) continue;
+        const next = byShape(word, old, row, ctx);
+        if (next !== undefined) return next;
+      }
+    }
+    const next = old ? respellWordAlone(word, DEFAULT_INVENTORY, ctx.inventory) : word;
+    if (readsAlike(old, word, next, ctx)) return undefined;
+    lines.push({ level: "review", index, text: word, detail: `a reject witness of ${id}: ${next === word ? "as written" : `respelled ${next}`}, it would no longer show its fault; left as written, respell it by hand` });
+    return word;
+  });
+}

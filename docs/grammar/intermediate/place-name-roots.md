@@ -24,7 +24,7 @@ Inbound links: npm run page-refs -- place-name-roots.md
 
 A country or territory name is spelled from the English sound. The root still starts and ends with a vowel, and it has one of two shapes. Which one depends on whether the root keeps a consonant cluster (two consonants in a row).
 
-A root may keep a cluster from the English name: `avranza`{data-form=none}, from *France*, has `vr`{data-form=none} and `nz`{data-form=none}. A name with no cluster is at least seven letters and ends in `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} plus its last vowel, so `azabana`, from *Japan*, ends in `na`{data-form=form.digit.nine}. At that length it does not look like a three- or five-letter dictionary root.
+A root may keep a cluster from the English name: `avranza`{data-form=none}, from *France*, has `vr`{data-form=none} and `nz`{data-form=none}. A name with no cluster is at least seven letters and ends in `n`{data-form=form.letter.alveolarNasal} plus its last vowel, so `azabana`, from *Japan*, ends in `na`{data-form=form.letter.alveolarNasal+form.letter.openVowel}. At that length it does not look like a three- or five-letter dictionary root.
 
 The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
 
@@ -39,7 +39,7 @@ A person or place that is not in the lexicon can take the same spelling. The [le
 <!-- cheat-sheet: sounds-spelling -->
 | Ageben | Use | English |
 |--------|-----|---------|
-| `azabanan` | place-name root with no cluster (seven letters, ends `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} + vowel) | *Japan* |
+| `azabanan` | place-name root with no cluster (seven letters, ends `n`{data-form=form.letter.alveolarNasal} + vowel) | *Japan* |
 | `avranzan` | place-name root that keeps a cluster | *France* |
 
 ### Practice {#intermediate-practice}

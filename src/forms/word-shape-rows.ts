@@ -40,7 +40,7 @@ let loaded: readonly WordShapeRow[] | undefined;
 let override: readonly WordShapeRow[] | undefined;
 
 /** The grammar's shape rows, loaded on first use; a test's own rows while `withWordShapeRows` runs. */
-function shapeRows(): readonly WordShapeRow[] {
+export function shapeRows(): readonly WordShapeRow[] {
   return override ?? (loaded ??= wordShapeRowsOf(GRAMMAR_FILES));
 }
 

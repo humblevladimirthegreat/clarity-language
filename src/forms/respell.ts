@@ -147,6 +147,11 @@ export function respellerParts(word: MorphWord, isRoot?: (root: string) => boole
   return [...parts.slice(0, at), ...split, ...parts.slice(at + 2)];
 }
 
+/** A member's letters, alone, as the map of `slot` in `to` spells them: a whole hook in the slot `hook`. */
+export function spellSlot(slot: TradeSlot, letters: string, to: Inventory): string {
+  return spellPart({ slot: slot as PartSlot, letters, value: letters }, to, { seamHook: false, joinHook: false });
+}
+
 /** A part's letters under `to`: its value traded by the slot's map (`slotSpelledAs`), a hook's by `spellHook`. */
 function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seamHook: boolean; joinHook: boolean }): string {
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;

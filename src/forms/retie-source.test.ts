@@ -99,6 +99,24 @@ describe("respellSourceForms by the kind of literal", () => {
     });
   });
 
+  it("moves a word that starts with a capital, kept, in a text that is Ageben, and leaves English around a name", () => {
+    const capital = (text: string): string => text.replace(/\^./g, (mark) => mark[1]!.toUpperCase());
+    const line = (sentence: string) => `const row = { same: [["${sentence}", "x"]] };`;
+    const old = capital(before("^«zazozon vowurol.»"));
+    const next = capital(after("^«zazozol vowuron.»"));
+    moves("src/grammar/x.ts", [[line(old), line(next)], [line("Barrel walks."), line("Barrel walks.")]]);
+  });
+
+  it("moves a claim's `said` with the quote it repeats, and leaves one of a quote that stays", () => {
+    const claim = (quote: string, said: string) => `const claim = { cite: { anchor: "page.md#list", quote: "${quote}" }, fill: [{ group: "standIn", only: [{ said: "${said}" }] }] };`;
+    const [old, next] = [`A stand-in on \`-r${CONCRETE}\` closes.`, `A stand-in on \`-r${NAMED}\` closes.`];
+    moves("src/grammar/x.ts", [
+      [claim(old, `stand-in on \`-r${CONCRETE}\``), claim(next, `stand-in on \`-r${NAMED}\``)],
+      [claim(old, "A stand-in"), claim(next, "A stand-in")],
+      [claim("Any word.", "Any"), claim("Any word.", "Any")],
+    ], new Map(), { page: (page, quote) => (page === "page.md" && quote === old ? next : undefined), message: () => undefined });
+  });
+
   it("moves the bare endings of a row's message, and a test's pattern on that message", () => {
     const row = before(`const row = { message: "takes -${CONCRETE} / -m / -r, never the call ending -${NAMED} (\`«yel»\`)" };`);
     const { text, messages } = respellSourceForms(row, "src/grammar/x.ts", ctx);

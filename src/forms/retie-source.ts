@@ -9,7 +9,9 @@
  *   ({@link LiteralReader.byContext}).
  * - **An ending alone** (`"l"`): only in a test, by the word beside it ({@link LiteralReader.endingBeside}).
  * - **Text that quotes another:** a row's `quote` of a page and a test's pattern on a row's message move as what they
- *   quote moved (moved-text.ts), and a heading id as its heading did.
+ *   quote moved (moved-text.ts), the part of a claim's quote that a fill's `said` repeats as the quote did, and a heading
+ *   id as its heading did.
+ * - **A row's reject witness,** which shows a wrong form no word grammar reads, by the shape of that form (witness.ts).
  * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
  *   gives its word (`{P:v:thul}`).
  * - **Endings in a row's message** (`takes -l / -m / -r`), which carry no tag, by the word endings.
@@ -28,11 +30,13 @@ import { headingIdRenames } from "../retie/anchors.js";
 import { followNames, followProse } from "../retie/follow.js";
 import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals, type SourceLiteral } from "../retie/source.js";
 import { transformMarkdown } from "../retie/tokens.js";
-import { nameMoves, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
+import { quotesOf } from "./moved-text.js";
+import { respellWitness } from "./witness.js";
+import { nameMoves, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, uncapitalized, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
 
 /** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), and the rows' messages. */
 export type MovedQuotes = {
-  /** A quote of the page moved with the page, or undefined when it stays. */
+  /** A quote of the page a cite's anchor names, moved with the page, or undefined when it stays. */
   page: (page: string, quote: string) => string | undefined;
   /** Text a row's message holds, moved with the message. */
   message: (text: string) => string | undefined;
@@ -77,7 +81,7 @@ type Reading = { kind: "ageben" | "spelledSo"; words: string[] } | undefined;
 
 function readingOf(value: string, ctx: FormsRetieContext): Reading {
   const wordsOf = (text: string): string[] => (text.replace(/\{[^{}]*\}/g, " ").match(/(?<![A-Za-z])[a-z][a-z']+(?![A-Za-z])/g) ?? []).filter((word) => word !== "th");
-  const whole = fillSelf(value);
+  const whole = fillSelf(uncapitalized(value, ctx));
   let own = PAYLOAD_RES.reduce((rest, payload) => rest.replace(payload, " "), whole);
   // A pattern with gaps may say its one word inside an aside or a quote (`{A} {P} th(yel {B} {Q}).`).
   if (GAP_RE.test(own) && wordsOf(own).length === 0) own = whole.replace(/<[^<>]*>/g, " ");
@@ -86,7 +90,7 @@ function readingOf(value: string, ctx: FormsRetieContext): Reading {
   if (words.length === 0 || words.some((word) => CODE_WORDS.has(word) || tryParseWord(word, ctx.source) === undefined)) return undefined;
   // The body test, made for words with a role letter and roots, does not know a number word (`gragel`).
   const holdsNumber = words.some((word) => !ctx.english.has(word) && tryParseWord(word, ctx.source)?.family.kind === "number");
-  if (!holdsNumber && !REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(value)))) return undefined;
+  if (!holdsNumber && !REWRITE_CLASSES.has(classifyAgebenSpan(whole))) return undefined;
   return { kind: words.some((word) => !ctx.english.has(word)) ? "ageben" : "spelledSo", words };
 }
 
@@ -161,6 +165,29 @@ class LiteralReader {
       return undefined;
     };
     return { name: parent.name.getText(), sibling };
+  }
+
+  /** The id of the row a literal is a reject witness of (`reject: ["…", { text: "…" }]`). */
+  rejectRow(literal: SourceLiteral): string | undefined {
+    let node = this.nodes.get(literal.index);
+    if (node && ts.isPropertyAssignment(node.parent) && node.parent.name.getText() === "text") node = node.parent.parent;
+    const field = node && ts.isArrayLiteralExpression(node.parent) ? node.parent.parent : undefined;
+    if (!field || !ts.isPropertyAssignment(field) || field.name.getText() !== "reject") return undefined;
+    const id = field.parent.properties.find((one): one is ts.PropertyAssignment => ts.isPropertyAssignment(one) && one.name.getText() === "id")?.initializer;
+    return id && ts.isStringLiteralLike(id) ? id.text : "a row with no id of its own";
+  }
+
+  /** The cite of the claim that a literal of one of its fills stands in: that of the nearest object around it that has one. */
+  claimCite(literal: SourceLiteral): { anchor: string; quote: string } | undefined {
+    const textOf = (object: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined =>
+      object.properties.find((one): one is ts.PropertyAssignment => ts.isPropertyAssignment(one) && one.name.getText() === name)?.initializer;
+    for (let node = this.nodes.get(literal.index)?.parent; node; node = node.parent) {
+      const cite = ts.isObjectLiteralExpression(node) ? textOf(node, "cite") : undefined;
+      if (!cite) continue;
+      const [anchor, quote] = ts.isObjectLiteralExpression(cite) ? [textOf(cite, "anchor"), textOf(cite, "quote")] : [];
+      return anchor && quote && ts.isStringLiteralLike(anchor) && ts.isStringLiteralLike(quote) ? { anchor: anchor.text, quote: quote.text } : undefined;
+    }
+    return undefined;
   }
 
   /** Whether a template's text starts inside a code span that an earlier part of it opened (`` `…${a}` on `${b}` ``). */
@@ -301,6 +328,16 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
   const reader = new LiteralReader(source, fileName, ctx);
   const headingIds = new Map<string, string>();
 
+  /** A text that quotes another, moved as that one moved: a row's `quote`, the part of a claim's quote its `said` repeats, a test's pattern on a message. */
+  const quotedIn = (literal: SourceLiteral, value: string, field: ReturnType<LiteralReader["field"]>): string | undefined => {
+    const pageOf = (anchor: string): string => anchor.split("#")[0]!;
+    if (field?.name === "quote") return quotes.page(pageOf(field.sibling("anchor") ?? ""), value); // fallback: a quote with no anchor quotes no page
+    const cite = field?.name === "said" ? reader.claimCite(literal) : undefined;
+    const moved = cite && quotes.page(pageOf(cite.anchor), cite.quote);
+    if (moved !== undefined) return quotesOf([{ before: cite!.quote, after: moved }])(value) ?? value; // fallback: a part of the quote that did not move
+    return isTest && /\s/.test(value.trim()) ? quotes.message(value) : undefined;
+  };
+
   type Place = { literal: SourceLiteral; decoded: NonNullable<ReturnType<typeof decodeLiteral>>; value: string; local: FormsRetieChange[]; settled: boolean };
   const places: Place[] = [];
   for (const literal of fileName.endsWith(".vue") ? vueLiterals(source) : sourceLiterals(source, fileName)) {
@@ -321,14 +358,19 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
       continue;
     }
     const field = isGrammar ? reader.field(literal) : undefined;
-    const quoted = field?.name === "quote" ? quotes.page(field.sibling("anchor")?.split("#")[0] ?? "", value) : isTest && /\s/.test(value.trim()) ? quotes.message(value) : undefined; // fallback: a quote with no anchor quotes no page
+    const quoted = quotedIn(literal, value, field);
     if (quoted !== undefined) {
       place.value = quoted;
-      place.local.push({ from: value, to: quoted, index: 0 });
+      if (quoted !== value) place.local.push({ from: value, to: quoted, index: 0 });
       place.settled = true;
       continue;
     }
-    if (isMarkdown(value)) {
+    const rejects = isGrammar && !GAP_RE.test(value) && !/\{[a-z]/.test(value) ? reader.rejectRow(literal) : undefined;
+    if (rejects !== undefined) {
+      const unspelled: FormsRetieLine[] = [];
+      place.value = respellWitness(value, rejects, ctx, place.local, unspelled);
+      listed(unspelled);
+    } else if (isMarkdown(value)) {
       const inSpan = reader.startsInSpan(literal);
       const md = inSpan ? respellCutSpan(value, ctx) : respellMarkdownForms(value, ctx);
       // In a tool's own text `on` is a setting's value, not the hook.

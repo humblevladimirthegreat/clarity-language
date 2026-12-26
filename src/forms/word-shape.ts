@@ -7,7 +7,7 @@
 // `NumberBody` picks out, `rest` any letters left, `joined` one spelling of each of its atoms read as one; a job test
 // (`jobOf`) reads the job of the member a named set part read. The matcher answers which shapes a string has; it fills
 // no field and reads no priority or rewrite, which the word grammar's generator reads.
-import { defaultFormInventory } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, membersByJob } from "./inventory.js";
 import { assertNever } from "../assert.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { NumberBody, ShapeAtom, ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
@@ -26,8 +26,8 @@ const ROOT_ONSETS = "hwdybgzmnvlr";
 /** The letters of each glyph class a `letters` part may name. */
 export const GLYPH_CLASSES: Readonly<Record<string, readonly string[]>> = { digit: "0123456789".split("") };
 
-/** What a shape is laid with: the shapes a `shape` part may name, by name, and the named functions. */
-export type ShapeContext = { shapes?: ReadonlyMap<string, WordShape>; fns?: Readonly<Record<string, WordShapeFn>> };
+/** What a shape is laid with: the shapes a `shape` part may name, by name, the named functions, and the inventory the word is spelled in, the tree's when none is given. */
+export type ShapeContext = { shapes?: ReadonlyMap<string, WordShape>; fns?: Readonly<Record<string, WordShapeFn>>; inventory?: FormInventory };
 
 const SET_JOBS = new Map<string, Readonly<Record<string, string>>>(FORM_TABLES.map((table) => [table.name, formsByJob(table)]));
 
@@ -36,17 +36,18 @@ export function hasSet(set: string): boolean {
   return SET_JOBS.has(set) || set in DATA_FORMS || isJobList(set);
 }
 
-/** A set's spellings by job: a form table's, a data set's, or those of the jobs a job list names; any other set throws. */
-export function setForms(set: string): Readonly<Record<string, string>> {
-  if (isJobList(set)) return Object.fromEntries(listGroups(set).flatMap((group) => group.jobs.map((job) => [job, setForms(group.set)[job]!])));
+/** A set's spellings by job: a form table's, a data set's, or those of the jobs a job list names, as `inventory` spells them (the tree's when none is given); any other set throws. */
+export function setForms(set: string, inventory?: FormInventory): Readonly<Record<string, string>> {
+  if (isJobList(set)) return Object.fromEntries(listGroups(set).flatMap((group) => group.jobs.map((job) => [job, setForms(group.set, inventory)[job]!])));
+  if (inventory) return membersByJob(inventory, set);
   const forms = SET_JOBS.get(set) ?? (DATA_FORMS as DataForms)[set];
   if (!forms) throw new Error(`word shape: ${set} is neither a form table nor a data set`);
   return forms;
 }
 
 /** The spellings of a set's members, all of them, only `jobs`, or all but `notJobs`; a job the set lacks throws. */
-export function setSpellings(set: string, jobs?: readonly string[], notJobs?: readonly string[]): string[] {
-  const forms = setForms(set);
+export function setSpellings(set: string, jobs?: readonly string[], notJobs?: readonly string[], inventory?: FormInventory): string[] {
+  const forms = setForms(set, inventory);
   for (const job of [...(jobs ?? []), ...(notJobs ?? [])]) if (!(job in forms)) throw new Error(`word shape: ${set} has no member with job ${job}`);
   return Object.entries(forms)
     .filter(([job]) => (!jobs || jobs.includes(job)) && !notJobs?.includes(job))
@@ -131,7 +132,7 @@ export function atomKind(atom: ShapeAtom): (typeof ATOM_KINDS)[number] {
 }
 
 /** Where one reading of an atom that reads letters itself (not `shape`), started at `from`, may end. */
-function atomEnds(text: string, from: number, atom: ShapeAtom): number[] {
+function atomEnds(text: string, from: number, atom: ShapeAtom, inventory: FormInventory | undefined): number[] {
   let ends: number[];
   const kind = atomKind(atom);
   switch (kind) {
@@ -139,7 +140,7 @@ function atomEnds(text: string, from: number, atom: ShapeAtom): number[] {
     case "letters":
     case "glyph":
     case "joined":
-      ends = atomSpellings(atom)!.filter((spelling) => spelling && text.startsWith(spelling, from)).map((spelling) => from + spelling.length);
+      ends = (inventory && "set" in atom ? setSpellings(atom.set, atom.jobs, atom.notJobs, inventory) : atomSpellings(atom)!).filter((spelling) => spelling && text.startsWith(spelling, from)).map((spelling) => from + spelling.length);
       break;
     case "root":
       ends = rootEnds(text, from);
@@ -172,15 +173,18 @@ function handWrittenEnds(text: string, name: string, at: number, context: ShapeC
   return (context.fns ?? WORD_SHAPE_FNS)[name]?.ends?.(text, at);
 }
 
-// The set a named set part's span was read from, for a job test after it.
+/** What starts the key a set part's span is kept under by its place in the word; no part is named so. */
+const AT = "@";
+
+// The set a set part's span was read from, for a job test after it and for `wordShapeMembers`.
 const SPAN_SETS = new WeakMap<PartSpans[string], string>();
 
 /** Whether the member a set part read, `span` of `text`, has a job the test lets through. */
-function jobTestOk(text: string, span: PartSpans[string] | undefined, test: { jobOf: string; jobs?: string[]; notJobs?: string[] }): boolean {
+function jobTestOk(text: string, span: PartSpans[string] | undefined, test: { jobOf: string; jobs?: string[]; notJobs?: string[] }, inventory: FormInventory | undefined): boolean {
   const set = span && SPAN_SETS.get(span);
   if (!span || !set) throw new Error(`word shape: the job test of ${test.jobOf} names no set part read before it`);
   const spelling = text.slice(span.from, span.to);
-  return Object.entries(setForms(set)).some(([job, form]) => form === spelling && (test.jobs ? test.jobs.includes(job) : !test.notJobs?.includes(job)));
+  return Object.entries(setForms(set, inventory)).some(([job, form]) => form === spelling && (test.jobs ? test.jobs.includes(job) : !test.notJobs?.includes(job)));
 }
 
 function matchPart(text: string, part: ShapePart, at: number, parts: PartSpans, next: Next, context: ShapeContext): boolean {
@@ -192,7 +196,8 @@ function matchPart(text: string, part: ShapePart, at: number, parts: PartSpans, 
     if (set !== undefined) SPAN_SETS.set(it, set);
     return it;
   };
-  const then: Next = name === undefined ? next : (end, read) => next(end, { ...read, [name]: span(end) });
+  // Each set part's span is kept by its place too, where two parts of one name (`V`) would keep the last alone.
+  const then: Next = name === undefined && set === undefined ? next : (end, read) => next(end, { ...read, ...(set !== undefined && { [`${AT}${at}`]: span(end) }), ...(name !== undefined && { [name]: span(end) }) });
   if ("seq" in part) return matchSequence(text, part.seq, 0, at, parts, then, context);
   if ("choice" in part) return part.choice.some((alternative) => matchPart(text, alternative, at, parts, then, context));
   if ("optional" in part) return matchPart(text, part.optional, at, parts, then, context) || next(at, parts);
@@ -204,7 +209,7 @@ function matchPart(text: string, part: ShapePart, at: number, parts: PartSpans, 
   if ("followedBy" in part) return matchPart(text, part.followedBy, at, parts, () => true, context) && next(at, parts);
   if ("notFollowedBy" in part) return !matchPart(text, part.notFollowedBy, at, parts, () => true, context) && next(at, parts);
   if ("capture" in part) return matchPart(text, part.capture, at, parts, then, context);
-  if ("jobOf" in part) return jobTestOk(text, parts[part.jobOf], part) && next(at, parts);
+  if ("jobOf" in part) return jobTestOk(text, parts[part.jobOf], part, context.inventory) && next(at, parts);
   if ("check" in part) {
     const fn = (context.fns ?? WORD_SHAPE_FNS)[part.check];
     if (!fn?.test) throw new Error(`word shape: check ${part.check} is no named function with a test (WORD_SHAPE_FNS)`);
@@ -218,7 +223,7 @@ function matchPart(text: string, part: ShapePart, at: number, parts: PartSpans, 
     if (!ends) throw new Error(`word shape: part ${part.name ?? "(unnamed)"} names the shape ${part.shape}, which is not given and is no hand-written rule (WORD_SHAPE_FNS)`);
     return ends.filter((end) => cutOk(text, end)).some((end) => then(end, parts));
   }
-  return atomEnds(text, at, part).some((end) => then(end, parts));
+  return atomEnds(text, at, part, context.inventory).some((end) => then(end, parts));
 }
 
 function matchSequence(text: string, parts: readonly ShapePart[], index: number, at: number, read: PartSpans, next: Next, context: ShapeContext): boolean {
@@ -229,6 +234,19 @@ function matchSequence(text: string, parts: readonly ShapePart[], index: number,
 /** Whether a word shape lays over the whole of `text`, part by part (backtracking). */
 export function matchWordShape(shape: WordShape, text: string, context: ShapeContext = {}): boolean {
   return matchSequence(text, shape.parts, 0, 0, {}, (end) => end === text.length, context);
+}
+
+/**
+ * The members that the set parts of a word shape laid over the whole of `text` read, in the order of the letters, for
+ * each way it lays over it (a letter may be a root's or an ending's); none when it does not.
+ */
+export function wordShapeMembers(shape: WordShape, text: string, context: ShapeContext = {}): { from: number; to: number; set: string }[][] {
+  const ways: { from: number; to: number; set: string }[][] = [];
+  matchSequence(text, shape.parts, 0, 0, {}, (end, parts) => {
+    if (end === text.length) ways.push(Object.entries(parts).flatMap(([key, span]) => (key.startsWith(AT) ? [{ ...span, set: SPAN_SETS.get(span)! }] : [])).sort((a, b) => a.from - b.from));
+    return false;
+  }, context);
+  return ways;
 }
 
 /** Every place a word shape laid from the start of `text` may end, in order: the prefixes of `text` it lays over. */

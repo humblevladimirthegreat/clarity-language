@@ -83,6 +83,38 @@ describe("the closed-form retie of a trade committed to the tree", () => {
     assert.deepEqual(["owurolal", "owurolel", "owurolul", "owurolol", "owuroluel"].map((stem) => stems.get(written(stem))), ["owuronan", "owuronen", "owuronun", "owuronon", "owuronuen"].map(traded));
   });
 
+  it("respells an elided word as the words it ends, and a hook compound's formula by its words", () => {
+    const page = (thal: string, ul: string, sum: readonly string[]) => [`Drop \`…${thal}\` / \`…${ul}\`; \`…oze\` stays.`, "", "```ageben", `${sum[0]} + ${sum[1]} → ${sum[2]}`, "```", ""].join("\n");
+    const result = respellMarkdownForms(page(written("guwathal").slice(4), written("zul").slice(1), ["owurol", "ul", "owurolul"].map((word) => written(word))), ctx);
+    assert.equal(result.text, page(traded("guwathan").slice(4), traded("zun").slice(1), ["owuron", "un", "owuronun"].map(traded)));
+    assert.deepEqual(result.lines, []);
+  });
+
+  it("respells a capitalized sentence on a page, its capital kept", () => {
+    const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+    const { text, lines } = respellMarkdownForms(`\`${capital(written("zazozon vowurol."))}\``, ctx);
+    assert.deepEqual([text, lines], [`\`${capital(traded("zazozol vowuron."))}\``, []]);
+  });
+
+  it("respells a reject witness by the shape of its fault, and names the row of one that would show another", () => {
+    const row = (id: string, witness: string) => `const row = { id: "${id}", reject: ["${witness}"] };\n`;
+    const moves: readonly [id: string, before: string, after: string][] = [
+      ["reserved.sayN", "zazozon vowurol hwuvan.", "zazozol vowuron hwuval."],
+      ["reserved.hookedJoin.nEnding", "zoxuan blohahal vezuvel.", "zoxual blohahan vezuven."],
+      ["reserved.hookCompound.threeLetterRoot", "zazozon vanalul.", "zazozol vananun."],
+    ];
+    for (const [id, before, after] of moves) {
+      const { text, lines } = respellSourceForms(row(id, written(before)), "src/grammar/x.ts", ctx);
+      assert.deepEqual([text, lines], [row(id, traded(after)), []]);
+    }
+    // A name on a host's `-n`: respelled at its last letter alone it would be a name on a host.
+    const [id, host] = ["word.xFamily.holder", written("theyonazozon")];
+    const { text, lines } = respellSourceForms(row(id, `${written("zalazun")} ${host} ${written("vudurul")}.`), "src/grammar/x.ts", ctx);
+    assert.equal(text, row(id, `${traded("zalazul")} ${host} ${traded("vudurun")}.`));
+    assert.deepEqual(lines.map(({ level, text: word }) => [level, word]), [["review", host]]);
+    assert.match(lines[0]!.detail, /^a reject witness of word\.xFamily\.holder/);
+  });
+
   it("spells a resume on the stem of the word before it, and an old word's ending where the traded grammar reads another", () => {
     assert.equal(respellWords(written("zazozon vowurolul. zazozor vowurol dawul."), ctx), traded("zazozol vowuronun. zazozor vowuron dawun."));
   });

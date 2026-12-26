@@ -8,7 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { basename, join, relative } from "node:path";
+import { join, relative } from "node:path";
 
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../../src/claritish-keywords.js";
 import { parseFormsMap, type FormsMap } from "../../src/forms/map.js";
@@ -24,8 +24,9 @@ import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
 import { FORMS_RETIE_SKIP_RE } from "../../src/retie/source.js";
 import { lineNumberAt } from "../../src/retie/tokens.js";
-import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
-import { pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
+import { GRAMMAR_DIR, REPO_ROOT, dataPath } from "../../src/repo-paths.js";
+import { applyMaps, pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
+import { isNoLinkPath } from "./plan-paths.ts";
 import { commonEnglish } from "./retie-steps.ts";
 
 /** Source the closed-form retie never reads: the inventories themselves and the forms tools, which hold both spellings. */
@@ -115,6 +116,21 @@ export function headingIdMoves(pages: readonly { file: string; before: string; a
     for (const [from, to] of headingIdRenames(before, after)) linkMap.set(`${page}#${from}`, `${page}#${to}`);
   }
   return linkMap;
+}
+
+/**
+ * A reader of the quotes of the respelled pages: a quote of the page a cite names (`joins.md` the stage page,
+ * `cheat-sheets/joins.md` the sheet) as that page moved, its links to the headings in `idMoves` with it. A file under
+ * `docs/backlog/` or `docs/plans/` is never cited, and a name that a grammar page shares is the grammar page's.
+ */
+export function pageQuotes(pages: readonly { file: string; before: string; after: string }[], idMoves: Map<string, string>): (page: string, quote: string) => string | undefined {
+  const readers = new Map<string, (quote: string) => string | undefined>();
+  for (const { file, before, after } of pages) {
+    const key = pageKeyOf(file);
+    if (isNoLinkPath(relative(REPO_ROOT, file)) || (readers.has(key) && !file.startsWith(`${GRAMMAR_DIR}/`))) continue;
+    readers.set(key, quotesOf([{ before, after: applyMaps(after, file, idMoves).text }]));
+  }
+  return (page, quote) => readers.get(page)?.(quote);
 }
 
 /**
@@ -242,8 +258,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
 
   // Source literals: row witnesses under src/grammar/, sample fillers, tests, JSON. The rows come first, since a test may
   // quote a row's message, and a row's quote moves with the page.
-  const quoteReaders = new Map(respelledPages.map(({ file, before, after }) => [basename(file), quotesOf([{ before, after }])]));
-  const page = (name: string, quote: string): string | undefined => quoteReaders.get(name)?.(quote);
+  const page = pageQuotes(respelledPages, idMoves);
   const messages: { before: string; after: string }[] = [];
   const isRow = (file: string): boolean => rel(file).startsWith("src/grammar/");
   for (const rows of [true, false]) {
