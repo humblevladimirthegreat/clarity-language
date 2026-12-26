@@ -21,18 +21,18 @@
  * it denies that one call with the text as the reason, and the retry passes, as each section is delivered once.
  *
  * "Per session" is per context: the session's id, and the subagent's `agent_id` when there is one. What a context
- * was given is kept under tmp/cache/procedure-at-edit/. A crash blocks the call (`failClosed`).
+ * was given is kept under tmp/cache/procedure-at-edit/. A rule of `bash.mjs` on Bash, and a hook of its own on the edit
+ * tools; a crash blocks the call (`rules.mjs`).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { git } from "../lib/git-run.ts";
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
 import { WAIT_LOOP } from "./guard-wait-loop.mjs";
+import { runRules } from "./rules.mjs";
 import { commandCall, commandsIn, gitCall, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const MODE_ENV = "PROCEDURE_AT_EDIT";
@@ -870,8 +870,8 @@ async function loadLib() {
   return { loadMetaPages: pages.loadMetaPages, parsePage: sections.parsePage, matchSections: sections.matchSections, selectIds: sections.selectIds };
 }
 
-/** The answer for hook input `input`, or null; `dir` holds what each context was given, and `run` runs git. */
-export async function decide(input, dir, mode, lib = loadLib, run = git) {
+/** The answer for hook input `input`, or null; `dir` holds what each context was given, `run` runs git, and `cap` is the most characters of context. */
+export async function decide(input, dir, mode, lib = loadLib, run = git, cap = CONTEXT_CAP) {
   const call = callOf(input, run);
   if (!call) return null;
   const file = stateFile(dir, input);
@@ -882,25 +882,29 @@ export async function decide(input, dir, mode, lib = loadLib, run = git) {
   const notes = [...missingScriptNotes(call.runs, packageScripts(call.root)), ...summaryNotes(call, input)];
   // The cap less what goes beside the sections: the notes, the warnings and the sections' header.
   const beside = textFor(warnings, { lines: ["x"] }).length + notes.join("\n").length + 4;
-  const sections = sectionsFor(await lib(), call, delivered, CONTEXT_CAP - beside);
-  const text = textFor(warnings, sections);
+  const pages = await lib();
+  // Each page's line and the names of the sections left out come on top of the sections, so these give way until all of it fits.
+  let budget = cap - beside;
+  let sections = sectionsFor(pages, call, delivered, budget);
+  let text = textFor(warnings, sections);
+  for (let over; budget > 0 && (over = [...notes, text ?? ""].join("\n\n").length - cap) > 0; ) {
+    budget -= over;
+    sections = sectionsFor(pages, call, delivered, budget);
+    text = textFor(warnings, sections);
+  }
   if (text === null) return notes.length ? answer(notes.join("\n"), "context") : null;
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, JSON.stringify([...delivered, ...warnings.keys, ...sections.keys]));
   return answer([...notes, text].join("\n\n"), mode);
 }
 
-async function main() {
-  const input = hookInput();
+/** The hook's rule (`rules.mjs`), for Bash and the edit tools; `said` is what the rules before it added, which its answer leaves room for. */
+export async function rule(input, said) {
   const mode = process.env[MODE_ENV] === "block" ? "block" : "context";
-  const out = await decide(input, tmpPath("cache", "procedure-at-edit"), mode);
-  if (out) {
-    logFire("procedure-at-edit", mode === "block" ? "deny" : "nudge", input);
-    process.stdout.write(JSON.stringify(out));
-  }
-  process.exit(0);
+  const out = await decide(input, tmpPath("cache", "procedure-at-edit"), mode, loadLib, git, CONTEXT_CAP - said);
+  if (out === null) return null;
+  const { permissionDecisionReason: deny, additionalContext: context } = out.hookSpecificOutput;
+  return deny ? { deny } : { context };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  failClosed(main);
-}
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["procedure-at-edit", rule]]);

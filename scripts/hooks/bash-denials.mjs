@@ -1,7 +1,7 @@
 /**
  * Every PreToolUse hook that denies a Bash command, by its own function, for a command that runs outside the session
  * that asks for it, where no hook sees it: a session's command at reload (`npm run run-queue -- --at-reload`,
- * scripts/lib/reload-commands.ts). `bash-denials.test.ts` holds the two tables against .claude/settings.json. No CLI.
+ * scripts/lib/reload-commands.ts). `bash-denials.test.ts` holds the two tables against the rules of `bash.mjs`. No CLI.
  */
 import { mergedIntoMain, reason as mergeReason } from "./deny-merge-main.mjs";
 import { patternKill, reason as killReason } from "./deny-pattern-kill.mjs";

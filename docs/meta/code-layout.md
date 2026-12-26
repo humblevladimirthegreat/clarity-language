@@ -34,7 +34,7 @@ Code that meets a state it was not written for throws, naming the state, and nev
 - **A lookup that must hit throws on a miss.** A key from a closed table or set, a CSV row, or a map built from the same data gets no `?? ""`, `?? []`, `?? 0` or placeholder (`"?"`, `"unknown"`, a raw form standing in for an English label). `rowOf(key)` (`src/interpret/classes.ts`) and `membersOf(set)` (`src/grammar/sets.generated.ts`) throw on a miss; `classOf` is for keys built from words, whose callers record `noRow`. Any other must-hit check is `invariant(cond, message)` (`src/assert.ts`). `??` is for a value whose type and meaning are optional, and for accumulators (`map.get(k) ?? []` before a push).
 - **A switch over a union ends in `default: return assertNever(x)`** (`src/assert.ts`), never in a default value.
 - **Required input is required.** A file, folder, column or field the code needs is read so that a miss throws, and a row with the wrong field count or a required pattern that does not match throws too: `readRequired(path)` and `listDirRequired(path)` (`src/fs-required.ts`); `parseCsv(content, file, { requireCols })` (`src/csv.ts`), which throws on a row whose field count differs from the header's; and `parseJsonl` / `readJsonl` (`scripts/lib/jsonl.ts`) for transcripts and run logs, which drop only what a crash cut off: a cut-off record, and its NUL bytes. `existsSync` and skip-on-error are for what may truly be absent: a cache, a lock, an optional report.
-- **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call: every hook under `scripts/hooks/` runs its body under `failClosed` (`scripts/hooks/fail-closed.mjs`).
+- **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call: every hook under `scripts/hooks/` runs its body under `failClosed` (`scripts/hooks/fail-closed.mjs`), and [the launcher](#hook-launcher) blocks for a hook that cannot load.
 - **What may skip a check runs it when in doubt.** A cache, a scope or a reuse that meets a state it does not know runs the check, never takes the state as unchanged. It has a test that compares what it reads with the real thing, one case for each kind of change, on recorded output and never on lines typed by hand: `scripts/lib/test-cache.test.ts` holds the tree the caches read against the files on disk.
 - **An error is an error.** A state that means bad data or a bug throws or exits non-zero. `console.warn` is for what the run can still finish correctly without.
 - **An intended fallback is marked** `// fallback: <reason>` on its line or the line above (for a `catch`, its line is the `catch` keyword's, so a marker on the block's first line does not count), and the reason says which case it is: optional data, user or model input that is reported, best-effort cleanup, a stale lock or a process already gone, or a page showing a user what it lacks.
@@ -60,6 +60,13 @@ Two pieces of code that each take one command's output apart come to disagree, a
 - **Giving a command an owner.** Move every run of it into one module, with a function for each thing the callers ask. First run the old readers on the same recorded output and settle each case where they disagree. Then add the command's row: its name as `npm run lint:command-readers -- --list` prints it, the module, and the functions to call. A row covers the command with more flags too.
 - **What it cannot see.** `--list` prints every place that runs a command, among them those whose command it cannot name, since a variable holds it. A command run there passes the lint.
 
+## The hooks' launcher
+<a id="hook-launcher"></a>
+
+`.claude/settings.json` starts every hook, on every event, as `launch.mjs NAME` (`scripts/hooks/launch.mjs`), and a test fails on one wired another way. The launcher imports nothing but Node's own modules. When the hook cannot load (a merge marker, a syntax error, a missing import), it blocks as a crash does and names the file at fault. Until that file loads, `Read`, `Edit` and `Write` pass on it and on any file under `scripts/hooks/`, so the session that meets the break can repair it.
+
+A Bash call starts one hook, `scripts/hooks/bash.mjs`, which asks each rule in its `RULES` and joins the answers (`scripts/hooks/rules.mjs`, whose header says what a rule answers). A new rule about Bash is a file with its own test and a row in `RULES`, never a second hook wired on `Bash`. Every Bash call waits for whatever these files import, so a rule loads a library only some commands need when a command needs it.
+
 ## One reader for shell text
 <a id="shell-reader"></a>
 
@@ -67,7 +74,7 @@ A hook under `scripts/hooks/` that judges a Bash call asks `scripts/hooks/shell-
 
 A shell case the reader gets wrong is fixed there, once for every hook, with a line in the table of `shell-read.test.ts`. The header of `shell-read.mjs` says what a reading holds.
 
-The reader parses with the package `unbash`. While that is not installed, every hook that reads a command blocks each Bash call but a lone `npm ci`.
+The reader parses with the package `unbash`. While that is not installed, the hooks block each Bash call but a lone `npm ci`.
 
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/lib/cli-entry-lint.ts -->

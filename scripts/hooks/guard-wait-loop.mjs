@@ -10,13 +10,11 @@
  * `while` or `until` loop, or in the text of a `-c` shell, a substitution there too. A lone `pgrep -f` check
  * passes, and so do a loop in quotes or a heredoc's body and a command the shell reader cannot read.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
- * A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; a crash blocks the call (`rules.mjs`).
  */
 import { fileURLToPath } from "node:url";
 
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { commandCall, readCommand } from "./shell-read.mjs";
 
 /** True when a command runs `pgrep` with `--full` or a short-flag cluster holding `f`. */
@@ -53,22 +51,10 @@ export const REASON =
   "waits on the start-of-phase save before it starts its leaves unless a leaf runs engine-diff, " +
   "and then runs that save in the foreground.";
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const command = input?.tool_input?.command;
-    if (typeof command === "string" && isSelfMatchingWait(command)) {
-      logFire("guard-wait-loop", "deny", input);
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "deny",
-            permissionDecisionReason: REASON,
-          },
-        }),
-      );
-    }
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const command = input?.tool_input?.command;
+  return typeof command === "string" && isSelfMatchingWait(command) ? { deny: REASON } : null;
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["guard-wait-loop", rule]]);

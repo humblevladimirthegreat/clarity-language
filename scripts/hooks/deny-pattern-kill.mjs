@@ -16,13 +16,11 @@
  * (the pids written out), any mention as an argument or inside quotes or a heredoc (`grep pkill`, a commit message), and
  * a command the shell reader cannot read.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. A crash blocks
- * the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; a crash blocks the call (`rules.mjs`).
  */
 import { fileURLToPath } from "node:url";
 
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { commandCall, commandsIn } from "./shell-read.mjs";
 
 /** Words that run the command after them, beside the shared wrappers. */
@@ -69,23 +67,11 @@ export const reason = (what) =>
   "printed, or `$!`), a whole tree with `kill -- -<pgid>` or `pkill -P <pid>`. To find a pid, list with `pgrep -af " +
   "<pattern>` in a call of its own and read the lines.";
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const command = input?.tool_input?.command;
-    const what = typeof command === "string" ? patternKill(command) : null;
-    if (what) {
-      logFire("deny-pattern-kill", "deny", input);
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "deny",
-            permissionDecisionReason: reason(what),
-          },
-        }),
-      );
-    }
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const command = input?.tool_input?.command;
+  const what = typeof command === "string" ? patternKill(command) : null;
+  return what === null ? null : { deny: reason(what) };
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["deny-pattern-kill", rule]]);
