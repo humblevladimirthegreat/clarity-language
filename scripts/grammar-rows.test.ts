@@ -5,8 +5,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
+import { pageSections } from "../src/lint/learning-order.js";
+import type { SectionsOf } from "../src/grammar/teaching.js";
+import type { ConstructionRow } from "../src/grammar/types.js";
 import { NO_CITE } from "../src/grammar/render.js";
-import { ArgError, badgeDrift, confirmAll, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, run } from "./grammar-rows.ts";
+import { ArgError, badgeDrift, confirmAll, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, run, unmetWitnesses } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -152,5 +155,23 @@ describe("grammar-rows teaching flags", () => {
   it("reads --teaching and --mark-teaching with or without names, and runs no --check beside them", () => {
     assert.deepEqual(parseArgs(["--teaching", "beginner"]), { teaching: ["beginner"] });
     assert.deepEqual(parseArgs(["--mark-teaching"]), { markTeaching: [] });
+  });
+
+  it("--unmet goes with --mark-teaching, and marks a witness only where its row has no teaching witness yet", () => {
+    assert.deepEqual(parseArgs(["--mark-teaching", "hooks/core.ts", "--unmet"]), { markTeaching: ["hooks/core.ts"], unmet: true });
+    assert.throws(() => parseArgs(["--teaching", "--unmet"]), ArgError);
+    const markdown = "# Fixture\n\n## Ends {#ends}\n\nOne rule.\n\n> `zazozon vowurol.`\n\n> `zugedal gan.`\n\n## Other {#other}\n\nTwo rules.\n\n> `zugedal vowurol.`\n";
+    const sectionsOf: SectionsOf = (page) => (page === "fixture.md" ? { ...pageSections(page, markdown), markdown } : undefined);
+    const row: ConstructionRow = {
+      id: "sentenceEndMark",
+      shape: "word",
+      status: "allowed",
+      cite: [{ anchor: "fixture.md#ends", quote: "One rule." }, { anchor: "fixture.md#other", quote: "Two rules." }],
+      accept: [{ text: "zazozon vowurol.", teach: true }, "zugedal gan.", "zugedal vowurol."],
+      reject: [],
+    };
+    assert.deepEqual(unmetWitnesses(row, [row], sectionsOf), ["zugedal vowurol."]);
+    const met: ConstructionRow = { ...row, noTeaching: { "fixture.md#other": "states a rule with no sentence" } };
+    assert.deepEqual(unmetWitnesses(met, [met], sectionsOf), []);
   });
 });

@@ -444,7 +444,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "b323cb4615f2",
+    "hash": "9b97c01b69a3",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",

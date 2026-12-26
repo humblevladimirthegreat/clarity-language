@@ -35,10 +35,10 @@ import { parseWithTables } from "../src/parse/parse-core.js";
 import { unlessRejected } from "../src/parse/try-parse.js";
 import { adoptTeaching, markTeaching, type Adoption } from "../src/grammar/mark-teaching.js";
 import { addVerdicts, type NewCite } from "../src/grammar/add-verdicts.js";
-import { adoptableExamples, markableWitnesses, teachingGaps, type SectionsOf } from "../src/grammar/teaching.js";
+import { adoptableExamples, citedExamples, markableWitnesses, standsIn, teachingGaps, type SectionsOf } from "../src/grammar/teaching.js";
 import { pageSections } from "../src/lint/learning-order.js";
 import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulingTargets, type RulingMark } from "../src/grammar/rulings.js";
-import type { GrammarFile } from "../src/grammar/types.js";
+import type { ConstructionRow, GrammarFile, WordRule } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
 import { CLASSES } from "../src/interpret/classes.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
@@ -173,7 +173,12 @@ const cli = defineCli({
       gathers: true,
       help:
         "rewrite the grammar files (or those named, as --lint names them): each plain accept witness that already stands as\n" +
-        "an example in a section its row cites becomes a teaching witness, `{ text: \"…\", teach: true }`; renders no page",
+        "an example in a section its row cites becomes a teaching witness, `{ text: \"…\", teach: true }`; renders no page.\n" +
+        "It marks every witness it can, whatever --check found; with --unmet, only those that close a finding",
+    },
+    unmet: {
+      type: "boolean",
+      help: "with --mark-teaching: mark only the witnesses that stand in a section --teaching lists for their row, and leave the\nother rows alone",
     },
     "adopt-examples": {
       type: "string",
@@ -292,6 +297,7 @@ export type Args = {
   formTriggers?: string[];
   teaching?: string[];
   markTeaching?: string[];
+  unmet?: true;
   adoptExamples?: string[];
   addVerdicts?: string[];
   ownSummaries?: string[];
@@ -315,6 +321,8 @@ export function parseArgs(argv: string[]): Args {
   if (flags["form-triggers"]) args.formTriggers = flags["form-triggers"];
   if (flags.teaching) args.teaching = flags.teaching;
   if (flags["mark-teaching"]) args.markTeaching = flags["mark-teaching"];
+  if (flags.unmet) args.unmet = true;
+  if (args.unmet && !args.markTeaching) throw new ArgError("--unmet goes with --mark-teaching");
   if (flags["adopt-examples"]) args.adoptExamples = flags["adopt-examples"];
   if (flags["add-verdicts"]) args.addVerdicts = flags["add-verdicts"];
   if (flags["own-summaries"]) args.ownSummaries = flags["own-summaries"];
@@ -736,8 +744,15 @@ function runAddVerdicts(names: string[], from: string): boolean {
   return unfound.length === 0;
 }
 
-/** `--mark-teaching`: each grammar file (or those named) rewritten with its rows' plain witnesses that a cited section already shows marked as teaching (`markableWitnesses`). */
-function runMarkTeaching(names: string[]): boolean {
+/** `--mark-teaching --unmet`: a written row's markable witnesses that stand in a section where the row, or a member row of it (`expanded`), has a teaching gap. */
+export function unmetWitnesses(row: ConstructionRow, expanded: readonly ConstructionRow[], sectionsOf: SectionsOf): string[] {
+  const gaps = new Set(teachingGaps(expanded, sectionsOf).map((g) => g.anchor));
+  const unmet = citedExamples(row.cite, sectionsOf).filter((c) => gaps.has(c.anchor));
+  return markableWitnesses(row, sectionsOf).filter((text) => unmet.some((c) => standsIn(text, c.examples)));
+}
+
+/** `--mark-teaching`: each grammar file (or those named) rewritten with its rows' plain witnesses that a cited section already shows marked as teaching (`markableWitnesses`), or with `unmet` only those that close a gap (`unmetWitnesses`). */
+function runMarkTeaching(names: string[], unmet = false): boolean {
   const paths = new Set(names.map(grammarFilePath));
   const unknown = [...paths].filter((p) => !GRAMMAR_FILES.some((f) => f.file === p));
   if (unknown.length) throw new ArgError(`not a file in src/grammar/index.ts: ${unknown.join(", ")}`);
@@ -747,10 +762,12 @@ function runMarkTeaching(names: string[]): boolean {
   const unfound: string[] = [];
   for (const file of GRAMMAR_FILES.filter((f) => !paths.size || paths.has(f.file))) {
     const marks = new Map<string, Set<string>>();
-    for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
-      const witnesses = markableWitnesses(row, sectionsOf);
+    const add = (row: WordRule | ConstructionRow, witnesses: string[]) => {
       if (witnesses.length) marks.set(row.id, new Set(witnesses));
-    }
+    };
+    // Only a construction row can have a gap.
+    if (!unmet) for (const row of file.wordRules ?? []) add(row, markableWitnesses(row, sectionsOf));
+    for (const row of file.constructions ?? []) add(row, unmet ? unmetWitnesses(row, expandRows([row]), sectionsOf) : markableWitnesses(row, sectionsOf));
     if (!marks.size) continue;
     const path = join(REPO_ROOT, file.file);
     const result = markTeaching(file.file, readFileSync(path, "utf8"), marks);
@@ -1174,7 +1191,7 @@ function runArgs(args: Args): void {
   if (args.confirmClaims) confirmClaims(claimsOf(GRAMMAR_SOURCES), args.confirmClaims, stampWriter(process.env), new Date().toISOString().slice(0, 10), readingsWith(GRAMMAR_FILES, loadDefaultTables()));
   if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
-  if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
+  if (args.markTeaching) ok = runMarkTeaching(args.markTeaching, args.unmet) && ok;
   if (args.adoptExamples) ok = runAdoptExamples(args.adoptExamples, args.from) && ok;
   if (args.addVerdicts) ok = runAddVerdicts(args.addVerdicts, args.from!) && ok;
   const notCommit = args.base === undefined ? null : revRefusal(args.base);
