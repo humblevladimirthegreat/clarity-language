@@ -58,15 +58,14 @@
  * launcher runs as the user's commands; only grant-run-queue.mjs writes a grant, from the user's own message
  * (docs/meta/procedures/queues.md#granted-commands).
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs, and a hook of its own on Edit, Write and MultiEdit; a crash blocks the call (`rules.mjs`).
  */
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { git } from "../lib/git-run.ts";
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { allCommands, baseName, commandCall, commandStart, ownText, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
 
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
@@ -515,14 +514,10 @@ export function decision(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   return reason ? { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } : null;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const out = decision(input);
-    if (out) {
-      logFire("deny-run-queue", "deny", input);
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
-    }
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const reason = denial(input);
+  return reason === null ? null : { deny: reason };
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["deny-run-queue", rule]]);

@@ -6,11 +6,9 @@
  * hook), so it keeps to imports that need no tsx.
  */
 import { spawnSync } from "node:child_process";
+import { PRIORITY_PHRASE } from "./grant-phrases.ts";
 import { grantEnv } from "./run-queue-grant.ts";
 import { tsxChild } from "./tsx-child.ts";
-
-/** The words a priority grant's message starts with, in any case: a phone writes the first letter as a capital. */
-export const PRIORITY_PHRASE = "authorize backlog priority";
 
 /** A story's id or an epic's file name. It never starts with `-`, so a grant holds no flag (`--by`). */
 const SUBJECT = /^[a-z0-9][a-z0-9_-]*(?:\.md)?$/;

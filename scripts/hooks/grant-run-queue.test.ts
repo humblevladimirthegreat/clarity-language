@@ -9,7 +9,9 @@ import { afterEach, describe, it } from "node:test";
 import type { PrioritySet } from "../lib/backlog-priority-grant.ts";
 import { beat, resultPath } from "../lib/run-queue-grant.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { BY_HAND_REASON, CHILD_REASON, promptOutcome, SENT_REASON, toolDenial } from "./grant-run-queue.mjs";
+import { promptOutcome } from "./grant-prompt.mjs";
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { BY_HAND_REASON, CHILD_REASON, SENT_REASON, toolDenial } from "./grant-run-queue.mjs";
 
 process.env["HOOK_FIRE_LOG"] = devNull;
 
@@ -85,10 +87,10 @@ describe("grant-run-queue", () => {
       assert.equal(toolDenial({ tool_name, tool_input: { prompt: "Authorize backlog priority e.md 1" } }), SENT_REASON, tool_name);
     }
     assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command: 'claude -p "Authorize backlog priority e.md 1"' } }), CHILD_REASON);
-    for (const command of ["echo '{}' | node scripts/hooks/grant-run-queue.mjs", "node --import tsx /r/scripts/hooks/grant-run-queue.mjs < in.json"]) {
+    for (const command of ["echo '{}' | node scripts/hooks/grant-run-queue.mjs", "node --import tsx /r/scripts/hooks/grant-run-queue.mjs < in.json", "node scripts/hooks/launch.mjs grant-run-queue < in.json", "node -e \"import('./scripts/hooks/grant-prompt.mjs')\""]) {
       assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command } }), BY_HAND_REASON, command);
     }
-    for (const command of ["npm test -- scripts/hooks/grant-run-queue.test.ts", "cat scripts/hooks/grant-run-queue.mjs", "npm run backlog -- show e"]) {
+    for (const command of ["npm test -- scripts/hooks/grant-run-queue.test.ts", "cat scripts/hooks/grant-run-queue.mjs", "node scripts/hooks/launch.mjs deny-prettier < in.json", "npm run backlog -- show e"]) {
       assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command } }), null, command);
     }
   });

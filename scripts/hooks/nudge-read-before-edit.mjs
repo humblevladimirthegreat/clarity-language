@@ -12,15 +12,14 @@
  *
  * Each nudge fires at most once per agent, keyed by the hook input's `agent_id` in one small file per
  * agent under tmp/cache/read-nudge/ (the rewrite nudge's under its `rewrite/`). Never denies: the main session (no `agent_id`) and any other command,
- * or one the shell reader cannot read, let the call through silently. A crash blocks the call (`failClosed`).
+ * or one the shell reader cannot read, let the call through silently. A rule of `bash.mjs`; a crash blocks the call (`rules.mjs`).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { commandCall, commandsIn } from "./shell-read.mjs";
 
 export const TEXT =
@@ -86,15 +85,11 @@ export function rewriteNudgeDue(input, dir) {
   return typeof agentId === "string" && !!agentId && typeof command === "string" && bashRewriteFile(command) !== null && firstFire(join(dir, "rewrite"), agentId);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const dir = process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge");
-    const text = nudgeDue(input, dir) ? TEXT : rewriteNudgeDue(input, dir) ? REWRITE_TEXT : null;
-    if (text) {
-      logFire("nudge-read-before-edit", "nudge", input);
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: text } }));
-    }
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const dir = process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge");
+  const text = nudgeDue(input, dir) ? TEXT : rewriteNudgeDue(input, dir) ? REWRITE_TEXT : null;
+  return text === null ? null : { context: text };
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["nudge-read-before-edit", rule]]);

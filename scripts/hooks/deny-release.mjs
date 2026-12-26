@@ -10,14 +10,12 @@
  * destination); and `gh release` other than `list` and `view`. A mention as an argument (`grep "git tag"`, a commit
  * message) passes: the commands are the shell reader's (`shell-read.mjs`). A command the reader cannot read is denied.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
- * A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; a crash blocks the call (`rules.mjs`).
  */
 import { fileURLToPath } from "node:url";
 
 import { scriptWordIndex } from "./deny-run-queue.mjs";
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { allCommands, commandCall, gitCall, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
 
 /** `git tag` options that make it list or verify, never create or delete. */
@@ -63,23 +61,11 @@ export function denial(command) {
   return releases(command) ? REASON : null;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const command = input?.tool_input?.command;
-    const reason = typeof command === "string" ? denial(command) : null;
-    if (reason) {
-      logFire("deny-release", "deny", input);
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "deny",
-            permissionDecisionReason: reason,
-          },
-        }),
-      );
-    }
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const command = input?.tool_input?.command;
+  const reason = typeof command === "string" ? denial(command) : null;
+  return reason === null ? null : { deny: reason };
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["deny-release", rule]]);

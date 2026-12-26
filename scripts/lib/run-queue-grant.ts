@@ -16,10 +16,8 @@ import { hostname } from "node:os";
 import { join } from "node:path";
 import { CliRefusal } from "../../src/define-cli.mjs";
 import { tmpRel } from "../../src/tmp-paths.ts";
+import { GRANT_PHRASE } from "./grant-phrases.ts";
 import { parseArgs, type QueueArgs } from "./run-queue-args.ts";
-
-/** The words a grant's message starts with. */
-export const GRANT_PHRASE = "authorize run-queue";
 
 /** How long a grant waits for the launcher before it lapses, in ms. */
 export const GRANT_TTL_MS = 10 * 60_000;

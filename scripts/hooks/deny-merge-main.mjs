@@ -11,16 +11,14 @@
  * variable) passes too, and so does a command the shell reader cannot read: this keeps a session from a mistake, and is
  * no guard against one that means to.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
- * A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; a crash blocks the call (`rules.mjs`).
  */
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { commandsIn, gitCall, textsOf } from "./shell-read.mjs";
 
 /** `git merge` options that take the next word as their value. */
@@ -81,16 +79,13 @@ export const reason = (name) =>
   `branch and run \`npm run land -- ${name}\` instead, in the background: it waits for the lock, rebases, runs the one ` +
   "check and fast-forwards main, so run no rebase or verify of your own first.";
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const command = input?.tool_input?.command;
-    // Most calls hold no merge: no parse, and no git.
-    if (typeof command !== "string" || !/\bmerge\b/.test(command)) return;
-    const name = mergedIntoMain(command, input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
-    if (name === null) return;
-    logFire("deny-merge-main", "deny", input);
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason(name) } }));
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const command = input?.tool_input?.command;
+  // Most calls hold no merge: no git.
+  if (typeof command !== "string" || !/\bmerge\b/.test(command)) return null;
+  const name = mergedIntoMain(command, input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  return name === null ? null : { deny: reason(name) };
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["deny-merge-main", rule]]);

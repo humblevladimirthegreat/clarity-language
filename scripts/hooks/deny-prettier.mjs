@@ -11,13 +11,12 @@
  * in `/prettier`). A mention as an argument (`grep prettier`), in quotes or in a
  * heredoc passes, and so does a command the shell reader cannot read.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the
- * call goes on) otherwise. A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; a crash blocks the call
+ * (`rules.mjs`).
  */
 import { fileURLToPath } from "node:url";
 
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { commandsIn, commandStart, textsOf } from "./shell-read.mjs";
 
 /** Words that run the command after them, beside the shared wrappers. */
@@ -62,22 +61,10 @@ export const REASON =
   "file, restore it with `git checkout -- <file>` (after saving your own edits) and redo only your change. " +
   "For JSON under data/, use `npm run format-json`.";
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const command = input?.tool_input?.command;
-    if (typeof command === "string" && runsPrettier(command)) {
-      logFire("deny-prettier", "deny", input);
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "deny",
-            permissionDecisionReason: REASON,
-          },
-        }),
-      );
-    }
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const command = input?.tool_input?.command;
+  return typeof command === "string" && runsPrettier(command) ? { deny: REASON } : null;
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["deny-prettier", rule]]);

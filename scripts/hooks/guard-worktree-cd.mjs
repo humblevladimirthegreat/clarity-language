@@ -14,15 +14,14 @@
  * that runs as a subagent works in its own with `cd <run worktree> && …`.
  * A command the shell reader cannot read runs.
  *
- * Exit 2 with a message on stderr blocks the call; exit 0 lets it run.
- * A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; run on its own, it blocks
+ * with exit 2 and the reason on stderr. A crash blocks the call (`rules.mjs`).
  */
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { readCommand, textsOf } from "./shell-read.mjs";
 
 const WORKER_TYPES = new Set(["worker", "checkpoint-writer", "style-editor", "Explore"]);
@@ -72,17 +71,10 @@ export function denial(input) {
   return wt === null ? null : reason(wt);
 }
 
-function main() {
-  const input = hookInput();
-  const command = input?.tool_input?.command;
-  if (typeof command !== "string") process.exit(0);
-  const blocked = denial(input);
-  if (blocked === null) process.exit(0);
-  logFire("guard-worktree-cd", "deny", input);
-  process.stderr.write(`${blocked}\n`);
-  process.exit(2);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const blocked = typeof input?.tool_input?.command === "string" ? denial(input) : null;
+  return blocked === null ? null : { deny: blocked };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  failClosed(main);
-}
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["guard-worktree-cd", rule]], { exit2: true });

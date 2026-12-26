@@ -12,14 +12,14 @@
  * it as `RUN_STORY_SESSION='<session_id>' <command>`. The guard denies a first claim or `--again` that is not the
  * whole command or sets the variable itself, so this value is the only one a claim from a session can get.
  *
- * Prints nothing (and the call goes on to the other hooks and the permission check) otherwise. The check against the
- * guard is repeated here so the allow never rests on how Claude Code ranks two hooks' decisions. A crash blocks the
- * call (`failClosed`).
+ * Answers nothing (and the call goes on to the permission check) otherwise. A rule of `bash.mjs`, where a change counts
+ * only when no rule refuses; the check against the guard is repeated here, so this file alone never allows a call the
+ * guard denies. A crash blocks the call (`rules.mjs`).
  */
 import { fileURLToPath } from "node:url";
 
 import { claimOfWords, denial, loneCommand, SESSION_ENV, storedClaim } from "./deny-run-queue.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { textsOf } from "./shell-read.mjs";
 
 /** `value` as one single-quoted shell word. */
@@ -42,10 +42,10 @@ export function injection(input, claimOf = (id) => storedClaim(input?.cwd, id)) 
   return { hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: `run-story: ${SESSION_ENV} set to this session`, updatedInput: { ...tool, command } };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const out = injection(hookInput());
-    if (out) process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const out = injection(input);
+  return out === null ? null : { change: { reason: out.permissionDecisionReason, updatedInput: out.updatedInput } };
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["inject-run-story-session", rule]]);

@@ -38,17 +38,16 @@
  *
  * A command the shell reader cannot read runs.
  *
- * Exit 2 with a message on stderr blocks the call and shows the message to
- * the model; exit 0 lets it run. A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; run on its own, it blocks
+ * with exit 2 and the reason on stderr. A crash blocks the call (`rules.mjs`).
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
 import { firstFire, inputFiles } from "./nudge-read-before-edit.mjs";
+import { runRules } from "./rules.mjs";
 import { commandCall, commandsIn, commandStart, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const LIMIT = 150;
@@ -290,30 +289,20 @@ export function denial(input, checked = checkCall(input)) {
   return offenders.length === 0 ? null : markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3]));
 }
 
-function main() {
-  const input = hookInput();
-  if (typeof input?.tool_input?.command !== "string") process.exit(0);
+/** The hook's rule (`rules.mjs`): the refusal, or the nudges due, each under its own name in the fire log. */
+export function rule(input) {
+  if (typeof input?.tool_input?.command !== "string") return null;
   const checked = checkCall(input);
   const blocked = denial(input, checked);
-  if (blocked !== null) {
-    logFire("guard-long-output", "deny", input);
-    process.stderr.write(blocked);
-    process.exit(2);
-  }
+  if (blocked !== null) return { deny: blocked };
   const agent = input.agent_id || input.session_id;
   const marks = process.env.LONG_OUTPUT_NUDGE_DIR || tmpPath("cache", "long-output-nudge");
   const nudges = [
     ["guard-long-output", savedAdvice(checked.catChars, input.agent_type), agent],
     ["grammar-prose", proseAdvice(checked.stagePage, input.agent_type), `${agent}-grammar-prose`],
   ].filter(([, advice, mark]) => advice && typeof agent === "string" && agent && firstFire(marks, mark));
-  for (const [name] of nudges) logFire(name, "nudge", input);
-  if (nudges.length > 0) {
-    const additionalContext = nudges.map(([, advice]) => advice).join("\n");
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext } }));
-  }
-  process.exit(0);
+  if (nudges.length === 0) return null;
+  return { context: nudges.map(([, advice]) => advice).join("\n"), fires: nudges.map(([name]) => name) };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  failClosed(main);
-}
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["guard-long-output", rule]], { exit2: true });

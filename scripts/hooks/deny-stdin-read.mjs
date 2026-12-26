@@ -23,13 +23,11 @@
  *   an earlier statement that surely ran set it to a value holding literal text (`f=$B/a.md; wc -l $f`;
  *   `unfedReader`). A variable set only as another command's prefix (`f=a.md wc -l $f`) stays unknown.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
- * A crash blocks the call (`failClosed`).
+ * A rule of `bash.mjs`, which every Bash call runs; a crash blocks the call (`rules.mjs`).
  */
 import { fileURLToPath } from "node:url";
 
-import { logFire } from "./fire-log.mjs";
-import { failClosed, hookInput } from "./fail-closed.mjs";
+import { runRules } from "./rules.mjs";
 import { commandsIn, readCommand } from "./shell-read.mjs";
 
 /** True when a shell command holds a heredoc or a here-string that the shell would run. */
@@ -287,23 +285,11 @@ export const reason = ({ statement, why }) =>
   "shell's stdin open and that read would wait until the call times out. Give it a file, feed it with `<` or a pipe, " +
   "or drop it; the heredoc itself is fine.";
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  failClosed(() => {
-    const input = hookInput();
-    const command = input?.tool_input?.command;
-    const found = typeof command === "string" ? stdinReader(command) : null;
-    if (found) {
-      logFire("deny-stdin-read", "deny", input);
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "deny",
-            permissionDecisionReason: reason(found),
-          },
-        }),
-      );
-    }
-  });
-  process.exit(0);
+/** The hook's rule (`rules.mjs`). */
+export function rule(input) {
+  const command = input?.tool_input?.command;
+  const found = typeof command === "string" ? stdinReader(command) : null;
+  return found ? { deny: reason(found) } : null;
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["deny-stdin-read", rule]]);
