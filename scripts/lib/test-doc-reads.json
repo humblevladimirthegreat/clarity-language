@@ -3740,7 +3740,7 @@
     "tracked": true
   },
   "scripts/lib/test-cost.test.ts": {
-    "hash": "69acf0647397",
+    "hash": "51b489442d46",
     "reads": [
       "tsconfig.json"
     ],

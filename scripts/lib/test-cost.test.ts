@@ -52,7 +52,7 @@ describe("aloneVerdict", () => {
   it("clears a file within the budget alone, and asks for a faster file or a row over it", () => {
     assert.equal(aloneVerdict("a.test.ts", 3.84), "a.test.ts: 3.8 s alone, file budget 5 s: within budget: no tuning and no row needed");
     assert.match(aloneVerdict("a.test.ts", TEST_FILE_BUDGET), /within budget/);
-    assert.match(aloneVerdict("a.test.ts", TEST_FILE_BUDGET + 1), /: over: make it faster or add a row to scripts\/lib\/test-cost-allow\.tsv$/);
+    assert.match(aloneVerdict("a.test.ts", TEST_FILE_BUDGET + 1), /: over: time its parts, then make it faster only when the parts you can remove bring it within the budget; otherwise add a row to scripts\/lib\/test-cost-allow\.tsv$/);
   });
 });
 

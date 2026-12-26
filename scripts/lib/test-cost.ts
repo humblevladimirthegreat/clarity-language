@@ -251,7 +251,7 @@ export function timeAlone(root: string, reporter: string, logFile: string, file:
 
 /** The line `npm run test-times -- --alone` prints for a file's `seconds` run by itself, by the rule of {@link confirmAlone}. */
 export function aloneVerdict(file: string, seconds: number): string {
-  const verdict = seconds <= TEST_FILE_BUDGET ? "within budget: no tuning and no row needed" : `over: make it faster or add a row to ${ALLOW_FILE}`;
+  const verdict = seconds <= TEST_FILE_BUDGET ? "within budget: no tuning and no row needed" : `over: time its parts, then make it faster only when the parts you can remove bring it within the budget; otherwise add a row to ${ALLOW_FILE}`;
   return `${file}: ${seconds.toFixed(1)} s alone, file budget ${TEST_FILE_BUDGET} s: ${verdict}`;
 }
 
