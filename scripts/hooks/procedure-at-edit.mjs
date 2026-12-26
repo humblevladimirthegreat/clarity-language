@@ -284,10 +284,11 @@ export const WARNINGS = [
     id: "grammar-row-edit",
     applies: (path) => /^src\/grammar\/.*(?<!\.test)\.ts$/.test(path),
     text:
-      "grammar-row-edit: before the scoped verify, when you meant the row change, run `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` " +
+      "grammar-row-edit: before the next verify, scoped or full, when you meant the row change, run `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` " +
       "(read the golden's diff) and `npm run grammar-rows -- --render --write` (in a unit worktree leave this one to the merge). When it prints a " +
-      "`confirm (N):` line, read those sections, then run that line. After each row edit, a fix after a failed verify included, start the verify as " +
-      "`npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s verify -- --changed` (in a unit worktree " +
+      "`confirm (N):` line, read those sections, then run that line. After each row edit, an edit of a row's note or a fix after a failed verify included, start " +
+      "the next verify as `npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s verify -- --changed`, or with " +
+      "the full `npm run -s verify` in its place when the last cluster takes no scoped one (in a unit worktree " +
       "without `--render`, since stale blocks are expected there): the first command takes seconds and fails on a cite with no teaching witness, a " +
       "stale stamp or a sentence with no verdict, so read its log when the verify does not start; never pipe it, which hides its exit code. " +
       "When the edit only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`, not one a turn: the golden update, " +

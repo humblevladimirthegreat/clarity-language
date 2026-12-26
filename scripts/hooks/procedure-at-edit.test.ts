@@ -248,7 +248,7 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run -s lint:agent-summaries`/);
   });
 
-  it("warns an edit of a grammar source file, not its tests, to refresh the golden and the row blocks before the scoped verify", () => {
+  it("warns an edit of a grammar source file, not its tests, to refresh the golden and check the rows before the next verify, scoped or full", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-row-edit");
     assert.ok(warning.applies("src/grammar/types.ts"));
     assert.ok(warning.applies("src/grammar/hooks/rows.ts"));
@@ -258,6 +258,8 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run grammar-rows -- --render --write`/);
     assert.match(warning.text, /`confirm \(N\):` line/);
     assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s verify -- --changed`/);
+    assert.match(warning.text, /an edit of a row's note or a fix after a failed verify included, start the next verify as/);
+    assert.match(warning.text, /or with the full `npm run -s verify` in its place when the last cluster takes no scoped one/);
     assert.match(warning.text, /in a unit worktree without `--render`/);
     assert.match(warning.text, /only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`/);
     assert.match(warning.text, /`npm run -s page-readers -- --write` \(in a unit worktree leave the last two to the merge\)/);
