@@ -82,6 +82,7 @@ describe("what each person holds", () => {
     assert.equal(last("zayan valewul vul dohol thawethem."), "calls against");
     assert.equal(last("yol valewul dohol."), "calls for");
     assert.equal(last("yul valewul dohol."), "calls against");
+    assert.equal(last("yol valewul dohol thobathem."), "calls for");
   });
 
   it("a frame no rule holds, or words the reader could not place: not checked", () => {

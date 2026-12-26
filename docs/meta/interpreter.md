@@ -175,7 +175,7 @@ The log's readings, and a question's from `readQuestion`, are [normal readings](
 
 **A quote's words** are `told` by no one named. The clause's subject said them only when its verb is one of saying (`vezuyol`, not `vayebel`), and the path standing reads does not say which verbs are; a host's action descriptions do ([knowledge views](interpreter-hosts.md#knowledge-views)).
 
-**An act called for** is no claim that it happens: `calledFor` says whether a path calls for the act or against it. **A reply to a whole sentence** (`yaol`, `zuwen vuorn darth`) makes no claim of its own: `replyTo` gives the sentence and whether the reply holds it or says no to it, by the same rows of `CONTENT`. A soft or provisional *yes* (`yaom`, `yaor`) gives neither.
+**An act called for** is no claim that it happens: `calledFor` says whether a path calls for the act or against it. An *ought* sake on a command is the speaker's own remark ([whose stake](../grammar/intermediate/for-a-sake.md#whose-stake)), so the command still calls for its act. **A reply to a whole sentence** (`yaol`, `zuwen vuorn darth`) makes no claim of its own: `replyTo` gives the sentence and whether the reply holds it or says no to it, by the same rows of `CONTENT`. A soft or provisional *yes* (`yaom`, `yaor`) gives neither.
 
 The telling's own steps come before its content's, so a telling that is only wanted, asked or supposed passes nothing on. A content that `vuorn` denies as a whole says nothing of its parts: *I deny that every cat walks* denies no one cat's walking.
 
