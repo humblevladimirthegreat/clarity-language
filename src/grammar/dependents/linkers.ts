@@ -163,7 +163,7 @@ export const grammar = {
       advice: "Join the clauses in one sentence with `xel`, `xem`, `xen` or `xaen`, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`",
       message: "`xel`, `xem`, `xer`, `xen` and `xaen` can't open a sentence: a finished sentence can't become one of the options, so join the clauses in one sentence with `xel`, `xem`, `xen` or `xaen` (`zazozon vowurol xel zalazun veruvol.`)",
       cite: [
-        { anchor: "sentence-linkers.md#continue-x-overview", quote: "The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence." },
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence.", exceptionTo: "sentence-linkers.md#continue-x-overview" },
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "An `e` join such as `xel` can't start a sentence: the sentence before is finished and asserted, so it can't become one of the options." },
         { anchor: "joins.md#clause-joins", quote: "With an `e` join, move the group to the front instead." },

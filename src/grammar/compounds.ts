@@ -208,6 +208,8 @@ export const grammar = {
   prose: {
     judged: ["root-tails.md", "compounds.md", "compound-families.md", "conversation-length.md", "tail-suffixes.md"],
     noise: [
+      { anchor: "root-tails.md#root-tails", quote: "Treat the size as a hint, because a few roots take another vowel to stay apart from a neighbor.", why: "a lexicon fact: the `size` column of the roots names the ones that do; no form is ruled out" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "The tail consonant can be any kind except three: nature `l`, mind `m` and counting `r`.", why: "a lexicon entry's shape, which no learner builds; the lexicon check holds it" },
       { anchor: "root-tails.md#root-tails", quote: "So learn each kind from the **Echo** column, for example `h` for places because `/h/` says where, and learn `r` on its own, because it has no echo.", why: "learning advice; no form is ruled out" },
       { anchor: "root-tails.md#root-tails", quote: "No rule of grammar depends on either one, and you never build a root from its tail: you learn each root as a word.", why: "says no grammar reads a tail" },
       { anchor: "root-tails.md#root-tails", quote: "When no job fits, go by the thing's outline: hollow `a`, long `o`, round or compact `e`, sharp `u`.", why: "how roots are coined; no grammar reads it" },

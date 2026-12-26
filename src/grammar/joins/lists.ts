@@ -708,11 +708,15 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#negation-u", quote: "To deny the items in a list, close it with vowel `u`." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after the row makes the same claim as the bare row, with the qualities taken as one list:" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "Nothing is SHARED after a row of adjectives: after a `/ɡ/` join, the next `/ɡ/` is the next item.", exceptionTo: "shared.distribute" },
       ],
       agentText: [
         { anchor: "joins.md#negation-u", saidBy: "sentence.unit.adjectiveCoord" },
         { anchor: "joins.md#unspecified-member-r-phrase", says: "Closed `gal` after an adjective row (`zodozel gonumul gelazem gal vowurol.` = the angry and big dog walks) = the same claim as the bare row, the qualities taken as one list; `gam` adds *(and possibly more)*; the join adds only the fence that marks where the list ends." },
       ],
+      noTeaching: {
+        "list-structure.md#a-word-for-the-whole-list": "says what cannot follow the join; joins.md shows a closed row of adjectives",
+      },
       accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol.", { text: "gamahum gul", teach: true }, { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
       reject: [],
       same: [["zodozel gonumul gelazem gal vowurol.", "zodozel gonumul gelazem vowurol."]],

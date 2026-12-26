@@ -267,7 +267,7 @@ export const grammar = {
       predicate: "clauseHasOneIsland",
       status: "allowed",
       message: "a clause has at most one scope island, and islands do not nest",
-      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." }],
+      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest.", exceptionTo: "sentence.unit.islandUnit" }],
       agentText: [
         { anchor: "scope-islands.md#scope-islands", saidBy: "emptyIsland" },
       ],

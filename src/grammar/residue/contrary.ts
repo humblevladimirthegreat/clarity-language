@@ -59,7 +59,7 @@ export const grammar = {
         },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Any other comment of yours on the whole claim works the same way beside the pair, such as a channel, a [speaker attitude](/feelings#speaker-attitude), or a sake word on the clause: it still says what it says about the claim, and the event still goes against the stance after `uom`." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
-        { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope is the one attitude that follows `uom`: *luckily* (`tholezem`) can't follow it.", exceptionTo: "contrary-to.md#contrary-to-stance" },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Hope says the outcome was still open when you hoped, so the walk is the outcome you hoped would not happen." },
         { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: it is not something the event could go against." },

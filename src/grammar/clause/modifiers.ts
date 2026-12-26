@@ -261,10 +261,11 @@ export const grammar = {
         { anchor: "restrictors.md#again", quote: "It's an ordinary adverb on `/h/`: it describes the action itself, so no occasion words come before it, and like any adverb it can go anywhere in the sentence." },
         { anchor: "longer-chains.md#complex-chaining", quote: "A verb can take several `/h/` or `/th/` units. Each plain word counts as one unit, and so does a host with its `/b/` (plus any `/w/` before it)." },
         { anchor: "tone-marks.md#speech-manner", quote: "Like any stance word, each one may go anywhere in the sentence, and the start is the usual place." },
-        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is after `zal` here:" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is after `zal` here:", exceptionTo: "shared.distribute" },
         { anchor: "word-reach.md#earlier-covers-later", quote: "Under *text* order, the earlier word **covers** the later one: it's about the later word and the claim together." },
         { anchor: "word-reach.md#earlier-covers-later", quote: "An ordinary adverb of how, when, or where never takes part." },
         { anchor: "word-reach.md#doubling", quote: "Two stance words nest, so the earlier one covers the later:" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After whole clauses, adverbs or stance words nothing is SHARED, since no word follows one of them to describe it.", exceptionTo: "shared.distribute" },
       ],
       agentText: [
         { anchor: "clause.md#adverbs-h", says: "adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`).", name: "adverb-how-when" },

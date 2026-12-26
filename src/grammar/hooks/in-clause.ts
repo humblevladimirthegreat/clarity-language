@@ -337,7 +337,7 @@ export const grammar = {
       cite: [
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook)." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "In a sentence with no verb, the predicate stands for the verb: the hook comes after the piece English would put after *is*." },
-        { anchor: "in-clause-hooks.md#hook-resume", quote: "A stacked hook with `-r` may come before the verb too, except `aer`: put that one after the verb." },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "A stacked hook with `-r` may come before the verb too, except `aer`: put that one after the verb.", exceptionTo: "hookJob.resume" },
       ],
       agentText: [
         { anchor: "in-clause-hooks.md#hook-resume", saidBy: "hookResumeNoun" },
@@ -375,6 +375,7 @@ export const grammar = {
         { anchor: "ranges.md#number-ranges", quote: "`-m` on the hook keeps what its vowel says about each end and only blurs where the end falls: `oem` keeps both ends in, and `uem` still leaves the 5 out." },
         { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." },
         { anchor: "open-ranges.md#named-ranges", quote: "In Ageben the range hook takes the other hook endings for this: `-n` names the band, and `-r` stands for some value in it." },
+        { anchor: "ranges.md#ranges", quote: "`uol` is the one cell to learn by heart: it takes the reading left over, both ends out.", exceptionTo: "ranges.md#ranges" },
       ],
       agentText: [
         { anchor: "ranges.md#ranges", says: "range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said; a range hook is a hook between two phrases (hooks#closed-open, linked, not restated).", name: "range-two-same" },
@@ -455,7 +456,7 @@ export const grammar = {
       eachMember: true,
       reads: { class: "detail:range", classKey: "word:rangeMember" },
       status: "allowed",
-      cite: [{ anchor: "ranges.md#ranges", quote: "`-r` stands in for one member you are not naming." }, { anchor: "ranges.md#ranges", quote: "A range hook on `-r` always has a word on each side." }, { anchor: "ranges.md#ranges", quote: "With no such pair, the same word is the [point-back hook](in-clause-hooks.md#hook-resume): it stands for a landmark already named, and it names no range." }, { anchor: "open-ranges.md#named-ranges", quote: "With `-r`, the hook stands in for one value you are not naming:" }, { anchor: "open-ranges.md#named-ranges", quote: "The other [range hooks](/ranges#ranges) take `-r` the same way." }],
+      cite: [{ anchor: "ranges.md#ranges", quote: "`-r` stands in for one member you are not naming." }, { anchor: "ranges.md#ranges", quote: "A range hook on `-r` always has a word on each side." }, { anchor: "ranges.md#ranges", quote: "With no such pair, the same word is the [point-back hook](in-clause-hooks.md#hook-resume): it stands for a landmark already named, and it names no range." }, { anchor: "open-ranges.md#named-ranges", quote: "With `-r`, the hook stands in for one value you are not naming:" }, { anchor: "open-ranges.md#named-ranges", quote: "The other [range hooks](/ranges#ranges) take `-r` the same way." }, { anchor: "ranges.md#ranges", quote: "`aor` is the one range hook whose `-r` doesn't follow its trait.", exceptionTo: "knowing.md#ending-traits" }],
       agentText: [
         { anchor: "ranges.md#ranges", saidBy: "hookJob.span#endings-keep-their" },
         { anchor: "ranges.md#ranges", says: "Under a question `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`).", name: "asks-which-one" },
@@ -519,6 +520,7 @@ export const grammar = {
         { anchor: "ranges.md#ranges", quote: "After an `ul` extra on the clause, `oel` and a `bl-` word right after its landmark X describe X, so `ul` X `oel` Y reads as one extra, *from X, on to Y*: `zazozon ul bl_9 oel bl_17 vowurol` is *Azozon walks from 9:00 to 17:00*." },
         { anchor: "ranges.md#ranges", quote: "A hook and its `bl-` word right after a landmark describe that landmark, never a range: `al blohahal oel blobewol` is *in the house toward the pencil*." },
         { anchor: "ranges.md#number-ranges", quote: "For the path *from room 3 to room 5*, keep a `bl-` word on the right: `zazozon ul blurahal g_3 oel blurahal g_5 vowurol.` The second end is then a second landmark with a label of its own." },
+        { anchor: "ranges.md#ranges", quote: "Between two words in the same role, as in the example above, they name a range, unless the first is a landmark (below).", exceptionTo: "hookJob.span" },
       ],
       agentText: [
         { anchor: "ranges.md#ranges", says: "A hook and a `/b/` right after a landmark describe the landmark (`al blohahal oel blobewol`); *from X to Y* is its corollary: after an `ul` extra on the clause, `oel` + `/b/` right after its landmark describes it, so `ul` X `oel` Y reads as one extra, from X on to Y (`zazozon ul bl_9 oel bl_17 vowurol`)." },

@@ -372,6 +372,8 @@ export const grammar = {
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "What the clauses do share is one speech act. Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A join word that starts with `v` goes after the verbs it joins, and one that starts with `x` goes between whole clauses, as `xam` did in [Joins](/joins#clause-joins)." },
         { anchor: "try.md#fallback", quote: "For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup." },
+        { anchor: "joins.md#right-close", quote: "Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them.", exceptionTo: "word.reading.join" },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`/x/` is the one exception: there `-n` makes a [sequence](/clause-sequence#clause-sequence) on five vowels, `xan`, `xen`, `xun`, `xaen` and `xuon`, as in `zazozon vowurol xan zalazun veruvol.` *Azozon walks, and then Alazun runs.*", exceptionTo: "reading.namedList" },
       ],
       agentText: [
         { anchor: "clause-sequence.md#clause-sequence", says: "events told in time order (*and then*) = ending `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step.", name: "events-told-in" },
@@ -391,6 +393,7 @@ export const grammar = {
       ],
       noTeaching: {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",
+        "joins.md#right-close": "sets the clause join apart from the closing join; the clause joins section shows it",
       },
       accept: [
         { text: "zodozel gelazem xam zogozel guzemel.", teach: true },
@@ -464,7 +467,7 @@ export const grammar = {
       advice: "To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`).",
       message: "a clause join goes between two clauses; to deny or focus one clause, put the join on its verb or noun (vul, zal)",
       cite: [
-        { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence." },
+        { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence.", exceptionTo: "joins.md#standalone-phrase" },
         { anchor: "joins.md#clause-joins", quote: "To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*." },
         { anchor: "joins.md#right-close", quote: "Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them." },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins))." },

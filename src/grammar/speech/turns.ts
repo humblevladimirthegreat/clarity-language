@@ -156,6 +156,7 @@ export const grammar = {
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "To call someone, put `/y/` before their name, which ends in `-n`." },
         { anchor: "speech-moves.md#vocative", quote: "Change the first letter and it's no longer a call." },
+        { anchor: "proper-names.md#proper-name--n", quote: "`/y/` is the exception, where `-n` makes a [call](/speech-moves#vocative).", exceptionTo: "word.ending.named" },
       ],
       agentText: [
         { anchor: "speech-moves.md#vocative", says: "Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks." },

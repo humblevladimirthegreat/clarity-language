@@ -266,6 +266,7 @@ export const grammar = {
       members: {
         becauseFault: {
           cite: [
+            { anchor: "because-and-iff.md#closed-hinges", quote: "The exception to closing with `-l` is `thahul`, since on the *because* hinge the endings grade how much you claim about the reason.", exceptionTo: "because-and-iff.md#closed-hinges" },
             { anchor: "because-and-iff.md#closed-hinges", quote: "You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`." },
             { anchor: "review.md#beginner-pick-one", quote: "**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed." },
             { anchor: "fault.md#fault", quote: "A name right after the hinge doesn't blame the person: `zazozon vudurul thahul blalazun.` reads Alazun as a named event or place, such as a storm called Alazun." },

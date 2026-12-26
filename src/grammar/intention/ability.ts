@@ -197,11 +197,15 @@ export const grammar = {
         // A ruling of story rulings-realizer-gaps (agent-rulings.tsv): `-r` on the hostless root is the resume it is on a
         // verb, and the gloss marks it (`h-←ABIL-unable-temporary`, `abilityReadingPieces`).
         { anchor: "can-and-cant.md#ability-fallback", quote: "With `-r`, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named." },
+        { anchor: "can-and-cant.md#ability", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*.", exceptionTo: "abilitySlot" },
       ],
       agentText: [
         { anchor: "can-and-cant.md#ability-fallback", says: "no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x`{data-form=form.wordMark.compoundSeam} + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`).", name: "no-single-root" },
         { anchor: "can-and-cant.md#ability-fallback", says: "Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none.", name: "contrast-names-activity" },
       ],
+      noTeaching: {
+        "can-and-cant.md#ability": "names the special word the rule leaves out; the section on no single verb shows it",
+      },
       accept: [
         { text: "zazozon hodaxol.", teach: true },
         { text: "zazozon hodaxol dodozel vowurol.", teach: true },

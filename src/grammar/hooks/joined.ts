@@ -197,7 +197,7 @@ export const grammar = {
       status: "open",
       note: "A named bounded set, or a named hook inside a word, has no job yet.",
       site: "hooked-joins.md#hooked-joins",
-      cite: [{ anchor: "hooked-joins.md#hooked-joins-endings", quote: "The join inside a hooked join is still a join, so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it here." }],
+      cite: [{ anchor: "hooked-joins.md#hooked-joins-endings", quote: "The join inside a hooked join is still a join, so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it here.", exceptionTo: "joins.md#join-endings" }],
       agentText: [
         { anchor: "hooked-joins.md#hooked-joins-endings", says: "the join part takes every join ending but `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} with its usual reading, under any hook ending, and the hook takes no `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} there either; the hook's ending sits before `x`{data-form=form.wordMark.compoundSeam} and the join's at the end of the word, chosen separately (`zemxuam bluwen` = everyone around here, as far as I know)." },
       ],

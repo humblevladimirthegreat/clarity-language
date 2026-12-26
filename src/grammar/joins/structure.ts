@@ -100,6 +100,7 @@ export const grammar = {
       cite: [
         { anchor: "list-structure.md#respectively", quote: "A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it." },
         { anchor: "list-structure.md#respectively", quote: "For that reason, with a list of adjectives `wubam` goes on the adjective list, not on the subject list." },
+        { anchor: "list-structure.md#respectively", quote: "Inside such a list, a plain `/ɡ/` after an item's hosted `/b/` is the next item, not a description of that `/b/`.", exceptionTo: "longer-chains.md#complex-chaining" },
       ],
       agentText: [
         { anchor: "list-structure.md#respectively", says: "Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own.", name: "without-right-after" },
@@ -127,7 +128,7 @@ export const grammar = {
       cite: [
         { anchor: "list-structure.md#respectively", quote: "Where | right before the `a` join word (`-l` or `-m`) of one of the two lists" },
         { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`." },
-        { anchor: "list-structure.md#respectively", quote: "Before a choice join such as `del`, `wubam` is an error." },
+        { anchor: "list-structure.md#respectively", quote: "Before a choice join such as `del`, `wubam` is an error.", exceptionTo: "overlay.respectively.nextDescriber" },
         { anchor: "join-limits.md#allowed-joins-by-pos", quote: "A `/w/` word goes in the [`/w/` slot](/list-structure#respectively) of another letter's join, right before the join word." },
       ],
       agentText: [
@@ -158,7 +159,7 @@ export const grammar = {
       predicate: "isUnpickedJoinHost",
       status: "allowed",
       message: "before a join word the unpicked marker `wohevem` goes only on the tie `zoem` or a hooked join on -m (`zexam`), whose ending picks from a set; an and-list's or rank join's ending is never left open",
-      cite: { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`." },
+      cite: { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`.", exceptionTo: "joinDetail" },
       accept: [{ text: "zazozon zalazun wohevem zoem gamahum.", teach: true }],
       reject: [
         "zazozon zalazun wohevem zal vowurol.",
@@ -594,7 +595,7 @@ export const grammar = {
   prose: {
     judged: ["list-structure.md", "rank-joins.md", "set-joins.md"],
     noise: [
-      { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After whole clauses, adverbs or stance words nothing is SHARED, since no word follows one of them to describe it.", why: "It restates which shared words the join rows admit; no row field states the general rule." },
+      { anchor: "set-joins.md#named-phrase-n", quote: "Each item keeps its usual ending unless it is itself a name: in `zalazun zahelan zan`, the familiar pair *\"Alazun and Ahelan\"*, both items are names and end in `-n` already.", why: "a name ends in `-n` anywhere; no rule has an exception here" },
       { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "With no items, it names the range that the join covers.", why: "It gives a reading; no form is ruled out." },
       { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "With no items it names the range, so `zul gogozel` is *no cat*.", why: "It gives a reading; no form is ruled out." },
       { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "On `ua` the items are the ones left out, so a kind after it still names the range: `zodozel zual godozel` is *every dog but this one*.", why: "It gives a reading; no form is ruled out." },

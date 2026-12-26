@@ -66,6 +66,7 @@ export const grammar = {
         { anchor: "review.md#beginner-what-changes", quote: "With **`thagor`**, I only intend to swim: the direction, details open." },
         { anchor: "try.md#trying", quote: "[PLAN](/intention#plan-predict) goes before the verb too, but it is a stance: the plan is the speaker's, even when someone else does the act." },
         { anchor: "try.md#fallback", quote: "A fully prepared [PLAN](/intention#plan-predict) (`thagol`) already has backups. To name them, chain the clauses with `xen`, first choice first, and put PLAN on each one:" },
+        { anchor: "resume-sense.md#resume-sense", quote: "Some words use `-r` for a meaning of their own instead of a resume, as [`thagor`](/intention) does.", exceptionTo: "word.ending.resume" },
       ],
       agentText: [
         { anchor: "intention.md#plan", says: "PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens.", name: "plan-ending-as" },
@@ -76,6 +77,9 @@ export const grammar = {
         { anchor: "try.md#fallback", says: "A fully prepared PLAN (`thagol`) already has backups; to name them, chain the clauses with `xen`, first choice first, PLAN on each: `zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.` Near misses: plain *or* `xel` has no first choice and no backup (`zazozon howar vowurol xel zazozor vozuyel.`); ability (`zazozon varuyoxal.`) says whether someone can, an attempt makes no claim either way; PLAN = intention before acting, attempt = acting with the outcome open." },
         { anchor: "intention.md#plan", template: "reach", name: "reach" },
       ],
+      noTeaching: {
+        "resume-sense.md#resume-sense": "names a word whose `-r` is no resume; the plan page shows it",
+      },
       accept: [
         "zuwen th{member} vowurol.",
         { text: "zuwen thagor vazuvol.", teach: true },

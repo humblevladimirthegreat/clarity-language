@@ -368,7 +368,10 @@ export const grammar = {
       slots: [{ roles: ["subject", "object", "extraNoun"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInBack"] }],
       reads: { class: "link", classKey: "ending:standInBack" },
       status: "allowed",
-      cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" },
+      cite: [{ anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" }, { anchor: "phonotactics.md#phonotactics", quote: "`-rth` | word-final | a stand-in that points back to a claim; the only word-final `th`", exceptionTo: "sound.wordClose" }],
+      noTeaching: {
+        "phonotactics.md#phonotactics": "a row of the word-shape table; the stand-in section shows the word",
+      },
       accept: [{ text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }],
       reject: [],
     },

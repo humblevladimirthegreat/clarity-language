@@ -47,6 +47,7 @@ export const grammar = {
         { anchor: "initials.md#initials", quote: "The whole rule is *say each root's first consonant by its letter name*, so you can make the initials while you talk, in the middle of a sentence." },
         { anchor: "phonotactics.md#number-word-exception", quote: "A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time." },
         { anchor: "letter-names.md#letter-names", quote: "There the pause before a vowel is required, and you write it `'` (`zre'ebal`)." },
+        { anchor: "phonotactics.md#number-word-exception", quote: "The part that holds them may break the ordinary word shape in two ways.", exceptionTo: "sound.rootShape" },
       ],
       agentText: [
         { anchor: "letter-names.md#letter-names", says: "A code inside a number word spells its letters with these names; there the pause before a vowel is required (`zre'ebal`)." },

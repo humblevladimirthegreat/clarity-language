@@ -234,7 +234,7 @@ export const grammar = {
       advice: "For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).",
       message: "stacked join vowels take no -r on /z/ /d/ /b/ /v/ /x/ /ɡ/ /h/ /w/ /th/ (only a / o / e / u do); the one exception is a /th/ stance join under a question, the fill-ask for the grounds",
       cite: [
-        { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it.", exceptionTo: "joins.md#join-endings" },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Those cells say *none* because `-r` goes on a one-vowel join under `/v/` and `/x/` ([endings on a join](/joins#join-endings))." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Only a stance join has a two-vowel `-r`, and only as a question word." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },
@@ -308,7 +308,7 @@ export const grammar = {
       // The realizer writes a stance list last in the body, its join right after its stance words (`slots.stanceList`, src/realize/claim.ts bodyPieces).
       prefer: { preferSlot: "stanceList" },
       status: "allowed",
-      cite: [{ anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." }],
+      cite: [{ anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Nothing is SHARED after an `/h/` or `/th/` join.", exceptionTo: "shared.distribute" }],
       agentText: [
         { anchor: "verb-and-stance-joins.md#stance-joins", says: "Reach: a join attaches to the stance words right before it with nothing between (a hinge's `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word doesn't count); a stance word with other words between it and the join is a stance of its own, and the join is standalone (`zazozon vowurol thomam thul.` = walks, and not just maybe; `thomam zazozon vowurol thul.` = may walk, no judgment; the earlier covers the later)." },
       ],
@@ -381,11 +381,15 @@ export const grammar = {
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "When English would say how to take a claim without naming any grounds (*at face value*, *no judgment*, *all things considered*), put a `/th/` join with no stance words before it." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A standalone stance join is optional." },
         { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A standalone stance join is optional." },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*", exceptionTo: "stackedJoinResume" },
       ],
       agentText: [
         { anchor: "verb-and-stance-joins.md#stance-joins", says: "A standalone stance join is optional: unsure which one fits → leave it out; vowel known, ending unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zazozon vowurol thum.`)." },
       ],
-      accept: [{ text: "zazozon vowurol thul.", teach: true }, { text: "zazozon vowurol thal.", teach: true }, { text: "zazozon vowurol thual.", teach: true }, { text: "zazozon vowurol thum.", teach: true }, "thomam zazozon vowurol thul."],
+      noTeaching: {
+        "join-limits.md#allowed-joins-by-pos": "names the word the limit leaves out; the standalone stance joins section shows it",
+      },
+      accept: [{ text: "zazozon vowurol thul.", teach: true }, { text: "zazozon vowurol thal.", teach: true }, { text: "zazozon vowurol thual.", teach: true }, { text: "zazozon vowurol thum.", teach: true }, "thomam zazozon vowurol thul.", "yel zazozon vowurol thuar."],
       reject: [],
       differ: [["zazozon vowurol thul.", "zazozon vowurol thal."]],
     },

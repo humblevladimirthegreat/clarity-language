@@ -108,7 +108,7 @@ export const grammar = {
         { form: "`th`{data-form=none}", says: "/ð/ ≈ /θ/" },
         { form: "`x`{data-form=none}", says: "/ʒ/ ≈ /ʃ/" },
       ],
-      cite: { anchor: "phonology.md#consonants", quote: "Eight letters have both sounds: `b`, `d`, `g`, `h`, `z`, `v`, `th` and `x`." },
+      cite: [{ anchor: "phonology.md#consonants", quote: "Eight letters have both sounds: `b`, `d`, `g`, `h`, `z`, `v`, `th` and `x`." }, { anchor: "phonology.md#phonology", quote: "Each letter sounds the same every time, except that many consonants have a voiced and an unvoiced version, and the two count as the same letter.", exceptionTo: "sound.onePronunciation" }],
     },
     {
       id: "sound.preferVoiced",
