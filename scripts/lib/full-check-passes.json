@@ -24,5 +24,13 @@
   "round-trip-variants": {
     "commit": "1cc2bf73fbdd0eac3bbe4e7cb226ac44aca9bf11",
     "date": "2026-12-26"
+  },
+  "goal-slices": {
+    "commit": "1338dcd113d0dea4fc24bd9b828067e1061568c1",
+    "date": "2026-12-26"
+  },
+  "word-diff": {
+    "commit": "1338dcd113d0dea4fc24bd9b828067e1061568c1",
+    "date": "2026-12-26"
   }
 }

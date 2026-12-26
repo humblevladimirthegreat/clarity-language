@@ -1,7 +1,7 @@
 /**
  * How `npm run full-check` runs the checks that are commands of their own, and reads what each prints into failures
  * (docs/meta/full-check.md): the truth check, the laws, the claims on every word, the grammar check, the printed sheets, the
- * build with neither cache, and the variants' round trip. The check of the read records is full-check-records.ts.
+ * build with neither cache, the variants' round trip, and the test files that leave cases to it. The check of the read records is full-check-records.ts.
  */
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -11,6 +11,7 @@ import { tmpRel } from "../../src/tmp-paths.ts";
 import { planJobs } from "./build-job-cache.ts";
 import { BUILD_JOBS, jobLabels } from "./build-jobs.ts";
 import { testAssertions, testFilesByName } from "./build-output.ts";
+import { EVERY_CASE_ENV } from "./every-case.ts";
 import { type Failure, failuresOf, type Found, NotRun, endedText, type Ran, type Tree } from "./full-check-run.ts";
 import { planFromCache } from "./test-cache.ts";
 import { TEST_PATTERNS } from "./test-files.ts";
@@ -246,15 +247,18 @@ export async function noCacheBuild(tree: Tree, cases?: readonly Failure[]): Prom
   return { failures: failuresOf(ran, /^/, () => failures), note };
 }
 
-/** The failures of the test files `files` alone. */
-async function failingTests(tree: Tree, files: readonly string[]): Promise<Found> {
+/** The failures of the test files `files` alone, run with `env` set too. */
+async function failingTests(tree: Tree, files: readonly string[], env: Readonly<Record<string, string>> = {}): Promise<Found> {
   if (!files.length) return { failures: [] };
-  const ran = await tree.npm(["test", "--", ...files], { TEST_REPORT: "raw", TEST_NO_CACHE: "1" });
+  const ran = await tree.npm(["test", "--", ...files], { TEST_REPORT: "raw", TEST_NO_CACHE: "1", ...env });
   const lines = stripAnsi(ran.out).split("\n").map((line) => line.trimEnd());
   const { failures, ended } = buildFailures([{ label: "test", ok: ran.code === 0, lines }], tree.root, { jobs: new Set(), tests: new Set() });
   if (!failures.length && ended.length) throw new NotRun(`did not finish: ${ended.join(", ")}`);
   return { failures: failuresOf(ran, /^[✓✗] shard /m, () => failures) };
 }
+
+/** The check that runs every case of the test file `file`, of which `npm test` runs a few (every-case.ts). */
+export const everyCase = (tree: Tree, file: string): Promise<Found> => failingTests(tree, [file], { [EVERY_CASE_ENV]: "1" });
 
 // ── The variants' round trip ──
 

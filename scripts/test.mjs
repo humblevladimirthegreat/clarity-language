@@ -62,7 +62,8 @@ const cli = defineCli({
     "A full run skips each test file whose inputs (its imports, the files it is recorded as reading, and what every test\n" +
     "shares) are unchanged since it last passed, and carries its times over; the files that ran and why are in\n" +
     "tmp/logs/test-cache.txt. --no-cache, --budgets, a flag for node, and UPDATE_GOLDEN, TEST_BUDGETS, TEST_NO_CACHE,\n" +
-    "AGEBEN_TRACE or AGEBEN_DEBUG set run every file (docs/meta/test-caches.md#result-cache).\n\n" +
+    "TEST_EVERY_CASE, AGEBEN_TRACE or AGEBEN_DEBUG set run every file (docs/meta/test-caches.md#result-cache).\n" +
+    "TEST_EVERY_CASE=1 also runs the cases a slow test file leaves to npm run full-check (docs/meta/testing.md#full-check-cases).\n\n" +
     "Each flag below passes through to node's test runner. Any other node flag goes after a second separator:\n" +
     "npm test -- FILE -- --test-force-exit.\n\n" +
     "A full run refuses a flag that changes how its processes are planned (--test-isolation, its older name\n" +

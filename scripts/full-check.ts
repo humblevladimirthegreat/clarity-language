@@ -9,7 +9,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { blameCases, blameLines, casesFailing, commitLine, mergesSince, removeBlameTree } from "./lib/full-check-blame.ts";
-import { cheatSheetPrint, claimsEveryWord, grammarCheck, noCacheBuild, roundTripVariants, solverLaws, truthCheck } from "./lib/full-check-output.ts";
+import { cheatSheetPrint, claimsEveryWord, everyCase, grammarCheck, noCacheBuild, roundTripVariants, solverLaws, truthCheck } from "./lib/full-check-output.ts";
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
 import { readRecords } from "./lib/full-check-records.ts";
 import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, withResult, writeResults } from "./lib/full-check-run.ts";
@@ -25,6 +25,8 @@ export const CHECKS: readonly FullCheck[] = [
   { name: "no-cache-build", finds: "a build job or a test that fails, and whether a cache would have skipped it", runs: "BUILD_NO_CACHE=1 TEST_NO_CACHE=1 npm run build", run: noCacheBuild },
   { name: "read-records", finds: "a file a test or a build job reads and its record lacks, so a change to it would be skipped", runs: "npm run test-doc-reads -- --write --jobs 4, npm run build-job-reads -- --write --jobs 4", run: readRecords },
   { name: "round-trip-variants", finds: "a changed doc example the realizer no longer writes back, by the variants' stored ratchet", runs: "npm run round-trip -- --variants --check", run: roundTripVariants },
+  { name: "goal-slices", finds: "a goal whose slice of the wizard store answers otherwise than the whole store", runs: "TEST_EVERY_CASE=1 npm test -- src/knowledge/slice.test.ts", run: (tree) => everyCase(tree, "src/knowledge/slice.test.ts") },
+  { name: "word-diff", finds: "an ordered choice of the word grammar whose reversal the differential test does not see", runs: "TEST_EVERY_CASE=1 npm test -- src/forms/word-diff.test.ts", run: (tree) => everyCase(tree, "src/forms/word-diff.test.ts") },
 ];
 const NAMES = CHECKS.map(({ name }) => name);
 /** How many failures of a check are printed; the lines file has them all. */

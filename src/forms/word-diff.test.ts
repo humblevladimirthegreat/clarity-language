@@ -1,11 +1,12 @@
 // The differential test of two word grammars (word-diff.ts): what it reports on small grammars, nothing on the word
 // grammar against itself, and a difference in acceptance or analysis for each order-dependent choice of the word grammar
-// reordered, with the default strings.
+// reordered, with the default strings. `npm test` reorders three choices, and `npm run full-check` each (its `word-diff`).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import peggy from "peggy";
 
+import { casesToRun } from "../../scripts/lib/every-case.js";
 import { defaultFormInventory } from "./inventory.js";
 import { drawnChoices, type GrammarNode } from "../parse/grammar-walk.js";
 import { diffWordGrammars, formatWordDifference } from "./word-diff.js";
@@ -46,13 +47,21 @@ describe("the word grammar", () => {
     return `${source.slice(0, choice.location.start.offset)}${spans.reverse().join("\n  / ")}${source.slice(choice.location.end.offset)}`;
   }
 
-  // The choices whose order changes how a string is read (an order probe, 2026-12-19): the first choice of each rule,
-  // and `(ClusterRoot / ContentRoot)` in plainContent, which only long words tell apart. A rule of one row with a set
-  // part (`WritingMarker`, `WritingPercent`) has its first choice in the part, its members longest first; the spoken
-  // groups and code body are one row each, an optional with no choice.
-  const ORDERED = ["WritingNumberStem", "WritingMarker", "WritingCodeField", "WritingNumberBody", "WritingMantissa", "WritingPercent", "WritingDigitlessExp", "SpeechNumberStem", "SpeechCodeField", "SpeechDigitGroup", "SpeechMantissa", "PoslessNumberStem", "PrefixedBody", "xWord", "citation", "RolePrefix", "NounEnding"].map((rule) => [rule, 0] as const);
-  for (const [rule, k] of [...ORDERED, ["plainContent", 1] as const]) {
-    it(`reads a string otherwise with choice ${k} of ${rule} reversed`, () => {
+  // Choices whose order changes how a string is read (an order probe, 2026-12-19): the first choice of each rule,
+  // `(ClusterRoot / ContentRoot)` in PlainRoot among them, which only long words tell apart, and the endings after a
+  // foreign payload in plainContent. A rule of one row with a set part (`WritingMarker`, `WritingPercent`) has its first
+  // choice in the part, its members longest first; the spoken groups and code body are one row each, an optional with no
+  // choice.
+  const ORDERED = ["WritingNumberStem", "WritingMarker", "WritingCodeField", "WritingNumberBody", "WritingMantissa", "WritingPercent", "WritingDigitlessExp", "SpeechNumberStem", "SpeechCodeField", "SpeechDigitGroup", "SpeechMantissa", "PoslessNumberStem", "PrefixedBody", "xWord", "citation", "RolePrefix", "NounEnding", "PlainRoot"].map((rule) => [rule, 0] as const);
+  const nameOf = ([rule, k]: readonly [string, number]) => `choice ${k} of ${rule}`;
+  // The choices `npm test` reverses; the full check reverses every one of the list above.
+  const KEPT = {
+    "choice 0 of NounEnding": "a choice in the spoken letters",
+    "choice 0 of WritingNumberStem": "a choice in the written numbers",
+    "choice 0 of PlainRoot": "the order of the two kinds of root, which only long words tell apart",
+  };
+  for (const [rule, k] of casesToRun([...ORDERED, ["plainContent", 1] as const], nameOf, KEPT)) {
+    it(`reads a string otherwise with ${nameOf([rule, k])} reversed`, () => {
       assert.equal(diffWordGrammars(source, reversed(rule, k), { rejections: false, limit: 1 }).differences.length, 1);
     });
   }

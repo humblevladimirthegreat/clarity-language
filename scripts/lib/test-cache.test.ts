@@ -114,7 +114,7 @@ describe("cacheMode", () => {
     const full = { named: false, nodeFlags: false, noCache: false, budgets: false, env: { PATH: "/bin" } };
     assert.deepEqual(cacheMode(full), { use: true, save: true, why: null });
     assert.deepEqual(
-      [{ named: true }, { nodeFlags: true }, { noCache: true }, { budgets: true }, { env: { TEST_BUDGETS: "1" } }, { env: { TEST_NO_CACHE: "1" } }, { env: { UPDATE_GOLDEN: "1" } }, { noCache: true, env: { AGEBEN_DEBUG: "1" } }].map((change) => {
+      [{ named: true }, { nodeFlags: true }, { noCache: true }, { budgets: true }, { env: { TEST_BUDGETS: "1" } }, { env: { TEST_NO_CACHE: "1" } }, { env: { UPDATE_GOLDEN: "1" } }, { noCache: true, env: { AGEBEN_DEBUG: "1" } }, { env: { TEST_EVERY_CASE: "1" } }, { env: { TEST_NO_CACHE: "1", TEST_EVERY_CASE: "1" } }].map((change) => {
         const mode = cacheMode({ ...full, ...change });
         return `${mode.use} ${mode.save} ${mode.why}`;
       }),
@@ -127,6 +127,8 @@ describe("cacheMode", () => {
         "false true TEST_NO_CACHE is set",
         "false false UPDATE_GOLDEN is set",
         "false false AGEBEN_DEBUG is set",
+        "false false TEST_EVERY_CASE is set",
+        "false false TEST_EVERY_CASE is set",
       ],
     );
   });

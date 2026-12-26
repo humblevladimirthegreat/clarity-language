@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import { casesToRun, EVERY_CASE_ENV } from "../../scripts/lib/every-case.js";
 import { readRequired } from "../fs-required.js";
 import type { Log } from "../interpret/log.js";
 import { readText } from "../interpret/read.js";
@@ -34,12 +35,20 @@ const slice = (gloss: string): Slice => sliceFor(store, map, [read(gloss)], tabl
 const ids = (gloss: string): string[] => slice(gloss).entries.map((e) => e.id);
 const options = { lexicon: tables, widen: true, asker: STORE_SPEAKER };
 
-/** `<verdict> <gloss>` lines: each goal with what the whole store answers. */
-const goals = fixture("wizard-goals.txt").trim().split("\n").map((line) => ({ verdict: line.slice(0, line.indexOf(" ")), gloss: line.slice(line.indexOf(" ") + 1) }));
+/** The goals `npm test` asks, one for each verdict; `npm run full-check` asks them all (its `goal-slices`). */
+const KEPT_GOALS = {
+  "z-{lion} | [in | bl-room]": "the `yes`, whose slice leads through the walks to most of the store",
+  "z-{lion} | d-book | v-hold": "the `unknown`: a source's claim alone gives it, which no slice may take as known",
+  "z-dog | v-go": "the `no`",
+};
+/** The goals of `text` to ask now, from its `<verdict> <gloss>` lines: each goal with what the whole store answers. */
+const goalsToRun = (text: string, env?: NodeJS.ProcessEnv) =>
+  casesToRun(text.trim().split("\n").map((line) => ({ verdict: line.slice(0, line.indexOf(" ")), gloss: line.slice(line.indexOf(" ") + 1) })), ({ gloss }) => gloss, KEPT_GOALS, env);
+const goals = fixture("wizard-goals.txt");
 
 describe("a goal's slice", () => {
   const whole = solverLog(store, store.entries);
-  for (const { verdict, gloss } of goals)
+  for (const { verdict, gloss } of goalsToRun(goals))
     it(`answers as the whole store does: ${gloss}`, async () => {
       const goal = read(gloss);
       const { log } = slice(gloss);
@@ -51,6 +60,11 @@ describe("a goal's slice", () => {
       assert.deepEqual((await clashes(claimed(log), options)).clashes, (await clashes(claimed(whole), options)).clashes);
       assert.ok(log.readings.length < whole.readings.length);
     });
+
+  it("is asked by the full check of a goal added to the fixture, with no other edit", () => {
+    const lines = [...goals.trim().split("\n"), "no z-dog | v-hold"];
+    assert.deepEqual(goalsToRun(lines.join("\n"), { [EVERY_CASE_ENV]: "1" }).map(({ verdict, gloss }) => `${verdict} ${gloss}`), lines);
+  });
 
   it("follows the rule map from a result to its conditions, with who and what the goal names", () => {
     const held = ids("z-{lion} | d-money | v-hold");
