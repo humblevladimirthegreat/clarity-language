@@ -210,7 +210,10 @@ export const grammar = {
       reader: "A date: `_22,7` is day 22 of month 7 (22 July); a third field is the year (`_22,7,2026`).",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "calendar" }],
       status: "allowed",
-      cite: [{ anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." }],
+      cite: [
+        { anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." },
+        { anchor: "digit-strings.md#time", quote: "**Calendar date** | Digit-string `_` with `oe` (spoken `hroe`, written `h_#…`). Fields: day, month, optional year (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`). Zero-padding is optional. Write a year as one digit group (`2026` is one group). A date may stop after the day (`h_#12`, *on the 12th*); context gives the month. You may also name the relation with a *date* word plus `/b/`, but you do not need to." },
+      ],
       agentText: [
         { anchor: "digit-strings.md#time", says: "`h_9` at 9:00 vs `h_#9` on the 9th." },
         { anchor: "digit-strings.md#time", says: "Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes.", name: "near-misses-three" },

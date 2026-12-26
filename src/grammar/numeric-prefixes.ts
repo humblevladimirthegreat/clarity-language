@@ -425,12 +425,13 @@ export const grammar = {
         { anchor: "numeric-derivation.md#quasi-n", quote: "For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts." },
         { anchor: "numeric-derivation.md#quasi-with-a-number-of-parts", quote: "Spoken, the body is `ru` + `wu` + the digit N, a [bare order of magnitude](/digitless-exponents#bare-oom)." },
         { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", quote: "For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts." },
+        { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "**`-e-xROOT`** | **quasi-ROOT**: the shape of ROOT without treating it as fully real (English **`quasi-`**); **`-e-1xROOT`** / **`-e-2xROOT`** = quasi-N | `zruwuxahuyayel`: *quasi-friend*; `zruwudoxewum`: *quasi-pair* | `-e-` = imaginary amount: the outline, not the ledger" },
       ],
       agentText: [
         { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; spoken `ru`{data-form=form.numberMarker.minus} + `wu`{data-form=form.numberWord.exponentDown} + digit, a bare order of magnitude.", name: "quasi-n-as" },
         { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "Contrast: `dradoxabewom` real mutual, `drudoxabewom` one-sided (privative), `druwudoxabewom` quasi-mutual, `druwuxabewom` quasi, N unnamed; no root → `gruwubal` / `gruwudol` real negative amounts.", name: "contrast-real-mutual" },
       ],
-      accept: ["zruwudoxewum vayebel.", "zruwubaxadowem vayebel.", { text: "zazozon druwudoxabewom vayebel.", teach: true }],
+      accept: [{ text: "zruwudoxewum", teach: true }, "zruwudoxewum vayebel.", "zruwubaxadowem vayebel.", { text: "zazozon druwudoxabewom vayebel.", teach: true }],
       reject: [],
     },
     {
@@ -1106,7 +1107,9 @@ export const grammar = {
       { anchor: "numeric-derivation.md#portion-of-a-kind", quote: "which gives the shape of a kind and no amount", why: "a reading claim; no form is ruled out" },
       { anchor: "numeric-derivation.md#label-below-zero", quote: "When the number is only an argument of an ordinary noun, prefer the free label after the noun.", why: "advice: a choice between two accepted forms" },
     ],
-    pending: [],
+    pending: [
+      { anchor: "numeric-derivation.md#longer-part-count", quote: "A body of a thousand or more is said in groups, with `the` where English writes the comma, and each group after the first has three digits.", why: "a rank body's later groups may have any length (`zrobathegexobewom`): in a free rank a comma opens a place within a place, and a thousandth is `g#1000` (digitless-exponents.md#nested-rank), so the user rules which page changes" },
+    ],
   },
   claims: [
     { cite: { anchor: "numeric-derivation.md#portion-of-a-kind", quote: "Other digits work the same way: `zradozayoxunugem`, with `+25%`, is *a quarter-truth*." }, works: "… vowurol.", fill: [{ group: "prefixedWord", as: "subject", only: [{ said: "Other digits", body: { markers: ["ra"], percent: true, digits: { min: 1 } }, rightRoots: ["unuge"] }] }] },

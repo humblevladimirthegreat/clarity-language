@@ -143,7 +143,7 @@ export const grammar = {
       ],
       // A reply inside a quote does not reach the sentence before the quote: the quoted `hal.` is not *Azozon never walks*
       // (a short reply at the start of a quote has no sentence before it, so the quote's words stay unread).
-      differ: [["zazozon vowurol. zalazun d[hal.] varuyol.", "zazozon vowurol. zalazun d[zazozon vowurol hal.] varuyol."]],
+      differ: [["zazozon vowurol. zalazun d[hal.] varuyol.", "zazozon vowurol. zalazun d[zazozon vowurol hal.] varuyol."], ["zazozon vowurol. zalazun gelazem.", "zazozon vowurol. zalazun gelazem vowurol."]],
     },
     // The reply's letters against the blank's letters in the question before (`fillAnswers`, resolve.ts): no field
     // compares letters across sentences (run-state R4, Fields).

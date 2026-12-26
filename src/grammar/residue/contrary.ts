@@ -140,6 +140,8 @@ export const grammar = {
         { text: "zazozon vowurol uom thagom blarl zalazun vezuvel.", rejection: "standInHost" },
         { text: "zazozon vowurol uom hwuvul blarl zalazun vezuvel.", rejection: "standInHost" },
         { text: "zazozon vowurol uom theyom blurl zalazun vezuvel.", rejection: "standInHost" },
+        { text: "zazozon vowurol uom thevum blazurom grabal.", rejection: "channelOffsetSign" },
+        { text: "zazozon vowurol uom thagom blazurom grubal.", rejection: "channelOffsetSign" },
       ],
       differ: [
         ["zazozon vowurol thagom.", "zazozon vowurol uom thagom."],

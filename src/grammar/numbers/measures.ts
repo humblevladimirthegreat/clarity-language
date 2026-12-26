@@ -52,7 +52,9 @@ export const grammar = {
       cite: [{
         anchor: "measures-and-percent.md#percent-and-percentage-points",
         quote: "To give a percent of a whole (*25% of the cats*), end the digits of a count number (`ra` / `ru`) with **`yo`**.",
-      }, { anchor: "digitless-exponents.md#exponents", quote: "`yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*." }],
+      }, { anchor: "digitless-exponents.md#exponents", quote: "`yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*." },
+        { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "Inside the number word the order is fixed: the integer digits, then `ye` and the fractional digits if there are any, then `yo` or `yu`, then the ending." },
+      ],
       agentText: [
         { anchor: "digitless-exponents.md#exponents", says: "`yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu`{data-form=form.numberWord.percentagePoints} = percentage-point closer (*+2 pp*)." },
         { anchor: "measures-and-percent.md#percent-and-percentage-points", says: "percent of a whole = count number (`ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus}) with `yo`{data-form=form.numberWord.percent} after its digits, on the noun for the whole in the `/ɡ/` role of a count: `zogozelx g+25%` (spoken `zogozelx gradozayol`) = 25% of the cats.", name: "percent-of-whole" },

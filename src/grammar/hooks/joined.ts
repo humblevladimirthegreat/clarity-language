@@ -461,6 +461,7 @@ export const grammar = {
         "zexarx blohahal vezuvel.",
         "zexam blohahal vezuvel.",
         "zexual blual vezuvel.",
+        "zoexual blohahal vezuvel.",
       ],
       reject: [],
       differ: [

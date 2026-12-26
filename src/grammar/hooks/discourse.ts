@@ -282,7 +282,7 @@ export const grammar = {
         "hooks.md#including": "it only forbids a hook with nothing on its right; hooks.md#including shows the hook with B after it (`zuvayal al zazozon vowurol.`), which token.hook witnesses there",
       },
       accept: [{ text: "zazozon vowurol xam al zalazun vezuvel.", teach: true }, "zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al blazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."],
-      reject: ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol xam zalazun vezuvel am xam zazozon vowurol.", "zazozon vowurol bazozon al.", "zazozon vowurol al."],
+      reject: ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol xam zalazun vezuvel am xam zazozon vowurol.", "zazozon vowurol bazozon al.", "zazozon vowurol al.", "zazozon vowurol xam zalazun vezuvel al."],
     },
     // The vowels with no reading in either discourse slot: `oe`, `ua`, `uo`, `ue` on any ending, and a two-vowel hook on `-r`.
     {

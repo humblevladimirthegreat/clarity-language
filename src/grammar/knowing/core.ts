@@ -151,6 +151,7 @@ export const grammar = {
         { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the [time rule](#counting-from-now) it goes against no word's time: the channels that leave the time free take it, and so do LIVE, MEMORY and PLAN." },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
         { anchor: "evidentiality.md#evidentiality", quote: "LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
+        { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.` On MEMORY the event is in the part of that hour or day that has already passed, and on PLAN in the part still to come:" },
       ],
       agentText: [
         { anchor: "knowing.md#live-vs-memory", says: "`thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past.", name: "live-in-your" },
@@ -222,13 +223,14 @@ export const grammar = {
           quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
         },
         { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.*" },
+        { anchor: "dated-channel.md#now", quote: "On LIVE it only repeats *now*, so `zazozon thugem blugorum gramol vowurol.` says no more than `zazozon thugem vowurol.` On MEMORY the event is in the part of that hour or day that has already passed, and on PLAN in the part still to come:" },
       ],
       agentText: [
         { anchor: "dated-channel.md#counting-from-now", saidBy: "channelOffsetSign#sign-per-channel" },
         { anchor: "dated-channel.md#counting-from-now", saidBy: "channelOffsetSign#wrong-sign-on" },
         { anchor: "dated-channel.md#counting-from-now", saidBy: "channelOffsetSign.live" },
       ],
-      accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, "zuwen thagom blazurom gramol vudurul.", { text: "zuwen thagom bl_#22,7 vudurul.", teach: true }],
+      accept: [{ text: "zuwen thagom blazurom grabal vudurul.", teach: true }, { text: "zuwen thagom blazurom gramol vudurul.", teach: true }, { text: "zuwen thagom bl_#22,7 vudurul.", teach: true }],
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
     },
     {

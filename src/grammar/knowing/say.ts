@@ -126,6 +126,8 @@ export const grammar = {
         ["zazozon zalazun zal zul vowurol hwuvol.", "zazozon zalazun zal vowurol hwuvul."],
         ["hwuvam zazozon vowurol thohem blerulal.", "zazozon vowurol thohem blerulal hwuvam."],
         ["zazozon thomam vowurol hwuvam.", "hwuvam zazozon thomam vowurol."],
+        ["zazozon vowurol hwuvam thahum blerulal.", "zazozon vowurol thahum blerulal hwuvam."],
+        ["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."],
       ],
       reader: { says: [
         { anchor: "permission-consent.md#consent", says: "`hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise." },

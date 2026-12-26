@@ -518,6 +518,7 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A noun must come after a `gl-` word." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "With no noun after it, write a plain `/ɡ/` adjective after the noun instead (`zodozel gonumul`)." },
         { anchor: "spans-as-words.md#gl-spans", quote: "It then describes the next noun, so a noun must follow it." },
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A `/w/` word still goes immediately before it (`welazem glonumul zodozel`, *a very angry dog*), and a `bl-` word that completes the adjective still follows it." },
       ],
       agentText: [
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", saidBy: "predicateBeforeNoun#attachment-clause-md" },
@@ -525,8 +526,8 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "A noun must follow: with none, use a plain `/ɡ/` word after the noun." },
         { anchor: "spans-as-words.md#gl-spans", says: "It describes the next noun, so a noun must follow it." },
       ],
-      accept: ["glonumul yodozel.", "glorel blazozon zagayul gorel blebayol", { text: "glonumul zodozel vowurol.", teach: true }],
-      reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul.", "zodozel gl<rouge>.", "zazozon vowurol gl<rouge>."],
+      accept: ["glonumul yodozel.", "glorel blazozon zagayul gorel blebayol", { text: "glonumul zodozel vowurol.", teach: true }, "glewem blazozon zodozel vowurol."],
+      reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul.", "zodozel gl<rouge>.", "zazozon vowurol gl<rouge>.", { text: "glewem zodozel blazozon vowurol.", rejection: "blNoHost" }],
     },
 
     // ---- adjectives on a host's `bl-` noun (longer-chains.md): package-rules.ts `adjectivePackageRule`, modifier-rules.ts

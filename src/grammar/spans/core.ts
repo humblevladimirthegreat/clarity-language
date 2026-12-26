@@ -222,6 +222,7 @@ export const grammar = {
         { text: "zazozon d@<Sam> vayebel.", teach: true },
         { text: "zahelan d@[onuren] vozuyel.", teach: true },
         { text: "zazozon d@[onuren alazun] vegugum.", teach: true },
+        "zahelan d@[zonuren] vozuyel.",
       ],
       reject: [],
     },

@@ -551,6 +551,8 @@ export const grammar = {
         "zuam gwedanam blayan vezuvel.",
       ],
       reject: [],
+      // Back to the last fence: a word after the inner join describes the inner list alone.
+      differ: [["zedudal zogudal zel gamahum zowulal zal vuzuvem.", "zedudal zogudal zel zowulal zal gamahum vuzuvem."]],
     },
     {
       id: "sentence.sharedAfterJoin.adjectivePackage",
@@ -569,6 +571,7 @@ export const grammar = {
       ],
       accept: [{ text: "zodozel zogozel zal gamahum vowurol.", teach: true }],
       reject: [],
+      differ: [["zedudal zogudal zel gamahum zowulal zal vuzuvem.", "zedudal zogudal zel zowulal zal gamahum vuzuvem."]],
     },
 
     // ---- verb lists (vp-rules.ts) ----
@@ -937,6 +940,7 @@ export const grammar = {
         { text: "zuwen vagol vowurol.", rejection: "joinlessRun" },
         // the join inside the island closes only what the island holds
         { text: "zazozon zalazun { zahelan zal } vowurol.", rejection: "joinlessRun" },
+        "zazozon zalazun zal vayebel zahelan zawan zal.",
       ],
     },
   ],

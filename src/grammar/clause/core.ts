@@ -433,7 +433,7 @@ export const grammar = {
       status: "open",
       note: "Every item of the hosted slot takes `bl-`.",
       advice: "Write each item with `bl-` (`hazam blodahal blozedel bal`).",
-      message: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word does not",
+      message: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word needs none",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
         { anchor: "locative-relations.md#locative-relations", quote: "A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word." },
@@ -442,7 +442,7 @@ export const grammar = {
       agentText: [
         { anchor: "spans-as-words.md#span-noun", saidBy: "word.bl" },
       ],
-      accept: [],
+      accept: ["zalazun vehohel hedam bledavol blezahol blal.", "zalazun vehohel hedam bledavolx."],
       reject: [
         "hazam blodahal bozedel bal",
         "zazozon hazam blodahal bozedel bal vowurol.",

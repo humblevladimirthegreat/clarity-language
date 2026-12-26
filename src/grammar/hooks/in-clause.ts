@@ -227,7 +227,7 @@ export const grammar = {
         "zazozon vehohel ael blehohel. zalazun vehohel el blohahal. zahelan vehohel aer.",
       ],
       reject: [],
-      same: [["zazozon vowurol al blohahal. zalazun guzemel ar.", "zazozon vowurol al blohahal. zalazun ar guzemel."]],
+      same: [["zazozon vowurol al blohahal. zalazun guzemel ar.", "zazozon vowurol al blohahal. zalazun ar guzemel."], ["zazozon vehohel el blohahal. zalazun gamezem er.", "zazozon vehohel el blohahal. zalazun er gamezem."], ["zazozon vehohel el blohahal. zalazun vehohel er.", "zazozon vehohel el blohahal. zalazun er vehohel."]],
     },
     // The stacked point-back hooks, each in the job `resume`. No `reads`: a `hook.*` row's `reads.classKey` would
     // become the id's table key (classes.ts), and today these ids keep `wordFamily:hook`.
