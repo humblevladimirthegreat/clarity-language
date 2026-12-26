@@ -16346,3 +16346,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - full-check-age 2026-12-26: not exercised, no `npm run full-check` ran: the matched calls only write text that names it
+
+### OPT-238 Name the solver's tests at a parser edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `92fe9ff19`, `tips-from_shared-adjective-then-genitive.md` #2 (sketch 2)
+- **Cause:** in `shared-adjective-then-genitive` P1 C1 changed `src/parse/scope.ts`, which changed what the solver reads; its scoped check (call 32) passed without running `src/interpret/translate-universals.test.ts`, which held the old reading, and the full `verify` (call 38, 339 s) failed on that test alone; the `pinned-lines` warning named only the round-trip and wizard-pack tests, and `interpret-tests`, which names the solver's, does not fire on `src/parse/` (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `pinned-lines` warning: after an edit under `src/parse/`, also run the `translate*` and `read*` tests of `src/interpret/` before the cluster's first scoped verify), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 5 critical-path minutes per run whose parser change breaks a solver test
+- **Watch:** phase owners that edit a file under `src/parse/`: whether they run the `translate*` and `read*` tests before the cluster's first scoped verify, and whether a full `verify` still fails first on one of them
+- **Harm:** those tests run again and again after parser edits that change no reading, or run by an owner that edited only the realizer or the reader because the warning names them
+- **Probe:** `phase-owner: edit src/parse/**/*.ts` or `phase-owner: bash /src\/parse\/[\s\S]*(?:\.write|writeFileSync)\(/`
+- **Status:** trial
+- **Runs:**
