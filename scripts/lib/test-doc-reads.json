@@ -135,7 +135,7 @@
     "tracked": true
   },
   "scripts/backlog-data.test.ts": {
-    "hash": "fa2b1b4a33d1",
+    "hash": "6c25256830af",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -143,6 +143,7 @@
       "docs/backlog/stories/",
       "package.json",
       "scripts/lib/backlog-store-version.json",
+      "scripts/lib/full-check-passes.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1232,7 +1233,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "5d1616d881fa",
+    "hash": "27fee809b6f5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1270,7 +1271,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-standing.test.ts": {
-    "hash": "68e143c3fe3f",
+    "hash": "2e74ff25ee26",
     "reads": [
       "package.json",
       "scripts/lib/backlog-clusters-fixture.txt",
@@ -1659,6 +1660,13 @@
     "hash": "f090e276c02a",
     "reads": [
       "./"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/check-passes.test.ts": {
+    "hash": "4dad669c709d",
+    "reads": [
+      "tsconfig.json"
     ],
     "tracked": true
   },
@@ -2101,9 +2109,10 @@
     "tracked": true
   },
   "scripts/lib/full-check-run.test.ts": {
-    "hash": "89af271be90f",
+    "hash": "a31aaa0af52b",
     "reads": [
       "package.json",
+      "scripts/lib/full-check-passes.json",
       "scripts/lib/git-answers/full-check.json",
       "tsconfig.json"
     ],
@@ -3422,7 +3431,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "0919dfcac34e",
+    "hash": "1bf1977c5b7f",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4676,8 +4685,10 @@
     "tracked": true
   },
   "scripts/release.test.ts": {
-    "hash": "6313b5624543",
+    "hash": "322b9408a3cc",
     "reads": [
+      "package.json",
+      "scripts/lib/git-answers/release.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5037,7 +5048,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "ca6c5a091c1a",
+    "hash": "094aabc714e0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

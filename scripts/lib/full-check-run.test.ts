@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { CHECKS } from "../full-check.ts";
 import { blameCases, blameLines } from "./full-check-blame.ts";
-import { passesAfter, type Passes } from "./full-check-passes.ts";
+import type { Passes } from "./check-passes.ts";
+import { passesAfter, readPasses } from "./full-check-passes.ts";
 import { type CheckResult, failuresOf, type FullCheck, type Ran, resultLine, runChecks, type Tree, withResult } from "./full-check-run.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/full-check.ts";
@@ -65,6 +68,15 @@ describe("full-check --save-passes", () => {
     const [a, b, c] = await run({ a: ended(0, "done\n"), b: ended(134, "FATAL ERROR: heap\n"), c: ended(0, "done\n") }, (name) => name !== "c");
     assert.deepEqual(passesAfter(before, [a!, b!, c!], () => [], names), { passes: { ...before, a: { commit: MAIN, date: "1970-01-01" } }, saved: ["a"] });
     assert.deepEqual(passesAfter(before, [result("a", "failed")], () => [], names), { passes: before, saved: [] });
+  });
+
+  it("gives each check of the command an entry in its order, null for one that never passed, and drops a check it no longer has", () => {
+    const after = passesAfter({ gone: null, b: null }, [result("c", "passed")], () => [], names);
+    assert.equal(JSON.stringify(after), JSON.stringify({ passes: { a: null, b: null, c: { commit: MAIN, date: "2026-12-25" } }, saved: ["c"] }));
+  });
+
+  it("keeps an entry in the repo's file for each check of the command, so that one with no pass shows", () => {
+    assert.deepEqual(Object.keys(readPasses(REPO_ROOT)), CHECKS.map(({ name }) => name));
   });
 
   it("refuses a tree whose code differs from the commit of main, when the check ran or now, and takes one that differs in its plans", () => {

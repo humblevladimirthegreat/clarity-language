@@ -160,6 +160,7 @@ describe("backlog-standing: the epic", () => {
   it("reads the Standing line and the Kinds table", () => {
     const text = epicText("opt.md", STANDING);
     assert.deepEqual(epicStanding(text), { stories: 5 });
+    assert.deepEqual(epicStanding(epicText("opt.md", "**Standing:** stories 5\n**Source:** `docs/a.md`\n**Passes:** `docs/p.json`")), { stories: 5, source: "docs/a.md", passes: "docs/p.json" });
     assert.equal(epicStanding(epicText("opt.md", "**Priority:** 1")), null);
     const example = "# Epic\n\n**Priority:** 1\n\n## The standing line\n\n```\n**Standing:** stories 5\n```\n";
     assert.equal(epicStanding(example), null, "a Standing line under a heading or in a code block is an example");

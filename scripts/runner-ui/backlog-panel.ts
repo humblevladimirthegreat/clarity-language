@@ -3,6 +3,7 @@
  * items with no priority under their divider, drawn from each `/api/backlog` poll, which holds the last backlog
  * (`lastBacklog`) the other parts read.
  */
+import { passesWords } from "../lib/check-passes.ts";
 import type { BacklogItemView, BacklogView } from "../lib/runner-api.ts";
 import { focusEpicButton, postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, storyCopy, areaBadge } from "./cards.ts";
 import { numberOrNull } from "./controls.ts";
@@ -157,8 +158,8 @@ function refillOpenLink(epic: string, id: string, what: string): HTMLAnchorEleme
 
 /**
  * Standing epic `epic`'s refill controls on its head (`standing-epics.md#refill`): the **New refill** button, disabled and
- * titled with the reason while a new refill is refused; its tagged items as an orange `N urgent, oldest D days`, when it
- * has any; the open refill as an **open** link to its row; for an epic with a **Source:** line, the **New urgent
+ * titled with the reason while a new refill is refused; for an epic with a **Passes:** line, how old its checks' last
+ * full pass is (`passesWords`); its tagged items as an orange `N urgent, oldest D days`, when it has any; the open refill as an **open** link to its row; for an epic with a **Source:** line, the **New urgent
  * refill** button and its open urgent refill the same way; and the last refill's outcome. A press posts `refill`
  * (`urgent: true` for an urgent one), then polls the backlog, where the new story shows under **No priority**.
  */
@@ -166,6 +167,10 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
   const title = refill.refusal ?? `Write ${epic}'s refill story, with no priority, and commit it`;
   const button = postButton({ text: "New refill", title, path: "refill", body: { epic } }, { cls: "refill", disabled: refill.refusal !== null });
   const parts: Node[] = [button];
+  if (refill.passes !== null) {
+    const { oldest } = refill.passes;
+    parts.push(badge(passesWords(refill.passes), null, oldest === null ? `None of ${epic}'s checks has passed` : `${epic}'s oldest pass is ${oldest.check}'s, of ${oldest.date}`));
+  }
   if (refill.urgent !== null) {
     const { count, oldest, days } = refill.urgent;
     const words = `${count} urgent, oldest ${days} day${days === 1 ? "" : "s"}`;

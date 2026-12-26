@@ -865,6 +865,7 @@ describe("runner-ui server, on recorded git", () => {
       last: null,
       urgent: { count: 1, oldest: "2026-12-07", days: 3 },
       urgentRefill: { open: id, refusal: `open refill ${id}` },
+      passes: null,
     });
     assert.equal(items.find((item) => item.name === "opt.md")?.refill?.urgentRefill, null, "an epic with no Source: line has no urgent refill");
   });

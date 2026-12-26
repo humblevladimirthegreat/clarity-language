@@ -24,7 +24,7 @@ A standing epic's header carries its **Standing:** line:
 **Design authority:** none (code and tooling only; output unchanged)
 ```
 
-The **Standing:** line's number is the most stories one refill writes. Nothing caps how many of a refill's stories are `auto` or `review`. An epic whose refill reads a list of items, rather than searching, also carries a **Source:** line naming that file in backticks, such as **Source:** `` `docs/backlog/follow-ups.md` ``; the items are the `- ` bullets of the file's `## Items` section. The epic's body holds four sections, and a fifth, `## Left out`, where its refill keeps one:
+The **Standing:** line's number is the most stories one refill writes. Nothing caps how many of a refill's stories are `auto` or `review`. An epic whose refill reads a list of items, rather than searching, also carries a **Source:** line naming that file in backticks, such as **Source:** `` `docs/backlog/follow-ups.md` ``; the items are the `- ` bullets of the file's `## Items` section. An epic whose refill runs checks that no build runs carries a **Passes:** line naming the file of their last passes, such as **Passes:** `` `scripts/lib/full-check-passes.json` ``, so that every view of the epic shows [how old they are](#passes-age). The epic's body holds four sections, and a fifth, `## Left out`, where its refill keeps one:
 
 - **`## Charter`**: what the epic covers, in words a scout with no other context can search from.
 - **`## Kinds`**: a table, one row per [kind](#kinds) of story: the kind, its tier (`auto` or `review`), and the rules a story of that kind must meet to run unattended.
@@ -54,6 +54,17 @@ It writes nothing, and says why (exit 1), when the first of these holds:
 3. `no follow-up items`: the epic has a **Source:** line and the source file's `## Items` holds no item; for an urgent refill, `no urgent items`: it holds no tagged item.
 
 So a standing epic has at most one open refill of each scope, and `npm test` checks that too ([story checks](backlog.md#story-checks)): an open full refill does not refuse an urgent one, nor the other way round. While the **Source:** file holds tagged items, the epic's refill state shows `N urgent, oldest D days`, D in whole days from the oldest tagged item's date: in the epic's head in the runner UI, next to the **New refill** and **New urgent refill** buttons, in `npm run run-queue -- --status`, on its line in `npm run backlog -- refine`, which raises each urgent item first, and in one line after `npm run backlog -- next`'s pick while no urgent refill has a priority. The count is a nudge: it fails no check and stops no run. The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI, in refinement, or with `npm run backlog -- priority <id> <n>`. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It runs beside any story but one of its own epic ([slots](slots.md#slots)).
+
+### How old the last passes are
+<a id="passes-age"></a>
+
+Nothing starts a refill by itself, so for an epic with a **Passes:** line the age of its checks' passes is the one sign that a fault may be sitting on `main`. The epic shows it where a **Source:** file's urgent count shows: its head in the runner UI, beside **New refill**, `npm run run-queue -- --status`, and its line in `npm run backlog -- refine`.
+
+- **The age** is that of the oldest pass, in whole days: `last full pass 9 days ago`.
+- **While a check has no pass,** the view names it instead: `never passed: truth-check`. The file holds an entry for every check, `null` for one that never passed.
+- **A file that is missing or does not parse** is an error that names the file, in each view and in `npm test`.
+
+Like the urgent count, it stops no run and fails no check, however old the passes are. [A release](../releases.md#releasing) prints the same words and warns past 14 days.
 
 ### The refill's work
 <a id="refill-work"></a>

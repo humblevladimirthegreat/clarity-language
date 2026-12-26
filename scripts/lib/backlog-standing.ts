@@ -2,7 +2,8 @@
  * Standing epics (`standing-epics.md`): a `READY` epic with a **Standing:** header line, never
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
  * the `## Kinds` table, finds an epic's refill stories and whether a new one may be written (`standing-epics.md#refill`),
- * builds the refill story's id, frontmatter and plan, reads the urgent tag of a **Source:** item (`backlog.md#follow-ups`),
+ * builds the refill story's id, frontmatter and plan, reads the urgent tag of a **Source:** item (`backlog.md#follow-ups`)
+ * and how old the passes of a **Passes:** file are,
  * prunes the **Source:** items a story already quotes, and lists the source files many items name. `backlog.ts` calls it,
  * and it calls back only `loadBacklog` there, from inside functions, so the two modules load in
  * either order; no CLI.
@@ -13,17 +14,21 @@ import { join } from "node:path";
 import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryState } from "./backlog.ts";
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
+import { daysBetween, type PassesAge, passesAge } from "./check-passes.ts";
+import { readPasses } from "./full-check-passes.ts";
 import { epicFile, type StoryId } from "./plan-paths.ts";
 import { EFFORTS, type Effort } from "./run-queue-state.ts";
 import type { Checkout } from "./checkouts.ts";
 import { isGeneratedPath } from "./story-areas.ts";
 
-/** The **Standing:** line's story cap, and the epic's **Source:** file. */
+/** The **Standing:** line's story cap, and the epic's **Source:** and **Passes:** files. */
 export type Standing = {
   /** The most stories one refill writes. */
   stories: number;
   /** The repo-relative file of the **Source:** line, whose `## Items` the refill reads; absent when the epic names none. */
   source?: string;
+  /** The repo-relative file of the **Passes:** line, which keeps the last pass of each check the refill runs; absent when the epic names none. */
+  passes?: string;
 };
 
 /** One row of the `## Kinds` table: the kind, its tier, and the rules a story of that kind must meet to run unattended. */
@@ -51,11 +56,12 @@ export function setsPriorityByRule(subject: string): boolean {
 
 const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+)\s*$/m;
 const SOURCE_LINE = /^\*\*Source:\*\*\s*`([^`]+)`/m;
+const PASSES_LINE = /^\*\*Passes:\*\*\s*`([^`]+)`/m;
 
 /**
- * The **Standing:** line's story cap of an epic's text, and the file of its **Source:** line when it has one; null when it
- * has no **Standing:** line, or one that does not parse. Only the header counts (the lines before the first `## `
- * heading, outside code fences), so a page that shows the line as an example is not a standing epic.
+ * The **Standing:** line's story cap of an epic's text, and the files of its **Source:** and **Passes:** lines when it
+ * has them; null when it has no **Standing:** line, or one that does not parse. Only the header counts (the lines before
+ * the first `## ` heading, outside code fences), so a page that shows the line as an example is not a standing epic.
  */
 export function epicStanding(text: string): Standing | null {
   const header: string[] = [];
@@ -65,10 +71,12 @@ export function epicStanding(text: string): Standing | null {
     if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
     else if (!fenced) header.push(line);
   }
-  const m = header.join("\n").match(STANDING_LINE);
+  const head = header.join("\n");
+  const m = head.match(STANDING_LINE);
   if (!m) return null;
-  const source = header.join("\n").match(SOURCE_LINE)?.[1];
-  return { stories: Number(m[1]), ...(source ? { source } : {}) };
+  const source = head.match(SOURCE_LINE)?.[1];
+  const passes = head.match(PASSES_LINE)?.[1];
+  return { stories: Number(m[1]), ...(source ? { source } : {}), ...(passes ? { passes } : {}) };
 }
 
 /** How many items the `## Items` section of source file `source` (repo-relative, under `root`) holds: its `- ` bullets; 0 when the file or the section is missing. */
@@ -131,11 +139,17 @@ export function urgentSummary(backlog: Backlog, epic: string): UrgentSummary | n
   const items = urgentItems(backlog.root, source);
   if (!items.length) return null;
   const oldest = items.map((i) => i.date).sort()[0]!;
-  return { count: items.length, oldest, days: Math.max(0, Math.round((Date.parse(backlog.today) - Date.parse(oldest)) / 86_400_000)) };
+  return { count: items.length, oldest, days: daysBetween(oldest, backlog.today) };
 }
 
 /** An urgent summary in the words every view shows: `N urgent, oldest D days`. */
 export const urgentWords = (u: UrgentSummary): string => `${u.count} urgent, oldest ${u.days} day${u.days === 1 ? "" : "s"}`;
+
+/** How old the passes of standing epic `epic`'s **Passes:** file are; null when it is no standing epic or has no such line. Throws, naming the file, when it is missing or does not parse. */
+export function epicPassesAge(backlog: Backlog, epic: string): PassesAge | null {
+  const file = backlog.epics.get(epicFile(epic))?.standing?.passes;
+  return file === undefined ? null : passesAge(readPasses(backlog.root, file), backlog.today);
+}
 
 /** The lines of section `## title` of a text, up to the next `## ` heading; null when it has none. */
 function h2Section(text: string, title: string): string[] | null {

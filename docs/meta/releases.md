@@ -8,6 +8,8 @@ Run **`npm run release`** on `main` ([`scripts/release.ts`](../../scripts/releas
 
 The **Release** workflow ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) then checks that the tagged commit is on `main`, and force-pushes `release` to it. Amplify sees `release` move and builds it with [`amplify.yml`](../../amplify.yml). Follow it with `gh run watch`, then in the Amplify console.
 
+**The full check's age.** The script prints how old the last full pass of [`npm run full-check`](full-check.md) is, as the commit it tags records it ([the words](procedures/standing-epics.md#passes-age)). The line is a warning when a check never passed, when the oldest pass is more than 14 days old (`PASSES_LIMIT_DAYS` in `scripts/lib/check-passes.ts`), or when the passes file cannot be read. It never refuses the release: only you release, and a fault that is live already may be the reason for it.
+
 **Rolling back:** tag an older commit of `main` with `--at`, and `release` moves back to it. That commit must already hold the workflow file, since a tag push runs the workflow as the tagged commit holds it.
 
 ## What stops a deploy
