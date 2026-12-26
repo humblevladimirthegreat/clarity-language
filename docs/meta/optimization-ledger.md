@@ -18187,14 +18187,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-243 Nudge a long scratch script to the background
 
 - **Tier:** unattended
-- **Applied:** 2026-12-26, `eed524c40`, `tips-from_full-check-tests.md` #2 (sketch 2)
+- **Applied:** 2026-12-26, `6a47f0423`, `tips-from_full-check-tests.md` #2 (sketch 2)
 - **Cause:** a phase owner waits in the foreground for a scratch script over every case, though its next edit needs only a few; in `full-check-tests` P1 (call 27) `probe3.ts` reversed each of the word grammar's 117 choices for 5.3 minutes with nothing else running, while the next edit needed the result for one choice and the page edits, lints and scoped check of calls 30 to 32 could have run beside it (medium confidence on the cause, low on how often it comes up); `.claude/agents/phase-owner.md` already says to run the full set with `run_in_background`
-- **Change:** not applied: `scripts/hooks/bash.mjs`, a rule in `RULES` that nudges at most once per agent, for a Bash call that runs a script under `tmp/scratch/` with a timeout of 300000 ms or more and no `run_in_background`: run the cases the next edit needs, then the full set in the background, and go on with other work
+- **Change:** `scripts/hooks/nudge-scratch-wait.mjs` (new, a rule of `scripts/hooks/bash.mjs`: at most once per session, for a foreground Bash call that runs a script under `tmp/scratch/` with a timeout of 300000 ms or more: run the cases the next edit needs, then the full set in the background, and go on with other work; never for a subagent, whose rules have it wait in the foreground), `scripts/hooks/bash.mjs`, `scripts/hooks/bash-denials.mjs`, `scripts/hooks/nudge-scratch-wait.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 5 critical-path minutes per run whose owner waits on such a script
 - **Watch:** phase owners that run a scratch script over many cases: whether they wait 3 minutes or more for it in the foreground while they have other work to do
 - **Harm:** a script sent to the background whose result the next edit needed, so the owner polls for it or edits without it
-- **Probe:** `phase-owner: bash /(?:tsx|node) tmp\/scratch\/\S+\.(?:ts|mjs)/`
-- **Status:** deferred: a later retro finds another phase owner that waited 3 minutes or more on a scratch script in the foreground while it had other work to do
+- **Probe:** `hook nudge-scratch-wait` or `phase-owner: bash /(?:bash|tsx|node) tmp\/scratch\/\S+\.(?:sh|ts|mjs)/`
+- **Status:** trial
 - **Runs:**
   - argument-sakes-endings 2026-12-26: not exercised, every scratch script finished in under 30 s
   - grammar-exceptions-audit 2026-12-26: not exercised, trigger not met: no scratch script ran for 3 minutes; every gap over 2 minutes was a verify or a build
