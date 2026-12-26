@@ -8864,7 +8864,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "40a61ef17da1",
+    "hash": "a27ff4960674",
     "reads": [
       "tsconfig.json"
     ],
@@ -9288,6 +9288,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/translate-period.test.ts": {
+    "hash": "d990dfefa0db",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/translate-phase.test.ts": {
     "hash": "3575b36a2ff7",
     "reads": [
@@ -9406,7 +9417,7 @@
     "tracked": true
   },
   "src/interpret/translate-time-bound.test.ts": {
-    "hash": "2356e0356a60",
+    "hash": "7bbf217b0ada",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10298,7 +10309,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "03e244d2b8cb",
+    "hash": "2af30bcf260b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10374,7 +10385,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "c83f4148e283",
+    "hash": "be4fe107a54a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

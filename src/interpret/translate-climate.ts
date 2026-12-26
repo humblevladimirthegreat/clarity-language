@@ -14,6 +14,7 @@
 import { verbAbility, predicateAbility } from "./translate-ability.js";
 import { CLIMATES, over, ownChannel, termDetails, termFrames } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
+import { periodsOf } from "./translate-period.js";
 import type { Frames, Why, Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
@@ -21,10 +22,10 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 export type ClimateWrap = Extract<Wrap, { kind: "climate" }>;
 
-/** Whether `restrictor` is bare `hual` (*always*), with no listed occasion: the one restrictor row 68 reads under FORMER. */
+/** Whether `restrictor` is `hual` (*always*) with no listed occasion, alone or with a time (`hual blazurom`, *every day*): the one restrictor row 68 reads under FORMER. */
 function bareAlways(restrictor: Frame): boolean {
   const v = restrictor.values;
-  return v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete && !restrictor.occasions?.length && !restrictor.hosted;
+  return v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete && !restrictor.occasions?.length && (!restrictor.hosted || !!periodsOf(restrictor));
 }
 
 /**

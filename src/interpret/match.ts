@@ -872,13 +872,13 @@ function askedMatch(asks: NonNullable<ReturnType<typeof askedOf>>, query: Claim,
 }
 
 /**
- * A count per unit (`hrubal blugorum`, *per hour*; say-amounts.md) is a detail of the claim beside its count. With
+ * A count per unit (`hrubal blugorum`, *per hour*, `hrugel blazurom`, *every three days*; say-amounts.md) is a detail of the claim beside its count. With
  * `bleyel` it is each member's count (number-roles.md#number-as-adverb-by-marker), which is a count all the same.
  */
 const isRate = (d: Detail): boolean => {
   const number = detailNumber(d);
   const value = number && wordValue(number);
-  return d.kind === "adverb" && value?.kind === "scalar" && value.value === -1 && d.hosted?.kind === "thing" && d.hosted.root !== pronounRoot("generic");
+  return d.kind === "adverb" && value?.kind === "scalar" && value.value < 0 && d.hosted?.kind === "thing" && d.hosted.root !== pronounRoot("generic");
 };
 
 /** Whether a claim gives or asks a count, on a noun or on `/h/`. */

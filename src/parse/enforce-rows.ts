@@ -3,7 +3,7 @@
 // it names (`enforceAt`); a row whose partner has a `scope` runs over that scope (`enforceScope`). The sites
 // (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
 // scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
-import { withoutSecondEnding, writtenBeside } from "../forms/word-reads.js";
+import { dividerFor, withoutSecondEnding, writtenBeside } from "../forms/word-reads.js";
 import { citesOf, expandFiles, rowSite } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
@@ -389,7 +389,10 @@ export function enforceHosted(placed: Placed, tables: ClassifyTables): void {
   const { thing, english }: HostedKindEntry = HOSTED_KINDS[kind];
   if (jobs.some((job) => (JOB_KINDS[job] as HostedJobEntry).kinds.some((taken) => (taken === "thing" ? thing : taken === kind)))) return;
   const takes = jobs.length ? `takes ${jobs.map((job) => JOB_KINDS[job].english).join(" or ")}, and nothing else` : "takes nothing there";
-  throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${english} in /b/; ${word.raw} ${takes})`, anchor);
+  // *Every two days* is a rate, which the divider says (number-roles.md#number-as-adverb-by-marker).
+  const divider = kind === "offset" && word.reading === "restrictor" && after.family.kind !== "number" && amount ? dividerFor(amount, tables.inventory) : undefined;
+  const instead = divider ? `; how often is a divider before the unit: ${divider} ${after.raw}` : "";
+  throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${english} in /b/; ${word.raw} ${takes}${instead})`, anchor);
 }
 
 /** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */

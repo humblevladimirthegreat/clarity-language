@@ -927,6 +927,12 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
     for (const [raw, want] of Object.entries(jobs)) assert.deepEqual(hostedJobsOf(word(raw), tables), want, raw);
   });
 
+  it("a counted unit after a restrictor is refused with the divider in its place", () => {
+    for (const [text, instead] of [["zazozon vowurol hual blazurom gradol.", "hrudol blazurom"], ["zazozon vowurol hual blazurom g+20.", "h-20 blazurom"]] as const) {
+      assert.throws(() => parse(text, tables), (error: Error) => error.message.includes(`how often is a divider before the unit: ${instead}`), text);
+    }
+  });
+
   it("refuses a kind no job of the word takes, and names the kind and the jobs", () => {
     assert.equal(run("thomam", "blugorum", "grugel"), "hostedJob");
     assert.equal(run("thudathum", "blodozel", "grazal"), undefined);

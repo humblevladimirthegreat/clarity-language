@@ -50,7 +50,7 @@ describe("translate: a restrictor bounded by a time (row 38, hooked-joins.md#hoo
   it("the bound keeps where the claim happens, and under *because* it has no row", async () => {
     await check("zazozon vehohel el blohahal. zalazun vozuyel er haxual blozulul.", { "zalazun vozuyel el blohahal.": "yes", "zalazun vozuyel el bluzahal.": "unknown" });
     assert.deepEqual(left("zazozon vozuyel haxual blozulul thahum blarl zalazun vezuvel."), ["noRow overlay:clause_hinge:stance"]);
-    assert.deepEqual(left("zazozon vozuyel hual blozulul."), ["noRow lexReading:restrictor"]);
+    assert.deepEqual(left("zazozon vozuyel hual blazozon."), ["noRow lexReading:restrictor"]);
   });
 });
 

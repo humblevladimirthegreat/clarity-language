@@ -14,6 +14,7 @@ import type { Ending, LexWord, MorphWord, Pos, Series } from "../parse/types.js"
 import { codeSets, overlayKey, type OverlayRole, readCode, wholeWordParts } from "./word-codes.js";
 import { parseWords, type WordParser } from "./word.js";
 import { type FormInventory, heldSpelling, jobOfFormIn } from "./inventory.js";
+import { spokenMarker, spokenOfWritten } from "./number-marker.js";
 import { asSpelling, type Spelling } from "./spelling.js";
 
 /** The job of the member of `set` a word is written as, its role letter and ending with it (`wewem`); undefined when it is none. */
@@ -208,6 +209,16 @@ export function withoutOneEndingLetter(word: MorphWord, inventory: FormInventory
 /** A word without its `-x`, as text (`xahor` for `xahorx`); as it is written when it has none. */
 export function withoutPlural(word: MorphWord): string {
   return word.plural ? word.raw.slice(0, -1) : word.raw;
+}
+
+/** The divider of an amount (`hrudol` for `gradol`, `h-2` for `g+2`), as the amount is written: its marker minus, on `/h/`. */
+export function dividerFor(amount: LexWord, inventory: FormInventory): string | undefined {
+  if (amount.family.kind !== "number") return undefined;
+  const body = amount.raw.slice(memberSpelling("form.roleLetter", amount.pos!, inventory).length);
+  const { marker } = amount.family.stem;
+  const spoken = spokenOfWritten(marker, inventory);
+  const [had, minus] = body.startsWith(marker) ? [marker, "-"] : [spoken, spokenMarker("minus", inventory)];
+  return body.startsWith(had) ? `${memberSpelling("form.roleLetter", ROLE.adverb, inventory)}${minus}${body.slice(had.length)}` : undefined;
 }
 
 /** A refused word and the words to write in its place, for an error: `zodozern (write zodozen or zodozer)`. */

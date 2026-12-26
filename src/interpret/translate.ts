@@ -74,6 +74,7 @@ import {
 import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
+import { rateRows } from "./translate-period.js";
 import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { contraryToSay, frontNoun, frontNouns } from "./translate-cover.js";
@@ -1170,6 +1171,7 @@ export class Translator {
     // Row 94: what *almost* and *barely* leave of the claim, wherever it holds; a universal's per member, for fits too.
     for (const h of heads) {
       if (h.sign < 0) continue;
+      rateRows(this, reading, ctx, h);
       // Row 76 for each member of a universal's set, and on each verb of a list.
       if (frames.universal || ranked?.verbs) memberRows(this, reading, h.text, h.claim, ctx, list ? { set: { list, kind, too, leftovers } } : {});
       marginRows(this, reading, h.text, h.claim, ctx);

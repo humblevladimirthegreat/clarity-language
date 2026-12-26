@@ -10,6 +10,7 @@ import { noteKind, thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
+import { boundedAlways, periodRows, periodsOf } from "./translate-period.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { listKey, type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
@@ -392,6 +393,14 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
+  const periods = periodsOf(restrictor);
+  if (periods) {
+    if (denial || zone || frames.may || heads.length !== 1 || !(always || never || usually) || (listed && !always) || after.length || reading.claim.details.some((d) => phraseHookOf(d) === "except")) return bad;
+    if (restrictorMargin(restrictor)) return bad;
+    tr.use(restrictor);
+    if (restrictor.hosted!.kind === "list") tr.write(restrictor.hosted!);
+    return periodRows(tr, reading, ctx, heads[0]!, periods, always ? "always" : never ? "never" : "usually", restrictor.occasions ?? []);
+  }
   const margin = restrictorMargin(restrictor);
   if (margin) {
     if (denial || heads.length !== 1) return bad;
@@ -509,18 +518,6 @@ function clockTime(d: Detail): boolean {
   const number = d.kind === "adverb" ? detailNumber(d) : undefined;
   const value = number && wordValue(number);
   return value?.kind === "code" || value?.kind === "date";
-}
-
-/**
- * *Always* in a stretch of time or at a clock time (`held`) says nothing of the time a plain denial is about, which "may
- * be one the claim doesn't cover" (restrictors.md#always-hual), so a denial that names no such time does not clash. A
- * *never* covers every time, and does.
- */
-function boundedAlways(tr: Translator, reading: Reading, ctx: Ctx, held: string, plain: { text: string; claim: Claim }): void {
-  poolClaim(tr, reading, plain.text, plain.claim, 1);
-  const [same, wider, at] = [plain.text, "Q", held].map((t) => tr.w(ctx, t));
-  tr.bounded.add(`apart(${same},${at}) :- not never(${same}).`);
-  tr.bounded.add(`apart(${wider},${at}) :- fits(Q,${plain.text}), not never(${wider}).`);
 }
 
 /**

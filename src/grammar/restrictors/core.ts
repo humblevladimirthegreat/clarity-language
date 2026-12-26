@@ -293,6 +293,85 @@ export const grammar = {
       ],
     },
 
+    {
+      // The time or event right after an `/h/` restrictor with no hook: what the restrictor counts over. A hooked one's
+      // `bl-` word bounds it in time instead (`haxual blozulul`, hooked-joins.md#hooked-joins-time), and a counted unit
+      // there is an offset from now, which `hostedJob` refuses.
+      id: "restrictor.period",
+      idKey: "lexReading:restrictor",
+      shape: "placement",
+      summary: "a time after a restrictor",
+      placement: {
+        scope: "word",
+        positions: [
+          { name: "restrictor", slot: { roles: ["adverb"], reading: ["restrictor"] }, min: 1, max: 1 },
+          { name: "time", slot: { roles: ["extraNoun"], bl: true }, min: 1, max: 1 },
+        ],
+      },
+      solve: [
+        {
+          fn: "Translator.body",
+          rules: [
+            { head: "always(M)", body: ["on(Id)"], kind: "always", when: "alwaysEach" },
+            { head: "clash(never(T))", body: ["never(T)", "always(M)", "on(Id)"], kind: "clash", when: "alwaysEachClash" },
+            { head: "clash(never(E))", body: ["never(E)", "always(M)", "on(Id)"], kind: "clash", when: "alwaysEachClash" },
+            { head: "clash(never(P))", body: ["never(P)", "fits(P, T)", "always(M)", "on(Id)"], kind: "clash", when: "alwaysEachFits" },
+            { head: "never(M)", body: ["on(Id)"], kind: "never", when: "neverEach" },
+            { head: "clash(always(T))", body: ["always(T)", "never(M)", "on(Id)"], kind: "clash", when: "neverEachClash" },
+            { head: "clash(always(P))", body: ["always(P)", "fits(T, P)", "never(M)", "on(Id)"], kind: "clash", when: "neverEachFits" },
+          ],
+          table: {
+            row: 103,
+            title: "*Every day*, *never on a Monday*",
+            keys: "`lexReading:restrictor` with a time or an event after it (`hual blazurom`, `hal blolerom grobal`, `huam blazurom`)",
+            anchors: "`restrictors.md#time-after-restrictor`",
+            program: "A marker over E, the claim T on each time D: `always(each(T, D))` / `never(each(T, D))`, and with occasions before `hual`, `always(except(each(T, D), O))`. The marker is all it writes, so neither the plain claim nor its denial follows from it or clashes with it. *Every day* clashes with *never* and with *on no day*; *never on a Monday* with *always* and with *every Monday*. Plain *always* and *never* answer *yes* to the same word with a time. `huam` is row 10's choice rule on E. A bare unit of time leaves no moment out, so `hal blazurom` *on no day* is row 15's *never*. An *and* list (`hual blahelom blavelum blal`) gives a marker per item. `har`, `her`, `hur`, `hor` and `ham` have no row, as alone",
+          },
+        },
+      ],
+      noTruth: [
+        { why: "A small world has times, and no kind of time such as a day that holds several of them.", line: 103 },
+      ],
+      status: "allowed",
+      cite: [
+        { anchor: "restrictors.md#time-after-restrictor", quote: "The time is what the restrictor counts over, so `hual blazurom` is *always, counting by days*:" },
+        { anchor: "restrictors.md#time-after-restrictor", quote: "*Azozon walks every day* needs one walk in each day." },
+        { anchor: "restrictors.md#time-after-restrictor", quote: "The closed `-l` on `hual` leaves no room for exceptions here either: each day has a walk in it, and one day without a walk makes the sentence false." },
+        { anchor: "restrictors.md#time-after-restrictor", quote: "Any noun for a time or an event works: `hual blanurul` is *every night*, and `hual blerulal` is *every time it rains*." },
+        { anchor: "restrictors.md#time-after-restrictor", quote: "It says nothing about right now either, so *Azozon walks every day* and *Azozon isn't walking* can both be true:" },
+        { anchor: "restrictors.md#time-after-restrictor", quote: "With bare `hual` in the first sentence, the two couldn't both be true, since *always* covers right now too." },
+        { anchor: "restrictors.md#time-after-restrictor", quote: "In a command, `yol vowurol hual blazurom.` (*walk every day*) is a standing order for each day." },
+      ],
+      agentText: [
+        { anchor: "restrictors.md#time-after-restrictor", says: "a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun for a time or an event right after an `/h/` restrictor = what the restrictor counts over; its vowels and endings read as they do alone, over those times instead of over every moment.", name: "period-1" },
+        { anchor: "restrictors.md#time-after-restrictor", says: "`hual blazurom` = every day, no day missed (`zazozon vowurol hual blazurom.`); `huam blazurom` = every day as a rule, exceptions possible (English *daily*); `har blazurom` = on some days, `her blazurom` = on any day you pick, `hur blazurom` = on some other day, `hal blazurom` = on no day.", name: "period-2" },
+        { anchor: "restrictors.md#time-after-restrictor", says: "Any time or event: `hual blanurul` every night, `hual blerulal` every time it rains.", name: "period-3" },
+        { anchor: "restrictors.md#time-after-restrictor", says: "One on each, not all through: `hual blazurom` ≠ *all day long*, and it says nothing about now, so it can be true with the plain denial, where bare `hual` cannot.", name: "period-4" },
+        { anchor: "restrictors.md#time-after-restrictor", says: "Occasion words before the restrictor are still the exceptions (`zazozon vowurol herulal hual blazurom.` = every day except when it rains).", name: "period-5" },
+        { anchor: "restrictors.md#time-after-restrictor", says: "Command + `hual blazurom` = a standing order for each day (`yol vowurol hual blazurom.`).", name: "period-6" },
+      ],
+      accept: [
+        { text: "zazozon vowurol hual blazurom.", teach: true },
+        { text: "zazozon vowurol huam blazurom.", teach: true },
+        "zazozon vowurol har blazurom.",
+        "zazozon vowurol her blazurom.",
+        "zazozon vowurol hur blazurom.",
+        "zazozon vowurol hor blazurom.",
+        "zazozon vowurol hal blolerom grobal.",
+        { text: "zazozon vowurol herulal hual blazurom.", teach: true },
+        "zazozon vowurol hual blahelom blavelum blal.",
+        "yel har blazurom zahelan vowurol.",
+        "yol vowurol hual blazurom.",
+      ],
+      reject: [],
+      differ: [
+        ["zazozon vowurol hual blazurom.", "zazozon vowurol hual."],
+        ["zazozon vowurol hual blazurom.", "zazozon vowurol huam blazurom."],
+        ["zazozon vowurol hual blazurom.", "zazozon vowurol hrubal blazurom."],
+        ["zazozon vowurol hal blolerom grobal.", "zazozon vowurol hal."],
+      ],
+    },
+
     // ---- reservations (§ Restrictors) ----
     {
       // `wubam` before `-r` / `-n` (joins/structure.ts's `joinDetail` rule). Placed under § Restrictors, where its hand
@@ -321,14 +400,16 @@ export const grammar = {
       { anchor: "restrictors.md#always-hual", quote: "That's *always, as far as I know*, which English usually says as *usually* or *as a rule*:", why: "an English gloss of `huam`" },
       { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "It's the usual word for English *sometimes*, alongside *never* and *always*, and it doesn't mean *often*.", why: "a contrast with English words; no form is ruled out" },
       { anchor: "restrictors.md#again", quote: "It's an ordinary adverb on `/h/`: it describes the action itself, so no occasion words come before it, and like any adverb it can go anywhere in the sentence.", why: "`herugom` is no restrictor; the adverb's rows are clause's" },
+      { anchor: "restrictors.md#time-after-restrictor", quote: "Bare `hual` covers every moment, and most habits don't.", why: "a lead-in: the first half is #always-hual's, the second is about habits, not a form" },
       // Practice
       { anchor: "restrictors.md#beginner-english-to-ageben", quote: "*Azozon swims only when it rains.*", why: "a practice prompt" },
       { anchor: "restrictors.md#beginner-english-to-ageben", quote: "z-Azozon | v-swim | h-rain | h-only-when", why: "a practice gloss" },
-      { anchor: "restrictors.md#beginner-english-to-ageben", quote: "*Alazun never swims.*", why: "a practice prompt" },
-      { anchor: "restrictors.md#beginner-english-to-ageben", quote: "z-Alazun | v-swim | h-never", why: "a practice gloss" },
+      { anchor: "restrictors.md#beginner-english-to-ageben", quote: "*Ahelan swims every night.* (no night missed)", why: "a practice prompt" },
+      { anchor: "restrictors.md#beginner-english-to-ageben", quote: "z-Ahelan | v-swim | [h-always | bl-night]", why: "a practice gloss" },
       { anchor: "restrictors.md#beginner-english-to-ageben", quote: "*Ahelan always swims, except at night.*", why: "a practice prompt" },
       { anchor: "restrictors.md#beginner-english-to-ageben", quote: "z-Ahelan | v-swim | h-night | h-always-except", why: "a practice gloss" },
-      { anchor: "restrictors.md#beginner-ageben-to-english", quote: "z-Ahelan | v-sit | h-always.open", why: "a practice gloss" },
+      { anchor: "restrictors.md#beginner-ageben-to-english", quote: "z-Alazun | v-swim | [h-always.open | bl-night]", why: "a practice gloss" },
+      { anchor: "restrictors.md#beginner-ageben-to-english", quote: "*Alazun swims most nights.* (every night, as a rule)", why: "a practice answer" },
       { anchor: "restrictors.md#beginner-ageben-to-english", quote: "z-Alazun | [w-always | g-angry]", why: "a practice gloss" },
       { anchor: "restrictors.md#beginner-ageben-to-english", quote: "*Alazun is always angry.*", why: "a practice answer" },
       { anchor: "restrictors.md#beginner-ageben-to-english", quote: "z-Ahelan | [w-night | w-only-when | g-sleepy]", why: "a practice gloss" },
@@ -370,6 +451,7 @@ export const grammar = {
       { anchor: "restrictors.md#listed-occasions-open", says: "Command + listed occasions = standing order, done each time an occasion comes (`yol vowurol herulal hal.`); a later *don't* of the same act ends it.", name: "command-listed-occasions", kind: "pending", why: "the interpreter runs the order at each listed occasion and a later prohibition withdraws it (standing-orders.ts `triggerOf`, `withdraws`), but no grammar row field states a standing order or its withdrawal" },
     ],
     order: [
+      { anchor: "restrictors.md#time-after-restrictor", order: ["restrictor.period#period-1", "restrictor.period#period-2", "restrictor.period#period-3", "restrictor.period#period-4", "restrictor.period#period-5", "restrictor.period#period-6"] },
       { anchor: "restrictors.md#only-when-never-hal", order: ["restrictor.onlyWhen#only-when-x", "restrictor.onlyWhen#no-occasion-empty", "joinSeries.and (src/grammar/joins/lists.ts)"] },
       { anchor: "restrictors.md#always-hual", order: ["restrictor.always#always-bare-vowels", "word.reading.restrictor#occasion-words-before", "restrictor.always#listed-exception-one", "restrictor.always#open-leaves-room", "word.reading.restrictor#bare-covers-time", "word.reading.restrictor#before-may-possible", "pending"] },
       { anchor: "restrictors.md#sometimes-anytime-some-other-time", order: ["restrictor.sometimes#no-occasion-named", "restrictor.sometimes#sometimes-there-is", "restrictor.sometimes#anytime-any-one", "restrictor.sometimes#some-other-time", "pending"] },

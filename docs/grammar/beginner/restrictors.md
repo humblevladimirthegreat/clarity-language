@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a swimming pool
   introduces: >-
-    **`hal`/`ham`/`hual`/`huam`/`har`/`her`/`hur`** (and `/w/` twins); *only when* vs co-manner *and*; bare *never* /
+    **`hal`/`ham`/`hual`/`huam`/`har`/`her`/`hur`** (and `/w/` twins); a time after them (**`hual blazurom`**); *only when* vs co-manner *and*; bare *never* /
     *always*; **`herugom`** *again*, chosen against **`hur`**
   notes: >-
     Not sibling hooks. Not join **`zam`** as a restrictor. *Again* moved here from `very-and-slightly.md` without
@@ -25,11 +25,12 @@ Sections named by data:
 - #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 15 grammar row cites (src/grammar/)
 - #always-hual: 1 construction home, 28 grammar row cites (src/grammar/)
 - #sometimes-anytime-some-other-time: 1 construction home, 13 grammar row cites (src/grammar/)
+- #time-after-restrictor: 1 construction home, 15 grammar row cites (src/grammar/)
 - #again: 9 grammar row cites (src/grammar/)
 - #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 11 grammar row cites (src/grammar/)
 - #listed-occasions-open: 14 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 6 grammar row cites (src/grammar/)
-- #beginner-ageben-to-english: 5 grammar row cites (src/grammar/)
+- #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
 - #beginner-pick-one: 3 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- restrictors.md
@@ -237,6 +238,66 @@ With occasion words before it, `hur` means a time other than the listed ones, so
 >
 > "Ahelan walks at some time other than when it rains."
 
+### A time after a restrictor {#time-after-restrictor}
+<!-- Agent summary: a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun for a time or an event right after an `/h/` restrictor = what the restrictor counts over; its vowels and endings read as they do alone, over those times instead of over every moment. `hual blazurom` = every day, no day missed (`zazozon vowurol hual blazurom.`); `huam blazurom` = every day as a rule, exceptions possible (English *daily*); `har blazurom` = on some days, `her blazurom` = on any day you pick, `hur blazurom` = on some other day, `hal blazurom` = on no day. Any time or event: `hual blanurul` every night, `hual blerulal` every time it rains. One on each, not all through: `hual blazurom` ≠ *all day long*, and it says nothing about now, so it can be true with the plain denial, where bare `hual` cannot. Occasion words before the restrictor are still the exceptions (`zazozon vowurol herulal hual blazurom.` = every day except when it rains). Command + `hual blazurom` = a standing order for each day (`yol vowurol hual blazurom.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #time-after-restrictor | rows bad4bc226fe2 | prose 8b632c217da3 | confirmed by agent 2026-12-26, prose unchanged
+rows: 1 (src/grammar/restrictors/core.ts)
+row restrictor.period | placement | allowed
+  template: [word] restrictor:(h reading restrictor) time:(b bl)
+  solve: fn Translator.body | [alwaysEach] always(M) :- on(Id). [alwaysEachClash] clash(never(T)) :- never(T), always(M), on(Id). [alwaysEachClash] clash(never(E)) :- never(E), always(M), on(Id). [alwaysEachFits] clash(never(P)) :- never(P), fits(P, T), always(M), on(Id). [neverEach] never(M) :- on(Id). [neverEachClash] clash(always(T)) :- always(T), never(M), on(Id). [neverEachFits] clash(always(P)) :- always(P), fits(T, P), never(M), on(Id).
+  also cites: restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor
+  accept: zazozon vowurol hual blazurom.
+  teach: zazozon vowurol hual blazurom. ; zazozon vowurol huam blazurom. ; zazozon vowurol herulal hual blazurom.
+-->
+
+Bare `hual` covers every moment, and most habits don't. *Azozon walks every day* needs one walk in each day. To say that, put the time right after the restrictor, as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. The time is what the restrictor counts over, so `hual blazurom` is *always, counting by days*:
+
+> `zazozon vowurol hual blazurom.`
+>
+> z-Azozon | v-walk | [h-always | bl-day]
+>
+> "Azozon walks every day."
+
+The closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on `hual` leaves no room for exceptions here either: each day has a walk in it, and one day without a walk makes the sentence false. English *daily* is usually looser than that. When a day may be missed now and then, use open `huam`:
+
+> `zazozon vowurol huam blazurom.`
+>
+> z-Azozon | v-walk | [h-always.open | bl-day]
+>
+> "Azozon walks daily." (every day, as a rule)
+
+The other restrictors take a time the same way, and each keeps the meaning it has alone:
+
+| Ageben | English |
+|--------|---------|
+| `har blazurom` | *on some days* |
+| `her blazurom` | *on any day* (whichever you pick) |
+| `hur blazurom` | *on some other day* |
+| `hal blazurom` | *on no day* |
+
+Any noun for a time or an event works: `hual blanurul` is *every night*, and `hual blerulal` is *every time it rains*.
+
+**Compare with:** `hual blazurom` isn't *all day long*. It says there's a walk in each day, not that the walk fills the day. It says nothing about right now either, so *Azozon walks every day* and *Azozon isn't walking* can both be true:
+
+> `zazozon vowurol hual blazurom. zazozon vowurol vul.`
+>
+> z-Azozon | v-walk | [h-always | bl-day] . z-Azozon | [v-walk | v-not]
+>
+> "Azozon walks every day. Azozon isn't walking."
+
+With bare `hual` in the first sentence, the two couldn't both be true, since *always* covers right now too.
+
+Occasion words still go before the restrictor, and with `hual` they're still the exceptions:
+
+> `zazozon vowurol herulal hual blazurom.`
+>
+> z-Azozon | v-walk | h-rain | [h-always-except | bl-day]
+>
+> "Azozon walks every day except when it rains."
+
+In a command, `yol vowurol hual blazurom.` (*walk every day*) is a standing order for each day.
+
 ### Again {#again}
 <!-- Agent summary: *again* = the fixed word `herugom`, an ordinary `/h/` adverb: it describes the action itself, takes no occasion words before it, and goes anywhere in the sentence (`zodozel herugom veruvol.`). Near miss: `hur` *some other time* = an occasion outside the times under discussion, with nothing about a repeat (`zodozel hur veruvol.`). -->
 
@@ -423,12 +484,12 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 z-Azozon | v-swim | h-rain | h-only-when
 :::
 
-**2.** *Alazun never swims.*
+**2.** *Ahelan swims every night.* (no night missed)
 
 ::: details Show answer
-`zalazun vazuvol hal.`
+`zahelan vazuvol hual blanurul.`
 
-z-Alazun | v-swim | h-never
+z-Ahelan | v-swim | [h-always | bl-night]
 :::
 
 **3.** *Ahelan always swims, except at night.*
@@ -465,12 +526,12 @@ z-Azozon | v-swim | h-night | h-when.open
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zahelan vehohel huam.`
+**1.** `zalazun vazuvol huam blanurul.`
 
 ::: details Show answer
-z-Ahelan | v-sit | h-always.open
+z-Alazun | v-swim | [h-always.open | bl-night]
 
-*Ahelan usually sits.*
+*Alazun swims most nights.* (every night, as a rule)
 :::
 
 **2.** `zalazun wual gonumul.`
