@@ -17225,3 +17225,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /test-doc-reads -- --write/` or `phase-owner: report /doc-reads record/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-246 Copy the next cluster's declarations into the handoff
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `18cfa4bf5`, `tips-from_plan-run.md` #1 (sketch 1)
+- **Cause:** a handoff's *Facts* names a closed file's functions in shortened words with no types, so the next owner opens the file again for the exact signature; in `plan-run` P2 paid about 190k weighted tokens of carry for such reads of `src/generic-ui/host.ts`, `src/interpret/evaluate.ts` and `src/interpret/host.ts`, where the declarations in the handoff would have cost about 45k, and part of the rest was needed (medium confidence on the cause, low on the saving)
+- **Change:** `.claude/agents/phase-owner.md` (*Hand off at a cluster boundary*: the facts give each function the next cluster calls as its declaration copied from the source, with the types it names)
+- **Expected:** about 125k weighted tokens per run whose later phases build on files an earlier phase closed
+- **Watch:** the retro pack's *File closure*: whether a later phase still reads a closed file for a signature or a type, and whether the handoff's *Facts* held the declaration
+- **Harm:** a handoff grown long with declarations the next cluster never calls, or an owner that trusts a copied declaration a later commit changed
+- **Probe:** `phase-owner: report /closed files|handoff gave/i`
+- **Status:** trial
+- **Runs:**
