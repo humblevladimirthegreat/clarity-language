@@ -18005,3 +18005,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - hygiene-refill-2026-12-25 2026-12-26: not exercised, probe matched nothing
 
+### OPT-252 Name the missing package when a baseline stops at tsc
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `aac703bf6`, `tips-from_hygiene-split-translate-read.md` #1 (sketch 2)
+- **Cause:** in `hygiene-split-translate-read` P1 the start baseline (call 4) stopped at `tsc` for want of the `xstate` package, and its last lines named neither the package nor the repair; the owner met the fault in its own `typecheck` (call 15) and searched for the remedy (calls 16 and 19 to 21). OPT-251 gives the steps only at a leaf's launch, and this owner started none (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/verify.ts` (`missingPackageHint`: a last line of a `--baseline` run that stopped at `tsc`, naming each package `package.json` lists that `tsc` could not find, and the repair; the record and the exit code stay as they were), `scripts/verify.test.ts`
+- **Expected:** about 40k weighted tokens per run that starts on such a baseline
+- **Watch:** phase owners whose start baseline stopped at `tsc` for want of a package: whether they read the line and run `node scripts/npm-ci.mjs` without searching for the cause, and before their first `typecheck`
+- **Harm:** the line on a baseline that stopped for another cause, or an owner that reinstalls packages that were not missing
+- **Probe:** `phase-owner: bash /npm-ci\.mjs/`
+- **Status:** trial
+- **Runs:**
