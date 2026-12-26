@@ -47,7 +47,7 @@ export function parseOne(text: string, tables: ClassifyTables): Parsed {
 
 /** A probe case's solver value: the verdict lines `npm run reading -- probe` prints, compacted. */
 export async function solveValue(probe: ProbeCase, tables: ClassifyTables): Promise<string> {
-  const result = await runProbeCase(probe, tables, {});
+  const result = await runProbeCase(probe, tables, { lexicon: tables });
   return textValue({ text: formatProbe(result, 0).slice(1).join("\n") });
 }
 

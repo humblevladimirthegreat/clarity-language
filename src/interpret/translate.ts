@@ -59,6 +59,7 @@ import { exceptAnchor, gradeOf, markRows, timeRules } from "./translate-marks.js
 import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
+import { UNDER_WAY_TITLE, underWaySection } from "./translate-under-way.js";
 import { detailPhase, impliedStage, lapsed, noteStage, phaseOf, STAGE_TITLE, stageOf, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
 import { detailKind, shutOutCounts, thingKind } from "./translate-numeric.js";
@@ -1570,6 +1571,7 @@ export class Translator {
   finish(): string {
     fillers(this);
     templateClaims(this);
+    const underWay = underWaySection(this);
     closedVerbs(this);
     shutOut(this);
     onlyFiller(this);
@@ -1594,6 +1596,7 @@ export class Translator {
       ...section(ABILITY_TITLE, abilitySection(this)),
       ...section(STAGE_TITLE, stageSection(this)),
       ...section(PLACED_TITLE, placedSection(this)),
+      ...section(UNDER_WAY_TITLE, underWay),
       ...section("Switches.", switches),
       "",
       ...withdrawn(this.lines, this.withdrawn),

@@ -117,7 +117,7 @@ async function stageValue(stage: DrillStage, text: string, tables: ClassifyTable
     case "solve": {
       const probe: ProbeCase = { label: "", line: 1, turns: [{ speaker: "speaker", at: 0, text, line: 1 }], questions: [] };
       try {
-        return formatProbe(await runProbeCase(probe, tables, {}), 0).slice(1).join("\n");
+        return formatProbe(await runProbeCase(probe, tables, { lexicon: tables }), 0).slice(1).join("\n");
       } catch (error) { // fallback: reported: a solver throw is the value the drill compares
         return thrown(error);
       }

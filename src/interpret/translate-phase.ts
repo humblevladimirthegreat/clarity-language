@@ -85,6 +85,9 @@ export function noteStage(tr: Translator, reading: Reading, stage: PhaseName, h:
   STAGED.set(tr, noted);
 }
 
+/** Whether the program holds the rules by which an earlier turn's claim lapses, `lapsed(P)` ({@link stageSection}). */
+export const lapses = (tr: Translator): boolean => !!STAGED.get(tr)?.stopped.length;
+
 export const STAGE_TITLE = "Stages of change (row 72): what always and never say of one, and a claim that no longer holds.";
 
 /**
@@ -103,7 +106,7 @@ export function stageSection(tr: Translator): string[] {
     const premises = r.body.flatMap((l) => (l.startsWith("fits(") ? [] : [l.replace(/^holds\((.*)\)$/, "$1")]));
     return [ruleText(r), `fired(stage, ${c}) :- ${body}.`, ...premises.filter((p) => p !== c).map((p) => `used(stage, ${c}, ${p}) :- ${body}.`)];
   });
-  if (!noted.stopped.length) return lines;
+  if (!lapses(tr)) return lines;
   const next = Math.max(-1, ...[...tr.turnOf.values()].map((t) => t.turn)) + 1;
   const turns = tr.readings.flatMap((id) => {
     const turn = tr.turnOf.get(id)?.turn ?? (tr.options.asked === id ? next : undefined);

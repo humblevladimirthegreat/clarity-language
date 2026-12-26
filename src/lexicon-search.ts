@@ -23,6 +23,18 @@ export type PosEnglishMap = {
   abstract: Partial<Record<Pos, string>>;
 };
 
+/** The `event` column's values: which senses of a root name an event (docs/meta/procedures/lexicon.md#event-senses). */
+export const EVENT_SENSES = ["none", "concrete", "abstract", "both"] as const;
+export type EventSenses = (typeof EVENT_SENSES)[number];
+
+/** A row's `event` cell. An empty one is a root nobody has judged, and fails like any other value outside the set. */
+export function parseEventSenses(raw: string, { abstract, label }: { abstract: string; label: string }): EventSenses {
+  const senses = EVENT_SENSES.find((s) => s === raw);
+  if (!senses) throw new Error(`${label}: bad event "${raw}" (want ${EVENT_SENSES.join(", ")}; docs/meta/procedures/lexicon.md#event-senses)`);
+  if (!abstract && (senses === "abstract" || senses === "both")) throw new Error(`${label}: event "${senses}", but the root has no abstract sense`);
+  return senses;
+}
+
 /** One row of data/lexicon-published.csv, with its `english_by_pos` and `english_aliases` cells parsed. */
 export type PublishedRow = {
   emoji: string;
@@ -40,6 +52,8 @@ export type PublishedRow = {
   onset?: string;
   /** English label of the abstract sense (`clarity`); empty when the root has none. */
   abstract: string;
+  /** Which of the root's senses name an event (`event`), so that the sense on `/ɡ/` is under way: *is walking*. Every row of the CSV has it. */
+  event?: EventSenses;
   /** Learner hint tying the emoji to both senses. */
   mnemonic: string;
   /** The raw `english_by_pos` cell: per-role-letter English where a sense's label does not fit (`v:see; m.v:intuit`). */
@@ -124,6 +138,7 @@ const PUBLISHED_HEADERS = [
   "size",
   "onset",
   "abstract",
+  "event",
   "mnemonic",
   "english_by_pos",
   "english_aliases",
@@ -279,6 +294,7 @@ export function parsePublishedCsv(text: string): PublishedRow[] {
       size: row["size"] ?? "",
       onset: row["onset"] ?? "",
       abstract,
+      event: parseEventSenses(row["event"] ?? "", { abstract, label }),
       mnemonic: row["mnemonic"] ?? "",
       englishByPos,
       posEnglish: parseEnglishByPos(englishByPos, { concrete, abstract, label }),

@@ -9,7 +9,7 @@ import {
   concreteAbstractCollide,
   validatePublishedSenseSeparation,
 } from "./lexicon-published-lint.js";
-import { parsePublishedCsv } from "./lexicon-search.js";
+import { parseEventSenses, parsePublishedCsv } from "./lexicon-search.js";
 import { onEnding } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 import { glossCollisions } from "./parse/gloss-inverse.js";
@@ -65,6 +65,23 @@ describe("lexicon-published.csv sense separation", () => {
     const rows = parsePublishedCsv(readFileSync(publishedPath, "utf8"));
     const errors = validatePublishedSenseSeparation(rows);
     assert.equal(errors.length, 0, errors.map((e) => `row ${e.row} ${e.literal}/${e.abstract}`).join("; "));
+  });
+});
+
+describe("lexicon-published.csv event senses", () => {
+  const text = readFileSync(publishedPath, "utf8");
+  const [header, first] = text.split("\n") as [string, string];
+
+  it("says of every root which of its senses name an event", () => {
+    const events = new Map(parsePublishedCsv(text).map((row) => [row.concrete, row.event]));
+    assert.deepEqual(["walk", "fight", "sweat", "dog", "launch"].map((c) => events.get(c)), ["concrete", "both", "both", "none", undefined]);
+    assert.ok([...events.values()].every((e) => e !== undefined));
+  });
+
+  it("fails on a root nobody has judged, and on an abstract event with no abstract sense", () => {
+    assert.match(first, /,clarity,none,/);
+    assert.throws(() => parsePublishedCsv(`${header}\n${first.replace(",clarity,none,", ",clarity,,")}\n`), /row 2: bad event ""/);
+    assert.throws(() => parseEventSenses("both", { abstract: "", label: "row 2" }), /has no abstract sense/);
   });
 });
 
