@@ -1,6 +1,6 @@
 # Page and parser: lines that need a ruling
 
-**Status:** IDEA, 2026-12-24. Lines the story `page-parser-differences.md` met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
+**Status:** IDEA, 2026-12-24. Lines the stories `page-parser-differences.md` (1 to 6) and `grammar-exceptions-audit.md` (7 to 9) met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
 **Related:** [short replies](../../grammar/beginner/fill-ask-jobs.md#short-replies), [existence](../../grammar/beginner/predication.md#existence), [names](../../grammar/intermediate/proper-names.md#proper-name--n), [consent](../../grammar/intermediate/permission-consent.md#consent), [rank with one item](../../grammar/intermediate/rank-joins.md#rank-single-standalone), `src/parse/enforce-structure.ts` (`enforceVerbless`).
 
 ## Lines
@@ -29,3 +29,15 @@
    - **For refusing them:** the reason is the same for each: a resume is the whole earlier word, its noun included.
    - **For allowing them:** a new noun after a resumed relation could be read as *the same relation, now to this one*, which is how a resumed verb with a new object reads (`vayeber`, *sees … too*).
    - **Recommendation (medium):** refuse them with one rule for every resumed relation word, so that `hewer` is no exception.
+7. **LIVE at a snapshot.** `zazozon thugem henam bl_#22,7 vowurol.` reads as `thebam` does in its place: a LIVE channel beside a snapshot, with nothing that dates the seeing to 22 July.
+   - **For the page:** `as-of.md#as-of` says every channel word but LIVE still says how you know as you speak, and `say-reasons.md` teaches this sentence as *It's 22 July, and I can see Azozon walking*. LIVE means you see it now, so with a dated *now* that is the first thing a reader guesses.
+   - **For the engine as it is:** LIVE then keeps one meaning in every sentence, and `as-of.md#as-of` loses its one exception among the channel words. The sentence would say that you see now a walk stated as of 22 July, which few would want to say.
+   - **Recommendation (medium):** keep the page, and have the reader date the seeing to the snapshot. A diary in the present tense needs the form, and a learner reads it that way with no rule.
+8. **Any number before `x`.** `numeric-derivation.md#numeric-derivation` says any free number body may stand before `x`, and seven that parse as free numbers are refused there: `zrawamoxolamal`, `zrawubaxolamal`, `zrowadoxolamal`, `zruwagexolamal`, `zrubayoxezuyol`, `zruwugexezuyol` and `zrageyuxezuyol`. `unassigned-reserved.md` lists them as open.
+   - **For the page:** one rule with no exceptions is the shortest to learn, and the family's tables could give each body a reading.
+   - **For the engine:** no reading has been found for them. A kind has no band below tens, and percentage points compare two percents, so a learner who heard one could only guess.
+   - **Recommendation (medium):** keep the refusals, and have the section say *any free number body but these*, naming the bodies with no reading yet. The learner then meets the gap on the page and not as an error.
+9. **Pointing back to a span on `/v/`.** `spans-as-words.md#span-noun` says a span on `/v/` has no resume pronoun, and the reader takes `dwuver` back to one (`zalazun v[vezohul]. zahelan dwuver vayebel.`). Its whole-stem resume `v[=]` is refused, as the page says.
+   - **For the page:** the sentence stays short, and what `dwuver` stands for here, the saying or the word said, is not taught.
+   - **For the engine:** `role-parts.md` gives `dwuver` as *that event* for any verb, and a span on `/v/` is a verb: Alazun did something, and Ahelan saw it.
+   - **Recommendation (medium):** keep the engine, and have the page say that `v[=]` is no word and `dwuver` points back to the event. A learner who knows `dwuver` will write it here unprompted.
