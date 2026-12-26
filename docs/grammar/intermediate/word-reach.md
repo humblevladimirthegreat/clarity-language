@@ -21,7 +21,7 @@ Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
 - #reach-sizes: 25 grammar row cites (src/grammar/)
 - #earlier-covers-later: 24 grammar row cites (src/grammar/)
-- #layer: 6 grammar row cites (src/grammar/)
+- #layer: 6 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #boxes: 16 grammar row cites (src/grammar/)
 - #whose-it-is: 10 grammar row cites (src/grammar/)
 - #past-the-period: 24 grammar row cites (src/grammar/)
