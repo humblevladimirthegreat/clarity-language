@@ -7,11 +7,12 @@ import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { tmpPath } from "../../src/tmp-paths.ts";
 import { readImportGraph } from "../lib/test-imports.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { RULES } from "./bash.mjs";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CONTEXT_CAP, rule as procedureAtEdit } from "./procedure-at-edit.mjs";
+import { CONTEXT_CAP, rule as procedureAtEdit, stateFile } from "./procedure-at-edit.mjs";
 // @ts-expect-error: a plain .mjs module with no type declarations
 import { askRules, hookOutput } from "./rules.mjs";
 // @ts-expect-error: a plain .mjs module with no type declarations
@@ -90,8 +91,11 @@ describe("the one Bash hook", () => {
   });
 
   it("keeps the joined context under the harness's limit, the sections making room for the other rules' text", async () => {
-    let agents = 0;
-    const input = (command: string) => call(command, { cwd: REPO_ROOT, agent_id: `test-${process.pid}-${Date.now()}-${agents++}`, agent_type: "phase-owner" });
+    const given: Input[] = [];
+    const input = (command: string) => {
+      given.push(call(command, { cwd: REPO_ROOT, agent_id: `test-${process.pid}-${Date.now()}-${given.length}`, agent_type: "phase-owner" }));
+      return given.at(-1)!;
+    };
     mkdirSync(join(dir, "scripts"));
     for (const name of ["a", "b"]) writeFileSync(join(dir, "scripts", `${name}.ts`), "x".repeat(20_000));
     const out = await ask(RULES, input(`cat ${dir}/scripts/a.ts; cat ${dir}/scripts/b.ts; npm run handoff-check; echo x >> docs/backlog/stories/x.md; echo x >> scripts/run-queue.ts`));
@@ -100,6 +104,7 @@ describe("the one Bash hook", () => {
     const section = async (said: number) => (await procedureAtEdit(input("npm run handoff-check"), said)).context as string;
     assert.doesNotMatch(await section(0), /not shown/);
     assert.match(await section(CONTEXT_CAP - 500), /not shown \(the hook's context cap\)/);
+    for (const made of given) rmSync(stateFile(tmpPath("cache", "procedure-at-edit"), made));
   });
 
   it("loads no runner module, and nothing of the parser of Ageben or the grammar, before a command needs one", () => {

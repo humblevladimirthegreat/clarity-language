@@ -475,7 +475,7 @@
     "tracked": true
   },
   "scripts/hooks/bash.test.ts": {
-    "hash": "285dafa8f550",
+    "hash": "1a120470c5f9",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
