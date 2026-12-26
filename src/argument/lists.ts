@@ -47,7 +47,8 @@ export function listsOf(exchange: Exchange, tables: ClassifyTables): ArgumentLis
 
 /** Whether a person claims it, or claims that it is not so. */
 export const isVouched = (s: Stand): boolean => s.side === "holds" || s.side === "denies";
-const isCall = (s: Stand): boolean => s.side === "calls for" || s.side === "calls against";
+/** Whether a person calls for the act, or against it. */
+export const isCall = (s: Stand): boolean => s.side === "calls for" || s.side === "calls against";
 /** A claim held is so, and a claim passed on is said to be so, unless denied. */
 const isDenied = (s: Stand): boolean => s.side === "denies" || !!s.denied;
 

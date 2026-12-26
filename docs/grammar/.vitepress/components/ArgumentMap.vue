@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { LINK_LIMIT, exchangeLog, hasEarlierTurn, listsOf, nameProblem, noteOf, readExchange, readLink, wholeAnswer, writeExchange, writeLink, type Exchange, type ExchangeTurn, type Note, type WholeAnswer } from '@argument-browser'
+import { LINK_LIMIT, exchangeLog, hasEarlierTurn, listsOf, nameProblem, noteOf, readExchange, readLink, wholeAnswer, withConfirmed, withTurn, writeExchange, writeLink, type CruxResult, type Ending, type Exchange, type ExchangeTurn, type Note, type WholeAnswer } from '@argument-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
 import ArgumentCrux from './ArgumentCrux.vue'
+import ArgumentEnding from './ArgumentEnding.vue'
 import ArgumentLists from './ArgumentLists.vue'
 import ArgumentNote from './ArgumentNote.vue'
 import ArgumentTurn from './ArgumentTurn.vue'
@@ -18,7 +19,7 @@ const namesError = ref('')
 const exchange = shallowRef<Exchange | null>(null)
 /** Counts the exchanges opened, so that each one's turns are drawn anew. */
 const opened = ref(0)
-/** Whether the exchange holds a turn that no link or file made here has. */
+/** Whether the exchange holds a turn or an ending that no link or file made here has. */
 const unsaved = ref(false)
 
 const by = ref<0 | 1>(0)
@@ -26,7 +27,13 @@ const draft = ref('')
 const target = shallowRef<{ turn: number; words: number[] } | null>(null)
 const helperOpen = ref(false)
 
-const lists = computed(() => (exchange.value && tables.value ? listsOf(exchange.value, tables.value) : null))
+/** The exchange's names and turns, the same object while only an ending is confirmed, so that nothing is compared again. */
+const said = computed<Exchange | null>((had) => {
+  const now = exchange.value
+  return now && had?.turns === now.turns && had.names === now.names ? had : now && { names: now.names, turns: now.turns }
+})
+const lists = computed(() => (said.value && tables.value ? listsOf(said.value, tables.value) : null))
+const crux = shallowRef<CruxResult | null>(null)
 const root = useTemplateRef<HTMLElement>('root')
 const box = useTemplateRef<HTMLTextAreaElement>('box')
 
@@ -49,7 +56,7 @@ function open(next: Exchange) {
 }
 
 const other = (person: 0 | 1): 0 | 1 => (person === 0 ? 1 : 0)
-const mayDrop = () => !unsaved.value || window.confirm('This exchange has turns that no link or file holds. Leave them?')
+const mayDrop = () => !unsaved.value || window.confirm('This exchange has turns or an ending that no link or file holds. Leave them?')
 
 /** The words of a part, as its turn says them. */
 function wordsAt({ turn, words }: { turn: number; words: number[] }): string {
@@ -124,7 +131,7 @@ async function send() {
     if (conflicts.value) return
   }
   const turn = exchange.value.turns.length
-  exchange.value = { ...exchange.value, turns: [...exchange.value.turns, now.of] }
+  exchange.value = withTurn(exchange.value, now.of)
   unsaved.value = true
   waiting.value = null
   link.value = null
@@ -133,6 +140,13 @@ async function send() {
   target.value = null
   await nextTick()
   show(turn)
+}
+
+function confirmEnding(person: 0 | 1, ending?: Ending) {
+  if (!exchange.value) return
+  exchange.value = withConfirmed(exchange.value, person, ending)
+  unsaved.value = true
+  link.value = null
 }
 
 async function choose(turn: number, words: number[]) {
@@ -269,7 +283,8 @@ onBeforeUnmount(() => {
         />
       </ClientOnly>
       <ArgumentLists v-if="exchange.turns.length > 1" :lists="lists" :names="exchange.names" @show="show" />
-      <ArgumentCrux v-if="exchange.turns.length" :exchange="exchange" :lists="lists" :tables="tables" @show="show" />
+      <ArgumentCrux v-if="exchange.turns.length" :exchange="exchange" :lists="lists" :tables="tables" @show="show" @found="crux = $event" />
+      <ArgumentEnding v-if="new Set(exchange.turns.map((t) => t.by)).size > 1" :exchange="exchange" :lists="lists" :crux="crux" @show="show" @confirm="confirmEnding" />
 
       <div class="next" :class="{ wide: helperOpen }">
         <form class="write" @submit.prevent="send">
@@ -310,7 +325,7 @@ onBeforeUnmount(() => {
           <p v-if="link.tooLong">This exchange is too long for a link. Save it as a file and send that instead.</p>
           <template v-else>
             <input class="link" readonly :value="link.href" aria-label="Link to this exchange" @focus="($event.target as HTMLInputElement).select()" />
-            <p>{{ link.copied ? 'Copied.' : 'Copy the link above.' }} Whoever has this link can read the exchange and change it, and nothing proves who wrote a turn. The link holds the exchange itself: this site never receives it.</p>
+            <p>{{ link.copied ? 'Copied.' : 'Copy the link above.' }} Whoever has this link can read the exchange and change it, and nothing proves who wrote a turn or confirmed an ending. The link holds the exchange itself: this site never receives it.</p>
           </template>
         </div>
       </div>

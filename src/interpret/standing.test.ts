@@ -513,6 +513,8 @@ describe("standing: past a period, calls and replies", () => {
     assert.equal(called("zayan valewul vul dohol thobathem."), "against");
     assert.equal(called("yol valewul dohol."), "for");
     assert.equal(called("yul valewul dohol."), "against");
+    assert.equal(called("yol valewul dohol thobathem."), "for");
+    assert.equal(called("yul valewul dohol thobathem."), "against");
     for (const text of ["zayan valewul dohol.", "zohol vagowum vul.", "yel zayan valewul dohol thobathem."]) assert.equal(called(text), undefined, text);
   });
 

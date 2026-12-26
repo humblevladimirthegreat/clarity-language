@@ -18,7 +18,8 @@ B: zohor vagowum vul.
 - **The two names** stand at the top, each on a line of its own with nothing after its colon, since the first turn is written before the second person has spoken. The log is given both (`LogOptions.participants`), so *you* and *we* in the first turn name them.
 - **A turn** is one line, its writer's name first.
 - **A target line** starts with `>` and stands before the turn that replies. It gives the turn replied to and the words in it, both counted from 1. In code both count from 0, as the log counts turns and `LexWord.at` counts words. A target changes no reading.
-- **`readExchange` and `writeExchange`** (`src/argument/exchange.ts`) are inverses, and each refuses what the other could not hold: a name with a space or an accent, an empty turn, a target on no earlier turn.
+- **An ending line** starts with `!` and stands after the last turn: `! A: converged`, or `! B: open > 1 5-6`, whose target is the claim the ending waits on evidence for. It says that the person confirms [that ending](#endings) of the turns above it, so a turn after it drops it. Each person has at most one.
+- **`readExchange` and `writeExchange`** (`src/argument/exchange.ts`) are inverses, and each refuses what the other could not hold: a name with a space or an accent, an empty turn, a target on no earlier turn, two endings of one person.
 
 ## Replying to a part
 <a id="targets"></a>
@@ -35,7 +36,7 @@ A reply may point to a part of an earlier turn: a clause, or a badge of the [map
 ## The link
 <a id="link"></a>
 
-`writeLink` and `readLink` (`src/argument/link.ts`) hold a whole exchange, targets included, in the part of an address after `#`: its [text](#text), compressed. A browser never sends that part to the site. Whoever has the link can read the exchange and change it, and nothing proves who wrote a turn; the page says so where it gives the link.
+`writeLink` and `readLink` (`src/argument/link.ts`) hold a whole exchange, targets and endings included, in the part of an address after `#`: its [text](#text), compressed. A browser never sends that part to the site. Whoever has the link can read the exchange and change it, and nothing proves who wrote a turn or confirmed an ending; the page says so where it gives the link.
 
 A link is given up to `LINK_LIMIT` letters, the whole address counted, which is what one chat message holds. That is about 80 turns of one sentence each. A longer exchange is saved to a file, which holds the same text, and opened from it.
 
@@ -128,7 +129,36 @@ How its writer knows it is shown beside the reason and does not support it: the 
 
 **On the page** the solver runs in a worker of its own, and loads the first time a crux or a note is needed: once both people have written, or once a writer who has written before writes again. *Send* waits for the note. A second press sends without it, and the page says which it is.
 
+## The sake question
+<a id="sake-question"></a>
+
+When two people want opposite things and neither denies a claim of the other, what is left between them is what each wants it for. `sakeQuestions` (`src/argument/sakes.ts`) asks each of the two who has not named a sake. It is worked out from the exchange each time and stored nowhere, so an answer ends it.
+
+- **What counts as a denial** (`deniesAClaim`): a line on *One of you denies*, *Passed on, and denied* or *You disagree on why*, and a no to a whole sentence. While a fact is in dispute, that comes first.
+- **A no to a whole sentence** counts until its writer says something of a claim or an act in that sentence, or the other person no longer stands by any (`openNoes`).
+- **What names a sake** (`sakesNamed`), at any turn:
+  - a sake word on a call for the act, said for the same side: an *ought* (`the`) or a motive (`tho`)
+  - an effect on a sake (`tha`, `thu`) that speaks for the person's side: *closing it would harm my relatedness* names the sake of the one who is against
+  - a sake word alone, `thobathem.`, which the reader links to the act before it (`link:sakeAct`)
+- **A change of side** asks again, since the sake was named for the other side.
+
+## The endings
+<a id="endings"></a>
+
+An exchange ends when both people confirm the same ending, and in no other way (`endingOf`, `src/argument/exchange.ts`). `endingsFor` (`src/argument/ending.ts`) only suggests: it gives each ending whose condition holds, once both people have written. Either person may confirm any of the four, since they may know what the page can't read.
+
+| Ending | Suggested when |
+|--------|----------------|
+| *Converged* | the lists hold agreement and nothing else; there is no crux, no open step and no unanswered no to a sentence; every turn parses, and the solver answered |
+| *Crux agreed* | there is a crux, or a link that one of them denies: they can confirm that this is where they differ |
+| *Different sakes* | they want opposite things, neither [denies a claim](#sake-question) and there is no crux; each has named a sake, and not the same ones |
+| *Open* | a claim was passed on and denied, or a reason is an [open step](#open-steps): it waits on evidence for that claim |
+
+- **An open ending names what it waits on:** the claim that evidence would settle, stored as a target is. The page shows it with how its writer knows it, such as *by hearsay from alazun*, so the two know whom to ask. Two open endings are the same only when they name the same words.
+- **The same sake for opposite acts** gets no suggestion: the two differ on what serves it, and no claim of theirs says so yet. Sakes are compared by their root, so whose sake it is does not count.
+- **A later turn opens the exchange again** (`withTurn`): what was confirmed was confirmed of the turns before it.
+
 ## The command
 <a id="command"></a>
 
-`npm run argument -- FILE` prints an exchange file's lists (`scripts/argument.ts`, its text from `formatLists` in `src/argument/format.ts`): each list that holds something, then each no to a whole sentence, then each turn that does not parse, which makes it exit 1.
+`npm run argument -- FILE` prints an exchange file's lists (`scripts/argument.ts`, its text from `formatLists` in `src/argument/format.ts`): each list that holds something, then each no to a whole sentence, who is asked for a sake, each turn that does not parse, which makes it exit 1, and the endings confirmed. It suggests no ending, since that takes the solver.

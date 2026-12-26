@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LISTS, WHAT_THE_LISTS_HOLD, standText, type ArgumentLists } from '@argument-browser'
+import { withBase } from 'vitepress'
+import { LISTS, WHAT_THE_LISTS_HOLD, sakeQuestions, standText, type ArgumentLists } from '@argument-browser'
 
 /** Where the two people of an exchange agree and differ (docs/meta/argument-map.md#lists), each line with both people's words. */
 const props = defineProps<{ lists: ArgumentLists; names: readonly [string, string] }>()
@@ -8,6 +9,7 @@ const emit = defineEmits<{ show: [turn: number] }>()
 
 const title = (name: string) => name[0]!.toUpperCase() + name.slice(1)
 const held = computed(() => LISTS.map((list) => ({ list, lines: props.lists.lines.filter((l) => l.list === list) })).filter((l) => l.lines.length))
+const questions = computed(() => sakeQuestions(props.lists))
 </script>
 
 <template>
@@ -29,6 +31,16 @@ const held = computed(() => LISTS.map((list) => ({ list, lines: props.lists.line
           </template>
         </li>
       </ul>
+    </div>
+    <div v-if="questions.length">
+      <h4>What do you want it for?</h4>
+      <p>You want opposite things, and neither of you denies what the other claims.</p>
+      <ul>
+        <li v-for="{ call } in questions" :key="call.by">
+          <button type="button" @click="emit('show', call.turn)">{{ names[call.by] }}, turn {{ call.turn + 1 }}</button>, you {{ call.side === 'calls for' ? 'call for this' : 'call against this' }}: <code>{{ call.text }}</code>. What sake is that for?
+        </li>
+      </ul>
+      <p class="known">To answer, say the act again with a <a :href="withBase('/ought-for-a-sake')">word for the sake</a>.</p>
     </div>
     <div v-if="lists.noes.length">
       <h4>No to a whole sentence: which part is meant?</h4>

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { parseConversation } from "../interpret/conversation.js";
-import { nameProblem, readExchange, writeExchange, type Exchange } from "./exchange.js";
+import { ENDINGS, nameProblem, readExchange, writeExchange, type Exchange } from "./exchange.js";
 
 const TEXT = `Bea:
 Cal:
@@ -43,6 +43,18 @@ describe("an exchange's text", () => {
     assert.deepEqual(turns.map((t) => [t.speaker, t.at, t.line]), [["Bea", 0, 3], ["Cal", 1, 5], ["Cal", 2, 6]]);
   });
 
+  it("holds who confirmed which ending after the last turn, and a turn after them drops them", () => {
+    const text = `${TEXT}! Cal: open > 1 5-6\n! Bea: crux agreed\n`;
+    const exchange = readExchange(text);
+    assert.deepEqual(exchange.confirmed, [
+      { by: 1, ending: { name: "open", waitsOn: { turn: 0, words: [4, 5] } } },
+      { by: 0, ending: { name: "crux agreed" } },
+    ]);
+    assert.deepEqual(readExchange(writeExchange(exchange)), exchange);
+    assert.deepEqual(readExchange(`${text}Bea: yaol.\n`), { ...readExchange(`${TEXT}Bea: yaol.\n`) });
+    for (const name of ENDINGS.filter((e) => e !== "open")) assert.deepEqual(readExchange(`${TEXT}! Bea: ${name}\n`).confirmed, [{ by: 0, ending: { name } }]);
+  });
+
   it("refuses what is no exchange", () => {
     const refused = (text: string, why: RegExp) => assert.throws(() => readExchange(text), why);
     refused("A: zohol vagowum.\n", /starts with its two people/);
@@ -54,6 +66,15 @@ describe("an exchange's text", () => {
     refused("A:\nB:\nA: zohol vagowum.\n> 1 2-1\nB: yaol.\n", /first word to its last/);
     refused("A:\nB:\nA: zohol vagowum.\n> 1 x\nB: yaol.\n", /a word's number or a range/);
     refused("A:\nB:\nA: zohol vagowum.\n> 1 1\n> 1 2\nB: yaol.\n", /one target line/);
+    const ends = (line: string, why: RegExp) => refused(`A:\nB:\nA: zohol vagowum.\n${line}\n`, why);
+    ends("! C: converged", /line 4: C is not one of the two people/);
+    ends("! A: won", /line 4: an ending is one of converged, crux agreed/);
+    ends("! A: open", /the claim it waits on evidence for/);
+    ends("! A: converged > 1 1", /line 4: an ending is one of/);
+    ends("! A: open > 2 1", /the turn one before it/);
+    ends("! A", /line 4: a line that confirms/);
+    ends("! A: converged\n! A: converged", /line 5: A confirms one ending/);
+    refused("A:\nB:\n! A: converged\n", /line 3: a line that confirms/);
     refused("A:\nB:\nA: zohol vagowum.\n> 1 1\n", /line 4: a target line needs a turn after it/);
   });
 
@@ -64,5 +85,7 @@ describe("an exchange's text", () => {
     refused({ names: ["A", "A"], turns: [] }, /different names/);
     refused({ names: ["A", "B"], turns: [{ by: 0, text: " " }] }, /turn 1 is empty/);
     refused({ names: ["A", "B"], turns: [{ by: 0, text: "yaol.", target: { turn: 0, words: [0] } }] }, /no part of an earlier turn/);
+    refused({ names: ["A", "B"], turns: [], confirmed: [{ by: 0, ending: { name: "converged" } }] }, /after a turn/);
+    refused({ names: ["A", "B"], turns: [{ by: 0, text: "zohol vagowum." }], confirmed: [{ by: 0, ending: { name: "open", waitsOn: { turn: 1, words: [0] } } }] }, /a claim of the exchange/);
   });
 });

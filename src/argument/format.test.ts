@@ -33,6 +33,14 @@ describe("the lists as text", () => {
     assert.match(out.at(-2)!, /^- Bea, turn 6: xyz\. \[/);
   });
 
+  it("asks for a sake, and gives the ending each has confirmed", () => {
+    assert.deepEqual(report("Bea: yol zayan valewul dohol.", "Cal: zayan valewul vul dohor thawethem.").slice(-3), ["What do you want it for?", "- Bea, turn 1: zayan valewul dohol", WHAT_THE_LISTS_HOLD]);
+    const turns = ["Bea: zohol thebam blalazun vagowum.", "Cal: zohor vagowum vul.", "! Cal: open > 1 1-4"];
+    const waits = "open, waiting on evidence for zohol thebam blalazun vagowum (Bea, turn 1)";
+    assert.deepEqual(report(...turns).slice(-3), ["Not ended: confirmed by one, or not the same", `- Cal: ${waits}`, WHAT_THE_LISTS_HOLD]);
+    assert.deepEqual(report(...turns, "! Bea: open > 1 1-4").slice(-4), ["Ended: both confirmed it", `- Cal: ${waits}`, `- Bea: ${waits}`, WHAT_THE_LISTS_HOLD]);
+  });
+
   it("an exchange with nothing listed still says what the lists hold", () => {
     assert.deepEqual(report("Bea: zohol vagowum."), [WHAT_THE_LISTS_HOLD]);
   });

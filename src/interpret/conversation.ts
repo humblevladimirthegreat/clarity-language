@@ -12,8 +12,11 @@ export type Target = { turn: number; words: number[] };
 
 export type ConversationTurn = Turn & { line: number; target?: Target };
 
+/** A line `! Name: …` after the last turn: what that person confirms of the conversation as it stands. */
+export type ConfirmLine = { speaker: string; text: string; line: number };
+
 /** `names`: the names on lines of their own above the first turn, for people who take part before they speak. */
-export type Conversation = { names: string[]; turns: ConversationTurn[] };
+export type Conversation = { names: string[]; turns: ConversationTurn[]; confirmed: ConfirmLine[] };
 
 /**
  * A witness line, `+ alazun heard, ahelan saw`: who else has the turn just before it (`Turn.witnesses`, view.ts), each
@@ -71,12 +74,14 @@ export function targetLine({ turn, words }: Target): string {
  * The turns of a conversation file: one per line, `Name:` sets the speaker, which carries to the lines after it. A line
  * above the first turn that is a name alone says who takes part (`names`). A `>` line gives the turn after it its target
  * ({@link parseTarget}), and a `+` line gives the turn before it its witnesses ({@link parseWitnesses}); a malformed one
- * throws, as does a target with no turn after it. A spec file's `@ id` and `= English` lines are skipped, as in a probe
+ * throws, as does a target with no turn after it. A `!` line ({@link ConfirmLine}) speaks of the turns above it, so a turn
+ * after it drops it. A spec file's `@ id` and `= English` lines are skipped, as in a probe
  * file.
  */
 export function parseConversation(text: string): Conversation {
   const names: string[] = [];
   const turns: ConversationTurn[] = [];
+  let confirmed: ConfirmLine[] = [];
   let speaker = "speaker";
   let target: { target: Target; line: number } | undefined;
   text.split("\n").forEach((raw, i) => {
@@ -88,6 +93,12 @@ export function parseConversation(text: string): Conversation {
       target = { target: parseTarget(line, i + 1, turns.length), line: i + 1 };
       return;
     }
+    if (line.startsWith("!")) {
+      const said = NAME_LINE.exec(line.slice(1).trim());
+      if (!said?.[2] || !turns.length) throw new Error(`line ${i + 1}: a line that confirms is \`! Name: ENDING\`, after a turn: ${line}`);
+      confirmed.push({ speaker: said[1]!, text: said[2].trim(), line: i + 1 });
+      return;
+    }
     const named = NAME_LINE.exec(line);
     if (named) {
       speaker = named[1]!;
@@ -97,7 +108,8 @@ export function parseConversation(text: string): Conversation {
     if (!line) return;
     turns.push({ speaker, at: turns.length, text: line, line: i + 1, ...(target ? { target: target.target } : {}) });
     target = undefined;
+    confirmed = [];
   });
   if (target) throw new Error(`line ${(target as { line: number }).line}: a target line needs a turn after it`);
-  return { names, turns };
+  return { names, turns, confirmed };
 }

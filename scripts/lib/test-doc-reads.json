@@ -5172,15 +5172,26 @@
     ],
     "tracked": true
   },
+  "src/argument/ending.test.ts": {
+    "hash": "8211516b450e",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/argument/exchange.test.ts": {
-    "hash": "4b53a93d6075",
+    "hash": "8b3e7cebaa8a",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/argument/format.test.ts": {
-    "hash": "f35141bc58ed",
+    "hash": "88af127617a6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5191,7 +5202,7 @@
     "tracked": true
   },
   "src/argument/link.test.ts": {
-    "hash": "c6778848a20e",
+    "hash": "5de862449550",
     "reads": [
       "tsconfig.json"
     ],
@@ -5230,6 +5241,17 @@
     ],
     "tracked": true
   },
+  "src/argument/sakes.test.ts": {
+    "hash": "5113c2810dcf",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/argument/same.test.ts": {
     "hash": "c43bd0b01805",
     "reads": [
@@ -5242,7 +5264,7 @@
     "tracked": true
   },
   "src/argument/sides.test.ts": {
-    "hash": "143005a48fa7",
+    "hash": "2de57cd6e538",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8803,7 +8825,7 @@
     "tracked": true
   },
   "src/interpret/standing.test.ts": {
-    "hash": "d46d862e3a8b",
+    "hash": "65ef3f4cc648",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -648,12 +648,15 @@ export function commitment(steps: readonly Step[], owner?: Owner): Commitment {
  * Whether a path calls for the act at its end, or against it: an act that ought to happen for a sake
  * (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) or a command
  * (speech-moves.md#speech-act-statement-question-command), with nothing before it. A denial of the act turns it round
- * (`valewul vul dohol thawethem`), as does an act word or a stand-in on `u`, which prohibits. Undefined for a denied,
- * asked or reported *ought*, and for any other step.
+ * (`valewul vul dohol thawethem`), as does an act word or a stand-in on `u`, which prohibits. An *ought* on a command is
+ * the speaker's own remark on it (for-a-sake.md#whose-stake) and leaves it a command. Undefined for a denied, asked or
+ * reported *ought*, and for any other step.
  */
 export function calledFor(steps: readonly Step[]): "for" | "against" | undefined {
-  const [first, ...rest] = steps;
+  const [first, ...after] = steps;
   if (first?.kind !== "mode" || (first.mode !== "ought" && first.mode !== "directed")) return undefined;
+  const [next] = after;
+  const rest = first.mode === "directed" && next?.kind === "mode" && next.mode === "ought" ? after.slice(1) : after;
   if (!rest.every((step) => step.kind === "mode" && step.mode === "denied")) return undefined;
   const prohibits = first.mode === "directed" && (first.link ?? first.frame)?.values?.["series"] === SERIES.not;
   return (rest.length % 2 === 1) !== prohibits ? "against" : "for";
