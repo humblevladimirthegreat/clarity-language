@@ -413,7 +413,7 @@ export const WARNINGS = [
     id: "law-exceptions",
     applies: (path) => path === "src/solver-laws/lists.ts",
     text:
-      "law-exceptions: copy an exception's quote as whole sentences from the page's source, links as written there, and none that ends in a colon, " +
+      "law-exceptions: copy an exception's quote as whole sentences from the page's source, links as written there, ending where the page's sentence ends (in a colon only when the sentence itself does, as before an example), " +
       "then run `npm test -- src/solver-laws/laws.test.ts`. A new quote makes its page's read-by block stale: run " +
       "`npm run -s page-readers -- --write` again, even if it ran before, and commit the pages before the full `verify` (in a unit worktree, leave it to the merge).",
   },

@@ -428,6 +428,7 @@ describe("procedure-at-edit", () => {
     }
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "law-exceptions");
     assert.ok(!warning.applies("src/solver-laws/laws.ts"));
+    assert.match(warning.text, /in a colon only when the sentence itself does/);
     assert.match(warning.text, /`npm test -- src\/solver-laws\/laws\.test\.ts`/);
     assert.match(warning.text, /`npm run -s page-readers -- --write` again, even if it ran before/);
   });
