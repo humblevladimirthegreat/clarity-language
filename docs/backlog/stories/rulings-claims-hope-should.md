@@ -14,7 +14,7 @@
     "engine"
   ],
   "kind": "ruling",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Rules on four sentences where a page leaves open what is claimed or asked (*hopefully*, *no, luckily*, *everyone* asked of a kind, and a question with a *should*), and makes the solver and the reader answer by the ruling. Three of the four get an answer today that the ruling changes.
@@ -122,3 +122,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run build`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: decision 1 is settled as review later, but it touches a psychological theme of `purpose.md` (`#trap-certainty`, *a wish gets treated as settled fact*, which its own reason quotes), so it is of the blocking class (`decisions.md#decision-classes`), the user's at any confidence in this epic; decision 4, on what a *should* asks, touches `purpose.md#sakes-gratitude-and-oughts` in the same way. Its probes reproduce, and its effort fits.
