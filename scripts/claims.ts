@@ -1,22 +1,25 @@
 /**
  * Tries the claims of the grammar files (docs/meta/grammar-tables.md#claims) on the words their fills pick out. It is a
- * build job and reads no page; `npm run grammar-rows -- --check` checks the claims' quotes, and `npm test` the claims
- * the solver answers.
+ * build job and reads no page; with `--solver`, another build job, it tries the claims the solver answers. `npm run
+ * grammar-rows -- --check` checks the claims' quotes.
  */
 import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { namedRoots } from "../src/grammar/claim-words.js";
-import { claimsOf, isSolved, isTried, parserOutcome } from "../src/grammar/claims.js";
+import { claimsOf, isSolved, isTried, parserOutcome, type FiledClaim } from "../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../src/grammar/index.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.js";
-import { everyWord, parserKey, runClaims, type Passes } from "./lib/claims-run.ts";
+import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, NO_PASSES, parserKey, runClaims, wordsKey, type Passes } from "./lib/claims-run.ts";
+import { bySolver } from "./lib/claims-solver.ts";
 import { readJson, writeJson } from "./lib/test-cache.ts";
+import { solverKey } from "./lib/truth-check-run.ts";
 
-/** Where the passes are kept. */
-export const PASSES_FILE = tmpRel("cache", "claims.json");
+/** Where the parser's passes are kept, and the solver's. */
+const PASSES_FILE = tmpRel("cache", "claims.json");
+const SOLVER_PASSES_FILE = tmpRel("cache", "claims-solver.json");
 /** How many claims `--every-word` samples. */
 const SAMPLE = 12;
 
@@ -24,8 +27,10 @@ const cli = defineCli({
   summary:
     "Tries each claim of the grammar files (src/grammar/, `claims`) on one word of each kind its fill picks out, and\n" +
     "prints each that fails: its sentence, how many words were tried, and the first few that break it. A claim whose\n" +
-    `last pass still stands (${PASSES_FILE}) is not tried again. A build job; exits 1 on a failure.`,
+    `last pass still stands (${PASSES_FILE}, ${SOLVER_PASSES_FILE}) is not tried again. A build job, and with\n` +
+    "--solver another; exits 1 on a failure.",
   flags: {
+    solver: { type: "boolean", help: "try the claims the solver answers, in place of those the parser answers and the checks of each sentence (about 2 minutes with no pass kept)" },
     "no-cache": { type: "boolean", help: "try every claim, whatever passed before (the passes are still saved)" },
     "every-word": {
       type: "boolean",
@@ -34,8 +39,13 @@ const cli = defineCli({
   },
 });
 
-function main(): number {
+/** What the solver is built from as the claims ask it: the solver as the truth check keys it, and the code that asks. */
+const solverBuiltFrom = (tables: ReturnType<typeof loadDefaultTables>): string =>
+  hash(solverKey(REPO_ROOT, GRAMMAR_FILES, tables, () => false) + builtFrom(["scripts/lib/claims-solver.ts"], REPO_ROOT, GRAMMAR_FILES));
+
+async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
+  if (flags.solver && flags["every-word"]) return cli.refuse("--every-word tries the parser's claims, so it does not go with --solver");
   const started = performance.now();
   const seconds = () => ((performance.now() - started) / 1000).toFixed(1);
   const tables = loadDefaultTables();
@@ -51,17 +61,22 @@ function main(): number {
     console.log(`claims --every-word: ${sample.length} claim(s), ${tried} word(s), ${disagree.length} kind(s) whose words disagree (${seconds()}s)`);
     return disagree.length ? 1 : 0;
   }
-  const file = join(REPO_ROOT, PASSES_FILE);
-  const before = flags["no-cache"] ? {} : readJson<Passes>(file, {}, (value) => typeof value === "object" && value !== null);
-  const run = runClaims(claims, options, engine, parserKey(REPO_ROOT, GRAMMAR_FILES), before);
-  writeJson(file, run.passes);
-  for (const f of run.failures) console.error(`${f.file} ${f.anchor}: "${f.quote}"\n  ${f.problem}`);
-  const count = (test: (c: (typeof claims)[number]["claim"]) => boolean) => claims.filter(({ claim }) => test(claim)).length;
-  console.log(
-    `claims: ${claims.length} claim(s), ${count((c) => !isTried(c))} untestable, ${count((c) => isTried(c) && c.pending !== undefined)} pending, ${count((c) => isTried(c) && isSolved(c))} for the solver; ` +
-      `${run.ran.length} tried on ${run.tried} word(s), ${run.kept} unchanged; ${run.failures.length} failure(s) (${seconds()}s)`,
-  );
-  return run.failures.length ? 1 : 0;
+  const file = join(REPO_ROOT, flags.solver ? SOLVER_PASSES_FILE : PASSES_FILE);
+  const before = flags["no-cache"] ? NO_PASSES : readJson<Passes>(file, NO_PASSES, arePasses);
+  const words = wordsKey(REPO_ROOT, options.roots);
+  const by = flags.solver ? bySolver(options, solverBuiltFrom(tables)) : byParser(options, engine, parserKey(REPO_ROOT, GRAMMAR_FILES));
+  const run = await runClaims(claims, by, words, before.claims);
+  // The sentences are the parser's run's to check: their claims together, whoever answers each.
+  const sentences = flags.solver ? { failures: [], passes: [] } : checkSentences(claims, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
+  writeJson(file, { claims: run.passes, sentences: sentences.passes } satisfies Passes);
+  const failures = [...run.failures, ...sentences.failures];
+  for (const f of failures) console.error(`${f.file} ${f.anchor}: "${f.quote}"\n  ${f.problem}`);
+  const count = (test: (c: FiledClaim["claim"]) => boolean) => claims.filter(({ claim }) => test(claim)).length;
+  const others = flags.solver
+    ? `${count((c) => isTried(c) && isSolved(c))} for the solver`
+    : `${count((c) => !isTried(c))} untestable, ${count((c) => isTried(c) && c.pending !== undefined)} pending, ${count((c) => isTried(c) && isSolved(c))} for the solver`;
+  console.log(`claims${flags.solver ? " --solver" : ""}: ${claims.length} claim(s), ${others}; ${run.ran.length} tried on ${run.tried} word(s), ${run.kept} unchanged; ${failures.length} failure(s) (${seconds()}s)`);
+  return failures.length ? 1 : 0;
 }
 
-if (process.argv[1] === import.meta.filename) process.exitCode = main();
+if (process.argv[1] === import.meta.filename) process.exitCode = await main();

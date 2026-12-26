@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { kindsFor, namedRoots } from "./claim-words.js";
+import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
 import { parserOutcome, runProblem, tryClaim, type ClaimRun, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
@@ -158,6 +158,11 @@ test("the words tried are those the sentence speaks of", () => {
   const joins: WordSlot = { set: "parser.JOIN_SERIES", root: "and", roles: ["subject"], endings: ["resume"], plural: false };
   assert.deepEqual([...texts(joins)], ["zar"]);
   assert.ok(texts({ ...joins, vowels: ["open"] }).has("zaxar"));
+  // A slot's `root` is the only root of its word, so `ownWords` spells it with an ending alone; the pool holds the name root in every shape.
+  const pool = wordPool(options, ["subject"]).filter(({ text }) => text.includes("azozo"));
+  const alone = pool.filter(({ word }) => matchesSlot({ root: "azozo" }, word, tables));
+  assert.ok(alone.length > 0 && pool.some(({ text }) => text.includes("azozox")));
+  assert.deepEqual(alone.filter(({ text }) => !/^zazozo[a-z]{1,3}$/.test(text)), []);
   // A field no site reads on a word is refused, not passed over.
   assert.throws(() => texts({ kind: "act" }), /reads only the hook, stand-in and linker kinds/);
 });

@@ -33,7 +33,6 @@ src/game/knowledge.test.ts	3
 src/generic-ui/filesystem.test.ts	7
 src/generic-ui/mcp-apps.test.ts	2
 src/grammar/claim-reading.test.ts	3
-src/grammar/claims-solved.test.ts	131
 src/grammar/claims.test.ts	4
 src/grammar/shape-rows-corpus.test.ts	5
 src/interpret/accounting.test.ts	5

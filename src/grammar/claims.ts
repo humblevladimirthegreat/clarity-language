@@ -29,7 +29,7 @@ export const claimsOf = (files: readonly GrammarFile[]): FiledClaim[] => files.f
 
 export const isTried = (claim: Claim): claim is TriedClaim => !("untestable" in claim);
 
-/** Whether the solver answers the claim; `npm test` tries these, and the words job the rest. */
+/** Whether the solver answers the claim; `npm run claims -- --solver` tries these, and `npm run claims` the rest. */
 export const isSolved = (claim: Claim): claim is SolvedClaim => "given" in claim;
 
 /** What an engine says of a text: it holds, or why not (`by`, the rejection id the parser gives). */
@@ -88,7 +88,7 @@ export function framesOf(claim: TriedClaim): string[] {
 export const wordsIn = (text: string): string[] => text.split(/\s+/).map((w) => w.replace(/[.?!,]+$/, "")).filter((w) => w !== "" && w !== "…");
 
 /** The roots of a word, by its letters. */
-function rootsOf(word: LexWord): string[] {
+export function rootsOf(word: LexWord): string[] {
   const family = word.family;
   if (family.kind === "content") return family.roots;
   return family.kind === "x" ? [...family.leftRoots, ...(family.rightRoots ?? [])] : [];

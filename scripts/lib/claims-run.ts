@@ -1,17 +1,21 @@
 /**
  * The run of the claims (`npm run claims`, docs/meta/grammar-tables.md#claims) and its cache of passes: a claim whose
- * last pass has the same key is not tried again. The key holds the claim, the kinds of word it tries and what the
- * parser is built from (`parserKey`), so an edit to a page changes no key, a changed claim changes its own alone, a new
- * word changes one only when it is of a new kind, and a change to the parser changes every one.
+ * last pass has the same key is not tried again. The key holds the claim, the kinds of word it tries and what its engine
+ * (the parser, or the solver) is built from, so an edit to a page changes no key, a changed claim changes its own alone,
+ * a new word changes one only when it is of a new kind, and a change to the engine changes every one.
+ *
+ * Finding the words a claim tries is most of the work of a run that tries nothing, so each pass also keeps a `quick` key
+ * of what the words are found from (`wordsKey`). A claim with the same quick key is passed over before its words are found.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { PoolOptions } from "../../src/grammar/claim-words.js";
-import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, tryClaim, type Engine, type FiledClaim } from "../../src/grammar/claims.js";
+import type { NamedRoots, PoolOptions } from "../../src/grammar/claim-words.js";
+import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, tryClaim, type ClaimRun, type Engine, type FiledClaim, type TriedClaim } from "../../src/grammar/claims.js";
 import { sentenceProblems } from "../../src/grammar/claim-checks.js";
 import type { GrammarFile } from "../../src/grammar/types.js";
+import { NO_GROUP, WORD_GROUPS } from "../../src/grammar/word-groups.js";
 import { inGrammarLiteralScope } from "../../src/lint/grammar-literals.js";
 import { scanGraph, scanImports } from "./test-imports.ts";
 
@@ -32,6 +36,16 @@ export const rowsKey = (files: readonly GrammarFile[]): string => hash(JSON.stri
 /** What the parser is built from: its code, the rows as it reads them, and the lists of closed words. */
 export const parserKey = (root: string, files: readonly GrammarFile[]): string => builtFrom(PARSER_ENTRIES, root, files);
 
+/** What the checks of a sentence's claims together (`sentenceProblems`) are built from. */
+export const checksKey = (root: string, files: readonly GrammarFile[]): string => builtFrom(["src/grammar/claim-checks.ts", "src/parse/default-tables.ts"], root, files);
+
+/** The dictionary's lists, which a claim's words are found in. */
+const DICTIONARY = ["data/lexicon-published.csv", "data/lexicon-compounds.csv"] as const;
+
+/** What the claims' words are found from beside an engine's code: the dictionary, the roots the rows name and the word groups. */
+export const wordsKey = (root: string, named: NamedRoots): string =>
+  hash(JSON.stringify([DICTIONARY.map((path) => hash(readFileSync(join(root, path), "utf8"))), [...named].map(([word, roles]) => [word, [...roles]]), WORD_GROUPS, NO_GROUP]));
+
 /** What an engine is built from: the code its entries reach, the rows as an engine reads them, and the lists of closed words. */
 export function builtFrom(entries: readonly string[], root: string, files: readonly GrammarFile[]): string {
   const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -39,36 +53,69 @@ export function builtFrom(entries: readonly string[], root: string, files: reado
   return hash([...code, ...WHOLE_LISTS].sort().map((path) => `${path} ${hash(read(path))}`).join("\n") + rowsKey(files));
 }
 
-/** The keys of the claims that passed last, each with how many words it was tried on. */
-export type Passes = Record<string, number>;
+/** The claims that passed last, by key, each with how many words it was tried on and its quick key; and the keys of the sentences whose claims passed together. */
+export type Passes = { claims: Record<string, { tried: number; quick: string }>; sentences: string[] };
+
+export const NO_PASSES: Passes = { claims: {}, sentences: [] };
+
+/** Whether a kept file has the shape of {@link Passes}; one of an older shape is no pass. */
+export const arePasses = (value: Partial<Passes> | null): boolean => typeof value?.claims === "object" && value.claims !== null && Array.isArray(value.sentences);
 
 /** A claim or a sentence that fails, with what is wrong. */
 export type ClaimFailure = { file: string; anchor: string; quote: string; problem: string };
 
-export type ClaimsRun = { failures: ClaimFailure[]; passes: Passes; ran: FiledClaim[]; kept: number; tried: number };
+export type ClaimsRun = { failures: ClaimFailure[]; passes: Passes["claims"]; ran: FiledClaim[]; kept: number; tried: number };
 
-/** Tries each claim the parser answers that has no kept pass, and checks every sentence's claims together. */
-export function runClaims(claims: readonly FiledClaim[], options: PoolOptions, engine: Engine, parser: string, before: Passes): ClaimsRun {
+/** Who answers claims: which ones it takes, how it tries one, and what its answer depends on beside its code (`key`). */
+export type Answerer = { takes: (claim: TriedClaim) => boolean; run: (claim: TriedClaim) => ClaimRun | Promise<ClaimRun>; inputs: (claim: TriedClaim) => string; key: string };
+
+/** The parser as the claims' answerer: it takes each claim the solver does not. */
+export const byParser = (options: PoolOptions, engine: Engine, key: string): Answerer => ({
+  takes: (claim) => !isSolved(claim),
+  run: (claim) => tryClaim(claim, options, engine),
+  inputs: (claim) => claimInputs(claim, options),
+  key,
+});
+
+const failureOf = ({ file, claim }: FiledClaim, problem: string): ClaimFailure => ({ file, ...claim.cite, problem });
+
+/** Tries each claim the answerer takes that has no kept pass. `words` is the {@link wordsKey}. */
+export async function runClaims(claims: readonly FiledClaim[], by: Answerer, words: string, before: Passes["claims"]): Promise<ClaimsRun> {
   const out: ClaimsRun = { failures: [], passes: {}, ran: [], kept: 0, tried: 0 };
-  const fail = ({ file, claim }: FiledClaim, problem: string) => out.failures.push({ file, ...claim.cite, problem });
+  const byQuick = new Map(Object.entries(before).map(([key, { quick }]) => [quick, key]));
   for (const filed of claims) {
     const { claim } = filed;
-    if (!isTried(claim) || isSolved(claim)) continue;
-    const key = hash(parser + claimInputs(claim, options));
+    if (!isTried(claim) || !by.takes(claim)) continue;
+    const quick = hash(JSON.stringify([by.key, words, claim]));
+    const key = byQuick.get(quick) ?? hash(by.key + by.inputs(claim));
     if (Object.hasOwn(before, key)) {
-      out.passes[key] = before[key]!;
+      out.passes[key] = { ...before[key]!, quick };
       out.kept++;
       continue;
     }
-    const run = tryClaim(claim, options, engine);
+    const run = await by.run(claim);
     out.ran.push(filed);
     out.tried += run.tried;
     const problem = runProblem(claim, run);
-    if (problem) fail(filed, problem);
-    else out.passes[key] = run.tried;
+    if (problem) out.failures.push(failureOf(filed, problem));
+    else out.passes[key] = { tried: run.tried, quick };
   }
-  for (const group of bySentence(claims)) for (const problem of sentenceProblems(group.map((g) => g.claim), options)) fail(group[0]!, problem);
   return out;
+}
+
+/** Checks each sentence's claims together, less those whose key (`checks`, {@link checksKey}; `words`, {@link wordsKey}) passed before. */
+export function checkSentences(claims: readonly FiledClaim[], options: PoolOptions, checks: string, words: string, before: Passes["sentences"]): { failures: ClaimFailure[]; passes: string[] } {
+  const passed = new Set(before);
+  const failures: ClaimFailure[] = [];
+  const passes: string[] = [];
+  for (const group of bySentence(claims)) {
+    const said = group.map((g) => g.claim);
+    const key = hash(JSON.stringify([checks, words, said]));
+    const problems = passed.has(key) ? [] : sentenceProblems(said, options);
+    if (problems.length === 0) passes.push(key);
+    failures.push(...problems.map((problem) => failureOf(group[0]!, problem)));
+  }
+  return { failures, passes };
 }
 
 /** Two words of one kind the parser answers differently for: the kinds are too wide. */

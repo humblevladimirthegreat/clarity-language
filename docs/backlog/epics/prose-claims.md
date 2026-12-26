@@ -80,11 +80,10 @@ A row's quote is one or more whole sentences of its section, as a claim's is (`q
 ## Time
 <a id="time"></a>
 
-The 332 claims of the trial take 31 to 35 s alone, and 62 s inside a build whose slowest job took 125 s. The 75 that the solver answers take 48 s in one test file. `claims-match-sentences` left 506 claims on whole groups: about 40 s alone with nothing kept and 25 to 30 s with every pass kept, since most of the time goes to finding each fill's words and their kinds, which a pass does not save (`claimInputs`, `src/grammar/claims.ts`). At the trial's two claims a sentence, this epic adds about 1,100 more, so with nothing kept both would take four to five times as long.
+The 506 claims that `claims-match-sentences` left take about 20 s with nothing kept and under a second with every pass kept. The 89 that the solver answers are a build job of their own (`npm run claims -- --solver`), about 2 minutes with nothing kept, nearly all of it solving. At the trial's two claims a sentence, this epic adds about 1,100 more, so with nothing kept both would take four to five times as long.
 
-- **An edit that changes no claim runs none,** as now.
-- **The solver's claims keep their passes too,** by claim, as the parser's do. A changed claim then runs alone, and a change to a grammar file's prose runs no claim.
-- **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, so that no part takes longer than the build's slowest other job.
+- **An edit that changes no claim runs none,** the solver's included, and a changed claim runs alone ([when claims run](../../meta/grammar-tables.md#claims-words)).
+- **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, so that no part takes longer than the build's slowest other job. Today each job is one process, and the solver's is the first that will need the split.
 
 ## Once a page has all its claims
 <a id="gate"></a>
