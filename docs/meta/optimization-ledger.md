@@ -15743,3 +15743,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /solver-laws -- [^;&|]*--sentences/` or `phase-owner: bash /src\/grammar\/[\s\S]*(?:same|differ):/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-233 Start the solver's claims beside the sweep diff, in the background
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `bf656d3ab`, `tips-from_solver-question-ids.md` #2 (sketch 2)
+- **Cause:** in `solver-question-ids` P1 one foreground call (call 52) chained `sweep -- --diff` (about 3.8 minutes) and `claims -- --solver` (1.6 minutes), with the full `verify` (4.4 minutes) only after them and nothing beside them, though the engine code had been final since call 47; the `interpret-tests` warning had named the claims only as a check before the `verify`, with nothing on running them beside the sweep (high confidence on the times)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `interpret-tests` warning: once the engine code is final, start the sweep diff and the claims, each in its own background call, go on with the tests, records and commit, and read the claims before the full `verify`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 5 critical-path minutes per run that changes the solver
+- **Watch:** phase owners that run `claims -- --solver`: whether it and `sweep -- --diff` run in the background in calls of their own while other work goes on, and whether the claims are read before the full `verify`
+- **Harm:** an engine edit made after the two started, so that they judge a stale tree or run again, or a phase that ends with either result unread
+- **Probe:** `phase-owner: bash /claims -- --solver/`
+- **Status:** trial
+- **Runs:**
