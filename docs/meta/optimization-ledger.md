@@ -15887,7 +15887,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that take before and after figures: whether they edit first and run old and new source in turn in one script, or still time a batch before the first edit, and whether one that wrote the batch and its run in one message stops it
 - **Harm:** a fire on a call that takes no before and after figures and changes what the agent does, or old source left in the tree or committed after a paired run
 - **Probe:** `phase-owner: bash /TIMEFORMAT|npm test -- --memory/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-253
 - **Runs:**
   - summaries-templates 2026-12-24: not exercised, probe matched nothing
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
@@ -18256,3 +18256,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hygiene-reword-editor-pages 2026-12-26: not exercised, no start baseline ran, so none stopped at `tsc`; the missing package showed in `lint:meta-docs`
+
+### OPT-253 Time both sides of a pair at the same moment
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `236162e78`, `tips-from_build-jobs-seed-by-field.md` #3 and #4 (sketch 3)
+- **Cause:** a refinement of OPT-185, whose warning has old and new source run in turn: in `build-jobs-seed-by-field` P1 (calls 24, 31, 32 and 34) such a batch met another story's `engine-diff`, user CPU for the same cold command ranged from 30 to 63 s, and the owner threw it away after about 12 critical-path minutes; from call 35 on it ran both sides of a pair at once, and the gains stayed within a few points under load as heavy. It also ran pairs on after the answer was plain (call 36, about 5.5 minutes) (medium confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `timed-pairs` warning: both runs of a pair at the same moment when one checkout holds both sides and they write no file in common, else in turn as before; with a bar to pass, stop a job once two pairs both stand 5 points or more off it on the same side; the `start-baseline` warning says *in pairs*, no longer *in pairs run in turn*)
+- **Expected:** about 12 critical-path minutes per run whose timing batch meets another story's load, and about 5 per run that times jobs against a bar
+- **Watch:** phase owners that take before and after figures: whether they start both runs of a pair at once when one checkout holds both sides, whether a batch is still thrown away for load, and whether they stop a job once two pairs settle it
+- **Harm:** two sides run at once that write the same file or cache and spoil each other's figures, a job stopped after two pairs whose verdict a later run overturns, or old source left in the tree or committed after a paired run
+- **Probe:** `phase-owner: bash /TIMEFORMAT=/`
+- **Status:** trial
+- **Runs:**
