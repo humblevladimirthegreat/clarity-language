@@ -316,8 +316,9 @@ describe("procedure-at-edit", () => {
     assert.ok(warning.applies("src/truth-check/ask.ts"));
     assert.ok(!warning.applies("src/interpret/solve-fns.test.ts"));
     assert.ok(!warning.applies("src/realize/realize.ts"));
-    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts`/);
-    assert.match(warning.text, /before each commit, `npm run -s lint:inventory-sides`/);
+    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts src\/interpret\/accounting\.test\.ts`/);
+    assert.match(warning.text, /`npm run word-test -- --jobs 4` \([^)]*in a call of its own\) before each `verify -- --since`/);
+    assert.match(warning.text, /Before each commit, `npm run -s lint:inventory-sides`/);
     assert.match(warning.text, /`npm run truth-check -- --rows ID…` in a call of its own/);
     assert.match(warning.text, /never pass it `--full`/);
     const key = "warning:interpret-tests";
