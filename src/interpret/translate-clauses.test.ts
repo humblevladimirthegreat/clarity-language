@@ -38,7 +38,7 @@ describe("translate: an `-rn` noun keeps its kind of content (stand-in-roles.md#
       const act = (role: string) => onEnding(`${role}${series}`, ENDING.standInNamed);
       const inner = `sa(${series},cl(ehohe(z(ahela))))`;
       const cases: [string, string][] = [
-        [`gagugom ${act("z")} zahelan vehohel.`, `holds(isa(${inner},agugo))`],
+        [`gagugom ${act("z")} zahelan vehohel.`, `holds(isa(${inner},agugo_m))`],
         [`zazozon vayebel ${act("d")} zahelan vehohel.`, `holds(ayebe(z(azozo),d(${inner})))`],
         [`zazozon vezuyol ${act("b")} zahelan vehohel.`, `holds(ezuyo(z(azozo),b(${inner})))`],
       ];

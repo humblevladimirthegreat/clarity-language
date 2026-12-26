@@ -81,7 +81,7 @@ export function underWaySection(tr: Translator): string[] {
     if (!reading) continue;
     const term = actTerm(text);
     const verb = act.verb?.kind === "thing" ? act.verb : undefined;
-    const said = verb && rootName(tr, verb.head, verb.root);
+    const said = verb && rootName(verb.head, verb.root);
     if (verb && said && !tr.verbs.has(said)) tr.verbs.set(said, verb);
     poolClaim(tr, reading, term, act, 1);
     facts.push(`underway(${text},${term}).`);

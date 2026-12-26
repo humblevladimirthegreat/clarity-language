@@ -139,12 +139,12 @@ holds(only(owuro(z(ls("t:0.6",z))))) :- on("t:0.6").
 fired("t:0.6",only(owuro(z(ls("t:0.6",z))))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
-holds(isa(ls("t:0.7",z),amaya)) :- on("t:0.7").
-fired("t:0.7",isa(ls("t:0.7",z),amaya)) :- on("t:0.7").
-holds(isa(X,amaya)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
-fired("t:0.7",isa(X,amaya)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
-holds(neg(isa(X,amaya))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
-fired("t:0.7",neg(isa(X,amaya))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
+holds(isa(ls("t:0.7",z),amaya_m)) :- on("t:0.7").
+fired("t:0.7",isa(ls("t:0.7",z),amaya_m)) :- on("t:0.7").
+holds(isa(X,amaya_m)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
+fired("t:0.7",isa(X,amaya_m)) :- member(ls("t:0.7",z),X,G), on("t:0.7").
+holds(neg(isa(X,amaya_m))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
+fired("t:0.7",neg(isa(X,amaya_m))) :- named(X), X!=alazu, X!=azozo, on("t:0.7").
 % t:0.8
 on("t:0.8").
 { holds(owuro(z(azozo))) } :- on("t:0.8").

@@ -130,9 +130,9 @@ describe("solve: who a say word names, an adjective on a named thing under a wra
 
   it("an adjective on a named thing goes into the holder's view, and writes nothing under a say word alone", async () => {
     const held = translate(said(["zazozon gelazem vowurol theyomalazun."]), base);
-    assert.match(held.program, /holds\(view\(alazu,isa\(azozo,elaze\)\)\)/);
+    assert.match(held.program, /holds\(view\(alazu,isa\(azozo,elaze_m\)\)\)/);
     assert.doesNotMatch(held.program, /holds\(isa\(azozo/);
-    assert.match(translate(said(["zazozon gelazem vowurol hwuval theyomalazun."]), base).program, /holds\(view\(alazu,isa\(azozo,elaze\)\)\)/);
+    assert.match(translate(said(["zazozon gelazem vowurol hwuval theyomalazun."]), base).program, /holds\(view\(alazu,isa\(azozo,elaze_m\)\)\)/);
     assert.doesNotMatch(translate(said(["zazozon gelazem vowurol hwuval."]), base).program, /elaze/);
     assert.equal(await verdict(["zazozon gelazem vowurol theyomalazun."], "zazozon gelazem theyomalazun."), "yes");
     assert.equal(await verdict(["zazozon gelazem vowurol theyomalazun."], "zazozon gelazem."), "unknown");

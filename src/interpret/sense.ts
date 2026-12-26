@@ -1,11 +1,10 @@
 /**
  * Which of its root's two senses a word has (word-endings.md#abstract-m): the everyday one on `-l`, the abstract one on
- * `-m`, and on `-r` the one of the word it resumes (resume-sense.md#resume-sense). *Azozon struggles* is not *Azozon
- * fights*, though `vuvuvum` and `vuvuvul` have one root: "the ending picks the sense as always"
+ * `-m`, and on `-r` the one of the word it resumes (resume-sense.md#resume-sense). A catastrophe is not a bomb, though
+ * `abowum` and `abowul` have one root, nor is *Azozon struggles* *Azozon fights*: "the ending picks the sense as always"
  * (predication.md#in-progress). So the solver names the abstract sense of a root `R` `R_m`, and the everyday one `R`.
  */
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import type { PublishedRow } from "../lexicon-search.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { LexWord, SenseEnding, XFamily } from "../parse/types.js";
 import { resumedWord } from "./read-context.js";
 
@@ -35,12 +34,5 @@ export function sameSense(a: LexWord, b: LexWord): boolean {
   return !one || !other || one === other;
 }
 
-/**
- * A root of `word` (its own, or a head of its compound) as the solver names it. A verb names its sense, and so does a
- * word on `/ɡ/` whose root names an event in either sense, since the act it says is under way is a verb's.
- */
-export function sensedRoot(word: LexWord, root: string, published: ReadonlyMap<string, PublishedRow> | undefined): string {
-  if (senseOf(word) !== ENDING.abstract) return root;
-  const event = word.pos === ROLE.adjective ? published?.get(root)?.event : undefined;
-  return word.pos === ROLE.verb || (event && event !== "none") ? `${root}_m` : root;
-}
+/** A root of `word` (its own, or a head of its compound) as the solver names it, in the sense the word's ending picks. */
+export const sensedRoot = (word: LexWord, root: string): string => (senseOf(word) === ENDING.abstract ? `${root}_m` : root);

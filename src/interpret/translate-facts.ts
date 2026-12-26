@@ -76,7 +76,7 @@ export function headLines(tr: Translator): string[] {
     for (const [k, term] of tr.kinds) {
       let from = k;
       for (const h of compoundHeads(term, tr.options.lexicon)) {
-        const to = term.kind === "thing" ? rootName(tr, term.head, h) : name(h);
+        const to = term.kind === "thing" ? rootName(term.head, h) : name(h);
         heads.push(`head(${from},${to}).`);
         from = to;
       }

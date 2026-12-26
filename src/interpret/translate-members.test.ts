@@ -84,7 +84,7 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     assert.equal(await ask(["zazozon zalazun zal hewem vowurol."], "yel zazozon hewem blahelan vowurol."), "unknown");
     const g = tr("zazozon zalazun zal gewem vowurol.");
     assert.deepEqual(g.left, []);
-    const like = (a: string, b: string) => `isa(${a},kd(ewe,w(dt("overlay:likeness:adjective","gewem",${b},w))))`;
+    const like = (a: string, b: string) => `isa(${a},kd(ewe_m,w(dt("overlay:likeness:adjective","gewem",${b},w))))`;
     assert.deepEqual(derived(g.program), [[like("azozo", "alazu"), 'owuro(z(ls("t:0.0",z)))'], [like("alazu", "azozo"), 'owuro(z(ls("t:0.0",z)))']]);
     // Row 28, the verbless case: the same terms as the list's own heads, with no term to hold from.
     const verbless = tr("zazozon zalazun zal gewem.");

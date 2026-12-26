@@ -4,9 +4,9 @@ import { isPlaceHook } from "./translate-at-place.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
-import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
+import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf } from "./translate-helpers.js";
 import { excepted, openlyExcepted, resumedDetails } from "./translate-links.js";
-import { thingKind } from "./translate-numeric.js";
+import { noteKind, thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
@@ -110,7 +110,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (denied.denial && (none || denied.whole)) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
   // Only row 88 has no kind, and its premise names none.
   const k = instance ? thingKind(tr, instance) : "K";
-  if (instance) tr.kinds.set(name(instance.root), instance);
+  if (instance) noteKind(tr, instance);
   const second = frames.universalToo ? secondSet(tr, claim, frames, frames.universalToo, ctx, denied, !ranged || ranged.row === 8 || ranged.row === 88) : undefined;
   if (second && "reason" in second) return second;
   // Each leftover is written as its own constant, before `X` takes the list's place.
@@ -195,7 +195,7 @@ function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: 
   if (!list || !pairs || !placed || !rowed || denied.denial || (ctx.wrap && ctx.wrap.kind !== "say") || (ranged && !rangeRow(claim, frames, ctx, list, ranged))) return { construction: f.construction, key: f.key, reason: "noRow" };
   const kind = instance?.kind === "thing" ? thingKind(tr, instance) : undefined;
   if (instance?.kind === "thing") {
-    tr.kinds.set(name(instance.root), instance);
+    noteKind(tr, instance);
     tr.bound.add(instance.head);
   }
   const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));

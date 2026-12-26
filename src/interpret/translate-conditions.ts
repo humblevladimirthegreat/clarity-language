@@ -6,7 +6,7 @@ import { listKey, wrapText, type Conditional, type Ctx, type Frames, type HingeS
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
-import { thingKind } from "./translate-numeric.js";
+import { noteKind, rootName, thingKind } from "./translate-numeric.js";
 import { conditionRule, pairFrame, sayOutcomeRules } from "./translate-pairs.js";
 import { wrapOf } from "./translate-say.js";
 import { type Translator } from "./translate.js";
@@ -160,7 +160,7 @@ function orConditionItems(tr: Translator, reading: Reading, list: ListTerm, ctx:
     const text = thingKind(tr, m);
     const slot = `i(${ctx.id},${i + 1})`;
     const mClaim: Claim = { roles: { subject: m }, predicate: [], details: [] };
-    tr.kinds.set(name(m.root), m);
+    noteKind(tr, m);
     tr.slots.set(slot, { reading: reading.id, claim: mClaim });
     pool(tr, reading, text, mClaim, 1);
     return { text, slot };
@@ -622,7 +622,7 @@ function setsOf(sets: readonly HingeSet[], term: Term): readonly HingeSet[] {
   const t = throughAntecedent(term);
   const tagged = sets.filter((s) => s.list === t);
   if (tagged.length || t.kind !== "thing") return tagged;
-  const kind = t.named || term.bind?.kind !== "content" ? undefined : name(t.root);
+  const kind = t.named || term.bind?.kind !== "content" ? undefined : rootName(t.head, t.root);
   return sets.filter((s) => t.head === s.word || (kind !== undefined && kind === s.kind));
 }
 
@@ -650,7 +650,7 @@ function memberWords(sets: readonly HingeSet[], cond: Reading | undefined, items
 export function nounCondition(tr: Translator, frame: Frame): { text: string; claim: Claim } | undefined {
   const t = frame.hosted;
   if (t?.kind !== "thing" || t.named || t.details.length) return undefined;
-  tr.kinds.set(name(t.root), t);
+  noteKind(tr, t);
   return { text: thingKind(tr, t), claim: { roles: { subject: t }, predicate: [], details: [] } };
 }
 
@@ -669,8 +669,8 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
   const k = thingKind(tr, g.outcome);
   const k2 = thingKind(tr, g.cond);
-  tr.kinds.set(name(g.outcome.root), g.outcome);
-  tr.kinds.set(name(g.cond.root), g.cond);
+  noteKind(tr, g.outcome);
+  noteKind(tr, g.cond);
   const o = `isa(nm(${id},z),${k})`;
   const c = `isa(nm(${id},bl),${k2})`;
   const oClaim: Claim = { roles: { subject: g.outcome }, predicate: [], details: [] };

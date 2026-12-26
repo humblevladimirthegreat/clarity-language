@@ -1,4 +1,4 @@
-// The two senses of a root (sense.ts): a verb or an event on `-m` is another act than on `-l`.
+// The two senses of a root (sense.ts): a word on `-m` says another thing than on `-l`.
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -71,5 +71,58 @@ describe("the ending picks the sense of a verb (predication.md#in-progress)", ()
   it("the abstract sense of a root is named `R_m`, also in a role word's event", () => {
     const acts = (text: string) => [...translate(logOf(text), { lexicon: tables }).program.matchAll(/^holds\(([a-z_]+)\(z.*:- on/gm)].map((m) => m[1]);
     assert.deepEqual(acts("zazozon vuvuvum. zazozon vuvuvul. zazozon vuvuvuthum."), ["uvuvu_m", "uvuvu"]);
+  });
+});
+
+describe("the ending picks the sense of a noun and of an adjective (word-endings.md#abstract-m)", () => {
+  it("toward a catastrophe is not toward a bomb, in any role (extra-noun-hooks.md#abstract-landmarks)", async () => {
+    await answers([
+      ["zalazun vavobol oel blabowul.", "zalazun vavobol oel blabowum.", "unknown"],
+      ["zalazun vavobol oel blabowum.", "zalazun vavobol oel blabowul.", "unknown"],
+      ["zalazun vavobol oel blabowum.", "zalazun vavobol oel blabowum.", "yes"],
+      ["zazozon dodozel vayebel.", "zazozon dodozem vayebel.", "unknown"],
+      ["zazozon dodozel vayebel vul.", "zazozon dodozem vayebel.", "unknown"],
+      ["zodozem vezuvel.", "zodozel vezuvel.", "unknown"],
+      ["zuan gebayol guyazum.", "zuan gebayom guyazum.", "unknown"],
+      ["zuan gebayom guyazum.", "zuan gebayom guyazum.", "yes"],
+    ]);
+  });
+
+  it("whoever struggles is not whoever fights (roles.md#role-compounds)", async () => {
+    await answers([
+      ["zwuzuvuvul vezuvel.", "zwuzuvuvum vezuvel.", "unknown"],
+      ["zwuzuvuvum vezuvel.", "zwuzuvuvul vezuvel.", "unknown"],
+      ["zwuzuvuvum vezuvel.", "zwuzuvuvum vezuvel.", "yes"],
+    ]);
+  });
+
+  it("a resume after both senses is the later one, or the one it pins (resume-sense.md#resume-sense)", async () => {
+    const both = "zazozon dodozel vayebel. zalazun dodozem vayebel.";
+    await answers([
+      [`${both} zahelan dodozer vayebel.`, "zahelan dodozem vayebel.", "yes"],
+      [`${both} zahelan dodozer vayebel.`, "zahelan dodozel vayebel.", "unknown"],
+      [`${both} zahelan dodozerl vayebel.`, "zahelan dodozel vayebel.", "yes"],
+      [`${both} zahelan dodozerl vayebel.`, "zahelan dodozem vayebel.", "unknown"],
+      [`${both} zahelan dodozerl vayebel. zazozon dodozerm vezuvel.`, "zazozon dodozem vezuvel.", "yes"],
+      [`${both} zahelan dodozerl vayebel. zazozon dodozerm vezuvel.`, "zazozon dodozel vezuvel.", "unknown"],
+    ]);
+  });
+
+  it("a set and a condition take in the sense they name alone", async () => {
+    await answers([
+      ["zual godozel vezuvel. zazozon godozem.", "zazozon vezuvel.", "unknown"],
+      ["zual godozem vezuvel. zazozon godozem.", "zazozon vezuvel.", "yes"],
+      ["thohem blebayom zazozon vowurol. zalazun debayom vayebel.", "zazozon vowurol.", "yes"],
+      ["thohem blebayol zazozon vowurol. zalazun debayom vayebel.", "zazozon vowurol.", "unknown"],
+    ]);
+  });
+
+  it("a denied adjective leaves the other sense open, and the two never clash", async () => {
+    await answers([
+      ["zazozon gazozom gul.", "zazozon gazozol.", "unknown"],
+      ["zazozon gazozom gul.", "zazozon gazozom.", "no"],
+      ["zazozon gazozom.", "zazozon gazozol.", "unknown"],
+    ]);
+    assert.deepEqual((await clashes(logOf("zazozon gazozom gul. zazozon gazozol."), { lexicon: tables })).clashes, []);
   });
 });

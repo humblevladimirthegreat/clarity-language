@@ -215,7 +215,7 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
   const members = (program: string) => rules(program, 0).filter((r) => !/ :- holds\(isa\(X,(?:kd\()?rw\(/.test(r));
 
   it("has whoever the log calls by the set's own label in the set, `C[X]` from `L[X]`", async () => {
-    const label = 'isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",azozo,w))))';
+    const label = 'isa(X,kd(rw(d,e,ana_m),w(dt("slot:adj","gwedanam",azozo,w))))';
     assert.deepEqual(rules(tr("zual gwedanam blazozon vowurol.").program, 0), [`ana_m(z(azozo),d(X)) :- holds(${label})`, "owuro(z(X)) :- holds(ana_m(z(azozo),d(X)))"]);
     const said = ["zual gwedanam blazozon vowurol.", "zalazun gwedanam blazozon."];
     assert.equal(await ask(said, "zalazun vowurol."), "yes");

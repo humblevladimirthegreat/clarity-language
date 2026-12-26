@@ -62,7 +62,7 @@ import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { UNDER_WAY_TITLE, underWaySection } from "./translate-under-way.js";
 import { detailPhase, impliedStage, lapsed, noteStage, phaseOf, STAGE_TITLE, stageOf, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
-import { detailKind, rootName, shutOutCounts, thingKind } from "./translate-numeric.js";
+import { detailKind, noteKind, rootName, shutOutCounts, thingKind } from "./translate-numeric.js";
 import { plainVerb } from "./built-kind.js";
 import {
   because,
@@ -391,13 +391,13 @@ export class Translator {
         if (t.named) {
           // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is one individual, `kind(R)`, kept
           // apart from a name with the same root.
-          const text = t.values?.["reading"] === "kind" ? `kind(${name(t.root)})` : name(t.root);
+          const text = t.values?.["reading"] === "kind" ? `kind(${rootName(t.head, t.root)})` : name(t.root);
           this.individuals.set(text, t);
           this.namedAdjectives(t, text, ctx);
           return text;
         }
         if (ctx.asserted === true && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
-        this.kinds.set(rootName(this, t.head, t.root), t);
+        noteKind(this, t);
         return this.described(t, ctx);
       }
       case "list": {
@@ -500,7 +500,7 @@ export class Translator {
     const text = `nm(${holderId(ctx)},${place})`;
     this.consts.set(t, text);
     this.individuals.set(text, t);
-    this.kinds.set(rootName(this, t.head, t.root), t);
+    noteKind(this, t);
     const isa = `isa(${text},${thingKind(this, t)})`;
     this.witness(ctx, isa);
     // F4a (predication.md#existence): a first mention brings its thing in, so its `isa` answers *there is K*.
@@ -623,7 +623,7 @@ export class Translator {
     this.resume(term, ctx);
     const t = throughAntecedent(term);
     if (t.kind === "thing") {
-      this.kinds.set(rootName(this, t.head, t.root), t);
+      noteKind(this, t);
       // A predicate whose word hosts a `bl-` landmark (predication.md#identity: `zalazun gorel blazozon.`) keeps it,
       // `kd(K, w(D, ..))` as a hook-held landmark's kind does, so *is Azozon* and *is Emezen* stay apart.
       // An adjective graded by `wewem` claims only the match (relations.md#likeness): `kd(K, w(Likeness))`,
@@ -680,7 +680,7 @@ export class Translator {
       if (functor === "be") functor = "act";
       // A verb with a reach is still the verb, so a closed list of other acts shuts it out too.
       const plain = own.kind === "thing" ? plainVerb(own) : undefined;
-      const said = plain && rootName(this, plain.head, plain.root);
+      const said = plain && rootName(plain.head, plain.root);
       if (plain && said && !this.verbs.has(said)) this.verbs.set(said, plain);
     }
     return args.length ? `${functor}(${args.join(",")})` : functor;
