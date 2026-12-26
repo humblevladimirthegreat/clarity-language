@@ -432,6 +432,22 @@ export function unrecordedWarning(tests: readonly string[]): string[] {
   return tests.length ? [`warning: this change's own test(s) lack a current doc-reads record; before the commit: npm run test-doc-reads -- --write ${tests.join(" ")}`] : [];
 }
 
+/** --baseline: the last line for a build that stopped at `tsc` (`missed` names the jobs it left) for want of a package in `listed`, package.json's names: the packages and the repair; none otherwise. It fails nothing. */
+export function missingPackageHint(jobs: readonly JobResult[], missed: readonly string[], listed: ReadonlySet<string>): string[] {
+  const tsc = jobs.find((job) => job.label === "tsc" && !job.ok);
+  if (!tsc || missed.length === 0) return [];
+  const wanted = tsc.lines.flatMap((line) => [...line.matchAll(/Cannot find module '((?:@[^/']+\/)?[^/']+)/g)].map((m) => m[1]!));
+  const names = [...new Set(wanted)].filter((name) => listed.has(name));
+  if (names.length === 0) return [];
+  return [`warning: missing from node_modules, though package.json lists it: ${names.join(", ")}. Run \`test -L node_modules && unlink node_modules\`, then \`node scripts/npm-ci.mjs\`, then \`npm run verify -- --baseline\` without --reuse`];
+}
+
+/** The packages package.json lists. */
+function listedPackages(): Set<string> {
+  const { dependencies, devDependencies } = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as Record<string, Record<string, string> | undefined>;
+  return new Set(Object.keys({ ...dependencies, ...devDependencies }));
+}
+
 /**
  * --since --reuse: why a full run may not stand for the check of `paths`, or null when it may: a changed test file with
  * no current doc-reads record (`unrecordedChanged`), which no key of a full run names, so only the scoped check fails on it.
@@ -917,6 +933,7 @@ async function main(options: VerifyOptions): Promise<void> {
     console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}${missedNote ? `; ${missedNote}` : ""}; ${secs})`);
     console.log(`  ${tmpRel("state", "verify-baseline.json")}; full log ${LAST_LOG_REL}`);
     for (const line of warnings) console.log(`  ${line}`);
+    for (const line of missingPackageHint(jobs, missed, listedPackages())) console.log(`  ${line}`);
     return;
   }
 

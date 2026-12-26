@@ -11,7 +11,7 @@ import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
 import { UNRECORDED_MARK, verifyIssues } from "./lib/phase-gate.ts";
-import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, missingPackageHint, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -163,6 +163,15 @@ describe("verify's new keys", () => {
     assert.match(line!, /^warning: .*npm run test-doc-reads -- --write b\.test\.ts c\.test\.ts$/);
     assert.ok(!line!.includes(UNRECORDED_MARK));
     assert.deepEqual([rest, unrecordedWarning([])], [[], []]);
+  });
+
+  it("--baseline: names a listed package the build stopped at tsc for want of, with the repair, and nothing for another stop", () => {
+    const tsc = (ok: boolean, ...names: string[]) => [{ label: "tsc", ok, lines: names.map((name) => `src/x.ts(1,20): error TS2307: Cannot find module '${name}' or its corresponding type declarations.`) }];
+    const listed = new Set(["xstate", "@scope/pkg"]);
+    const [line, ...rest] = missingPackageHint(tsc(false, "xstate", "xstate/graph", "@scope/pkg/sub", "./gone.ts", "unlisted"), ["test"], listed);
+    assert.match(line!, /^warning: .*: xstate, @scope\/pkg\. .*unlink node_modules.*node scripts\/npm-ci\.mjs.*without --reuse$/);
+    assert.deepEqual(rest, []);
+    for (const [jobs, missed] of [[tsc(false, "./gone.ts", "unlisted"), ["test"]], [tsc(false, "xstate"), []], [tsc(true, "xstate"), ["test"]]] as const) assert.deepEqual(missingPackageHint(jobs, missed, listed), []);
   });
 
   it("--since --reuse: refuses a full run while a changed test file has no current doc-reads record, and takes it once each has one", () => {
