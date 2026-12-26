@@ -485,7 +485,7 @@ export const grammar = {
       partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], agree: "endpointKind", slot: {} },
       status: "closed",
       decision: "D-63",
-      message: "two number ends of a range share one line: amounts (and ±∞), ranks (and first / last place), or labels; an amount through a rank has no reading",
+      message: "each end of a range is a word that names something, never a lone join word (`zar`), and two number ends share one line: amounts (and ±∞), ranks (and first / last place), or labels; an amount through a rank has no reading",
       messageAt: "ranges.md#ranges",
       cite: [
         { anchor: "ranges.md#number-ranges", quote: "Both ends are the same kind of number." },

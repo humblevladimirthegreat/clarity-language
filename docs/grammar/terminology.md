@@ -77,7 +77,7 @@ A label goes on the letter its teaching page gives it. The channels (the evident
 | **REQUIRE** | Say word answer: require, ask for (*must*) | `hwuvol` | [Permission and consent](/permission-consent#say-words) |
 | **RESIDUE** | Episode standing: outcome still on the current tally | `haram` | [Residue and former](/residue-and-former#residue) |
 | **RESISTING** | Feeling urge: push back against a target | `thunathumuom` | [Feelings](/feelings#emotion-compose) |
-| **SCOPE** | Scope island `{ … }` | `{ hogugem zodozel gerulol }` | [Scope islands](/scope-islands#scope-islands) |
+| **SCOPE** | Scope island `{ … }` | `{ hogugem dodozel gerulol }` | [Scope islands](/scope-islands#scope-islands) |
 | **SETTLED** | Feeling duration: it has settled in | `wawethumel` | [Feelings](/feelings#feeling-duration) |
 | **STAYING** | Feeling urge: stay in it, no pull to move | `thawethamam` | [How you feel](/how-you-feel#urges) |
 | **TOWARD** | Feeling urge: turn to someone, for comfort or to share | `thawethumoem` | [Feelings](/feelings#emotion-compose) |

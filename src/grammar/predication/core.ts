@@ -151,6 +151,20 @@ export const grammar = {
       accept: ["zalazun vuzuvem thudathumum."],
       reject: ["zalazun thudathumum."],
     },
+    // A sake word beside a rank join with no items: a bar (bars.md) with nothing it ranks.
+    {
+      id: "barNoItem",
+      shape: "predicate",
+      rejection: "barNoItem",
+      predicate: "enforceVerbless",
+      status: "open",
+      note: "*Enough* on its own says nothing of what is enough.",
+      advice: "Name what the bar ranks and its quality (`zodozel thudatham zoel gelazem.`).",
+      message: "a feeling word and a rank join make a bar, and a bar ranks something: put the noun before them and its quality after them (`zodozel thudatham zoel gelazem.`)",
+      messageAt: "bars.md#sake-bars",
+      accept: ["zodozel thudatham zoel gelazem."],
+      reject: ["thudatham zoel.", "thudatham zol."],
+    },
 
     // ---- identity: `gorel` and its hosted `/b/` label ----
     {

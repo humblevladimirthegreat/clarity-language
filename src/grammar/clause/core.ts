@@ -432,8 +432,8 @@ export const grammar = {
       predicate: "enforceLocks",
       status: "open",
       note: "Every item of the hosted slot takes `bl-`.",
-      advice: "Write each item with `bl-` (`hazam blodahal blozedel bal`).",
-      message: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word needs none",
+      advice: "Write each item with `bl-` (`hewem blodozel blogozel bal`).",
+      message: "in a hosted list every /b/ item takes bl- (`hewem blodozel blogozel bal`); the join word needs none",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
         { anchor: "locative-relations.md#locative-relations", quote: "A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word." },
@@ -444,8 +444,8 @@ export const grammar = {
       ],
       accept: ["zalazun vehohel hedam bledavol blezahol blal.", "zalazun vehohel hedam bledavolx."],
       reject: [
-        "hazam blodahal bozedel bal",
-        "zazozon hazam blodahal bozedel bal vowurol.",
+        "hewem blodozel bogozel bal",
+        "zazozon hewem blodozel bogozel bal vowurol.",
         "zazozon hewem blodozel bogozel bal vezuvel.",
         // A plain span in a hosted or landmark list, as a plain noun there is.
         "zazozon hewem bl@<Sam> b@<Ann> bal vezuvel.",

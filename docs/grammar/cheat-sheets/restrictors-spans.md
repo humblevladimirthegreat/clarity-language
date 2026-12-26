@@ -105,7 +105,7 @@ A **span** is a role letter and a pair of brackets. The letter is the role of th
 | [`[…]`](/spans#writing) | Ageben | cite: what someone said, a title | `zazozon d[azozon] vezuyol.` | B |
 | [<code>&lt;…&gt;</code>](/spans#loans) | not Ageben | opaque: a foreign word, code, a name | <code>zazozon d&lt;kimchi&gt; vayebel.</code> | B |
 | [`th(…)`](/spans#asides) | Ageben | aside: a side comment; `g(…)` on a noun, `w(…)` on the next word, `h(…)` on the action | `zazozon vowurol th(zemem gelazem).` | B |
-| [`{ … }`](/scope-islands#scope-islands) | Ageben | scope island: a binder (a word like *possibly*, or a join) inside reaches only that chunk | `zazozon { hogugem zodozel gerulol } vayebel.` | I |
+| [`{ … }`](/scope-islands#scope-islands) | Ageben | scope island: a binder (a word like *possibly*, or a join) inside reaches only that chunk | `zazozon { hogugem dodozel gerulol } vayebel.` | I |
 
 When the lexicon has a matching root, write the ordinary word, not a span. An aside takes its own act word (a statement when it has none) and never goes under `/y/`, `/z/`, `/d/`, `/b/`, or `/v/`.
 
@@ -199,7 +199,7 @@ Braces `{ … }` group one chunk so a binder inside reaches only it. The edges a
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [A possibility, on one chunk](/scope-islands#scope-islands) | `zazozon { hogugem zodozel gerulol } vayebel.` | *Azozon saw what was possibly a red dog.* | I |
+| [A possibility, on one chunk](/scope-islands#scope-islands) | `zazozon { hogugem dodozel gerulol } vayebel.` | *Azozon saw what was possibly a red dog.* | I |
 | [A join, on one pair](/scope-islands#scope-islands) | `zazozon { zalazun zal } zam vowurol.` | *Azozon and (just Alazun) walk.* | I |
 | [A recipient with the binder, in either order](/scope-islands#scope-islands) | `zazozon { hogugem balazun } vezuyol.` | *Azozon talks, possibly to Alazun.* | I |
 

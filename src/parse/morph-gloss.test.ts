@@ -194,7 +194,7 @@ const LINES: [string, string][] = [
   // a viewpoint lateral's -r resumes its facing anchor (viewpoint.md#a-side-of-a-facing-person)
   ["zazozon vowurol. zalazun vehohel hewuhothazozor.", "z-Azozon | v-walk . z-Alazun | v-sit | h-west-th-←Azozon"],
   // emits scope island edges in morph gloss
-  ["zazozon { hogugem zodozel gerulol } vayebel", "z-Azozon | SCOPE[h-possibility | [z-dog | g-red]] | v-see"],
+  ["zazozon { hogugem dodozel gerulol } vayebel", "z-Azozon | SCOPE[h-possibility | [d-dog | g-red]] | v-see"],
   // a mention is a marker word plus the span: a one-word cite or an opaque interior stays as written
   ["glegol z[odoze] gamezem", '[gl-MENTION | z-CITE["odoze"]] | g-small'],
   ["zazozon d@[onuren alazun] vegugum", "z-Azozon | d-NAME.CITE[Onuren | Alazun] | v-rejection"],

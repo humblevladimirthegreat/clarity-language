@@ -488,7 +488,7 @@ export const grammar = {
       of: "timing",
       when: "island",
       rule: "break before, one tight phrase, break after",
-      examples: ["`zazozon { hogugem zodozel gerulol } vayebel.`"],
+      examples: ["`zazozon { hogugem dodozel gerulol } vayebel.`"],
       cite: { anchor: "singability.md#speech-edges", quote: "An island takes a break on each side, and you say what's inside as one tight phrase." },
     },
     {

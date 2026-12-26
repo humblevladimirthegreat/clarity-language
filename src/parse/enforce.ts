@@ -71,7 +71,7 @@ import {
 } from "./tokens.js";
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
-import { ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
@@ -447,6 +447,9 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
       if (!item || !isAny(item, [...slot.heads, slot.join])) throw new ConstructionError("leftFence", before.image);
       throw new ConstructionError("joinlessRun", run);
     }
+    // A plural tag right after a phrase is that phrase's tag, which takes no `-x` (tag-pronouns.md#naming-with-a-tag).
+    const word = tokens[at]!.payload as LexWord | undefined;
+    if (isAny(before, slot.heads) && word?.family?.kind === "tag" && word.plural && (word.ending === ENDING.named || word.ending === ENDING.concrete)) throw new ConstructionError("tagPlural", run);
     if (isAny(before, slot.heads)) throw new ConstructionError("joinlessRun", run);
   };
   const slot = PHRASE_SLOTS.find((s) => s.join !== JoinV && failAt > 0 && isAny(tokens[failAt]!, s.heads));
