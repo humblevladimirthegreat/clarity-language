@@ -56,7 +56,7 @@ const foldersOf = (file: string): string[] => ["./", ...[...file.matchAll(/\//g)
 
 /** Runs one of the two recorders, and gives the lines of what failed while it was recorded, whose reads may stop short. */
 async function record(tree: Tree, command: string, names: readonly string[]): Promise<string[]> {
-  const ran = await tree.npm([command, "--", "--write", ...names]);
+  const ran = await tree.npm([command, "--", "--write", "--jobs", "4", ...names]);
   const out = stripAnsi(ran.out);
   if (ran.code !== 0 || !out.includes(`${command}: recorded `)) throw new NotRun(endedText(ran));
   return [...out.matchAll(/^ {2}failed while recording \((?:entry|record) kept\): (.+?)(?:; its last lines, .*)?$/gm)].map((found) => found[1]!);

@@ -57,7 +57,7 @@ describe("full-check read-records", () => {
     const failure = { case: "a.test.ts failed while recorded", text: "a.test.ts failed while it was recorded, so what it reads is not known", named };
     assert.deepEqual((await readRecords(tree)).failures, [failure]);
     assert.deepEqual(await readRecords(tree, [failure, { case: "c", text: "", named: { by: "test", values: ["c.test.ts"] } }]), { failures: [failure], note: undefined });
-    assert.deepEqual(asked, ["test-doc-reads -- --write", "test-doc-reads -- --write a.test.ts"]);
+    assert.deepEqual(asked, ["test-doc-reads -- --write --jobs 4", "test-doc-reads -- --write --jobs 4 a.test.ts"]);
   });
 
   it("does not count a recorder that stopped short, and still puts the record back", async () => {

@@ -23,7 +23,7 @@ export const CHECKS: readonly FullCheck[] = [
   { name: "grammar-check", finds: "a sentence with two trees or none, or a grammar that does not prove there is one", runs: "npm run grammar-check", run: grammarCheck },
   { name: "cheat-sheet-print", finds: "a page break no <PageBreak /> asks for, or a split table, on a printed sheet", runs: "npm run lint:cheat-sheet-print", run: cheatSheetPrint },
   { name: "no-cache-build", finds: "a build job or a test that fails, and whether a cache would have skipped it", runs: "BUILD_NO_CACHE=1 TEST_NO_CACHE=1 npm run build", run: noCacheBuild },
-  { name: "read-records", finds: "a file a test or a build job reads and its record lacks, so a change to it would be skipped", runs: "npm run test-doc-reads -- --write, npm run build-job-reads -- --write", run: readRecords },
+  { name: "read-records", finds: "a file a test or a build job reads and its record lacks, so a change to it would be skipped", runs: "npm run test-doc-reads -- --write --jobs 4, npm run build-job-reads -- --write --jobs 4", run: readRecords },
 ];
 const NAMES = CHECKS.map(({ name }) => name);
 /** How many failures of a check are printed; the lines file has them all. */
