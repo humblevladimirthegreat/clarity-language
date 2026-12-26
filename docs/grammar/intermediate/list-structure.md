@@ -199,6 +199,14 @@ A plain `/ɡ/` after that SHARED pair describes its `/b/`. This is the rule from
 >
 > "The dog and cat that sleepy Azozon owns." (and possibly more)
 
+An `om` after that SHARED pair belongs to every item, as it does after a plain SHARED adjective, because `om` comes after all of a noun's `/ɡ/` words ([whose](/social-ties#genitive)). Here Azozon owns both animals and Ahelan uses them:
+
+> `zodozel zogozel zal gegunum blazozon om blahelan vowurol.`
+>
+> [z-dog | z-cat | z-and | [g-ownership | bl-Azozon] | [used-by | bl-Ahelan]] | v-walk
+>
+> "The dog and the cat, which Azozon owns and Ahelan uses, walk."
+
 **Compare with:** a [sake word](/sakes) on `/ɡ/` already says the noun is yours, with no owner word: `guwathal` is *my … serves competence*.
 
 Two rules say what can be SHARED and what a SHARED word says.

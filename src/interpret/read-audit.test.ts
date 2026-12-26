@@ -303,6 +303,23 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual(outer.details.map((d) => d.key), ["overlay:likeness:adjective", "slot:adj", "hookJob:genitive"]);
   });
 
+  it("list-structure.md#a-word-for-the-whole-list: `om` after the list's SHARED `gegunum` and its `bl-` word is each item's, not the `bl-` noun's", () => {
+    const shared = (text: string) => {
+      const list = readText(text, tables)[0]!.claim.roles.subject;
+      assert.ok(list?.kind === "list", text);
+      return (list.sharedDetails ?? []).map((d) => d.words[0]?.raw);
+    };
+    const owned = readText("zodozel zogozel zal gegunum blazozon om blahelan vowurol.", tables)[0]!.claim.roles.subject;
+    const [owner, user] = owned?.kind === "list" ? (owned.sharedDetails ?? []) : [];
+    assert.deepEqual([user?.key, user?.values["role"], user?.hosted?.kind === "thing" && user.hosted.root], ["hookJob:genitive", "distribute", "ahela"]);
+    assert.ok(owner?.hosted?.kind === "thing" && owner.hosted.root === "azozo" && !owner.hosted.details.length);
+    // An adjective of the `bl-` noun does not stop it, nor does a list the word hosts when a `/ɡ/` word of the items' follows.
+    assert.deepEqual(shared("zodozel zogozel zam gegunum blazozon guzemel om blahelan vowurol."), ["gegunum", "om"]);
+    assert.deepEqual(shared("zodozel zogozel zal gegunum blazozon blalazun bal gamahum om blahelan vowurol."), ["gegunum", "gamahum", "om"]);
+    // Right after the hosted list's own join it is that list's.
+    assert.deepEqual(shared("zodozel zogozel zal gegunum blazozon blalazun bal om blahelan vowurol."), ["gegunum"]);
+  });
+
   it("list-structure.md#a-word-for-the-whole-list: a hook after a hosted list's join, or after a join with no items and its kind, is SHARED", () => {
     const sharedOn = (term: Term | undefined) => (term?.kind === "list" ? (term.sharedDetails ?? []).map((d) => [d.key, d.values["role"]]) : undefined);
     const genitive = ["hookJob:genitive", "distribute"];

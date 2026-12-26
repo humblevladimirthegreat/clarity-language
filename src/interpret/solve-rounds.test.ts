@@ -471,6 +471,9 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
     assert.equal(await said(r(["l9"]), "yel zogozel om blahelan vowurol."), "yes");
     assert.equal(await said(r(["l9"]), "yel zogozel om blazozon vowurol."), "unknown");
     assert.equal(await said(r([], ["zogozel om blahelan vowurol."]), "yel zogozel om blahelan vowurol."), "yes");
+    // Past the `bl-` word of the SHARED `gegunum` too (list-structure.md#a-word-for-the-whole-list), as after one noun's.
+    assert.equal(await said(r([], ["zodozel gegunum blazozon om blahelan vowurol."]), "yel zodozel om blahelan vowurol."), "yes");
+    for (const item of ["zodozel", "zogozel"]) assert.equal(await said(r([], ["zodozel zogozel zal gegunum blazozon om blahelan vowurol."]), `yel ${item} om blahelan vowurol.`), "yes", item);
     assert.equal(await said(r([], ["zazozon vowurol veruvol val hahunom."]), "yel zazozon veruvol hahunom."), "yes");
     assert.equal(await said(r([], ["zazozon vozedal vayebel val dobodel."]), "yel zazozon dobodel vayebel."), "yes");
   });
