@@ -30,8 +30,11 @@ import { detailNumber, inRange, wordValue } from "./value.js";
 /** The `head(px(B, K), K).` facts each translator wrote, in the order first written. */
 const heads = new WeakMap<Translator, Set<string>>();
 
-/** A root of `word` as the program names it: the root, or `R_m` for the abstract sense of a verb or an event (`sensedRoot`). */
-export const rootName = (tr: Translator, word: LexWord, root: string): string => name(sensedRoot(word, root, tr.options.lexicon?.published));
+/** A root of `word` as the program names it: the root, or `R_m` for its abstract sense (`sensedRoot`). */
+export const rootName = (word: LexWord, root: string): string => name(sensedRoot(word, root));
+
+/** Keeps a thing's kind for the program's `head` facts, under its root's name. */
+export const noteKind = (tr: Translator, t: Extract<Term, { kind: "thing" }>): void => void tr.kinds.set(rootName(t.head, t.root), t);
 
 /** The body term `B` of a word built with a numeric prefix, or undefined when its values name no numeric prefix. */
 export function prefixBody(word: LexWord, values: NumericValues | undefined): string | undefined {
@@ -47,7 +50,7 @@ export function prefixBody(word: LexWord, values: NumericValues | undefined): st
  * body that keeps the kind records its `head` fact on the translator.
  */
 export function prefixedKind(tr: Translator, word: LexWord, values: NumericValues | undefined, root: string): string {
-  const kind = rootName(tr, word, root);
+  const kind = rootName(word, root);
   const body = prefixBody(word, values);
   if (body === undefined) return kind;
   const text = `px(${body},${kind})`;
@@ -75,7 +78,7 @@ function partsKind(word: LexWord, values: BuiltValues, kind: string): string | u
 
 /** The kind a word of root `root` is written as: by its parts (row 101), by its numeric prefix (row 60), or its root. */
 export function builtKind(tr: Translator, word: LexWord, values: BuiltValues, root: string): string {
-  return partsKind(word, values, rootName(tr, word, root)) ?? prefixedKind(tr, word, values, root);
+  return partsKind(word, values, rootName(word, root)) ?? prefixedKind(tr, word, values, root);
 }
 
 /** A thing term's kind: how its word is built, else its root. */

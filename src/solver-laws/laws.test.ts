@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../grammar/index.js";
+import type { GrammarFile } from "../grammar/types.js";
 import { quoteProblems } from "../interpret/word-test-quotes.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
@@ -76,6 +77,15 @@ describe("solver laws: the statements a law speaks of", () => {
 
   it("says more only of what shares no root with the statement", () => {
     assert.deepEqual(pairCases(statements(WALKS, "zalazun vowurol.", RUNS), tables).filter(({ law, sides }) => law === "more" && sides[0] === WALKS).map(({ sides }) => sides[1]), [`${WALKS} ${RUNS}`, `${RUNS} ${WALKS}`]);
+  });
+
+  it("asks a resume's sentence with the word on each ending, where the text says both senses", () => {
+    const asked = (a: string, b: string) => rowCases([{ constructions: [{ id: "a.row", differ: [[a, b]] }] } as unknown as GrammarFile], tables).flatMap(({ asks }) => asks.map(([question]) => question));
+    const both = "zazozon dodozel vayebel. zalazun dodozem vayebel.";
+    const senses = ["yel zazozon dodozel vayebel.", "yel zazozon dodozem vayebel."];
+    const questions = asked(`${both} zazozon dodozer vayebel.`, `${both} zazozon dodozerl vayebel.`);
+    assert.deepEqual(senses.filter((one) => !questions.includes(one)), []);
+    assert.ok(!asked("zazozon dodozel vayebel. zazozon dodozer vezuvel.", "zazozon dodozel vayebel. zazozon dogozel vezuvel.").includes("yel zazozon dodozem vezuvel."));
   });
 
   it("splits a text at the periods outside its brackets", () => {

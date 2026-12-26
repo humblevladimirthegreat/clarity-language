@@ -49,7 +49,7 @@ describe("translate: a numeric prefix on a kind (row 60, numeric-derivation.md#n
   it("the mx seam is ap(B); a prefixed verb is act(px(B, K), ..); a prefixed adverb's detail holds px(B, K)", () => {
     assert.match(program("zazozon dragemxezuyol vayebel.").program, /isa\(nm\("t:0\.0",d\),px\(ap\(v\(3\)\),ezuyo\)\)/);
     assert.match(program("zalazun vramowaxugulol.").program, /^holds\(act\(px\(w\("\+0e"\),ugulo\),z\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.match(program("hrumoxuzubam vuzuvem.").program, /dt\("xFamily:numeric",px\(v\(0\),uzuba\)\)/);
+    assert.match(program("hrumoxuzubam vuzuvem.").program, /dt\("xFamily:numeric",px\(v\(0\),uzuba_m\)\)/);
   });
 
   it("another body never answers: three-part is not five-part", async () => {

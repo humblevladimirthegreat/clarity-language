@@ -57,16 +57,6 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
 
 /** The wrong answers the laws have found and nobody has fixed yet, each under a story of the epic. */
 export const KNOWN_BREAKS: readonly KnownBreak[] = [
-  { law: "differ", rows: ["sentence.hookUnit.ExtraNoun", "word.xFamily.role"], line: ["zalazun vavobol oel blabowul.", "zalazun vavobol oel blabowum."], story: "solver-noun-endings" },
-  {
-    law: "differ",
-    pairs: [
-      ["zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozer vayebel.", "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel."],
-      ["zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozer vayebel.", "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel."],
-    ],
-    line: ["zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozer vayebel.", "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel."],
-    story: "solver-noun-endings",
-  },
   { law: "differ", rows: ["slot.newMember"], line: ["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."], story: "solver-every-order" },
   { law: "differ", pairs: [["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."]], line: ["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."], story: "solver-every-order" },
   { law: "differ", rows: ["number.calendar"], line: ["h_9 zazozon vowurol.", "h_#9 zazozon vowurol."], story: "solver-small-readings" },

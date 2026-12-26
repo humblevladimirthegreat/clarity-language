@@ -11,7 +11,7 @@ import { evenIf } from "./translate-although.js";
 import { markRows } from "./translate-marks.js";
 import { condition, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import { detailNumber } from "./value.js";
-import { thingKind } from "./translate-numeric.js";
+import { noteKind, thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
 import { bareCtx } from "./translate-members.js";
 import { type Translator } from "./translate.js";
@@ -426,7 +426,7 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
     }
     if (!through.named) {
       text = `nm(${holderId(ctx)},h)`;
-      tr.kinds.set(name(through.root), through);
+      noteKind(tr, through);
       tr.witness(ctx, `isa(${text},${thingKind(tr, through)})`);
       tr.holders.set(text, through.head.plural ? "some people's" : "someone's");
       return text;

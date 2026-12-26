@@ -272,8 +272,8 @@ holds(only(owuro(z(ls("t:0.21",z))))) :- on("t:0.21").
 fired("t:0.21",only(owuro(z(ls("t:0.21",z))))) :- on("t:0.21").
 % t:0.22
 on("t:0.22").
-holds(isa(ls("t:0.22",z),arole)) :- on("t:0.22").
-fired("t:0.22",isa(ls("t:0.22",z),arole)) :- on("t:0.22").
+holds(isa(ls("t:0.22",z),arole_m)) :- on("t:0.22").
+fired("t:0.22",isa(ls("t:0.22",z),arole_m)) :- on("t:0.22").
 mark("t:0.22",closed(z)) :- on("t:0.22").
 fired("t:0.22",mark("t:0.22",closed(z))) :- on("t:0.22").
 

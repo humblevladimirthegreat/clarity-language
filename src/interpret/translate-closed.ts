@@ -121,7 +121,7 @@ const closing = (t: ListTerm): boolean => {
  * no other. An act a claim leaves unnamed is another when the list names nothing but what that act is not.
  */
 export function closedVerbs(tr: Translator): void {
-  const kinds = (t: Term): string[] => (t.kind === "thing" ? [t.root, ...(tr.options.lexicon ? compoundHeads(t, tr.options.lexicon) : [])].map((r) => rootName(tr, t.head, r)) : []);
+  const kinds = (t: Term): string[] => (t.kind === "thing" ? [t.root, ...(tr.options.lexicon ? compoundHeads(t, tr.options.lexicon) : [])].map((r) => rootName(t.head, r)) : []);
   const others = [...tr.verbs.values()];
   for (const { ctx, reading, claim, verbs, like, unless } of tr.closedVerbs) {
     const out: string[] = [];

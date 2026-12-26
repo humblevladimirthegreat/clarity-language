@@ -6,7 +6,7 @@
  * does), and never picks an order for an unsettled pair (it travels with the match).
  *
  * - Verb by root and sense (sense.ts); roles by letter, never by word order; a role the query leaves out matches anything.
- * - Terms by the host's referent when both resolve; otherwise by root, the query's details a subset of the target's. A
+ * - Terms by the host's referent when both resolve; otherwise by root and sense, the query's details a subset of the target's. A
  *   pronoun matches through its antecedent; a share (pronouns.md#share) and a pointer to an unsaid part or a quality of
  *   an event have none, and fit only the same part of the same event. A literal matches by exact payload. A number
  *   matches by its value (`value.ts`), so the written and the spoken form of one number match. A speaker or listener
@@ -563,10 +563,6 @@ function sameEvent(query: Reading, target: Reading, state: State, at: string): b
   return fits;
 }
 
-/** Whether two things of one root are one in sense too, as a verb or a `/ɡ/` word tells: *struggles* does not say *fights* (sense.ts). */
-const told = (query: Extract<Term, { kind: "thing" }>, target: Extract<Term, { kind: "thing" }>): boolean =>
-  ![query, target].some((t) => t.head.pos === ROLE.verb || t.head.pos === ROLE.adjective) || sameSense(query.head, target.head);
-
 function structural(query: Term, target: Term, state: State, at: string): boolean {
   // R4a-7, R4a-8: a turn person fits whatever its site names it as (`zawan` after a call to Azozon is Azozon), and a
   // name fits a turn person the site names with that name; two turn terms with no site fall back to their kind.
@@ -591,7 +587,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return (
         target.kind === "thing" &&
         target.root === query.root &&
-        told(query, target) &&
+        sameSense(query.head, target.head) &&
         target.named === query.named &&
         instance(target) === instance(query) &&
         kindItself(target) === kindItself(query) &&
@@ -668,7 +664,7 @@ function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state
   // *Something else* is something too; a list's own members are claims of their own.
   if (target.kind === "list") return !query.members.length && unnamedMember(target);
   const { lexicon } = state.options;
-  const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])].map((r) => sensedRoot(t.head, r, lexicon?.published));
+  const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])].map((r) => sensedRoot(t.head, r));
   return query.members.every((m) => {
     const x = throughAntecedent(m);
     if (x.kind !== "thing" || target.kind !== "thing" || x.named !== target.named) return false;

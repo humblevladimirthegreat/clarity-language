@@ -8574,7 +8574,7 @@
     "tracked": true
   },
   "src/interpret/sense.test.ts": {
-    "hash": "6cb23c811f52",
+    "hash": "2263737df6dd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8607,7 +8607,7 @@
     "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "12f81ae902f2",
+    "hash": "94bfdf37caf9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8681,7 +8681,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "6777873fad30",
+    "hash": "b8ade7c27839",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8892,7 +8892,7 @@
     "tracked": true
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "958a1eb77e7d",
+    "hash": "ecd72d212629",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9014,7 +9014,7 @@
     "tracked": true
   },
   "src/interpret/translate-members.test.ts": {
-    "hash": "38b400ffdb43",
+    "hash": "31ab9627d0dd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9036,7 +9036,7 @@
     "tracked": true
   },
   "src/interpret/translate-numeric.test.ts": {
-    "hash": "eb950339039a",
+    "hash": "39dad2b5b986",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9194,7 +9194,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "36914b57c18b",
+    "hash": "62ee5b88178e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11314,11 +11314,27 @@
     "tracked": true
   },
   "src/solver-laws/laws.test.ts": {
-    "hash": "da022dabe718",
+    "hash": "141886a812d9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/plurality.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/intermediate/collectives.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/discourse-hooks.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/for-a-sake.md",
+      "docs/grammar/intermediate/holder.md",
+      "docs/grammar/intermediate/mirative.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/number-roles.md",
+      "docs/grammar/intermediate/topic.md",
+      "docs/grammar/intermediate/verb-and-stance-joins.md",
       "package.json",
       "tsconfig.json"
     ],

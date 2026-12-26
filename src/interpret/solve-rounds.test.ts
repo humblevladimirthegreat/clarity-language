@@ -483,7 +483,7 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
 
   it("R4c-7: l10, a collective adjective holds of the list as one, with no member facts", async () => {
     const t = translate(r(["l10"]), { lexicon: tables });
-    assert.match(t.program, /^holds\(isa\(ls\("t:0\.0",z\),arole\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(isa\(ls\("t:0\.0",z\),arole_m\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^member\(/m);
     assert.equal(await said(r(["l10"]), "yel zobonol garolem."), "unknown");
   });

@@ -6,6 +6,7 @@ import { invariant } from "../assert.js";
 import { familyRoots } from "../english-helper/coverage.js";
 import { CORPUS_PARSER, parseExample } from "../find/examples.js";
 import type { FoundWord } from "../find/query.js";
+import { onEnding } from "../forms/word-endings.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { canonicalText } from "../interpret/equal.js";
@@ -146,13 +147,30 @@ export function sentencesOf(text: string): string[] {
   return [...out, text.slice(from)];
 }
 
-/** The questions about a text that may be several sentences: each sentence that claims something, asked, and the short ones about all of it. */
+/**
+ * A sentence with each resume in it said out as the word it resumes, once on each ending, where the text says the root in both
+ * its senses (resume-sense.md#resume-sense). A resume that is asked picks its sense after what the text said, so only the word
+ * itself asks which sense the text's own resume had.
+ */
+function sensesAsked(one: Statement, said: readonly FoundWord[], tables: ClassifyTables): string[] {
+  const senses = [ENDING.concrete, ENDING.abstract] as const;
+  return one.words.flatMap(({ word }) => {
+    if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.family.roots.length !== 1 || word.plural) return [];
+    const root = word.family.roots[0]!;
+    const stem = word.raw.slice(0, word.raw.indexOf(root) + root.length);
+    if (!senses.every((sense) => said.some((found) => found.word.ending === sense && found.word.family.kind === "content" && rootsOf(found).join() === root))) return [];
+    return senses.flatMap((sense) => statementOf(one.from, one.text.replace(word.raw, onEnding(stem, sense)), tables) ?? []).map(({ text, reading }) => questionOf(text, reading, tables));
+  });
+}
+
+/** The questions about a text that may be several sentences: each sentence that claims something, asked, with its resumes said out where the text has both senses of one, and the short ones about all of it. */
 function questionsOfText(from: string, text: string, tables: ClassifyTables): string[] {
   const read = sentencesOf(text).flatMap((sentence) => statementOf(from, sentence, tables) ?? []);
   if (!read.length) return [];
   // A sentence that a hook opens reads only after the one before it, so its people and acts come from the whole text.
   const said = [...read, ...[statementOf(from, text, tables) ?? []].flat()];
-  return [...read.map((one) => questionOf(one.text, one.reading, tables)), ...shortQuestions([...new Set(said.flatMap(({ names }) => names))], [...new Set(said.flatMap(({ acts }) => acts))])];
+  const words = said.flatMap((one) => one.words);
+  return [...read.flatMap((one) => [questionOf(one.text, one.reading, tables), ...sensesAsked(one, words, tables)]), ...shortQuestions([...new Set(said.flatMap(({ names }) => names))], [...new Set(said.flatMap(({ acts }) => acts))])];
 }
 
 /** *Same* and *differ*: the pairs of texts the grammar rows hold under those names (`files` expanded), each once, where both claim something. */

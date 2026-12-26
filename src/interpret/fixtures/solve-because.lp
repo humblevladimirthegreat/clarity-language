@@ -451,14 +451,14 @@ on("t:0.32").
 fired("t:0.32",maybe("t:0.32")) :- maybe("t:0.32"), on("t:0.32").
 maybe("t:0.32") :- switch(defaults), on("t:0.32").
 fired("t:0.32",maybe("t:0.32")) :- switch(defaults), on("t:0.32").
-holds(isa(alazu,enemu)) :- maybe("t:0.32"), on("t:0.32").
-fired("t:0.32",isa(alazu,enemu)) :- maybe("t:0.32"), on("t:0.32").
+holds(isa(alazu,enemu_m)) :- maybe("t:0.32"), on("t:0.32").
+fired("t:0.32",isa(alazu,enemu_m)) :- maybe("t:0.32"), on("t:0.32").
 holds(ezuyo(z(azozo))) :- maybe("t:0.32"), on("t:0.32").
 fired("t:0.32",ezuyo(z(azozo))) :- maybe("t:0.32"), on("t:0.32").
-holds(cause(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
-fired("t:0.32",cause(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
-holds(fault(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
-fired("t:0.32",fault(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
+holds(cause(ezuyo(z(azozo)),isa(alazu,enemu_m))) :- maybe("t:0.32"), on("t:0.32").
+fired("t:0.32",cause(ezuyo(z(azozo)),isa(alazu,enemu_m))) :- maybe("t:0.32"), on("t:0.32").
+holds(fault(ezuyo(z(azozo)),isa(alazu,enemu_m))) :- maybe("t:0.32"), on("t:0.32").
+fired("t:0.32",fault(ezuyo(z(azozo)),isa(alazu,enemu_m))) :- maybe("t:0.32"), on("t:0.32").
 % t:0.33
 on("t:0.33").
 { holds(px(v(3),erula)) } :- on("t:0.33").
