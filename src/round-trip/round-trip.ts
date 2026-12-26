@@ -310,8 +310,8 @@ function risesOf(diff: RatchetDiff, accept: readonly string[] = []): string[] {
  * current), each listed trip that is no longer `ok`, each rise `--lower` would name (with the key's `accepted` note, if
  * it still applies), and what `--lower` would record: each key that fell, and the ok list's new and gone lines;
  * `failed` when there is a rise or a lost trip; `risen`, each key that rose or is new, whose trips the script saves to
- * its log. When it fails, what `--lower` would record goes in `more`, for the log only: a failed build job's every line is
- * a `verify` key (`lintKeys`, scripts/lib/verify.ts), so the printed lines are the ok count, each rise and each lost trip.
+ * its log. When it fails, what `--lower` would record goes in `more`, for the log only, so the printed lines are the ok
+ * count, each rise and each lost trip. The full check reads them by their headings (scripts/lib/full-check-output.ts).
  */
 export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: string[]; more: string[]; failed: boolean; risen: string[] } {
   const diff = compareRatchet(stored, now);

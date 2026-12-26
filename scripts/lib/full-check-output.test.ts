@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { buildFailures, cheatSheetPrint, claimFailures, grammarFailures, lawFailures, truthCheck, truthFailures } from "./full-check-output.ts";
+import { checkEnd, checkRatchet } from "../../src/round-trip/round-trip.ts";
+import { buildFailures, cheatSheetPrint, claimFailures, grammarFailures, lawFailures, roundTripVariants, truthCheck, truthFailures } from "./full-check-output.ts";
 import { type Failure, NotRun, type Ran, type Tree } from "./full-check-run.ts";
 
 const root = mkdtempSync(join(tmpdir(), "full-check-output-"));
@@ -54,6 +55,32 @@ describe("full-check: a check's output as failures", () => {
       "two trees: three",
       "Ambiguous alternatives",
     ]);
+  });
+
+  describe("the variants' round trip", () => {
+    const stored = { ok: ["p 1 one", "p 2 two"], keys: { a: 3, b: 2, "d e": 1 }, accepted: { a: "2 → 3 (d0): a later gap" } };
+    /** The check over what `round-trip --check` prints for the run `now`. */
+    const checked = (now: Parameters<typeof checkRatchet>[1], more: Partial<Ran> = {}) => {
+      const { lines, failed } = checkRatchet(stored, now);
+      const out = [...lines, "", checkEnd(failed, "tmp/logs/x.log"), ""].join("\n");
+      return roundTripVariants({ root, npm: async (args) => (assert.equal(args.join(" "), "round-trip -- --variants --check"), { code: failed ? 1 : 0, signal: null, stdout: out, out, ...more }) });
+    };
+
+    it("fails on a key that rose or is new, by the key, and on a listed trip no longer ok, by the trip", async () => {
+      const rise = await checked({ ok: ["p 1 one", "p 2 two"], seen: ["p 1", "p 2"], keys: { a: 4, b: 2, "d e": 1 } });
+      assert.deepEqual(rise, { failures: [{ case: "rose or new: a", text: "rose or new: a 3 → 4  (accepted: 2 → 3 (d0): a later gap)" }], note: undefined });
+      const lost = await checked({ ok: ["p 2 two"], seen: ["p 1", "p 2"], keys: stored.keys });
+      assert.deepEqual(lost.failures, [{ case: "no longer ok: p 1 one", text: "no longer ok: p 1 one" }]);
+      const both = await checked({ ok: ["p 2 two"], seen: ["p 1", "p 2"], keys: { a: 3, b: 1, c: 2, "d e": 5 } });
+      assert.deepEqual(both.failures.map((one) => one.case), ["no longer ok: p 1 one", "rose or new: d e", "rose or new: c"]);
+    });
+
+    it("passes on a fall, which its note counts, and is not run when the command crashed", async () => {
+      assert.deepEqual(await checked({ ok: stored.ok, seen: ["p 1", "p 2"], keys: stored.keys }), { failures: [], note: undefined });
+      const fell = await checked({ ok: [...stored.ok, "p 3 three"], seen: ["p 1", "p 2", "p 3"], keys: { a: 1, "d e": 1 } });
+      assert.deepEqual(fell, { failures: [], note: "2 key(s) fell, ok list: 1 new, 0 gone; `npm run round-trip -- --variants --lower` records it" });
+      await assert.rejects(checked({ ok: stored.ok, seen: ["p 1", "p 2"], keys: stored.keys }, { code: 1, stdout: "", out: "Error: no parser\n" }), NotRun);
+    });
   });
 
   it("marks a job and a test the caches would have skipped, and tells one that was ended from one that failed", () => {

@@ -11,7 +11,7 @@ import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
 import { verifyIssues } from "./lib/phase-gate.ts";
-import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
+import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -148,23 +148,7 @@ describe("verify's job runner", () => {
 });
 
 describe("verify's new keys", () => {
-  const held = "round-trip variants | rose | held at the fork";
-  const own = "round-trip variants | rose | the branch's own";
   const lint = "lint anchors | docs/x.md | dead link";
-
-  it("lists a round-trip variants key the fork's record holds as inherited, and keeps one it lacks as new", async () => {
-    let reads = 0;
-    const split = await splitInherited([lint, held, own], async () => (reads++, [held, lint]));
-    assert.deepEqual(split, { fresh: [lint, own], inherited: [held] });
-    assert.equal(reads, 1);
-  });
-
-  it("reads no record when no new key is the job's, and keeps every key new with no record", async () => {
-    let reads = 0;
-    assert.deepEqual(await splitInherited([lint], async () => (reads++, [lint])), { fresh: [lint], inherited: [] });
-    assert.equal(reads, 0);
-    assert.deepEqual(await splitInherited([own], async () => undefined), { fresh: [own], inherited: [] });
-  });
 
   it("--since: names each changed test file with no current doc-reads record, and only those", () => {
     const tests = new Set(["a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts"]);

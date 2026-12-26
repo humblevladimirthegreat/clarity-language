@@ -95,8 +95,9 @@ export function splitParts(out: string, parts: readonly string[], exitCode: numb
 /**
  * Runs the build's jobs with `run`: every job but `test` side by side, then the test job alone once they have all
  * ended, and returns their results in that order. Side by side, the test shards and the heaviest other jobs
- * (`lint-typed`, vitepress, `round-trip`) held about 17.6 GB at once, past the free memory a heavy run starts with
- * (HEAVY_MIN_FREE_MB, scripts/lib/heavy-lock.mjs) and near the memory guard's limit for one job (scripts/lib/mem-guard.mjs).
+ * (`lint-typed`, vitepress, and the variants' round trip, a job until 2026-12-26) held about 17.6 GB at once, past the
+ * free memory a heavy run starts with (HEAVY_MIN_FREE_MB, scripts/lib/heavy-lock.mjs) and near the memory guard's limit
+ * for one job (scripts/lib/mem-guard.mjs).
  * A job with an `after` starts once that job has ended, passed or not.
  */
 export async function runBuildJobs<J extends { label: string; after?: string }, R>(jobs: readonly J[], run: (job: J) => Promise<R[]>): Promise<R[]> {
@@ -175,19 +176,13 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // The claims the solver answers, which take minutes when the solver changed: only a full build and verify --since run it.
   { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"] }) },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json", "tmp/cache/lookahead.json"] }) },
-  // The variant ratchet (docs/meta/realizer.md, the ratchet): fails on a rise or a lost ok trip, each line a verify key
-  // (`checkRatchet`). Its inputs are the parser and rows, the reader, the realizer and the corpus, so the cache skips it
-  // when none changed; verify --since runs it when its key holds no pass (scripts/verify.ts). It seeds the parser from
-  // the lookahead cache and serves unchanged trips from the trip cache (docs/meta/round-trip.md#trip-cache), files it
-  // rewrites, so neither enters its key.
-  { label: "round-trip variants", ...tsx("scripts/round-trip.ts", "--variants", "--check"), cache: cached("scripts/round-trip.ts", { caches: ["tmp/cache/lookahead.json", "tmp/cache/round-trip-variants-trips.json"] }) },
   // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
   // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to
-  // prose does not run it. Like the job above, only a full build and verify --since run it. Four processes, each with a
-  // parser of its own, hold about 4.5 GB where one held 2, so the job waits for the round trip, when most jobs have
-  // ended: the jobs before `test` then peak at 11.8 GB with nothing cached, against 15.7 GB with the four beside them,
-  // 13.9 GB with two and 12.4 GB with one (one build each, 2026-12-26). It ends before the solver's claims do.
-  { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "4"), after: "round-trip variants", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
+  // prose does not run it. Only a full build and verify --since run it. Four processes, each with a parser of its own,
+  // hold about 4.5 GB where one held 2, so the job waits for the example lint, when most of the short jobs have ended:
+  // the jobs before `test` then peak at 11.1 GB with nothing cached (one build, 2026-12-26). It ends before the site
+  // build and the solver's claims do.
+  { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "4"), after: "lint ageben", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
   // JSON Node has just written, so it reads only its script and the genanki pin besides.

@@ -20,5 +20,9 @@
     "commit": "813860d684f2bffe95e0d69050426f1cdded0202",
     "date": "2026-12-26"
   },
-  "read-records": null
+  "read-records": null,
+  "round-trip-variants": {
+    "commit": "1cc2bf73fbdd0eac3bbe4e7cb226ac44aca9bf11",
+    "date": "2026-12-26"
+  }
 }

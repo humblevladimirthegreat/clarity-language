@@ -2086,7 +2086,7 @@
     "tracked": true
   },
   "scripts/lib/full-check-output.test.ts": {
-    "hash": "e335ebc99257",
+    "hash": "1c9c01a5e6df",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4449,14 +4449,6 @@
     ],
     "tracked": true
   },
-  "scripts/lib/variant-fork-record.test.ts": {
-    "hash": "19e7bdbeb09d",
-    "reads": [
-      "package.json",
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
   "scripts/lib/verify-reuse.test.ts": {
     "hash": "883cc1830dd5",
     "reads": [
@@ -4476,7 +4468,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "78d91098730f",
+    "hash": "5646ae074654",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5088,7 +5080,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "f3838b32709f",
+    "hash": "a375c256a735",
     "reads": [
       "package.json",
       "tsconfig.json"
