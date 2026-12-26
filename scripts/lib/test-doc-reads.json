@@ -4617,6 +4617,20 @@
     ],
     "tracked": true
   },
+  "scripts/plan-files.test.ts": {
+    "hash": "183d3ee71890",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "src/generic-ui/fixtures/filesystem.json",
+      "src/generic-ui/fixtures/filesystem.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/plan.test.ts": {
     "hash": "e49aa692c107",
     "reads": [
@@ -10999,7 +11013,7 @@
     "tracked": true
   },
   "src/plan/machine.test.ts": {
-    "hash": "bf8124464362",
+    "hash": "73ea7ccbad82",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

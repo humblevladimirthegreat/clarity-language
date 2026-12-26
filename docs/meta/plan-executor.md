@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** the rehearsal, the driver and the record are in `src/plan/`, and the command is `scripts/plan.ts`, for the wizard's world so far  
+**Status:** the rehearsal, the driver and the record are in `src/plan/`, and the command is `scripts/plan.ts`, for the wizard's world and for a [folder of files](#files)  
 **Design authority:** none. What a plan means is [Ageben Plan](ageben-plan.md)'s, and what a step calls is the [generic UI](generic-ui.md)'s; this page teaches no form and decides no reading.
 
 The plan executor takes a [plan](ageben-plan.md#plans) to the applications that can do it. It says first what the plan would do, so that a person can approve it before anything happens. Then it runs the plan one step at a time, checks what each step really brought about, and keeps a record. From that record a run that stopped can go on later.
@@ -33,7 +33,7 @@ Approval code: 1235ca2ad9258a74
 | waits, questions | what the plan waits for and asks, in its own words, and the [clock time](#wait-times) that each wait or its deadline ends |
 | most calls | the [bound](ageben-plan.md#bound), with a count for each member of a set whose size may still change |
 
-- **Nothing that acts is called.** The one tool it may call is a query that finds a thing the talk described, and only when a rule allows that query. A line then names it.
+- **Nothing that acts is called.** The one tool it may call is a query that finds a thing the talk described or [a set's members](generic-ui.md#held-sets), and only when a rule allows that query. A line then names it. Without that leave, the set's step is not known until the run.
 - **A thing nobody can find yet** waits for the step, the wait or the question before it, which the line names. The step gets no ruling, since a rule may hold for the thing it turns out to be. A word that points back waits for the step that has its thing. Any other word waits for the last step before it.
 - **A step that can't be done, or is banned, makes nothing known.** What waits for it alone is not found.
 - **A step not to take** calls nothing, though the bound counts it as the machine does.
@@ -173,13 +173,58 @@ A call has no answer when the tool takes too long, when the connection is lost, 
 
 A later program has the record and what the application kept, and nothing else. It works out where the run is, and goes on by the same rules.
 
-- **What the first line says still holds:** the plan's text, its approval, the application, the file of rules and the time zone. The plan's own file is not read again, so changing it changes nothing.
+- **What the first line says still holds:** the plan's text, its approval, the application and its folder, the file of rules and the time zone. The plan's own file is not read again, so changing it changes nothing.
 - **The rules are read again,** so a ban added since then holds. Without its file of rules the run doesn't go on, since a ban may be missing.
 - **An answer given with the command** counts for the question that the run stopped at. When that question has changed or is no longer asked, the answer is not used, and the command says so.
 - **Too early,** or with no answer to its question, it says so and changes nothing.
 - **One program at a time** may hold a record. A second one is refused while the first still runs. A program that died holds nothing.
 
 `src/plan/driver.test.ts` ends each fixture plan after every line of its record and goes on from there. The calls and the end are the same as without the break, except at a call with no answer.
+
+## A folder of files
+<a id="files"></a>
+
+`--app files --folder DIR` runs a plan on the [filesystem server](generic-ui.md#filesystem), the first real application. The server gets that one folder and is started without its writing tools, and the policy that bans writing, sending and running holds before any rule of the person's. A path in a plan is absolute or relative to the folder.
+
+| The plan says | Ageben |
+|---------------|--------|
+| read a file that is looked up | `yel dar dwol z<notes> vovonal. yol xan dwor vanalayebel.` |
+| read one file, or failing that another | `yol d<notes/tomorrow.txt> vanalayebel xen d<notes/today.txt> vanalayebel.` |
+| read every file that a folder holds | `yol dual gavonal gwedovonal bl<notes> vanalayebel.` |
+
+- **A look the plan asks for** in a question is approved with the plan. The list for [a set](generic-ui.md#held-sets) needs a rule that allows it (`zezuyon vovonal hwuval.`), in an approved plan too.
+- **A ban holds** in [each spelling of a path](generic-ui.md#the-gate), for a file that was looked up as for one that the plan names.
+- **No result is confirmed.** The one result of a read is *you have read it*, and the server has no tool that says so. The text it gave is in the record, as what the tool said.
+- **Both tools may be repeated,** since their binding says so. A read or a list with no answer is made once more before anybody is asked.
+- **What is special to files** is in the manifest, the binding and the server's adapter. Nothing in `src/plan/` names an application.
+
+The second plan, rehearsed on a folder with no `notes/tomorrow.txt`:
+
+```
+  1  ovonan read (path: notes/tomorrow.txt)
+       allowed if you approve
+       result can't be checked: no query looks it up
+  2  ovonan read (path: notes/today.txt)
+       only when step 1 can't be done
+       allowed if you approve
+       result can't be checked: no query looks it up
+Nothing will be asked.
+At most 2 calls.
+Approval code: ac61f5186167b3f1
+```
+
+The record of its run, with the lines that only say what a word was found to be (`found`) left out:
+
+```
+{"kind":"run","plan":"yol d<notes/tomorrow.txt> vanalayebel xen d<notes/today.txt> vanalayebel.","zone":"America/New_York","setup":{"app":"files","folder":"/home/ezudan/work"},"approval":"ac61f5186167b3f1"}
+{"kind":"call","at":"plan:0.0/m0","call":{"application":"ovonan","name":"read","tool":"read_text_file","args":{"path":"notes/tomorrow.txt"},"basis":"silence"}}
+{"kind":"answer","at":"plan:0.0/m0","ok":false,"text":"ENOENT: no such file or directory, lstat '/home/ezudan/work/notes/tomorrow.txt'"}
+{"kind":"went","at":"plan:0.0/m0","way":"refused","why":"ovonan read_text_file: ENOENT: no such file or directory, lstat '/home/ezudan/work/notes/tomorrow.txt'"}
+{"kind":"call","at":"plan:0.0/m1","call":{"application":"ovonan","name":"read","tool":"read_text_file","args":{"path":"notes/today.txt"},"basis":"silence"}}
+{"kind":"answer","at":"plan:0.0/m1","ok":true,"text":"Walk the dog."}
+{"kind":"result","at":"plan:0.0/m1","result":"If A reads O, that makes A have read O.","found":"not confirmed","why":"no query looks it up"}
+{"kind":"went","at":"plan:0.0/m1","way":"done"}
+```
 
 ## Record
 <a id="record"></a>
@@ -218,7 +263,7 @@ A result that was not confirmed or was contradicted is not in the log. One that 
 ## The command
 <a id="command"></a>
 
-`npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error.
+`npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application), or with `--app files --folder DIR` on [a folder of files](#files). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error.
 
 `npm run plan -- run FILE --app wizard --approve CODE` runs the plan on a new game, by the code that `check` printed. For the plan above, with leave to look up who holds what:
 
@@ -241,7 +286,7 @@ Log in Ageben: tmp/state/plan-runs/2026-12-26T18-22-40-174Z.log.gloss
 - **The record** goes to a new file in `tmp/state/plan-runs/`, or to the one that `--record` names. The world and [the run's log](#run-log) go beside it. A file that is there already is refused, since a record is for one run.
 - **When an application fails in the middle of a call,** the command says that the act may still have happened.
 
-`npm run plan -- resume RECORD` [goes on with a run](#stops). A run that is not over ends with the command to use. For the plan above with no approval, when nobody answers its second question:
+`npm run plan -- resume RECORD` [goes on with a run](#stops), on the application and the folder that its record says. It takes `--app` and `--folder` too, and refuses the run when they are not the record's. A run that is not over ends with the command to use. For the plan above with no approval, when nobody answers its second question:
 
 ```
 The run is not over.

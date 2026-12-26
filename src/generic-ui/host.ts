@@ -340,7 +340,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
     if ("unread" in sought) return { kind: "none" };
     let found: Value[];
     if (sought.kind === "host") found = [self];
-    else if (sought.kind === "value") found = [intern(valueOf(sought, typeof sought.value === "number" ? "number" : "string", name))];
+    else if (sought.kind === "value") found = [intern(valueOf({ value: sought.value }, typeof sought.value === "number" ? "number" : "string", name))];
     else if (sought.kind === "look") found = await lookUp(sought.look, sought.of);
     else {
       found = person === undefined ? [] : await lookUp({ name: person });

@@ -2,7 +2,7 @@
  * The first real application (docs/meta/generic-ui.md#filesystem): the MCP project's reference filesystem server, held
  * to reads three ways. Its manifest describes only reading functions, the server is started with only its reading tools,
  * and a policy bans the host from writing, sending and running. The server is a development dependency, so only tests
- * and tools import this.
+ * and tools, such as the `plan` command, import this.
  */
 import { readFileSync } from "node:fs";
 import { realpath } from "node:fs/promises";

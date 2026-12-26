@@ -116,7 +116,7 @@ A plan written out in full order needs no planner: its state machine is read off
 | A step | a state that names the call, its roles, and whether it is a prohibition |
 | *And then*, a backup | a move on success, a move on failure |
 | Steps in either order | regions side by side |
-| A set | one nested machine, run for each member in turn, around every step the set reaches; the set is fixed on entry, and one the text lists is refused when nothing is found for one of its items |
+| A set | one nested machine, run for each member in turn, around every step the set reaches; the set is fixed on entry, and one the text lists is refused when nothing is found for one of its items, as is one said by [what holds its things](generic-ui.md#held-sets) when the lookup may not run or fails |
 | A condition | a state with four ways out: yes, no, can't tell, and refused when its lookup may not run or fails |
 | A wait | a state with a timed move: a success for a time, a failure at an event's deadline |
 | A hole | a state that waits for the answer |

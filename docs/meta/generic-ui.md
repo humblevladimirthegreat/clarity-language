@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/generic-ui/`: the host, with an in-process adapter and one for the [Model Context Protocol](#mcp). It has run in tests only, over stub applications and one real one, a [filesystem server](#filesystem) held to reads  
+**Status:** `src/generic-ui/`: the host, with an in-process adapter and one for the [Model Context Protocol](#mcp). It has run in tests, over stub applications, and [plans](plan-executor.md) run on it, on the wizard's world and on one real application, a [filesystem server](#filesystem) held to reads  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every permission from the [permissions check](agent-permissions.md); this page says what the host does with them and teaches no form.
 
 The generic UI turns Ageben sentences into calls to applications. It is an interpreter [host](interpreter-hosts.md#the-host) with no verbs of its own: each application describes its functions in a **manifest**, and the host's handlers and queries come from those descriptions. The same words in the same conversation make the same calls, and no language model is in the path.
@@ -259,6 +259,8 @@ The first real application is the MCP project's reference [filesystem server](ht
 | list, a query | *folder*, the verb for what a folder holds | `list_directory` | `yel dar z<notes> vovonal.` (*what does notes hold?*) |
 
 A path is a string, absolute or relative to a folder the server was given; the adapter's `spellings` gives both, for the path and for its folders. The server follows a link that stays inside its folders, so the adapter gives where the path really leads as well, which it can since the server runs on the same machine. A path that leads nowhere has only the spellings of its text. The server lists no resources, so nothing in it is found by a noun: a file is named by its path, or [described](#described) by the folder it is in, as in `z<notes> davonal vovonal. yol davonar vanalayebel.` (*Notes holds a file. Read the file.*).
+
+Reading or listing twice does no more than once, so both bindings have [`repeat`](#manifests).
 
 The server's other reading tools are left out. Most read or list in another way, and an application has one function for a verb. A search by pattern and a file's details have no role to sit in.
 

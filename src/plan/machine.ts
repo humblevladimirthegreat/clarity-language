@@ -7,6 +7,7 @@
 import { assertNever, invariant } from "../assert.js";
 import { partWords, readingPart, termPart, walkOwnText, type Part } from "../interpret/list-walk.js";
 import type { ClaimRole } from "../interpret/host.js";
+import { roleEvent } from "../interpret/steps.js";
 import type { Reading, ReadingId, Term } from "../interpret/types.js";
 import type { LexWord } from "../parse/types.js";
 import type { PlanSentence, PlanStep } from "./read-plan.js";
@@ -43,7 +44,8 @@ export type StateMeta =
  * A state. Its events and timers are named for it (`done:<id>`, `until:<id>`), since a call in one region is no news to
  * the region beside it. Events: `done` and `refused` for a call, `yes`, `no`, `cannot-tell` and `refused` (its lookup may
  * not run, or fails) for a condition, `answered` for a hole, `happened` for a wait for an event. A set the text lists is
- * `refused` when nothing is found for one of its items, before any member is run. Timers: `until` and `by`.
+ * `refused` when nothing is found for one of its items, and one whose words
+ * say what holds its things when the lookup may not run or fails, both before any member is run. Timers: `until` and `by`.
  */
 export type MachineState = {
   id: StateId;
@@ -137,12 +139,14 @@ function commandStates(sentence: PlanSentence, exits: Exits): Record<StateId, Ma
       case "each": {
         const { every, role, list } = node.each;
         const next = `${id}/next`;
+        // Only a lookup finds what someone holds, as a condition's does its verdict (evaluate.ts#fixMembers).
+        const lookedUp = every && list.kind === "list" && (list.sharedDetails ?? []).some((d) => roleEvent(d)?.party);
         const members = !every && list.kind === "list" ? { members: list.members.map((m) => wordsOf(termPart(m, undefined), sentence.reading)) } : {};
         const states: Record<StateId, MachineState> = {
           [next]: { id: next, always: [{ ...to(start(node.body), [{ type: "nextMember", params: { set: id } }]), guard: { type: "moreMembers", params: { set: id } } }, to(ok)] },
         };
         add(node.body, { ok: next, refused }, states, last);
-        into[id] = { id, meta: { kind: "each", sentence: own, role, words: wordsOf(termPart(list, undefined), sentence.reading), ...members }, entry: [{ type: "fixSet", params: { set: id } }], ...(every ? {} : { on: { [`refused:${id}`]: [refused(id, "refused")] } }), initial: next, states };
+        into[id] = { id, meta: { kind: "each", sentence: own, role, words: wordsOf(termPart(list, undefined), sentence.reading), ...members }, entry: [{ type: "fixSet", params: { set: id } }], ...(every && !lookedUp ? {} : { on: { [`refused:${id}`]: [refused(id, "refused")] } }), initial: next, states };
         return;
       }
       case "join": {

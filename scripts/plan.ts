@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** The `plan` command: what a plan would do, before anything runs, and a run of it (docs/meta/plan-executor.md#command). */
-import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
@@ -13,9 +13,11 @@ import { worldApplication, worldManifest } from "../src/game/application.js";
 import { buildApplicationData, buildGameData } from "../src/game/build.js";
 import { createEngine, type EngineData } from "../src/game/engine.js";
 import { keptWorld, readKeptWorld } from "../src/game/kept-world.js";
+import { connectFilesystem, filesystemManifest, filesystemPolicy } from "../src/generic-ui/filesystem.js";
 import { createUiHost, type Application, type UiHost } from "../src/generic-ui/host.js";
 import type { Entity } from "../src/generic-ui/described.js";
 import type { Manifest } from "../src/generic-ui/manifest.js";
+import { MCP } from "../src/generic-ui/mcp.js";
 import type { Session } from "../src/interpret/host.js";
 import type { Turn } from "../src/interpret/log.js";
 import { spell } from "../src/interpret/reply.js";
@@ -41,26 +43,58 @@ const LONG_LINES = 80;
 /** The file beside a record that keeps what an application holds: its text, unset before the run has begun, and what writes a new one. */
 type Kept = { text?: string; write: (text: string) => void };
 
-/** What every game of the wizard's world shares: its data and its manifest, built once in a process. */
-let wizard: { data: EngineData; manifest: Manifest } | undefined;
-
-/** The applications a plan can be for, each made anew. With `kept`, it goes on from what an earlier program of the run left. */
-const APPS: Readonly<Record<string, (tables: ClassifyTables, kept?: Kept) => Application>> = {
-  wizard: (tables, kept) => {
-    const { data, manifest } = (wizard ??= { data: buildGameData(tables), manifest: worldManifest(buildApplicationData(), tables) });
-    const engine = createEngine(tables, data);
-    const app = worldApplication(engine, manifest, tables);
-    if (!kept) return app;
-    if (kept.text === undefined) kept.write(JSON.stringify({ acts: [], world: engine.world }));
-    return keptWorld(app, engine, (now) => kept.write(JSON.stringify(now)), kept.text === undefined ? undefined : readKeptWorld(kept.text));
-  },
-};
-
 /** The host's name word, which a policy's rules name, and the person's. */
 const HOST = "ezuyon";
 const PERSON = "azozon";
 
+/** An application at work: the rules that always hold for it, before the person's own, and what ends it. */
+type Opened = { application: Application; policy?: readonly Turn[]; close?: () => Promise<void> };
+
+/**
+ * An application that a plan can be for. `open` makes it anew, over `folder` when it `takesFolder`. One that `keeps` what
+ * it holds in a file beside the record goes on from `kept`, what an earlier program of the run left.
+ */
+type App = { takesFolder?: true; keeps?: true; manifest: (tables: ClassifyTables) => Manifest; open: (tables: ClassifyTables, on: { folder?: string; kept?: Kept }) => Promise<Opened> };
+
+/** What every game of the wizard's world shares: its data and its manifest, built once in a process. */
+let wizard: { data: EngineData; manifest: Manifest } | undefined;
+const wizardOf = (tables: ClassifyTables): { data: EngineData; manifest: Manifest } => (wizard ??= { data: buildGameData(tables), manifest: worldManifest(buildApplicationData(), tables) });
+
+const APPS: Readonly<Record<string, App>> = {
+  wizard: {
+    keeps: true,
+    manifest: (tables) => wizardOf(tables).manifest,
+    open: async (tables, { kept }) => {
+      const { data, manifest } = wizardOf(tables);
+      const engine = createEngine(tables, data);
+      const application = worldApplication(engine, manifest, tables);
+      if (!kept) return { application };
+      if (kept.text === undefined) kept.write(JSON.stringify({ acts: [], world: engine.world }));
+      return { application: keptWorld(application, engine, (now) => kept.write(JSON.stringify(now)), kept.text === undefined ? undefined : readKeptWorld(kept.text)) };
+    },
+  },
+  files: {
+    takesFolder: true,
+    manifest: filesystemManifest,
+    open: async (tables, { folder }) => {
+      const server = await connectFilesystem([folder!]);
+      return { application: { manifest: filesystemManifest(tables), adapters: { [MCP]: server } }, policy: filesystemPolicy(HOST, tables), close: () => server.close() };
+    },
+  },
+};
+
+/** What a plan is run on: the application, the folder of one that takes a folder, and the file of the rules in force. A run's first line keeps it. */
+type Setup = { app: string; folder?: string; policy?: string };
+
+/** Why the folder does not suit the application, if it doesn't. */
+function folderRefused({ app, folder }: Setup): string[] {
+  if (!APPS[app]!.takesFolder) return folder === undefined ? [] : [`--folder is not for --app ${app}`];
+  if (folder === undefined) return [`--app ${app} takes --folder, the folder that the plan is about`];
+  return statSync(folder, { throwIfNoEntry: false })?.isDirectory() ? [] : [`${shown(folder)} is no folder`];
+}
+
 const APP = { type: "string", value: "APP", choices: Object.keys(APPS), help: "the application the plan is for" } as const;
+const FOLDER = { type: "string", value: "DIR", path: true, help: "for --app files: the one folder it may read; a path in the plan may be relative to it" } as const;
 const POLICY = { type: "string", value: "FILE", path: true, help: `the rules in force, one turn per line; the agent they name is ${HOST}` } as const;
 const RUN_EXITS = { 0: "the plan is done", 3: "the plan is not done, or the run was ended early", 4: "the run is not over: it waits for a time, an event or a reply" } as const;
 const FILE = { name: "file", path: true, help: "the plan, in Ageben or morph gloss; `#`, `=` and `@` lines are skipped" } as const;
@@ -72,9 +106,9 @@ const cli = defineCli({
       summary: `Prints what a plan would do and does none of it (docs/meta/plan-executor.md#rehearsal): each step's call, whether it
 is allowed, and whether its result can be checked; then the waits, the questions, the most calls, and the code to
 approve this exact text by. Past ${LONG_LINES} lines the steps go to tmp/logs/plan-check-last.txt.`,
-      flags: { app: APP, policy: POLICY },
+      flags: { app: APP, folder: FOLDER, policy: POLICY },
       args: [FILE],
-      exits: { 0: "printed", 1: "the text is no plan (each reason printed)" },
+      exits: { 0: "printed", 1: "the text is no plan, or the folder is refused (each reason printed)" },
     },
     run: {
       summary: `Runs a plan from start to end (docs/meta/plan-executor.md#driver), and says what is left undone and which results
@@ -84,18 +118,21 @@ minute left, it stops, and says when and how to go on. In a Claude Code session 
 goes to the record before the next thing happens.`,
       flags: {
         app: APP,
+        folder: FOLDER,
         policy: POLICY,
         approve: { type: "string", value: "CODE", help: "the code `check` prints for this exact text; it counts for this run alone" },
         record: { type: "string", value: "FILE", path: true, help: "where to write the record, a new file; the application's state and the run's log in Ageben go beside it (default: a new file in tmp/state/plan-runs/)" },
       },
       args: [FILE],
-      exits: { ...RUN_EXITS, 1: "nothing was run: the text is no plan, or the approval or the record is refused (each reason printed)" },
+      exits: { ...RUN_EXITS, 1: "nothing was run: the text is no plan, or the folder, the approval or the record is refused (each reason printed)" },
     },
     resume: {
       summary: `Goes on with a run from its record (docs/meta/plan-executor.md#stops), whether it stopped to wait or its program
-died. The approval, the application, the file of rules and the time zone are the record's; the rules are read again. When
-nothing can be done yet, it says so and changes nothing.`,
+died. The approval, the application, its folder, the file of rules and the time zone are the record's; the rules are read again.
+When nothing can be done yet, it says so and changes nothing.`,
       flags: {
+        app: { ...APP, help: "the application of the run, if you want to be sure: another than the record's is refused" },
+        folder: { ...FOLDER, help: "the folder of the run, if you want to be sure: another than the record's is refused" },
         answer: { type: "string", value: "TEXT", help: "the person's reply to the question the run stopped at: the number of a choice, or Ageben" },
       },
       args: [{ name: "record", path: true, help: "the run's record, which no other program is using" }],
@@ -125,8 +162,8 @@ function readFile(file: string, tables: ClassifyTables): PlanText | { refused: s
   return { text: plan.text, sentences: read.sentences };
 }
 
-function sessionOn(application: Application, tables: ClassifyTables, policy: readonly Turn[]): Session<Entity> & { host: UiHost } {
-  const host = createUiHost({ applications: [application], tables, name: HOST, person: PERSON, policy });
+function sessionOn({ application, policy: own = [] }: Opened, tables: ClassifyTables, policy: readonly Turn[]): Session<Entity> & { host: UiHost } {
+  const host = createUiHost({ applications: [application], tables, name: HOST, person: PERSON, policy: [...own, ...policy] });
   return { ...createSession(host, tables), host };
 }
 
@@ -134,12 +171,20 @@ function sessionOn(application: Application, tables: ClassifyTables, policy: rea
 const here = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** The rehearsal of a plan file's text as lines, or in `refused` why it is no plan. Its waits are counted from `now`, in the time zone `zone`. */
-export async function check(file: string, app: string, policy: readonly Turn[] = [], { now = Date.now(), zone = here() }: { now?: number; zone?: string } = {}): Promise<{ lines: string[] } | { refused: string[] }> {
+export async function check(file: string, app: string, policy: readonly Turn[] = [], { now = Date.now(), zone = here(), folder }: { now?: number; zone?: string; folder?: string } = {}): Promise<{ lines: string[] } | { refused: string[] }> {
   const tables = loadDefaultTables();
   const plan = readFile(file, tables);
   if ("refused" in plan) return plan;
-  const rehearsal = await rehearse(plan.sentences, sessionOn(APPS[app]!(tables), tables, policy), { now, zone });
-  return { lines: [...formatRehearsal(rehearsal), `Approval code: ${await approvalCode(plan.text)}`] };
+  const on = { app, ...(folder === undefined ? {} : { folder }) };
+  const refused = folderRefused(on);
+  if (refused.length) return { refused };
+  const opened = await APPS[app]!.open(tables, on);
+  try {
+    const rehearsal = await rehearse(plan.sentences, sessionOn(opened, tables, policy), { now, zone });
+    return { lines: [...formatRehearsal(rehearsal), `Approval code: ${await approvalCode(plan.text)}`] };
+  } finally {
+    await opened.close?.();
+  }
 }
 
 /** Who starts a program of a run, and how it reaches them. */
@@ -196,13 +241,10 @@ async function holding(open: () => RecordFile, head: string, work: (held: Record
   }
 }
 
-/** What a run needs besides its plan, as its first line keeps it: the application, and the file of the rules in force. */
-type Setup = { app: string; policy?: string };
-
 /** The setup of a record that this command began; none when another did, for an application that it doesn't know. */
 function setupOf({ setup = {} }: StartLine): Setup | undefined {
-  const { app, policy } = setup;
-  return app !== undefined && app in APPS ? { app, ...(policy === undefined ? {} : { policy }) } : undefined;
+  const { app, folder, policy } = setup;
+  return app !== undefined && Object.hasOwn(APPS, app) ? { app, ...(folder === undefined ? {} : { folder }), ...(policy === undefined ? {} : { policy }) } : undefined;
 }
 
 /** One program of a run: the record it holds, where the run stood at the start, and `go`, which goes on with it from there. */
@@ -219,11 +261,19 @@ type Program = {
 };
 
 /** Let a program do what it can of its run, and say how it leaves it. */
-async function programOf({ held, record, begun, setup, kept, answered, go }: Program, starter: Starter, tables: ClassifyTables): Promise<Left> {
+async function programOf(program: Program, starter: Starter, tables: ClassifyTables): Promise<Left> {
+  const { record, setup: { app, folder }, kept } = program;
+  const opened = await APPS[app]!.open(tables, { ...(folder === undefined ? {} : { folder }), kept: { ...(kept === undefined ? {} : { text: kept }), write: (text) => writeWhole(besideOf(record).kept, text) } });
+  try {
+    return await goOn(program, opened, starter, tables);
+  } finally {
+    await opened.close?.();
+  }
+}
+
+async function goOn({ held, record, begun, setup, answered, go }: Program, opened: Opened, starter: Starter, tables: ClassifyTables): Promise<Left> {
   const { ask, tell, clock = CLOCK } = starter;
-  const beside = besideOf(record);
-  const application = APPS[setup.app]!(tables, { ...(kept === undefined ? {} : { text: kept }), write: (text) => writeWhole(beside.kept, text) });
-  const session = sessionOn(application, tables, setup.policy === undefined ? [] : turnsOf(readRequired(setup.policy)));
+  const session = sessionOn(opened, tables, setup.policy === undefined ? [] : turnsOf(readRequired(setup.policy)));
   const lines: RecordLine[] = [];
   /** The question whose answer the run has yet to read. */
   let unread = answered;
@@ -258,29 +308,31 @@ async function programOf({ held, record, begun, setup, kept, answered, go }: Pro
     throw new Error(`The run broke off${where}. To go on with it: ${resumeCommand(record)}`, { cause: error });
   }
   if ("refused" in state) return refusal(NOT_RUN, state.refused);
-  if (endOf(state)) return ending(state, [...held.lines, ...lines], beside.log, application, tables);
+  if (endOf(state)) return ending(state, [...held.lines, ...lines], besideOf(record).log, opened.application.manifest, tables);
   const rest = formatRest(state, resumeCommand(record), !lines.length);
   return { exit: 4, lines: [...rest.is.map(clip), ...rest.next] };
 }
 
 /** How a run that is over ended, with its log written. */
-async function ending(state: RunState, lines: readonly RecordLine[], log: string, { manifest }: Application, tables: ClassifyTables): Promise<Left> {
+async function ending(state: RunState, lines: readonly RecordLine[], log: string, manifest: Manifest, tables: ClassifyTables): Promise<Left> {
   const end = endOf(state)!;
   writeWhole(log, await runLog(lines, [manifest], tables));
   return { exit: end.end === "done" ? 0 : 3, lines: [...formatEnd(end).map(clip), `Log in Ageben: ${shown(log)}`] };
 }
 
 /** Run a plan file's text on a new record, to its end or until it can only wait. `policy` is the path of the file of rules. */
-export async function startRun(file: string, { app, policy, approve, record, ...starter }: Starter & Setup & { approve?: string | undefined; record: string }): Promise<Left> {
+export async function startRun(file: string, { app, folder, policy, approve, record, ...starter }: Starter & Setup & { approve?: string | undefined; record: string }): Promise<Left> {
   if (inSession(starter) && approve !== undefined) return refusal(NOT_RUN, [refusedInSession("--approve", "an agent can't approve a plan. With no approval, it runs each call that a rule allows")]);
   const tables = loadDefaultTables();
   const plan = readFile(file, tables);
   if ("refused" in plan) return refusal(NOT_RUN, plan.refused);
+  const setup: Setup = { app, ...(folder === undefined ? {} : { folder: resolve(folder) }), ...(policy === undefined ? {} : { policy: resolve(policy) }) };
+  const unfit = folderRefused(setup);
+  if (unfit.length) return refusal(NOT_RUN, unfit);
   return holding(() => newRecord(record), NOT_RUN, async (held) => {
     const beside = besideOf(record);
     const taken = Object.values(beside).filter((path) => existsSync(path));
     if (taken.length) return refusal(NOT_RUN, taken.map((path) => `${shown(path)} is there already, and a record is for one run`));
-    const setup: Setup = { app, ...(policy === undefined ? {} : { policy: resolve(policy) }) };
     const begun = startOf({ kind: "run", plan: plan.text, zone: here(), setup, ...(approve === undefined ? {} : { approval: approve }) }, tables);
     try {
       return await programOf({ held, record, begun, setup, go: (by) => runPlan(begun.start, by) }, starter, tables);
@@ -291,8 +343,8 @@ export async function startRun(file: string, { app, policy, approve, record, ...
   });
 }
 
-/** Go on with the run of a record. `answer` is the person's reply to the question it stopped at. */
-export async function resumeRun(record: string, { answer, ...starter }: Starter & { answer?: string | undefined }): Promise<Left> {
+/** Go on with the run of a record. `answer` is the person's reply to the question it stopped at; `app` and `folder`, when given, must be the record's. */
+export async function resumeRun(record: string, { answer, app, folder, ...starter }: Starter & { answer?: string | undefined; app?: string | undefined; folder?: string | undefined }): Promise<Left> {
   if (inSession(starter) && answer !== undefined) return refusal(NOT_DONE, [refusedInSession("--answer", "no reply there is a person's")]);
   return holding(() => openRecord(record), NOT_DONE, async (held) => {
     // The files beside a record that a link leads to are beside the record itself.
@@ -302,14 +354,20 @@ export async function resumeRun(record: string, { answer, ...starter }: Starter 
     const state = readRecord(held.lines, tables);
     const setup = setupOf(state.start);
     if (!setup) return refusal(NOT_DONE, [`${shown(path)} says no application that this command knows`]);
+    const other = [
+      ...(app !== undefined && app !== setup.app ? [`the run is for --app ${setup.app}, not ${app}`] : []),
+      ...(folder !== undefined && resolve(folder) !== setup.folder ? [`the run is ${setup.folder === undefined ? "on no folder" : `on the folder ${shown(setup.folder)}`}, not ${shown(folder)}`] : []),
+    ];
+    if (other.length) return refusal(NOT_DONE, other);
     const beside = besideOf(path);
+    const { keeps, manifest } = APPS[setup.app]!;
     if (endOf(state)) {
-      const { exit, lines } = await ending(state, held.lines, beside.log, APPS[setup.app]!(tables), tables);
+      const { exit, lines } = await ending(state, held.lines, beside.log, manifest(tables), tables);
       return { exit, lines: ["The run was over already.", ...lines] };
     }
     const { plan, approval } = state.start;
     const [question] = restOf(state).questions;
-    const needed = [beside.kept, ...(setup.policy === undefined ? [] : [setup.policy])];
+    const needed = [...(keeps ? [beside.kept] : []), ...(setup.folder === undefined ? [] : [setup.folder]), ...(setup.policy === undefined ? [] : [setup.policy])];
     const refused = [
       ...(answer !== undefined && !question ? ["the run has no open question, so there is nothing to answer"] : []),
       ...(approval !== undefined && approval !== (await approvalCode(plan)) ? [`the code ${approval} is not for the plan that the record holds`] : []),
@@ -317,7 +375,7 @@ export async function resumeRun(record: string, { answer, ...starter }: Starter 
     ];
     if (refused.length) return refusal(NOT_DONE, refused);
     if (question && answer !== undefined) formatAnswer(question, answer).forEach(starter.tell);
-    return programOf({ held, record: path, begun: state, setup, kept: readRequired(beside.kept), answered: answer === undefined ? undefined : question, go: (by) => drive(state, by, answer) }, starter, tables);
+    return programOf({ held, record: path, begun: state, setup, ...(keeps ? { kept: readRequired(beside.kept) } : {}), answered: answer === undefined ? undefined : question, go: (by) => drive(state, by, answer) }, starter, tables);
   });
 }
 
@@ -386,16 +444,16 @@ function leave({ exit, lines }: Left): void {
 
 async function main(argv: string[]): Promise<void> {
   const parsed = cli.parse(argv);
-  if (parsed.command === "resume") return atTerminal((starter) => resumeRun(parsed.args.record, { ...starter, answer: parsed.flags.answer }));
-  const { app, policy } = parsed.flags;
+  if (parsed.command === "resume") return atTerminal((starter) => resumeRun(parsed.args.record, { ...starter, ...parsed.flags }));
+  const { app, folder, policy } = parsed.flags;
   if (!app) cli.refuse(`${parsed.command} takes --app`);
   const file = readRequired(parsed.args.file);
   if (parsed.command === "run") {
     const { approve, record = tmpPath("state", "plan-runs", `${new Date().toISOString().replace(/[:.]/g, "-")}.jsonl`) } = parsed.flags;
-    return atTerminal((starter) => startRun(file, { ...starter, app: app!, ...(policy === undefined ? {} : { policy }), approve, record }));
+    return atTerminal((starter) => startRun(file, { ...starter, app: app!, ...(folder === undefined ? {} : { folder }), ...(policy === undefined ? {} : { policy }), approve, record }));
   }
-  const out = await check(file, app!, policy === undefined ? [] : turnsOf(readRequired(policy)));
-  if ("refused" in out) return leave(refusal("This is no plan:", out.refused));
+  const out = await check(file, app!, policy === undefined ? [] : turnsOf(readRequired(policy)), folder === undefined ? {} : { folder });
+  if ("refused" in out) return leave(refusal("Nothing can be checked:", out.refused));
   const { lines } = out;
   if (lines.length <= LONG_LINES) return console.log(lines.map(clip).join("\n"));
   const path = tmpPath("logs", "plan-check-last.txt");
