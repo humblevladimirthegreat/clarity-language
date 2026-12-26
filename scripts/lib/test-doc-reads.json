@@ -10809,7 +10809,7 @@
     "tracked": true
   },
   "src/realize/placement.test.ts": {
-    "hash": "d1722396f7fd",
+    "hash": "98b789e188d3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
