@@ -123,6 +123,17 @@ A run's record is a list of lines, each added when it happens and never changed 
 - **The position is in no line.** `readRecord` works it out by taking the lines through the machine again, which calls nothing. The driver does the same with each line that it writes, so a run and its record can't disagree.
 - **A record doesn't hold what its steps found,** so a run goes on only from its start.
 
+## Run log
+<a id="run-log"></a>
+
+`runLog` (`src/plan/run-log.ts`) makes a [run's log](knowledge-store.md#runs) in Ageben from the record, which `readRun` reads. It says, in the order things happened:
+
+- **the goal,** only when the caller gives one;
+- **each tool the run called,** once, a query's too, by the [hash](knowledge-store.md#names) that a store knows it by;
+- **each result that was seen,** with the host as *I*. A thing goes by its name word, or else by the plan's own noun, or else by the text the application shows for it.
+
+A result that was not confirmed or was contradicted is not in the log. One that was seen but that no Ageben says is a `#` comment, which `readRun` skips.
+
 ## The command
 <a id="command"></a>
 

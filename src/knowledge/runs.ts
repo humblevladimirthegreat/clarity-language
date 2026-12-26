@@ -6,7 +6,7 @@ import { span } from "../agent/permissions/act.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { ask } from "../interpret/ask.js";
 import { buildLog, readQuestion, type Log } from "../interpret/log.js";
-import { allReadings } from "../interpret/read.js";
+import { allReadings, readText } from "../interpret/read.js";
 import { positive } from "../interpret/solve-questions.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -58,6 +58,13 @@ function logOf(text: string, tables: ClassifyTables): Log {
 function isGoal(reading: Reading): boolean {
   const frames = reading.frames.filter((f) => f.family !== "binder");
   return frames.length === 1 && frames[0]!.key === WANT;
+}
+
+/** Whether a gloss is a goal line, alone. */
+export function saysGoal(gloss: string, tables: ClassifyTables): boolean {
+  const spelled = spellGloss(gloss, tables);
+  const readings = "text" in spelled ? readText(spelled.text, tables) : [];
+  return readings.length === 1 && isGoal(readings[0]!);
 }
 
 /** Read a run's log. The run reached its goal when a later line states each thing it wanted, in the words it wanted it in. */

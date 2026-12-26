@@ -11054,6 +11054,20 @@
     ],
     "tracked": true
   },
+  "src/plan/run-log.test.ts": {
+    "hash": "c258b2789dd7",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/wizard/",
+      "package.json",
+      "src/game/application.json",
+      "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/plan/xstate.test.ts": {
     "hash": "9dcaf4e5604d",
     "reads": [
