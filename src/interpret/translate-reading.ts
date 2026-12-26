@@ -84,7 +84,7 @@ export function framedReading(tr: Translator, reading: Reading, acts: Frame[], t
   const against = contraryToSay(tr, reading, reading.claim, frames, ctx);
   if (against) [reading.claim, ctx.contrary] = [against.claim, against.marks];
   try {
-    claimReading(tr, { reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional, askers, hooked });
+    claimReading(tr, { reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional, askers, hooked, said });
   } finally {
     reading.claim = said;
   }
@@ -221,6 +221,10 @@ function closeReading(tr: Translator, r: Checked, bare: boolean): void {
   // R1-3: a first mention in a nested reading is written as its kind, as one under a hinge is.
   for (const v of tr.visited) tr.use(...v.frames.filter((f) => f.key === "slot:newMember"));
   const parts = tr.visited.flatMap((v) => readingParts(v, v === reading));
+  // A list that *instead* put B in the place of is no part of the claim written first (row 99), and each item of it is denied.
+  const replaced = r.hooked.length ? readingParts({ ...reading, claim: r.said }).filter(({ of }) => tr.wrote.has(of) && !parts.some((p) => p.of === of)) : [];
+  replaced.forEach((p) => tr.used.add(p.of));
+  parts.push(...replaced);
   const unused = parts.filter((p) => !tr.used.has(p.of));
   if (unused.length) {
     const first = unused[0]!;

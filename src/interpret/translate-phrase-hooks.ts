@@ -117,6 +117,8 @@ function eachMember(tr: Translator, claim: Claim): Claim[] | undefined {
   if (list?.kind !== "list") return [claim];
   if (list.values["series"] !== SERIES.and || list.values["ending"] === ENDING.resume || !list.members.length || list.parts.length !== 1 || list.bound || list.sharedDetails?.length) return undefined;
   tr.write(list);
+  // B is in the list's place, so a closed one shuts nobody out (hooks.md#instead-el).
+  tr.closed.add(list);
   const each = list.members.map((m) => eachMember(tr, replaceTerm(claim, list, m)));
   return each.every((c) => c !== undefined) ? each.flat() : undefined;
 }
@@ -161,5 +163,12 @@ export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, c
     for (const claim of denied.flat()) out.push({ claim, denied: true });
     tr.write(...p.hooks, ...(p.own ? [p.own] : []));
   });
+  // A list with the hook among its shared words is written as a copy without it ({@link without}), so it is written too.
+  for (const r of CLAIM_ROLES) {
+    const [own, less] = [reading.claim.roles[r], bare.roles[r]];
+    if (own?.kind !== "list" || less?.kind !== "list" || own === less || !tr.wrote.has(less)) continue;
+    tr.write(own);
+    if (tr.closed.has(less)) tr.closed.add(own);
+  }
   return out;
 }

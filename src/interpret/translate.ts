@@ -162,7 +162,7 @@ export type Zone = Exclude<ReturnType<typeof zoneOf>, Why>;
 /** What the body writes each head's rule with ({@link Translator.headRules}). */
 export type HeadShape = { open: boolean; list: Term | undefined; row?: UniversalSet["row"] | undefined; leftovers?: readonly string[] | undefined; kind?: string | undefined; too?: SetVariable | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
 /** One reading as `reading` checked it, for the steps that write it (translate-reading.ts `claimReading`, `closeReading`). */
-export type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[]; /** What its hooks between phrases claim beside it (row 99). */ hooked: readonly HookedClaim[] };
+export type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[]; /** The claim as the reader gives it, before *instead* or another row puts a phrase in its place. */ said: Claim; /** What its hooks between phrases claim beside it (row 99). */ hooked: readonly HookedClaim[] };
 
 
 /** Where a member list sits in its claim: its role or predicate place, or the kind of the place detail that hosts it. */
