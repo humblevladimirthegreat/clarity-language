@@ -342,6 +342,23 @@ export function baselineLine(text: string | null): string {
   return `verify --wait: BASELINE saved ${String(saved.saved)}, ${keys} error key(s)${head}${reused}`;
 }
 
+/** The warning that names the packages in `listed` (package.json's names) that tsc's `lines` say it could not find, and the repair; none when it names none. */
+export function missingPackageLines(lines: readonly string[], listed: ReadonlySet<string>): string[] {
+  const wanted = lines.flatMap((line) => [...line.matchAll(/Cannot find module '((?:@[^/']+\/)?[^/']+)/g)].map((m) => m[1]!));
+  const names = [...new Set(wanted)].filter((name) => listed.has(name));
+  if (names.length === 0) return [];
+  return [`warning: missing from node_modules, though package.json lists it: ${names.join(", ")}. Run \`test -L node_modules && unlink node_modules\`, then \`node scripts/npm-ci.mjs\`, then \`npm run verify -- --baseline\` without --reuse`];
+}
+
+/** What `verify --wait` prints: the baseline's line, then the missing packages of a baseline whose build never ran `test`, read from its `tsc` keys. */
+export function waitLines(text: string | null, listed: ReadonlySet<string>): string[] {
+  const line = baselineLine(text);
+  if (text === null || !line.startsWith("verify --wait: BASELINE saved")) return [line];
+  const { keys, ran } = JSON.parse(text) as { keys?: ErrorKey[]; ran?: string[] };
+  if (!keys || !ran || ran.includes("test")) return [line];
+  return [line, ...missingPackageLines(keys.filter((key) => jobOf(key) === "tsc"), listed).map((hint) => `  ${hint}`)];
+}
+
 /**
  * `--changed` on a clean tree has nothing to check, so it fails rather than print a PASS that reads as the branch's verdict:
  * the line it prints, pointing to `--since main` when HEAD has commits past main (`ahead`, null when unknown).

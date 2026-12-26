@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { baselineLine, buildCrashed, jobsNotRun, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { baselineLine, buildCrashed, jobsNotRun, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs, waitLines } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -289,6 +289,24 @@ describe("baselineLine", () => {
   it("names the run a reused baseline came from", () => {
     const text = JSON.stringify({ saved: "2026-12-10T00:01:00.000Z", fast: false, keys: [], head: "0123456789abcdef", reusedFrom: "fedcba9876543210" });
     assert.equal(baselineLine(text), "verify --wait: BASELINE saved 2026-12-10T00:01:00.000Z, 0 error key(s), head 0123456789ab, reused from fedcba987654");
+  });
+});
+
+describe("waitLines", () => {
+  const key = (name: string) => jobKeys({ label: "tsc", ok: false, lines: [`src/x.ts(1,20): error TS2307: Cannot find module '${name}' or its corresponding type declarations.`] });
+  const saved = (keys: string[], ran?: string[]) => JSON.stringify({ saved: "2026-12-10T00:01:00.000Z", fast: false, keys, ran });
+  const listed = new Set(["xstate"]);
+
+  it("adds the missing package and its repair for a baseline whose build never ran its tests", () => {
+    const text = saved(key("xstate"), ["tsc"]);
+    const [line, hint, ...rest] = waitLines(text, listed);
+    assert.equal(line, baselineLine(text));
+    assert.match(hint!, /^ {2}warning: .*: xstate\. .*node scripts\/npm-ci\.mjs/);
+    assert.deepEqual(rest, []);
+  });
+
+  it("gives the baseline's line alone for any other baseline", () => {
+    for (const text of [null, "{", saved(key("xstate"), ["tsc", "test"]), saved(key("xstate")), saved(key("./gone.ts"), ["tsc"]), saved([], ["tsc"])]) assert.deepEqual(waitLines(text, listed), [baselineLine(text)]);
   });
 });
 

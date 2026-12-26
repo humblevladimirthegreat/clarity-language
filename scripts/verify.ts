@@ -39,7 +39,7 @@ import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, re
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, planJobs, savePartResults } from "./lib/build-job-cache.ts";
-import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { buildCrashed, jobsNotRun, missingPackageLines, waitLines, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -436,10 +436,7 @@ export function unrecordedWarning(tests: readonly string[]): string[] {
 export function missingPackageHint(jobs: readonly JobResult[], missed: readonly string[], listed: ReadonlySet<string>): string[] {
   const tsc = jobs.find((job) => job.label === "tsc" && !job.ok);
   if (!tsc || missed.length === 0) return [];
-  const wanted = tsc.lines.flatMap((line) => [...line.matchAll(/Cannot find module '((?:@[^/']+\/)?[^/']+)/g)].map((m) => m[1]!));
-  const names = [...new Set(wanted)].filter((name) => listed.has(name));
-  if (names.length === 0) return [];
-  return [`warning: missing from node_modules, though package.json lists it: ${names.join(", ")}. Run \`test -L node_modules && unlink node_modules\`, then \`node scripts/npm-ci.mjs\`, then \`npm run verify -- --baseline\` without --reuse`];
+  return missingPackageLines(tsc.lines, listed);
 }
 
 /** The packages package.json lists. */
@@ -883,7 +880,7 @@ function printLast(): void {
 async function main(options: VerifyOptions): Promise<void> {
   if (options.last) return printLast();
   // --wait: the shared heavy lock taken before main() let a running baseline end.
-  if (options.wait) return void console.log(`${baselineLine(readUnitBaseline(REPO_ROOT).text)}\n${WAIT_SCOPE}`);
+  if (options.wait) return void console.log([...waitLines(readUnitBaseline(REPO_ROOT).text, listedPackages()), WAIT_SCOPE].join("\n"));
   if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options), undefined, undefined, options.reuse ? reuseFiledMeanwhile : undefined));
   // A word from an earlier `--since --reuse` would vouch for a check that did not run.
   if (options.changed) rmSync(join(REPO_ROOT, SINCE_REUSE_REL), { force: true });
