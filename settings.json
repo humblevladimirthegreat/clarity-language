@@ -11,10 +11,10 @@
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
-  "reload": false,
+  "reload": true,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": "2026-12-26T07:00:00.000Z",
+  "stopAt": null,
   "stories": null,
-  "transport": "session"
+  "transport": "process"
 }

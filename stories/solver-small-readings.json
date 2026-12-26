@@ -1,7 +1,14 @@
 {
   "created": "2026-12-25T23:31:38.616Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-26T10:18:15.421Z"
   },
   "priority": {
     "at": "2026-12-25T23:31:39.565Z",
