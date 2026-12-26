@@ -11,6 +11,8 @@
  *   an event have none, and fit only the same part of the same event. A literal matches by exact payload. A number
  *   matches by its value (`value.ts`), so the written and the spoken form of one number match. A speaker or listener
  *   term matches only the same turn's person, when the sites name it ({@link TermSite}).
+ * - A query for one shared act (`-x` on the verb) fits only a target that says so; a query for a group (`-x` on a noun)
+ *   does under {@link MatchOptions.groups}.
  * - A blank in the query binds to the target's term in that place, when that term's details hold the blank's own
  *   ({@link shapesQuestion} says which are not compared).
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
@@ -21,7 +23,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, inRange, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, inRange, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
@@ -96,6 +98,11 @@ export type MatchOptions = {
    * hold its details, and the match names them in {@link Binding.unsaid}. Unset, one claim must say them.
    */
   joins?: boolean;
+  /**
+   * A group in the query needs one in the target ({@link groupFits}). The solver sets it where the target is claimed, and
+   * leaves it out where the query is denied: *no cats sit* leaves no cat sitting.
+   */
+  groups?: boolean;
 };
 
 /** One blank in the query and the target term it binds to. `at` names the place: `verb`, `z`, `d`, `b`, `predicate.<i>`, nested with `/`. */
@@ -390,8 +397,44 @@ function switchOn(state: State, name: Switch): boolean {
   return state.options.switches?.[name] === true;
 }
 
+/** Whether a noun's count is more than one: `gragel` *three*, `gral` *more than one*, or a range that leaves one out. */
+const countsSeveral = (d: Detail): boolean => {
+  const stem = d.words.length === 1 ? wordStem(d.words[0]!) : undefined;
+  if (stem && stem.marker === "+" && !stem.groups.length && stem.digitlessExp === undefined) return d.words[0]!.ending !== ENDING.resume;
+  const range = numberRange(d);
+  if (range) return inRange({ kind: "scalar", value: 1 }, range.range) === false && inRange({ kind: "scalar", value: 0 }, range.range) === false;
+  const number = detailNumber(d);
+  const value = number && wordValue(number);
+  return value?.kind === "scalar" && !value.percent && value.value > 1;
+};
+
+/**
+ * How many a word for a kind speaks of (plurality.md#associative): one; `some` of the kind, on `-x` or with a count; or
+ * `around`, one named earlier and the people around it (`zogozel vehohel. zogozerx vowurol.`). A plain `-r` is the
+ * earlier one alone, unless that one was counted. Undefined for any other term: a name's `-x` is the solver's mark
+ * `with(P)` (translate-marks.ts).
+ */
+function groupOf(term: Term): "one" | "some" | "around" | undefined {
+  const t = throughAntecedent(term);
+  if (t.kind !== "thing" || (t.named && t.values?.["ending"] !== ENDING.nameInstance)) return undefined;
+  if ([...termDetails(term), ...t.details].some(countsSeveral)) return "some";
+  if (term.kind !== "pronoun" || !term.antecedent) return t.head.plural ? "some" : "one";
+  const earlier = groupOf(term.antecedent);
+  if (term.word.plural) return earlier === "one" ? "around" : earlier;
+  return term.word.ending === ENDING.resume ? "one" : earlier;
+}
+
+/** Whether the target speaks of as many as the query asks about: *some cats* is not said by *a cat*, and *a cat* is by *some cats*. A count the query says or asks (`zogozelx grar`, *how many cats?*) decides alone. */
+function groupFits(query: Term, target: Term): boolean {
+  if ([...termDetails(query), ...termDetails(throughAntecedent(query))].some((d) => detailNumber(d))) return true;
+  const asked = groupOf(query);
+  const said = groupOf(target);
+  return asked === undefined || said === undefined || asked === "one" || asked === said;
+}
+
 function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string): boolean {
   if (queryTerm.kind === "blank") return blankMatch(queryTerm, targetTerm, state, at);
+  if (state.options.groups && !groupFits(queryTerm, targetTerm)) return false;
   const query = throughAntecedent(queryTerm);
   const target = throughAntecedent(targetTerm);
   const { referent, querySite = {}, targetSite = {} } = state.options;
@@ -835,6 +878,8 @@ function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: stri
   state.inUniversal = !collective(target);
   try {
     if (query.verb && !(target.verb && termMatch(query.verb, target.verb, state, `${prefix}verb`))) return false;
+    // *They sing* leaves open whether they sing together (collectives.md#verbs-v), so it does not say *they sing together*.
+    if (collective(query) && !collective(target)) return false;
     for (const [letter, term] of Object.entries(query.roles) as [keyof Claim["roles"], Term][]) {
       const other = target.roles[letter];
       const place = `${prefix}${memberText("form.roleLetter", letter)}`;

@@ -80,13 +80,13 @@ function childrenOf(pid: number): { pid: number; command: string }[] {
   return out;
 }
 
-/** What `held` gives once it holds, polled each 10 ms; fails naming `what` after `ms`. */
+/** What `held` gives once it holds, polled each 10 ms; fails naming `what` after `ms` on the monotonic clock, since a VM's wall clock can jump seconds. */
 async function until<T>(what: string, ms: number, held: () => T | null | undefined | false): Promise<T> {
-  const by = Date.now() + ms;
+  const by = performance.now() + ms;
   for (;;) {
     const got = held();
     if (got !== null && got !== undefined && got !== false) return got;
-    if (Date.now() > by) assert.fail(`${what}: not within ${ms} ms`);
+    if (performance.now() > by) assert.fail(`${what}: not within ${ms} ms`);
     await new Promise((done) => setTimeout(done, 10));
   }
 }

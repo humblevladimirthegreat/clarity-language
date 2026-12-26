@@ -46,7 +46,8 @@ export function templateClaims(tr: Translator): void {
  * The `fits` facts from match(): each slot against each pooled term both ways, each denied term, each conditional pair.
  * A group's slot (row 62) fits its own `grp` term and nothing else, both ways, since no claim says a group, and so does
  * the condition of a pair that its items give (row 98). A pair's
- * slots meet the claims that name it ({@link pairFits}).
+ * slots meet the claims that name it ({@link pairFits}). A slot is held by a claim of as many as it speaks of, and ruled
+ * out by any denial (`groups` of `match()`).
  */
 export function fitLines(tr: Translator): string[] {
   const fits: string[] = [];
@@ -55,7 +56,7 @@ export function fitLines(tr: Translator): string[] {
   for (const [slot, s] of tr.slots) {
     if (pairs.has(slot)) continue;
     for (const [text, p] of pool) {
-      if (match(s.claim, p.claim, sites(tr, s.reading, p.reading))) fits.push(`fits(${slot},${text}).`);
+      if (match(s.claim, p.claim, { ...sites(tr, s.reading, p.reading), groups: true })) fits.push(`fits(${slot},${text}).`);
       if (match(p.claim, s.claim, sites(tr, p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
     }
   }

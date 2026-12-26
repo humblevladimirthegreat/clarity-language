@@ -55,9 +55,9 @@ function rangeDetail(term: Term | undefined): Detail | undefined {
  * Whether a stated claim answers the question: {@link match}, with a range on a question noun decided by
  * {@link inRange} against the target noun's count (row 12) and left out of the match; two ranges are matched as said. A speaker or listener term fits
  * only its own turn's, from the translation's sites (a question has no turn). `sayStands` (solve-say.ts) fits a say
- * word's act to the act it asks about the same way.
+ * word's act to the act it asks about the same way. `groups` is {@link MatchOptions.groups}.
  */
-export function fitsQuestion(question: Claim, target: Claim, options: SolveOptions, sites: { querySite: TermSite; targetSite: TermSite }): SolveSwitch[] | undefined {
+export function fitsQuestion(question: Claim, target: Claim, options: SolveOptions, sites: { querySite: TermSite; targetSite: TermSite; groups?: boolean }): SolveSwitch[] | undefined {
   let q = question;
   let t = target;
   for (const r of CLAIM_ROLES) {
@@ -71,7 +71,8 @@ export function fitsQuestion(question: Claim, target: Claim, options: SolveOptio
     const count = tt.details.find((d) => detailNumber(d) && !detailRange(d));
     const value = count && wordValue(detailNumber(count)!);
     if (!value || inRange(value, detailRange(range)!.range) !== true) return undefined;
-    q = { ...q, roles: { ...q.roles, [r]: { ...qt, details: qt.details.filter((d) => d !== range) } } };
+    // The count is in the range, whatever the noun's `-x` asks.
+    q = { ...q, roles: { ...q.roles, [r]: { ...qt, head: { ...qt.head, plural: false }, details: qt.details.filter((d) => d !== range) } } };
     t = { ...t, roles: { ...t.roles, [r]: { ...tt, details: tt.details.filter((d) => d !== count) } } };
   }
   const binding = match(q, t, { switches: { widen: !!options.widen }, lexicon: options.lexicon, ...sites });
@@ -439,7 +440,7 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
       const stated = p.translation.site(source.reading);
       const fit = inner
         ? fitsQuestion(source.claim, asked.claim, p.ctx.options, { querySite: stated, targetSite: askedSite })
-        : fitsQuestion(asked.claim, source.claim, p.ctx.options, { querySite: askedSite, targetSite: stated });
+        : fitsQuestion(asked.claim, source.claim, p.ctx.options, { querySite: askedSite, targetSite: stated, groups: true });
       return fit ? [fit] : [];
     });
     const [fit] = fits;
@@ -477,7 +478,7 @@ function stepHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined)
   const fit = (q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
     const from = q === undefined ? undefined : p.translation.terms.get(q);
     const to = t === undefined ? undefined : p.translation.terms.get(t);
-    return from && to && fitsQuestion(from.claim, to.claim, p.ctx.options, { querySite: p.translation.site(from.reading), targetSite: p.translation.site(to.reading) });
+    return from && to && fitsQuestion(from.claim, to.claim, p.ctx.options, { querySite: p.translation.site(from.reading), targetSite: p.translation.site(to.reading), groups: true });
   };
   const step: Hits = { yes: [], by: [], no: [], switches: [] };
   for (const held of model.holds) {
@@ -514,9 +515,9 @@ function shapeHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined
 
 /** Whether two claims say the same: each fits the other. */
 function sameClaim(p: Ready, x: TermSource, y: TermSource): SolveSwitch[] | undefined {
-  const sites = { querySite: p.translation.site(x.reading), targetSite: p.translation.site(y.reading) };
+  const sites = { querySite: p.translation.site(x.reading), targetSite: p.translation.site(y.reading), groups: true };
   const there = fitsQuestion(x.claim, y.claim, p.ctx.options, sites);
-  const back = there && fitsQuestion(y.claim, x.claim, p.ctx.options, { querySite: sites.targetSite, targetSite: sites.querySite });
+  const back = there && fitsQuestion(y.claim, x.claim, p.ctx.options, { querySite: sites.targetSite, targetSite: sites.querySite, groups: true });
   return there && back ? [...there, ...back] : undefined;
 }
 
