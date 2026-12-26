@@ -38,13 +38,44 @@ describe("the MCP adapter: calls", () => {
     assert.deepEqual(await adapter.call("picture", {}, "string"), { ok: false, reason: "it gave a value of type image, which nothing here reads" });
   });
 
-  it("a call with no answer in time is refused, and so is one the server lost; a tool the server lacks throws", async () => {
-    const { adapter, transport } = await connected({ tools: { wait: () => new Promise(() => {}), fail: () => Promise.reject(new Error("out of order")) } }, 20);
-    assert.deepEqual(await adapter.call("wait", {}), { ok: false, reason: "no answer in 0.02 seconds; it may still have happened" });
-    assert.deepEqual(await adapter.call("fail", {}), { ok: false, reason: "MCP error -32603: Error: out of order" });
+  it("a call with no answer in time is lost; one after the connection closed is refused, and a tool the server lacks throws", async () => {
+    const { adapter, transport, calls } = await connected({ tools: { wait: () => new Promise(() => {}) } }, 20);
+    assert.deepEqual(await adapter.call("wait", {}), { ok: false, reason: "no answer in 0.02 seconds; it may still have happened", lost: true });
     await assert.rejects(adapter.call("sing", {}), /the MCP server has no tool sing/);
     await transport.close();
     assert.deepEqual(await adapter.call("wait", {}), { ok: false, reason: "Not connected" });
+    assert.equal(calls.length, 1);
+  });
+
+  it("a server's own error is a refusal, whatever its code, but for the code of a timeout", async () => {
+    const failing = (code: number) => () => Promise.reject(Object.assign(new Error("out of order"), { code }));
+    const codes = { internal: -32603, params: -32602, request: -32600, closed: -32000, timeout: -32001 };
+    const { adapter } = await connected({ tools: Object.fromEntries(Object.entries(codes).map(([name, code]) => [name, failing(code)])) });
+    for (const name of ["internal", "params", "request", "closed"] as const) assert.deepEqual(await adapter.call(name, {}), { ok: false, reason: `MCP error ${codes[name]}: Error: out of order` });
+    assert.deepEqual(await adapter.call("timeout", {}), { ok: false, reason: "no answer in 30 seconds; it may still have happened", lost: true });
+  });
+
+  it("a call is lost when the connection closes during it, or the request can't be written", async () => {
+    const closing = await connected({ tools: { stop: () => (void closing.transport.close(), new Promise(() => {})) } });
+    assert.deepEqual(await closing.adapter.call("stop", {}), { ok: false, reason: "MCP error -32000: Connection closed", lost: true });
+    const broken = await connected({ tools: { open: () => text() } });
+    broken.transport.send = () => Promise.reject(new Error("write EPIPE"));
+    assert.deepEqual(await broken.adapter.call("open", {}), { ok: false, reason: "write EPIPE", lost: true });
+  });
+
+  it("a call whose answer the SDK can't read is lost, though the SDK gives it a server's code", async () => {
+    const outputSchema = { type: "object", properties: { size: { type: "number" } }, required: ["size"] };
+    const { adapter } = await connected({
+      tools: { garbled: () => ({ content: "done" }) as never, bare: () => text("done"), wrong: () => ({ ...text("done"), structuredContent: { size: "big" } }) },
+      listed: { bare: { outputSchema }, wrong: { outputSchema } },
+    });
+    const answers = [];
+    for (const tool of ["garbled", "bare", "wrong"]) answers.push(await adapter.call(tool, {}));
+    assert.deepEqual(answers.map((a) => !a.ok && a.lost), [true, true, true]);
+    const [garbled, bare, wrong] = answers.map((a) => (a.ok ? "" : a.reason));
+    assert.deepEqual(JSON.parse(garbled!), [{ expected: "array", code: "invalid_type", path: ["content"], message: "Invalid input: expected array, received string" }]);
+    assert.equal(bare, "MCP error -32600: Tool bare has an output schema but did not return structured content");
+    assert.match(wrong!, /^MCP error -32602: Structured content does not match the tool's output schema: /);
   });
 });
 

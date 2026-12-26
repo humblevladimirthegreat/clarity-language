@@ -7855,7 +7855,7 @@
     "tracked": true
   },
   "src/generic-ui/host.test.ts": {
-    "hash": "8c9e5a62976a",
+    "hash": "8b16ce288ad1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7885,7 +7885,7 @@
     "tracked": true
   },
   "src/generic-ui/manifest.test.ts": {
-    "hash": "e8160ab4c07f",
+    "hash": "6f40f5c7bc8b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7900,7 +7900,7 @@
     "tracked": true
   },
   "src/generic-ui/mcp-apps.test.ts": {
-    "hash": "72d6a3c03f55",
+    "hash": "07c94d23805b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8040,7 +8040,7 @@
     "tracked": true
   },
   "src/generic-ui/mcp.test.ts": {
-    "hash": "78922b149a0c",
+    "hash": "1069f1d97518",
     "reads": [
       "tsconfig.json"
     ],
@@ -8077,7 +8077,7 @@
     "tracked": true
   },
   "src/generic-ui/unasked.test.ts": {
-    "hash": "2ec496fe3ea8",
+    "hash": "3dd58dd52cc3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8215,6 +8215,23 @@
   "src/generic-ui/values.test.ts": {
     "hash": "9f8df7b6458c",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/generic-ui/watch.test.ts": {
+    "hash": "26e70faeb7c8",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/generic-ui/fixtures/files.json",
+      "src/generic-ui/fixtures/files.txt",
+      "src/generic-ui/fixtures/filesystem.json",
+      "src/generic-ui/fixtures/filesystem.txt",
+      "src/generic-ui/fixtures/post.json",
+      "src/generic-ui/fixtures/post.txt",
       "tsconfig.json"
     ],
     "tracked": true

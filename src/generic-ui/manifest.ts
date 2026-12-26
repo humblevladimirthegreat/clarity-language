@@ -28,8 +28,11 @@ export type ActBinding = { class: ActionClass; role: "d" | "b" };
  */
 export type LinesBinding = { kinds: Readonly<Record<string, ResourceKind>>; under?: string };
 
-/** One function's binding: the protocol, its tool, its parameters by name, and on a query what its values are. */
-export type FunctionBinding = { protocol: string; tool: string; params: Readonly<Record<string, ParamBinding>>; returns?: WrittenAs; lines?: LinesBinding };
+/**
+ * One function's binding: the protocol, its tool, its parameters by name, and on a query what its values are. `repeat`:
+ * making a call twice does no more than making it once.
+ */
+export type FunctionBinding = { protocol: string; tool: string; params: Readonly<Record<string, ParamBinding>>; returns?: WrittenAs; lines?: LinesBinding; repeat?: true };
 
 /** The sidecar file: the application's name word, and one binding per name of the manifest's labels. */
 export type BindingFile = { application: string; functions: Readonly<Record<string, FunctionBinding>> };
@@ -68,6 +71,7 @@ function shapeProblems(name: string, b: unknown): string[] {
     if (!isObject(p) || !SLOTS.has(p["from"]) || !WRITTEN.has(p["as"])) out.push(`${name}: the parameter ${param} gives from (z, d, b or place) and as (handle, string or number)`);
     else if (p["resource"] !== undefined && !RESOURCES.has(p["resource"])) out.push(`${name}: the parameter ${param}'s resource is file, folder or command`);
     else if (p["act"] !== undefined && !isAct(p["act"])) out.push(`${name}: the parameter ${param}'s act gives a class (${[...CLASSES].join(", ")}) and a role (d or b)`);
+  if (b["repeat"] !== undefined && b["repeat"] !== true) out.push(`${name}: repeat is true, or is left out`);
   const { lines } = b;
   if (lines === undefined) return out;
   if (!isObject(lines) || !isObject(lines["kinds"]) || !Object.values(lines["kinds"]).every((k) => RESOURCES.has(k))) out.push(`${name}: lines gives kinds, each file, folder or command`);

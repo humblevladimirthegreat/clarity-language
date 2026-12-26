@@ -248,12 +248,19 @@ export type Session<E = string> = {
 };
 
 /**
+ * What a call came to, as whoever watches it hears it and may give it back. `values` are a query's, as its application
+ * gave them. `lost`: no answer came, so it may still have happened.
+ */
+export type CallAnswer = { ok: true; text?: string; values?: readonly unknown[] } | (Refusal & { lost?: true });
+
+/**
  * What hears of a call: `before` it is made, and once it is `answered`. The host awaits each, so that what `before`
  * writes down is there when the call is made. The call is the effect it will give, or of kind `query` when it only answers.
  */
 export type CallWatch = {
-  before: (call: Effect) => void | Promise<void>;
-  answered: (call: Effect, answer: { ok: true; text?: string } | Refusal) => void | Promise<void>;
+  /** Hears of a call before it is made. An answer it gives stands for the call: the call is not made, and `answered` hears nothing. */
+  before: (call: Effect) => void | CallAnswer | Promise<void | CallAnswer>;
+  answered: (call: Effect, answer: CallAnswer) => void | Promise<void>;
 };
 
 /**

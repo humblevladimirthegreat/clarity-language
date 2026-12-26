@@ -6,7 +6,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { ErrorCode, McpError, ResourceListChangedNotificationSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolResultSchema, ErrorCode, McpError, ResourceListChangedNotificationSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { About, Adapter, CallResult, Found, Look, RawValue, WrittenAs } from "./adapter.js";
 
@@ -48,6 +48,13 @@ const aboutOf = (resource: Resource, name: string | undefined): About => ({ labe
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 const textOf = (result: CallToolResult): string => result.content.flatMap((c) => (c.type === "text" ? [c.text] : [])).join("\n");
+
+/** The schema of a call's result, which says so when a result comes, before the SDK holds it to anything. */
+const noting = (came: () => void): typeof CallToolResultSchema =>
+  z.preprocess((result) => {
+    came();
+    return result;
+  }, CallToolResultSchema) as unknown as typeof CallToolResultSchema;
 
 /** A query's values: each text, and each link to a resource, whose URI is the value. */
 function valuesOf(result: CallToolResult, returns: WrittenAs): CallResult {
@@ -106,13 +113,18 @@ export async function connectMcp(server: McpServer, { timeout = MCP_TIMEOUT_MS }
   return {
     async call(tool, args, returns) {
       if (!tools.has(tool)) throw new Error(`the MCP server has no tool ${tool}`);
+      const open = client.transport !== undefined;
+      let answered = false;
+      const schema = noting(() => (answered = true));
       let result: CallToolResult;
       try {
-        result = (await client.callTool({ name: tool, arguments: { ...args } }, undefined, options)) as CallToolResult;
-        // fallback: whatever lost the call (a protocol error, a bad answer, a server that has stopped) is told to the person
+        result = (await client.callTool({ name: tool, arguments: { ...args } }, schema, options)) as CallToolResult;
+        // fallback: whatever ended the call (a protocol error, a bad answer, a server that has stopped) is told to the person
       } catch (error) {
         const late = error instanceof McpError && error.code === (ErrorCode.RequestTimeout as number);
-        return { ok: false, reason: late ? `no answer in ${timeout / 1000} seconds; it may still have happened` : messageOf(error) };
+        // The SDK's own errors share their codes with a server's. An error is the server's when no result came and the connection still stands.
+        const refused = !open || (error instanceof McpError && !late && !answered && client.transport !== undefined);
+        return { ok: false, reason: late ? `no answer in ${timeout / 1000} seconds; it may still have happened` : messageOf(error), ...(refused ? {} : { lost: true }) };
       }
       const text = textOf(result);
       if (result.isError) return { ok: false, reason: text || "it failed and gave no reason" };

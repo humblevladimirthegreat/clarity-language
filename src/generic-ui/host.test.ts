@@ -130,6 +130,13 @@ describe("the generic UI host: a place, and a tool run in process", () => {
     assert.equal((await run("yol vavobol oel blurahal.", session)).asked?.question.kind, "which");
     assert.deepEqual(calls, [{ where: "alazun" }]);
   });
+
+  it("may be called twice, and a function no application has may not", () => {
+    const text = "@ go.call\ntheyul zwal vavobol.\n";
+    const manifest = loadManifest(text, { application: "ovonan", functions: { go: { protocol: PURE, tool: "go", params: {} } } }, tables);
+    const host = createUiHost({ applications: [{ manifest, adapters: { [PURE]: inProcessAdapter({}) } }], tables, name: NAME });
+    assert.deepEqual(["go", "come"].map((name) => host.mayRepeat({ application: "ovonan", name })), [true, false]);
+  });
 });
 
 describe("the generic UI host: handles", () => {
