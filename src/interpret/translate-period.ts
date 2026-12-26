@@ -8,8 +8,7 @@ import { resumedDetails } from "./translate-links.js";
 import type { Ctx } from "./translate-types.js";
 import type { Head, Translator } from "./translate.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { detailNumber, wordValue } from "./value.js";
-import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
+import { isTimeRate, isTimeUnit } from "./value.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 
 /**
@@ -58,12 +57,6 @@ export function periodRows(tr: Translator, reading: Reading, ctx: Ctx, h: Head, 
   return true;
 }
 
-/** A bare unit of time (`blazurom` *day*, `blogorom` *week*; measures-and-percent.md#stock-units), which leaves no moment out. */
-export function isTimeUnit(t: Term): boolean {
-  const { roots, endings } = HOSTED_KINDS.offset.amountOn;
-  return t.kind === "thing" && !t.named && roots.includes(t.root) && endings.includes(t.values?.["ending"] as (typeof endings)[number]) && !t.details.length && !t.frames?.length;
-}
-
 /**
  * *Always* in a stretch of time or at a clock time (`held`) says nothing of the time a plain denial is about, which "may
  * be one the claim doesn't cover" (restrictors.md#always-hual), so a denial that names no such time does not clash. A
@@ -75,16 +68,6 @@ export function boundedAlways(tr: Translator, reading: Reading, ctx: Ctx, held: 
   tr.bounded.add(`apart(${same},${at}) :- not never(${same}).`);
   tr.bounded.add(`apart(${wider},${at}) :- fits(Q,${plain.text}), not never(${wider}).`);
 }
-
-/** A divider with a unit of time (`hrudol blazurom`, *once every two days*): how often, not when (number-roles.md#number-as-adverb-by-marker). */
-function isTimeRate(d: Detail): boolean {
-  const number = detailNumber(d);
-  const value = number && wordValue(number);
-  return d.kind === "adverb" && value?.kind === "scalar" && value.value < 0 && !!d.hosted && isTimeUnit(d.hosted);
-}
-
-/** Whether a claim says how often per unit of time. */
-export const howOften = (claim: Claim): boolean => claim.details.some(isTimeRate);
 
 /** A claim so many times per unit of time says nothing of the moment a plain denial is about, as {@link boundedAlways} says of *always* in a stretch; *never* still denies it. */
 export function rateRows(tr: Translator, reading: Reading, ctx: Ctx, h: Pick<Head, "text" | "claim">): void {

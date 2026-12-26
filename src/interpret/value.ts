@@ -25,9 +25,10 @@ import { type KinNumber } from "../forms/number-body.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
-import type { Detail, Term } from "./types.js";
+import type { Claim, Detail, Term } from "./types.js";
 import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
+import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
 
 export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }
@@ -422,3 +423,19 @@ export function phraseHookOf(d: Detail): "add" | "reword" | "instead" | "except"
   const column = hookColumnOfText(d.values["series"] ?? "");
   return column && PHRASE_HOOKS[column];
 }
+
+/** A bare unit of time (`blazurom` *day*, `blogorom` *week*; measures-and-percent.md#stock-units), which leaves no moment out. */
+export function isTimeUnit(t: Term): boolean {
+  const { roots, endings } = HOSTED_KINDS.offset.amountOn;
+  return t.kind === "thing" && !t.named && roots.includes(t.root) && endings.includes(t.values?.["ending"] as (typeof endings)[number]) && !t.details.length && !t.frames?.length;
+}
+
+/** A divider with a unit of time (`hrudol blazurom`, *once every two days*): how often, not when (number-roles.md#number-as-adverb-by-marker). */
+export function isTimeRate(d: Detail): boolean {
+  const number = detailNumber(d);
+  const value = number && wordValue(number);
+  return d.kind === "adverb" && value?.kind === "scalar" && value.value < 0 && !!d.hosted && isTimeUnit(d.hosted);
+}
+
+/** Whether a claim says how often per unit of time. */
+export const howOften = (claim: Claim): boolean => claim.details.some(isTimeRate);

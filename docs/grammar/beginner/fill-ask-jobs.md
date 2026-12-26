@@ -15,7 +15,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #what-kind: 1 construction home, 8 grammar row cites (src/grammar/)
-- #when: 8 grammar row cites (src/grammar/)
+- #when: 10 grammar row cites (src/grammar/)
 - #where: 12 grammar row cites (src/grammar/)
 - #whose: 1 rejection, 9 grammar row cites (src/grammar/)
 - #how: 10 grammar row cites (src/grammar/)
@@ -54,7 +54,7 @@ The blank's vowel changes the question, as it does when `zar` *who?* becomes `zu
 **Compare with:** English *What is it like?* can also ask for something to compare it with. That question is the likeness blank, `hewem blar` *like what?*, and it asks for a model to resemble. `gar` asks for a property, so its answer is an adjective.
 
 ### When? {#when}
-<!-- Agent summary: *when?* / *in what case?* = the blank `har` on `/h/`, the role that names an occasion (`yel har zahelan vowurol.`). Reply = the `/h/` word alone: a time (`hanurul`) or an occasion word (`hal` never, `hual` always, `huam` usually, `har` sometimes). Bare `har` / `war` = *sometimes* in a statement, *when?* / *in what case?* under a question. To ask when one adjective holds: `war` right before that adjective (`yel war guzemel zahelan.`). -->
+<!-- Agent summary: *when?* / *in what case?* = the blank `har` on `/h/`, the role that names an occasion (`yel har zahelan vowurol.`). Reply = the `/h/` word alone: a time (`hanurul`) or an occasion word (`hal` never, `hual` always, `huam` usually, `har` sometimes). Bare `har` / `war` = *sometimes* in a statement, *when?* / *in what case?* under a question. `har` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} time = which one? (`yel har blazurom zahelan vowurol.` on which day?). To ask when one adjective holds: `war` right before that adjective (`yel war guzemel zahelan.`). -->
 
 To ask *when?* or *in what case?*, use the blank `har`, which is on `/h/`, the role that names an occasion. The answer names the time or the case. Give it as the `/h/` word alone.
 
@@ -78,6 +78,14 @@ In the last row `har` is the question and also its answer. Under `yel` it's the 
 | Ageben | English (statement, bare) | English (under question, bare) |
 |--------|---------------------------|--------------------------------|
 | **`har`** / **`war`** | *sometimes* | *When?* / *In what case?* |
+
+To ask which day, night or other time it is, put that time right after `har`, as you do after [any restrictor](restrictors.md#time-after-restrictor):
+
+> `yel har blazurom zahelan vowurol.`
+>
+> y-question | [h-when | bl-day] | z-Ahelan | v-walk
+>
+> "On which day does Ahelan walk?"
 
 `har` asks when the event happens. To ask when one adjective holds, put `war` right before that adjective instead, the same place an [`/w/` restrictor](restrictors.md#on-the-following-adjective-w) goes.
 

@@ -241,14 +241,14 @@ With occasion words before it, `hur` means a time other than the listed ones, so
 ### A time after a restrictor {#time-after-restrictor}
 <!-- Agent summary: a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun for a time or an event right after an `/h/` restrictor = what the restrictor counts over; its vowels and endings read as they do alone, over those times instead of over every moment. `hual blazurom` = every day, no day missed (`zazozon vowurol hual blazurom.`); `huam blazurom` = every day as a rule, exceptions possible (English *daily*); `har blazurom` = on some days, `her blazurom` = on any day you pick, `hur blazurom` = on some other day, `hal blazurom` = on no day. Any time or event: `hual blanurul` every night, `hual blerulal` every time it rains. One on each, not all through: `hual blazurom` ≠ *all day long*, and it says nothing about now, so it can be true with the plain denial, where bare `hual` cannot. Occasion words before the restrictor are still the exceptions (`zazozon vowurol herulal hual blazurom.` = every day except when it rains). Command + `hual blazurom` = a standing order for each day (`yol vowurol hual blazurom.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time-after-restrictor | rows bad4bc226fe2 | prose 8b632c217da3 | confirmed by agent 2026-12-26, prose unchanged
+stamp: #time-after-restrictor | rows ae31b103d805 | prose b332df1de7ad | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
 row restrictor.period | placement | allowed
   template: [word] restrictor:(h reading restrictor) time:(b bl)
   solve: fn Translator.body | [alwaysEach] always(M) :- on(Id). [alwaysEachClash] clash(never(T)) :- never(T), always(M), on(Id). [alwaysEachClash] clash(never(E)) :- never(E), always(M), on(Id). [alwaysEachFits] clash(never(P)) :- never(P), fits(P, T), always(M), on(Id). [neverEach] never(M) :- on(Id). [neverEachClash] clash(always(T)) :- always(T), never(M), on(Id). [neverEachFits] clash(always(P)) :- always(P), fits(T, P), never(M), on(Id).
-  also cites: restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor
+  also cites: restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, fill-ask-jobs.md#when
   accept: zazozon vowurol hual blazurom.
-  teach: zazozon vowurol hual blazurom. ; zazozon vowurol huam blazurom. ; zazozon vowurol herulal hual blazurom.
+  teach: zazozon vowurol hual blazurom. ; zazozon vowurol huam blazurom. ; zazozon vowurol herulal hual blazurom. ; yel har blazurom zahelan vowurol.
 -->
 
 Bare `hual` covers every moment, and most habits don't. *Azozon walks every day* needs one walk in each day. To say that, put the time right after the restrictor, as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. The time is what the restrictor counts over, so `hual blazurom` is *always, counting by days*:
@@ -259,7 +259,7 @@ Bare `hual` covers every moment, and most habits don't. *Azozon walks every day*
 >
 > "Azozon walks every day."
 
-The closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on `hual` leaves no room for exceptions here either: each day has a walk in it, and one day without a walk makes the sentence false. English *daily* is usually looser than that. When a day may be missed now and then, use open `huam`:
+The closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on `hual` leaves no room for exceptions here either: each day has a walk in it, and one day without a walk makes the sentence false. Two walks the next day don't make up for it. English *daily* is usually looser than that. When a day may be missed now and then, use open `huam`:
 
 > `zazozon vowurol huam blazurom.`
 >

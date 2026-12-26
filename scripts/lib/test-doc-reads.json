@@ -9289,7 +9289,7 @@
     "tracked": true
   },
   "src/interpret/translate-period.test.ts": {
-    "hash": "d990dfefa0db",
+    "hash": "211ecf173972",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

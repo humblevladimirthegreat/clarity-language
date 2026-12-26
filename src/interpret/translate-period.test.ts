@@ -91,4 +91,16 @@ describe("translate: a divider with a unit of time (number-roles.md#number-as-ad
     assert.equal(await clashed("zazozon vowurol hrubal bleyel. zazozon vowurol vul."), true);
     await check("zazozon vowurol hragel hrubal bleyel.", { "zazozon vowurol hragel.": "yes" });
   });
+
+  it("a count left out is one", async () => {
+    await check("zazozon vowurol hrubal blazurom.", { "zazozon vowurol hrabal hrubal blazurom.": "yes", "zazozon vowurol hrabam hrubal blazurom.": "unknown" });
+    await check("zazozon vowurol hrabal hrubal blazurom.", { "zazozon vowurol hrubal blazurom.": "yes" });
+    await check("zazozon vowurol hragel hrubal blazurom.", { "zazozon vowurol hrubal blazurom.": "unknown" });
+    await check("zazozon hrabal hrubal blazurom vowurol vul.", { "zazozon vowurol hrubal blazurom.": "no" });
+  });
+
+  it("an average is not a promise about each day", async () => {
+    await check("zazozon vowurol hrubal blazurom.", { "zazozon vowurol hual blazurom.": "unknown" });
+    await check("zazozon vowurol hual blazurom grodol.", { "zazozon vowurol hrudol blazurom.": "unknown", "zazozon vowurol hual blazurom.": "unknown" });
+  });
 });

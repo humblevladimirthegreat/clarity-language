@@ -341,6 +341,7 @@ export const grammar = {
         { anchor: "restrictors.md#time-after-restrictor", quote: "It says nothing about right now either, so *Azozon walks every day* and *Azozon isn't walking* can both be true:" },
         { anchor: "restrictors.md#time-after-restrictor", quote: "With bare `hual` in the first sentence, the two couldn't both be true, since *always* covers right now too." },
         { anchor: "restrictors.md#time-after-restrictor", quote: "In a command, `yol vowurol hual blazurom.` (*walk every day*) is a standing order for each day." },
+        { anchor: "fill-ask-jobs.md#when", quote: "To ask which day, night or other time it is, put that time right after `har`, as you do after [any restrictor](restrictors.md#time-after-restrictor):" },
       ],
       agentText: [
         { anchor: "restrictors.md#time-after-restrictor", says: "a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun for a time or an event right after an `/h/` restrictor = what the restrictor counts over; its vowels and endings read as they do alone, over those times instead of over every moment.", name: "period-1" },
@@ -349,6 +350,7 @@ export const grammar = {
         { anchor: "restrictors.md#time-after-restrictor", says: "One on each, not all through: `hual blazurom` ≠ *all day long*, and it says nothing about now, so it can be true with the plain denial, where bare `hual` cannot.", name: "period-4" },
         { anchor: "restrictors.md#time-after-restrictor", says: "Occasion words before the restrictor are still the exceptions (`zazozon vowurol herulal hual blazurom.` = every day except when it rains).", name: "period-5" },
         { anchor: "restrictors.md#time-after-restrictor", says: "Command + `hual blazurom` = a standing order for each day (`yol vowurol hual blazurom.`).", name: "period-6" },
+        { anchor: "fill-ask-jobs.md#when", says: "`har` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} time = which one? (`yel har blazurom zahelan vowurol.` on which day?).", name: "period-asked" },
       ],
       accept: [
         { text: "zazozon vowurol hual blazurom.", teach: true },
@@ -360,7 +362,7 @@ export const grammar = {
         "zazozon vowurol hal blolerom grobal.",
         { text: "zazozon vowurol herulal hual blazurom.", teach: true },
         "zazozon vowurol hual blahelom blavelum blal.",
-        "yel har blazurom zahelan vowurol.",
+        { text: "yel har blazurom zahelan vowurol.", teach: true },
         "yol vowurol hual blazurom.",
       ],
       reject: [],

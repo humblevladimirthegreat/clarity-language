@@ -11,7 +11,7 @@ import { type SolveOptions, type SolveSwitch, type Context, type Answer, openRea
 import { unnamedMember } from "./steps.js";
 import { claimTerms, detailRange, elsewhere, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { inRange } from "./value.js";
-import { howOften } from "./translate-period.js";
+import { howOften } from "./value.js";
 import { type Translation, type LeftOut, type TermSource, leftWhole, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
