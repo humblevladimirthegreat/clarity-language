@@ -202262,5 +202262,567 @@
       "id": "hygiene-refill-2026-12-25",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T19:31:58.834Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-files",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10141,
+    "subject": {
+      "id": "plan-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:00.306Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:32:00.286Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "taken-up"
+    },
+    "seq": 10142,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:00.332Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:32:00.286Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "taken-up"
+    },
+    "seq": 10143,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:01.146Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10144,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:01.189Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "run-started"
+    },
+    "seq": 10145,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:44.780Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-25",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10146,
+    "subject": {
+      "id": "hygiene-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:49.077Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:32:49.063Z",
+      "id": "hygiene-split-translate-read",
+      "kind": "taken-up"
+    },
+    "seq": 10147,
+    "subject": {
+      "id": "hygiene-split-translate-read",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:49.786Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-translate-read",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10148,
+    "subject": {
+      "id": "hygiene-split-translate-read",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:32:49.819Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-translate-read",
+      "kind": "run-started"
+    },
+    "seq": 10149,
+    "subject": {
+      "id": "hygiene-split-translate-read",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:34:00.586Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map: two docs-only clusters, S (stories from 9 ideas, one batch of probes) and C (idea files removed), in one context",
+      "to": 1
+    },
+    "seq": 10150,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:49:18.073Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "phase-started",
+      "session": "96893ef2-d4f0-40cb-ae15-8cadc48f27e0"
+    },
+    "seq": 10151,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:49:20.125Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.2
+      },
+      "finished": "1",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "cells": {
+          "opus/process": 5.2
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.2
+      }
+    },
+    "seq": 10152,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:49:20.326Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "finishing"
+    },
+    "seq": 10153,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:49:20.409Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:49:20.395Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "step-begun",
+      "main": "0fed7a19567f3660bc0dcf344ff18458c7855e84",
+      "step": "audit",
+      "tip": "2262d836ea1afa9b435d47d91f847f53bec08758"
+    },
+    "seq": 10154,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:51:46.056Z",
+    "by": "auditor",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "priority-staged",
+      "story": "rulings-lists-before-instead",
+      "value": 19
+    },
+    "seq": 10155,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:51:48.042Z",
+    "by": "auditor",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "priority-staged",
+      "story": "build-jobs-seed-by-field",
+      "value": 20
+    },
+    "seq": 10156,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:51:56.140Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "session-added",
+      "session": "e24792e0-7cc0-4acb-a409-6913b870c592"
+    },
+    "seq": 10157,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:51:58.704Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "cells": {
+          "opus/process": 1.37
+        },
+        "shared": true,
+        "step": "audit",
+        "usd": 1.37
+      }
+    },
+    "seq": 10158,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:51:58.747Z",
+    "by": "runner",
+    "command": {
+      "auto": 4,
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "refill-recorded",
+      "written": 6
+    },
+    "seq": 10159,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:51:58.799Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:51:58.781Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "step-begun",
+      "main": "0fed7a19567f3660bc0dcf344ff18458c7855e84",
+      "step": "retro",
+      "tip": "80d83d96bca4492bea3d19e0704c890dc91ce1aa"
+    },
+    "seq": 10160,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:46.809Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "cells": {
+          "opus/process": 1.48
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.48
+      }
+    },
+    "seq": 10161,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:46.854Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:54:46.837Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "step-begun",
+      "main": "0fed7a19567f3660bc0dcf344ff18458c7855e84",
+      "step": "rebase",
+      "tip": "2eb42dc5527065da1ac1c696986a9004355409ad"
+    },
+    "seq": 10162,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:46.979Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:54:46.953Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "step-begun",
+      "main": "0fed7a19567f3660bc0dcf344ff18458c7855e84",
+      "step": "rebase",
+      "tip": "2f589cac180c82c0b2fb75918c5fdd201942fd8e"
+    },
+    "seq": 10163,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:50.200Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10164,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:50.273Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:54:50.253Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "step-begun",
+      "main": "0fed7a19567f3660bc0dcf344ff18458c7855e84",
+      "step": "merge",
+      "tip": "d0d3adee40ab0570c3b258bc56d2ae3e5fa2d851"
+    },
+    "seq": 10165,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:50.478Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:54:50.456Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "step-begun",
+      "main": "e243b33e29d649ede42be3151f5237ae461c5842",
+      "step": "fold",
+      "tip": "d0d3adee40ab0570c3b258bc56d2ae3e5fa2d851"
+    },
+    "seq": 10166,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:51.013Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T19:54:50.987Z",
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "step-begun",
+      "main": "e243b33e29d649ede42be3151f5237ae461c5842",
+      "step": "cleanup",
+      "tip": "d0d3adee40ab0570c3b258bc56d2ae3e5fa2d851"
+    },
+    "seq": 10167,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T19:54:51.518Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 16,
+        "lines": {
+          "backlog": {
+            "added": 817,
+            "moved": 0,
+            "removed": 165
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 817,
+        "lines_modified": 1,
+        "lines_removed": 165
+      },
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "done"
+    },
+    "seq": 10168,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-25",
+      "kind": "story"
+    }
   }
 ]
