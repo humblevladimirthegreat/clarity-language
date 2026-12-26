@@ -197964,5 +197964,388 @@
       "id": "full-check-drill",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T14:37:30.866Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "phase-started",
+      "session": "bca4bbef-8a86-4ff7-97b1-b2f5f34aec93"
+    },
+    "seq": 9946,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:37:38.263Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.74
+      },
+      "finished": "2",
+      "id": "grammar-exceptions-audit",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 5.74
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.74
+      }
+    },
+    "seq": 9947,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:37:39.458Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-26T14:37:39.438Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 72,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 9948,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T14:37:40.444Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:37:40.430Z",
+      "id": "argument-sakes-endings",
+      "kind": "taken-up"
+    },
+    "seq": 9949,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:37:42.875Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-sakes-endings",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9950,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:37:44.688Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 9951,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:37:44.716Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-sakes-endings",
+      "kind": "run-started"
+    },
+    "seq": 9952,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:58:03.011Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-sakes-endings",
+      "kind": "phase-started",
+      "session": "3b0a4978-5cb8-40c9-b9f9-cce3ae3891dc"
+    },
+    "seq": 9953,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:58:04.550Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.19
+      },
+      "finished": "1",
+      "id": "argument-sakes-endings",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 4.19
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.19
+      }
+    },
+    "seq": 9954,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:58:04.796Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-sakes-endings",
+      "kind": "finishing"
+    },
+    "seq": 9955,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:58:04.842Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:58:04.826Z",
+      "id": "argument-sakes-endings",
+      "kind": "step-begun",
+      "main": "617b215e78e285d4fcb74b99affb7ebb0f5193ba",
+      "step": "retro",
+      "tip": "a001db545e703f86a968b7f42020688b89d5c455"
+    },
+    "seq": 9956,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:59:30.452Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-sakes-endings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 0.87
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.87
+      }
+    },
+    "seq": 9957,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:59:30.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:59:30.473Z",
+      "id": "argument-sakes-endings",
+      "kind": "step-begun",
+      "main": "617b215e78e285d4fcb74b99affb7ebb0f5193ba",
+      "step": "rebase",
+      "tip": "5b50152ede5235e4c91f71b3573666da3ac0daec"
+    },
+    "seq": 9958,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:59:30.669Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:59:30.655Z",
+      "id": "argument-sakes-endings",
+      "kind": "step-begun",
+      "main": "617b215e78e285d4fcb74b99affb7ebb0f5193ba",
+      "step": "merge",
+      "tip": "a7274487da56c99947b273575fdca52e1167ebc8"
+    },
+    "seq": 9959,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:59:30.851Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:59:30.834Z",
+      "id": "argument-sakes-endings",
+      "kind": "step-begun",
+      "main": "11788d4794430af510fdde265d0ac06688b578f6",
+      "step": "fold",
+      "tip": "a7274487da56c99947b273575fdca52e1167ebc8"
+    },
+    "seq": 9960,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:59:31.371Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:59:31.357Z",
+      "id": "argument-sakes-endings",
+      "kind": "step-begun",
+      "main": "11788d4794430af510fdde265d0ac06688b578f6",
+      "step": "cleanup",
+      "tip": "a7274487da56c99947b273575fdca52e1167ebc8"
+    },
+    "seq": 9961,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:59:31.754Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 27,
+        "lines": {
+          "backlog": {
+            "added": 120,
+            "moved": 0,
+            "removed": 263
+          },
+          "code": {
+            "added": 422,
+            "moved": 0,
+            "removed": 29
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 33,
+            "moved": 0,
+            "removed": 2
+          },
+          "meta": {
+            "added": 35,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 27,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 202,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 839,
+        "lines_modified": 42,
+        "lines_removed": 305
+      },
+      "id": "argument-sakes-endings",
+      "kind": "done"
+    },
+    "seq": 9962,
+    "subject": {
+      "id": "argument-sakes-endings",
+      "kind": "story"
+    }
   }
 ]
