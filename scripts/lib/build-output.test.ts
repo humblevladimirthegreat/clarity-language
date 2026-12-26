@@ -126,6 +126,22 @@ describe("test failures", () => {
     );
   });
 
+  it("names a shard that ended before its totals beside another shard's failing tests", () => {
+    const out = `${TEST_OUT}✗ shard 1/2: 0/2 passed (1.0s)\n✔ passes (1ms)\nFATAL ERROR: heap out of memory\n✗ shard 2/2: ?/? passed (9.0s)\n  rerun its files: npm test -- src/a.test.ts src/b.test.ts\n`;
+    const lines = testFailureLines(out, ROOT);
+    assert.deepEqual(lines.slice(0, 4), [
+      "✗ shard 2/2: ?/? passed (9.0s)",
+      "  FATAL ERROR: heap out of memory; its failing tests are not listed",
+      "  rerun its files: npm test -- src/a.test.ts src/b.test.ts",
+      "✖ fails deep",
+    ]);
+    assert.equal(
+      testFailureClose(out, 2, "test-last.log", ROOT),
+      "2 failing tests in scripts/lib/demo.test.ts; each is listed above, but shard 2/2 ended before its totals and may hold more: rerun the files above (full output: test-last.log)",
+    );
+    assert.ok(jobFooter("test", out, LOG, 3).includes("  FATAL ERROR: heap out of memory; its failing tests are not listed"), "a capped build footer keeps it");
+  });
+
   it("reruns the file that declares the test, not a helper that asserted", () => {
     const out = [
       "✖ failing tests:",

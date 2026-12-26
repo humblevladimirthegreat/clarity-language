@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { TMP_ROOT } from "../../src/tmp-paths.ts";
+import { crashedShards } from "./test-shard-line.ts";
 
 /** Set on every job `verify` starts, so a paid command (scripts/fresh-reader.ts) can refuse to run under it. */
 export const VERIFY_JOB_ENV = "VERIFY_JOB";
@@ -65,10 +66,11 @@ export function jobKeys(job: JobResult): ErrorKey[] {
 export function jobKeysUnder(rawJob: JobResult, root: string): ErrorKey[] {
   if (rawJob.ok) return [];
   const job = { ...rawJob, lines: rawJob.lines.map((line) => maskRoot(line, root)) };
-  const keys = job.label === "test" ? testKeys(job.lines) : lintKeys(job.label, job.lines);
+  const keys = job.label === "test" ? [...crashKeys(job.lines), ...testKeys(job.lines)] : lintKeys(job.label, job.lines);
   if (keys.length) return [...new Set(keys)];
   // A failed test job whose own lines name no test: the failing-tests block is in the log scripts/test.mjs writes.
-  const logged = job.label === "test" ? testKeys(testLogLines(root)) : [];
+  const log = job.label === "test" ? testLogLines(root) : [];
+  const logged = [...crashKeys(log), ...testKeys(log)];
   if (logged.length) return [...new Set(logged)];
   const last = [...job.lines].reverse().find((l) => l.trim() && !NOISE.some((re) => re.test(l)));
   return [`${job.label} | (failed) | ${last ? digitsToN(last.trim()) : "no output"}`];
@@ -82,6 +84,11 @@ function testLogLines(root: string): string[] {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return [];
   }
+}
+
+/** A key for each shard that ended before its totals: node's fatal error, else its status line. The tests it ran say nothing of why. */
+function crashKeys(lines: readonly string[]): ErrorKey[] {
+  return crashedShards(lines).map(({ fatal, status }) => `test | (failed) | ${digitsToN(fatal ?? status.replace(/ \([^()]*\)$/, ""))}`);
 }
 
 function testKeys(lines: readonly string[]): ErrorKey[] {

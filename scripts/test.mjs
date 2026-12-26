@@ -37,7 +37,7 @@ import { holdHeavyLock, holdTestSlot } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
-import { namesReporter, shardLine } from "./lib/test-shard-line.ts";
+import { crashFilesLine, namesReporter, shardLine } from "./lib/test-shard-line.ts";
 import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
 import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } from "./lib/test-cache.ts";
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
@@ -68,7 +68,7 @@ const cli = defineCli({
     "A full run refuses a flag that changes how its processes are planned (--test-isolation, its older name\n" +
     "--experimental-test-isolation, and --test-concurrency), given here, after the second separator or in\n" +
     "NODE_OPTIONS: a full run with --test-isolation=process crashed the machine. A run of named FILEs may use them.\n\n" +
-    "On failure, stdout ends with a footer: each failing test's file:line, name and assertion (the fix and the rule's\n" +
+    "On failure, stdout ends with a footer: each shard that crashed, with its files, then each failing test's file:line, name and assertion (the fix and the rule's\n" +
     "docs/meta/ anchor where the test states them), and the command that reruns its file. Read it instead of rerunning.\n" +
     "Full output: tmp/logs/test-last.log, and the last failed run's, which a run that passes leaves, tmp/logs/test-last-failed.log; BUILD_VERBOSE=1 prints every shard's full output.\n" +
     "A bare `tsx --test` or `node --test` is refused by a hook when its output reaches the transcript (a failed\n" +
@@ -320,8 +320,11 @@ function runShard(index) {
       if (record) recordProcesses(index, code === 0);
       if (verbose || reporter || (raw && code !== 0)) process.stdout.write(out);
       const status = shardLine({ index, shards, code, out, wall, load, reporter });
+      const crash = crashFilesLine(status, shardFiles);
       console.log(status);
-      resolve({ code, out: `${out}${status}\n` });
+      // In the default report the footer prints it.
+      if (crash && (verbose || raw)) console.log(crash);
+      resolve({ code, out: `${out}${status}\n${crash ? `${crash}\n` : ""}` });
     });
   });
 }

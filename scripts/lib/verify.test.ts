@@ -243,6 +243,15 @@ describe("checkout-free keys", () => {
     assert.ok(!keysUnder("/home/a/repo").join("\n").includes("/home/a/repo"));
   });
 
+  it("keys a shard that ended before its totals by its fatal error, never by a test that passed", () => {
+    const crash = ["✔ replaces the heading (1ms)", "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory", " 1: 0x8ffeac  [/usr/local/bin/node]", "✗ shard 1/2: ?/? passed (11.4s, 2.0s loading)", "  rerun its files: npm test -- a.test.ts"];
+    const key = "test | (failed) | FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory";
+    const keys = (lines: string[]) => jobKeys({ label: "test", ok: false, lines });
+    assert.deepEqual(keys(crash), [key]);
+    assert.deepEqual(keys([...crash, "✖ failing tests:", "✖ cuts the cluster (1.2ms)", "✗ shard 2/2: 0/1 passed (1.0s)"]), [key, "test | cuts the cluster"], "beside another shard's failure");
+    assert.deepEqual(keys(["✔ replaces the heading (1ms)", "✗ shard 1/2: ?/? passed (11.4s, 2.0s loading)"]), ["test | (failed) | ✗ shard N/N: ?/? passed"], "no fatal error: a kill");
+  });
+
   it("keys a failed test job that names no test from the failing-tests block of test-last.log, else from its last line", () => {
     const root = mkdtempSync(join(tmpdir(), "verify-keys-"));
     try {

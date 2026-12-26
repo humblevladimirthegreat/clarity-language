@@ -5,6 +5,7 @@
  */
 import { relative } from "node:path";
 
+import { crashedShards } from "./test-shard-line.ts";
 import { issueLines, stripAnsi } from "./verify.ts";
 
 export const ISSUE_LIMIT = 30;
@@ -185,23 +186,29 @@ export function firstFailureLines(keys: readonly string[], shown: number, assert
   return keys.indexOf(withText) < shown ? [] : ["first test failure with an error text:", ...keysWithAssertions([withText], assertions)];
 }
 
-/** One block per failing test: `✖ name`, its location, the assertion, and the command that reruns its file. */
+/**
+ * One block per shard that ended before its totals, whose failures no list names (first, so a capped footer keeps it), then
+ * one per failing test: `✖ name`, its location, the assertion, and the command that reruns its file.
+ */
 export function testFailureLines(output: string, root = process.cwd()): string[] {
   const failures = parseTestFailures(output, root);
-  if (!failures.length) return lastLines(stripAnsi(output).split("\n"), 15);
-  return failures.flatMap((f) => [
+  const lines = stripAnsi(output).split("\n");
+  const crashed = crashedShards(lines).flatMap((c) => [c.status, `  ${c.fatal ?? "it ended before its totals"}; its failing tests are not listed`, ...(c.rerun ? [`  ${c.rerun}`] : [])]);
+  if (!failures.length) return [...crashed, ...lastLines(lines, 15)];
+  return [...crashed, ...failures.flatMap((f) => [
     `✖ ${f.name}`,
     `  ${f.location}`,
     ...f.message.map((l) => `  ${l}`),
     ...(f.more ? [`  … ${f.more} more lines in the full output`] : []),
     `  rerun: npm test -- ${f.testFile}`,
-  ]);
+  ])];
 }
 
 /**
  * `npm test`'s last line after its failure blocks: how many tests failed in which files, so a `tail` that cuts the
- * first blocks still shows the count. With no failure parsed, the number of failed shards, after a line that reruns
- * their files (`shardFiles`) when there are any, so the count stays last.
+ * first blocks still shows the count, and which shards ended before their totals, so the count leaves out theirs. With no
+ * failure parsed, the number of failed shards, after a line that reruns their files (`shardFiles`) when there are any, so
+ * the count stays last.
  */
 export function testFailureClose(output: string, failedShards: number, log: string, root = process.cwd(), shardFiles: readonly string[] = []): string {
   const failures = parseTestFailures(output, root);
@@ -211,7 +218,9 @@ export function testFailureClose(output: string, failedShards: number, log: stri
   }
   const files = [...new Set(failures.map((f) => f.testFile))];
   const tests = `${failures.length} failing test${failures.length === 1 ? "" : "s"}`;
-  return `${tests} in ${files.join(", ")}; each is listed above (full output: ${log})`;
+  const crashed = crashedShards(stripAnsi(output).split("\n")).map((c) => c.shard);
+  const uncounted = crashed.length ? `, but shard${crashed.length === 1 ? "" : "s"} ${crashed.join(", ")} ended before ${crashed.length === 1 ? "its" : "their"} totals and may hold more: rerun the files above` : "";
+  return `${tests} in ${files.join(", ")}; each is listed above${uncounted} (full output: ${log})`;
 }
 
 /**

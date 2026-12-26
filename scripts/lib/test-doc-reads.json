@@ -1478,7 +1478,7 @@
     "tracked": true
   },
   "scripts/lib/build-output.test.ts": {
-    "hash": "878abc10d704",
+    "hash": "78ec6c2f5bbd",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3798,7 +3798,7 @@
     "tracked": true
   },
   "scripts/lib/test-shard-line.test.ts": {
-    "hash": "bd4dcb62e341",
+    "hash": "9b58d78cce3c",
     "reads": [
       "tsconfig.json"
     ],
@@ -4430,7 +4430,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "f97a6d9dc177",
+    "hash": "78d91098730f",
     "reads": [
       "package.json",
       "tsconfig.json"
