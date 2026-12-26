@@ -28,10 +28,13 @@ A lint does not belong here, since what it finds is most often the edit just mad
 | `no-cache-build` | [test caches](test-caches.md) | the same jobs and tests, less those a cache skips |
 | `read-records` | [test caches](test-caches.md) | the record of each test or job a change edits |
 | `round-trip-variants` | [variants](realizer.md#variants) | the doc examples' own round trip, in `npm test` |
+| `goal-slices` | [what a slice saves](knowledge-store.md#slice-measure) | one goal for each verdict, in `npm test` |
+| `word-diff` | [the differential test](form-tables.md#word-grammar) | three of the reversed choices, in `npm test` |
 
 - **`no-cache-build`** marks a failure as the cache's fault when the keys the caches held before the run would have skipped that job or test. The fix is then the key or the record, as well as what failed.
 - **`read-records`** makes each test's and each build job's record of what it reads again, and fails on a file the record in git lacks: a change to that file skips the test. A file that only the old record names is no failure, and neither is one that every key holds or that git ignores. It leaves out a test or job with no current record, which always runs, and it puts both record files back.
 - **`round-trip-variants`** passes when a stored count fell or a new trip came out right, and its note says how many did, so that a refill can lock them in. The trips behind a rise are in `tmp/logs/round-trip-variants-check.log`.
+- **`goal-slices`** and **`word-diff`** each run one test file with every case, of which `npm test` runs a few ([full check cases](testing.md#full-check-cases)).
 - **Not run is not passed.** A check that crashed, or did not get the memory it needs, is `not run`. Run it again alone with `--check NAME`.
 - **Beside other work.** Each check waits for the free memory a heavy run needs. Only the build in `no-cache-build` takes a heavy-build slot: the solver's checks run for most of an hour, and a held slot would stop every other verify.
 
