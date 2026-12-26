@@ -172,9 +172,11 @@ export const WARNINGS = [
     // The text, not its commands: a timing batch is written as a script in a heredoc.
     command: (command) => /\bTIMEFORMAT=|\bnpm test -- --memory\b/.test(command) && commandsIn(command).length > 0,
     text:
-      "timed-pairs: before and after figures need no run before the first edit: commit the change, warm the caches with one run, then run the old " +
-      "source (`git restore --source=<base> --worktree -- FILES`, restored on exit) and the new in turn in one script that also keeps each side's " +
-      "output to compare. A batch on a cold worktree is not comparable.",
+      "timed-pairs: before and after figures need no run before the first edit: commit the change, warm the caches with one run, then run pairs in " +
+      "one script that also keeps each side's output to compare. When one checkout holds both sides (a flag, a preload, an environment variable) and " +
+      "they write no file in common, start both runs of a pair at the same moment and compare user CPU pair by pair, so both meet the same load. " +
+      "Otherwise run the old source (`git restore --source=<base> --worktree -- FILES`, restored on exit) and the new in turn. With a bar to pass, " +
+      "stop a job once two pairs both stand 5 points or more off it on the same side. A batch on a cold worktree is not comparable.",
   },
   {
     id: "start-baseline",
@@ -185,7 +187,7 @@ export const WARNINGS = [
       }),
     text:
       "start-baseline: the baseline builds a snapshot, so work on while it builds: edit, commit, and run scripts, `build-job-reads`, " +
-      "`npm run typecheck`, `npm test -- FILE` and timings that compare user CPU in pairs run in turn (hold back a comparison of wall time). " +
+      "`npm run typecheck`, `npm test -- FILE` and timings that compare user CPU in pairs (hold back a comparison of wall time). " +
       "Run `npm run verify -- --wait` only when the next call is a scoped check, `engine-diff -- --diff` or the full `verify`.",
   },
   {
