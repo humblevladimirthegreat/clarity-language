@@ -226,7 +226,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "locative-relations.md#locative-relations", quote: "An adjective in the list goes right after the landmark it describes, as in [any list](/joins#right-close), and the `bl-` word after it is the list's next item:" },
-        { anchor: "locative-relations.md#locative-relations", quote: "There an adjective with two or more `bl-` words still to come takes them as a list of its own:" },
+        { anchor: "locative-relations.md#locative-relations", quote: "On the first item, an adjective with two or more `bl-` words still to come takes them as a list of its own:" },
       ],
       agentText: [
         { anchor: "locative-relations.md#locative-relations", says: "Adjective in the list = right after its landmark, and the next `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is the list's next item, never the adjective's own (`hedam bledavol gelazem blezahol bal`; same in a hook's landmark list). Two exceptions host the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} words after them: a relation word or number on `/ɡ/` (`gewem`; after a later item it leaves the list no join, so it is refused), and any `/ɡ/` on the first item with two or more `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} words up to the join (`hewem blodozel gegunum blazozon blahelan bal` = like the dog Azozon and Ahelan own).", name: "adjective-in-list" },
