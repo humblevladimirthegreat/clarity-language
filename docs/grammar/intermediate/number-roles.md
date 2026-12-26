@@ -135,7 +135,7 @@ To say *apiece* or *per person*, use `hrubal` (÷1). Put the count on the object
 >
 > "Azozon and Alazun see three cats each." (three cats per person)
 
-A unit of time goes in the same place, and then the count is for each day, week or month. The number on the divider says how many units go together, so `hrudol blazurom` counts by twos, one count for every two days:
+A unit of time goes right after the divider too, and then the count is for each day, week or month. The number on the divider says how many units go together, so `hrudol blazurom` is one count for every two days:
 
 | Ageben | English |
 |--------|---------|
@@ -154,7 +154,7 @@ When you leave the count out, it's one: `hrabal hrubal blazurom` says the same a
 
 **Compare with:** `hrubal blazurom` *once a day* is an average, and [`hual blazurom`](restrictors.md#time-after-restrictor) *every day* is a claim about each day. If Azozon walks twice today and not at all tomorrow, *once a day* is still true and *every day* is false. Use the divider for a pace, such as how much you train, and `hual` for something that can't skip a day, such as feeding the cat.
 
-*Every other day* is never `hual blazurom grodol`. A rank after the time picks out one day in some order, so that phrase is *every second day*, such as the second day of each month.
+*Every other day* is never `hual blazurom grodol`. A rank after the time picks out one day in some order, so that phrase is about each day that comes second, such as the second day of each month.
 
 With `re`{data-form=form.numberMarker.label}, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A channel, a frequency, or another code goes after a relation word, as a `/b/` code: *on* (on `/h/`) + `b_101`. After a noun, a code goes on `/ɡ/`.
 

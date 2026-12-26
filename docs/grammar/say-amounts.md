@@ -184,7 +184,7 @@ The percent word takes the same endings as other numbers: with `-m`{data-form=pa
 >
 > "Azozon walks three times an hour."
 
-With no count written, the count is one. For a longer stretch, put its number of units on the divider in place of `hrubal`, so `hrudol` (*÷2*) is once for every two:
+With no count written, the count is one. When the stretch is more than one unit long, put the number of units on the divider in place of `hrubal`. With `hrudol` (*÷2*), the count is for every two units:
 
 > `zazozon hrudol blazurom vowurol.`
 >

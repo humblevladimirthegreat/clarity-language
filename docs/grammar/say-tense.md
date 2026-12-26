@@ -349,7 +349,7 @@ English *used to walk* is a habit from an earlier time, not today's report. The 
 >
 > "Azozon always used to talk." (no claim about now)
 
-To say how often the habit came round, put the time [right after `hual`](say-amounts.md#frequency-words):
+To say how often the habit happened, put the time [right after `hual`](say-amounts.md#frequency-words):
 
 > `zazozon hual blazurom vowurol helam.`
 >
