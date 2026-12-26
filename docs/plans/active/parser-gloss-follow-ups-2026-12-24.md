@@ -63,6 +63,9 @@ none
 
 - `npm run engine-diff -- --diff` has its start record (phase 1's baseline ran with `--harness`), of the fork from `main`. No diff has run yet. Expect in it: the glosses of C1, the refusals of the range hooks before another hook (`rangeHookPair`), the new rejection ids `rangeHookPair` and `barNoItem`, `tagPlural` for `zeyelx zwanx`, and the texts whose example went from `hogugem zodozel gerulol` to `hogugem dodozel gerulol`.
 - `rangeHookPair` (`src/grammar/hooks/core.ts`) also settles an open item of `docs/backlog/follow-ups.md`: `form-guess-test`, phase 2, hooks side by side with no gloss.
+- Phase 1's full `verify` failed on one test that pinned the old `pointerNewSpecial` message (`src/parse/resolve.test.ts`). The test now holds the new message, and the scoped verify passes; no full `verify` has run since.
+- `hewethum`, `gewethum` and `gorethul` now gloss by their overlay (`h-like-th-episode`), but the reader still takes each as a plain adverb or adjective, with no `overlay:likeness` or `overlay:identity` key. Part 1 asks for the gloss alone, and no page teaches a label reach on these words.
+- `zazozon vowurol aol al blohahal.` (`aol` and `aom` before another hook) had a gloss before and is refused now with the other range hooks: a hook in the middle of a clause has no discourse reading.
 - A gloss row goes in `LINES` of `src/parse/morph-gloss.test.ts`, a refusal in the list of `src/parse/invalid-forms.test.ts`.
 - A new grammar row with no cite needs a `PLACEMENT` key in `src/grammar/render-reserved.ts`.
 - `hedam bledavol blezahol bal` is right in the gloss and the reading. A word that names a relation (`gewem`) does host the `bl-` word after it, so only a word that names none leaves `blezahol` to the list.
