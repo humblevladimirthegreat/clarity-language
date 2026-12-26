@@ -413,6 +413,13 @@ export function createUiHost(options: UiHostOptions): UiHost {
       const values = said && "kind" in said && said.kind === "host" ? [{ name }] : await roleValues(fn, v, v.resource ?? paramAt(fn, slot)?.resource);
       acts = acts.flatMap((act) => values.map((value) => ({ ...act, roles: { ...act.roles, [role]: value } })));
     }
+    // The check knows a place by its words alone, so it is asked about each: as it was said, as the one of a set that the value is, and by the value's name.
+    const place = firstPlace(claim);
+    if (place && slots.place) {
+      const own = slots.place.name === undefined ? undefined : nameTerm(slots.place.name, tables);
+      const words = new Set([place.hosted!, ...(await itemsFor(place.hosted, slots.place)).map((item) => item!), ...(own ? [own] : [])]);
+      acts = acts.flatMap((act) => [...words].map((hosted) => ({ ...act, claim: { ...act.claim, details: act.claim.details.map((d) => (d === place ? { ...d, hosted } : d)) } })));
+    }
     const named: CommandCall[][] = [];
     for (const { from, act, resource } of Object.values(fn.binding.params)) {
       const v = slots[from];

@@ -143,12 +143,14 @@ export function endOf(state: RunState): RunEnd | undefined {
     const words = wordsOf(i);
     if (why === "stopped") return { number: i + 1, words, why, after: place.get(at)! + 1 };
     const part = states.get(at)!.state.meta;
+    // A step's words have its act word too, so it is the whole sentence when it has every word of it.
+    const has = part && "words" in part ? new Set(part.words.split(" ")) : undefined;
     const reason = reasons.get(at);
     return {
       number: i + 1,
       words,
       why,
-      ...(part && "words" in part && part.words !== words ? { part: part.words } : {}),
+      ...(part && "words" in part && !words.split(" ").every((w) => has!.has(w)) ? { part: part.words } : {}),
       ...(reason ? { reason: reason.why, ...(reason.members.length ? { members: reason.members } : {}) } : {}),
     };
   });

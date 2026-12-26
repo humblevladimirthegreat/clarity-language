@@ -53,7 +53,8 @@ function valueTerms(call: CommandCall, tables: ClassifyTables): { terms: Map<Cla
   for (const [role, value] of given) {
     const word = "name" in value ? nameLeaf(role, value.name, tables) : span(role, value.payload);
     if (word === undefined) throw new Error(`the ${at(role)} name ${"name" in value ? value.name : ""} is no name word`);
-    const text = spell({ gloss: `${word} | ${verb}`, english: "" }, tables);
+    // A gloss writes the text between quotes, so one with a quote in it can't be spelled from its gloss.
+    const text = "payload" in value && value.payload.includes('"') ? undefined : spell({ gloss: `${word} | ${verb}`, english: "" }, tables);
     const term = text === undefined ? undefined : readText(text, tables)[0]?.claim.roles[role];
     if ("payload" in value) {
       if (!term || !literal(term, value.payload)) {

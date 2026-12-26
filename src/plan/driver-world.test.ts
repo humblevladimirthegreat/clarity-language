@@ -168,6 +168,14 @@ describe("a rule about a kind of thing", () => {
     assert.deepEqual([await taken(EVERY, []), await taken(EVERY, [NO_BELL])], [["wizard:bell"], []]);
     assert.deepEqual([await taken(BOTH, []), await taken(BOTH, [NO_BELL])], [["wizard:magnifier", "wizard:bell"], ["wizard:magnifier"]]);
   });
+
+  it("holds for the place an act goes to, whether the plan says *a* or *every*, and so does a rule about its name", async () => {
+    const [ROOM, ROOMS, PERSON, PERSONS] = ["yol vavobol oel blurahal.", "yol vavobol oel blual gurahal.", "yol vavobol oel blagayul.", "yol vavobol oel blual gagayul."];
+    const went = async (plan: string, rule?: string): Promise<number> => (await runIn(plan, { policy: rule === undefined ? [] : [rule] })).calls.length;
+    const [NO_ROOM, NO_PERSON, NO_ALAZUN] = ["zezuyon vavobol oel blurahal hwuvul.", "zezuyon vavobol oel blagayul hwuvul.", "zezuyon vavobol oel blalazun hwuvul."];
+    for (const plan of [ROOM, ROOMS]) assert.deepEqual([await went(plan), await went(plan, NO_ROOM), await went(plan, NO_PERSON)], [1, 0, 1], plan);
+    for (const plan of [PERSON, PERSONS]) assert.deepEqual([await went(plan), await went(plan, NO_PERSON), await went(plan, NO_ALAZUN), await went(plan, NO_ROOM)], [1, 0, 0, 1], plan);
+  });
 });
 
 describe("a lookup that waits for leave", () => {
@@ -270,6 +278,12 @@ describe("a question of the plan", () => {
     assert.deepEqual([banned.asked, burned(banned), banned.end.end], [[], [], "not-done"]);
   });
 
+  it("may have a name with a quote in it, which a ban on the act holds for and which stops no run", async () => {
+    const fake = holds(["wizard:bell", 'a 6" bell']);
+    assert.deepEqual(burned(await runIn(HELD, { fake, policy: [MAY_HOLD, "zezuyon vavulul hwuvul."] })), []);
+    assert.deepEqual(burned(await runIn(HELD, { fake, replies: ["1"] })), burned(await runIn(HELD, { fake: holds(["wizard:bell", "a > bell"]), replies: ["1"] })));
+  });
+
   it("asks for leave first in a run nobody approved, and goes to the person on *no*", async () => {
     const run = await runIn(HELD, { approve: false, policy: [], replies: ["2", "deboral.", "2"] });
     assert.deepEqual([run.asked.map((a) => a.asks), run.calls, run.end.end], [["may", "blank", "may"], [], "not-done"]);
@@ -317,6 +331,10 @@ describe("the end", () => {
     const [give, walk] = run.end.undone;
     assert.deepEqual([give!.number, give!.words, give!.why, walk!.number, walk!.why, walk!.after], [1, "dumewel vewal balazun", "refused", 2, "stopped", 1]);
     assert.ok(give!.reason, "the tool's own reason");
+    // The part is named only when it is less than the sentence.
+    assert.equal("part" in give!, false);
+    const two = await runIn("yol vehohel xan dumewel vewal balazun.", { policy: [NEVER_GIVE] });
+    assert.deepEqual(two.end.undone.map((u) => [u.number, u.part]), [[1, "dumewel vewal balazun"]]);
   });
 
   it("a step that no application takes is refused with what the rehearsal says of it", async () => {
