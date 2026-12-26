@@ -1,8 +1,10 @@
 /** The lists of an exchange as text, for `npm run argument` (docs/meta/argument-map.md#command). Browser-safe: no Node APIs. */
 import { channelLabel } from "../search/search.js";
-import type { Exchange } from "./exchange.js";
+import { endingOf, type Ending, type Exchange } from "./exchange.js";
+import { claimAt } from "./reply.js";
 import { LISTS, type ArgumentLists, type Line } from "./lists.js";
-import type { Said, Stand } from "./sides.js";
+import { sakeQuestions } from "./sakes.js";
+import type { Said, Sides, Stand } from "./sides.js";
 
 /** What the lists leave out, said each time, so that a short or an empty one is not read as *you agree on nothing*. */
 export const WHAT_THE_LISTS_HOLD = "The lists hold only claims that match.";
@@ -20,8 +22,14 @@ export function standText(s: Stand): StandText {
   };
 }
 
-/** The lines of a report: each list that holds something, the noes to whole sentences, and the turns that do not parse. */
-export function formatLists(exchange: Exchange, { lines, noes, notRead }: ArgumentLists): string[] {
+/** The claim that an open ending waits on evidence for, as its writer said it; undefined for any other ending. */
+export function waitedOn(ending: Ending, sides: Pick<Sides, "stands">): Stand | undefined {
+  return ending.name === "open" ? claimAt(sides, ending.waitsOn) : undefined;
+}
+
+/** The lines of a report: each list that holds something, the noes to whole sentences, who is asked for a sake, the turns that do not parse, and the ending. */
+export function formatLists(exchange: Exchange, lists: ArgumentLists): string[] {
+  const { lines, noes, notRead, sides } = lists;
   const { names } = exchange;
   const who = ({ by, turn }: Pick<Said, "by" | "turn">): string => `${names[by]}, turn ${turn + 1}`;
   const stand = (s: Stand): string => {
@@ -39,6 +47,13 @@ export function formatLists(exchange: Exchange, { lines, noes, notRead }: Argume
     return held.length ? [title(list), ...held.flatMap(line)] : [];
   });
   if (noes.length) out.push("No to a whole sentence: which part is meant?", ...noes.map((n) => `- ${who(n)}: ${n.text} (to ${who(n.to)}: ${n.to.text})`));
+  const questions = sakeQuestions(lists);
+  if (questions.length) out.push("What do you want it for?", ...questions.map(({ call }) => `- ${who(call)}: ${call.text}`));
   if (notRead.length) out.push("Turns that do not parse", ...notRead.map((n) => `- ${who(n)}: ${n.text} [${n.error.split("\n")[0]}]`));
+  const confirmed = (exchange.confirmed ?? []).map(({ by, ending }) => {
+    const on = waitedOn(ending, sides);
+    return `- ${names[by]}: ${ending.name}${on ? `, waiting on evidence for ${on.text} (${who(on)})` : ""}`;
+  });
+  if (confirmed.length) out.push(endingOf(exchange) ? "Ended: both confirmed it" : "Not ended: confirmed by one, or not the same", ...confirmed);
   return [...out, WHAT_THE_LISTS_HOLD];
 }

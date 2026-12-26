@@ -20,6 +20,11 @@ describe("the link of an exchange", () => {
     assert.deepEqual(await readLink(`#${link}`), exchange);
   });
 
+  it("holds the ending and who confirmed it", async () => {
+    const ended: Exchange = { ...exchange, confirmed: [{ by: 1, ending: { name: "converged" } }, { by: 0, ending: { name: "converged" } }] };
+    assert.deepEqual(await readLink(await writeLink(ended)), ended);
+  });
+
   it("holds none in a heading's id or an empty part", async () => {
     for (const hash of ["", "#", "#lists"]) assert.equal(await readLink(hash), undefined);
   });
