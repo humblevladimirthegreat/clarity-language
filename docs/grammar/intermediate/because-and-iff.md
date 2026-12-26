@@ -31,7 +31,7 @@ Sections named by data:
 - #because-and-iff: 1 grammar row cite (src/grammar/)
 - #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 41 grammar row cites (src/grammar/)
 - #unless-and-even-if: 9 grammar row cites (src/grammar/)
-- #closed-hinges: 8 overlay rows, 1 interpreter class, 35 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #closed-hinges: 8 overlay rows, 1 interpreter class, 36 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #intermediate-english-to-ageben: 8 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 5 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)

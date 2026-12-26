@@ -272,7 +272,8 @@ row sentence.unit.adverbCoord | placement | allowed
   template: [clause] adverbs:h|th+
   reads: detail:adverb | key unit:adverb
   prefer: slot detailsBefore
-  also cites: clause.md#adverbs-h, clause.md#which-covers-which, clause.md#which-covers-which, label-reach.md#how-firmly-a-kind-holds, clause.md#stance-th, restrictors.md#again, longer-chains.md#complex-chaining, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling
+  also cites: clause.md#adverbs-h, clause.md#which-covers-which, clause.md#which-covers-which, label-reach.md#how-firmly-a-kind-holds, clause.md#stance-th, restrictors.md#again, longer-chains.md#complex-chaining, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling, list-structure.md#a-word-for-the-whole-list
+  exception to: shared.distribute
   accept: thevemem thomam zazozon vowurol.
   teach: thevemem thomam zazozon vowurol. ; zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol. ; zazozon hadurom hewem blodozel vowurol. ; zazozon godozel hual. ; zazozon hual godozel. ; zazozon godozel gul hual. ; zazozon hual godozel gul. ; thagebem zazozon vowurol. ; zazozon thagebem vowurol. ; zazozon zalazun zal hahunom vowurol.
 row sentence.adverbCoordPart.hUnitRule | placement | allowed

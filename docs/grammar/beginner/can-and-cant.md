@@ -19,7 +19,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #can-and-cant: 3 grammar row cites (src/grammar/)
-- #ability: 2 construction homes, 1 rejection, 2 interpreter classes, 2 frame keys, 20 grammar row cites (src/grammar/)
+- #ability: 2 construction homes, 1 rejection, 2 interpreter classes, 2 frame keys, 21 grammar row cites (src/grammar/)
 - #can-xa: 3 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
 - #can-t-xe-xo-xu: 5 grammar row cites (src/grammar/)
@@ -227,7 +227,8 @@ row overlay.ability.adverb | word | allowed
   its /b/: none
   reads: frame:ability | family ability | reach clause | key overlay:ability:adverb
   solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(open, T)) :- holds(T), abl(T). % trace able [fuller] holds(able(open, T)) :- holds(Q), abl(T), fits(T, Q). % trace able [program] clash(able(close, T)) :- holds(able(open, T)), holds(able(close, T)). [program] clash(able(close, T)) :- holds(able(back, T)), holds(able(close, T)). [program] clash(able(close, T)) :- holds(able(front, T)), holds(able(close, T)). [program] clash(able(front, T)) :- holds(able(open, T)), holds(able(front, T)), fired(R, able(open, T)), R != able. [quality] holds(able(open, A)) :- holds(Q), asact(Q, A). % trace able [unable] unable(T) :- on(Id). [denied] unable(T) :- unable(Q), fits(Q, T). [denied] clash(able(close, T)) :- holds(T), unable(T), holds(able(close, T)). [deniedFuller] clash(able(close, T)) :- holds(Q), fits(T, Q), unable(T), holds(able(close, T)). [deniedQuality] clash(able(close, A)) :- holds(Q), asact(Q, A), unable(A), holds(able(close, A)).
-  also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
+  also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability
+  exception to: abilitySlot
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; zazozon hodaxol dodozel vowurol.
 row overlay.ability.nextDescriber | word | allowed

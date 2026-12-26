@@ -315,6 +315,8 @@ row word.reading.standInBack | word | allowed
 row word.ending.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key ending:standInBack
+  also cites: phonotactics.md#phonotactics
+  exception to: sound.wordClose
   accept: zalazun vehohel. zazozon vezuyol darth.
   teach: zalazun vehohel. zazozon vezuyol darth.
 row standInBack | word | allowed | each member of parser.STAND_IN_CONSTRUCTIONS

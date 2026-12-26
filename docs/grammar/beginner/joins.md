@@ -26,7 +26,7 @@ Page shape read by code:
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
 - #and-lists-a: 13 construction homes, 1 interpreter class, 23 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
-- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 41 grammar row cites (src/grammar/)
+- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 42 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 17 grammar row cites (src/grammar/)
 - #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 26 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
@@ -518,7 +518,8 @@ row sentence.adjectiveCoordPart.adjectiveJoinClose | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
-  also cites: joins.md#unspecified-member-r-phrase
+  also cites: joins.md#unspecified-member-r-phrase, list-structure.md#a-word-for-the-whole-list
+  exception to: shared.distribute
   accept: zazozon gamahum gezamel gal.
   teach: gamahum gul ; zodozel gonumul gelazem gal vowurol.
 row sentence.adjectiveJoinClose.JoinG | word | allowed
@@ -800,6 +801,7 @@ row stackedJoinResume | word | open | rejects stackedJoinResume
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins, more-occasions.md#unspecified-member-r, rank-joins.md#rank-single-standalone, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos, join-limits.md#constraints
+  exception to: joins.md#join-endings
   accept: yel thaer zazozon vowurol.
   reject: zazozon vowurol thaer.
 -->
@@ -953,7 +955,8 @@ row sentence.clause.midJoin | placement | allowed
   prefer: realizer clauseJoinGloss
   solve: fn clauseList | holds(then(E1, E2)) :- on(Id).
   solve: fn clauseList
-  also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, list-verbs.md#list-verbs, clause-sequence.md#clause-sequence, list-structure.md#fence-nesting, set-joins.md#named-phrase-n, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, try.md#fallback
+  also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, list-verbs.md#list-verbs, clause-sequence.md#clause-sequence, list-structure.md#fence-nesting, set-joins.md#named-phrase-n, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, try.md#fallback, joins.md#right-close, join-limits.md#allowed-joins-by-pos
+  exception to: word.reading.join, reading.namedList
   accept: zodozel gelazem xam zogozel guzemel.
   teach: zodozel gelazem xam zogozel guzemel. ; zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xel zalazun veruvol xel zahelan vezuvel. ; zazozon vowurol xel zalazun veruvol xal zahelan vezuvel. ; zazozon vehohel xan zazozor vowurol. ; zazozon vowurol xan zalazun veruvol. ; zazozon howar vowurol xen zazozor vozuyel.
 row sentence.clauseItem.standIn | placement | allowed
@@ -975,6 +978,7 @@ row clauseSingleItem | partner | closed | rejects clauseSingleItem
   decision: D-39
   advice: To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`).
   also cites: joins.md#clause-joins, joins.md#right-close, set-joins.md#set-joins-with-one-item-or-none, verb-and-stance-joins.md#vp-clause-forms
+  exception to: joins.md#standalone-phrase
   accept: zazozon vowurol xam zalazun veruvol.
   teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xam xar.
   reject: zazozon vowurol xul.

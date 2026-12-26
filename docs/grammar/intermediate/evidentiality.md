@@ -259,7 +259,8 @@ row handDepth | word | closed | rejects handDepth
   slot: th family number body(markers ro, value ..1) ; th family number body(markers ro, digits 1.., !plain)
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
-  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
+  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#grid-exceptions
+  exception to: word.reading.number
   accept: zazozon thebam throdol vowurol.
   teach: zalazun thebam throgel vudurul. ; zalazun thebal blunonal throdol vudurul. ; zalazun throdol thebam vudurul.
   reject: zazozon throbal vowurol.
@@ -513,7 +514,8 @@ row stance.channel.grounds | predicate | allowed
   prefer: slot grounds | realizer offsetGroundsOf
   predicate: hostedTerm (kept as code)
   solve: fn groundsOf
-  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, holder.md#what-the-holder-covers
+  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers
+  exception to: family holder
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel. ; zalazun vabuvul theyom blarl zazozon thugem vozumul. ; zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zalazun vabuvul theyomazozon blarl zahelan vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
@@ -644,7 +646,8 @@ row resolve.carry.channel | binding | allowed
   slot: th {overlay.evidential} ; th holder on evidential +x
   depends on: priorSentence
   reads: link | key carry:channel
-  also cites: evidentiality.md#deduction
+  also cites: evidentiality.md#deduction, evidentiality.md#carry-forward
+  exception to: force.and
   accept: zazozon thebam vowurol. xalazun zalen vehohel.
   teach: zazozon thebam vowurol. xalazun zalen vehohel. ; zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol. ; zalazun thebam vudurul. zalazun thonumum veruvol. ; zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yal zalazun vezuvel. ; zalazun thebam vudurul. yal yel zar vegemal. ; zalazun thebam vudurul. xavedam zalazun vezuvel.
 row directiveChannel | predicate | closed | rejects directiveChannel

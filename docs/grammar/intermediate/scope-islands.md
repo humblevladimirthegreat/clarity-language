@@ -78,6 +78,7 @@ row islandOneSlot | placement | allowed | rejects islandOneSlot
   reject: zazozon { hogugem dodozel vayebel }.
 row islandPerClause | predicate | allowed | rejects islandPerClause
   predicate: clauseHasOneIsland (kept as code)
+  exception to: sentence.unit.islandUnit
   accept: zazozon { hogugem dodozel } vayebel.
   teach: zazozon { hogugem dodozel } vayebel.
   reject: { hogugem zazozon } { hogugem dodozel } vayebel.

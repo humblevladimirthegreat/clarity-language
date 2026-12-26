@@ -22,7 +22,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 28 grammar row cites (src/grammar/)
+- #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 31 grammar row cites (src/grammar/)
 - #number-ranges: 21 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- ranges.md
@@ -42,19 +42,22 @@ row hookJob.span | word | allowed
   slot: hook vowels backFront|closeFront|closeOpen|closeBack|openBack job span
   reads: detail:range | key hookJob:span
   prefer: slot afterFirstPhrase | realizer liftRanges
-  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, open-ranges.md#rays, open-ranges.md#named-ranges
+  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, open-ranges.md#rays, open-ranges.md#named-ranges, ranges.md#ranges
+  exception to: ranges.md#ranges
   accept: zodozel gelazem oel zogozel vowurol.
   teach: zazozon oel zahelan vowurol. ; zazozon uel zahelan vowurol. ; zazozon ual zahelan vowurol. ; zazozon al blurahal g_3 oel g_5 vowurol. ; zodozel gragel oel grazal vowurol. ; zazozon oem zahelan vowurol. ; zrazal oem zrawal ; zazozon oel zahelan vehohel. ; zalazun varal bazozon oel bahelan. ; zazozon dogozelx grazal oel grawal vayebel. ; z+13 oen z+19
 row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTIONS
   slot: {parser.RANGE_MEMBER_CONSTRUCTIONS} job span
   reads: detail:range | key word:rangeMember
-  also cites: ranges.md#ranges, ranges.md#ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges
+  also cites: ranges.md#ranges, ranges.md#ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges, ranges.md#ranges
+  exception to: knowing.md#ending-traits
   accept: zazozon {member} zahelan vezuvel.
   teach: zazozon uor zahelan vezuvel. ; yel zazozon oer zahelan varuyol. ; yel zazozon aor zahelan varuyol. ; zazozon dogozelx gragel oer grazal vayebel. ; yel dogozelx gragel oer grazal zazozon vayebel. yal ragel.
 row hookJob.fromTo | word | allowed
   slot: hook job extraNoun
   reads: detail:range | key reading:fromTo
-  also cites: ranges.md#ranges, ranges.md#number-ranges
+  also cites: ranges.md#ranges, ranges.md#number-ranges, ranges.md#ranges
+  exception to: hookJob.span
   accept: zazozon vowurol ul blohahal oel blohowel.
   teach: zazozon ul bl_9 oel bl_17 vowurol. ; zazozon ul blurahal g_3 oel blurahal g_5 vowurol.
 -->

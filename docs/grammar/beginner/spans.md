@@ -400,6 +400,7 @@ row reserved.spanSlot | word | open | rejects spanSlot
   slot: z|d|b|v span ( ; th span [|<
   note: An aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`), or a cite, opaque or mention under `/th/` (`th[…]`): an aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word.
   advice: Put an aside under `/th/`, `/ɡ/`, `/w/` or `/h/`, and a quoted or foreign phrase in a role slot, an aside or a `/y/` interjection.
+  exception to: spanSlot.cite
   reject: zazozon d(zalazun vezuvel) vayebel.
 row reserved.spanSlotTopicAside | word | open | rejects spanSlot
   slot: x span (

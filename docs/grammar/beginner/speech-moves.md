@@ -107,7 +107,8 @@ row sentence.turnWord.Vocative | placement | allowed
 row token.yVocative | word | allowed
   slot: y -n
   reads: frame:call | key edge:vocative
-  also cites: speech-moves.md#vocative
+  also cites: speech-moves.md#vocative, proper-names.md#proper-name--n
+  exception to: word.ending.named
   accept: yalazun.
   teach: yalazun.
 row sentence.turnWord.adjectivePackage | placement | allowed

@@ -35,7 +35,7 @@ Page shape read by code:
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
 - #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 41 grammar row cites (src/grammar/)
-- #stance-joins: 3 construction homes, 31 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #stance-joins: 3 construction homes, 32 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #stance-join-before-barl: 1 construction home, 3 grammar row cites (src/grammar/)
 - #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 32 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #stance-join-reach: 8 pair-table rules, 2 grammar row cites (src/grammar/)
@@ -394,13 +394,14 @@ Only one join fits there, and only when the last stance word before it is a hing
 
 #### Standalone stance joins {#standalone-stance-joins}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #standalone-stance-joins | rows 7e7c63129fbf | prose 50f1029cb2d1 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #standalone-stance-joins | rows 052ac1e91407 | prose 50f1029cb2d1 | confirmed by agent 2026-12-26, prose unchanged
 rows: 11 (src/grammar/joins/verbs.ts)
 form u / a / o / ao / ua / uo / e / ae / oe / ue | set parser.JOIN_SERIES
 row sentence.adverbCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
-  also cites: verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos
+  exception to: stackedJoinResume
   accept: zazozon vowurol thul.
   teach: zazozon vowurol thul. ; zazozon vowurol thal. ; zazozon vowurol thual. ; zazozon vowurol thum.
 row joinSeries.not.standalone | word | allowed
@@ -554,7 +555,8 @@ row sentence.adverbCoordPart.adverbJoinClose | placement | allowed
   at: listLast
   reads: structure | key wordFamily:joinMarker
   prefer: slot stanceList
-  also cites: verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
+  exception to: shared.distribute
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thomam thul.
 -->

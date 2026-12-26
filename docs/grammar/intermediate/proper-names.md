@@ -20,7 +20,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
-- #proper-name--n: 8 grammar row cites (src/grammar/)
+- #proper-name--n: 9 grammar row cites (src/grammar/)
 - #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 22 grammar row cites (src/grammar/)
 - #countries-traditions: 7 grammar row cites (src/grammar/)
 - #titled-phrases-hook-join-span: 9 grammar row cites (src/grammar/)

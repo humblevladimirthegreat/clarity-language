@@ -276,6 +276,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   note: Right after a phrase before the verb, `aer` would be *somewhere on*, *on some …*, or a point-back, with no guess between them: only a range hook with `-r` stands for one value between two phrases.
   advice: Say it after the verb (`zazozon grazal vayebel aer.`).
   also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
+  exception to: hookJob.resume
   accept: zazozon grazal vayebel aer.
   teach: zazozon vehohel ael blehohel. zalazun vehohel aer.
   reject: zazozon aer grazal vayebel.

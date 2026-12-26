@@ -15,8 +15,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #phonotactics-word-shape: 10 grammar row cites (src/grammar/)
-- #phonotactics: 2 grammar row cites (src/grammar/)
-- #number-word-exception: 11 grammar row cites (src/grammar/)
+- #phonotactics: 3 grammar row cites (src/grammar/)
+- #number-word-exception: 13 grammar row cites (src/grammar/)
 - #syllabic-l: 7 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- phonotactics.md
 -->

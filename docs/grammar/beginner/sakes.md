@@ -291,7 +291,8 @@ row sakeEnding | word | allowed | rejects sakeEnding
 row word.xFamily.sake | word | allowed
   slot: root sake {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:sake | family sake | reach clause | key xFamily:sake
-  also cites: sakes.md#sake-inventory, can-and-cant.md#ability, sakes.md#met
+  also cites: sakes.md#sake-inventory, can-and-cant.md#ability, sakes.md#met, viewpoint.md#a-side-of-a-facing-person
+  exception to: word.xFamily.lateral
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zohahal gobatham. ; thuwathum.
 row word.reading.sake | word | allowed

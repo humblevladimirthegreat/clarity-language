@@ -22,18 +22,19 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
-- #special-values: 1 construction home, 2 rejections, 27 grammar row cites (src/grammar/)
+- #special-values: 1 construction home, 2 rejections, 28 grammar row cites (src/grammar/)
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
 - #special-number-as-verb-and-adverb: 16 grammar row cites (src/grammar/)
 - #special-number-as-interjection: 7 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 20 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
-- #ordinal-rank-annihilated-0e: 1 rejection, 1 grammar row cite (src/grammar/)
+- #ordinal-rank-annihilated-0e: 1 rejection, 2 grammar row cites (src/grammar/)
 - #hyperbole: 1 construction home, 11 grammar row cites (src/grammar/)
 - #scalar-ra-ru: 3 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 5 grammar row cites (src/grammar/)
 - #special-number-as-stance: 10 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #value-exceptions: 5 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->
@@ -142,7 +143,8 @@ form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
   slot: root exp.shortfall {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   solve: fn marginRows | [almost] holds(neg(M)) :- holds(T), on(Id). [barely] holds(M) :- holds(T), on(Id). [almostMark] holds(almost(E, M)) :- on(Id). [barelyMark] holds(barely(E, M)) :- on(Id). [notAlways] clash(always(T)) :- always(T), on(Id). [notAlwaysFits] clash(always(P)) :- always(P), fits(T, P), on(Id). [notNever] clash(never(T)) :- never(T), on(Id). [notNeverFits] clash(never(P)) :- never(P), fits(P, T), on(Id).
-  also cites: special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-values, special-values.md#special-values
+  also cites: special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#value-exceptions, special-values.md#value-exceptions, special-values.md#value-exceptions
+  exception to: number.reserved.discourseAmountLandmark, number.exp.landmark, number.reserved.degreeCount
   accept: zazozon gruwul vayebel.
   teach: zazozon thevum blruwul vowurol. ; zazozon thruwul vehohel. ; zazozon hruwul vehohel. ; zazozon vowurol wruwul hual.
 -->
@@ -462,7 +464,8 @@ rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.zero | word | allowed
   slot: root exp.zero {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: special-values.md#zero-exponent, special-values.md#zero-exponent
+  also cites: special-values.md#zero-exponent, special-values.md#zero-exponent, special-values.md#ordinal-rank-annihilated-0e, special-values.md#value-exceptions
+  exception to: number.reserved.discourseZeroAmount, number.marker.scalarNeg
   accept: zogozelx gramowal vuzuvem.
   teach: vramowal. ; yrumowul. ; xromowal zazozon vayebel.
 -->

@@ -55,6 +55,7 @@ row citeNotAgeben | predicate | closed | rejects citeNotAgeben
   decision: design-decisions.md#cite-wording
   advice: Mark faulty or cut-off wording `#` (`d[tree#]`), or quote a foreign word in `<…>` (`d<tree>`).
   also cites: spans.md#y-spans
+  exception to: spans.md#writing
   accept: zazozon d[tree#] vezuyol.
   reject: zazozon d[tree] vezuyol.
 -->
