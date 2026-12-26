@@ -341,10 +341,11 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   if (frame) return out("beyond", { left: [{ reading: question.id, construction: frame.construction, key: frame.key, reason: "noRow" }] });
   const found0 = fillBlanks(question.claim);
   // A why question fills only its condition: a blank in the claim too is beyond.
-  const blanks = whyF ? (Array.isArray(found0) ? { key: "blank" } : []) : found0;
-  if (!Array.isArray(blanks)) return out("beyond", { left: [{ reading: question.id, construction: "fillAsk", key: blanks.key, reason: "noRow" }] });
-  const p = prepare({ ...log, readings: log.readings.filter((r) => r !== question && r !== written) }, asking, options, false, new Set(blanks.map((b) => b.term)));
+  const found1 = whyF ? (Array.isArray(found0) ? { key: "blank" } : []) : found0;
+  if (!Array.isArray(found1)) return out("beyond", { left: [{ reading: question.id, construction: "fillAsk", key: found1.key, reason: "noRow" }] });
+  const p = prepare({ ...log, readings: log.readings.filter((r) => r !== question && r !== written) }, asking, options, false, new Set(found1.map((b) => b.term)));
   if (!p.ok) return out(p.answer.verdict === "refused" ? "refused" : "beyond", { left: p.answer.left, english: p.answer.english });
+  const blanks = found1.map((b) => ({ ...b, term: p.partOf(b.term) }));
   const left = p.translation.left;
   const big = tooLarge(p.program, options);
   if (big) return out("refused", { left, english: big });

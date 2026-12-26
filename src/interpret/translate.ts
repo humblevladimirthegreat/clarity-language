@@ -280,11 +280,10 @@ export class Translator {
     return this.answered.get(listener) ?? listener;
   }
 
-  /** Whether `id`, a top-level reading's, is the asked reading's. */
+  /** Whether `id` is the asked reading's or one's nested in it: no reading of the log has such an id (solve-questions.ts `askedAs`). */
   isAsked(id: ReadingId): boolean {
     const { asked } = this.options;
-    // The asked reading is `?<id>` (solve-questions.ts `prepare`); a reading nested in it keeps `<id>/…` (a dependent's).
-    return asked !== undefined && (id === asked || `?${id}` === asked);
+    return asked !== undefined && id.split("/")[0] === asked.split("/")[0];
   }
 
   /** The log turn the asked reading is asked in (`AskedTurn`); undefined for any other reading, and with no such turn. */

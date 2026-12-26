@@ -13,7 +13,7 @@
 import { invariant } from "../assert.js";
 import { isClaimRole } from "./claim-roles.js";
 import { carriedOf, setCarried } from "./reply-record.js";
-import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
+import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 import { senseParts } from "../forms/word-codes.js";
@@ -105,9 +105,76 @@ function carryOver(from: Reading, to: Reading): void {
   if (carried) setCarried(to, { from: carried.from, parts: new Set([...carried.parts].map((part) => COPIES.get(part) ?? part)), said: carried.said });
 }
 
+// ── Another name ────────────────────────────────────────────────────────────
+
+/** A reading under other ids, and the part of it that stands for a part of the one it was made from. */
+export type Renamed = { reading: Reading; partOf: <T extends object>(part: T) => T };
+
+/**
+ * A normal reading with every id in it as `name` gives it: its own, those of the readings nested in it, those its links
+ * point `to` and those its people were said in. Only what holds such an id is copied, so a term with none in it is the
+ * same object in both, as a pronoun of another reading that resumes it needs. The copy is normal.
+ */
+export function renamed(reading: Reading, name: (id: ReadingId) => ReadingId): Renamed {
+  const holders = new Map<object, object[]>();
+  const found: object[] = [];
+  const walk = [reading as object];
+  holders.set(reading, []);
+  for (let at = walk.pop(); at; at = walk.pop()) {
+    if (idsOf(at).some((id) => name(id) !== id)) found.push(at);
+    for (const part of partsIn(at)) {
+      const known = holders.get(part);
+      if (known) known.push(at);
+      else {
+        holders.set(part, [at]);
+        walk.push(part);
+      }
+    }
+  }
+  const changed = new Set<object>();
+  for (let at = found.pop(); at; at = found.pop()) {
+    if (changed.has(at)) continue;
+    changed.add(at);
+    found.push(...holders.get(at)!);
+  }
+  const copies = new Map<object, object>();
+  const partOf = <T>(value: T): T => {
+    if (value === null || typeof value !== "object" || !changed.has(value)) return value;
+    const known = copies.get(value);
+    if (known) return known as T;
+    const out: object = Array.isArray(value) ? [] : value instanceof Map ? new Map() : {};
+    copies.set(value, out);
+    NORMAL.add(out);
+    if (Array.isArray(value)) (out as unknown[]).push(...value.map((item) => partOf(item as unknown)));
+    else if (value instanceof Map) for (const [key, item] of value) (out as Map<unknown, unknown>).set(partOf(key as unknown), partOf(item as unknown));
+    else for (const [key, item] of Object.entries(value)) (out as Record<string, unknown>)[key] = SHARED.has(key) ? item : partOf(item as unknown);
+    if (isLink(out)) out.to = name(out.to!);
+    if (isReading(out)) {
+      out.id = name(out.id);
+      if (out.people) out.people = new Map([...out.people].map(([term, id]) => [term, name(id)]));
+    }
+    return out as T;
+  };
+  return { reading: partOf(reading), partOf };
+}
+
+/** The ids an object holds itself. */
+function idsOf(value: object): ReadingId[] {
+  if (isLink(value)) return [value.to!];
+  return isReading(value) ? [value.id, ...(value.people?.values() ?? [])] : [];
+}
+
+/** The objects an object holds, but for the words and records the pass shares. */
+function partsIn(value: object): object[] {
+  const held = Array.isArray(value) ? value : value instanceof Map ? [...value].flat() : Object.entries(value).flatMap(([key, item]) => (SHARED.has(key) ? [] : [item as unknown]));
+  return held.filter((item): item is object => item !== null && typeof item === "object" && !isWord(item));
+}
+
 // ── What each rewrite reads ─────────────────────────────────────────────────
 
 const isReading = (value: object): value is Reading => "claim" in value && Array.isArray((value as Reading).unread);
+/** A link that names the reading it points to. */
+const isLink = (value: object): value is Link => typeof (value as Link).to === "string" && Array.isArray((value as Link).words);
 const isFrame = (value: object): value is Frame => typeof (value as Frame).family === "string" && Array.isArray((value as Frame).words);
 const isDetail = (value: object): value is Detail =>
   typeof (value as Detail).construction === "string" && Array.isArray((value as Detail).words) && !("family" in value);
