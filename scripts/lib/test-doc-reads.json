@@ -2040,6 +2040,14 @@
     ],
     "tracked": true
   },
+  "scripts/lib/claims-shard.test.ts": {
+    "hash": "354366b25288",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/claims-solver.test.ts": {
     "hash": "c74e6eb706d8",
     "reads": [

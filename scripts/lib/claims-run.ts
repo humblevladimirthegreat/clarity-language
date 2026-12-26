@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { invariant } from "../../src/assert.js";
 import type { NamedRoots, PoolOptions } from "../../src/grammar/claim-words.js";
 import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, tryClaim, type ClaimRun, type Engine, type FiledClaim, type TriedClaim } from "../../src/grammar/claims.js";
 import { sentenceProblems } from "../../src/grammar/claim-checks.js";
@@ -79,24 +80,43 @@ export const byParser = (options: PoolOptions, engine: Engine, key: string): Ans
 
 const failureOf = ({ file, claim }: FiledClaim, problem: string): ClaimFailure => ({ file, ...claim.cite, problem });
 
-/** Tries each claim the answerer takes that has no kept pass. `words` is the {@link wordsKey}. */
-export async function runClaims(claims: readonly FiledClaim[], by: Answerer, words: string, before: Passes["claims"]): Promise<ClaimsRun> {
-  const out: ClaimsRun = { failures: [], passes: {}, ran: [], kept: 0, tried: 0 };
+/** A claim with no kept pass. */
+export type LeftClaim = FiledClaim & { claim: TriedClaim };
+/** Tries the claims a run has left, and gives a result for each in order. */
+export type TryClaims = (left: readonly LeftClaim[]) => Promise<ClaimRun[]>;
+
+/** The answerer on each claim in turn, in this process. */
+export const inTurn = (by: Answerer): TryClaims => async (left) => {
+  const runs: ClaimRun[] = [];
+  for (const { claim } of left) runs.push(await by.run(claim));
+  return runs;
+};
+
+/**
+ * Tries each claim the answerer takes that has no kept pass, all of them through `tryLeft`. `words` is the
+ * {@link wordsKey}. The failures and passes come in the claims' order, whoever tried them.
+ */
+export async function runClaims(claims: readonly FiledClaim[], by: Answerer, words: string, before: Passes["claims"], tryLeft: TryClaims = inTurn(by)): Promise<ClaimsRun> {
   const byQuick = new Map(Object.entries(before).map(([key, { quick }]) => [quick, key]));
-  for (const filed of claims) {
+  const taken = claims.filter((filed): filed is LeftClaim => isTried(filed.claim) && by.takes(filed.claim)).map((filed) => {
     const { claim } = filed;
-    if (!isTried(claim) || !by.takes(claim)) continue;
     const quick = hash(JSON.stringify([by.key, words, claim]));
     const key = byQuick.get(quick) ?? hash(by.key + by.inputs(claim));
-    if (Object.hasOwn(before, key)) {
-      out.passes[key] = { ...before[key]!, quick };
-      out.kept++;
+    return { filed, quick, key, kept: Object.hasOwn(before, key) ? before[key] : undefined };
+  });
+  const ran = taken.filter(({ kept }) => !kept).map(({ filed }) => filed);
+  const runs = await tryLeft(ran);
+  invariant(runs.length === ran.length, () => `${ran.length} claim(s) were left to try, and ${runs.length} came back`);
+  const out: ClaimsRun = { failures: [], passes: {}, ran, kept: taken.length - ran.length, tried: 0 };
+  const results = runs.values();
+  for (const { filed, quick, key, kept } of taken) {
+    if (kept) {
+      out.passes[key] = { ...kept, quick };
       continue;
     }
-    const run = await by.run(claim);
-    out.ran.push(filed);
+    const run = results.next().value!;
     out.tried += run.tried;
-    const problem = runProblem(claim, run);
+    const problem = runProblem(filed.claim, run);
     if (problem) out.failures.push(failureOf(filed, problem));
     else out.passes[key] = { tried: run.tried, quick };
   }
