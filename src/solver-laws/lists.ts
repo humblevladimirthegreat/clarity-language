@@ -30,7 +30,7 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
     law: "differ",
     rows: ["hook.add", "hook.addOpen", "hook.addToEarlier", "hook.goFurther", "hook.goFurtherOpen", "hook.instance", "hook.instanceOpen", "hook.restate", "hook.reword", "hook.rewordOpen", "hook.backToMain", "sentence.leftEdge.Hook"],
     why: "each hook says how its clause goes with the one before, and both stay claimed",
-    quotes: [{ anchor: "hooks.md#discourse-hooks", quote: "After `al` you stand behind both claims." }, { anchor: "discourse-hooks.md#discourse", quote: "`el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing." }],
+    quotes: [{ anchor: "hooks.md#discourse-hooks", quote: "After `al` you stand behind both claims." }, { anchor: "discourse-hooks.md#discourse", quote: "**Compare with:** `el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing." }],
   },
   { law: "differ", rows: ["number.generation", "number.pos.joiner"], why: "a number on a point of a talk has no part in the sentence", quotes: [{ anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "None of these is part of the sentence's own roles, unlike `/ɡ/` *the second page* or `/h/` *three times*." }] },
   { law: "differ", rows: ["resolve.topic.bound"], why: "a topic word says what the talk is about, and claims nothing", quotes: [{ anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." }] },

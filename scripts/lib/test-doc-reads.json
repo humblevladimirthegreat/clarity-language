@@ -7890,12 +7890,19 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "2143ca479c89",
+    "hash": "e73822a81437",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/cites.test.ts": {
+    "hash": "631c32e01516",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -9258,7 +9265,7 @@
     "tracked": true
   },
   "src/interpret/word-test.test.ts": {
-    "hash": "b90f59e1bf0e",
+    "hash": "9c04dd5de33a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9274,6 +9281,7 @@
       "docs/grammar/beginner/speech-moves.md",
       "docs/grammar/beginner/very-and-slightly.md",
       "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/discourse-hooks.md",
       "docs/grammar/intermediate/evidentiality.md",
       "docs/grammar/intermediate/feelings.md",
       "docs/grammar/intermediate/list-structure.md",

@@ -2,7 +2,7 @@
  * The row check of the grammar tables (`npm run grammar-rows -- --check`, scripts/grammar-rows.ts). For each row of a
  * grammar file: every `accept` text parses and every `reject` text fails with the row's rejection id; every `same` and
  * `differ` pair holds (`sameReadings`; `unsettled` is a finding either way); every cite's anchor resolves and its
- * section still holds the quoted sentence; every solver template uses only the placeholders in `PLACEHOLDERS`; a
+ * section still holds the quoted sentence, and holds it whole (cites.ts); every solver template uses only the placeholders in `PLACEHOLDERS`; a
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
@@ -80,7 +80,7 @@ import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wor
 import { checkShapeRows } from "./check-shape-rows.js";
 import { sharedWitnesses, slotMiss, slotRuleProblems } from "./check-slots.js";
 import type { AnaphorKind, ParseResult } from "../parse/types.js";
-import { citeProblem, citesIn } from "./cites.js";
+import { citeProblem, citesIn, partQuote } from "./cites.js";
 
 /** The file of the numeric prefix rows, where a word row's `prefixTwin` is (slotRuleProblems). */
 const PREFIX_FILE = "src/grammar/numeric-prefixes.ts";
@@ -182,7 +182,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
-        const message = citeProblem(cite, sectionsOf);
+        const message = citeProblem(cite, sectionsOf) ?? partQuote(cite, sectionsOf);
         if (message) add(row, "cite", message);
       }
     }
