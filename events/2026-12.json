@@ -196057,5 +196057,377 @@
       "id": "solver-small-readings",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T11:46:57.353Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-small-readings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9859,
+    "subject": {
+      "id": "solver-small-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:46:59.340Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:46:59.324Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "taken-up"
+    },
+    "seq": 9860,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:47:00.283Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9861,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:47:00.371Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "run-started"
+    },
+    "seq": 9862,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:49:25.774Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-word-test",
+      "kind": "phase-started",
+      "session": "2c7a55e7-4180-46c0-8b4c-d4feec3f9793"
+    },
+    "seq": 9863,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:49:27.540Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.06
+      },
+      "finished": "1",
+      "id": "full-check-word-test",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "cells": {
+          "opus/process": 5.06
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.06
+      }
+    },
+    "seq": 9864,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:49:27.841Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-word-test",
+      "kind": "finishing"
+    },
+    "seq": 9865,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:49:27.904Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:49:27.883Z",
+      "id": "full-check-word-test",
+      "kind": "step-begun",
+      "main": "419b087b1f9ed6b8bae7bcd9415f5e82db982611",
+      "step": "retro",
+      "tip": "a8ccf299b4d6ad2223ee5aa297009c6885723e2d"
+    },
+    "seq": 9866,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:52:02.547Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "cells": {
+          "opus/process": 1.29
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.29
+      }
+    },
+    "seq": 9867,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:52:02.616Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:52:02.590Z",
+      "id": "full-check-word-test",
+      "kind": "step-begun",
+      "main": "419b087b1f9ed6b8bae7bcd9415f5e82db982611",
+      "step": "rebase",
+      "tip": "c85f63d7a3a4b2a8508cab35ae9e32aed6df6dbe"
+    },
+    "seq": 9868,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:52:02.791Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:52:02.760Z",
+      "id": "full-check-word-test",
+      "kind": "step-begun",
+      "main": "419b087b1f9ed6b8bae7bcd9415f5e82db982611",
+      "step": "rebase",
+      "tip": "23b9a9a74eeedea8965cbe84c717cd440a9b3773"
+    },
+    "seq": 9869,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:52:04.621Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:52:04.599Z",
+      "id": "full-check-word-test",
+      "kind": "step-begun",
+      "main": "419b087b1f9ed6b8bae7bcd9415f5e82db982611",
+      "step": "verify",
+      "tip": "4396371dfb912a3ed70152518628df21b29e1d35"
+    },
+    "seq": 9870,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T12:00:24.495Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9871,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T12:00:24.561Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T12:00:24.546Z",
+      "id": "full-check-word-test",
+      "kind": "step-begun",
+      "main": "419b087b1f9ed6b8bae7bcd9415f5e82db982611",
+      "step": "merge",
+      "tip": "4396371dfb912a3ed70152518628df21b29e1d35"
+    },
+    "seq": 9872,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T12:00:24.855Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T12:00:24.839Z",
+      "id": "full-check-word-test",
+      "kind": "step-begun",
+      "main": "eda9e182c7c97aff9746b168f5ae2eeca7deddee",
+      "step": "fold",
+      "tip": "4396371dfb912a3ed70152518628df21b29e1d35"
+    },
+    "seq": 9873,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T12:00:25.287Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T12:00:25.270Z",
+      "id": "full-check-word-test",
+      "kind": "step-begun",
+      "main": "eda9e182c7c97aff9746b168f5ae2eeca7deddee",
+      "step": "cleanup",
+      "tip": "4396371dfb912a3ed70152518628df21b29e1d35"
+    },
+    "seq": 9874,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T12:00:25.722Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 22,
+        "lines": {
+          "backlog": {
+            "added": 158,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 201,
+            "moved": 49,
+            "removed": 102
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 23,
+            "moved": 6,
+            "removed": 14
+          },
+          "test": {
+            "added": 117,
+            "moved": 37,
+            "removed": 39
+          }
+        },
+        "lines_added": 501,
+        "lines_modified": 45,
+        "lines_removed": 158
+      },
+      "id": "full-check-word-test",
+      "kind": "done"
+    },
+    "seq": 9875,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
   }
 ]
