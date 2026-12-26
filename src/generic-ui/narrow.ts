@@ -84,14 +84,17 @@ export function preferred(root: string, log: Log, speaker: string, names: Names)
   return undefined;
 }
 
-/** A need's condition about the terms of the claim at hand, in place of its tags; undefined when a tag has no term, or stands for several. */
-function about(condition: Reading, terms: ReadonlyMap<string, Term>): Reading | undefined {
+/**
+ * A need's condition, or a result, about the terms of the claim at hand, in place of its tags; undefined when a tag has no
+ * term, or stands for several. With `each`, a set stands for the member at hand.
+ */
+export function about(condition: Reading, terms: ReadonlyMap<string, Term>, each = false): Reading | undefined {
   let lost = false;
   const put = (t: Term): Term => {
     const tag = tagOf(t, condition);
     if (tag === undefined) return t;
     const term = terms.get(tag);
-    if (!term || term.kind === "list") lost = true;
+    if (!term || (term.kind === "list" && !each)) lost = true;
     return term ?? t;
   };
   const { claim } = condition;
@@ -113,16 +116,22 @@ function saidOf(condition: Reading, log: Log, speaker: string): "so" | "not" | u
   return undefined;
 }
 
+/** The term a claim has for each tag of a description's own act; `host` stands for a doer the claim leaves out. */
+export function termsOfTags(act: Reading, claim: Claim, host: Term): Map<string, Term> {
+  const terms = new Map<string, Term>();
+  const bind = (at: Term | undefined, term: Term | undefined): void => {
+    const tag = at && tagOf(at, act);
+    if (tag !== undefined && term) terms.set(tag, term);
+  };
+  for (const [role, at] of Object.entries(act.claim.roles) as [ClaimRole, Term][]) bind(at, claim.roles[role] ?? (role === ROLE.subject ? host : undefined));
+  bind(firstPlace(act.claim)?.hosted, firstPlace(claim)?.hosted);
+  return terms;
+}
+
 /** Whether the log says that a need of the function does not hold for a claim; `host` stands for a doer the claim leaves out. */
 export function needDenied(fn: UiFunction, claim: Claim, host: Term, log: Log, speaker: string): boolean {
   return fn.record.needs.some(({ reading, condition, when }) => {
-    const terms = new Map<string, Term>();
-    const bind = (at: Term | undefined, term: Term | undefined): void => {
-      const tag = at && tagOf(at, reading);
-      if (tag !== undefined && term) terms.set(tag, term);
-    };
-    for (const [role, at] of Object.entries(reading.claim.roles) as [ClaimRole, Term][]) bind(at, claim.roles[role] ?? (role === ROLE.subject ? host : undefined));
-    bind(firstPlace(reading.claim)?.hosted, firstPlace(claim)?.hosted);
+    const terms = termsOfTags(reading, claim, host);
     const says = (r: Reading): "so" | "not" | undefined => {
       const asked = about(r, terms);
       return asked && saidOf(asked, log, speaker);

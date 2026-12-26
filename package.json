@@ -113,6 +113,7 @@
     "optimization-ledger": "tsx scripts/optimization-ledger.ts",
     "round-trip": "tsx scripts/round-trip.ts",
     "permissions": "tsx src/agent/permissions/cli.ts",
+    "plan": "tsx scripts/plan.ts",
     "taxonomy-pack": "tsx scripts/taxonomy-pack.ts",
     "pack-hashes": "tsx scripts/pack-hashes.ts",
     "wizard-pack": "tsx scripts/wizard-pack.ts",

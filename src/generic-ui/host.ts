@@ -22,6 +22,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import type { Adapter, Look } from "./adapter.js";
 import { describedBy, isValue, type Described, type Entity, type Open } from "./described.js";
+import { foreseer, type Foreseen, type Judged, type StepAhead } from "./foresee.js";
 import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
 import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
 import { claimAsCall, kindFits, queryCall, queryFit, type QueryFit } from "./query.js";
@@ -67,8 +68,11 @@ export type RehearsedStep = { path: string; application?: string; tool?: string;
 /** What the terms of a claim refer to, by where each sits. */
 type SiteReferents = Partial<Record<Site, Referent<Entity>>>;
 
-type Slots = Partial<Record<Slot, Value>>;
-type Filled = Partial<Record<Slot, readonly Entity[]>>;
+/** The host, which can also say what one step would do without doing it (docs/meta/generic-ui.md#foresee); `lookups` takes each query that called. */
+export type UiHost = Host<Entity> & { foresee: (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen> };
+
+export type Slots = Partial<Record<Slot, Value>>;
+export type Filled = Partial<Record<Slot, readonly Entity[]>>;
 type Step = Extract<PlanNode<Entity>, { kind: "step" }>;
 
 /** Who wants a call: the person said it, or the host does, to find what a command describes, and then before or after the person's yes. */
@@ -132,7 +136,7 @@ const callOf = (fns: readonly UiFunction[]): Pick<RehearsedStep, "application" |
 const firstMention = (t: Term | undefined): boolean => t?.kind === "thing" && !t.named && t.values?.["ending"] === ENDING.concrete;
 
 /** The generic host over some applications, for one conversation; throws on a name that is no name word, two applications of one name, or a protocol with no adapter. */
-export function createUiHost(options: UiHostOptions): Host<Entity> {
+export function createUiHost(options: UiHostOptions): UiHost {
   const { applications, tables, name, person, policy = [], silence } = options;
   for (const word of [name, ...(person === undefined ? [] : [person])]) if (!isNameWord(word, tables)) throw new Error(`${word} is no name word`);
   const functions = applications.flatMap((a) => a.manifest.functions);
@@ -157,6 +161,8 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     return v;
   };
   const self: Value = intern({ type: "string", value: name, name });
+
+  // ── Which application ──
 
   /** Every application's action on a root. */
   const actionsOn = (root: string | undefined): UiFunction[] => functions.filter((f) => f.root === root && !f.query);
@@ -218,6 +224,8 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     };
     return { ok: false, ask: { kind: "which", about: twoHave("act", fns), candidates, pick, ...whichApplication(fns.map((f) => f.application), tables) } };
   }
+
+  // ── What a term refers to ──
 
   /** What is looked for, in every application or the one named `of`. */
   async function lookUp(look: Look, of?: string): Promise<Value[]> {
@@ -384,33 +392,40 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     return [acts, ...named];
   }
 
-  /**
-   * The check's basis for a call of the host's, over each act it is asked about (verdicts.ts). A person's own command or question is held back only by `forbidden`; a call the person
-   * did not name runs only on *allow*, and asks *may I?* when the check does.
-   */
-  async function gate(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<Pick<CallMade, "basis" | "unreadRules"> | Refusal | Asking<Entity>> {
+  // ── The gate, and one call ──
+
+  /** What the permissions check says of a call, over each act it is asked about (verdicts.ts). */
+  async function judge(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>): Promise<Judged> {
     const turns = [...policy, ...session.log.entries].map(({ speaker, text }, at) => ({ speaker, at, text }));
     const byAct: PermissionResult[][] = [];
-    const named = ({ act }: PermissionResult): string => (act === undefined ? "" : `: ${act}`);
     for (const spelled of await actsOf(fn, claim, slots)) {
       const checked: PermissionResult[] = [];
       for (const act of spelled) checked.push(await checkPermission(turns, act, { tables, ...(silence ? { silence } : {}) }));
       byAct.push(checked);
     }
     const ban = byAct.flatMap((r) => forbidding(r) ?? [])[0];
-    if (ban) return { ok: false, reason: `forbidden${named(ban)}` };
     const results = byAct.flat();
-    const settling = deciding(results);
+    const isRule = (at: number): boolean => at < policy.length || session.log.entries[at - policy.length]!.readings.some((r) => statementKind(r).some((k) => k === "norm" || k === "requirement"));
+    // The same turns were read for each act, and one act can miss a rule that another did not.
+    const unread = new Map(results.flatMap((r) => r.unread).map((u) => [u.at, u]));
+    const unreadRules = [...unread.values()].filter((u) => isRule(u.at)).sort((a, b) => a.at - b.at).map(({ text, why }) => ({ text, why }));
+    return { ...(ban ? { ban } : {}), settling: ban ?? deciding(results), unreadRules };
+  }
+
+  /**
+   * The check's basis for a call of the host's. A person's own command or question is held back only by `forbidden`; a
+   * call the person did not name runs only on *allow*, and asks *may I?* when the check does.
+   */
+  async function gate(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<Pick<CallMade, "basis" | "unreadRules"> | Refusal | Asking<Entity>> {
+    const { ban, settling, unreadRules } = await judge(fn, claim, slots, session);
+    const named = ({ act }: PermissionResult): string => (act === undefined ? "" : `: ${act}`);
+    if (ban) return { ok: false, reason: `forbidden${named(ban)}` };
     const { verdict, basis, question } = settling;
     if (asker === "host" && verdict !== "allow") {
       if (verdict === "deny") return { ok: false, reason: `not allowed${named(settling)}` };
       const gloss = question && "gloss" in question ? { gloss: question.gloss } : {};
       return { ok: false, ask: { kind: "may", about: `not allowed yet${named(settling)}`, ...gloss, english: `May I use ${fn.name} of ${fn.application}?` } };
     }
-    const isRule = (at: number): boolean => at < policy.length || session.log.entries[at - policy.length]!.readings.some((r) => statementKind(r).some((k) => k === "norm" || k === "requirement"));
-    // The same turns were read for each act, and one act can miss a rule that another did not.
-    const unread = new Map(results.flatMap((r) => r.unread).map((u) => [u.at, u]));
-    const unreadRules = [...unread.values()].filter((u) => isRule(u.at)).sort((a, b) => a.at - b.at).map(({ text, why }) => ({ text, why }));
     return { basis: asker === "agreed" && verdict !== "allow" ? "agreed" : basis, ...(unreadRules.length ? { unreadRules } : {}) };
   }
 
@@ -502,6 +517,8 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     return askWhichOne(`${slotName(slot)}: several referents`, left, slot, action);
   }
 
+  // ── Running a step ──
+
   // A step's landmark once found, and whether it waits on *which application?*, by the step's roles, which are one object
   // through all the calls of a step that asks.
   const steps = new WeakMap<object, { landmark?: Entity; asked?: "application" | "place" }>();
@@ -557,6 +574,8 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     return { ok: true, effects: [...effects, { kind: "call", data: done.made }] };
   }
 
+  // ── What the host can't take ──
+
   /** Whether an act is the host's own: no doer named, *you*, or the host's name. */
   const isSelf = (doer: Term | undefined): boolean => {
     const s = doer && soughtBy(doer, names);
@@ -566,17 +585,17 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   /** A scenario of the host's own act, every clause of it one; any other scene is only logged. */
   const rehearses = (reading: Reading): boolean => forceOf(reading) === "statement" && clausesOf(reading).every((c) => statementKind(c).includes("scenario") && isSelf(c.claim.roles.subject) && actionsOn(rootOf(c)).length > 0);
 
-  /** What of a command's clause no function takes, found with no call. */
-  function clauseBeyond(clause: Reading, sentence: Reading, session: Session<Entity>): string[] {
+  /** What of a command's clause no function takes, found with no call; `later` holds the sites whose term is not judged yet. */
+  function clauseBeyond(clause: Reading, sentence: Reading, session: Session<Entity>, later?: ReadonlySet<Site>): string[] {
     if (!isSelf(clause.claim.roles.subject)) return ["/z/ is not the host"];
     const acts = actsFor(clause, {}, session, sentence);
     if (!acts.length) return functions.filter((f) => f.root === rootOf(clause)).map((f) => `${f.application} ${f.name} only answers: ask it as a question`);
-    const parts = acts.map((fn) => partsBeyond(fn, clause));
+    const parts = acts.map((fn) => partsBeyond(fn, clause, later));
     return parts.some((p) => !p.length) ? [] : [...new Set(parts.flat())];
   }
 
   /** What of a command's clause one action does not take. */
-  function partsBeyond(fn: UiFunction, { claim }: Reading): string[] {
+  function partsBeyond(fn: UiFunction, { claim }: Reading, later?: ReadonlySet<Site>): string[] {
     const slots = new Set(fn.record.roles.map(slotOf));
     const place = firstPlace(claim);
     const out: string[] = [];
@@ -584,13 +603,13 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
       const term = claim.roles[role];
       if (!term || role === ROLE.subject) continue;
       const slot = memberText("form.roleLetter", role) as Slot;
-      const unread = slots.has(slot) ? unreadIn(term, names) : `${fn.name} takes none`;
+      const unread = slots.has(slot) ? !later?.has(role) && unreadIn(term, names) : `${fn.name} takes none`;
       if (unread) out.push(`${slotName(slot)}: ${unread}`);
     }
     if (place) {
       // The hook is part of the call: *go in* is not *go to*.
       const same = fn.record.roles.some(({ place: p }) => "detail" in p && p.detail === place.key && sameValues(p.values, place.values));
-      const unread = same ? unreadIn(place.hosted!, names) : `${fn.name} takes none`;
+      const unread = same ? !later?.has("place") && unreadIn(place.hosted!, names) : `${fn.name} takes none`;
       if (unread) out.push(`the place: ${unread}`);
     }
     // A detail no parameter takes would be dropped in silence; the loop names or runs a time hinge itself.
@@ -599,12 +618,14 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     return out;
   }
 
+  /** What puts a command out of the host's reach by its call. */
+  const callBeyond = (command: Reading): string[] => (command.frames.some((f) => f.family === "call" && f.party && !isSelf(f.party)) ? ["the call is to someone else"] : []);
+  /** *Every* leaves its items out by what they are, which a described one is only once its query has run. */
+  const leftOut = ({ claim }: Reading, session: Session<Entity>): string[] =>
+    [...Object.values(claim.roles), firstPlace(claim)?.hosted].flatMap((t) => (isEvery(t) && t.members.some((m) => describes(m, session)) ? ["a described item left out of an *every*"] : []));
+
   async function commandParts(command: Reading, session: Session<Entity>, turn: readonly Reading[]): Promise<string[]> {
-    const called = command.frames.some((f) => f.family === "call" && f.party && !isSelf(f.party));
-    // *Every* leaves its items out by what they are, which a described one is only once its query has run.
-    const leftOut = (c: Reading): string[] =>
-      [...Object.values(c.claim.roles), firstPlace(c.claim)?.hosted].flatMap((t) => (isEvery(t) && t.members.some((m) => describes(m, session)) ? ["a described item left out of an *every*"] : []));
-    const parts = [...(called ? ["the call is to someone else"] : []), ...clausesOf(command).flatMap((c) => [...clauseBeyond(c, command, session), ...leftOut(c)])];
+    const parts = [...callBeyond(command), ...clausesOf(command).flatMap((c) => [...clauseBeyond(c, command, session), ...leftOut(c, session)])];
     if (parts.length) return parts;
     const out = new Set<string>();
     for (const step of stepsOf(await plan(command, session, { turn }))) {
@@ -723,6 +744,26 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   /** A plain first mention with nothing said of it but the application it is in: any one thing of its kind answers for it. */
   const anyOfKind = (t: Term | undefined): boolean => firstMention(t) && t?.kind === "thing" && !t.head.plural && t.details.every((d) => holderIn(d, names) !== undefined);
 
+  // ── The host ──
+
+  const foresee = foreseer({
+    functions,
+    tables,
+    hostTerm,
+    doers: () => [self, ...selves()],
+    actsFor,
+    stepBeyond: (clause, sentence, session, later) => [...callBeyond(sentence), ...clauseBeyond(clause, sentence, session, later), ...leftOut(clause, session)],
+    missingStep,
+    takes,
+    entities: (r) => (r?.kind === "one" ? [r.entity] : r?.kind === "several" ? r.entities : []),
+    refer,
+    settle,
+    resolve,
+    argsOf,
+    judge,
+    twoHave: (fns) => twoHave("act", fns),
+  });
+
   const onlyLogs = (reading: Reading): boolean => statementKind(reading)[0] === "norm";
 
   const host: Host<Entity> = {
@@ -771,5 +812,5 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
       return [{ kind: "plan", data: { tree, steps } }];
     },
   };
-  return host;
+  return { ...host, foresee };
 }

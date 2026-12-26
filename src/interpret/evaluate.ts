@@ -297,7 +297,7 @@ const entitiesOf = <E>(r: Referent<E>): E[] => (r.kind === "one" ? [r.entity] : 
  * set of one, none an empty set), less each leftover item, referred the same way, compared by identity. An and-list:
  * each item referred in turn, whatever it gives.
  */
-async function membersOf<E>(each: Each, at: Site, session: Session<E>, referred: Referred): Promise<Referent<E>[]> {
+export async function membersOf<E>(each: Each, at: Site, session: Session<E>, referred: Referred): Promise<Referent<E>[]> {
   const list = each.list;
   if (list.kind !== "list") return [];
   const role = each.place ? undefined : each.role;
@@ -320,8 +320,19 @@ function placeReferent<E>(reading: Reading, referred: Referred): Referent<E> | u
   return hosted ? linkedReferent<E>(hosted, referred) : undefined;
 }
 
+/** What a step's terms refer to, its handler not called: each role, and its landmark when that points back or is a set's member. */
+export async function stepReferents<E>(at: Site, session: Session<E>, referred: Referred): Promise<{ roles: Partial<Record<ClaimRole, Referent<E>>>; place?: Referent<E> }> {
+  const roles: Partial<Record<ClaimRole, Referent<E>>> = {};
+  for (const role of CLAIM_ROLES) {
+    const term = at.reading.claim.roles[role];
+    if (term) roles[role] = await referRole(term, role, at, session, referred);
+  }
+  const place = placeReferent<E>(at.reading, referred);
+  return { roles, ...(place ? { place } : {}) };
+}
+
 /** Run `body` with the list bound to `member`, then put back what the list was bound to before. */
-function bindingEach<T>(referred: Referred, list: Term, member: Referent<unknown>, body: () => T): T {
+export function bindingEach<T>(referred: Referred, list: Term, member: Referent<unknown>, body: () => T): T {
   const before = referred.get(list);
   referred.set(list, member);
   const restore = (): void => void (before ? referred.set(list, before) : referred.delete(list));
@@ -353,13 +364,7 @@ export async function plan<E>(reading: Reading, session: Session<E>, options: Ev
       for (const [i, m] of (await membersOf(s.each, s, session, referred)).entries()) members.push(await bindingEach(referred, list, m, () => node(s.body, under(path, `e${i}`))));
       return { kind: "each", path, reading: s.reading, every, role, list, ...(binder ? { binder } : {}), ...(place ? { place } : {}), members };
     }
-    const roles: Partial<Record<ClaimRole, Referent<E>>> = {};
-    for (const role of CLAIM_ROLES) {
-      const term = s.reading.claim.roles[role];
-      if (term) roles[role] = await referRole(term, role, s, session, referred);
-    }
-    const place = placeReferent<E>(s.reading, referred);
-    return { kind: "step", path, reading: s.reading, verb: s.verb, prohibition: s.prohibition, roles, ...(place ? { place } : {}) };
+    return { kind: "step", path, reading: s.reading, verb: s.verb, prohibition: s.prohibition, ...(await stepReferents(s, session, referred)) };
   };
   const turn = options.turn ?? [];
   const before = startsWithThen(reading) ? commandBefore(turn.slice(0, Math.max(turn.indexOf(reading), 0))) : undefined;

@@ -2,12 +2,12 @@
 
 <!-- retie: skip -->
 
-**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; nothing runs a plan or makes one from a method yet  
+**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; the [plan executor](plan-executor.md) says what a plan would do; nothing runs one or makes one from a method yet  
 **Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan, why others are refused, what state machine a plan makes, and what a method may hold; it teaches no form and decides no reading.
 
 **Ageben Plan** writes what an agent is about to do in Ageben, so that a person can read a plan, say one, correct it and compare two. It is no separate language. A plan is ordinary Ageben kept to a subset, as [Ageben Spec](ageben-spec.md) is a mapping onto existing forms.
 
-`readPlan` (`src/plan/read-plan.ts`) takes a paragraph's readings and gives its sentences with their steps, or every reason it is no plan. `readPlanGloss` (`src/plan/read-gloss.ts`) does the same for morph gloss. `planMachine` (`src/plan/machine.ts`) turns the sentences into [a state machine](#machine). None of them runs anything or makes a decision.
+`readPlan` (`src/plan/read-plan.ts`) takes a paragraph's readings and gives its sentences with their steps, or every reason it is no plan. `readPlanGloss` (`src/plan/read-gloss.ts`) does the same for morph gloss, and `readPlanText` for Ageben text. `planMachine` (`src/plan/machine.ts`) turns the sentences into [a state machine](#machine). None of them runs anything or makes a decision.
 
 ## What a plan holds
 <a id="plans"></a>
