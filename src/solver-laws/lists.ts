@@ -21,6 +21,15 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
   { law: "differ", rows: ["overlay.unpicked.nextDescriber"], why: "the marker leaves open what you will do about the guess, and the guess is the same", quotes: [{ anchor: "knowing.md#when-unsure", quote: "Only the follow-up is left open, so here the `-m` doesn't say *we'll see*." }] },
   { law: "differ", rows: ["overlay.notional.stance", "overlay.notionalRehearse.stance"], why: "the ending says what the imagining is for, and the scene is the same", quotes: [{ anchor: "notional.md#follow-up-endings-notional", quote: "English let's practice …, imagine …, and what if … differ in what the imagining is for. The ending on NOTIONAL says it." }] },
   // ── What stays the speaker's in a question ──
+  {
+    law: "differ",
+    pairs: [["zodozel thevemem vowurol.", "thevemem zodozel vowurol."], ["dadal thevemem vumewel.", "thevemem dadal vumewel."]],
+    why: "which one the doubt is about is the speaker's own, and the claim is the same",
+    quotes: [
+      { anchor: "feelings.md#speaker-attitude", quote: "Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed." },
+      { anchor: "word-reach.md#layer", quote: "A remark is your comment, so a question leaves it out." },
+    ],
+  },
   { law: "differ", rows: ["overlay.mirative.stance", "overlay.mirativeFirm.stance", "overlay.mirativeMild.stance"], why: "the surprise is the speaker's, outside what a question asks", quotes: [{ anchor: "mirative.md#mirative", quote: "In a question, the surprise is still yours. It's one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim." }] },
   { law: "differ", rows: ["sentence.hookUnit.zone", "sentence.hUnitRule.Held"], why: "what the event goes against, and whose it is, stay the speaker's", quotes: [{ anchor: "contrary-to.md#contrary-to", quote: "In a question, `uom` and its stance stay yours and outside what is asked, as a [speaker attitude](/feelings#speaker-attitude) does." }] },
   { law: "differ", rows: ["word.reading.sake"], why: "a sake word on the clause is a remark on what the act serves, or on the stake it is", quotes: [{ anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." }] },
@@ -57,8 +66,6 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
 
 /** The wrong answers the laws have found and nobody has fixed yet, each under a story of the epic. */
 export const KNOWN_BREAKS: readonly KnownBreak[] = [
-  { law: "differ", rows: ["slot.newMember"], line: ["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."], story: "solver-every-order" },
-  { law: "differ", pairs: [["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."]], line: ["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."], story: "solver-every-order" },
   { law: "differ", rows: ["number.calendar"], line: ["h_9 zazozon vowurol.", "h_#9 zazozon vowurol."], story: "solver-small-readings" },
   { law: "differ", pairs: [["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."]], line: ["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."], story: "solver-small-readings" },
   { law: "differ", rows: ["span.mark.^@"], line: ["zalazun d@<iPhone> vayebel.", "zalazun d^@<iPhone> vayebel."], story: "solver-small-readings" },

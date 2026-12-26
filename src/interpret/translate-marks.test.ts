@@ -97,3 +97,13 @@ describe("a word that takes something back of the one it grades", () => {
     assert.deepEqual(left("zazozon dogozelx wruabal grazal vayebel."), []);
   });
 });
+
+describe("marks: what a say goes against (permission-consent.md#say-words)", () => {
+  it("*contrary to* and a noun is about the act after the say word, and about the say before it", async () => {
+    const [act, say] = ["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."];
+    await check(act, { [act]: "yes", [say]: "unknown" });
+    await check(say, { [act]: "unknown", [say]: "yes", "zazozon vowurol hwuvam.": "yes" });
+    await check("zazozon vowurol uom blalazun hwuvam.", { "zazozon vowurol uom blalazun hwuvam.": "yes", [say]: "unknown" });
+    assert.deepEqual(left(say), []);
+  });
+});

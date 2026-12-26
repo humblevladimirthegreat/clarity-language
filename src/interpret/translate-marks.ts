@@ -166,6 +166,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     intention && gradeOf(frames.intention!, intention),
     stage && gradeOf(frames.phase!, stage),
     ...against,
+    ...(ctx.contrary ?? []),
     cause && (hinged ? "mechanism" : cause.hosted && `make(${text(cause.hosted)})`),
     ...degrees.map((d) => `degree(${d.values["degree"]!.toLowerCase()})`),
     mention?.ending && `mention(${mention.ending.toLowerCase()})`,

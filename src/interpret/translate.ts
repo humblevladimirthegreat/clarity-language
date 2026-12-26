@@ -76,6 +76,7 @@ import { nestedLists } from "./translate-nested.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
+import { contraryToSay, frontNoun, frontNouns } from "./translate-cover.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
@@ -209,6 +210,10 @@ export class Translator {
   readonly ranges = new Map<string, Range>();
   readonly kinds = new Map<string, Term>();
   newMembers = new Set<Term>();
+  /** Each new noun written as one thing for every member of a set (translate-cover.ts), by its text, and its kind's text. */
+  readonly oneOf = new Map<string, string>();
+  /** The statements' new nouns of {@link oneOf}: what is denied of one says nothing of another of its kind. */
+  readonly front = new Set<Term>();
   readonly wraps = new Map<ReadingId, Wrap>();
   readonly holders = new Map<string, string>();
   readonly witnesses = new Map<ReadingId, Map<string, number>>();
@@ -357,7 +362,7 @@ export class Translator {
       const turn = this.turnOf.get(from.split("/")[0]!)?.turn;
       return (home && turn !== undefined ? youIn(home, turn, t) : undefined) ?? this.persons(from)[t.kind];
     };
-    return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t) };
+    return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t), own: (t) => this.front.has(t) };
   }
 
   // ── Terms ──
@@ -396,6 +401,7 @@ export class Translator {
           this.namedAdjectives(t, text, ctx);
           return text;
         }
+        if (ctx.front?.has(t)) return frontNoun(this, t, place, ctx);
         if (ctx.asserted === true && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
         noteKind(this, t);
         return this.described(t, ctx);
@@ -893,7 +899,7 @@ export class Translator {
     if (clash) return this.leave(reading, clash);
     this.useNewMembers(reading);
     const out: string[] = [];
-    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: (!frames.hinge || !!frames.because || !!frames.although) && !frames.universal, out };
+    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: (!frames.hinge || !!frames.because || !!frames.although) && !frames.universal, front: frontNouns(reading, frames), out };
     const combination = { construction: "frameCombination", reason: "noRow" };
     const carriedNotional = frames.notional ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
     if (mayCombinationClash(reading, frames, !!(frames.notional || carriedNotional), !!own)) return this.leave(reading, combination);
@@ -914,6 +920,8 @@ export class Translator {
     const [first, ...hooked] = hookedClaims(this, reading, frames, ctx) ?? [];
     if (first) reading.claim = first.claim;
     ctx.marks = first?.marks;
+    const against = contraryToSay(this, reading, reading.claim, frames, ctx);
+    if (against) [reading.claim, ctx.contrary] = [against.claim, against.marks];
     try {
       this.claimReading({ reading, frames, ctx, out, mayOver, wrapped, own, acts, talk, carriedChannel, carriedNotional, askers, hooked });
     } finally {
@@ -1676,5 +1684,5 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     dropped.restore();
     restore();
   }
-  return { program, readings: t.readings, terms: t.terms, asked: t.asked, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

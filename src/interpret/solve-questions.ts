@@ -16,6 +16,7 @@ import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
+import { VOWEL } from "../grammar/jobs.generated.js";
 import { type MemberRule, anyOneOf, bodyOf, itemCount, itemRules, itemShapes, keyReading, listKeys, memberRule, memberTerms, programLines, within } from "./list-rules.js";
 
 // ── Questions ───────────────────────────────────────────────────────────────
@@ -257,7 +258,7 @@ export function hits(model: Model, p: Ready, could = false): GoalHits {
   const goal = p.goal ?? { atoms: [], rules: [] };
   // A wrapped question (a holder's view, a say word) is matched inside atoms with the same wrap; a plain one, outside any.
   const wrap = p.qid ? p.translation.wraps.get(p.qid) : undefined;
-  const at = { goal, brought: brought(goal), wrap, lines: new Set(p.program.split("\n")) };
+  const at = { goal, brought: brought(goal), wrap, lines: new Set(p.program.split("\n")), kinds: new Set(ofKinds(p)) };
   const members = goal.rules.flatMap((r) => memberRule(r) ?? []);
   const wholes = new Set(members.map((m) => m.whole));
   const denied = new Set(goal.rules.flatMap((r) => NOT_ALL.exec(r)?.[1] ?? []));
@@ -573,6 +574,16 @@ function sameTerm(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
   return out;
 }
 
+/** The log's rules that hold a noun covering a set (`frontNoun`), each with the noun's kind in its place. */
+function ofKinds(p: Ready): string[] {
+  const nouns = [...p.translation.oneOf];
+  if (!nouns.length) return [];
+  return p.program.split("\n").flatMap((line) => {
+    const kinds = nouns.reduce((l, [text, kind]) => l.replaceAll(text, () => kind), line);
+    return kinds === line ? [] : [kinds];
+  });
+}
+
 const NOT_ALL = /^clash\(notall\(("(?:[^"\\]|\\.)*")\)\) :- (.*)\.$/;
 
 /** The facts a channel writes on the asked reading (rows 57 and 93), which no question asks for, and its marks (row 100), which `marked` asks. */
@@ -582,7 +593,7 @@ const READING_DATA = ["via", "source", "at", "mark"];
 const mayOf = (term: string): string | undefined => (term.startsWith("may(") ? splitAtom(term).args[0] : undefined);
 
 /** What a rule of the goal is asked beside: the goal, the question's wrap, and the log's program lines. */
-type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link brought}). */ brought: ReadonlySet<string>; wrap: Wrap | undefined; lines: ReadonlySet<string> };
+type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link brought}). */ brought: ReadonlySet<string>; wrap: Wrap | undefined; lines: ReadonlySet<string>; /** The lines with a noun that covers a set, as they say it of its kind. */ kinds: ReadonlySet<string> };
 
 /**
  * The rules of the goal that only say what one of its atoms brings: each reads the atom, or a term such a rule concludes
@@ -651,7 +662,10 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
     const name = JSON.stringify(id);
     const line = asked.replaceAll(qid, name);
     const end = `on(${name}).`;
-    return at.lines.has(line) || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
+    // *One cat that every dog sees* says that every dog sees a cat (word-reach.md#earlier-covers-later), never the other way
+    // round; *a cat that no dog sees*, or that none may see, leaves the other cats open.
+    const less = !asked.slice(0, asked.indexOf(" :- ")).includes("neg(") && sayOf(p.translation.wraps.get(id))?.answer !== VOWEL.close && at.kinds.has(line);
+    return at.lines.has(line) || less || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
   };
   const by = p.translation.readings.filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
   return [by.length ? { yes: [], by, no: [], switches: [] } : everyoneHits(model, p, rule, at.wrap)];
@@ -670,7 +684,25 @@ function everyoneHits(model: Model, p: Ready, rule: string, wrap: Wrap | undefin
   const except = new Set(rest.map((a) => a.slice("X!=".length)));
   const of = (x: string): string => head.slice("holds(".length, -1).replace(/\bX\b/g, () => x);
   const each = [...model.atoms].flatMap((a) => (a.startsWith(`${over}(`) ? [a.slice(over.length + 1, -1)] : [])).filter((x) => !except.has(x)).map((x) => atomHits(model, p, of(x), wrap));
+  const fronted = [...p.translation.oneOf.keys()].filter((noun) => head.includes(noun));
+  for (const noun of fronted) keepOne(each, (x) => (wrap ? unwrapText(wrap, x) : x), wrap ? unwrapText(wrap, of("X")) : of("X"), noun);
   return each.length && each.every(isHeld) ? { yes: each.flatMap((h) => h.yes), by: each.flatMap((h) => h.by), no: [], switches: each.flatMap((h) => h.switches) } : none;
+}
+
+/**
+ * A question's new noun that covers everyone (`frontNoun`: *is there a dog that sees everyone?*) is one thing for all of
+ * them, so of what is held of each only the atoms with the same one in its place count, and none with a mere kind there.
+ */
+function keepOne(each: Hits[], unwrapped: (held: string) => string | undefined, asked: string | undefined, noun: string): void {
+  const place = asked && splitAtom(asked).args.find((a) => a.includes(noun));
+  const role = place && place.slice(0, place.indexOf("("));
+  const fills = (held: string): string | undefined => {
+    const atom = unwrapped(held);
+    const arg = atom && splitAtom(atom).args.find((a) => a.startsWith(`${role}(`));
+    return arg?.includes("nm(") ? arg : undefined;
+  };
+  const same = each.map((h) => new Set(h.yes.flatMap((a) => fills(a) ?? []))).reduce((all, one) => all.intersection(one));
+  for (const h of each) h.yes = h.yes.filter((a) => same.has(fills(a) ?? ""));
 }
 
 /**

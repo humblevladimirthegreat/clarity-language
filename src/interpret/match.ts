@@ -80,6 +80,8 @@ export type TermSite = {
    * `speaker`, `listener` or `we`.
    */
   person?: (term: Term) => string | undefined;
+  /** Whether a new noun is one thing the sentence says something of (`frontNoun`): as a query, only that thing fits it. */
+  own?: (term: Term) => boolean;
 };
 
 /** How the matcher fits terms beyond their roots: the host's referents, where each side's terms sit, and the switches on. */
@@ -440,6 +442,7 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
   const query = throughAntecedent(queryTerm);
   const target = throughAntecedent(targetTerm);
   const { referent, querySite = {}, targetSite = {} } = state.options;
+  if (querySite.own?.(query) && query !== target) return false;
   if (referent) {
     const q = referent(query, "query", querySite);
     const t = referent(target, "target", targetSite);

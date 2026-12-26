@@ -204,6 +204,8 @@ export type Translation = {
   accounting: Map<ReadingId, { parts: Part[]; used: ReadonlySet<object> }>;
   /** Row 100: what each reading's words say beside its claim, which a question with them asks for (translate-marks.ts). */
   marks: ReadonlyMap<ReadingId, ReadonlySet<string>>;
+  /** Each new noun written as one thing for every member of a set (`frontNoun`), and its kind's text. */
+  oneOf: ReadonlyMap<string, string>;
   /** A reading's turn persons as the program writes them (`sp("a")`, `listener(0)`), for {@link match}'s sites. */
   site: (reading: ReadingId) => TermSite;
   /** R4e-1: each conditional term, bare, with its reading. */
@@ -221,7 +223,7 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; /** The new nouns that cover the reading's universal (`frontNouns`). */ front?: ReadonlyMap<Term, boolean>; /** What the say goes against, as marks (`contraryToSay`). */ contrary?: string[]; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
 /** The key of a claim's *or* list or whole-list denial in its item slots and markers: the reading's id, or its own beside a clause list's other lists. */
 export const listKey = (ctx: Ctx, list: ListTerm): string => ctx.keyOf?.(list) ?? ctx.id;
 /**
