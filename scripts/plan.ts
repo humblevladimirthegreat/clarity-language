@@ -11,10 +11,11 @@ import { defineCli } from "../src/define-cli.mjs";
 import { readRequired } from "../src/fs-required.js";
 import { worldApplication, worldManifest } from "../src/game/application.js";
 import { buildApplicationData, buildGameData } from "../src/game/build.js";
-import { createEngine } from "../src/game/engine.js";
+import { createEngine, type EngineData } from "../src/game/engine.js";
 import { keptWorld, readKeptWorld } from "../src/game/kept-world.js";
 import { createUiHost, type Application, type UiHost } from "../src/generic-ui/host.js";
 import type { Entity } from "../src/generic-ui/described.js";
+import type { Manifest } from "../src/generic-ui/manifest.js";
 import type { Session } from "../src/interpret/host.js";
 import type { Turn } from "../src/interpret/log.js";
 import { spell } from "../src/interpret/reply.js";
@@ -40,11 +41,15 @@ const LONG_LINES = 80;
 /** The file beside a record that keeps what an application holds: its text, unset before the run has begun, and what writes a new one. */
 type Kept = { text?: string; write: (text: string) => void };
 
+/** What every game of the wizard's world shares: its data and its manifest, built once in a process. */
+let wizard: { data: EngineData; manifest: Manifest } | undefined;
+
 /** The applications a plan can be for, each made anew. With `kept`, it goes on from what an earlier program of the run left. */
 const APPS: Readonly<Record<string, (tables: ClassifyTables, kept?: Kept) => Application>> = {
   wizard: (tables, kept) => {
-    const engine = createEngine(tables, buildGameData(tables));
-    const app = worldApplication(engine, worldManifest(buildApplicationData(), tables), tables);
+    const { data, manifest } = (wizard ??= { data: buildGameData(tables), manifest: worldManifest(buildApplicationData(), tables) });
+    const engine = createEngine(tables, data);
+    const app = worldApplication(engine, manifest, tables);
     if (!kept) return app;
     if (kept.text === undefined) kept.write(JSON.stringify({ acts: [], world: engine.world }));
     return keptWorld(app, engine, (now) => kept.write(JSON.stringify(now)), kept.text === undefined ? undefined : readKeptWorld(kept.text));

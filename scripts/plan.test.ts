@@ -5,15 +5,18 @@ import { mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { PassThrough } from "node:stream";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, before, beforeEach, describe, it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 
+import { warmSolver } from "../src/interpret/solve-warm.js";
 import { readRun } from "../src/knowledge/runs.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { formatClock } from "../src/plan/clock.js";
 import { readLines } from "../src/plan/record.js";
 import { check, resumeRun, startRun, terminal, type Left, type Starter } from "./plan.js";
+
+before(warmSolver);
 
 const PLAN = "yol dohel dwol vohel xan dwor vayebel.";
 const GLOSS = "# a comment\n@ look.plan\ny-command | [[d-door | d-tag.O] | v-open | x-and-then | d-←tag.O | v-see]\n= Open a door, O, and then see O.\n";
@@ -240,7 +243,7 @@ describe("a run, over the files of its record", () => {
       const run = runOf(GIFT);
       await run.start({ replies: ["1"] });
       // The person's own shell, whoever runs this test. The one reply is piped in.
-      const { status, stdout, stderr } = spawnSync("npx", ["--no-install", "tsx", "scripts/plan.ts", "resume", run.record], { encoding: "utf8", input: "1\n", env: { ...process.env, CLAUDECODE: "" } });
+      const { status, stdout, stderr } = spawnSync(process.execPath, ["--import", "tsx", "scripts/plan.ts", "resume", run.record], { encoding: "utf8", input: "1\n", env: { ...process.env, CLAUDECODE: "" } });
       assert.equal(status, 0, stderr);
       assert.match(stdout, /^May I use give of eguyen\?$[^]*^Done, with 2 calls that act\.$/m);
       assert.deepEqual(run.acts(), ["carry", "give"]);

@@ -51,6 +51,7 @@ scripts/lint-unused-results.test.ts	1
 scripts/merge-drivers/lexicon-csv.test.ts	1
 scripts/merge-drivers/sidebar.test.ts	1
 scripts/outline.test.ts	2
+scripts/plan.test.ts	1
 scripts/run-queue.test.ts	1
 scripts/runner-ui-park.test.ts	1
 scripts/runner-ui-process.test.ts	112
