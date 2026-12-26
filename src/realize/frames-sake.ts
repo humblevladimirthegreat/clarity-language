@@ -63,7 +63,7 @@ export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables): stri
 
 /**
  * A plain degree word (a `slot:nextDescriber` degree detail with nothing on it), as the reader puts one on a sake frame or
- * a hinge (read.ts `frameDetails`, read-terms.ts `modifier`).
+ * a hinge (read-units.ts `frameDetails`, read-terms.ts `modifier`).
  */
 export function plainDegree(d: MeaningDetail): boolean {
   return d.key === "slot:nextDescriber" && d.kind === "degree" && !d.content && !d.hosted && !d.details?.length && !d.frames?.length;

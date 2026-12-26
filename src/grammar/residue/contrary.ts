@@ -14,7 +14,7 @@ export const grammar = {
     // (`isZoneHope`)), enforced by `enforceZone` (enforce-structure.ts) with the rejection `zoneKind`, whose row is in-clause.ts.
     // The stance hosts a stand-in by the unit list's rule (`enforceHostedStandIn`, the row `standInHost`): a grounds
     // channel takes `blarl`, which the reader gives the channel as its hosted clause. Every other hosted word reads as in
-    // the unit list too (`readHook`'s zone case, read.ts): a say word's `bl-` party, a channel's source, offset or date.
+    // the unit list too (`readHook`'s zone case, read-units.ts): a say word's `bl-` party, a channel's source, offset or date.
     {
       id: "sentence.hookUnit.zone",
       shape: "placement",

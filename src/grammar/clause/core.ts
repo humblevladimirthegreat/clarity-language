@@ -347,7 +347,7 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "Like any adverb, the pair may go anywhere in the sentence, and the usual place is right before the verb:" },
         { anchor: "clause.md#extra-nouns", quote: "With the pair after the verb, `zodozel vezuvel hewem blazozon.` says the same." },
         { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
-        // The reader's `eachOtherRelations` (read.ts): the word may sit anywhere in the clause.
+        // The reader's `eachOtherRelations` (read-units.ts): the word may sit anywhere in the clause.
         { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
         { anchor: "fill-ask-jobs.md#how", quote: "For manner (*in what way?*), that word is [`hewem`](relations.md) *like* and the blank is `blar`, so the question asks *like what?*" },
       ],

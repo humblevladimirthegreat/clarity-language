@@ -321,7 +321,7 @@ export const grammar = {
       ] },
     },
 
-    // ---- *each other*: root `ewu` on `/h/` after a joined subject (`eachOtherRelations`, read.ts; row 78) ----
+    // ---- *each other*: root `ewu` on `/h/` after a joined subject (`eachOtherRelations`, read-units.ts; row 78) ----
     // The detail stays a `unit:adverb` adverb of the claim; the reader marks it `values.role` `reciprocal`.
     {
       id: "reciprocal.each",

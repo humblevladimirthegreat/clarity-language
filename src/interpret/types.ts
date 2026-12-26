@@ -140,7 +140,7 @@ export type Detail = {
   words: LexWord[];
   /**
    * The label a date of the claim with no word of its own stands for: a channel's or PLAN's date, whose word the stance
-   * keeps as its hosted term (read.ts `channelDate`). `detailNumber` reads it, so the date is `h_#22,7`'s; it is no place
+   * keeps as its hosted term (read-units.ts `channelDate`). `detailNumber` reads it, so the date is `h_#22,7`'s; it is no place
    * of the word.
    */
   label?: LexWord;

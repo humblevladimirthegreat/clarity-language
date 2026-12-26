@@ -19,7 +19,8 @@ import { classOf, rowOf } from "./classes.js";
 import { recastShared } from "./read-recast.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
-import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
+import { readParse, readDependent, readIsland } from "./read.js";
+import { holderFrame, holderParty, readUnit } from "./read-units.js";
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
 import { contentKind } from "./steps.js";
 import { detailNumber } from "./value.js";
@@ -438,7 +439,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
   if (row?.cls.startsWith("frame:")) {
     const frame = frameOf(key, word, here);
     // A plain degree word right before a `/w/` feeling word (a sake word with its emotion tail) grades the feeling, its
-    // sake frame, as on `/th/` (read.ts `frameDetails`), not the stimulus (feelings.md#feeling-strength, `sake.emotion`).
+    // sake frame, as on `/th/` (read-units.ts `frameDetails`), not the stimulus (feelings.md#feeling-strength, `sake.emotion`).
     // A degree word or a special number right before a `/w/` restrictor grades the restrictor, its occasion frame, not the
     // adjective (very-and-slightly.md#grading-a-quality, `restrictor.degree`); a `/w/` occasion word there is the restrictor's.
     const before = word.at === undefined ? undefined : word.at - 1;
