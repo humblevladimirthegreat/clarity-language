@@ -33,6 +33,8 @@ describe("variants: a genitive on a term", () => {
       "zazozon vowurol el blodozel blogozel bal om blazozon.",
       "zazozon hedam bledavol blezahol bal om blazozon vehohel.",
       "zodozel gewem blodozel blogozel bal om blazozon vowurol.",
+      "zodozel zogozel zal gamahum om blahelan vowurol.",
+      "zazozon dodozel dogozel dal gamahum om blahelan vayebel.",
       "zal godozel om blazozon vowurol.",
       "zual godozel om blazozon vowurol.",
       "zuan godozel om blazozon vowurol.",

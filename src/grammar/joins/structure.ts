@@ -255,7 +255,7 @@ export const grammar = {
       reads: {
         class: "link",
         classKey: "shared:distribute",
-        classNote: "SHARED describes each member. A hook right after a noun list's join word (\"is SHARED, like an adjective there: it belongs to every item\") is read by its `hookJob` row into the list's `sharedDetails` with role `distribute`, not into the claim's details; the parser keeps it a clause unit and gives it no `SharedRecord`, so it has no `shared` link. A hosted `/ɡ/` + `/b/` and a verb join's shared `/d/`, `/b/` or `/h/`: a detail of each member (row 14) / a part of each verb's term. A hosted relation with no `bl-` word: each member to each other member",
+        classNote: "SHARED describes each member. A hook right after a noun list's join word (\"is SHARED, like an adjective there: it belongs to every item\") is read by its `hookJob` row into the list's `sharedDetails` with role `distribute`, not into the claim's details, and so is an `om` after the SHARED adjective (`zal gamahum om blahelan`); the parser keeps it a clause unit and gives it no `SharedRecord`, so it has no `shared` link. A hosted `/ɡ/` + `/b/` and a verb join's shared `/d/`, `/b/` or `/h/`: a detail of each member (row 14) / a part of each verb's term. A hosted relation with no `bl-` word: each member to each other member",
       },
       solve: [
         {
@@ -289,14 +289,17 @@ export const grammar = {
       cite: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After an `a` join it's a property, of each item or (with `-x`) of the list as one unit." },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "When an adjective comes right after the join word and `om` follows it, both are SHARED, so each belongs to every item:" },
       ],
       agentText: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", says: "SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat).", name: "shared-word-right" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", says: "`om` + `/b/` after the SHARED adjective is SHARED too (`zodozel zogozel zal gamahum om blahelan vowurol.` = Ahelan's challenging dog and challenging cat); both before the join = the last item's alone (`zodozel zogozel gamahum om blahelan zal vowurol.`).", name: "om-after-shared-adjective" },
         { anchor: "list-structure.md#a-word-for-the-whole-list", says: "A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`.", name: "that-hosts-right" },
         { anchor: "list-structure.md#a-word-for-the-whole-list", says: "Two SHARED rules: (1) what can be SHARED = any word that could go with one item, written once after the join (after nouns a `/ɡ/` or hook + `/b/`; after verbs a `/d/` object, recipient `/b/` or `/h/` adverb; after clauses, adverbs or stance words nothing); (2) what it says = with items it describes them or gives their comparison scale, with none it names the join's range.", name: "two-shared-rules" },
       ],
-      accept: [{ text: "zodozel zogozel zal gamahum.", teach: true }, { text: "zodozel zogozel zal garolem.", teach: true }, { text: "zodozel zogozel zam gegunum blazozon.", teach: true }, { text: "zodozel zogozel zam gegunum blazozon guzemel", teach: true }],
+      accept: [{ text: "zodozel zogozel zal gamahum.", teach: true }, { text: "zodozel zogozel zal garolem.", teach: true }, { text: "zodozel zogozel zam gegunum blazozon.", teach: true }, { text: "zodozel zogozel zam gegunum blazozon guzemel", teach: true }, { text: "zodozel zogozel zal gamahum om blahelan vowurol.", teach: true }],
       reject: [],
+      differ: [["zodozel zogozel zal gamahum om blahelan vowurol.", "zodozel zogozel gamahum om blahelan zal vowurol."]],
     },
     {
       id: "shared.scale",
@@ -657,7 +660,7 @@ export const grammar = {
       { anchor: "list-structure.md#fence-nesting", says: "fence = a list together with the join word that closes it.", kind: "noise", about: "remark", why: "defines the term fence; no form is ruled out" },
     ],
     order: [
-      { anchor: "list-structure.md#a-word-for-the-whole-list", order: ["shared.distribute#shared-word-right", "sentence.subjectCoordPart.npConjunct (src/grammar/joins/lists.ts)", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.npCoordPart.itemHook", "shared.distribute#that-hosts-right", "shared.distribute#two-shared-rules", "shared.scale#shared-by-join", "joinSeries.everythingBut (src/grammar/joins/clauses.ts)", "shared.scale#three-named-exceptions", "sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)"] },
+      { anchor: "list-structure.md#a-word-for-the-whole-list", order: ["shared.distribute#shared-word-right", "sentence.subjectCoordPart.npConjunct (src/grammar/joins/lists.ts)", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.npCoordPart.itemHook", "shared.distribute#om-after-shared-adjective", "shared.distribute#that-hosts-right", "shared.distribute#two-shared-rules", "shared.scale#shared-by-join", "joinSeries.everythingBut (src/grammar/joins/clauses.ts)", "shared.scale#three-named-exceptions", "sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)"] },
       { anchor: "list-structure.md#respectively", order: ["overlay.respectively.nextDescriber#two-lists-in", "joinDetail#respectively-right-before", "overlay.respectively.nextDescriber#on-both-lists", "respectivePartner#with-list-of", "respectivePartner#partner-another-list", "joinDetail#one-slot-of", "sentence.verbJoinClose.W", "sentence.adjectiveJoinClose.W#without-right-after", "sentence.adjectiveJoinClose.W#inside-such-list"] },
       { anchor: "list-structure.md#fence-nesting", order: ["noise", "sentence.subjectCoord.subjectCoordPart#one-list-inside (src/grammar/joins/lists.ts)", "sentence.subjectCoord.subjectCoordPart#by-grouping-rule (src/grammar/joins/lists.ts)", "sentence.subjectCoordPart.npJoinClose (src/grammar/joins/lists.ts)", "sentence.adjectiveCoord.adjectiveCoordPart (src/grammar/joins/lists.ts)", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)"] },
       { anchor: "rank-joins.md#rank-joins", order: ["joinSeries.equalRank#tie-rank-join", "shared.equative", "joinSeries.equalRank#in-tie-order", "joinSeries.equalRank#ending-exact-match", "shared.scale#near-miss-plain", "shared.scale#more-most-and"] },

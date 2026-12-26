@@ -511,19 +511,22 @@ export function isHostedNoKind(hosted: Hosted | undefined): boolean {
 /**
  * The noun-list join a hook right after the unit `before` is SHARED on (list-structure.md#a-word-for-the-whole-list):
  * the unit's last word, on a role's list or on one a word of the unit hosts (`gewem blodozel blogozel bal om blazozon`).
- * After a join with no items, which names the range its kind says, a genitive is SHARED past the kind and its adjectives
- * too (`zal godozel om blazozon`, `hedam blual godozel om blazozon`). The reader and the gloss both place the hook by it.
+ * A genitive comes after its noun's `/ɡ/` words (social-ties.md#genitive), so it is SHARED past the list's own: past the
+ * adjective SHARED on a role's list, but not after a rank join (`zodozel zogozel zal gamahum om blahelan`), and past the
+ * kind and its adjectives after a join with no items, which names the range its kind says (`zal godozel om blazozon`,
+ * `hedam blual godozel om blazozon`). The reader and the gloss both place the hook by it.
  */
 export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }>["job"]): LexWord | undefined {
-  const words: { word: LexWord; list?: "items" | "none" }[] = [];
+  // `role`: a role's list with items; `hosted`: a hosted one, after which a `/ɡ/` word is the host noun's.
+  const words: { word: LexWord; list?: "role" | "hosted" | "none" }[] = [];
   const hosted = (h: Hosted | undefined): void => {
     const join = hostedListJoin(h);
     const at = words.findLastIndex(({ word }) => word === join);
-    if (at >= 0) words[at]!.list = h!.boundJoin ? "items" : "none";
+    if (at >= 0) words[at]!.list = h!.boundJoin ? "hosted" : "none";
   };
   visitUnit(before, {
     word: (word) => void words.push({ word }),
-    join: (word, site) => void words.push(site.kind === "np" ? { word, list: site.coord.parts.length === 1 && !site.coord.parts[0]!.items.length ? "none" : "items" } : { word }),
+    join: (word, site) => void words.push(site.kind === "np" ? { word, list: site.coord.parts.length === 1 && !site.coord.parts[0]!.items.length ? "none" : "role" } : { word }),
     exit: (node) => {
       if (node.kind === "adjectivePackage") hosted(node.pkg.hosted);
     },
@@ -533,8 +536,15 @@ export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }
   const join = words[at];
   if (!join) return undefined;
   const after = words.slice(at + 1);
-  const kindOnly = job === "genitive" && join.list === "none" && after.every(({ word }) => word.pos === ROLE.adjective || word.pos === ROLE.nextDescriber);
-  return !after.length || kindOnly ? join.word : undefined;
+  const pastAdjectives = job === "genitive" && (join.list === "none" || (join.list === "role" && !isRankJoin(join.word))) && after.every(({ word }) => word.pos === ROLE.adjective || word.pos === ROLE.nextDescriber);
+  return !after.length || pastAdjectives ? join.word : undefined;
+}
+
+/** Whether what is SHARED after a join is the scale its items are matched, ranked or sorted on (list-structure.md#a-word-for-the-whole-list). */
+function isRankJoin(join: LexWord): boolean {
+  if (join.family.kind !== "joinMarker") return false;
+  const { series } = join.family;
+  return series === SERIES.equalRank || isMemberIn("parser.SCALE_SERIES", "parser.JOIN_SERIES", series);
 }
 
 /** The join word that closes the list a hinge or a relation hosts: after its items (`gaen blazozon blual`), or alone (`hostedJoin`). */
