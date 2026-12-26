@@ -482,6 +482,19 @@ export const WARNINGS = [
       "Read a diff's output from a file, and never cut it with `tail`: no log keeps the diff.",
   },
   {
+    id: "npm-through-link",
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const call = commandCall(c);
+        const sub = call?.name === "npm" ? call.args.find((a) => !a.startsWith("-")) : undefined;
+        return ["install", "i", "uninstall", "update"].includes(sub) && !call.args.some((a) => a === "-g" || a === "--global");
+      }),
+    text:
+      "npm-through-link: a worktree's `node_modules` may be a link to the main checkout's, and npm writes through it: even `--package-lock-only` " +
+      "changes the main checkout's hidden lockfile, which then names a package that is not there. Before npm runs, remove the link " +
+      "(`test -L node_modules && unlink node_modules`); after it, run `node scripts/npm-ci.mjs`, which gives the worktree packages of its own.",
+  },
+  {
     id: "retie-forms",
     command: (command) =>
       commandsIn(command).some((c) => {

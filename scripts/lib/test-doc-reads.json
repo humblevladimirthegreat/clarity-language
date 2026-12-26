@@ -924,7 +924,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "991a41516bf7",
+    "hash": "4882584c0ba0",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -967,6 +967,7 @@
       "docs/meta/model-providers.md",
       "docs/meta/orientation-style.md",
       "docs/meta/parser-pipeline.md",
+      "docs/meta/plan-executor.md",
       "docs/meta/procedures/backlog-store.md",
       "docs/meta/procedures/backlog.md",
       "docs/meta/procedures/cheat-sheets.md",

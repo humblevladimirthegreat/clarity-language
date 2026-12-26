@@ -640,6 +640,24 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(warningsFor(call, new Set(["warning:backlog-data"]), command).keys, []);
   });
 
+  it("warns an npm command that changes the packages to remove a linked node_modules first, once per context", () => {
+    const key = "warning:npm-through-link";
+    const warned = (command: string, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys.includes(key) : false;
+    };
+    // The command of `plan-run` P1 that wrote the main checkout's hidden lockfile.
+    const command =
+      "env -u npm_config_allow_scripts npm install --package-lock-only --save-exact xstate@5.33.5 2>&1 | tail -3; git diff package.json package-lock.json | grep '^[+-]' " +
+      "&& test -L node_modules && rm node_modules && node scripts/npm-ci.mjs 2>&1 | tail -4";
+    assert.ok(warned(command));
+    assert.ok(!warned(command, new Set([key])));
+    for (const other of ["npm i tsx", "npm uninstall tsx", "npm update"]) assert.ok(warned(other), other);
+    for (const other of ["npm ci", "node scripts/npm-ci.mjs", "npm run install-check", "npm install -g npm", "echo npm install", "grep -rn 'npm install' docs"])
+      assert.ok(!warned(other), other);
+    assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "npm-through-link").text, /`test -L node_modules && unlink node_modules`/);
+  });
+
   it("in block mode denies the call once with the text as the reason, and the retry passes", async () => {
     const { result } = await replayAsync(SCENES, "decide");
     const [out, retry] = result.block;
