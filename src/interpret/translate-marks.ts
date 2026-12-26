@@ -16,6 +16,8 @@
  *   by the clause list.
  * - **Only the gist after a hinge** (`thahum blarm`, stand-in-vowels.md#stand-in): `gist`. A reading that carries it
  *   does not answer a question about the whole link, and one that does not carry it answers one about the gist.
+ * - **What an action taken again involves** (`zalazun vazozor`, *does the same with Azozon*,
+ *   resume-sense.md#resuming-in-a-different-role): `involving(E)`, so that *does too* does not say it.
  * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
  *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
  *   answers only a question that does.
@@ -31,9 +33,12 @@ import { ZONE_INTENTIONS, claimTerms, elsewhere, termDetails } from "./translate
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { stageOf } from "./translate-phase.js";
+import { recastActionOf } from "./translate-recast.js";
+import { thingKind } from "./translate-numeric.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Frame, Link, Reading, Term } from "./types.js";
+import { isNameInstance } from "./value.js";
 
 /** When a channel places what it claims (dated-channel.md#counting-from-now: "MEMORY is the past, LIVE is now"), by the first part of its gloss (`MEMORY.strong`); the other channels leave the time free. */
 const TIMES: Readonly<Partial<Record<string, "present" | "past">>> = { LIVE: "present", MEMORY: "past" };
@@ -150,6 +155,8 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
   const hinged = !!(frames.because ?? frames.hinge);
   const text = (t: Term): string => tr.term(t, frontText(HOSTED), { ...ctx, asserted: false });
   const mention = reading.links.find((l) => l.key === "body:topicMarker")?.words[0];
+  // A question reads the noun it resumes afresh, with no constant of the log's, so a thing with no name goes by its kind.
+  const again = recastActionOf(reading.claim);
   const degrees = (frames.restrictor?.details ?? []).filter((d) => d.values["degree"] !== undefined);
   tr.write(...degrees);
   const people = tr.visited.flatMap((v) => termsOf(tr, v).flatMap((t) => {
@@ -171,6 +178,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     ...degrees.map((d) => `degree(${d.values["degree"]!.toLowerCase()})`),
     mention?.ending && `mention(${mention.ending.toLowerCase()})`,
     ...asOfMarks(reading.claim, text),
+    again && `involving(${again.of.kind === "thing" && (!again.of.named || isNameInstance(again.of)) ? thingKind(tr, again.of) : text(again.of)})`,
     ...people,
   ].filter((m) => m !== undefined);
 }

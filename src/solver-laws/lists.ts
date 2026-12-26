@@ -66,9 +66,5 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
 
 /** The wrong answers the laws have found and nobody has fixed yet, each under a story of the epic. */
 export const KNOWN_BREAKS: readonly KnownBreak[] = [
-  { law: "differ", rows: ["number.calendar"], line: ["h_9 zazozon vowurol.", "h_#9 zazozon vowurol."], story: "solver-small-readings" },
-  { law: "differ", pairs: [["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."]], line: ["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."], story: "solver-small-readings" },
-  { law: "differ", rows: ["span.mark.^@"], line: ["zalazun d@<iPhone> vayebel.", "zalazun d^@<iPhone> vayebel."], story: "solver-small-readings" },
   { law: "differ", rows: ["reading.fromTo"], line: ["zazozon ul bl_9 oel bl_17 vowurol.", "zazozon ul bl_9 vowurol oel bl_17."], story: "solver-small-readings" },
-  { law: "differ", rows: ["sake.ending.open.concrete", "sake.ending.close.resume"], line: ["zanal guwathal.", "zanal guwathar."], story: "solver-small-readings" },
 ];

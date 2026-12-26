@@ -23,12 +23,12 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, inRange, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
-import { sameSense, sensedRoot, senseOf } from "./sense.js";
+import { endsAsRoot, sameSense, sensedRoot, senseOf } from "./sense.js";
 import { afterItsNoun, sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
 
 export { throughAntecedent };
@@ -199,8 +199,10 @@ function builtDetailFits(query: Detail, target: Detail): boolean {
 /**
  * A pointer adjective on **-r** (`gugowur`, `g-←quiet`) says the word of its stem before it again (pronouns.md#resume-r),
  * so it fits the plain adjective of its root in the sense it resumes (`gugowul`), as the translator writes both as one `isa`.
+ * The **-r** of a sake word (`guwathar`) resumes nothing: it says how long the effect lasts (sakes.md#time-horizon-endings-on-met).
  */
 function pointerFits(pointer: Detail, plain: Detail): boolean {
+  if (!pointer.words.every(endsAsRoot)) return false;
   const root = pointer.values["root"];
   const sense = pointer.words.length === 1 ? senseOf(pointer.words[0]!) : undefined;
   if (pointer.values["ending"] !== ENDING.resume || plain.values["ending"] !== (sense ?? ENDING.concrete) || !root || plain.values["root"] !== root) return false;
@@ -581,7 +583,6 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       const t = termNumber(target);
       if (q || t) return q !== undefined && t !== undefined && sameNumberWord(q, t);
       // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
-      const instance = (t: Term): boolean => t.kind === "thing" && t.values?.["ending"] === ENDING.nameInstance;
       // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is not a name with its root.
       const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
       // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one
@@ -592,7 +593,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
         target.root === query.root &&
         sameSense(query.head, target.head) &&
         target.named === query.named &&
-        instance(target) === instance(query) &&
+        isNameInstance(target) === isNameInstance(query) &&
         kindItself(target) === kindItself(query) &&
         builtFits(query.values, target.values, query.head.pos)
       );
@@ -617,7 +618,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // antecedent to match through.
       return query.sort === "generic" && target.kind === "pronoun" && target.sort === "generic";
     case "literal":
-      return samePayload(query, target);
+      // One of a title (`^@`, spans-as-words.md#one-of-a-title) is not the titled thing.
+      return samePayload(query, target) && isNameInstance(query) === isNameInstance(target);
     case "number": {
       const t = termNumber(target);
       return t !== undefined && sameNumberWord(query.word, t);
