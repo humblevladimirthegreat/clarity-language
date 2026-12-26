@@ -197127,5 +197127,433 @@
       "id": "parser-gloss-follow-ups-2026-12-24",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T13:43:38.301Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9907,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:43:40.837Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-26T13:43:40.816Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 72,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 9908,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T13:43:41.642Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:43:41.627Z",
+      "id": "full-check-tests",
+      "kind": "taken-up"
+    },
+    "seq": 9909,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:43:41.860Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:43:41.846Z",
+      "id": "grammar-exceptions-audit",
+      "kind": "taken-up"
+    },
+    "seq": 9910,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:43:43.200Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-tests",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9911,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:43:43.250Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9912,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:43:43.276Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-tests",
+      "kind": "run-started"
+    },
+    "seq": 9913,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:43:43.310Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "run-started"
+    },
+    "seq": 9914,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:03:10.985Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "phase-started",
+      "session": "cca0885e-568b-46ac-9e42-06e466dedb1a"
+    },
+    "seq": 9915,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:08:16.907Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-tests",
+      "kind": "phase-started",
+      "session": "68f820e1-e090-4512-8a4e-fead9629ba2e"
+    },
+    "seq": 9916,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:08:18.499Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.81
+      },
+      "finished": "1",
+      "id": "full-check-tests",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 2.81
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.81
+      }
+    },
+    "seq": 9917,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:08:18.720Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-tests",
+      "kind": "finishing"
+    },
+    "seq": 9918,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:08:18.821Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:08:18.803Z",
+      "id": "full-check-tests",
+      "kind": "step-begun",
+      "main": "1338dcd113d0dea4fc24bd9b828067e1061568c1",
+      "step": "retro",
+      "tip": "16794a73837494e16750e4039ee801080bdbcb2c"
+    },
+    "seq": 9919,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:10:04.080Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 0.9
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.9
+      }
+    },
+    "seq": 9920,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:10:04.113Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:10:04.099Z",
+      "id": "full-check-tests",
+      "kind": "step-begun",
+      "main": "1338dcd113d0dea4fc24bd9b828067e1061568c1",
+      "step": "rebase",
+      "tip": "eed524c408f954fda85fd446ddf668094eeaf28f"
+    },
+    "seq": 9921,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:11:07.021Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "session-added",
+      "session": "c11c4826-ddac-4a15-b549-4df8a1701c1e"
+    },
+    "seq": 9922,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:11:45.696Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9923,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:11:45.791Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:11:45.767Z",
+      "id": "full-check-tests",
+      "kind": "step-begun",
+      "main": "1338dcd113d0dea4fc24bd9b828067e1061568c1",
+      "step": "merge",
+      "tip": "853667726f5772439216868cf69924d93340fc81"
+    },
+    "seq": 9924,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:11:46.118Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:11:46.090Z",
+      "id": "full-check-tests",
+      "kind": "step-begun",
+      "main": "840d59596cbb2c5f3e6a020db1c0aa209c711574",
+      "step": "fold",
+      "tip": "853667726f5772439216868cf69924d93340fc81"
+    },
+    "seq": 9925,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:11:46.986Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:11:46.956Z",
+      "id": "full-check-tests",
+      "kind": "step-begun",
+      "main": "840d59596cbb2c5f3e6a020db1c0aa209c711574",
+      "step": "cleanup",
+      "tip": "853667726f5772439216868cf69924d93340fc81"
+    },
+    "seq": 9926,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:11:47.729Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 21,
+        "lines": {
+          "backlog": {
+            "added": 156,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 38,
+            "moved": 0,
+            "removed": 10
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 22,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 21,
+            "moved": 0,
+            "removed": 6
+          },
+          "test": {
+            "added": 71,
+            "moved": 0,
+            "removed": 13
+          }
+        },
+        "lines_added": 308,
+        "lines_modified": 32,
+        "lines_removed": 32
+      },
+      "id": "full-check-tests",
+      "kind": "done"
+    },
+    "seq": 9927,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
   }
 ]
