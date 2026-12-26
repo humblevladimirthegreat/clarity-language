@@ -278,6 +278,9 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const cases: [text: string, role: "subject" | "object", adjective: string][] = [
       ["zodozel zogozel zal gamahum om blahelan vowurol.", "subject", "distribute"],
       ["zazozon dodozel dogozel dal gamahum om blahelan vayebel.", "object", "distribute"],
+      // After a rank join the adjective is still the scale, and after a tie its quality.
+      ["zodozel zogozel zol garolem om blahelan vowurol.", "subject", "scale"],
+      ["zodozel zogozel zoel garolem om blahelan.", "subject", "equative"],
     ];
     for (const [text, role, adjective] of cases) {
       const { claim } = readText(text, tables)[0]!;

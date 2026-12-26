@@ -8438,7 +8438,7 @@
     "tracked": true
   },
   "src/interpret/read-audit.test.ts": {
-    "hash": "8ad5b346946c",
+    "hash": "bcf78688fac2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11100,7 +11100,7 @@
     "tracked": true
   },
   "src/realize/variants-genitive.test.ts": {
-    "hash": "45d1af1dfc55",
+    "hash": "db593dfa6cff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

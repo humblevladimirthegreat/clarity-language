@@ -512,7 +512,7 @@ export function isHostedNoKind(hosted: Hosted | undefined): boolean {
  * The noun-list join a hook right after the unit `before` is SHARED on (list-structure.md#a-word-for-the-whole-list):
  * the unit's last word, on a role's list or on one a word of the unit hosts (`gewem blodozel blogozel bal om blazozon`).
  * A genitive comes after its noun's `/ɡ/` words (social-ties.md#genitive), so it is SHARED past the list's own: past the
- * adjective SHARED on a role's list, but not after a rank join (`zodozel zogozel zal gamahum om blahelan`), and past the
+ * adjective SHARED on a role's list (`zodozel zogozel zal gamahum om blahelan`), a rank join's scale too, and past the
  * kind and its adjectives after a join with no items, which names the range its kind says (`zal godozel om blazozon`,
  * `hedam blual godozel om blazozon`). The reader and the gloss both place the hook by it.
  */
@@ -536,15 +536,8 @@ export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }
   const join = words[at];
   if (!join) return undefined;
   const after = words.slice(at + 1);
-  const pastAdjectives = job === "genitive" && (join.list === "none" || (join.list === "role" && !isRankJoin(join.word))) && after.every(({ word }) => word.pos === ROLE.adjective || word.pos === ROLE.nextDescriber);
+  const pastAdjectives = job === "genitive" && join.list !== "hosted" && after.every(({ word }) => word.pos === ROLE.adjective || word.pos === ROLE.nextDescriber);
   return !after.length || pastAdjectives ? join.word : undefined;
-}
-
-/** Whether what is SHARED after a join is the scale its items are matched, ranked or sorted on (list-structure.md#a-word-for-the-whole-list). */
-function isRankJoin(join: LexWord): boolean {
-  if (join.family.kind !== "joinMarker") return false;
-  const { series } = join.family;
-  return series === SERIES.equalRank || isMemberIn("parser.SCALE_SERIES", "parser.JOIN_SERIES", series);
 }
 
 /** The join word that closes the list a hinge or a relation hosts: after its items (`gaen blazozon blual`), or alone (`hostedJoin`). */
