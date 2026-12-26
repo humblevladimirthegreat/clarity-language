@@ -47,6 +47,10 @@ export const grammar = {
       family: "call",
       anchor: "speech-moves.md#vocative",
       traits: { reach: "sentence", order: "free", layer: "act", owner: "speaker", carry: "address", doubling: "free" },
+      agentText: [
+        { anchor: "word-reach.md#earlier-covers-later", says: "**free**: a call changes nothing claimed, before or after a stance word (`yalazun.`)." },
+        { anchor: "speech-moves.md#vocative", says: "A call only says who is addressed, never changes the claim → it changes nothing a stance word says." },
+      ],
       orderCite: { anchor: "speech-moves.md#vocative", quote: "A call only says who you're talking to, and it doesn't change what the sentence claims." },
       self: true,
       forms: [{ key: "edge:vocative", reach: "clause", anchor: "speech-moves.md#vocative", note: "Names the addressee (`party`); in the scope record, and commutes with every frame. The log gives each turn its `addressees` (`LogEntry`): its own calls, the frames on its utterance's first body; else its speaker's last call since anyone's goodbye; else, with two speakers, the other one (decision D16 of `solver-coverage.md`). A reading with only a call claims nothing" }],

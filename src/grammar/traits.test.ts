@@ -65,7 +65,7 @@ describe("scope traits derive the profile fields", () => {
         "attitude commutes evidentiality.md#evidence-clause",
         "mirative commutes evidentiality.md#evidence-clause",
         "sake commutes evidentiality.md#evidence-clause",
-        "hinge over evidentiality.md#evidence-clause usually-vs-must.md#how-things-work",
+        "hinge over evidentiality.md#evidence-clause usually-vs-must.md#how-things-work word-reach.md#boxes",
       ],
     );
   });

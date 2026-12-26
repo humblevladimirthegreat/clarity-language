@@ -94,7 +94,7 @@ const ORDER_WORDS = { covers: "covers its whole clause, wherever it sits", commu
 
 function familyExceptions(f: DerivedFamilyRow, push: (e: Omit<GrammarException, "kind" | "file"> & { kind: Kind }) => void): void {
   if (f.order !== "text") push({ kind: "order", row: f.family, what: ORDER_WORDS[f.order], site: f.orderCite?.anchor ?? f.anchor });
-  if (f.remark) push({ kind: "order", row: f.family, what: "a remark: commutes with another remark", site: f.remark.anchor });
+  if (f.remark) push({ kind: "order", row: f.family, what: "a remark: outside what the act word asks, though that comes first, and commutes with another remark", site: f.remark.anchor });
   if (f.operand) push({ kind: "order", row: f.family, what: `the ${f.operand.families.join(" / ")} word right after it is its operand, so it commutes with that family elsewhere`, site: f.operand.cite.anchor });
   for (const m of f.members ?? []) {
     for (const c of m.cases ?? []) {

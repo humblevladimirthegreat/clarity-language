@@ -9,6 +9,9 @@ export const grammar = {
       family: "sake",
       anchor: "sakes.md#word-shape",
       traits: { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" },
+      agentText: [
+        { anchor: "how-you-feel.md#feeling-word", says: "In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`)." },
+      ],
       // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception.
       layerCite: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
       textCites: [
@@ -124,18 +127,21 @@ export const grammar = {
         { anchor: "can-and-cant.md#ability", quote: "**Compare with:** a [sake](sakes.md) word puts `th` and a vowel after a sake root: `tha` / `thu` is met / unmet (`thuwathum` *competence unmet*)." },
         { anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." },
         { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th` starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose)).", exceptionTo: "word.xFamily.lateral" },
+        { anchor: "compound-families.md#which-family-is-this", quote: "After a sake root, letters that look like a root are always that tail. In `guwathamel`, the letters after `th` have the shape of a root with its ending, but `uwa` is a sake root, so the word is the sake word `guwatham` with a feeling tail, never a lateral." },
       ],
       agentText: [
         { anchor: "can-and-cant.md#ability", says: "Not a sake word: sake root + `th`{data-form=form.wordMark.reachSeam} + vowel (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet) vs verb or adjective root + `x`{data-form=form.wordMark.compoundSeam} + vowel." },
         { anchor: "sakes.md#sake-inventory", says: "Nine sake roots, a closed set; no other root takes the sake form: `una` autonomy, `uwa` competence, `owe` understanding, `uro` purpose, `awe` relatedness, `ewa` beneficence, `ode` pleasure, `oba` physical, `uda` unspecified (a sake without picking among the eight)." },
         { anchor: "sakes.md#met", says: "The root picks the sake: `zohahal gobatham.` (physical)." },
         { anchor: "sakes.md#word-shape", says: "Sake word = sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + stance vowel + ending." },
+        { anchor: "compound-families.md#which-family-is-this", says: "Exception: after a sake root, letters that look like a root are always the feeling tail (urge vowel + last ending), never a lateral (`guwathamel` = `guwatham` + tail)." },
       ],
       noTeaching: {
         "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
         "viewpoint.md#a-side-of-a-facing-person": "sets sake roots apart from the arrow roots; the sake pages show the word",
+        "compound-families.md#which-family-is-this": "takes `guwathamel` apart on its own, in no sentence; feelings.md#emotion-compose shows the tail in use",
       },
-      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, "zewal gawethal.", "zewal wawethal goyom.", { text: "zohahal gobatham.", teach: true }, { text: "thuwathum.", teach: true }],
+      accept: [{ text: "zazozon vezuyol thuwatham.", teach: true }, "zewal gawethal.", "zewal wawethal goyom.", { text: "zohahal gobatham.", teach: true }, { text: "thuwathum.", teach: true }, "zobewom guwathamel."],
       reject: [],
       // Another root takes no sake form: on `/ɡ/` it is a label reach word.
       differ: [["zewal gawethal.", "zewal gazotham."]],

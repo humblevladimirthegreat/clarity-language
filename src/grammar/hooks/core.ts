@@ -289,6 +289,7 @@ export const grammar = {
         { anchor: "hooks.md#since", quote: "Use `ul` *from* with a time where a place would go: *from the thunderstorm on*." },
         { anchor: "proper-names.md#titled-phrases", quote: "A two-vowel hook, the kind that brings in a landmark after the verb, names its phrase the same way." },
         { anchor: "universals-domains.md#universals-domains-generics", quote: "An extra-noun [hook](/hooks#extra-noun) after the kind is a clause extra, as it is after any noun, so it says where the sitting happens and the cats that count stay the same." },
+        { anchor: "ranges.md#ranges", quote: "With a `bl-` word right after them, by the [landmark rule](/hooks#landmark-test), they are [extra-noun hooks](/hooks#extra-noun) (*toward*, *through*, *out of*, *against*, *using*), which say how the act relates to a place or thing.", exceptionTo: "hookJob.span" },
       ],
       agentText: [
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", says: "two-vowel hooks name more extras in the same hook-then-`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} shape as the one-vowel hooks, by the same landmark rule (hooks#landmark-test, linked, not restated).", name: "two-vowel-hooks" },
@@ -327,6 +328,7 @@ export const grammar = {
         { anchor: "universals-domains.md#universals-domains-generics", says: "The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`)." },
         { anchor: "here-there.md#deixis", says: "Near miss: *that dog* already mentioned = resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you).", name: "near-miss-that" },
         { anchor: "hooks.md#since", says: "`halam` *after* only places the event later (`zazozon vehohel halam blozulul.`).", name: "after-only-places" },
+        { anchor: "ranges.md#ranges", says: "A hook that passes the landmark test (hooks#landmark-test, linked) is an extra-noun hook, not a range (`zazozon vowurol uel blohahal.` = walks through the house)." },
       ],
       accept: [
         { text: "zazozon ul blezahol vowurol oel bledavol.", teach: true },
@@ -368,6 +370,7 @@ export const grammar = {
         { text: "yel el blar zahelan vowurol.", teach: true },
         { text: "yel aol blar zazozon varuyol.", teach: true },
         { text: "zual gogozel el blohahal vehohel.", teach: true },
+        { text: "zazozon vowurol uel blohahal.", teach: true },
       ],
       reject: [],
       // The goal first says the same as the source first when a word stands between the two hooks

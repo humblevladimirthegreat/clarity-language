@@ -250,6 +250,9 @@ export const grammar = {
       family: "residue",
       anchor: "residue-and-former.md#residue",
       traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
+      agentText: [
+        { anchor: "word-reach.md#earlier-covers-later", says: "FORMER after the verb covers a `hual` before it (`zazozon hual vozuyel helam.`); with `helam` before `hual`, text order applies." },
+      ],
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "attitude", "sake", "intention", "ability"] }],
       members: [
         {
