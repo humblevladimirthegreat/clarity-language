@@ -353,11 +353,14 @@ const endsFrame = (words: string): boolean => words.startsWith("y") || stancesOf
  */
 function oneAfter(first: FiledRule, second: FiledRule): Said[] {
   const both = (one: Truth, two: Truth): Said => ({ truth: { all: [one, two] }, seats: FIRST_SEATS });
-  if (!frames(first.rule.says) || endsFrame(second.rule.says)) return [both(first.rule.truth, second.rule.truth)];
+  if (!carriesOver(first, second)) return [both(first.rule.truth, second.rule.truth)];
   const said = both(gapsOf(first.rule.says).includes("Q") ? { all: [DOES, { does: "Q", who: isOneSentence(first.rule.says) ? "A" : "B" }] } : DOES, second.rule.truth);
   const clashes = rightAnswer(said, { truth: DOES, seats: FIRST_SEATS }).verdict === "clash";
   return [both(first.rule.truth, { open: second.rule.truth }), ...(clashes ? [said] : [])];
 }
+
+/** Whether the first of two sentences leaves a frame over the second, so that the speaker claims nothing of it. */
+export const carriesOver = (first: FiledRule, second: FiledRule): boolean => frames(first.rule.says) && !endsFrame(second.rule.says);
 
 /** The outer rule's truth where a phrase brings a frame into its first sentence, so that the later ones claim nothing, or ends in its last one the frame of the first. */
 function framedAfter({ rule: { says } }: FiledRule, gap: Gap, phrase: RulePhrase, truth: Truth): Truth {
@@ -368,15 +371,22 @@ function framedAfter({ rule: { says } }: FiledRule, gap: Gap, phrase: RulePhrase
   return frames(first!) && endsFrame(phrase.words) ? { all: truth.all.map((part) => (names(part) && "claim" in part ? part.claim : part)) } : truth;
 }
 
+const sentencesOf = (text: string): string[] => text.split(SENTENCES);
+
+/** Every text {@link refusalOf} may parse for a pair. */
+export function textsOf({ said, builds: [build] }: PairSentence): string[] {
+  if (build!.how !== "inside" || isOneSentence(build!.outer.rule.says)) return [said];
+  return [said, ...sentencesOf(said), ...sentencesOf(fillPattern(build!.outer.rule.says, FIRST_SEATS))];
+}
+
 /** Why the parser refuses a pair's sentence, or undefined: a sentence of it that a rule says on its own must also parse on its own, or it is a short reply to the one before. */
 export function refusalOf({ said, builds }: PairSentence, parse: (text: string) => string | undefined): string | undefined {
   const why = parse(said);
   if (why) return why;
   const [build] = builds;
   if (build!.how !== "inside" || isOneSentence(build!.outer.rule.says)) return undefined;
-  const sentences = (text: string) => text.split(/(?<=\.) /);
-  const own = sentences(fillPattern(build!.outer.rule.says, FIRST_SEATS));
-  return sentences(said).map((sentence, at) => (parse(own[at]!) ? undefined : parse(sentence))).find((one) => one !== undefined);
+  const own = sentencesOf(fillPattern(build!.outer.rule.says, FIRST_SEATS));
+  return sentencesOf(said).map((sentence, at) => (parse(own[at]!) ? undefined : parse(sentence))).find((one) => one !== undefined);
 }
 
 /** Every pair of the rules, as sentences: each sentence once, whichever pairs build it, and none that is one rule's own. */

@@ -10,7 +10,7 @@ import { warmSolver } from "../interpret/solve-warm.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { askSolver } from "./ask.js";
-import { casesOf, checkRules, compare, foundText } from "./compare.js";
+import { casesOf, checkCases, compare, foundText } from "./compare.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { FACTS } from "./facts.js";
 import { lineFindings, truthFindings } from "./row-check.js";
@@ -155,8 +155,8 @@ test("no answer is a gap when a part is reported left out, and a difference when
 
 test("the solver agrees with a true rule, and a rule wrong on purpose is printed", async () => {
   const ask = askSolver(tables);
-  assert.deepEqual(await checkRules([filed("{A} {P} vul.", { not: AP })], [PLAIN], ask), { asked: 4, differences: [], gaps: [] });
-  const wrong = await checkRules([filed("{A} {P} vul.", AP)], [PLAIN], ask);
+  assert.deepEqual(await checkCases(casesOf(filed("{A} {P} vul.", { not: AP }), [PLAIN]), ask), { asked: 4, differences: [], gaps: [] });
+  const wrong = await checkCases(casesOf(filed("{A} {P} vul.", AP), [PLAIN]), ask);
   assert.deepEqual(wrong.differences.map(foundText), [
     [
       "zazozon vowurol vul. ? zazozon vowurol.",

@@ -12,19 +12,20 @@ export type Reply = { verdict: Verdict; left: string[]; clash?: true };
 /** The one call that asks the solver: a statement said in one turn, then a question. */
 export type Ask = (said: string, asked: string) => Promise<Reply>;
 
-/** One statement and one question, with the rule each comes from. */
-export type Case = { statement: FiledRule; question: FiledRule; said: string; asked: string; right: RightAnswer };
+/** One statement and one question, with the rule each comes from; `first` is the first way the question's gaps are filled beside that statement. */
+export type Case = { statement: FiledRule; question: FiledRule; said: string; asked: string; right: RightAnswer; first: boolean };
 
 /** Every question of the rules after one rule's statement. */
 export function casesOf(statement: FiledRule, questions: readonly FiledRule[]): Case[] {
   const said = statement.rule.says;
   return questions.filter((q) => isAsked(q.rule.says)).flatMap((question) =>
-    questionSeats(question.rule.says, said).map((seats) => ({
+    questionSeats(question.rule.says, said).map((seats, at) => ({
       statement,
       question,
       said: fillPattern(said, FIRST_SEATS),
       asked: fillPattern(question.rule.says, seats),
       right: rightAnswer({ truth: statement.rule.truth, seats: FIRST_SEATS }, { truth: askedTruth(question.rule), seats }),
+      first: at === 0,
     })),
   );
 }
@@ -38,10 +39,10 @@ export function compare(right: Verdict, reply: Reply): "agrees" | "gap" | "diffe
 /** A case the solver gets wrong or gives no answer to, with what it said. */
 export type Found = Case & { reply: Reply };
 
-/** Asks the solver every question of `questions` after each statement of `statements`: the cases where it answers wrong, and those where it gives no answer and reports a part left out, in order. With `wanted`, only the cases it takes. */
-export async function checkRules(statements: readonly FiledRule[], questions: readonly FiledRule[], ask: Ask, wanted: (one: Case) => boolean = () => true): Promise<{ asked: number; differences: Found[]; gaps: Found[] }> {
+/** Asks the solver each case: those where it answers wrong, and those where it gives no answer and reports a part left out, in order. */
+export async function checkCases(cases: readonly Case[], ask: Ask): Promise<{ asked: number; differences: Found[]; gaps: Found[] }> {
   const out = { asked: 0, differences: [] as Found[], gaps: [] as Found[] };
-  for (const one of statements.flatMap((statement) => casesOf(statement, questions).filter(wanted))) {
+  for (const one of cases) {
     const reply = await ask(one.said, one.asked);
     out.asked++;
     const how = compare(one.right.verdict, reply);

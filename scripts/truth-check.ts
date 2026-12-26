@@ -1,6 +1,6 @@
 /**
- * Holds the solver's answers to the `truth` rules of the grammar rows (docs/meta/solver.md#truth-check): every statement and
- * question the rules give, over every small world. No build job runs it: a story that changes the solver or a `truth` does.
+ * Holds the solver's answers to the `truth` rules of the grammar rows (docs/meta/solver.md#truth-check): the statements and
+ * questions the rules give, over every small world. No build job runs it: a story that changes the solver or a `truth` does.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -13,14 +13,15 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { askSolver } from "../src/truth-check/ask.js";
 import { foundText, type Ask, type Found } from "../src/truth-check/compare.js";
+import { isEverydayCase, isEverydayPair, SAMPLED } from "../src/truth-check/everyday.js";
 import { KNOWN, againstKnown } from "../src/truth-check/known.js";
-import { pairText, type PairFound } from "../src/truth-check/pair-check.js";
-import { pairsOf, rowsInTextOrder } from "../src/truth-check/pairs.js";
-import { truthRules } from "../src/truth-check/rules.js";
+import { pairQuestions, pairText, type PairFound } from "../src/truth-check/pair-check.js";
+import { pairsOf, rowsInTextOrder, textsOf } from "../src/truth-check/pairs.js";
+import { FIRST_SEATS, fillPattern, truthRules } from "../src/truth-check/rules.js";
 import { readRequired } from "../src/fs-required.js";
 import { readJson, writeJson } from "./lib/test-cache.ts";
-import { addKept, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./lib/truth-check-run.ts";
-import { forkShare, inShares } from "./lib/truth-check-shard.ts";
+import { addKept, casesOfAll, drawOf, keptOf, ofRows, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./lib/truth-check-run.ts";
+import { chooseInShares, forkChoose, forkRead, forkShare, inShares, readInShares } from "./lib/truth-check-shard.ts";
 
 /** Where the solver's answers are kept. */
 const ANSWERS_FILE = tmpRel("cache", "truth-check.json");
@@ -31,14 +32,16 @@ const MAX_PRINTED = 20;
 
 const cli = defineCli({
   summary:
-    "Compares the solver's answer to every short question the grammar rows' `truth` rules give with the right answer,\n" +
+    "Compares the solver's answers to the short questions the grammar rows' `truth` rules give with the right answers,\n" +
     "worked out by counting small worlds. Prints each difference that src/truth-check/known.ts does not mark (the statement,\n" +
-    "the question, both answers, a world that shows it), and each mark that has come right or whose number of cases changed.\n" +
-    "Then does the same for every pair of rules, one inside the other or one sentence after the other; an answer that turns on a\n" +
-    "reach rule no page settles is a question, listed in the log and never a failure.\n" +
+    "the question, both answers, a world that shows it). Then does the same for pairs of rules, one inside the other or one\n" +
+    "sentence after the other; an answer that turns on a reach rule no page settles is a question, listed in the log and never a\n" +
+    "failure. It asks the questions that show nearly every fault, about a third of them all. With --full it asks them all, and\n" +
+    "prints each mark that has come right or whose number of cases changed.\n" +
     `${tmpRel("logs", ...LOG)} has the known differences and the gaps too. Asks the solver only what\n` +
     `${ANSWERS_FILE} does not hold. Exits 1 on a new difference or a mark to change.`,
   flags: {
+    full: { type: "boolean", help: "every question and every pair, and the marks of known.ts; three times as long" },
     "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
     rows: { type: "string", value: "ID", gathers: true, help: "only the questions that say or ask a rule of these grammar rows, and no pairs; the marks of known.ts are not checked" },
     sentences: { type: "string", value: "FILE", path: true, help: "only the pairs whose sentence FILE lists, one a line, and no rule alone; the marks of known.ts are not checked" },
@@ -58,31 +61,38 @@ async function main(): Promise<number> {
   const unknown = rows.filter((id) => !rules.some(({ row }) => row === id));
   if (unknown.length) return cli.refuse(`no truth rule is on ${unknown.join(", ")}`);
   if (rows.length && flags.sentences) return cli.refuse("--rows asks no pairs, so it does not go with --sentences");
+  if (flags.full && (rows.length || flags.sentences)) return cli.refuse("--full asks everything, so it does not go with --rows or --sentences");
   const allPairs = rows.length ? { tried: 0, sentences: [], regrouped: 0, noTruth: 0 } : pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
   const listed = flags.sentences ? pairsSaying(allPairs, readRequired(flags.sentences)) : undefined;
   if (listed?.unknown.length) return cli.refuse(`no pair says ${listed.unknown.map((said) => `\`${said}\``).join(", ")}`);
   if (listed && !listed.pairs.sentences.length) return cli.refuse(`${flags.sentences} lists no sentence`);
-  const pairs = listed?.pairs ?? allPairs;
   const some = rows.length > 0 || listed !== undefined;
-  const outcome = parserOutcome(tables);
-  // `inShares` goes through the pairs twice, so each text is parsed once and kept.
-  const refusals = new Map<string, string | undefined>();
-  const parse = (text: string) => {
-    if (!refusals.has(text)) {
-      const read = outcome(text);
-      refusals.set(text, read.ok ? undefined : read.why);
-    }
-    return refusals.get(text);
-  };
-  const run = async (by: Ask) => ({ truth: await runTruthCheck(listed ? [] : rules, by, solver, before, rows), paired: await runPairs(pairs, parse, by, solver, before) });
+  const everyday = !some && !flags.full;
   const jobs = Number(flags.jobs);
+  const everydayPairs = async () =>
+    jobs > 1 ? await chooseInShares(allPairs.sentences, solver, jobs, forkChoose) : allPairs.sentences.filter((pair) => isEverydayPair(pair, drawOf(solver)));
+  // The forks choose the pairs while this process works out the rules' own cases.
+  const choosing = everyday ? everydayPairs() : undefined;
+  const cases = listed ? [] : casesOfAll(rules, rows.length ? ofRows(rows) : everyday ? isEverydayCase : undefined);
+  const pairs = listed?.pairs ?? { ...allPairs, sentences: (await choosing) ?? allPairs.sentences };
+  const outcome = parserOutcome(tables);
+  const readHere = (text: string) => {
+    const read = outcome(text);
+    return read.ok ? undefined : read.why;
+  };
+  const reading = jobs > 1 ? readInShares(pairs.sentences.flatMap(textsOf), jobs, forkRead) : undefined;
+  // The forks parse while this process works out the right answers, which it keeps for the run.
+  if (reading) pairs.sentences.forEach(pairQuestions);
+  const parse = (await reading) ?? readHere;
+  const run = async (by: Ask) => ({ truth: await runTruthCheck(cases, by, solver, before), paired: await runPairs(pairs, parse, by, solver, before) });
   const { truth, paired } = await (jobs > 1 ? inShares(run, jobs, forkShare) : run(ask));
   const { asked, kept, differences, gaps, answers } = truth;
   const all = { ...answers, ...paired.answers };
-  // A run of a few rows or sentences adds to what is kept, a full one replaces it.
-  writeJson(file, some ? addKept(before, all) : all);
+  // A run of a few rows or sentences adds to what is kept, and a full one replaces it. The everyday run drops only what another solver answered.
+  const everySaid = () => [...rules.map(({ rule }) => fillPattern(rule.says, FIRST_SEATS)), ...allPairs.sentences.map(({ said }) => said)];
+  writeJson(file, some ? addKept(before, all) : everyday ? addKept(keptOf(before, solver, everySaid()), all) : all);
   const { fresh, stale: marks } = againstKnown(differences, KNOWN);
-  const stale = some ? [] : marks;
+  const stale = flags.full ? marks : [];
   const known = differences.filter((found) => !fresh.includes(found));
   const log = tmpPath("logs", ...LOG);
   mkdirSync(dirname(log), { recursive: true });
@@ -100,6 +110,7 @@ async function main(): Promise<number> {
   for (const found of paired.differences.slice(0, MAX_PRINTED)) console.error(pairText(found));
   if (paired.differences.length > MAX_PRINTED) console.error(`… and ${paired.differences.length - MAX_PRINTED} more`);
   const refused = [...paired.refused].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${n}`).join(", ");
+  if (everyday) console.log(`the everyday run: ${pairs.sentences.length} of ${allPairs.sentences.length} pairs, one in ${SAMPLED} of those that seldom show a fault alone; --full asks everything and checks the marks`);
   const sentences = (found: readonly PairFound[]) => `${found.length} (${new Set(found.map(({ said }) => said)).size} sentences)`;
   console.log(
     `pairs: ${pairs.tried} tried, ${pairs.regrouped} whose words would not keep together and ${pairs.noTruth} with no truth left out; ${pairs.sentences.length} sentences, ` +

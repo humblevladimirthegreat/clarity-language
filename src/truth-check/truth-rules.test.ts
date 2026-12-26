@@ -1,5 +1,5 @@
 // The short part of the truth check (docs/meta/solver.md#truth-check): one sentence of each truth rule, and the line of each
-// mark of a known wrong answer. `npm run truth-check` asks every question of every rule.
+// mark of a known wrong answer. `npm run truth-check -- --full` asks every question of every rule.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import { GRAMMAR_SOURCES } from "../grammar/index.js";
@@ -44,7 +44,7 @@ test("the line of each mark is still answered wrong: a fix takes its mark off (s
 
 test("a mark covers its own rule's wrong answers of its own kinds, and is stale once its line comes right or its number of cases changes", () => {
   const rule = (says: string) => ({ file: "x.ts", row: "x", rule: { cite: plain.rule.cite, says, truth: plain.rule.truth } });
-  const found = (says: string, asked: string, count: "yes" | "no", solver: "yes" | "unknown"): Found => ({ statement: rule(says), question: plain, said: says, asked, right: { verdict: count, shows: {} }, reply: { verdict: solver, left: [] } });
+  const found = (says: string, asked: string, count: "yes" | "no", solver: "yes" | "unknown"): Found => ({ statement: rule(says), question: plain, said: says, asked, first: true, right: { verdict: count, shows: {} }, reply: { verdict: solver, left: [] } });
   const mark: Known = { says: "s", where: "said", wrong: [{ count: "no", solver: "unknown", cases: 1 }, { count: "no", solver: "yes", cases: 1 }], line: { said: "s", asked: "a" } };
   const line = found("s", "a", "no", "unknown");
   const second = found("s", "b", "no", "yes");

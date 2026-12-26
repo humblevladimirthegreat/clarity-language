@@ -9,8 +9,8 @@ import type { FiledRule } from "../../src/truth-check/rules.js";
 import { pairsOf } from "../../src/truth-check/pairs.js";
 import type { Truth } from "../../src/truth-check/truth.js";
 import { rowsKey } from "./claims-run.ts";
-import { addKept, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
-import { answerShare, inShares, type Said } from "./truth-check-shard.ts";
+import { addKept, casesOfAll, keptOf, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
+import { answerShare, chooseInShares, chooseShare, inShares, readInShares, readShare, type Said } from "./truth-check-shard.ts";
 
 const rule = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite: { anchor: "clause.md#x", quote: "A." }, says, truth } });
 const AP: Truth = { does: "P", who: "A" };
@@ -20,7 +20,7 @@ const NOT = rule("{A} {P} vul.", { not: AP });
 /** Runs the check with a solver that never answers, and gives what it was asked. */
 async function run(rules: readonly FiledRule[], before: Kept, solver = "s") {
   const asks: [said: string, asked: string][] = [];
-  const result = await runTruthCheck(rules, async (said, asked) => (asks.push([said, asked]), { verdict: "unknown", left: [] }), solver, before);
+  const result = await runTruthCheck(casesOfAll(rules), async (said, asked) => (asks.push([said, asked]), { verdict: "unknown", left: [] }), solver, before);
   return { ...result, asks };
 }
 
@@ -80,13 +80,37 @@ test("two shares give the result of one process, and ask only what is not kept",
   const rules = [PLAIN, NOT, rule("{A} {P} {Q} vam.", { all: [AP, { does: "Q", who: "A" }] })];
   // A reply that turns on the statement and the question, so a reply put back in the wrong place shows.
   const ask: Ask = async (said, asked) => ({ verdict: (["yes", "no", "unknown"] as const)[(said.length * 7 + asked.length) % 3]!, left: [`${said} ? ${asked}`] });
-  const before = (await runTruthCheck([PLAIN], ask, "s", {})).answers;
-  const check = async (by: Ask) => ({ truth: await runTruthCheck(rules, by, "s", before), paired: await runPairs(pairsOf(rules, new Set()), () => undefined, by, "s", before) });
+  const before = (await runTruthCheck(casesOfAll([PLAIN]), ask, "s", {})).answers;
+  const check = async (by: Ask) => ({ truth: await runTruthCheck(casesOfAll(rules), by, "s", before), paired: await runPairs(pairsOf(rules, new Set()), () => undefined, by, "s", before) });
   const shares: Said[][] = [];
   const split = await inShares(check, 2, async (share) => (shares.push(share), answerShare(share, ask)));
   assert.deepEqual(split, await check(ask));
   assert.ok(split.truth.kept > 0 && split.truth.differences.length > 0);
   assert.ok(shares.length === 2 && shares.every((share) => share.length > 0));
+});
+
+test("texts read in shares give each text's own refusal, each text read once", async () => {
+  const outcome = (text: string) => (text.length % 2 ? { ok: false as const, why: `refused ${text}` } : { ok: true as const });
+  const read: string[] = [];
+  const parse = await readInShares(["a", "bb", "ccc", "bb", "dddd"], 3, async (share) => (read.push(...share), readShare(share, outcome)));
+  assert.deepEqual(["a", "bb", "ccc", "dddd"].map(parse), ["refused a", undefined, "refused ccc", undefined]);
+  assert.deepEqual(read.sort(), ["a", "bb", "ccc", "dddd"]);
+  assert.throws(() => parse("e"), /no share read `e`/);
+});
+
+test("the everyday pairs chosen in shares are those one process chooses, in its order", async () => {
+  const { sentences } = pairsOf([PLAIN, NOT], new Set());
+  const chosen = await chooseInShares(sentences, "s", 3, async (choice) => chooseShare(sentences, choice));
+  assert.deepEqual(chosen.map(({ said }) => said), chooseShare(sentences, { solver: "s", at: 0, of: 1 }));
+  assert.ok(chosen.length > 0);
+});
+
+test("a smaller run keeps the last full run's answers after a sentence it leaves out, and none of another solver's", async () => {
+  const { answers } = await run([PLAIN, NOT], {});
+  const old = (await run([PLAIN], {}, "t")).answers;
+  const said = [PLAIN, NOT].map(({ rule: { says } }) => says.replace("{A}", "zazozon").replace("{P}", "vowurol"));
+  assert.deepEqual(keptOf({ ...answers, ...old }, "s", said), answers);
+  assert.deepEqual(Object.keys(keptOf(answers, "s", said.slice(1))).length, 1);
 });
 
 test("the solver's key follows the rows and the words the check says, and not a truth", () => {

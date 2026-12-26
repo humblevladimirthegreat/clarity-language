@@ -5,7 +5,7 @@ import { compare, worldText, type Ask, type Reply, type Verdict } from "./compar
 import type { Build, PairSentence } from "./pairs.js";
 import { fillPattern } from "./rules.js";
 import type { Truth } from "./truth.js";
-import { membersIn, rightAnswer, type World } from "./world.js";
+import { membersIn, rightAnswer, type Seats, type World } from "./world.js";
 
 /** One question after a sentence: the right answer under each of its readings, a world that shows the first, and what the solver says. */
 export type PairFound = { said: string; asked: string; builds: Build[]; right: Verdict[]; world: World | undefined; reply: Reply };
@@ -25,15 +25,28 @@ export const pairText = ({ said, asked, builds, right, world, reply }: PairFound
 
 /** The question asked of each person and each act: whether the one does the other. */
 const ASKED = "{A} {P}.";
-const DOES: Truth = { does: "P", who: "A" };
+export const DOES: Truth = { does: "P", who: "A" };
+
+type PairQuestion = { asked: string; seats: Seats; right: Verdict[]; world: World | undefined };
+
+/** The questions of each pair already worked out: a run split among processes goes through its pairs twice. */
+const worked = new WeakMap<PairSentence, PairQuestion[]>();
 
 /** The questions after a sentence, with the right answers: about each member it names, and one of each sort it does not. */
-export function pairQuestions({ readings }: PairSentence): { asked: string; right: Verdict[]; world: World | undefined }[] {
+export function pairQuestions(pair: PairSentence): PairQuestion[] {
+  const before = worked.get(pair);
+  if (before) return before;
+  const questions = questionsAfter(pair);
+  worked.set(pair, questions);
+  return questions;
+}
+
+function questionsAfter({ readings }: PairSentence): PairQuestion[] {
   const upTo = (sort: "person" | "act") => Array.from({ length: Math.max(-1, ...readings.flatMap(({ seats }) => membersIn(seats, sort))) + 2 }, (_, seat) => seat);
   return upTo("person").flatMap((A) => upTo("act").map((P) => {
     const answers = readings.map((reading) => rightAnswer(reading, { truth: DOES, seats: { A, P } }));
     const [{ verdict, shows }] = answers as [(typeof answers)[number]];
-    return { asked: fillPattern(ASKED, { A, P }), right: [...new Set(answers.map((one) => one.verdict))], world: verdict === "yes" ? shows.true : (shows.false ?? shows.true) };
+    return { asked: fillPattern(ASKED, { A, P }), seats: { A, P }, right: [...new Set(answers.map((one) => one.verdict))], world: verdict === "yes" ? shows.true : (shows.false ?? shows.true) };
   }));
 }
 

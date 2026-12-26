@@ -4359,7 +4359,7 @@
     "tracked": true
   },
   "scripts/lib/truth-check-run.test.ts": {
-    "hash": "039659cf8f98",
+    "hash": "76ed7df3ccd6",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -11428,6 +11428,13 @@
     ],
     "tracked": true
   },
+  "src/truth-check/everyday.test.ts": {
+    "hash": "2c41d3bbefdd",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/truth-check/pairs.test.ts": {
     "hash": "1b2bcf682361",
     "reads": [
@@ -11436,7 +11443,7 @@
     "tracked": true
   },
   "src/truth-check/truth-check.test.ts": {
-    "hash": "6e2a982a161f",
+    "hash": "b8ccc7cebf69",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11448,7 +11455,7 @@
     "tracked": true
   },
   "src/truth-check/truth-rules.test.ts": {
-    "hash": "b4bd54d4aa0b",
+    "hash": "f60f54e660bf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

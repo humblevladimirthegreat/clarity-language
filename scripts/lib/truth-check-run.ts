@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import type { GrammarFile } from "../../src/grammar/types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
-import { checkRules, type Ask, type Case, type Found, type Reply } from "../../src/truth-check/compare.js";
+import { casesOf, checkCases, type Ask, type Case, type Found, type Reply } from "../../src/truth-check/compare.js";
 import { checkPair, type PairAnswers } from "../../src/truth-check/pair-check.js";
 import { refusalOf, type Pairs } from "../../src/truth-check/pairs.js";
 import { FILLERS, type FiledRule } from "../../src/truth-check/rules.js";
@@ -40,6 +40,19 @@ export function addKept(before: Kept, answers: Kept): Kept {
   return { ...before, ...Object.fromEntries(merged) };
 }
 
+/** A sentence's number in the draw of the everyday pairs: a change to what the solver is built from draws others. */
+export const drawOf = (solver: string) => (said: string): number => parseInt(hash(solver + said).slice(0, 8), 16);
+
+/** The kept answers after the sentences `said`, under what the solver is built from now: what a run that asks fewer questions than the full one still keeps of the last run's. */
+export function keptOf(before: Kept, solver: string, said: Iterable<string>): Kept {
+  const out: Kept = {};
+  for (const text of said) {
+    const key = hash(solver + text);
+    if (before[key]) out[key] = before[key];
+  }
+  return out;
+}
+
 /** Asks the solver where no answer is kept under the statement's key, and counts both. */
 export function keeping(ask: Ask, solver: string, before: Kept) {
   const out = { asked: 0, kept: 0, answers: {} as Kept };
@@ -54,13 +67,16 @@ export function keeping(ask: Ask, solver: string, before: Kept) {
   return { out, keep };
 }
 
-/** Whether a case says or asks a rule of one of the rows; every case where no row is named. */
-const ofRows = (rows: readonly string[]) => ({ statement, question }: Case): boolean => !rows.length || rows.includes(statement.row) || rows.includes(question.row);
+/** Whether a case says or asks a rule of one of the rows. */
+export const ofRows = (rows: readonly string[]) => ({ statement, question }: Case): boolean => rows.includes(statement.row) || rows.includes(question.row);
 
-/** Asks every question the rules give after each rule's statement, the solver only where no answer is kept; with `rows`, only the cases that say or ask a rule of theirs. */
-export async function runTruthCheck(rules: readonly FiledRule[], ask: Ask, solver: string, before: Kept, rows: readonly string[] = []): Promise<TruthRun> {
+/** Every question the rules give after each rule's statement; with `wanted`, only the cases it takes. */
+export const casesOfAll = (rules: readonly FiledRule[], wanted: (one: Case) => boolean = () => true): Case[] => rules.flatMap((statement) => casesOf(statement, rules).filter(wanted));
+
+/** Asks the cases, the solver only where no answer is kept. */
+export async function runTruthCheck(cases: readonly Case[], ask: Ask, solver: string, before: Kept): Promise<TruthRun> {
   const { out, keep } = keeping(ask, solver, before);
-  const { differences, gaps } = await checkRules(rules, rules, keep, ofRows(rows));
+  const { differences, gaps } = await checkCases(cases, keep);
   return { ...out, differences, gaps };
 }
 

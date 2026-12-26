@@ -80,7 +80,7 @@ A plan, a view or a reason is no act, but a world can hold it or not. Such a cla
 ### Pairs of rules
 <a id="truth-pairs"></a>
 
-The full run then builds every pair of rules (`src/truth-check/pairs.ts`) and asks about each person and act the pair names, and one of each it does not.
+The check then builds every pair of rules (`src/truth-check/pairs.ts`) and asks about each person and act the pair names, and one of each it does not. Without `--full` it asks only some of the pairs of one sentence after another ([when to run it](#truth-run)).
 
 - **One after the other** is the two sentences, and both truths hold.
 - **One inside the other** puts the inner rule's phrase in a gap of the outer one: the act phrase of `{A} …` in an act gap, or the person phrase of `… {P}.` in a person gap. The truth is the outer rule's, with the inner rule's wherever the outer one says that the person does the act.
@@ -102,7 +102,16 @@ A sentence two pairs build runs once. The world check of `src/truth-check/world.
 ### When to run it
 <a id="truth-run"></a>
 
-`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. While you fix the answers after some pairs, `npm run truth-check -- --sentences FILE` asks only the pairs whose sentence the file lists, one a line, as the log spells them. Neither checks the marks. The check keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all: about 600,000 questions, in about 20 minutes with `npm run truth-check -- --jobs 9`, which splits them among nine processes. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
+`npm test` asks one question after a sentence of each rule, and the line of each mark. The truth check is no build job. Run `npm run truth-check` in a story that changes the solver or a `truth`. It asks about a third of the questions (`src/truth-check/everyday.ts`), chosen because they showed nearly every fault of older solvers:
+
+- **Of a rule's questions about another rule's sentence**, each whose right answer is not *unknown*, and the first way of filling in the names of the rest.
+- **Of the pairs**, each with one rule inside the other; each two sentences that together give an answer neither gives alone, a clash or what follows from both; each where a view or an imagined scene covers the second sentence; and one in 20 of the rest. The draw stays the same for one solver and changes with it.
+
+**The full run** is `npm run truth-check -- --full`: every question, and the marks' numbers of cases. Run it when a change touches what carries over a period or how two sentences meet, when a mark's number has to be checked, and otherwise about once a week.
+
+**To ask less**, name what you are working on. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. While you fix the answers after some pairs, `npm run truth-check -- --sentences FILE` asks only the pairs whose sentence the file lists, one a line, as the log spells them. Neither checks the marks.
+
+**Answers are kept.** The check keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all again. `--jobs 9` splits the parsing and the questions among nine processes: about 6 minutes on a free machine, and 18 for the full run. The answers after a pair are kept the same way, so a changed rule asks the pairs it is in.
 
 ## The laws
 <a id="laws"></a>
