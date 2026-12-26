@@ -10,7 +10,7 @@ import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { rootOf } from "../realize/words.js";
 import { readPlanGloss, readPlanText } from "./read-gloss.js";
-import { readPlan, refusalText, type PlanSentence } from "./read-plan.js";
+import { PLAN_RULES, readPlan, refusalText, type PlanSentence } from "./read-plan.js";
 
 const tables = loadDefaultTables();
 const root = (sense: string): string => rootOf({ sense }, tables)!;
@@ -135,6 +135,19 @@ describe("what a plan is refused for", () => {
         const read = readPlanText(`yol vabahom harum ${time}.`, tables);
         assert.deepEqual("refusals" in read && read.refusals.map((r) => r.rule), ["deadline"], `${name}: ${time}`);
       }
+  });
+
+  it("a wait says nothing that nobody would read, and the refusal names it", () => {
+    const beside = {
+      "yol vabahom harum bl_#22,7 h_15,30.": "h_15,30",
+      "yol vabahom harum bl_#22,7 harum bl_15,30.": "harum bl_15,30",
+      "yol vabahom harum blazurom grabal huvahum bl_#22,7 huvahum bl_#23,7.": "huvahum bl_#23,7",
+      "yol dalazun vabahom harum blazurom grabal.": "dalazun",
+    };
+    for (const [text, word] of Object.entries(beside)) {
+      const read = readPlanText(text, tables);
+      assert.deepEqual("refusals" in read && read.refusals.map((r) => r.why), [`${PLAN_RULES.beyond} (${word})`], text);
+    }
   });
 
   it("names the sentence by its own id and in words", () => {

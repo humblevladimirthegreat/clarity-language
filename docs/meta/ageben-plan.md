@@ -46,6 +46,7 @@ A refusal names its sentence and its rule, and the reader gives them all at once
 - **A blank with no tag is refused**, since no step could use the answer.
 - **A tag names something in the plan.** What the talk before it tagged doesn't count, because a plan is kept and run apart from that talk. A step that uses the answer to a question asks it first.
 - **What the loop cannot run is refused**, and never skipped. Two things pass although the loop calls them beyond it, because their grammar sections say what they do: a wait, and a set that reaches a later step.
+- **A wait holds its end and its deadline alone.** A clock time beside a date, a second time, or something that is waited for is refused, since no run would read it. To wait for an hour of a later day, the plan waits for the day and then, in a second wait, for the hour.
 
 The grammar has no sentence that recalls a tag nobody gave, so read alone such a text has no readings. `readPlanGloss` reads it again after sentences that give all four tags, and so can still name the sentence and the rule.
 

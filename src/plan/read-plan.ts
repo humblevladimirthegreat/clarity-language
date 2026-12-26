@@ -142,18 +142,29 @@ const recallsOf = (said: Said): { tags: readonly string[]; word: LexWord; names?
     }),
   );
 
-/** What ends a step's wait, or the rules its time words break. An act that is not a wait takes none of them. */
-function waitOf(step: Omit<PlanStep, "wait">, tables: ClassifyTables): PlanStep["wait"] | PlanRule[] {
-  const hinges = step.reading.claim.details.filter(isTimeHinge);
-  const waits = step.verb === rootOf({ sense: WAIT }, tables) && !step.prohibition;
-  const broken = hinges.flatMap((d): PlanRule[] => (waits && ["until", "by"].includes(gloss(d) ?? "") ? [] : [gloss(d) === "until" ? "until" : "beyond"]));
-  if (broken.length || !waits) return broken;
+/** A rule that a step breaks, with the word that breaks it where the rule alone doesn't say. */
+type Broken = { rule: PlanRule; word?: string };
+
+/**
+ * What ends a step's wait, or the rules its time words break. An act that is not a wait takes none of them. A wait does
+ * nothing but end, so whatever else it says, such as a clock time beside its date, nothing would ever read.
+ */
+function waitOf(step: Omit<PlanStep, "wait">, tables: ClassifyTables): PlanStep["wait"] | Broken[] {
+  const { details, roles } = step.reading.claim;
+  const hinges = details.filter(isTimeHinge);
+  if (step.verb !== rootOf({ sense: WAIT }, tables) || step.prohibition) return hinges.map((d) => ({ rule: gloss(d) === "until" ? "until" : "beyond" }));
   const untils = hinges.filter((d) => gloss(d) === "until");
+  const until = untils.find((d) => !isTime(d.hosted, tables)) ?? untils[0];
   const by = hinges.find((d) => gloss(d) === "by" && isTime(d.hosted, tables));
-  if (!untils.length) return ["wait-end"];
-  const event = untils.find((d) => !isTime(d.hosted, tables));
-  if (!by && event) return ["deadline"];
-  return { until: event ?? untils[0]!, ...(by ? { by } : {}), event: !!event };
+  if (!until) return [{ rule: "wait-end" }];
+  const event = !isTime(until.hosted, tables);
+  if (event && !by) return [{ rule: "deadline" }];
+  const said = (words: readonly (LexWord | undefined)[]): Broken => ({ rule: "beyond", word: words.flatMap((w) => w?.raw ?? []).join(" ") });
+  const unread = [
+    ...details.filter((d) => d !== until && d !== by).map((d) => said([...d.words, d.hosted && wordOf(d.hosted)])),
+    ...Object.values(roles).map((term) => said([wordOf(term)])),
+  ];
+  return unread.length ? unread : { until, ...(by ? { by } : {}), event };
 }
 
 /** The rule a part the loop calls beyond breaks in a plan: none for a wait's time words, which {@link waitOf} reads, or a set that reaches a later step. */
@@ -201,7 +212,7 @@ export function readPlan(readings: readonly Reading[], tables: ClassifyTables): 
       steps = stepsIn(tree).map(({ kind: _, ...step }) => {
         const wait = waitOf(step, tables);
         if (!Array.isArray(wait)) return wait ? { ...step, wait } : step;
-        wait.forEach((rule) => refuse(rule));
+        wait.forEach(({ rule, word }) => refuse(rule, word));
         return step;
       });
     }
