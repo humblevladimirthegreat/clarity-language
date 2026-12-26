@@ -131,6 +131,8 @@ English joins acts with *and* or *or*: *Azozon walks and runs*. Ageben joins the
 >
 > "Azozon walks and runs."
 
+When the subject is a list too, each of them does each act: `zazozon zalazun zal vowurol veruvol val.` is *Azozon and Alazun walk and run*, and both of them do both. To give each person an act of their own, use [*respectively*](list-structure.md#respectively).
+
 You can read every word in the table below in three parts. The first letter says what the word joins: `v`{data-form=form.roleLetter.verb} for verbs, `x`{data-form=form.roleLetter.joiner} for clauses, and `th`{data-form=form.roleLetter.stance} for stance words, which the next section teaches. The vowel and the ending mean what they mean on a phrase list. So `val` means the listed acts and no others, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*). The clause joins that end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, such as `xan` *and then*, are in [Sequence](/clause-sequence#sequence).
 
 <!-- table-source: parser.JOIN_SERIES column=1 complete -->

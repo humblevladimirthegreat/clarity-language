@@ -322,7 +322,7 @@ row reserved.joinDetail | word | open | rejects joinDetail
   reject: zazozon zalazun zal gelazem gamezem wubam gar.
 -->
 
-Two *and*-lists in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of one of the two lists. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
+Two *and*-lists of people or things in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of one of the two lists. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
 
 > `zazozon zalazun zal dogozel dodozel wubam dal vayebel.`
 >

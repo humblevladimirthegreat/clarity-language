@@ -38,7 +38,7 @@ export const grammar = {
         { anchor: "list-structure.md#respectively", quote: "`wubam` on both lists means the same: `zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`" },
       ],
       agentText: [
-        { anchor: "list-structure.md#respectively", says: "two `a`{data-form=parser.JOIN_SERIES.and} lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals).", name: "two-lists-in" },
+        { anchor: "list-structure.md#respectively", says: "two `a`{data-form=parser.JOIN_SERIES.and} lists of people or things in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals).", name: "two-lists-in" },
         { anchor: "list-structure.md#respectively", says: "`wubam` on both lists means the same (`zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`).", name: "on-both-lists" },
       ],
       accept: [
