@@ -16,7 +16,7 @@ Sections named by data:
 - #digit-strings-and-time: 1 grammar row cite (src/grammar/)
 - #digit-strings: 2 construction homes, 16 grammar row cites (src/grammar/)
 - #plural-labels: 1 rejection, 1 grammar row cite (src/grammar/)
-- #time: 3 construction homes, 1 rejection, 18 grammar row cites (src/grammar/)
+- #time: 3 construction homes, 1 rejection, 19 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- digit-strings.md
 -->
 
@@ -127,6 +127,7 @@ rows: 4 (src/grammar/numbers/core.ts)
 form calendar / pos.adverb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed
   slot: root calendar {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digit-strings.md#time
   accept: h_#22,7 zazozon vowurol.
   teach: h_#22,7 zazozon vowurol. ; h_#9 zazozon vowurol.
   reject: h_#22,7,2,026 zazozon vowurol. (dateFields)

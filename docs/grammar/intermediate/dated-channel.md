@@ -23,7 +23,7 @@ Page shape read by code:
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
 - #counting-from-now: 4 rejections, 1 discourse slot cell, 58 grammar row cites (src/grammar/)
-- #now: 10 grammar row cites (src/grammar/)
+- #now: 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->
 
@@ -67,7 +67,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after family number body(sign +) [forbidden, adjacent, or amount family number body(sign +)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#now
   accept: zazozon thevum blugorum grugel vowurol.
   teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
@@ -83,9 +83,9 @@ row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
   slot: th {overlay.plan}
   partner: after family number body(sign -) [forbidden, adjacent, or amount family number body(sign -)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#now
   accept: zuwen thagom blazurom grabal vudurul.
-  teach: zuwen thagom blazurom grabal vudurul. ; zuwen thagom bl_#22,7 vudurul.
+  teach: zuwen thagom blazurom grabal vudurul. ; zuwen thagom blazurom gramol vudurul. ; zuwen thagom bl_#22,7 vudurul.
   reject: zuwen thagom blazurom grubal vudurul.
 row hostedJob | partner | closed | rejects hostedJob
   slot: th|h

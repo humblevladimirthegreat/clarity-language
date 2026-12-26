@@ -36,13 +36,13 @@ Sections named by data:
 - (page): 1 interpreter class
 - #numeric-derivation-page: 1 grammar row cite (src/grammar/)
 - #numeric-derivation: 1 construction home, 19 grammar row cites (src/grammar/)
-- #limit-polarity-stage: 26 grammar row cites (src/grammar/)
+- #limit-polarity-stage: 27 grammar row cites (src/grammar/)
 - #quasi-the-shape-of-a-kind: 13 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)
 - #quasi-with-a-number-of-parts: 3 grammar row cites (src/grammar/)
 - #scalar-digit-morphs-n-n: 10 grammar row cites (src/grammar/)
 - #null-anti-null-by-pos-0-0: 4 grammar row cites (src/grammar/)
-- #longer-part-count: 15 grammar row cites (src/grammar/)
+- #longer-part-count: 16 grammar row cites (src/grammar/)
 - #part-count-with-exponent: 8 grammar row cites (src/grammar/)
 - #thousands-of-a-kind: 11 grammar row cites (src/grammar/)
 - #portion-of-a-kind: 11 grammar row cites (src/grammar/)
@@ -243,17 +243,17 @@ The last pair has no `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-for
 <a id="quasi-n"></a>
 <!-- Agent summary: `-e-xROOT` (spelled `ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown} + `x`{data-form=form.wordMark.compoundSeam}) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; spoken `ru`{data-form=form.numberMarker.minus} + `wu`{data-form=form.numberWord.exponentDown} + digit, a bare order of magnitude. Contrast: `dradoxabewom` real mutual, `drudoxabewom` one-sided (privative), `druwudoxabewom` quasi-mutual, `druwuxabewom` quasi, N unnamed; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #quasi-n | rows 90b903609208 | prose 157392af47e5 | confirmed by agent 2026-12-19, prose unchanged
+stamp: #quasi-n | rows 2b24b12fd060 | prose 157392af47e5 | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: family x body(markers ru, groups ..0, exponent sign - value 1..2)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#quasi-with-a-number-of-parts, numeric-derivation.md#quasi-the-shape-of-a-kind
-  accept: zruwudoxewum vayebel.
-  teach: zazozon druwudoxabewom vayebel.
+  also cites: numeric-derivation.md#quasi-with-a-number-of-parts, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#limit-polarity-stage
+  accept: zruwudoxewum
+  teach: zruwudoxewum ; zazozon druwudoxabewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #quasi-the-shape-of-a-kind | rows a7bb9dbabafb | prose 157392af47e5 | confirmed by agent 2026-12-19, prose unchanged
+stamp: #quasi-the-shape-of-a-kind | rows a7bb9dbabafb | prose 157392af47e5 | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.quasiZero | word | open
   slot: family x body(markers ru, tails wu)
