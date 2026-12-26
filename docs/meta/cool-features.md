@@ -24,6 +24,23 @@ Not yet posted. Read the owning grammar page before drafting.
 
 ## Recent posts
 
+### Documentation Self-Verification
+
+Not a feature of the language itself but its development tooling. I've been making a lot of changes to my language and a lot of the features are deeply interconnected so it's easy for a change in one feature to invalidate something said in a barely related feature.
+
+To catch these kinds of mistakes, I've decided to make certain statements backed by logical constraints that are automatically checked. That way bugs in either the docs or the parser are caught as soon as they are made.
+
+For example, Ageben lets you set a grammatical topic ("Now, about the dog:") by putting `x-` on a noun. The docs say that a topic takes the same adjectives as any other noun. That sentence in the docs is backed by this constraint (simplified):
+
+    docs say:        "A topic word takes the same adjectives as any noun"
+    if this works:   zodozel ___ vezuvel.         (A ___ dog sleeps.)
+    so must this:    xodozel ___ zalen vezuvel.   (Now, about a ___ dog: it sleeps.)
+    fill ___ with:   any adjective
+
+The checker tries different kinds of adjectives in the blank, and any that works on a normal noun must also work on a topic. This check actually revealed a bug - my parser didn't allow adjectives on topics at all even though it's supposed to. 
+
+The constraint checking isn't visible in the learner-facing docs, but you can check out the language at: https://clarityconlang.com/grammar and join /r/claritylanguage for updates.
+
 ### Enough/Too Are Measured Against a Need
 
 Ageben has no standalone word for "enough" or "too". In English, "the tea is too hot" sounds like a fact about the tea, but it's really your judgment about it with respect to your need/purpose. So in Ageben you compare the amount against that need instead.

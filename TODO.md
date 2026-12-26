@@ -38,12 +38,15 @@ begin a driver session
 -We can upgrade to 7.1 once @typescript-eslint/parser publishes a stable release whose peer range includes typescript@7 and vue-tsc ships a stable version built on @vue/language-core 4. Update the effect v4 accordingly (includes migrating our own lints)
 -full auto mode (auto resolves medium decisions, researches low decisions)
 -change style writer to opus
+-consider backlog verification rejects stories greater than 4 size
 
 RUNNER UI
--runner stats should show who holds the lock and for how long
+-runner stats should show who currently holds the lock and for how long
 -turn down story button
--runner ui standing epic shows/estimates number of items 
+-runner ui standing epic shows/estimates number of items to be refilled
 -runner stats load should update more frequently like every 5 secs
+-show urgent follow-ups items under the follow-ups epic
+-remove .md from epics and add copy button for id
 
 
 epic order (used later by):
