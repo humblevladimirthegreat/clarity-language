@@ -1,20 +1,19 @@
 /**
  * The passes of `npm run full-check` (docs/meta/full-check.md#passes): for each check, the commit of `main` it last passed
- * on. A pass stands for that commit alone, so it is kept only when the code the check ran on was that commit's.
+ * on, or null while it never passed. A pass stands for that commit alone, so it is kept only when the code the check ran
+ * on was that commit's. `check-passes.ts` reads how old they are.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { readRequired } from "../../src/fs-required.ts";
+import { type Passes, parsePasses } from "./check-passes.ts";
 import type { CheckResult } from "./full-check-run.ts";
 import type { GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
 import { STORE_GIT } from "./shared-store.ts";
 
 export const PASSES_REL = "scripts/lib/full-check-passes.json";
-
-/** A check's last pass: the commit of `main`, and the day. */
-export type Pass = { commit: string; date: string };
-export type Passes = Record<string, Pass>;
 
 /** A checkout's code: its HEAD, the commit of `main` it stands on, and the paths whose content differs from that commit's. */
 export type TreeCode = { head: string; main: string; differs: string[] };
@@ -42,9 +41,9 @@ export function treeCode(root: string, git: GitRun = STORE_GIT): TreeCode {
   return { head, main, differs: differsFrom(root, main, git) };
 }
 
-export function readPasses(root: string): Passes {
-  const file = join(root, PASSES_REL);
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Passes) : {};
+/** The passes of file `file`, relative to `root`. Throws, naming the file, when it is missing or does not parse. */
+export function readPasses(root: string, file = PASSES_REL): Passes {
+  return parsePasses(readRequired(join(root, file)), file);
 }
 
 export function writePasses(root: string, passes: Passes): void {
@@ -55,8 +54,8 @@ export function writePasses(root: string, passes: Passes): void {
 const some = (paths: readonly string[]): string => `${paths.slice(0, 3).join(", ")}${paths.length > 3 ? ` and ${paths.length - 3} more` : ""}`;
 
 /**
- * The passes `before` with one for each check of `results` that passed, in the order of `names`; every other check
- * keeps its own. A refusal, and nothing to write, when a check that passed ran on code that is no commit of `main`'s, or
+ * The passes `before` with one for each check of `results` that passed; every other check of `names`, whose order they
+ * take, keeps its own, null when it has none. A refusal, and nothing to write, when a check that passed ran on code that is no commit of `main`'s, or
  * when the checkout's code is not that commit's now (`differs`).
  */
 export function passesAfter(before: Passes, results: readonly CheckResult[], differs: (commit: string) => readonly string[], names: readonly string[]): { passes: Passes; saved: string[] } | { refused: string } {
@@ -69,6 +68,5 @@ export function passesAfter(before: Passes, results: readonly CheckResult[], dif
     if (now.length) return { refused: `this checkout's code is not ${commit}'s, the commit of main ${name} would record: ${some(now)}` };
     next[name] = { commit: code.main, date: at.slice(0, 10) };
   }
-  const ordered = Object.entries(next).sort(([a], [b]) => names.indexOf(a) - names.indexOf(b));
-  return { passes: Object.fromEntries(ordered), saved: passed.map(({ name }) => name) };
+  return { passes: Object.fromEntries(names.map((name) => [name, next[name] ?? null])), saved: passed.map(({ name }) => name) };
 }

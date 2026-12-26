@@ -36,9 +36,11 @@ A lint does not belong here, since what it finds is most often the edit just mad
 ## The passes
 <a id="passes"></a>
 
-`scripts/lib/full-check-passes.json` holds, for each check, the commit of `main` it last passed on and the day. `npm run full-check -- --save-passes` writes it from the last run: each check that passed gets that run's commit, and every other check keeps the pass it had.
+`scripts/lib/full-check-passes.json` holds, for each check, the commit of `main` it last passed on and the day, or `null` when it never passed. `npm run full-check -- --save-passes` writes it from the last run: each check that passed gets that run's commit, and every other check keeps the pass it had.
 
 A pass speaks for one commit's code, so the command refuses a run on any other code, and a checkout that has changed since. Files under `docs/plans/` and `docs/backlog/` do not count as code. So run the checks before the branch's first change, and write only stories and plans before you save.
+
+How old the oldest pass is shows wherever a refill of the epic can be started ([how old the last passes are](procedures/standing-epics.md#passes-age)), and [a release](releases.md#releasing) warns once it is more than 14 days old or a check never passed.
 
 ## Which merge broke it
 <a id="blame"></a>
@@ -54,7 +56,7 @@ Where the failing cases can be named to the check, only they run again: the trut
 ## Adding or moving a check
 <a id="adding-a-check"></a>
 
-A check is an entry of `CHECKS` in `scripts/full-check.ts`: its name, what it finds, the command it runs, and the function that runs it (`scripts/lib/full-check-output.ts`).
+A check is an entry of `CHECKS` in `scripts/full-check.ts`: its name, what it finds, the command it runs, and the function that runs it (`scripts/lib/full-check-output.ts`). Give it a `null` entry in the passes file, in the order of `CHECKS`; `npm test` fails without one.
 
 - **Failures.** The function reads the command's output into failures. A failure's `case` must be spelled the same on every commit, so leave counts and line numbers out of it, or `--blame` takes one fault for two.
 - **An unfinished command** throws `NotRun`. Test for the last line the command prints, never the exit code alone, since a crash can exit 1 too.

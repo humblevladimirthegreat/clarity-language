@@ -303,8 +303,8 @@ export type BacklogStoryView = z.infer<typeof backlogStorySchema>;
 /**
  * One top-level item, an epic or a lone story: `refill` a standing epic's refill view (its open full refill's id, why a
  * new full refill is refused, its last refill's outcome, its tagged items' summary `urgent`, null with none, and
- * `urgentRefill`, its open urgent refill's id and why a new one is refused, null with no **Source:** line), null for
- * any other item; `park` an epic's park while it stands;
+ * `urgentRefill`, its open urgent refill's id and why a new one is refused, null with no **Source:** line, and `passes`,
+ * how old the last passes of its checks are, null with no **Passes:** line), null for any other item; `park` an epic's park while it stands;
  * `spent` an epic's spend over every story of the epic, done ones included, null for a lone story.
  */
 export const backlogItemSchema = z.object({
@@ -320,6 +320,7 @@ export const backlogItemSchema = z.object({
       last: z.object({ at: z.string(), written: z.number(), auto: z.number() }).nullable(),
       urgent: z.object({ count: z.number(), oldest: z.string(), days: z.number() }).nullable(),
       urgentRefill: z.object({ open: z.string().nullable(), refusal: z.string().nullable() }).nullable(),
+      passes: z.object({ never: z.array(z.string()), oldest: z.object({ check: z.string(), date: z.string(), days: z.number() }).nullable() }).nullable(),
     })
     .nullable(),
   noPriority: z.boolean(),

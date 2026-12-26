@@ -7,6 +7,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
+import { parsePasses, PASSES_LIMIT_DAYS, type PassesAge, passesAge, PassesFileError, passesOverdue, passesWords } from "./lib/check-passes.ts";
+import { PASSES_REL } from "./lib/full-check-passes.ts";
 import { git as realGit, type GitRun } from "./lib/git-run.ts";
 import { treeIsClean } from "./lib/git-status.ts";
 
@@ -15,7 +17,9 @@ const cli = defineCli({
     "Deploy the site by pushing a release tag (docs/meta/releases.md).\n\n" +
     "A run fetches origin, pushes main when it is ahead of origin/main (not with --at), then tags the commit with the\n" +
     "next free date tag, vYYYY.MM.DD or vYYYY.MM.DD.N, annotated with the commits since the last release, and pushes\n" +
-    "the tag. The release workflow then moves the release branch to the tag, and Amplify builds that branch.",
+    "the tag. The release workflow then moves the release branch to the tag, and Amplify builds that branch.\n\n" +
+    "It also prints how old the last pass of npm run full-check is by the passes the commit holds, as a warning when a\n" +
+    `check never passed or the oldest pass is more than ${PASSES_LIMIT_DAYS} days old, and goes on.`,
   flags: {
     at: {
       type: "string",
@@ -63,14 +67,43 @@ export function tagMessage(tag: string, since: string | null, log: string): stri
   return lines.length ? `Release ${tag}\n\n${head}\n${shown.join("\n")}\n` : `Release ${tag}\n`;
 }
 
-function main(argv: string[], run: GitRun = realGit): number {
+/**
+ * The release's line on the full check (docs/meta/full-check.md): the age of its passes on ISO day `today`, in the words
+ * the runner's `--status` shows, from the text of the passes file as the tagged commit holds it (null when it holds none). A
+ * warning when it is overdue or the file cannot be read, never a refusal: a fault that is live already may be why the
+ * user releases.
+ */
+export function fullCheckLine(text: string | null, today: string): { line: string; warning: boolean } {
+  if (text === null) return { line: `Warning: full check: the commit has no ${PASSES_REL}, so nothing says when its checks last passed.`, warning: true };
+  let age: PassesAge;
+  try {
+    age = passesAge(parsePasses(text, PASSES_REL), today);
+  } catch (e) {
+    if (!(e instanceof PassesFileError)) throw e;
+    return { line: `Warning: full check: ${e.message}.`, warning: true };
+  }
+  if (!passesOverdue(age)) return { line: `Full check: ${passesWords(age)}.`, warning: false };
+  const why = age.never.length ? "" : `, over the limit of ${PASSES_LIMIT_DAYS}`;
+  return { line: `Warning: full check: ${passesWords(age)}${why}. The release may hold a fault that only npm run full-check finds.`, warning: true };
+}
+
+/** What a release runs on: the checkout, its git, the time, and where its lines and warnings go. */
+export type ReleaseDeps = { root: string; run: GitRun; now: Date; say: (line: string) => void; warn: (line: string) => void };
+
+/** Releases as `argv` says, once the recordings and the bundle are checked. Gives the exit code. */
+export function release(argv: string[], deps: ReleaseDeps): number {
+  const { root, run, now, say, warn } = deps;
+  const fail = (message: string): number => {
+    warn(`release: ${message}`);
+    return 1;
+  };
   const git = (...args: string[]): string => {
-    const r = run(process.cwd(), ...args);
+    const r = run(root, ...args);
     if (!r.ok) throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
     return r.out;
   };
   const tryGit = (...args: string[]): string | null => {
-    const r = run(process.cwd(), ...args);
+    const r = run(root, ...args);
     // A git that ran and exited non-zero is the answer no; one that could not run at all is an error.
     if (!r.ok && r.reason === "spawn") throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
     return r.ok ? r.out : null;
@@ -110,27 +143,30 @@ function main(argv: string[], run: GitRun = realGit): number {
     return fail(`the commit ${commit.slice(0, 9)} has no .github/workflows/release.yml, so pushing its tag would deploy nothing.`);
   }
 
-  const dirty = !treeIsClean(process.cwd(), run, "--untracked-files=no");
-  if (!at && dirty) console.log("Note: you have uncommitted changes; the release holds only what is committed.");
+  const dirty = !treeIsClean(root, run, "--untracked-files=no");
+  if (!at && dirty) say("Note: you have uncommitted changes; the release holds only what is committed.");
 
-  const tag = nextTagName(new Date(), new Set(git("tag", "--list", "v*").split("\n").filter(Boolean)));
+  const tag = nextTagName(now, new Set(git("tag", "--list", "v*").split("\n").filter(Boolean)));
   const last = tryGit("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", commit);
   const log = last ? git("log", "--oneline", "--no-decorate", `${last}..${commit}`) : git("log", "--oneline", "--no-decorate", "-n", "60", commit);
   const body = tagMessage(tag, last, log);
 
+  const fullCheck = fullCheckLine(tryGit("show", `${commit}:${PASSES_REL}`), now.toISOString().slice(0, 10));
+  (fullCheck.warning ? warn : say)(fullCheck.line);
+
   if (ahead) {
-    console.log(`${dryRun ? "Would push" : "Pushing"} main (${ahead} commit(s) ahead of origin/main).`);
+    say(`${dryRun ? "Would push" : "Pushing"} main (${ahead} commit(s) ahead of origin/main).`);
     if (!dryRun) git("push", "--quiet", "origin", "main");
   }
-  console.log(`${dryRun ? "Would tag" : "Tagging"} ${commit.slice(0, 9)} as ${tag}: ${git("log", "-1", "--format=%s", commit)}`);
+  say(`${dryRun ? "Would tag" : "Tagging"} ${commit.slice(0, 9)} as ${tag}: ${git("log", "-1", "--format=%s", commit)}`);
   if (dryRun) {
-    console.log(`\n${body}`);
+    say(`\n${body}`);
     return 0;
   }
   git("tag", "--annotate", tag, "--message", body, commit);
   git("push", "--quiet", "origin", `refs/tags/${tag}`);
-  console.log(`Pushed ${tag}. The release workflow moves the release branch to it, and Amplify builds that branch.`);
-  console.log("Watch it with `gh run watch` (the Release workflow), then in the Amplify console.");
+  say(`Pushed ${tag}. The release workflow moves the release branch to it, and Amplify builds that branch.`);
+  say("Watch it with `gh run watch` (the Release workflow), then in the Amplify console.");
   return 0;
 }
 
@@ -164,5 +200,6 @@ async function solverBundles(): Promise<boolean> {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // The arguments first, so --help and a refused flag answer before the recordings and the bundle are checked.
   cli.parse(process.argv.slice(2));
-  process.exitCode = (await recordingsCurrent()) && (await solverBundles()) ? main(process.argv.slice(2)) : 1;
+  const deps: ReleaseDeps = { root: process.cwd(), run: realGit, now: new Date(), say: console.log, warn: console.error };
+  process.exitCode = (await recordingsCurrent()) && (await solverBundles()) ? release(process.argv.slice(2), deps) : 1;
 }

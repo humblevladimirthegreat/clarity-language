@@ -13,8 +13,9 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { lineRole, lineStory, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
-import { awaitingReview, FOLLOW_UPS_EPIC, followUpClusters, lastRefill, openRefill, REFILL_KIND, urgentItems, urgentSummary, urgentWords } from "./backlog-standing.ts";
+import { awaitingReview, epicPassesAge, FOLLOW_UPS_EPIC, followUpClusters, lastRefill, openRefill, REFILL_KIND, urgentItems, urgentSummary, urgentWords } from "./backlog-standing.ts";
 import { firstEstimate, mapForecast, phasesRan } from "./backlog-sizes.ts";
+import { passesWords } from "./check-passes.ts";
 import { recordsOf, stateOf, StoreRecordError, storeFor } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_LEDGER, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
@@ -196,7 +197,7 @@ function decisionsSection(root: string): string[] {
  * Each standing epic's state (`standing-epics.md#refill`): ready stories, stories awaiting review, its open refill, its
  * open urgent refill when there is one, and its last refill's outcome; with its **Source:** file's urgent count and
  * oldest item's age when the file has tagged items (`backlog.md#follow-ups`), each tagged item on a line of its own
- * under the epic's.
+ * under the epic's; and with how old its checks' last full pass is when it has a **Passes:** line.
  */
 export function standingLines(backlog: Backlog): string[] {
   const out: string[] = [];
@@ -209,10 +210,11 @@ export function standingLines(backlog: Backlog): string[] {
     const openUrgent = openRefill(backlog, name, "urgent");
     const last = lastRefill(backlog, name);
     const urgent = urgentSummary(backlog, name);
+    const passes = epicPassesAge(backlog, name);
     const never = info.priority === null ? ", never next until it has one" : "";
     const refill = (open ? `open refill ${open.id}` : "no open refill") + (openUrgent ? `; open urgent refill ${openUrgent.id}` : "");
     const outcome = last ? `last refill ${last.at.slice(0, 10)}: ${last.written} written, ${last.auto} auto` : "no refill yet";
-    out.push(`${name} (${p(info.priority)}${never}): ${ready} ready, ${awaiting} awaiting review; ${refill}; ${outcome}${urgent ? `, ${urgentWords(urgent)}` : ""}`);
+    out.push(`${name} (${p(info.priority)}${never}): ${ready} ready, ${awaiting} awaiting review; ${refill}; ${outcome}${urgent ? `, ${urgentWords(urgent)}` : ""}${passes ? `, ${passesWords(passes)}` : ""}`);
     if (urgent) for (const item of urgentItems(backlog.root, info.standing.source!)) out.push(`  urgent ${item.date}: ${item.reason}`);
   }
   return out;

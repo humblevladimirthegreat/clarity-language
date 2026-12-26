@@ -2,6 +2,7 @@
 
 **Status:** READY, 2026-12-25. Written at the user's request of that day, for the exhaustive tests that take too long for a build; the user settled its scope then: the checks nothing runs today, the checks that leave the build and the merge gate, and the word test made faster where it is.
 **Standing:** stories 6
+**Passes:** `scripts/lib/full-check-passes.json`
 **Parallel:** yes
 **Related:** the [truth check](../../meta/solver.md#truth-check) and the [laws](../../meta/solver.md#laws), [claims](../../meta/grammar-tables.md#claims-words), [one tree per sentence](../../meta/procedures/read-ageben.md#grammar-check), the [forms drill](../../meta/forms-drill.md#forms-drill), the variants' round trip in [realizer.md](../../meta/realizer.md), [test caches](../../meta/test-caches.md), [hygiene checks](../../meta/hygiene-checks.md), [standing epics](../../meta/procedures/standing-epics.md)
 **Design authority:** none (a story puts an engine back to what a page or a row already says; a reading no page settles goes to the user)

@@ -178,9 +178,9 @@ describe("run-queue status", () => {
     const view = backlogView(backlog, noLedger());
     const refills = Object.fromEntries(view.items.filter((i) => i.kind === "epic").map((i) => [i.name, [i.standing, i.stories.length, i.refill]]));
     assert.deepEqual(refills, {
-      "s.md": [true, 0, { open: "s-refill", refusal: "open refill s-refill", last: null, urgent: null, urgentRefill: null }],
-      "t.md": [true, 0, { open: null, refusal: null, last: { at: "2026-12-03", written: 4, auto: 1 }, urgent: null, urgentRefill: null }],
-      "u.md": [true, 0, { open: null, refusal: "no follow-up items", last: null, urgent: null, urgentRefill: { open: null, refusal: "no urgent items" } }],
+      "s.md": [true, 0, { open: "s-refill", refusal: "open refill s-refill", last: null, urgent: null, urgentRefill: null, passes: null }],
+      "t.md": [true, 0, { open: null, refusal: null, last: { at: "2026-12-03", written: 4, auto: 1 }, urgent: null, urgentRefill: null, passes: null }],
+      "u.md": [true, 0, { open: null, refusal: "no follow-up items", last: null, urgent: null, urgentRefill: { open: null, refusal: "no urgent items" }, passes: null }],
     });
     assert.deepEqual(
       statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
@@ -205,13 +205,37 @@ describe("run-queue status", () => {
     const view = backlogView(backlog, noLedger());
     const refills = Object.fromEntries(view.items.filter((i) => i.kind === "epic").map((i) => [i.name, i.refill]));
     assert.deepEqual(refills, {
-      "v.md": { open: null, refusal: null, last: null, urgent: { count: 2, oldest: "2026-11-28", days: 7 }, urgentRefill: { open: "v-urgent-refill", refusal: "open refill v-urgent-refill" } },
-      "w.md": { open: null, refusal: null, last: null, urgent: { count: 1, oldest: "2026-12-04", days: 1 }, urgentRefill: { open: null, refusal: null } },
+      "v.md": { open: null, refusal: null, last: null, urgent: { count: 2, oldest: "2026-11-28", days: 7 }, urgentRefill: { open: "v-urgent-refill", refusal: "open refill v-urgent-refill" }, passes: null },
+      "w.md": { open: null, refusal: null, last: null, urgent: { count: 1, oldest: "2026-12-04", days: 1 }, urgentRefill: { open: null, refusal: null }, passes: null },
     });
     assert.deepEqual(
       statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
       ["epic v.md (p3, standing): 0 open, 2 urgent, oldest 7 days, open urgent refill v-urgent-refill", "epic w.md (p4, standing): 0 open, 1 urgent, oldest 1 day"],
     );
+  });
+
+  it("gives how old the passes of an epic's **Passes:** file are, in the view and on its `--status` head, and throws naming a file that is missing or does not parse", () => {
+    root = tempCheckout("run-queue-status-");
+    const passes = (name: string, text: string): void => {
+      putEpic(`${name}.md`, 3, `**Standing:** stories 5\n**Passes:** \`docs/${name}.json\`\n`);
+      mkdirSync(join(root, "docs"), { recursive: true });
+      writeFileSync(join(root, `docs/${name}.json`), text);
+    };
+    passes("x", '{ "a": { "commit": "c", "date": "2026-12-04" }, "b": { "commit": "c", "date": "2026-11-26" } }');
+    passes("y", '{ "a": { "commit": "c", "date": "2026-12-04" }, "b": null }');
+    const backlog = load();
+    assert.deepEqual(Object.fromEntries(backlogView(backlog, noLedger()).items.map((i) => [i.name, i.refill?.passes])), {
+      "x.md": { never: [], oldest: { check: "b", date: "2026-11-26", days: 9 } },
+      "y.md": { never: ["b"], oldest: { check: "a", date: "2026-12-04", days: 1 } },
+    });
+    assert.deepEqual(
+      statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
+      ["epic x.md (p3, standing): 0 open, last full pass 9 days ago", "epic y.md (p3, standing): 0 open, never passed: b"],
+    );
+    writeFileSync(join(root, "docs/x.json"), "<<<<<<< HEAD\n");
+    assert.throws(() => backlogView(backlog, noLedger()), /docs\/x\.json is not JSON/);
+    rmSync(join(root, "docs/x.json"));
+    assert.throws(() => statusLines(backlog, noLedger()), /cannot read .*docs\/x\.json/);
   });
 
   it("marks a parallel epic in the view and on its `--status` head", () => {

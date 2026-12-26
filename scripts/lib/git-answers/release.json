@@ -1,0 +1,390 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "6dcc49539b0f058a",
+  "scenes": {
+    "dryRun": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".github/workflows/release.yml": "on: push\n",
+          "scripts/lib/full-check-passes.json": "{\"check-a\":{\"commit\":\"c\",\"date\":\"2026-12-19\"},\"check-b\":{\"commit\":\"c\",\"date\":\"2026-12-11\"}}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--quiet",
+            "--tags",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--abbrev-ref",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--left-right",
+            "--count",
+            "origin/main...HEAD"
+          ],
+          "ok": true,
+          "out": "0\t0",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD^{commit}"
+          ],
+          "ok": true,
+          "out": "9baf4486de49dbe82ba2af8fe334ae22f6140ded",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%B",
+            "9baf4486de49dbe82ba2af8fe334ae22f6140ded"
+          ],
+          "ok": true,
+          "out": "start",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "9baf4486de49dbe82ba2af8fe334ae22f6140ded:.github/workflows/release.yml"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=no"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "tag",
+            "--list",
+            "v*"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "describe",
+            "--tags",
+            "--abbrev=0",
+            "--match",
+            "v[0-9]*",
+            "9baf4486de49dbe82ba2af8fe334ae22f6140ded"
+          ],
+          "ok": false,
+          "out": "fatal: No names found, cannot describe anything.",
+          "reason": "other",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--oneline",
+            "--no-decorate",
+            "-n",
+            "60",
+            "9baf4486de49dbe82ba2af8fe334ae22f6140ded"
+          ],
+          "ok": true,
+          "out": "9baf448 start",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "9baf4486de49dbe82ba2af8fe334ae22f6140ded:scripts/lib/full-check-passes.json"
+          ],
+          "ok": true,
+          "out": "{\"check-a\":{\"commit\":\"c\",\"date\":\"2026-12-19\"},\"check-b\":{\"commit\":\"c\",\"date\":\"2026-12-11\"}}",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%s",
+            "9baf4486de49dbe82ba2af8fe334ae22f6140ded"
+          ],
+          "ok": true,
+          "out": "start",
+          "tree": "5e98f5587416e482"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "tag",
+            "--list"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5e98f5587416e482"
+        }
+      ]
+    },
+    "overdue": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".github/workflows/release.yml": "on: push\n",
+          "scripts/lib/full-check-passes.json": "{\"check-a\":{\"commit\":\"c\",\"date\":\"2026-12-19\"},\"check-b\":{\"commit\":\"c\",\"date\":\"2026-12-05\"}}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "fetch",
+            "--quiet",
+            "--tags",
+            "origin",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--abbrev-ref",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--left-right",
+            "--count",
+            "origin/main...HEAD"
+          ],
+          "ok": true,
+          "out": "0\t0",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "HEAD^{commit}"
+          ],
+          "ok": true,
+          "out": "4d7d8c398bfaa2236333eda24d752a5abc9d90d4",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%B",
+            "4d7d8c398bfaa2236333eda24d752a5abc9d90d4"
+          ],
+          "ok": true,
+          "out": "start",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "4d7d8c398bfaa2236333eda24d752a5abc9d90d4:.github/workflows/release.yml"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=no"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "tag",
+            "--list",
+            "v*"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "describe",
+            "--tags",
+            "--abbrev=0",
+            "--match",
+            "v[0-9]*",
+            "4d7d8c398bfaa2236333eda24d752a5abc9d90d4"
+          ],
+          "ok": false,
+          "out": "fatal: No names found, cannot describe anything.",
+          "reason": "other",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--oneline",
+            "--no-decorate",
+            "-n",
+            "60",
+            "4d7d8c398bfaa2236333eda24d752a5abc9d90d4"
+          ],
+          "ok": true,
+          "out": "4d7d8c3 start",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "show",
+            "4d7d8c398bfaa2236333eda24d752a5abc9d90d4:scripts/lib/full-check-passes.json"
+          ],
+          "ok": true,
+          "out": "{\"check-a\":{\"commit\":\"c\",\"date\":\"2026-12-19\"},\"check-b\":{\"commit\":\"c\",\"date\":\"2026-12-05\"}}",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%s",
+            "4d7d8c398bfaa2236333eda24d752a5abc9d90d4"
+          ],
+          "ok": true,
+          "out": "start",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "tag",
+            "--annotate",
+            "v2026.12.20",
+            "--message",
+            "Release v2026.12.20\n\nChanges:\n4d7d8c3 start\n",
+            "4d7d8c398bfaa2236333eda24d752a5abc9d90d4"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "push",
+            "--quiet",
+            "origin",
+            "refs/tags/v2026.12.20"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "f8de8b1b1f7aa3c0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<origin>",
+          "args": [
+            "tag",
+            "--list"
+          ],
+          "ok": true,
+          "out": "v2026.12.20",
+          "tree": "f8de8b1b1f7aa3c0"
+        }
+      ]
+    }
+  }
+}

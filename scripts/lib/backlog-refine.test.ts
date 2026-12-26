@@ -123,16 +123,18 @@ describe("backlog-refine: standing epics and priorities", () => {
   });
 });
 
-describe("backlog-refine: urgent follow-ups", () => {
+describe("backlog-refine: urgent follow-ups and passes", () => {
   const source = "docs/backlog/follow-ups.md";
-  const epic = `# s\n\n**Status:** READY\n**Standing:** stories 5\n**Source:** \`${source}\`\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
+  const passes = "docs/backlog/passes.json";
+  const epic = (more = "") => `# s\n\n**Status:** READY\n**Standing:** stories 5\n**Source:** \`${source}\`\n${more}\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
 
-  /** Standing epic `s.md` (p9) whose Source file holds `items` under `## Items`, with the open refills `refills`: its standing lines on 2026-12-15. */
-  function lines(items: string[], refills: Story[] = []): string[] {
+  /** Standing epic `s.md` (p9) whose Source file holds `items` under `## Items`, with the open refills `refills` and, when `passed` is given, a **Passes:** file of that text: its standing lines on 2026-12-15. */
+  function lines(items: string[], refills: Story[] = [], passed?: string): string[] {
     const root = tempCheckout("backlog-refine-");
     try {
       mkdirSync(join(root, EPICS_DIR), { recursive: true });
-      writeFileSync(join(root, EPICS_DIR, "s.md"), epic);
+      writeFileSync(join(root, EPICS_DIR, "s.md"), epic(passed === undefined ? "" : `**Passes:** \`${passes}\`\n`));
+      if (passed !== undefined) writeFileSync(join(root, passes), passed);
       writeFileSync(join(root, source), `# Follow-ups\n\n## Items\n\n${items.join("\n")}\n`);
       for (const r of refills) {
         const { status: _status, priority: _priority, ...front } = r;
@@ -162,6 +164,12 @@ describe("backlog-refine: urgent follow-ups", () => {
       "  urgent 2026-12-10: a check fails on `main`",
       "  urgent 2026-12-08: it hides a failure",
     ]);
+  });
+
+  it("appends how old the last full pass is after the urgent count", () => {
+    const passed = '{ "a": { "commit": "c", "date": "2026-12-06" } }';
+    const urgent = "- 2026-12-14 (a): **urgent:** a check fails on main. Fix it.";
+    assert.equal(lines([urgent], [], passed)[0], "s.md (p9): 0 ready, 0 awaiting review; no open refill; no refill yet, 1 urgent, oldest 1 day, last full pass 9 days ago");
   });
 
   it("adds nothing with no tagged item", () => {
