@@ -22076,8 +22076,8 @@
     "net": []
   },
   "word test": {
-    "hash": "47a0f85ea20c",
-    "command": "tsx scripts/word-test.ts",
+    "hash": "9d64c910eb60",
+    "command": "tsx scripts/word-test.ts --jobs 4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -22260,7 +22260,6 @@
       "docs/grammar/pitch-practice.md",
       "docs/grammar/public",
       "docs/grammar/public/",
-      "docs/grammar/public/cmudict.dict",
       "docs/grammar/public/favicon.svg",
       "docs/grammar/public/ipa",
       "docs/grammar/public/ipa/",

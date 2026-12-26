@@ -416,7 +416,7 @@
     "tracked": true
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "95f6efb6962f",
+    "hash": "8d69c90fea48",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -1429,7 +1429,7 @@
     "tracked": true
   },
   "scripts/lib/build-job-cache.test.ts": {
-    "hash": "f5378c9690b2",
+    "hash": "c67d7417a483",
     "reads": [
       "package.json",
       "scripts/agent-rules.ts",
@@ -1472,7 +1472,7 @@
     "tracked": true
   },
   "scripts/lib/build-jobs.test.ts": {
-    "hash": "e1796f965573",
+    "hash": "e9ba92f57d25",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2025,14 +2025,6 @@
   "scripts/lib/engine-diff-base.test.ts": {
     "hash": "577e03d5ce8a",
     "reads": [
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
-  "scripts/lib/engine-diff-shard.test.ts": {
-    "hash": "363553a06629",
-    "reads": [
-      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -3706,6 +3698,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/shares.test.ts": {
+    "hash": "d5d1985c41d2",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/site-redirects.test.ts": {
     "hash": "590f78133ecc",
     "reads": [
@@ -4498,6 +4497,17 @@
     "reads": [
       "package.json",
       "src/grammar/forms/",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/word-test-shard.test.ts": {
+    "hash": "8ee527805fa5",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
