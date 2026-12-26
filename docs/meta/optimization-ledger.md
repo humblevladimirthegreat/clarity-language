@@ -16330,7 +16330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit `src/solver-laws/lists.ts`: whether the new quote passes `src/solver-laws/laws.test.ts` the first time, and whether they run `page-readers -- --write` after the edit and commit the pages before the full `verify`
 - **Harm:** an owner that reruns `page-readers -- --write` or the laws test after an edit that changes no quote
 - **Probe:** `phase-owner: edit src/solver-laws/lists.ts` or `phase-owner: bash /solver-laws\/lists\.ts/`
-- **Status:** trial
+- **Status:** superseded by OPT-239
 - **Runs:**
   - forms-trade-inner-endings 2026-12-25: not exercised, probe matched nothing
   - argument-crux 2026-12-25: not exercised, probe matched nothing
@@ -16464,5 +16464,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit a file under `src/parse/`: whether they run the `translate*` and `read*` tests before the cluster's first scoped verify, and whether a full `verify` still fails first on one of them
 - **Harm:** those tests run again and again after parser edits that change no reading, or run by an owner that edited only the realizer or the reader because the warning names them
 - **Probe:** `phase-owner: edit src/parse/**/*.ts` or `phase-owner: bash /src\/parse\/[\s\S]*(?:\.write|writeFileSync)\(/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-239 Say when a law exception's quote may end in a colon
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `b619b8716`, `tips-from_solver-small-readings.md` #2 (sketch 2)
+- **Cause:** refines OPT-230, which it replaces: its `law-exceptions` warning said that no quote may end in a colon, but the one sentence of `digit-strings.md#time` that states the rule ends in one, before an example; in `solver-small-readings` the owner's trial of the quote passed (second session, call 15), and it then spent four turns looking for the reason behind the ban (calls 16 to 19, about 51k weighted tokens) (high confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `law-exceptions` warning: a quote ends where the page's sentence ends, in a colon only when the sentence itself does), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 51k weighted tokens per run whose law exception quotes a sentence that ends in a colon, beside the 9.8 critical-path minutes and 45k of OPT-230
+- **Watch:** phase owners that edit `src/solver-laws/lists.ts`: whether the new quote passes `src/solver-laws/laws.test.ts` the first time, with no lookups about how it may end, and whether they run `page-readers -- --write` after the edit and commit the pages before the full `verify`
+- **Harm:** a quote cut at a colon inside a sentence, which fails its test; or an owner that reruns `page-readers -- --write` or the laws test after an edit that changes no quote
+- **Probe:** `phase-owner: edit src/solver-laws/lists.ts` or `phase-owner: bash /solver-laws\/lists\.ts/`
 - **Status:** trial
 - **Runs:**
