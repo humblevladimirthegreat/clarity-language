@@ -2173,7 +2173,7 @@
     "tracked": true
   },
   "scripts/lib/grammar-rows-impact.test.ts": {
-    "hash": "838a6aa82498",
+    "hash": "d39bc6fc2ebf",
     "reads": [
       "docs/grammar/intermediate/topic.md",
       "package.json",
@@ -6089,7 +6089,7 @@
     "tracked": true
   },
   "src/forms/form-tag.test.ts": {
-    "hash": "820fa5605b5b",
+    "hash": "c1e45555bde6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -8096,7 +8096,7 @@
     "tracked": true
   },
   "src/grammar/teaching.test.ts": {
-    "hash": "bf003623c700",
+    "hash": "8f8db61725e3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9594,7 +9594,7 @@
     "tracked": true
   },
   "src/lint/grammar-absolutes.test.ts": {
-    "hash": "4309ccbddfaf",
+    "hash": "304deca45a67",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
