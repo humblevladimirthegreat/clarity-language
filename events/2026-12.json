@@ -195232,5 +195232,523 @@
       "id": "full-check-age",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T10:43:32.750Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-age",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9822,
+    "subject": {
+      "id": "full-check-age",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:40.079Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-small-readings",
+      "kind": "phase-started",
+      "session": "04281a0d-fa0e-4180-901c-9f80cadf5430"
+    },
+    "seq": 9823,
+    "subject": {
+      "id": "solver-small-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:41.608Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.47
+      },
+      "id": "solver-small-readings",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "cells": {
+          "opus/process": 4.47
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.47
+      }
+    },
+    "seq": 9824,
+    "subject": {
+      "id": "solver-small-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:41.677Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-26T10:45:41.617Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). The page teaches the two as two ways to say one thing, so a learner who asks one after the other should hear *yes*; (b) takes a natural word order away from times for no stated gain. It is medium, since the row and the story the user approved both have the two apart.",
+            "text": "**Whether the split *from X to Y* follows from the one-unit form.** The story asks that `zazozon ul bl_9 oel bl_17 vowurol.` ? `zazozon ul bl_9 vowurol oel bl_17.` stop answering *yes*, and cites `digit-strings.md#time`. That section says the opposite: \"With one verb, the two halves may also sit on either side of it, as two extra nouns\", and it gives both sentences the English *Azozon walks from 9:00 to 17:00*, as its practice answer does again. The requirement came from sorting the breaks of the laws, where the row `reading.fromTo` has the two as a `differ` pair. With places the split form is *toward* (`zazozon ul blezahol vowurol oel bledavol.`, *from a station toward a train*), and going from X on to Y is still going toward Y, so the *yes* in this direction holds there too.\n   - (a) Keep the *yes*. The pair becomes an exception of the law `differ` that quotes the page, a solver test holds the answer, and the story's item is reworded to say so.\n   - (b) Make it *unknown*, as the story says, and change `digit-strings.md#time` and its practice answer so that the split form no longer has the same English.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). The page teaches the two as two ways to say one thing, so a learner who asks one after the other should hear *yes*; (b) takes a natural word order away from times for no stated gain. It is medium, since the row and the story the user approved both have the two apart."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "solver-small-readings",
+        "kind": "story"
+      }
+    },
+    "seq": 9825,
+    "subject": {
+      "id": "solver-small-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:44.215Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-26T10:45:44.192Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 72,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 9826,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:45.155Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T10:45:45.138Z",
+      "id": "full-check-word-test",
+      "kind": "taken-up"
+    },
+    "seq": 9827,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:45.376Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T10:45:45.361Z",
+      "id": "shared-adjective-then-genitive",
+      "kind": "taken-up"
+    },
+    "seq": 9828,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:47.099Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-word-test",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9829,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:47.154Z",
+    "by": "runner",
+    "command": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9830,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:47.184Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-word-test",
+      "kind": "run-started"
+    },
+    "seq": 9831,
+    "subject": {
+      "id": "full-check-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T10:45:47.215Z",
+    "by": "runner",
+    "command": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "run-started"
+    },
+    "seq": 9832,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:09:10.737Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-26T11:09:10.634Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "solver-small-readings",
+        "kind": "story"
+      },
+      "text": "(a). The page teaches the two as two ways to say one thing, so a learner who asks one after the other should hear *yes*; (b) takes a natural word order away from times for no stated gain. It is medium, since the row and the story the user approved both have the two apart."
+    },
+    "seq": 9833,
+    "subject": {
+      "id": "solver-small-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:17:46.663Z",
+    "by": "runner",
+    "command": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "phase-started",
+      "session": "cee3bc86-7964-4ee5-a007-1ced804cf9a6"
+    },
+    "seq": 9834,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:17:48.284Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.22
+      },
+      "finished": "1",
+      "id": "shared-adjective-then-genitive",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "cells": {
+          "opus/process": 3.22
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.22
+      }
+    },
+    "seq": 9835,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:17:48.532Z",
+    "by": "runner",
+    "command": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "finishing"
+    },
+    "seq": 9836,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:17:48.591Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:17:48.564Z",
+      "id": "shared-adjective-then-genitive",
+      "kind": "step-begun",
+      "main": "868d2a39c207833fc514f8d77b82616d020ade98",
+      "step": "retro",
+      "tip": "2ab24006a6411d012939bf4053cf433df5e6928e"
+    },
+    "seq": 9837,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:40.133Z",
+    "by": "runner",
+    "command": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "cells": {
+          "opus/process": 1.55
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.55
+      }
+    },
+    "seq": 9838,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:40.226Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:22:40.182Z",
+      "id": "shared-adjective-then-genitive",
+      "kind": "step-begun",
+      "main": "868d2a39c207833fc514f8d77b82616d020ade98",
+      "step": "rebase",
+      "tip": "d3d07facafe9c825d3e3cfd2fa708345e2666a0e"
+    },
+    "seq": 9839,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:40.486Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:22:40.458Z",
+      "id": "shared-adjective-then-genitive",
+      "kind": "step-begun",
+      "main": "868d2a39c207833fc514f8d77b82616d020ade98",
+      "step": "rebase",
+      "tip": "aaa1758dfd0f538f56c9f86c0353f233827b225f"
+    },
+    "seq": 9840,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:45.577Z",
+    "by": "runner",
+    "command": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9841,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:45.703Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:22:45.665Z",
+      "id": "shared-adjective-then-genitive",
+      "kind": "step-begun",
+      "main": "868d2a39c207833fc514f8d77b82616d020ade98",
+      "step": "merge",
+      "tip": "3163a7d798b62b04bd80788ec0f6203500763640"
+    },
+    "seq": 9842,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:46.196Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:22:46.160Z",
+      "id": "shared-adjective-then-genitive",
+      "kind": "step-begun",
+      "main": "276f48817cb6ee4d63e9d7d0cd04509a3a230943",
+      "step": "fold",
+      "tip": "3163a7d798b62b04bd80788ec0f6203500763640"
+    },
+    "seq": 9843,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:47.434Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T11:22:47.402Z",
+      "id": "shared-adjective-then-genitive",
+      "kind": "step-begun",
+      "main": "276f48817cb6ee4d63e9d7d0cd04509a3a230943",
+      "step": "cleanup",
+      "tip": "3163a7d798b62b04bd80788ec0f6203500763640"
+    },
+    "seq": 9844,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T11:22:48.563Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 14,
+        "lines": {
+          "backlog": {
+            "added": 182,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 19,
+            "moved": 0,
+            "removed": 13
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 20,
+            "moved": 0,
+            "removed": 8
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 4,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 44,
+            "moved": 0,
+            "removed": 8
+          }
+        },
+        "lines_added": 269,
+        "lines_modified": 31,
+        "lines_removed": 32
+      },
+      "id": "shared-adjective-then-genitive",
+      "kind": "done"
+    },
+    "seq": 9845,
+    "subject": {
+      "id": "shared-adjective-then-genitive",
+      "kind": "story"
+    }
   }
 ]
