@@ -13,7 +13,7 @@
     "engine"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Lets a degree word stand before any stance word, hinge or restrictor without taking the sentence out of the solver, by one rule in the reader in place of a list that has grown one kind of word at a time.
@@ -118,3 +118,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run build`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: its `areas` name only `engine` and leave out `language`, though decision 3 states a new reading on `longer-chains.md#complex-chaining` and the story edits its row in `src/grammar/dependents/hinges.ts`, a major change by `backlog.md#areas`. Its probes reproduce, and its effort fits.
