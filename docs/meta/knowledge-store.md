@@ -251,7 +251,7 @@ z-door | g-openness
 | `rules`, the solver's program for the goal | the goal, and the hash and id of each entry the solver gets |
 | `counts`, each entry's [uses and successes](#candidates) | each run's log, which is read once |
 
-- **A change outside a goal's slice keeps the goal's rules.** The rules are the slow part: up to 0.4 s in the wizard world, where a slice takes a few milliseconds.
+- **A change outside a goal's slice keeps the goal's rules.** The rules are the slow part, and a slice is quick.
 - **`follows(slice, goal)`** asks the solver with the rules that are kept. The [gate](#admission) asks this way. Pass `admit` the same `derived` each time, and a second call uses what the first one kept.
 - **Nothing is written to a file.** A kept program spells its roots, so one `derivedResults` is for one set of lexicon tables.
 - **A run may have recorded a hash of an [earlier version](#hash-version).** Pass what `data/packs/hashes.json` holds as the second argument, and the run counts for the entry's hash now.
