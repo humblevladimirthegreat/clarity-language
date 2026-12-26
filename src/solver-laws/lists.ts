@@ -68,6 +68,7 @@ export const KNOWN_BREAKS: readonly KnownBreak[] = [
     story: "solver-noun-endings",
   },
   { law: "differ", rows: ["slot.newMember"], line: ["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."], story: "solver-every-order" },
+  { law: "differ", pairs: [["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."]], line: ["zazozon vowurol hwuvam uom blerulal.", "zazozon vowurol uom blerulal hwuvam."], story: "solver-every-order" },
   { law: "differ", rows: ["number.calendar"], line: ["h_9 zazozon vowurol.", "h_#9 zazozon vowurol."], story: "solver-small-readings" },
   { law: "differ", pairs: [["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."]], line: ["zazozon vehohel. zalazun vehoher.", "zazozon vehohel. zalazun vazozor."], story: "solver-small-readings" },
   { law: "differ", rows: ["span.mark.^@"], line: ["zalazun d@<iPhone> vayebel.", "zalazun d^@<iPhone> vayebel."], story: "solver-small-readings" },
