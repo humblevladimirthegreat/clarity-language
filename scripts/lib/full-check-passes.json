@@ -21,6 +21,10 @@
     "date": "2026-12-26"
   },
   "read-records": null,
+  "forms-drill": {
+    "commit": "4bf58a7b0c64da14efe00c2a9cdc7e4bb2d1b4ce",
+    "date": "2026-12-26"
+  },
   "round-trip-variants": {
     "commit": "1cc2bf73fbdd0eac3bbe4e7cb226ac44aca9bf11",
     "date": "2026-12-26"

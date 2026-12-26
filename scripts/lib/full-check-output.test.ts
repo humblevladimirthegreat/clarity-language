@@ -4,8 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
+import { compareLines, type SavedSet } from "../../src/forms/drill.ts";
 import { checkEnd, checkRatchet } from "../../src/round-trip/round-trip.ts";
-import { buildFailures, cheatSheetPrint, claimFailures, everyCase, grammarFailures, lawFailures, roundTripVariants, truthCheck, truthFailures } from "./full-check-output.ts";
+import { buildFailures, cheatSheetPrint, claimFailures, everyCase, formsDrill, grammarFailures, lawFailures, roundTripVariants, truthCheck, truthFailures } from "./full-check-output.ts";
 import { type Failure, NotRun, type Ran, type Tree } from "./full-check-run.ts";
 
 const root = mkdtempSync(join(tmpdir(), "full-check-output-"));
@@ -80,6 +81,63 @@ describe("full-check: a check's output as failures", () => {
       const fell = await checked({ ok: [...stored.ok, "p 3 three"], seen: ["p 1", "p 2", "p 3"], keys: { a: 1, "d e": 1 } });
       assert.deepEqual(fell, { failures: [], note: "2 key(s) fell, ok list: 1 new, 0 gone; `npm run round-trip -- --variants --lower` records it" });
       await assert.rejects(checked({ ok: stored.ok, seen: ["p 1", "p 2"], keys: stored.keys }, { code: 1, stdout: "", out: "Error: no parser\n" }), NotRun);
+    });
+  });
+
+  describe("the forms drill", () => {
+    const set: SavedSet = { verdict: "row-driven", texts: 4, differ: 0, madeOf: "words 3/4", held: [] };
+    const stored = { "closed.a": set, "form.b": set, "parser.C": set };
+    /** What `forms -- --drill --compare` prints for a run that gives `now`, whose drill of each set of `threw` threw, and its end. */
+    const printed = (now: Readonly<Record<string, SavedSet>>, threw: readonly string[] = [], was: Readonly<Record<string, SavedSet>> = stored): Ran => {
+      const { moved, grown } = compareLines(was, now);
+      const out = [
+        ...Object.keys(now).map((name) => `${name}: row-driven (4 texts); made of words 3/4`),
+        ...threw.map((name) => `${name}: throws no ${name}`),
+        "Full report: tmp/logs/forms-drill.log",
+        ...(moved.length ? ["against the baseline:", ...moved.map((line) => `  ${line}`)] : []),
+        ...(grown.length ? [`${grown.length} ${grown.length === 1 ? "set has" : "sets have"} more texts than the baseline, results unchanged`] : []),
+        ...(moved.length || grown.length ? [] : ["every set matches the baseline"]),
+        "",
+      ].join("\n");
+      return { code: moved.length || threw.length ? 1 : 0, signal: null, stdout: out, out };
+    };
+    /** The check over `runs`, one a command, each command added to `asked`. */
+    const checked = (runs: Ran[], cases?: readonly Failure[], asked: string[] = []) => formsDrill({ root, npm: async (args) => (asked.push(args.join(" ")), runs.shift()!) }, cases);
+    const named = (name: string) => ({ by: "set", values: [name] });
+    const differs: SavedSet = { ...set, verdict: "differs", differ: 2 };
+
+    it("fails on each set whose result moved, by its name, and on one whose drill threw", async () => {
+      const asked: string[] = [];
+      const { failures } = await checked([printed({ "closed.a": differs, "form.b": set }, ["parser.C"])], undefined, asked);
+      assert.deepEqual(failures, [
+        { case: "closed.a", text: "closed.a: row-driven 0/4 → differs 2/4", named: named("closed.a") },
+        { case: "parser.C", text: "parser.C: row-driven 0/4 → absent\nparser.C: throws no parser.C", named: named("parser.C") },
+      ]);
+      assert.deepEqual(asked, ["forms -- --drill --compare"]);
+      // A set no baseline holds yet has nothing to move from.
+      const unsaved = await checked([printed(stored, ["form.new"])]);
+      assert.deepEqual(unsaved.failures, [{ case: "form.new", text: "form.new: throws no form.new", named: named("form.new") }]);
+    });
+
+    it("cannot ask alone for a set that only the baseline holds", async () => {
+      const { failures } = await checked([printed({ "closed.a": set, "form.b": set })]);
+      assert.deepEqual(failures, [{ case: "parser.C", text: "parser.C: row-driven 0/4 → absent" }]);
+    });
+
+    it("passes when no set moved, or some only have more texts, and is not run when the drill stopped before its compare", async () => {
+      assert.deepEqual(await checked([printed(stored)]), { failures: [] });
+      assert.deepEqual(await checked([printed({ ...stored, "form.b": { ...set, texts: 5 } })]), { failures: [] });
+      const out = "closed.a: row-driven (4 texts); made of words 3/4\nError: a worker died\n";
+      await assert.rejects(checked([{ code: 1, signal: null, stdout: out, out }]), NotRun);
+    });
+
+    it("drills the named sets alone, without one an older commit does not know", async () => {
+      const asked: string[] = [];
+      const refused = "forms: no set the drill trades is named form.b, form.new (see --help)\n";
+      const cases = ["closed.a", "form.b", "form.new"].map((name) => ({ case: name, text: "", named: named(name) }));
+      const { failures } = await checked([{ code: 2, signal: null, stdout: "", out: refused }, printed({ "closed.a": differs }, [], { "closed.a": set })], cases, asked);
+      assert.deepEqual(failures.map((one) => one.case), ["closed.a"]);
+      assert.deepEqual(asked, ["forms -- --drill closed.a form.b form.new --compare", "forms -- --drill closed.a --compare"]);
     });
   });
 
