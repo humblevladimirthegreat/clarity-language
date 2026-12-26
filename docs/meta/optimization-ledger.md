@@ -388,6 +388,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### oracle-failure-traced-by-script
+
+- **Cause:** the `engine-diff -- --forms` oracle prints 5 of its changed cases and only the class of the error each got, such as `UnknownWordError`, so the owner rebuilds the oracle's setup in a scratch script to find the word that was unknown; in `forms-tree-trade-trial-3` P1 (calls 36 to 41) that script failed or misled five times (high confidence on the cause, medium on the saving)
+- **Estimate:** about 80k weighted tokens per run whose oracle fails on a cause it does not name, 1 retro, about 80k weighted tokens in total
+- **Fix size:** small, the report in `scripts/lib/design-search/oracle.ts`: count the changed cases by what they got, and for `UnknownWordError` parse the failing cases again and name the unknown words (`UnknownWordError.raw`) with their counts, since a change to the recorded value would show as a reading change; the test that `forms-trade-oracle-compounds.md` adds may make it unneeded
+- **Source:** `tips-from_forms-tree-trade-trial-3.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
