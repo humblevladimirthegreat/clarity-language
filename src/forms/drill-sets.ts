@@ -7,10 +7,12 @@ import { invariant } from "../assert.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import { citesOf, keySpelling } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { isJobList } from "./job-lists.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
+import { HOLDER_HOST_KINDS } from "../parse/classify.js";
 import { isTreeRoot } from "../parse/default-tables.js";
 import { CODE_TABLE } from "./code-table.js";
 import { memberText } from "./set-jobs.js";
@@ -21,7 +23,8 @@ import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./resp
 import { FORM_TABLES, partsOfMember, writtenTwin } from "./tables.js";
 import { inventoryMovedBy } from "./moved-inventory.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
-import { codeSets } from "./word-codes.js";
+import { codeSets, overlaySetOf } from "./word-codes.js";
+import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
 import { type Spelling, asSpelling } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
@@ -347,7 +350,7 @@ export function movedInventory(
 /**
  * The sets some member of which is made of parts, with those members' jobs: a form table's stated ones (`parts`,
  * src/grammar/types.ts), and each closed word. An overlay's sense form is made of parts too, but the slots spell it in a
- * text (`theyom` as `theyol`), and a map of it would also respell a holder's host, whose ending stays (`spellHolder`).
+ * text (`theyom` as `theyol`), and `hostMoves` spells it as a holder's host (`theyomazozon` as `theyolazozon`).
  */
 const PART_SETS: ReadonlyMap<string, readonly string[]> = new Map([
   ...FORM_TABLES.map((table) => [table.name, table.members.flatMap((member) => ("parts" in member ? [member.job] : []))] as const).filter(([, jobs]) => jobs.length > 0),
@@ -397,6 +400,26 @@ export function withPartMoves(base: Inventory, moves: ReadonlyMap<string, Readon
   return { ...base, words, senses, slots };
 }
 
+/** The stems of the sense forms that host a holder (a channel's, MAY's), each less its graded ending. */
+export function holderHostStems(inventory: FormInventory): Set<string> {
+  return new Set([...HOLDER_HOST_KINDS].flatMap((kind) => Object.values(membersByJob(inventory, overlaySetOf(kind))).map((form) => form.slice(0, -1))));
+}
+
+/**
+ * What a holder compound's host reads (`Inventory.hosts`) when `endings`, each old spelling to its new, move: the host is
+ * a sense form with its own graded ending in the middle of the word (`thebalazozon`), where no ending slot reads it. The
+ * hosts are the channels' and MAY's stems, on each graded ending, as `from` spells them. Undefined when no such ending
+ * moves: the senses then say it.
+ */
+export function hostMoves(endings: ReadonlyMap<string, string>, senses: ReadonlyMap<string, string>, from: FormInventory): Map<string, string> | undefined {
+  const moved = [...endings].filter(([ending]) => endsOn(ending, SENSE_FORM_ENDINGS, from));
+  if (moved.length === 0) return undefined;
+  const stance = memberText("form.roleLetter", ROLE.stance);
+  const hosts = new Map([...holderHostStems(from)].flatMap((stem) => moved.map(([was, now]) => [stance + stem + was, stem + now] as const)));
+  for (const [host, sense] of senses) hosts.set(host, sense);
+  return hosts;
+}
+
 /**
  * The traded inventory of a set: its traded members cycled (`cycleOf`) in the place its made-of measured, a sense
  * set's keyed by `senseRoles`, and every member made of a traded part with them (`withPartMoves`). Undefined below two
@@ -414,7 +437,9 @@ export function tradedInventory(
   // default inventory: the drill plans its trades from the tree's spellings
   const tree = defaultFormInventory();
   const followed = Object.hasOwn(tree.sets, madeOf.set) ? partMoves(tree, inventoryMovedBy(tree, new Map([[madeOf.set, cycle]]), moved.name)) : new Map();
-  return withPartMoves(moved, followed, index, overlays);
+  const traded = withPartMoves(moved, followed, index, overlays);
+  const hosts = madeOf.set === "parser.WORD_ENDING_CONSTRUCTIONS" ? hostMoves(cycle, traded.senses, tree) : undefined;
+  return hosts ? { ...traded, hosts } : traded;
 }
 
 /** The overlay rows with an overlay set's traded senses moved: each row of its kind takes its sense form's next one. */

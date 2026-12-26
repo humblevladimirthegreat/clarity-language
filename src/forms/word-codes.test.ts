@@ -4,9 +4,9 @@ import { describe, it } from "node:test";
 import { placedAfter } from "./drill-sets.js";
 import { codeOfJob, defaultFormInventory, type FormInventory } from "./inventory.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
-import { codeMember, codeSets, readCode, spellCode } from "./word-codes.js";
+import { codeMember, codeSets, hostSplits, readCode, spellCode } from "./word-codes.js";
 import { memberOfText, membersOfCode, memberSpelling, membersOfSpelling, type MemberJob } from "./set-jobs.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS } from "./hook-members.js";
 import { asSetForms, asSpelling } from "./spelling.js";
 import { inventoryTraded, written, type JobTrade } from "./test-spelling.js";
@@ -18,6 +18,17 @@ function moved(set: string, moves: Readonly<Record<string, string>>): FormInvent
   const base = defaultFormInventory();
   return { name: `moved ${set}`, sets: { ...base.sets, [set]: asSetForms({ ...base.sets[set], ...moves }) } };
 }
+
+describe("a holder's host", () => {
+  it("is split where the given inventory spells a graded ending", () => {
+    const splits = (root: string, inventory: FormInventory) => hostSplits(root, inventory).map(({ host, grade, holder }) => [host, grade, holder]);
+    const [clues, name] = [written("eyomazozo"), written("eyonazozo")];
+    assert.deepEqual(splits(clues, defaultFormInventory()), [["eyo", ENDING.abstract, "azozo"]]);
+    assert.deepEqual(splits(name, defaultFormInventory()), []);
+    const traded = inventoryTraded(defaultFormInventory(), ENDINGS);
+    assert.deepEqual([splits(name, traded), splits(clues, traded)], [[["eyo", ENDING.abstract, "azozo"]], []]);
+  });
+});
 
 describe("the code table", () => {
   it("holds each set once", () => {

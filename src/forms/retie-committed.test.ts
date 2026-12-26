@@ -101,6 +101,10 @@ describe("the closed-form retie of a trade committed to the tree", () => {
     const moves: readonly [id: string, before: string, after: string][] = [
       ["reserved.sayN", "zazozon vowurol hwuvan.", "zazozol vowuron hwuval."],
       ["reserved.hookedJoin.nEnding", "zoxuan blohahal vezuvel.", "zoxual blohahan vezuven."],
+      ["reserved.hookedJoin.nEnding", "zonxual blohahal vezuvel.", "zolxuan blohahan vezuven."],
+      ["reserved.hookedJoin.lx", "zolxual blohahal vezuvel.", "zonxuan blohahan vezuven."],
+      ["reserved.hookPrefix.named", "zazozon guenxavuvul.", "zazozol guelxavuvun."],
+      ["reserved.hookPrefix.lx", "zazozon guelxavuvul.", "zazozol guenxavuvun."],
       ["reserved.hookCompound.threeLetterRoot", "zazozon vanalul.", "zazozol vananun."],
     ];
     for (const [id, before, after] of moves) {

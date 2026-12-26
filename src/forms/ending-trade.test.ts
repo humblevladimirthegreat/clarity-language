@@ -43,6 +43,7 @@ const { keywordStem } = await import("../claritish-keywords.js");
 const { holderHost } = await import("../english-helper/detectors.js");
 const { looksLikeFullSpelledWord } = await import("../lint/ageben-words.js");
 const { onEnding } = await import("./word-endings.js");
+const { wordShapeHit } = await import("./word-shape-rows.js");
 const { written } = await import("./test-spelling.js");
 
 const inventory = defaultFormInventory();
@@ -138,6 +139,20 @@ const CASES = [
     words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.reading.ordinary"],
     readings: ["t:0.0", "claim verb vowuron | z zazozol (named)", "t:0.1", "claim verb vehohen | z listener zawal", 'link listener slot:listener "zawal"', 'link linker unit:linker "xahon" -> t:0.0'],
   },
+  // A holder: its host's own ending inside the word, and its anchor's at the end.
+  {
+    text: "zalazul thebanazozol vudurun.",
+    endings: ["named", "named", "concrete"],
+    gloss: "z-Alazul | th-REPORTED.strong-Azozol | v-departure",
+    words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.reading.ordinary", "word.xFamily.holder"],
+    readings: [
+      "t:0.0",
+      'frame holder xFamily:holder "thebanazozol" party thebanazozol (named)',
+      'frame stance overlay:evidential:stance "thebanazozol" member channel holderHost',
+      "order xFamily:holder > overlay:evidential:stance:channel (wordShape)",
+      "claim verb vudurun | z zalazul (named)",
+    ],
+  },
 ].map((one) => ({ ...one, text: traded(one.text), gloss: tradedNames(one.gloss), readings: one.readings.map((text) => tradedWords(text)) }));
 
 describe("a trade of the concrete and the named ending committed to the tree", () => {
@@ -185,6 +200,16 @@ describe("a trade of the concrete and the named ending committed to the tree", (
     assert.deepEqual([concrete, named].map((ending) => keywordStem(onEnding("hwuva", ending))), ["uv", onEnding("hwuva", named)]);
     assert.deepEqual([concrete, named].map((ending) => holderHost(`${onEnding("theyo", ending)}${onEnding("azozo", named)}`)), [onEnding("theyo", concrete), undefined]);
     assert.deepEqual([onEnding("dazozo", nameInstance), onEnding(onEnding("dazozo", named), concrete)].map(looksLikeFullSpelledWord), [true, false]);
+  });
+
+  it("refuses a hook's ending before a seam by the row that names its job", () => {
+    const { concrete, named, resume } = ENDING;
+    // A hook on an ending before its seam, then the rest of the word on its concrete ending: a hooked join, and a hook prefix.
+    const join = (hook: typeof concrete | typeof named) => `${onEnding("zo", hook)}x${onEnding("ua", concrete)}`;
+    const prefix = (hook: typeof concrete | typeof named | typeof resume) => `${onEnding("gue", hook)}x${onEnding("avuvu", concrete)}`;
+    assert.deepEqual([join(concrete), join(named)], ["zonxuan", "zolxuan"].map((word) => traded(word)));
+    assert.deepEqual([concrete, named].map((hook) => wordShapeHit(join(hook))?.id), ["reserved.hookedJoin.lx", "reserved.hookedJoin.nEnding"]);
+    assert.deepEqual([concrete, named, resume].map((hook) => wordShapeHit(prefix(hook))?.id), ["reserved.hookPrefix.lx", "reserved.hookPrefix.named", "reserved.hookPrefix.resume"]);
   });
 
   // Each name label the glosser writes, read back to its words: a house-cast name, a name instance (both endings),

@@ -108,7 +108,7 @@ export const grammar = {
         parts: [
           { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
           { name: "HOOK", set: "form.vowelSeries" },
-          { name: "n", set: "form.letter", jobs: ["alveolarNasal"] },
+          { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named"] },
           { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
           { name: "ROOT", root: true },
           { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
@@ -132,7 +132,7 @@ export const grammar = {
         parts: [
           { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
           { name: "HOOK", set: "form.vowelSeries" },
-          { name: "r", set: "form.letter", jobs: ["approximant"] },
+          { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["resume"] },
           { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
           { name: "ROOT", root: true },
           { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
@@ -157,7 +157,7 @@ export const grammar = {
         parts: [
           { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
           { name: "HOOK", set: "form.vowelSeries" },
-          { name: "l", set: "form.letter", jobs: ["lateral"] },
+          { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete"] },
           { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
           { name: "ROOT", root: true },
           { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
@@ -206,7 +206,7 @@ export const grammar = {
         parts: [
           { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] },
           { name: "HOOK", set: "form.vowelSeries" },
-          { choice: [{ seq: [{ optional: { name: "hookEnd", set: "form.letter", jobs: ["labialNasal", "approximant"] } }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "standInLocked", "standInOpen", "standInNamed"] }] }, { seq: [{ name: "n", set: "form.letter", jobs: ["alveolarNasal"] }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] }] },
+          { choice: [{ seq: [{ optional: { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "standInLocked", "standInOpen", "standInNamed"] }] }, { seq: [{ name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named"] }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] }] },
           { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
@@ -226,7 +226,7 @@ export const grammar = {
         parts: [
           { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] },
           { name: "HOOK", set: "form.vowelSeries" },
-          { name: "l", set: "form.letter", jobs: ["lateral"] },
+          { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete"] },
           { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
           { name: "JOIN", set: "parser.JOIN_SERIES" },
           { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] },

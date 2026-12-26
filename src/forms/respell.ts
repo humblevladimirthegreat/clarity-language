@@ -29,8 +29,7 @@ export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign"> | "seam
  * kept; a same-role word has no role letter, so its key is its sense form alone. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
  * value this inventory gives it. A spelling the maps leave out stays as it is, so empty maps are the default inventory.
  * `hosts`, when given, is what a holder compound's host reads in place of `senses` (`spellHolder`): a `/th/` word's role
- * letter and sense form to the sense form this inventory gives the member, its ending as the member writes it, since a
- * holder's host keeps its ending as its code (`seamHosts`, classify.ts), which an ending trade does not move.
+ * letter and sense form to the sense form this inventory gives the member, its ending with it (`seamHosts`, classify.ts).
  */
 export type Inventory = {
   readonly name: string;
@@ -233,8 +232,8 @@ function roleLetters(parts: readonly WordPart[]): string {
 /**
  * A built word (built.ts) as `to` spells it: the one step that writes a sequence of codes as text. It takes the rules
  * a parsed word takes ({@link respellWordAlone}) from the parts it is given: `spellParts`, but for a holder's or a
- * lateral's anchor (`anchorAt`), which is spelled as its noun is, and a holder's host, which keeps its ending as its
- * code unless `to` trades the host itself (`Inventory.hosts`). A `written` word is text, which it reads by parse.
+ * lateral's anchor (`anchorAt`), which is spelled as its noun is, and a holder's host, which is spelled as the
+ * sense form it is (`Inventory.hosts`). A `written` word is text, which it reads by parse.
  */
 export function spellSequence(word: BuiltWord, to: Inventory): string {
   if (word[0]?.slot === "written") return respellWordAlone(builtText(word), DEFAULT_INVENTORY, to);
