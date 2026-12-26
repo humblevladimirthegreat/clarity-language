@@ -3,7 +3,7 @@
  * work the parent and its children share. The parent forks this file once per job with its own
  * `execArgv` (so `tsx` loads it), then sends each child its share of a kind: `sub` sentences to parse,
  * `solve` probe cases to run, or `realize` texts' projected readings to realize. The child answers each share with its values, in the share's order,
- * and exits when the parent disconnects.
+ * until the parent ends it.
  */
 import { fork, type ChildProcess } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -133,7 +133,8 @@ export function startShards(jobs: number): Shards {
     solve: (probes) => run(dealShares(probes, jobs).map((share) => ({ kind: "solve", probes: share }))),
     realize: (items) => run(dealShares(items, jobs).map((share) => ({ kind: "realize", items: share }))),
     close: () => {
-      for (const child of children) if (child.connected) child.disconnect();
+      // Ended, not disconnected: after one child fails, a busy one would work on with nobody to answer.
+      for (const child of children) child.kill();
     },
   };
 }
