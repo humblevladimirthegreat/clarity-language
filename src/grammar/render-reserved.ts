@@ -122,6 +122,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "sakes|sakes.md": "Values and sakes",
   "sakes|ought-for-a-sake.md": "Values and sakes",
   "sakes|bars.md": "Comparison bars",
+  "predication|(no cite)": "Comparison bars",
   "restrictors|list-structure.md": "Restrictors (`/h/` / `/w/`)",
   "restrictors|more-occasions.md": "Restrictors (`/h/` / `/w/`)",
   "roles|*": "Role compounds",

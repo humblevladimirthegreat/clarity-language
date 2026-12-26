@@ -481,7 +481,7 @@ export const grammar = {
       status: "open",
       note: "A new-one pointer copies a kind, and a conversation role or the generic pronoun has none.",
       advice: "Write the noun out (`dugedel`).",
-      message: "a new one (-l) copies a kind; a special, topic, or generic pronoun names a role in the talk, not a kind",
+      message: "a new one (-l) copies a kind; the speaker, the listener, the two together (`zuwen`, `zawan`, `zayan`) and the generic `zeyen` name a role in the talk, not a kind",
       cite: [{ anchor: "pronouns.md#a-new-one", quote: "It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*." }],
       agentText: [
         { anchor: "pronouns.md#a-new-one", saidBy: "pointer.new#vowels-and-every" },

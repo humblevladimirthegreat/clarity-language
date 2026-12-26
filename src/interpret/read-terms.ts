@@ -14,7 +14,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import { hostedJoin, hostedShared, isHostedNoKind } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
-import type { LexWord, Clause, Hosted, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
+import type { LexWord, Clause, Hosted, BoundJoin, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
 import { recastShared } from "./read-recast.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
@@ -493,16 +493,17 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     const shared = sharedDetails(hostedShared(hosted), here, clause, undefined, noKind);
     return listTerm([{ members: [], join, ...(shared.length ? { shared } : {}) }], here, undefined, shared, new Set(noKind ? [join] : []));
   }
-  const term: Term = hosted.boundJoin
-    ? {
-        kind: "list",
-        join: hosted.boundJoin.join,
-        members: [bound, ...hosted.boundJoin.members].map((w) => headTerm(w, here, clause)),
-        shared: [],
-        values: wordValues(hosted.boundJoin.join),
-        parts: [],
-      }
-    : headTerm(bound, here, clause);
+  const item = (word: LexWord, adjs: AdjectivePackage[] = []): Term => {
+    const member = headTerm(word, here, clause);
+    addDetails(member, unitAmounts(adjs.map((adj) => adjDetail(adj, here, clause))));
+    return member;
+  };
+  const itemList = ({ firstAdjs, members: later, join: closes }: BoundJoin): Term => {
+    const members = [item(bound, firstAdjs), ...later.map((member) => item(member.word, member.adjs))];
+    const values = wordValues(closes);
+    return { kind: "list", join: closes, members, shared: [], values, parts: [{ members, join: closes, values }] };
+  };
+  const term = hosted.boundJoin ? itemList(hosted.boundJoin) : headTerm(bound, here, clause);
   if (hosted.boundJoin) {
     // The binder frame on an item list's join word (`gaen blazozon blual`) hosts the list, as a hook landmark's does.
     hostOnJoin(term, here);

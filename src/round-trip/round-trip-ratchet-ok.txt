@@ -976,6 +976,7 @@ list-structure.md 058a0e34a1 zodozel zogozel zal garolem.
 list-structure.md 175a7ff6c1 zodozel zogozel om blahelan zal vowurol.
 list-structure.md 2534724199 gerulol gamezem gul gelazem gal
 list-structure.md 37dfa855ba zazozon zalazun zal hahunom vowurol.
+list-structure.md 37f6a23602 zodozel zogozel zal gamahum gelazem vowurol.
 list-structure.md 3ec9ad758a zodozel zogozel zal om blahelan vowurol.
 list-structure.md 434e82a3fd zodozel zogozel zam gegunum blazozon guzemel
 list-structure.md 5ab034efc1 zazozon zalazun zal gelazem gamezem wubam gal.
@@ -1006,7 +1007,9 @@ locative-relations.md 398e8f838a zogozelx vehohel em bledavol.
 locative-relations.md 708e4c0d1b zahelan vehohel havunam blazozon.
 locative-relations.md 7a2a0a17b4 zazozon vowurol hohom blezahol.
 locative-relations.md 82c3fae5f6 zahelan vehohel havunam blazozon hohom blezahol.
+locative-relations.md a8631c938f zazozon vowurol hewem blodozel gegunum blazozon blahelan ba…
 locative-relations.md a92e87ac43 zalazun vehohel huzurum blezahol.
+locative-relations.md b29a5e80c3 zalazun vehohel hedam bledavol gelazem blezahol bal.
 locative-relations.md d882d96ced zazozon vowurol uel blezahol.
 locative-relations.md d918ebdbeb zalazun vehohel hedam bledavol blezahol bal.
 locative-relations.md dc17513d73 zazozon vowurol em blohahal.
@@ -1997,10 +2000,10 @@ singability.md 1fbbb3862d zazozon vowurol. yal zalazun veruvol.
 singability.md 293239a41a zazozon vowurol. zalazun veruvol.
 singability.md 338f83c7a0 zazozon vowurol.
 singability.md 3b12412f37 yel zodozel vowurol. zogozel veruvol.
+singability.md 3f2c20817e zazozon { hogugem dodozel gerulol } vayebel.
 singability.md 46861d6b1d zazozon thomam vowurol.
 singability.md 4c7586f0e0 yam zazozon vowurol.
 singability.md a1f373afd3 yel zazozon vowurol.
-singability.md b0d3e366b5 zazozon { hogugem zodozel gerulol } vayebel.
 singability.md b7650051e5 zazozon vowurol vul.
 social-ties.md 1adce852c0 zazozon dalazun gegobom blazozon vayebel.
 social-ties.md 25f8ba5a73 zodozel om blazozon veruvol.

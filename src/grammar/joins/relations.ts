@@ -209,6 +209,39 @@ export const grammar = {
       reject: [{ text: "zazozon han blalazun bahelan bal vowurol.", rejection: "blListItem" }],
     },
     {
+      // Between an ordinary root that names a tie (`gegunum`) and one that names a property (`gelazem`) nothing shows, so
+      // the count of `bl-` words up to the join decides (`joinClosesAhead`, src/parse/mark-context.ts).
+      id: "sentence.boundJoinTail.adjectivePackage",
+      shape: "placement",
+      summary: "adjective on an item of a hosted /b/ join",
+      at: ["hosted"],
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "item", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
+        ],
+      },
+      reads: { class: "detail:adjective", classKey: "slot:adj", classAnchor: "clause.md#adjectives-ɡ" },
+      status: "allowed",
+      cite: [
+        { anchor: "locative-relations.md#locative-relations", quote: "An adjective in the list goes right after the landmark it describes, as in [any list](/joins#right-close), and the `bl-` word after it is the list's next item:" },
+        { anchor: "locative-relations.md#locative-relations", quote: "On the first item, an adjective with two or more `bl-` words still to come takes them as a list of its own:" },
+      ],
+      agentText: [
+        { anchor: "locative-relations.md#locative-relations", says: "Adjective in the list = right after its landmark, and the next `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is the list's next item, never the adjective's own (`hedam bledavol gelazem blezahol bal`; same in a hook's landmark list). Two exceptions host the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} words after them: a relation word or number on `/ɡ/` (`gewem`; after a later item it leaves the list no join, so it is refused), and any `/ɡ/` on the first item with two or more `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} words up to the join (`hewem blodozel gegunum blazozon blahelan bal` = like the dog Azozon and Ahelan own).", name: "adjective-in-list" },
+      ],
+      accept: [
+        { text: "zalazun vehohel hedam bledavol gelazem blezahol bal.", teach: true },
+        "zalazun hedam bledavol blezahol gelazem bal vehohel.",
+        "zazozon vowurol al blodozel gelazem blogozel bal.",
+        "zazozon hewem blodozel gelazem blogozel gonumul blazozon bal vowurol.",
+        { text: "zazozon vowurol hewem blodozel gegunum blazozon blahelan bal.", teach: true },
+      ],
+      reject: [{ text: "zalazun hedam bledavol blezahol gewem blazozon bal vehohel.", rejection: "blNoHost" }],
+      differ: [["zazozon hewem blodozel gelazem blogozel bal vowurol.", "zazozon hewem blodozel blogozel gelazem bal vowurol."]],
+    },
+    {
       id: "sentence.boundJoinTail.JoinB",
       idKey: "slot:boundJoin",
       shape: "placement",

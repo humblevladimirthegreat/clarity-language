@@ -27,7 +27,7 @@ function npFiller(coord: NpCoord, asked: boolean): Filler | undefined {
 
 function hostedFiller(hosted: Hosted | undefined): Filler | undefined {
   if (!hosted) return undefined;
-  return { words: [hosted.bound, ...(hosted.boundJoin?.members ?? [])], join: hosted.boundJoin?.join };
+  return { words: [hosted.bound, ...(hosted.boundJoin?.members ?? []).map((member) => member.word)], join: hosted.boundJoin?.join };
 }
 
 /** The `/h/` time hinges by gloss sense, as the resolver reads them. */

@@ -52,7 +52,7 @@ describe("placement", () => {
   });
 
   it("writes a /ɡ/ predicate before the verb, and a point-back hook after the predicate", () => {
-    assert.deepEqual(realized("zalazun der godozer gubulel vayebel."), ["zalazun der godozer gubulel vayebel."]);
+    assert.deepEqual(realized("zalazun dodozel dogozel dol garolem gelazem vayebel."), ["zalazun dodozel dogozel dol garolem gelazem vayebel."]);
     assert.deepEqual(realized("zazozon gadamul ar guzemel."), ["zazozon gadamul guzemel ar."]);
     assert.deepEqual(realized("zazozon gadamul guzemel ar."), ["zazozon gadamul guzemel ar."]);
   });

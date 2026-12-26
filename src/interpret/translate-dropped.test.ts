@@ -28,6 +28,8 @@ describe("translate: a part the program does not hold is reported, and its readi
       ["zodozel om blazozon gelazem vezuvel.", ['detail slot:adj "gelazem"']],
       ["zazozon venumuthel blalazun.", ['detail slot:hosted "blalazun"']],
       ["zededel wegeron gabedul.", ['detail slot:nextDescriber "wegeron"']],
+      // How far a cause goes: the cause and what it brought about stay claimed.
+      ["zahelan vudurul wuhuram thahum blerulal.", ['detail slot:nextDescriber "wuhuram"']],
       // A stage on a name's adjective: the quality is written, and *already* is not.
       ["zazozon dahelan wawum guzemel vayebel.", ['frame overlay:phasal:nextDescriber "wawum"']],
       // A number that counts nothing, and a set's kind written as its root alone.

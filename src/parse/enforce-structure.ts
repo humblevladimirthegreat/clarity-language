@@ -91,6 +91,12 @@ export function enforceRespectively(units: Unit[]): void {
   });
 }
 
+/** Whether a join word ranks (`zol`, `zoel`; bars.md#sake-bars). */
+function isRankJoin(join: LexWord | undefined): boolean {
+  const s = series(join);
+  return s !== undefined && isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", s);
+}
+
 /** A `/w/` ordinal (`wrodol`) is a place on a scale: it needs the superlative shape, a single name before `zol` / `zuol` (comparatives.md § superlatives). */
 function isRankPlace(word: LexWord): boolean {
   return word.pos === ROLE.nextDescriber && word.family.kind === "number" && isRankMarker(word.family.stem.marker);
@@ -104,6 +110,9 @@ function isRankPlace(word: LexWord): boolean {
 export function enforceShared(join: LexWord | undefined, shared: CoordShared[], tables: ClassifyTables): void {
   const s = series(join);
   if (!s) return;
+  // A further adjective of the kind itself is one of its adjectives, which stay singular ({@link enforceKindSingular}).
+  const plural = s === SERIES.everythingBut && join!.ending === ENDING.named ? shared.slice(1).find((item) => item.word.plural) : undefined;
+  if (plural) throw new ConstructionError("pluralKindReference", `${join!.raw} ${shared[0]!.word.raw} ${plural.word.raw}`);
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
     if (isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
@@ -954,6 +963,7 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
       const standIn = stances.length > 0 ? standInRightBefore(result, context, utteranceIndex, bodyIndex) : undefined;
       if (standIn) throw new ConstructionError("dependentStanceOnly", [standIn, ...stances].map((word) => word.raw).join(" "));
       const feeling = units.some((unit) => unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
+      if (feeling && units.some((unit) => unit.kind === "np" && unit.coord.parts.some((part) => part.items.length === 0 && isRankJoin(part.join)))) throw new ConstructionError("barNoItem", clauseText(body.clause));
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));

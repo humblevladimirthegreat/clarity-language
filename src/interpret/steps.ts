@@ -270,18 +270,19 @@ export function asMember(member: Term, list: ListTerm): Term {
 }
 
 /**
- * Closed `zual` + kind, no leftovers (universals-domains.md#universals-domains-generics): the instance it stands for.
+ * Closed `zual` + kind, no leftovers (universals-domains.md#universals-domains-generics): the instance it stands for, the
+ * first SHARED `/ɡ/` its kind and what follows its details, a second adjective (`zual godozel gelazem`) or an owner.
  * With `series` `u`, closed `zul` + kind (*no K*, the `joinSeries:not:kind` binder): the instance its denial covers.
  */
 export function universalInstance(target: Term, series: Series = SERIES.everythingBut): Term | undefined {
   if (target.kind !== "list" || target.values["series"] !== series || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.members.length || target.frames?.length || target.bound) return undefined;
   const shared = target.sharedDetails ?? [];
-  const kinds = shared.filter((d) => d.values["role"] === "kind");
-  if (kinds.length !== 1 || kinds[0]!.words.length !== 1) return undefined;
-  const word = kinds[0]!.words[0]!;
+  const kind = shared.find((d) => d.values["role"] === "kind");
+  if (kind?.words.length !== 1) return undefined;
+  const word = kind.words[0]!;
   if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-  return { kind: "thing", head: word, root: word.family.roots[0]!, named: false, details: shared.filter((d) => d !== kinds[0]) };
+  return { kind: "thing", head: word, root: word.family.roots[0]!, named: false, details: shared.filter((d) => d !== kind) };
 }
 
 /**

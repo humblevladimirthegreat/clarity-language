@@ -339,8 +339,14 @@ export type LeftEdge = {
   impliedForce?: ImpliedForce | undefined;
 };
 
-/** The hosted `/b/` slot filled by a join: later members and the closing `/b/` join word. */
-export type BoundJoin = { members: LexWord[]; join: LexWord };
+/** A later item of a list that fills a hosted `/b/` slot, with the plain adjectives on it. */
+export type BoundMember = { word: LexWord; adjs?: AdjectivePackage[] };
+
+/**
+ * The hosted `/b/` slot filled by a join: the adjectives on the first item (`hedam bledavol gelazem blezahol bal`), the
+ * later items, and the closing `/b/` join word.
+ */
+export type BoundJoin = { firstAdjs?: AdjectivePackage[]; members: BoundMember[]; join: LexWord };
 
 /**
  * The hosted `/b/` slot of a host word (`/ɡ/`, `/h/`, a `tho` verb, a hook on a join item):

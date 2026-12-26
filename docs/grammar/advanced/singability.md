@@ -154,7 +154,7 @@ Pitch carries two things only: each [vowel's own pitch](#vowel-pitch-values), an
 Listen the same way: go by the words. A speaker whose voice naturally rises at the end isn't hedging, and a confident voice isn't evidence.
 
 ### Speech edges {#speech-edges}
-<!-- Agent summary: Pitch belongs to the vowels → sentence edges are marked by words and by time. Almost every edge is a word the listener hears: a join, an `/x/` word, a `/y/` word that opens a new turn. Two edges have no word, a period and a scope island (a chunk in braces); mark them with silence counted in beats (every syllable = one beat). Break = the next beat comes half a beat late; rest = one whole silent beat. Period → rest (`yel zodozel vowurol. zogozel veruvol.`). Island → break before, one tight phrase, break after (`zazozon { hogugem zodozel gerulol } vayebel.`). Edges, smallest → largest: word (louder first syllable, ending held); list item, join that ends a list, soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} statement or answer → nothing extra; `/x/` continue, stand-in hang → no rest; linker or topic word after a period, new `/y/` turn → the period's rest, and the word says which. A list needs no voice of its own: a second word with the same role letter already signals it (`zedudal zogudal zul`). Song → a period = a rest or a held note; an island = its own short phrase. -->
+<!-- Agent summary: Pitch belongs to the vowels → sentence edges are marked by words and by time. Almost every edge is a word the listener hears: a join, an `/x/` word, a `/y/` word that opens a new turn. Two edges have no word, a period and a scope island (a chunk in braces); mark them with silence counted in beats (every syllable = one beat). Break = the next beat comes half a beat late; rest = one whole silent beat. Period → rest (`yel zodozel vowurol. zogozel veruvol.`). Island → break before, one tight phrase, break after (`zazozon { hogugem dodozel gerulol } vayebel.`). Edges, smallest → largest: word (louder first syllable, ending held); list item, join that ends a list, soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} statement or answer → nothing extra; `/x/` continue, stand-in hang → no rest; linker or topic word after a period, new `/y/` turn → the period's rest, and the word says which. A list needs no voice of its own: a second word with the same role letter already signals it (`zedudal zogudal zul`). Song → a period = a rest or a held note; an island = its own short phrase. -->
 
 Pitch belongs to the vowels, so the edges of a sentence are marked by words and by time. Almost every edge is a word the listener hears: a join, an `/x/` word, a `/y/` word that opens a new turn. Two edges have no word: a period, and a scope island (a chunk in braces, so a word inside applies only to that chunk). You mark those two with silence, counted in beats. Every syllable is one beat, so a listener hears the silence as rhythm:
 
@@ -171,9 +171,9 @@ A period takes a rest. Here you leave one silent beat between `vowurol` and `zog
 
 An island takes a break on each side, and you say what's inside as one tight phrase. Here `hogugem` comes half a beat late, and so does `vayebel`:
 
-> `zazozon { hogugem zodozel gerulol } vayebel.`
+> `zazozon { hogugem dodozel gerulol } vayebel.`
 >
-> z-Azozon | SCOPE[h-possibility | [z-dog | g-red]] | v-see
+> z-Azozon | SCOPE[h-possibility | [d-dog | g-red]] | v-see
 >
 > "Azozon saw what was possibly a red dog."
 

@@ -227,7 +227,7 @@ A noun can have several adjectives after it, and each one describes that noun. H
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjective-detail-w | rows b306654c9d6a | prose 33de75d46b66 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #adjective-detail-w | rows e30ee4acaf85 | prose 33de75d46b66 | confirmed by agent 2026-12-26, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.adjectivePackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
@@ -433,7 +433,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 7e737a7e8d15 | prose 32f85c1c4145 | confirmed by agent 2026-12-26, prose unchanged
+stamp: #extra-nouns | rows 82a452f430c9 | prose 32f85c1c4145 | confirmed by agent 2026-12-26, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.extraNounCoord | placement | allowed
@@ -491,10 +491,10 @@ row blListItem | word | open | rejects blListItem
   slot: b !bl
   predicate: enforceLocks (kept as code)
   note: Every item of the hosted slot takes `bl-`.
-  advice: Write each item with `bl-` (`hazam blodahal blozedel bal`).
+  advice: Write each item with `bl-` (`hewem blodozel blogozel bal`).
   also cites: locative-relations.md#locative-relations, spans-as-words.md#span-noun
   accept: zalazun vehohel hedam bledavol blezahol blal.
-  reject: hazam blodahal bozedel bal
+  reject: hewem blodozel bogozel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows f97b3db4de8c | prose 32f85c1c4145 | confirmed by agent 2026-12-26, prose unchanged

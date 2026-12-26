@@ -531,6 +531,9 @@ function antecedentResumePieces(word: LexWord, antecedent: LexWord, tables: Clas
   return [`←${label}${pinMark(word)}`];
 }
 
+/** The `x` families whose **-r** resumes the whole word, seam and all, as a plain noun's does. */
+const WHOLE_STEM_RESUMES: ReadonlySet<string> = new Set(["hookPrefix", "compound", "scope", "numeric"]);
+
 /** A resume's gloss: a role pointer, an as-of word, the antecedent's stem, or with none the stem's own sense; undefined when none fits. */
 function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext): string[] | undefined {
   const family = word.family;
@@ -547,9 +550,15 @@ function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossCont
   // No antecedent: a role compound keeps its arrow as a plain noun does, so the inverse spells **-r**
   // (`zwuzoguyor` → `z-←episode-agent-construct`; glosses.md § Round trip).
   if (family.kind === "x" && family.xFamily === "role" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
-  // So does a hook prefix, the one you both know by its whole word (pronouns.md#resume-r, hook-compounds.md#hook-prefixes:
-  // `zuoxuvuvur` → `z-←against-x-fight`), so it never shares a gloss with **-l**.
-  if (family.kind === "x" && family.xFamily === "hookPrefix" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
+  // So does any other word built with `x`, the one you both know by its whole word (pronouns.md#resume-r,
+  // hook-compounds.md#hook-prefixes: `zuoxuvuvur` → `z-←against-x-fight`), so it never shares a gloss with **-l**.
+  if (family.kind === "x" && WHOLE_STEM_RESUMES.has(family.xFamily) && !word.overlay) {
+    // A name of two given names stays a name (`zazozoxalazur` → `z-←Azozon-x-Alazun`), as one name does.
+    const roots = [...family.leftRoots, ...(family.rightRoots ?? [])];
+    if (family.xFamily === "compound" && roots.every((root) => houseCast()[root])) return [`←${roots.map((root) => nameLabel(root, tables.inventory)).join("-x-")}`];
+    const [first, ...rest] = xPieces(word, tables);
+    return [`←${first}`, ...rest];
+  }
   if (family.kind === "content") {
     const house = family.roots.find((root) => houseCast()[root]);
     if (house) return [`←${nameLabel(house, tables.inventory)}`];

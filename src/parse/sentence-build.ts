@@ -270,24 +270,27 @@ function splitClause(units: Unit[], tables: ClassifyTables): Clause {
 
 /** Split resolved units at the first forward stand-in ({@link splitAtStandIn}). */
 function splitResolved(resolved: Unit[], tables: ClassifyTables): Clause {
-  return markPredicateAdj(splitPredicateList(foldBlankAdjs(splitUnits(resolved, tables))), tables);
+  return markPredicateAdj(splitPredicateList(foldSharedAdjs(splitUnits(resolved, tables))), tables);
 }
 
 /**
- * Every plain `/ɡ/` right after a lone unspecified member (`zar`, `dar`, `bar`) describes it, as after a plain noun:
- * `zalazun dar godozer gubulel vayebel.` is a black something of the dog kind (resume-sense.md#resuming-in-a-different-role).
- * In a verbless clause the last one stays the predicate (`zar godozer gelazem.`), as the last after a noun does. A
- * run that holds a `/ɡ/` join is left as it is.
+ * Every plain `/ɡ/` right after a noun join and the `/ɡ/` it shares describes the same thing that one does, as a second
+ * adjective after a plain noun describes the noun (predication.md#property-is-adj: the words before the predicate
+ * "describe the noun, as they would in a longer sentence"): `zual godozel gelazem vowurol.` is every big dog,
+ * `zodozel zogozel zal gamahum gelazem vowurol.` a dog and a cat, each challenging and big, and `zalazun dar godozer
+ * gubulel vayebel.` a black something of the dog kind (resume-sense.md#resuming-in-a-different-role). In a verbless
+ * clause the last one stays the predicate (`zual godozel gelazem.`, `zar godozer gelazem.`), as the last after a noun
+ * does. After a rank join the shared word is the scale, one per join, so nothing folds there; a run that holds a `/ɡ/`
+ * join is left as it is.
  */
-function foldBlankAdjs(clause: Clause): Clause {
+function foldSharedAdjs(clause: Clause): Clause {
   const units = clause.units;
   const hasVerb = units.some((unit) => unit.kind === "vp");
   for (let i = 0; i < units.length; i++) {
     const unit = units[i]!;
-    const part = unit.kind === "np" && unit.coord.parts.length === 1 ? unit.coord.parts[0] : undefined;
-    const join = part?.join;
-    const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
-    if (!part || part.items.length > 0 || part.landmark || join?.ending !== ENDING.resume || series !== SERIES.and) continue;
+    const part = unit.kind === "np" ? unit.coord.parts.at(-1)! : undefined;
+    const series = part?.join?.family.kind === "joinMarker" ? part.join.family.series : undefined;
+    if (!part || series === undefined || part.landmark || isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", series)) continue;
     if (part.shared.length !== 1 || part.shared[0]!.word.pos !== ROLE.adjective) continue;
     let end = i + 1;
     while (isPlainAdjUnit(units[end])) end += 1;
@@ -371,10 +374,22 @@ function childNodes(parent: CstNode, key: string): CstNode[] {
 function adjNodes(parent: CstNode): CstNode[] {
   return childNodes(parent, "adjectivePackage").flatMap((node) => (node.name === "trailingAdjRun" ? adjNodes(node) : [node]));
 }
+/** The list that fills a hosted `/b/` slot, past its first item: each adjective goes on the item before it. */
 function buildBoundJoin(parent: CstNode): BoundJoin | undefined {
   const tail = childNodes(parent, "boundJoinTail")[0];
   if (!tail) return undefined;
-  return { members: childTokens(tail, "B").map(lexWordFromToken), join: lexWordFromToken(childToken(tail, "JoinB")!) };
+  const items = childTokens(tail, "B");
+  const adjsFrom = (from: number, to: number) => {
+    const adjs = adjNodes(tail).filter((adj) => firstOffset(adj) > from && firstOffset(adj) < to).map(buildAdjectivePackage);
+    return adjs.length > 0 ? adjs : undefined;
+  };
+  const end = (at: number) => items[at]?.startOffset ?? Infinity;
+  const firstAdjs = adjsFrom(-1, end(0));
+  const members = items.map((item, at) => {
+    const adjs = adjsFrom(item.startOffset, end(at + 1));
+    return { word: lexWordFromToken(item), ...(adjs ? { adjs } : {}) };
+  });
+  return { ...(firstAdjs ? { firstAdjs } : {}), members, join: lexWordFromToken(childToken(tail, "JoinB")!) };
 }
 
 function childToken(parent: CstNode, key: string, index = 0): IToken | undefined {

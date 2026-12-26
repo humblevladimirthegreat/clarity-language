@@ -438,11 +438,22 @@ function groupFits(query: Term, target: Term): boolean {
   return asked === undefined || said === undefined || asked === "one" || asked === said;
 }
 
+/**
+ * Whether two kinds themselves (`zuan` + kind, universals-domains.md#kind-reference) may be one: a kind with a further
+ * adjective is another individual (*the big cat is extinct* is not said of the cat), so each has as many as the other.
+ */
+function kindFits(query: Term, target: Term): boolean {
+  const adjectives = (t: Term): number | undefined => (t.kind === "thing" && t.values?.["reading"] === "kind" ? t.details.filter((d) => d.key === "slot:adj").length : undefined);
+  const [asked, said] = [adjectives(query), adjectives(target)];
+  return asked === undefined || said === undefined || asked === said;
+}
+
 function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string): boolean {
   if (queryTerm.kind === "blank") return blankMatch(queryTerm, targetTerm, state, at);
   if (state.options.groups && !groupFits(queryTerm, targetTerm)) return false;
   const query = throughAntecedent(queryTerm);
   const target = throughAntecedent(targetTerm);
+  if (!kindFits(query, target)) return false;
   const { referent, querySite = {}, targetSite = {} } = state.options;
   if (querySite.own?.(query) && query !== target) return false;
   if (referent) {

@@ -20,7 +20,7 @@ overlay:may:stance	0 → 4 (2026-12-18): coverage: context variants (gap-classes
 overlay:mirative:stance	0 → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 overlay:notional:stance	new → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 overlay:phasal:adverb	0 → 3 (2026-12-18): coverage: context variants (gap-classes-context-variants)
-shared:ordinary	50 → 51 (2026-12-20): coverage: very-and-slightly.md (the denied variant of zazozon vowurol welazem hual. has the gap every denied vul hual variant has)
+shared:ordinary	51 → 52 (2026-12-26): coverage: locative-relations.md (the denied variant of zalazun vehohel hedam bledavol gelazem blezahol bal. has the gap every denied vul variant of an adverb has, the same sentence with no adjective among them)
 slot:listener	0 → 3 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 slot:newMember	22 → 25 (2026-12-25): coverage: slot values in the order of their members keep other variants (forms-trade-ending-tests)
 slot:speaker	0 → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)

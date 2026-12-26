@@ -10,6 +10,7 @@ import {
   GAdj,
   GInList,
   GInRespList,
+  GOnItem,
   HostedBNoun,
   HostedBNumber,
   HScale,
@@ -46,6 +47,7 @@ export function definePackageRules(p: GrammarParser): void {
    * - `gLone…`: an adjective unit of its own ({@link GAdj}); `gShared…` / `adjectivePackage` (any shape): the adjective a noun
    *   join shares ({@link GShareable}).
    * - `gListItem` / `gRespItem`: an item of a joined `/ɡ/` list, where a plain adjective after its `/b/` is the next item.
+   * - `gOnItem`: an adjective on an item of the list that fills a hosted `/b/` slot, which hosts nothing ({@link GOnItem}).
    * - `glPackage`: a `gl-` adjective, which leans on the noun or call after it (left-bound-adjectives.md#left-bound-adjectives).
    */
   p.adjectivePackageOpen = adjectivePackageRule(p, "adjectivePackageOpen", GPlain, "open");
@@ -64,6 +66,8 @@ export function definePackageRules(p: GrammarParser): void {
 
   p.gRespItem = adjectivePackageRule(p, "gRespItem", GInRespList, "item");
 
+  p.gOnItem = adjectivePackageRule(p, "gOnItem", GOnItem, "bare");
+
   p.glPackageZ = adjectivePackageRule(p, "glPackageZ", GGlBefore.Z, "any");
 
   p.glPackageD = adjectivePackageRule(p, "glPackageD", GGlBefore.D, "any");
@@ -74,9 +78,15 @@ export function definePackageRules(p: GrammarParser): void {
 
   p.glPackageCitation = adjectivePackageRule(p, "glPackageCitation", GGlBefore.Citation, "any");
 
-  // The one hosted /b/ slot may hold a join: more /b/ members (nouns or written spans) closed by a /b/ join word.
+  // The one hosted /b/ slot may hold a join: more /b/ members (nouns or written spans), each member and the first item
+  // with its own adjectives, closed by a /b/ join word.
   p.boundJoinTail = p.RULE("boundJoinTail", () => {
-    p.MANY(() => p.or(1, B_ITEM_TOKENS.map((type, i) => ({ ALT: () => p.consume(i + 1, type, { LABEL: "B" }) }))));
+    p.MANY(() =>
+      p.or(1, [
+        ...B_ITEM_TOKENS.map((type, i) => ({ ALT: () => p.consume(i + 1, type, { LABEL: "B" }) })),
+        { ALT: () => p.SUBRULE(p.gOnItem, { LABEL: "adjectivePackage" }) },
+      ]),
+    );
     p.CONSUME(JoinB);
   });
 
@@ -158,7 +168,7 @@ export function npPackageBody(p: GrammarParser,
 }
 
 /** The adjectives a `/w/` pair can grade. */
-const PAIR_TARGETS = ["G", "Shareable", "GAdj", "GInList", "GInRespList", "GlZ", "GlD", "GlB", "GlTurn", "GlCitation"] as const;
+const PAIR_TARGETS = ["G", "Shareable", "GAdj", "GInList", "GInRespList", "GOnItem", "GlZ", "GlD", "GlB", "GlTurn", "GlCitation"] as const;
 
 function wPairRule(p: GrammarParser, name: string, kind: "AsOf" | "Likeness", target: WTarget | WGroupName) {
   return p.RULE(name, () => {
@@ -168,7 +178,7 @@ function wPairRule(p: GrammarParser, name: string, kind: "AsOf" | "Likeness", ta
   });
 }
 
-function adjectivePackageRule(p: GrammarParser, name: string, head: TokenType, shape: "any" | "open" | "closed" | "item") {
+function adjectivePackageRule(p: GrammarParser, name: string, head: TokenType, shape: "any" | "open" | "closed" | "item" | "bare") {
   return p.RULE(name, () => {
     // Plain `/w/` words, then at most one as-of or likeness pair, which more plain `/w/` words may follow.
     const target = wTargetOfHead(head);
@@ -184,6 +194,7 @@ function adjectivePackageRule(p: GrammarParser, name: string, head: TokenType, s
       });
     });
     p.CONSUME(head, { LABEL: "G" });
+    if (shape === "bare") return;
     if (shape === "open") {
       landmarkHosted(p, 10, "open");
     } else if (shape === "item") {

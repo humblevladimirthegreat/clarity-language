@@ -59,6 +59,13 @@ Parts, in order: Part 1, Glosses; Part 2, Which neighbour a word belongs to; Par
 
 **Files:** `docs/grammar/intermediate/scope-islands.md`, `src/grammar/clause/core.ts`, `docs/meta/syntax-test-corpus.md`, `docs/meta/unassigned-reserved.md`
 
+## Dropped
+
+- Part 1, *glosses that lose or change part of a word*, its case `zalazun vozuyexarl.`: already fixed. The parser refuses `vozuyexarl` (`-rl` pins one sense of a word with two, and this word has one), a reject example of the pin row in `src/grammar/endings.ts`; `vozuyexar` keeps its arrow. The item's other cases go on.
+- Part 1, the same item, its case `zadurum gahul bludurum.`: `gahul` is no fault word yet. The hinge on `/ɡ/` is taught on `-m` alone (`because-and-iff.md#choosing-a-hinge`), the overlay data has no `/ɡ/` row for *fault*, and the reader takes the word as the adjective *wall*, as the gloss does. `gahul` and `gahur` are on the list of untaught forms that waits for the user's own pass (`00-summary.md` of the audit; user decision of 2026-12-24 in `page-parser-differences.md`: forms that parse and that no page teaches stay as they are until then).
+- Part 1, the same item, its case `azozoxalazun.`: the gloss follows a stated rule. `glosses.md` (*A complex citation still gets a gloss*) has a name built with `x` show its pieces when it stands alone, as `aloxolowon` gives `wish-x-guidance`, so `azozoxalazun` gives `grace-x-courage`. In a sentence it is the name: `zazozoxalazun` gives `z-Azozon-x-Alazun`.
+- Part 2, *words grouped with the wrong neighbour*, its case `zahelan vanam derl dar zazozon vayebel.`: the page settles it the way the parser has it. `joins.md#right-close`: a join takes every item of its role back to the last fence, and `derl` is a `/d/` item, so `dar` closes a list of one, as in `dodozel dar`. The gloss and the reader agree. A period after the stand-in gives the other sentence: `zahelan vanam derl. dar zazozon vayebel.` The item's other two cases go on.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

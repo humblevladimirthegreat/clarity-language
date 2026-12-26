@@ -15,6 +15,7 @@ export type RejectionId =
   | "asideTopic"
   | "barCount"
   | "barKind"
+  | "barNoItem"
   | "bareRestrictor"
   | "blListItem"
   | "blNoHost"
@@ -134,6 +135,7 @@ export type RejectionId =
   | "predicateBeforeNoun"
   | "prescriptionSlot"
   | "rangeEndpointKind"
+  | "rangeHookPair"
   | "rankJoinNumberManner"
   | "recastPlaceOnH"
   | "replyHookMismatch"
@@ -212,8 +214,8 @@ export type RejectionId =
 /** Every rejection id, sorted by code point. */
 export const REJECTION_IDS = [
   "abilitySlot", "actNoBody", "actStackThird", "asOfIntroduceBound", "asOfOffset", "asOfPerHost", "asOfResumeBound",
-  "asOfResumeUnbound", "asideNotAgeben", "asideTopic", "barCount", "barKind", "bareRestrictor", "blListItem",
-  "blNoHost", "boundOnG", "boundPointsHost", "channelOffsetSign", "channelRankOffset", "checkBackBody",
+  "asOfResumeUnbound", "asideNotAgeben", "asideTopic", "barCount", "barKind", "barNoItem", "bareRestrictor",
+  "blListItem", "blNoHost", "boundOnG", "boundPointsHost", "channelOffsetSign", "channelRankOffset", "checkBackBody",
   "choiceJoinOpens", "citationFragmentOnePhrase", "citationInClause", "citationTurn", "citeNotAgeben",
   "clauseJoinSeries", "clauseSingleItem", "closeMarkOrder", "closeMarkStray", "closedSpanBracket", "dateExponent",
   "dateFields", "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay",
@@ -232,7 +234,7 @@ export const REJECTION_IDS = [
   "percentGroups", "percentMarker", "percentNotLast", "pinnedEnding", "pluralInterjection", "pluralKindAfterUniversal",
   "pluralKindReference", "pluralOnPos", "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent",
   "pointerOtherState", "pointerOwnSlot", "pointerSharePlural", "pointerShareSelf", "pointerSlot", "pointerUnbound",
-  "polarOrder", "predicateAfterVerb", "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind",
+  "polarOrder", "predicateAfterVerb", "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind", "rangeHookPair",
   "rankJoinNumberManner", "recastPlaceOnH", "replyHookMismatch", "replyLetterMismatch", "respectivePartner",
   "resumeSenseName", "retiredChannelRoot", "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot",
   "retiredNotYet", "retiredPurposeHinge", "retiredSomeone", "roleCompoundSlot", "roleCompoundStem", "sakeEnding",

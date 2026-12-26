@@ -317,7 +317,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
       const hosted = (member as MeaningFrame).hosted;
       if (hosted?.kind !== "clause" || !clauses) return hingeGloss(member as MeaningFrame, tables, writers);
       held.push(hosted);
-      return hingeWord(member as MeaningFrame);
+      return hingeWord(member as MeaningFrame, tables);
     }
     if (index < 0 || !isStanceWord(member as MeaningFrame)) throw new Unrealized("noRule", "a stance list member that is not a MAY or channel word");
     members.add(index);

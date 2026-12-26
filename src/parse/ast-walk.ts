@@ -294,7 +294,11 @@ export function visitUnit(unit: Unit, v: Visitor): void {
 function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   if (!hosted) return;
   v.word?.(hosted.bound, "bound");
-  for (const member of hosted.boundJoin?.members ?? []) v.word?.(member, "boundMember");
+  for (const adj of hosted.boundJoin?.firstAdjs ?? []) visitAdjectivePackage(adj, v);
+  for (const member of hosted.boundJoin?.members ?? []) {
+    v.word?.(member.word, "boundMember");
+    for (const adj of member.adjs ?? []) visitAdjectivePackage(adj, v);
+  }
   if (hosted.boundJoin) v.word?.(hosted.boundJoin.join, "boundJoinClose");
   if (hosted.amount) v.word?.(hosted.amount, "boundAmount");
   if (hosted.grounds) v.word?.(hosted.grounds, "boundGrounds");

@@ -303,7 +303,7 @@ export const grammar = {
       advice: "Use `-l`, `-r`, `-m` or `-n`.",
       site: "tag-pronouns.md#naming-with-a-tag",
       accept: ["zwal vowurol. zwar veruvol."],
-      reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarm veruvol."],
+      reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarm veruvol.", "zeyel zwan vowurol. zwarn veruvol."],
     },
     // `-x` on a tag `-m` (`enforceTag`, a tag family, runs this row); `-x` on a `-l` right after the phrase or list it
     // names is the same rejection, raised by `enforceTagHost` (enforce-structure.ts), which has the phrase.
@@ -316,7 +316,7 @@ export const grammar = {
       status: "open",
       note: "A share is a part, not a set; after a phrase, the phrase already says how many.",
       advice: "Write the share with no `-x`; to tag a group, tag its plural phrase (`zodozelx zwal`).",
-      message: "a tag takes -x as a noun does, but never on -m (a share is a part, not a set), and a -l right after the phrase it names takes none (the phrase says how many: `zodozelx zwal`); a bare `zwalx` brings in some new ones",
+      message: "a tag takes -x as a noun does, but never on -m (a share is a part, not a set), and a -l or -n right after the phrase it names takes none (the phrase says how many: `zodozelx zwal`, `zeyelx zwan`); a bare `zwalx` brings in some new ones",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag takes `-x` as a noun does, on every ending but `-m`." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After a phrase the tag takes no `-x`, because the phrase already says how many." },
@@ -343,7 +343,7 @@ export const grammar = {
       advice: "Write the pair's share with no `-x` (`zwaom`).",
       cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A share is a part, not a set, so `-m` takes no `-x`." },
       accept: ["zodozel zwal zogozel zwol zam vowurol. zazozon dwaom vayebel."],
-      reject: ["zodozel zwal zogozel zwol zam vowurol. zwaemx veruvol."],
+      reject: ["zodozel zwal zogozel zwol zam vowurol. zwaomx veruvol."],
     },
     // A tag on a word that is already a fixed pronoun (`enforceTagHost`, enforce-structure.ts): the host is the
     // package head, not the adjacent word, and no slot names a topic pronoun or a tag, so the predicate names the code.

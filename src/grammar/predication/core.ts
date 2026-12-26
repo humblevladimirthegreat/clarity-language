@@ -26,7 +26,7 @@ export const grammar = {
       },
       reads: { class: "structure", classKey: "unit:predicate", classNote: "Clause-level `/ɡ/`: fills `claim.predicate`" },
       // With a verb, a `/ɡ/` word right after it has no reading (predication.md#property-is-adj), so the realizer moves
-      // the predicate before the verb (`PLACEMENT_FALLBACKS`, body-order.ts: `zalazun der godozer gubulel vayebel`).
+      // the predicate before the verb (`PLACEMENT_FALLBACKS`, body-order.ts: `zalazun dodozel dogozel dol garolem gelazem vayebel`).
       prefer: { preferSlot: "predicate" },
       // An event sense on `/ɡ/` gives the act, one way (the user's decision 3 of story solver-reading-rulings, 2026-12-23).
       solve: {
@@ -150,6 +150,20 @@ export const grammar = {
       ],
       accept: ["zalazun vuzuvem thudathumum."],
       reject: ["zalazun thudathumum."],
+    },
+    // A sake word beside a rank join with no items: a bar (bars.md) with nothing it ranks.
+    {
+      id: "barNoItem",
+      shape: "predicate",
+      rejection: "barNoItem",
+      predicate: "enforceVerbless",
+      status: "open",
+      note: "*Enough* on its own says nothing of what is enough.",
+      advice: "Name what the bar ranks and its quality (`zodozel thudatham zoel gelazem.`).",
+      message: "a feeling word and a rank join make a bar, and a bar ranks something: put the noun before them and its quality after them (`zodozel thudatham zoel gelazem.`)",
+      messageAt: "bars.md#sake-bars",
+      accept: ["zodozel thudatham zoel gelazem."],
+      reject: ["thudatham zoel.", "thudatham zol."],
     },
 
     // ---- identity: `gorel` and its hosted `/b/` label ----

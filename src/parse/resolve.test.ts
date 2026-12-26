@@ -182,7 +182,7 @@ describe("resolve — role pointers (pronouns.md#role-pointers)", () => {
     assert.throws(() => parseText("zazozon dalazun vabuvul. zwuzom genemum."), /never takes the self vowel/);
     assert.throws(() => parseText("zazozon dalazun vabuvul. zwuzemx genemum."), /takes no -x/);
     assert.throws(() => parseText("dugedel vayebel. zwuzul veruvol."), /unsaid pointer/);
-    assert.throws(() => parseText("zuwen vowurol. zwuzel vehohel."), /special, topic, or generic/);
+    assert.throws(() => parseText("zuwen vowurol. zwuzel vehohel."), /name a role in the talk, not a kind/);
   });
 
   it("rejects pointers with no referent, on the wrong slot, or o on its own slot", () => {

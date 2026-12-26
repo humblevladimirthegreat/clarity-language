@@ -358,7 +358,7 @@ export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "clo
   p.or(k, shape === "any" ? [...alts, { ALT: open }] : alts);
 }
 
-/** A hosted `/b/` that heads a list filling the slot (`hazam bledehal blezedel bal`), then the amount. */
+/** A hosted `/b/` that heads a list filling the slot (`hedam bledavol blezahol bal`), then the amount. */
 export function joinedHosted(p: GrammarParser, k: number): void {
   p.consume(k, HostedBJoined, { LABEL: "B" });
   p.subrule(k, p.boundJoinTail);
