@@ -199010,5 +199010,677 @@
       "id": "plan-rehearse",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T15:32:09.190Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:32:09.172Z",
+      "id": "plan-run",
+      "kind": "taken-up"
+    },
+    "seq": 9993,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:32:10.141Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9994,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:32:10.241Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "run-started"
+    },
+    "seq": 9995,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:35:45.968Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9996,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:35:47.345Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T15:35:47.332Z",
+      "id": "every-day-and-per-day",
+      "kind": "taken-up"
+    },
+    "seq": 9997,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:35:48.231Z",
+    "by": "runner",
+    "command": {
+      "id": "every-day-and-per-day",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9998,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T15:35:48.292Z",
+    "by": "runner",
+    "command": {
+      "id": "every-day-and-per-day",
+      "kind": "run-started"
+    },
+    "seq": 9999,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:03:32.112Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "phase-started",
+      "session": "cd33851a-3a2c-4784-9d66-016f5e9a7131"
+    },
+    "seq": 10000,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:03:39.552Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.05
+      },
+      "finished": "1",
+      "id": "plan-run",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "cells": {
+          "opus/process": 5.05
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.05
+      }
+    },
+    "seq": 10001,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:03:42.609Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 10002,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:16:16.407Z",
+    "by": "runner",
+    "command": {
+      "id": "every-day-and-per-day",
+      "kind": "phase-started",
+      "session": "63c985bb-154b-4904-aa4f-64a68fb760c7"
+    },
+    "seq": 10003,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:16:23.777Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.54
+      },
+      "finished": "1",
+      "id": "every-day-and-per-day",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "cells": {
+          "opus/process": 6.54
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.54
+      }
+    },
+    "seq": 10004,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:16:26.861Z",
+    "by": "runner",
+    "command": {
+      "id": "every-day-and-per-day",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 10005,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:29:58.144Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "phase-started",
+      "session": "eb039eb0-5fd8-452a-8cda-be1593381e82"
+    },
+    "seq": 10006,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:30:06.432Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.4
+      },
+      "finished": "2",
+      "id": "plan-run",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "cells": {
+          "opus/process": 7.4
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.4
+      }
+    },
+    "seq": 10007,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:30:12.424Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 10008,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:50:35.283Z",
+    "by": "runner",
+    "command": {
+      "id": "every-day-and-per-day",
+      "kind": "phase-started",
+      "session": "3c5ee5d7-2e9b-4685-a6a8-1eeffe1daf91"
+    },
+    "seq": 10009,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:50:37.331Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.91
+      },
+      "finished": "2",
+      "id": "every-day-and-per-day",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "cells": {
+          "opus/process": 5.91
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.91
+      }
+    },
+    "seq": 10010,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:50:37.630Z",
+    "by": "runner",
+    "command": {
+      "id": "every-day-and-per-day",
+      "kind": "finishing"
+    },
+    "seq": 10011,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:50:37.687Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:50:37.670Z",
+      "id": "every-day-and-per-day",
+      "kind": "step-begun",
+      "main": "4951ac97604947f5bc34c0626c00b850051cc2d0",
+      "step": "retro",
+      "tip": "9fbdb6571da156947115e84f83f8436f25caabd5"
+    },
+    "seq": 10012,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:51:15.307Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "phase-started",
+      "session": "fa388507-0bd0-488e-b9da-05f8dd5c2c9d"
+    },
+    "seq": 10013,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:51:16.832Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 4.82
+      },
+      "finished": "3",
+      "id": "plan-run",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 55
+        },
+        "cells": {
+          "opus/process": 4.82
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 4.82
+      }
+    },
+    "seq": 10014,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:51:17.062Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "finishing"
+    },
+    "seq": 10015,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:51:17.103Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:51:17.088Z",
+      "id": "plan-run",
+      "kind": "step-begun",
+      "main": "4951ac97604947f5bc34c0626c00b850051cc2d0",
+      "step": "retro",
+      "tip": "5b16c7262f2ded67be8f75b1128b1cb076f50e9d"
+    },
+    "seq": 10016,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:53:47.540Z",
+    "by": "runner",
+    "command": {
+      "id": "every-day-and-per-day",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "cells": {
+          "opus/process": 2.16
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.16
+      }
+    },
+    "seq": 10017,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:53:47.572Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:53:47.559Z",
+      "id": "every-day-and-per-day",
+      "kind": "step-begun",
+      "main": "4951ac97604947f5bc34c0626c00b850051cc2d0",
+      "step": "rebase",
+      "tip": "7121155be940f48c2f5c31e4fa0f7e04cb047903"
+    },
+    "seq": 10018,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:53:47.670Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:53:47.653Z",
+      "id": "every-day-and-per-day",
+      "kind": "step-begun",
+      "main": "4951ac97604947f5bc34c0626c00b850051cc2d0",
+      "step": "merge",
+      "tip": "84c541b69f1a42367b34a283a36e1e7cc95291a7"
+    },
+    "seq": 10019,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:53:47.910Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:53:47.893Z",
+      "id": "every-day-and-per-day",
+      "kind": "step-begun",
+      "main": "3a64efa27700db0f2887bdd1edfe129c33a160e1",
+      "step": "fold",
+      "tip": "84c541b69f1a42367b34a283a36e1e7cc95291a7"
+    },
+    "seq": 10020,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:53:48.385Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:53:48.370Z",
+      "id": "every-day-and-per-day",
+      "kind": "step-begun",
+      "main": "3a64efa27700db0f2887bdd1edfe129c33a160e1",
+      "step": "cleanup",
+      "tip": "84c541b69f1a42367b34a283a36e1e7cc95291a7"
+    },
+    "seq": 10021,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:53:48.833Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 15,
+        "files_changed": 44,
+        "lines": {
+          "backlog": {
+            "added": 183,
+            "moved": 0,
+            "removed": 16
+          },
+          "code": {
+            "added": 347,
+            "moved": 11,
+            "removed": 35
+          },
+          "data": {
+            "added": 5,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 12,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 188,
+            "moved": 0,
+            "removed": 32
+          },
+          "meta": {
+            "added": 11,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 57,
+            "moved": 0,
+            "removed": 7
+          },
+          "test": {
+            "added": 117,
+            "moved": 0,
+            "removed": 3
+          }
+        },
+        "lines_added": 920,
+        "lines_modified": 75,
+        "lines_removed": 96
+      },
+      "id": "every-day-and-per-day",
+      "kind": "done"
+    },
+    "seq": 10022,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
   }
 ]
