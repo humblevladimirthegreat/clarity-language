@@ -13,23 +13,34 @@
  * session's `session_id`, or a subagent's `agent_id`), keyed by one small file under tmp/cache/leaf-cap-nudge/, and
  * logs the fire as `nudge-leaf-cap`. Never denies: any other call goes through silently. A crash blocks the call
  * (`failClosed`).
+ *
+ * At the same launches it adds a second line when the full baseline of the launching agent's checkout stopped before
+ * its tests: `verify -- --baseline` exits 0 all the same, and three leaves of `plan-resume` each found the missing
+ * package behind it alone. It has its own marker (tmp/cache/broken-baseline-nudge/) and logs as `nudge-broken-baseline`.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { tmpPath } from "../../src/tmp-paths.ts";
+import { tmpPath, tmpRel } from "../../src/tmp-paths.ts";
 import { jsonlEntries } from "../lib/jsonl.ts";
 import { logFire } from "./fire-log.mjs";
 import { transcriptPath } from "./count-calls.mjs";
 import { failClosed } from "./fail-closed.mjs";
+import { launchOf, mainRoot } from "./launch-of.mjs";
 import { firstFire } from "./nudge-read-before-edit.mjs";
 
 /** The nudge's line for a machine whose leaf cap is `cap`. */
 export const text = (cap) =>
   `${cap} background workers are still running, this machine's leaf cap (\`npm run -s unit-cap\`). Start the next leaf ` +
   "when one reports (`planning.md#the-unit-cap`): the test slots bound the leaves' test runs, and the cap everything else they run.";
+
+/** The nudge's line for a start baseline that stopped before its tests. */
+export const BROKEN_BASELINE =
+  "The start baseline stopped early: its build never reached the tests. Before you start a leaf, read the end of " +
+  "`tmp/logs/verify-last.log` and fix what stopped it. For a missing package, run `test -L node_modules && unlink node_modules`, " +
+  "then `node scripts/npm-ci.mjs`. Then build the baseline again with `npm run verify -- --baseline`, without `--reuse`.";
 
 /**
  * This machine's leaf cap, from scripts/lib/unit-cap.ts run under tsx as `npm run -s unit-cap` runs it: plain node,
@@ -73,15 +84,51 @@ export function nudgeDue(input, dir, cap, read = (file) => readFileSync(file, "u
   return running.length >= cap && firstFire(dir, agent);
 }
 
+/**
+ * Whether the baseline saved in `checkout` is a full one whose build never reached the `test` job. False with no
+ * baseline, and for one with no `ran` list (a reused one).
+ */
+export function baselineStopped(checkout) {
+  let text;
+  try {
+    text = readFileSync(join(checkout, tmpRel("state", "verify-baseline.json")), "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return false;
+    throw error;
+  }
+  try {
+    const baseline = JSON.parse(text);
+    return baseline?.fast === false && Array.isArray(baseline.ran) && !baseline.ran.includes("test");
+  } catch (error) {
+    // fallback: verify may be writing the file as the hook reads it; it reads as no baseline
+    if (error instanceof SyntaxError) return false;
+    throw error;
+  }
+}
+
+/** Whether hook input `input` gets the broken-baseline nudge: a background `worker` launch from a checkout whose baseline stopped, once per agent by its marker in `dir`. */
+export function brokenBaselineDue(input, dir, env = process.env) {
+  const agent = input?.agent_id || input?.session_id;
+  if (!backgroundWorker(input?.tool_input) || typeof agent !== "string" || !agent) return false;
+  const root = mainRoot(input, env);
+  return baselineStopped(launchOf(input, root)?.cwd ?? root) && firstFire(dir, agent);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     if (!backgroundWorker(input?.tool_input)) return;
+    const lines = [];
     const cap = leafCap();
     if (nudgeDue(input, process.env.LEAF_CAP_NUDGE_DIR || tmpPath("cache", "leaf-cap-nudge"), cap)) {
       logFire("nudge-leaf-cap", "nudge", input);
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: text(cap) } }));
+      lines.push(text(cap));
     }
+    if (brokenBaselineDue(input, process.env.BROKEN_BASELINE_NUDGE_DIR || tmpPath("cache", "broken-baseline-nudge"))) {
+      logFire("nudge-broken-baseline", "nudge", input);
+      lines.push(BROKEN_BASELINE);
+    }
+    if (lines.length > 0) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: lines.join("\n") } }));
   });
   process.exit(0);
 }
