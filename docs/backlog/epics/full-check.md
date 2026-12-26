@@ -39,7 +39,7 @@ What belongs here is in [full-check.md](../../meta/full-check.md#what-belongs), 
 | `no-cache-build` | the build and `npm test`, with neither cache | the same jobs, less those whose inputs did not change |
 | `read-records` | each test's and each build job's record of the files it reads, made again and compared | the record of a test or job a change edits |
 | `forms-drill` | `npm run forms -- --drill --compare` | the sample in `src/forms/drill.test.ts` (from `full-check-drill`) |
-| `round-trip-variants` | `npm run round-trip -- --variants --check` | the doc examples' round trip in `npm test` (from `full-check-variants`) |
+| `round-trip-variants` | `npm run round-trip -- --variants --check` | the doc examples' round trip in `npm test` |
 | `goal-slices`, `word-diff` | every goal and every reversed choice of the two test files | a few of each in `npm test` (from `full-check-tests`) |
 
 What it writes, the passes, `--blame`, and how to add or move a check are in [full-check.md](../../meta/full-check.md).
@@ -104,7 +104,7 @@ Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedure
 
 1. In the run worktree, before any commit, start `npm run full-check` in the background. It takes hours, so wait for its notice and never poll it.
 2. Run a check that did not run once more, alone, with `--check NAME`. One that does not run the second time is a finding of the kind `other`.
-3. Read `tmp/logs/full-check.json`. Read `full-check.md#kinds` and `full-check.md#turned-down`, and the open stories of every epic (`npm run -s backlog -- graph`). Drop a failure an open story already holds, and one a line under *Turned down* names.
+3. Read `tmp/logs/full-check.json`. Read `full-check.md#kinds` and `full-check.md#turned-down`, and the open stories of every epic (`npm run -s backlog -- graph`). Drop a failure an open story already holds, and one a line under *Turned down* names. The note of a `round-trip-variants` that passed counts what fell: a fall worth locking in is a `baseline` story, which names no merge, since `--blame` searches failures alone.
 4. For each check with failures left, run `npm run full-check -- --blame NAME`, one check at a time, and read the story of the merge it names.
 
 ### The stories
@@ -116,7 +116,7 @@ Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedure
 5. Write `docs/plans/run-state/{story}/S.md`: `## Run`, each check with its verdict and time; `## Written`, a `### <story id>` per story with its cases; and `## Left`, each cause left out, with its reason. Write `None.` under an empty section.
 6. Run `npm test -- scripts/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the passes and `S.md` as `{story} S: write N stories`.
 
-A run with no failure writes no story: it saves the passes, and it is done.
+A run with no failure and no fall worth locking in writes no story: it saves the passes, and it is done.
 
 The refill fixes nothing itself: it writes stories, the passes and its run-state file, and probes in `tmp/scratch/`. It edits nothing else under `src/`, `scripts/`, `data/`, `docs/grammar/` or `docs/meta/`, nor `AGENTS.md`, `.claude/` or this epic, and never links to a file under `docs/backlog/` or `docs/plans/`: it names it by filename in backticks. The owner's final report ends with the line `refill: written N, checks passed N of N`, and names each `question` story.
 
