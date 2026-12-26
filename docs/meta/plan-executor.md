@@ -85,6 +85,7 @@ Every call goes through [the gate](generic-ui.md#the-gate) when it is made. So a
 
 - **An approval is for one run of one text.** It stands in the first line of that run's record, and counts for no other run.
 - **An approval doesn't cover looking up a result.** Nobody asked for that query, so it runs only on *allow*, and is never asked for.
+- **An answer that nobody knew at the approval** may be a thing that a rule about its kind would ban, and the gate can't tell the kind of a thing that has neither a name word nor a `resource`. A call on one asks *may I?* in an approved run too, and says why.
 
 ## What really happened
 <a id="results"></a>

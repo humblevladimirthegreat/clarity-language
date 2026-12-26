@@ -108,7 +108,7 @@ export async function refusalsOf(plan: string, approval: string | undefined, tab
 export async function drive<E>(start: RunState, by: RunBy<E>): Promise<RunState> {
   invariant(!start.begun, "a run goes on only from its start: the record doesn't hold what its steps found");
   const { tables, host } = by.session;
-  const { show: shown, key } = by.things;
+  const { show: shown, key, ruled } = by.things;
   const places = placesOf(start.sentences);
   const referred: Referred = new Map();
   /** The words of the plan that stand for an answer, where no rule about a kind of thing can tell what it is. */
@@ -242,6 +242,7 @@ export async function drive<E>(start: RunState, by: RunBy<E>): Promise<RunState>
         if (!recall.answer || recall.from !== question || recall.tag !== tag) continue;
         for (const term of termsNamed(sentence, recall.word)) {
           referred.set(term, { kind: "one", entity });
+          if (!ruled(entity)) unruled.set(term, shown(entity));
         }
       }
   }

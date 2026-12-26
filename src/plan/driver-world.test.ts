@@ -256,10 +256,18 @@ describe("a question of the plan", () => {
   const burned = ({ lines }: Ran): unknown[] => of(lines, "call").flatMap((l) => (l.query ? [] : [l.call.args]));
 
   it("is the world's to answer when it has one answer, and the person picks among several", async () => {
-    const one = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]) });
-    assert.deepEqual([one.asked.map((a) => a.asks), answers(one), burned(one)], [[], [{ back: "a bell" }], [{ what: "wizard:bell" }]]);
+    const one = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), replies: ["1"] });
+    assert.deepEqual([one.asked.map((a) => a.asks), answers(one), burned(one)], [["may"], [{ back: "a bell" }], [{ what: "wizard:bell" }]]);
     const two = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"], ["wizard:box", "a box"]), replies: ["2", "1"] });
     assert.deepEqual([two.asked[0]!.choices, answers(two), burned(two)], [["a bell", "a box"], [{ back: "a box" }], [{ what: "wizard:box" }]]);
+  });
+
+  it("whose answer no rule about a kind can be checked for is put to the person, in an approved run too", async () => {
+    const run = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), replies: ["2"] });
+    assert.deepEqual([burned(run), run.end.end], [[], "not-done"]);
+    assert.match(run.asked[0]!.english, /No rule about what kind of thing «a bell» is could be checked/);
+    const banned = await runIn(HELD, { fake: holds(["wizard:bell", "a bell"]), policy: [MAY_HOLD, "zezuyon vavulul hwuvul."] });
+    assert.deepEqual([banned.asked, burned(banned), banned.end.end], [[], [], "not-done"]);
   });
 
   it("asks for leave first in a run nobody approved, and goes to the person on *no*", async () => {
