@@ -4,8 +4,7 @@
  * parent goes through the check once to list what it would ask, deals the statements among N forks, each with its own
  * solver, and runs the check on their replies (`inShares`), so its order and its counts are those of one process.
  */
-import { fork } from "node:child_process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 
 import { invariant } from "../../src/assert.js";
 import { parserOutcome } from "../../src/grammar/claims.js";
@@ -16,8 +15,7 @@ import type { Ask, Reply } from "../../src/truth-check/compare.js";
 import { everydayQuestions } from "../../src/truth-check/everyday.js";
 import { pairsOf, rowsInTextOrder, type PairSentence } from "../../src/truth-check/pairs.js";
 import { truthRules } from "../../src/truth-check/rules.js";
-import { dealShares, mergeShares } from "./engine-diff-record.js";
-import { childExecArgv } from "./engine-diff-shard.js";
+import { dealShares, forkJob, mergeShares } from "./shares.js";
 import { drawOf } from "./truth-check-run.js";
 
 /** A statement with the questions to ask after it, which one process asks together since the solver keeps the last statement's log. */
@@ -27,7 +25,7 @@ export type Said = { said: string; asked: string[] };
 type Job = { ask: readonly Said[] } | { read: readonly string[] } | { choose: Choice };
 type Choice = { solver: string; at: number; of: number };
 
-/** Why the parser refuses each text of a share, in its order; null for one it takes, since a message drops an undefined. */
+/** Why the parser refuses each text of a share, in its order; null for one it takes. */
 export const readShare = (share: readonly string[], outcome: (text: string) => { ok: true } | { ok: false; why: string }): (string | null)[] =>
   share.map((text) => {
     const read = outcome(text);
@@ -85,31 +83,20 @@ export async function chooseInShares(sentences: readonly PairSentence[], solver:
 }
 
 /** Asks a share in a fork of this file. */
-export const forkShare = (share: Said[]): Promise<Reply[][]> => forkJob<Reply[][]>({ ask: share });
+export const forkShare = (share: Said[]): Promise<Reply[][]> => forkJobHere<Reply[][]>({ ask: share });
 
 /** Parses a share in a fork of this file. */
-export const forkRead = (share: string[]): Promise<(string | null)[]> => forkJob<(string | null)[]>({ read: share });
+export const forkRead = (share: string[]): Promise<(string | null)[]> => forkJobHere<(string | null)[]>({ read: share });
 
 /** Chooses a share's everyday pairs in a fork of this file, which builds the pairs again. */
-export const forkChoose = (choice: Choice): Promise<string[]> => forkJob<string[]>({ choose: choice });
+export const forkChoose = (choice: Choice): Promise<string[]> => forkJobHere<string[]>({ choose: choice });
 
-/** Does a job in a fork of this file; rejects when the fork ends before it answers. */
-function forkJob<T>(job: Job): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const child = fork(fileURLToPath(import.meta.url), [], { execArgv: childExecArgv() });
-    child.once("error", reject);
-    child.once("exit", (code) => reject(new Error(`truth-check: a share's process exited (${code}) before it answered`)));
-    child.once("message", (done) => {
-      resolve(done as T);
-      child.disconnect();
-    });
-    child.send(job);
-  });
-}
+/** Does a job in a fork of this file; one that ends before it answers stops the others. */
+const forkJobHere = <T>(job: Job): Promise<T> => forkJob<T>(import.meta.filename, job, "truth-check");
 
 if (process.send && import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  // `on`, not `once`: the listener keeps this process alive until its parent has the answer and disconnects. A parent busy
-  // with work of its own would else see the exit before the answer.
+  // `on`, not `once`: the listener keeps this process alive until its parent has the answer and ends it. A parent busy with
+  // work of its own would else see the exit before the answer.
   process.on("message", (job: Job) => {
     if ("choose" in job) return void process.send!(chooseShare(pairsOf(truthRules(GRAMMAR_SOURCES), rowsInTextOrder(GRAMMAR_SOURCES)).sentences, job.choose));
     const tables = loadDefaultTables();

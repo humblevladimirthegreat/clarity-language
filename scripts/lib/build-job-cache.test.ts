@@ -10,6 +10,7 @@ import { BUILD_JOBS, commandLine, splitParts, type BuildJob } from "./build-jobs
 import { exampleView } from "./example-view.ts";
 import { planJobs, READS_FILE, recordedReason, savePartResults, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
 import { blobHash } from "./test-cache.ts";
+import { importSpecifiers } from "./test-imports.ts";
 import type { GitRun } from "./git-run.ts";
 
 /** A git that lists every file under the checkout as tracked and clean, as `ls-files -s -z` prints it, tmp/ and dist/ left out. */
@@ -147,6 +148,8 @@ describe("the build job cache", () => {
     write("data/words.csv", "word\nother\n");
     assert.equal(skipped(), false);
     assert.equal(skipped(), true);
+    // The file the job forks is one its entry imports, so its key holds the fork's code.
+    assert.ok(importSpecifiers(readFileSync(join(REPO_ROOT, "scripts/word-test.ts"), "utf8")).includes("./lib/word-test-shard.ts"));
   });
 
   it("keeps a page's marked text alone in its example view: each code span once with its marker, and each fenced block", () => {

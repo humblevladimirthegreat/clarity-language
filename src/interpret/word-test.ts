@@ -4,7 +4,7 @@
  * parses and gives the same program is one whose word the solver did not notice. It compares programs and never solves.
  */
 import { invariant } from "../assert.js";
-import { CORPUS_PARSER, parseExample } from "../find/examples.js";
+import { CURRENT_PARSER, parseExample } from "../find/examples.js";
 import type { FoundWord } from "../find/query.js";
 import { wordEdits } from "../forms/word-swaps.js";
 import type { Slot } from "../grammar/types.js";
@@ -34,14 +34,21 @@ export type HarmlessWord = Covers & { why: string; quotes: readonly [PageQuote, 
 /** A known wrong answer, not yet fixed: `statement` is the sentence that shows it. Its mark comes off with the fix. */
 export type KnownWord = Covers & { statement: string };
 
-/** The word test's result: how many changed sentences were tried and still parsed, and the words that went unnoticed. */
+/** A sentence to try, with the file it is from. */
+export type TestSentence = { file: string; text: string };
+
+/** The word test's result, of one sentence or of them all: how many changed sentences were tried and still parsed, and the words that went unnoticed. */
 export type WordTest = { sentences: number; tried: number; parsed: number; unnoticed: Unnoticed[] };
 
 type Program = { text: string; whole: boolean; words: FoundWord[] };
 
-/** The sentence's own program lines with its comments left out; undefined for a text the parser rejects or that has no reading. */
+/**
+ * The sentence's own program lines with its comments left out; undefined for a text the parser rejects or that has no
+ * reading. It parses past the corpus cache (`src/parse/corpus-parse.ts`), which would hold every changed sentence's parse
+ * to the end of the process.
+ */
 function programOf(text: string, tables: ClassifyTables): Program | undefined {
-  const parsed = parseExample(text, "sentence", tables, CORPUS_PARSER);
+  const parsed = parseExample(text, "sentence", tables, CURRENT_PARSER);
   if (!parsed?.readings.length) return undefined;
   const { program, left, slots } = translate({ readings: normalize(parsed.readings) }, { lexicon: tables });
   const lines = ownProgram(program).split("\n").filter((line) => line.trim() && !line.startsWith("%"));
@@ -58,24 +65,28 @@ function jobOf<Name extends "job" | "toJob">(found: FoundWord, name: Name): { [n
   return job === undefined ? {} : ({ [name]: job } as { [name in Name]?: HookJob });
 }
 
+/** The sentences the word test tries: each text once, from the first file that holds it. */
+export function sentencesOnce(examples: readonly TestSentence[]): TestSentence[] {
+  const first = new Map<string, TestSentence>();
+  for (const { file, text } of examples) if (!first.has(text)) first.set(text, { file, text });
+  return [...first.values()];
+}
+
 /**
- * The word test over `examples`: each sentence the translator takes whole, with each word taken away and each closed
- * word swapped. A changed sentence with a part reported left out (`Translation.left`) was noticed; a note
- * (`Translation.notes`) reports nothing, since the program drops what it names.
+ * Tries one sentence, when the translator takes it whole: with each word taken away and each closed word swapped. A
+ * changed sentence with a part reported left out (`Translation.left`) was noticed; a note (`Translation.notes`) reports
+ * nothing, since the program drops what it names. A changed sentence two sentences share is read once.
  */
-export function runWordTest(examples: readonly { file: string; text: string }[], tables: ClassifyTables): WordTest {
-  const out: WordTest = { sentences: 0, tried: 0, parsed: 0, unnoticed: [] };
+export function sentenceTester(tables: ClassifyTables): (sentence: TestSentence) => WordTest {
   const programs = new Map<string, Program | undefined>();
   const read = (text: string): Program | undefined => {
     if (!programs.has(text)) programs.set(text, programOf(text, tables));
     return programs.get(text);
   };
-  const seen = new Set<string>();
-  for (const { file, text } of examples) {
-    if (seen.has(text)) continue;
-    seen.add(text);
+  return ({ file, text }) => {
+    const out: WordTest = { sentences: 0, tried: 0, parsed: 0, unnoticed: [] };
     const base = read(text);
-    if (!base?.whole) continue;
+    if (!base?.whole) return out;
     out.sentences++;
     for (const at of base.words) {
       if (at.position < 0) continue;
@@ -91,8 +102,19 @@ export function runWordTest(examples: readonly { file: string; text: string }[],
         out.unnoticed.push({ file, text, word: at.word, ...(after && { next: after.word }), ...jobOf(at, "job"), change, ...(to && { to: to.word, ...jobOf(to, "toJob") }), said, edited });
       }
     }
-  }
-  return out;
+    return out;
+  };
+}
+
+/** The results of single sentences as one, in their order. */
+export function sumWordTests(parts: readonly WordTest[]): WordTest {
+  const sum = (count: (part: WordTest) => number): number => parts.reduce((total, part) => total + count(part), 0);
+  return { sentences: sum((p) => p.sentences), tried: sum((p) => p.tried), parsed: sum((p) => p.parsed), unnoticed: parts.flatMap((p) => p.unnoticed) };
+}
+
+/** The word test over `examples`, in this process. */
+export function runWordTest(examples: readonly TestSentence[], tables: ClassifyTables): WordTest {
+  return sumWordTests(sentencesOnce(examples).map(sentenceTester(tables)));
 }
 
 /** Whether an entry covers an unnoticed word: its change, the word, and the word put in where the entry names one. */

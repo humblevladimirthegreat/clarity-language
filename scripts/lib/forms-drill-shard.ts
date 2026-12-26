@@ -1,7 +1,7 @@
 /**
  * The child entry of `npm run forms -- --drill --jobs N` (scripts/forms.ts). The parent forks this file once per job;
- * each child builds the drill's context itself, drills the sets the parent sends it one at a time, and exits when the
- * parent disconnects. A set's drill reads nothing another set's writes but the default values, which are the same
+ * each child builds the drill's context itself and drills the sets the parent sends it one at a time, until the
+ * parent ends it. A set's drill reads nothing another set's writes but the default values, which are the same
  * whoever computes them, so a set's result does not depend on the child that drills it.
  */
 import { fork, type ChildProcess } from "node:child_process";
@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { formsCorpus } from "../../src/forms/corpus.js";
 import { drillContext, drillSet } from "../../src/forms/drill.js";
 import { keepSolved } from "../../src/interpret/solve-clingo.js";
-import { childExecArgv } from "./engine-diff-shard.js";
+import { childExecArgv } from "./shares.js";
 import { drillOne, type SetOutcome, type SetWorker } from "./forms-drill-run.js";
 
 /**
@@ -41,14 +41,15 @@ function ask(child: ChildProcess, job: DrillJob): Promise<SetOutcome> {
   });
 }
 
-/** Forks `jobs` children of this file, each a worker of `drillSetsOn`; `close` lets them exit. */
+/** Forks `jobs` children of this file, each a worker of `drillSetsOn`; `close` ends them. */
 export function startDrillShards(jobs: number, all: boolean | undefined): { workers: SetWorker[]; close(): void } {
   const entry = fileURLToPath(import.meta.url);
   const children = Array.from({ length: jobs }, () => fork(entry, [], { execArgv: childExecArgv(), serialization: "advanced" }));
   return {
     workers: children.map((child) => ({ drill: (set) => ask(child, { set, all }) })),
     close: () => {
-      for (const child of children) if (child.connected) child.disconnect();
+      // Ended, not disconnected: after one child fails, a busy one would work on with nobody to answer.
+      for (const child of children) child.kill();
     },
   };
 }

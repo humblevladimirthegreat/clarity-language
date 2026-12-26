@@ -254,21 +254,6 @@ export function reusable(saved: SavedRecords | undefined, tree: TreeState, kinds
   return kinds.every((kind) => saved.kinds[kind] !== undefined);
 }
 
-/** `items` dealt round robin into `n` shares: item `i` goes to share `i % n`. */
-export function dealShares<T>(items: readonly T[], n: number): T[][] {
-  const shares: T[][] = Array.from({ length: n }, () => []);
-  items.forEach((item, i) => shares[i % n]!.push(item));
-  return shares;
-}
-
-/** The shares' values put back in serial order: the inverse of `dealShares`. */
-export function mergeShares<T>(shares: readonly (readonly T[])[]): T[] {
-  const out: T[] = [];
-  const total = shares.reduce((sum, share) => sum + share.length, 0);
-  for (let i = 0; i < total; i++) out.push(shares[i % shares.length]![Math.floor(i / shares.length)]!);
-  return out;
-}
-
 /** The `--jobs` value: a positive whole number, or `fallback` when the flag is absent; throws on anything else. */
 export function parseJobs(value: string | undefined, fallback: number): number {
   if (value === undefined) return fallback;

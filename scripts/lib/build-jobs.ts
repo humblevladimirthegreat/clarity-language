@@ -7,6 +7,7 @@
  * `npm run build-job-reads -- --write` records what each cached job reads (scripts/lib/build-job-reads.json); a test
  * checks that the reasons below match what that record saw.
  */
+import { invariant } from "../../src/assert.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
 
 /** How the cache treats a job. */
@@ -47,6 +48,8 @@ export type BuildJob = {
    * ends each check's output with a {@link PART_MARKER} line, and the build reports each under its own label.
    */
   parts?: readonly string[];
+  /** The label of a job above it in the table that it waits for, so the two do not hold their memory at once. */
+  after?: string;
   cache: JobCache;
 };
 
@@ -94,9 +97,18 @@ export function splitParts(out: string, parts: readonly string[], exitCode: numb
  * ended, and returns their results in that order. Side by side, the test shards and the heaviest other jobs
  * (`lint-typed`, vitepress, `round-trip`) held about 17.6 GB at once, past the free memory a heavy run starts with
  * (HEAVY_MIN_FREE_MB, scripts/lib/heavy-lock.mjs) and near the memory guard's limit for one job (scripts/lib/mem-guard.mjs).
+ * A job with an `after` starts once that job has ended, passed or not.
  */
-export async function runBuildJobs<J extends { label: string }, R>(jobs: readonly J[], run: (job: J) => Promise<R[]>): Promise<R[]> {
-  const others = await Promise.all(jobs.filter((job) => job.label !== "test").map(run));
+export async function runBuildJobs<J extends { label: string; after?: string }, R>(jobs: readonly J[], run: (job: J) => Promise<R[]>): Promise<R[]> {
+  const started = new Map<string, Promise<R[]>>();
+  const start = (job: J): Promise<R[]> => {
+    const first = job.after === undefined ? undefined : started.get(job.after);
+    invariant(job.after === undefined || first, () => `build: no job \`${job.after}\` stands above \`${job.label}\`, which waits for it`);
+    const ends = first ? first.then(() => run(job)) : run(job);
+    started.set(job.label, ends);
+    return ends;
+  };
+  const others = await Promise.all(jobs.filter((job) => job.label !== "test").map(start));
   const tests = await Promise.all(jobs.filter((job) => job.label === "test").map(run));
   return [...others, ...tests].flat();
 }
@@ -171,8 +183,11 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "round-trip variants", ...tsx("scripts/round-trip.ts", "--variants", "--check"), cache: cached("scripts/round-trip.ts", { caches: ["tmp/cache/lookahead.json", "tmp/cache/round-trip-variants-trips.json"] }) },
   // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
   // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to
-  // prose does not run it. Like the job above, only a full build and verify --since run it.
-  { label: "word test", ...tsx("scripts/word-test.ts"), cache: cached("scripts/word-test.ts", { pages: "examples" }) },
+  // prose does not run it. Like the job above, only a full build and verify --since run it. Four processes, each with a
+  // parser of its own, hold about 4.5 GB where one held 2, so the job waits for the round trip, when most jobs have
+  // ended: the jobs before `test` then peak at 11.8 GB with nothing cached, against 15.7 GB with the four beside them,
+  // 13.9 GB with two and 12.4 GB with one (one build each, 2026-12-26). It ends before the solver's claims do.
+  { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "4"), after: "round-trip variants", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
   // JSON Node has just written, so it reads only its script and the genanki pin besides.

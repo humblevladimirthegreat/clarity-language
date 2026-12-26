@@ -3,7 +3,7 @@
  * work the parent and its children share. The parent forks this file once per job with its own
  * `execArgv` (so `tsx` loads it), then sends each child its share of a kind: `sub` sentences to parse,
  * `solve` probe cases to run, or `realize` texts' projected readings to realize. The child answers each share with its values, in the share's order,
- * and exits when the parent disconnects.
+ * until the parent ends it.
  */
 import { fork, type ChildProcess } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -18,7 +18,8 @@ import { morphGlossLine } from "../../src/parse/morph-gloss.js";
 import { markSaid, saidOf, type MeaningReading } from "../../src/realize/meaning.js";
 import type { Realized } from "../../src/realize/realize.js";
 import { realizeViews } from "../../src/round-trip/round-trip.js";
-import { dealShares, mergeShares, parseValue, realizeValue, textValue } from "./engine-diff-record.js";
+import { parseValue, realizeValue, textValue } from "./engine-diff-record.js";
+import { childExecArgv, dealShares, mergeShares } from "./shares.js";
 
 /** A throw's rejection id, or its class when it carries none. */
 function rejectionOf(error: unknown): string {
@@ -121,39 +122,6 @@ function ask(child: ChildProcess, job: ShardJob): Promise<string[]> {
   });
 }
 
-/** Node's test-runner flags that take their value as the next argument when written without `=`. */
-const TEST_VALUE_FLAGS = new Set([
-  "--test-reporter",
-  "--test-reporter-destination",
-  "--test-name-pattern",
-  "--test-skip-pattern",
-  "--test-isolation",
-  "--test-concurrency",
-  "--test-timeout",
-  "--test-shard",
-  "--test-global-setup",
-  "--test-coverage-include",
-  "--test-coverage-exclude",
-  "--test-coverage-branches",
-  "--test-coverage-functions",
-  "--test-coverage-lines",
-]);
-
-/**
- * `execArgv` without node's test-runner flags. Inside `npm test` a shard's `execArgv` holds `--test` and its
- * reporters; a child forked with it runs as a test file, prints its own summary into the shard's output and
- * rewrites the shard's times log. The `tsx` loader flags stay.
- */
-export function childExecArgv(execArgv: readonly string[] = process.execArgv): string[] {
-  const kept: string[] = [];
-  for (let i = 0; i < execArgv.length; i++) {
-    const arg = execArgv[i]!;
-    if (!arg.startsWith("--test") && arg !== "--experimental-test-coverage") kept.push(arg);
-    else if (TEST_VALUE_FLAGS.has(arg)) i++;
-  }
-  return kept;
-}
-
 /** Forks `jobs` children of this file; they load the tables while the parent parses. */
 export function startShards(jobs: number): Shards {
   const entry = fileURLToPath(import.meta.url);
@@ -165,7 +133,8 @@ export function startShards(jobs: number): Shards {
     solve: (probes) => run(dealShares(probes, jobs).map((share) => ({ kind: "solve", probes: share }))),
     realize: (items) => run(dealShares(items, jobs).map((share) => ({ kind: "realize", items: share }))),
     close: () => {
-      for (const child of children) if (child.connected) child.disconnect();
+      // Ended, not disconnected: after one child fails, a busy one would work on with nobody to answer.
+      for (const child of children) child.kill();
     },
   };
 }
