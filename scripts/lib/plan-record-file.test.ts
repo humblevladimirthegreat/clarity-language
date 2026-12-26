@@ -15,7 +15,7 @@ import { tsxChild } from "./tsx-child.ts";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MODULE = new URL("./plan-record-file.ts", import.meta.url).href;
 
-const START: RecordLine = { kind: "run", plan: "yol dumewel velobal." };
+const START: RecordLine = { kind: "run", plan: "yol dumewel velobal.", zone: "UTC" };
 const ASKED: RecordLine = { kind: "reply", at: "plan:0", text: "a café, or none" };
 const ENDED: RecordLine = { kind: "ended", at: "plan:0", why: "no reply" };
 const textOf = (...lines: RecordLine[]): string => lines.map((l) => `${writeLine(l)}\n`).join("");

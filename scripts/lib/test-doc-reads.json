@@ -3075,7 +3075,7 @@
     "tracked": true
   },
   "scripts/lib/plan-record-file.test.ts": {
-    "hash": "ce7fab6582e0",
+    "hash": "d41f56d3c298",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
