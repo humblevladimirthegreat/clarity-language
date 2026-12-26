@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { readRequired } from "./fs-required.js";
 import { loadClosedWords, type ClosedWordRow } from "./closed-words.js";
 import { stageCheckpoints, type Checkpoint } from "./core-vocabulary.js";
-import { parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
+import { joinText, parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
 import { overlayExamples, type OverlayExample } from "./flashcards-examples.js";
 import { endingNotes } from "./flashcards-endings.js";
@@ -199,7 +199,7 @@ export function buildNotes(inputs: Omit<FlashcardInputs, "units">,examples?: Rea
   // A compound's pieces, or the plain parts line where a piece has no letter rule (an extra-noun hook).
   const compoundParts = (r: CompoundRow) => {
     const pieces = compoundLetters(r, byRoot, letters);
-    return pieces ? lettersHtml(pieces) : escapeHtml(r.join ? `${part(r.left)} + ${r.join} + ${part(r.right)}` : `${part(r.left)} + ${r.right}`);
+    return pieces ? lettersHtml(pieces) : escapeHtml(r.join ? `${part(r.left)} + ${joinText(r.join)} + ${part(r.right)}` : `${part(r.left)} + ${r.right}`);
   };
   const compounds = inputs.compounds.map((r): LexiconNote => ({
     source: "compound",

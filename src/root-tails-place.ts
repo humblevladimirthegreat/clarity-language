@@ -6,7 +6,7 @@
  * (a checkpoint lint keeps look-alikes apart in teaching). `placePublishedRoots` (src/lexicon-place.ts) calls it.
  */
 import { echo } from "./echo-metric.ts";
-import type { CompoundRow } from "./lexicon-compounds.ts";
+import { joinText, type CompoundRow } from "./lexicon-compounds.ts";
 import { defaultFormInventory } from "./forms/inventory.ts";
 import { isExtraNounHook } from "./forms/hook-compounds.ts";
 import { PHONEME_MAP } from "./pronunciation-map.ts";
@@ -358,6 +358,6 @@ export function tailCompounds(compounds: readonly CompoundRow[], rowOfRoot: Read
     if (isExtraNounHook(asSpelling(c.right), defaultFormInventory())) return [];
     const left = side(c.left);
     const right = side(c.right);
-    return left === null || right === null ? [] : [{ left, join: c.join, right }];
+    return left === null || right === null ? [] : [{ left, join: joinText(c.join), right }];
   });
 }

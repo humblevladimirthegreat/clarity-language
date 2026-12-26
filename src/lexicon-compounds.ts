@@ -4,13 +4,13 @@
  */
 
 import { escapeCsvField, parseCsv } from "./csv.js";
-import { defaultFormInventory } from "./forms/inventory.js";
+import { defaultFormInventory, type FormInventory } from "./forms/inventory.js";
 import { isExtraNounHook } from "./forms/hook-compounds.js";
 import { isAgebenRootShape } from "./root-shape.js";
 import { KIND_LETTERS, NO_SUFFIX_KINDS, SHAPE_VOWELS, type Kind, type Shape } from "./root-tails.js";
-import { memberText } from "./forms/set-jobs.js";
+import { memberSpelling } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
-import { isPlainEnding } from "./forms/word-endings.js";
+import { PLAIN_ENDINGS } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 
 export const COMPOUND_HEADERS = [
@@ -24,19 +24,40 @@ export const COMPOUND_HEADERS = [
   "core",
 ] as const;
 
-/** The letter of the plain ending that joins a compound's members (`isPlainEnding`, forms/word-endings.ts). */
-export type CompoundJoin = string;
+/** The plain ending that joins a compound's members, by its job: the left root's own ending (compounds.md#dictionary-compounds). */
+export type CompoundJoin = (typeof PLAIN_ENDINGS)[number];
 
 /** A tail-suffix row has no join: `left + suffix`. */
 export type CompoundRowJoin = CompoundJoin | "";
 
+/** Whether a cell or a draft names a join by its job. */
+export function isCompoundJoin(text: string): text is CompoundJoin {
+  return PLAIN_ENDINGS.some((ending) => ending === text);
+}
+
+/** The letter a join is written with, its ending's as `inventory` spells it; nothing for a tail-suffix row. */
+// default inventory: the compound list is spelled as the tree is, unless a retie names another
+export function joinText(join: CompoundRowJoin, inventory: FormInventory = defaultFormInventory()): string {
+  return join === "" ? "" : memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", join, inventory);
+}
+
+/** The join a letter inside a stem writes, or undefined when it is no plain ending. */
+function joinOfLetter(letter: string, inventory?: FormInventory): CompoundJoin | undefined {
+  return PLAIN_ENDINGS.find((ending) => joinText(ending, inventory) === letter);
+}
+
+/** A compound's stem as its parts spell it. */
+export function compoundStem({ left, join, right }: { left: string; join: CompoundRowJoin; right: string }): string {
+  return `${left}${joinText(join)}${right}`;
+}
+
 /** One row of data/lexicon-compounds.csv. */
 export type CompoundRow = {
-  /** The whole compound without its PoS letter: `left + join + right`. */
+  /** The whole compound without its PoS letter: `left + join + right`, the join as its ending is spelled (`compoundStem`). */
   stem: string;
   /** The published root the compound starts with. */
   left: string;
-  /** The joining letter between the members; empty on a tail-suffix row. */
+  /** The ending that joins the members, by its job; empty on a tail-suffix row. */
   join: CompoundRowJoin;
   /** A published root, a two-letter extra-noun hook, or (with an empty join) a tail suffix. */
   right: string;
@@ -73,7 +94,7 @@ export function retieCompoundRows(
     const left = map.get(row.left) ?? row.left;
     // default inventory: the compound list spells its hooks as the tree does
     const right = isExtraNounHook(asSpelling(row.right), defaultFormInventory()) || isTailSuffix(row.right) ? row.right : (map.get(row.right) ?? row.right);
-    const stem = `${left}${row.join}${right}`;
+    const stem = compoundStem({ left, join: row.join, right });
     const rowNum = index + 2;
     if (left !== row.left) {
       changes.push({ row: rowNum, field: "left", from: row.left, to: left });
@@ -107,7 +128,7 @@ export function remapTailSuffixVowels(
     if (!shape) return row;
     const newRight = row.right[0] + SHAPE_VOWELS[shape];
     if (newRight === row.right) return row;
-    const stem = `${row.left}${row.join}${newRight}`;
+    const stem = compoundStem({ left: row.left, join: row.join, right: newRight });
     const rowNum = index + 2;
     changes.push({ row: rowNum, field: "right", from: row.right, to: newRight });
     if (stem !== row.stem) changes.push({ row: rowNum, field: "stem", from: row.stem, to: stem });
@@ -150,20 +171,20 @@ export function isCompoundMemberRoot(root: string): boolean {
 
 export type CompoundSplit = { left: string; join: CompoundJoin; right: string };
 
-/** Every `left + join + right` reading of an x-less stem whose members pass `isRoot`. */
+/** Every `left + join + right` reading of an x-less stem whose members pass `isRoot`, its join and hook as `inventory` spells them. */
 export function potentialCompoundSplits(
   stem: string,
   isRoot: (root: string) => boolean,
+  inventory: FormInventory = defaultFormInventory(), // default inventory: the compound list is spelled as the tree is, unless a retie names another
 ): CompoundSplit[] {
   const splits: CompoundSplit[] = [];
   for (let i = 1; i < stem.length - 1; i++) {
-    const join = stem[i]!;
-    if (!isPlainEnding(join)) continue;
+    const join = joinOfLetter(stem[i]!, inventory);
+    if (join === undefined) continue;
     const left = stem.slice(0, i);
     const right = stem.slice(i + 1);
     if (!isCompoundMemberRoot(left) || !isRoot(left)) continue;
-    // default inventory: the compound list spells its hooks as the tree does
-    if (!isExtraNounHook(asSpelling(right), defaultFormInventory()) && (!isCompoundMemberRoot(right) || !isRoot(right))) continue;
+    if (!isExtraNounHook(asSpelling(right), inventory) && (!isCompoundMemberRoot(right) || !isRoot(right))) continue;
     if (isShortPair(left, right)) continue;
     splits.push({ left, join, right });
   }
@@ -176,10 +197,15 @@ export function parseCompoundCsv(text: string): CompoundRow[] {
     throw new Error(`Unexpected compound CSV header: ${headers.join(",")}`);
   }
 
+  const joinOf = (row: Record<string, string>): CompoundRowJoin => {
+    const join = row["join"] ?? "";
+    if (join !== "" && !isCompoundJoin(join)) throw new Error(`data/lexicon-compounds.csv: ${row["stem"]}: join is an ending's job, ${PLAIN_ENDINGS.join(", ")}, or empty (got ${join})`);
+    return join;
+  };
   return rows.map((row) => ({
     stem: row["stem"] ?? "",
     left: row["left"] ?? "",
-    join: (row["join"] ?? "") as CompoundRowJoin,
+    join: joinOf(row),
     right: row["right"] ?? "",
     concrete: row["concrete"] ?? "",
     abstract: row["abstract"] ?? "",
@@ -195,8 +221,8 @@ export function factorizationsForStem(
 ): Array<{ left: string; join: CompoundJoin; right: string }> {
   const hits: Array<{ left: string; join: CompoundJoin; right: string }> = [];
   for (let i = 1; i < stem.length - 1; i++) {
-    const join = stem[i]!;
-    if (!isPlainEnding(join)) continue;
+    const join = joinOfLetter(stem[i]!);
+    if (join === undefined) continue;
     const left = stem.slice(0, i);
     const right = stem.slice(i + 1);
     if (!publishedRoots.has(left) || !publishedRoots.has(right)) continue;
@@ -225,7 +251,7 @@ export function validateCompoundRows(
     const stem = row.stem.trim();
     const left = row.left.trim();
     const right = row.right.trim();
-    const join = row.join.trim();
+    const { join } = row;
 
     if (!stem) {
       errors.push({ row: rowNum, reason: "missing stem" });
@@ -238,11 +264,11 @@ export function validateCompoundRows(
     seenStems.add(stem);
 
     const suffix = !join && isTailSuffix(right);
-    if (!isPlainEnding(join) && !suffix) {
-      errors.push({ row: rowNum, stem, reason: `join must be l, m, n, or r (got ${join || "(empty)"})` });
+    if (!join && !suffix) {
+      errors.push({ row: rowNum, stem, reason: `join must be ${PLAIN_ENDINGS.join(", ")} (got (empty))` });
     }
 
-    const expected = `${left}${join}${right}`;
+    const expected = compoundStem({ left, join, right });
     if (stem !== expected) {
       errors.push({
         row: rowNum,
@@ -265,12 +291,11 @@ export function validateCompoundRows(
         errors.push({ row: rowNum, stem, reason: `a tail suffix takes a five-letter left root (got ${left})` });
       }
     } else if (hookRight) {
-      const leftJoins: string[] = [ENDING.concrete, ENDING.abstract].map((ending) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending));
-      if (!leftJoins.includes(join)) {
+      if (join !== ENDING.concrete && join !== ENDING.abstract) {
         errors.push({
           row: rowNum,
           stem,
-          reason: `hook compound join must be ${leftJoins.join(" or ")} (got ${join})`,
+          reason: `hook compound join must be ${ENDING.concrete} or ${ENDING.abstract} (got ${join})`,
         });
       }
     } else {
@@ -294,7 +319,7 @@ export function validateCompoundRows(
       if (factorizations.length === 0) {
         errors.push({ row: rowNum, stem, reason: "no legal published-root factorization" });
       } else if (factorizations.length > 1) {
-        const alts = factorizations.map((f) => `${f.left}+${f.join}+${f.right}`).join(", ");
+        const alts = factorizations.map((f) => `${f.left}+${joinText(f.join)}+${f.right}`).join(", ");
         errors.push({ row: rowNum, stem, reason: `ambiguous factorization (${alts})` });
       } else {
         const only = factorizations[0]!;
@@ -302,7 +327,7 @@ export function validateCompoundRows(
           errors.push({
             row: rowNum,
             stem,
-            reason: `declared parts do not match unique factorization (${only.left}+${only.join}+${only.right})`,
+            reason: `declared parts do not match unique factorization (${only.left}+${joinText(only.join)}+${only.right})`,
           });
         }
       }

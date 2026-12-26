@@ -16,7 +16,7 @@ import {
   recipePages,
 } from '../../docs/grammar/.vitepress/lib/reading-order.ts'
 import { AGENT_BUNDLE_PATH } from './agent-bundle.ts'
-import { parseCompoundCsv } from '../../src/lexicon-compounds.ts'
+import { joinText, parseCompoundCsv } from '../../src/lexicon-compounds.ts'
 import { stripFormTags } from '../../src/forms/form-tag.ts'
 import { parsePublishedCsv } from '../../src/lexicon-search.ts'
 import { sectionRules } from '../../src/lint/section-rules.ts'
@@ -151,7 +151,7 @@ export function lexiconMarkdown(): string {
     '|------|-------|----------|----------|',
     ...compounds.map(
       (row) =>
-        `| ${cell(row.stem)} | ${cell([row.left, row.join, row.right].filter(Boolean).join(' + '))} | ${cell(
+        `| ${cell(row.stem)} | ${cell([row.left, joinText(row.join), row.right].filter(Boolean).join(' + '))} | ${cell(
           row.concrete,
         )} | ${cell(row.abstract)} |`,
     ),

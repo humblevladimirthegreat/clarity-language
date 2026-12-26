@@ -11,7 +11,7 @@ const published = parsePublishedCsv(
     "😀,grin,egevo,mind,one,,g,delight,none,m,v:smile,glad; joy,\n" +
     "🚶,walk,owoga,doing,order,,w,,concrete,m,,stroll,\n",
 );
-const compounds = parseCompoundCsv("stem,left,join,right,concrete,abstract,mnemonic,core\nowogalegevo,owoga,l,egevo,glad walk,,m,\n");
+const compounds = parseCompoundCsv("stem,left,join,right,concrete,abstract,mnemonic,core\nowogalegevo,owoga,concrete,egevo,glad walk,,m,\n");
 const overlays = parseOverlayCsv("sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\nahum,th,🗳️,sake,autonomy,d,m,sakes.md#word-shape,autonomy\n");
 const index = buildLexiconIndex(published, compounds, overlays);
 

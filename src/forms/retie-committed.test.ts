@@ -26,6 +26,8 @@ const { builtWordParser } = await import("./word-grammar.js");
 const { formsRetieContext, mapProblems, nameMoves, respellMarkdownForms, respellWords } = await import("./retie.js");
 const { respellSourceForms } = await import("./retie-source.js");
 const { respellCompoundsCsv } = await import("./retie-data.js");
+const { loadDefaultTables } = await import("../parse/default-tables.js");
+const { compoundStem, parseCompoundCsv, validateCompoundRows } = await import("../lexicon-compounds.js");
 const { tryParseWord } = await import("../parse/try-parse.js");
 const { readData } = await import("../repo-paths.js");
 const { written } = await import("./test-spelling.js");
@@ -46,6 +48,7 @@ const SHAPES: readonly [shape: string, words: readonly [old: string, next: strin
   ["a hooked join", [["zexual", "zexuan"], ["zemxual", "zemxuan"], ["huxal", "huxan"]]],
   ["a name instance", [["dazozoln", "dazozonl"], ["xazozoln", "xazozonl"], ["zuweln", "zuwenl"]]],
   ["a tag pointer", [["zwuzel", "zwuzen"], ["zwal", "zwan"]]],
+  ["a dictionary compound", [["zerulalogobal", "zerulanogoban"], ["ganalayebel", "gananayeben"], ["zoheleboraxanal", "zoheneboraxanan"], ["zanamurewel", "zanamurewen"]]],
   ["a hook compound", [["owurolul", "owuronun"], ["vowurolul", "vowuronun"], ["vowuroluel", "vowuronuen"], ["guoxowurolul", "guoxowuronun"]]],
 ];
 
@@ -78,9 +81,35 @@ describe("the closed-form retie of a trade committed to the tree", () => {
   it("respells a hook compound's row by its parts, the stem as the parts join", () => {
     const text = readData("lexicon-compounds.csv");
     const result = respellCompoundsCsv(text, ctx);
-    assert.deepEqual(result.lines, []);
     const stems = new Map(result.changes.filter((change) => change.column === "stem").map((change) => [change.from, change.to]));
     assert.deepEqual(["owurolal", "owurolel", "owurolul", "owurolol", "owuroluel"].map((stem) => stems.get(written(stem))), ["owuronan", "owuronen", "owuronun", "owuronon", "owuronuen"].map(traded));
+  });
+
+  it("respells each dictionary compound's stem at its join, on the row and where a text cites the stem bare", () => {
+    const { text, lines } = respellCompoundsCsv(readData("lexicon-compounds.csv"), ctx);
+    const rows = parseCompoundCsv(text);
+    assert.deepEqual(rows.filter((row) => row.stem !== compoundStem(row)), []);
+    assert.ok(rows.some((row) => row.stem === `erula${NAMED}ogoba`));
+    // The stems that split a second way after the trade are the ones the build's own check then stops on.
+    const stopped = validateCompoundRows(rows, new Set(loadDefaultTables().published.keys()));
+    assert.ok(stopped.length > 0 && stopped.every(({ reason }) => reason.startsWith("ambiguous factorization")), JSON.stringify(stopped));
+    assert.deepEqual(lines.map(({ level, line }) => [level, line]), stopped.map(({ row }) => ["warning", row]));
+    const bare = (stem: string) => [`The stem \`${stem}\`.`, `const stems = ["${stem}"];\n`] as const;
+    const [before, after] = [bare(`erula${CONCRETE}ogoba`), bare(`erula${NAMED}ogoba`)];
+    assert.equal(respellMarkdownForms(before[0], ctx).text, after[0]);
+    assert.equal(respellSourceForms(before[1], "x.ts", ctx).text, after[1]);
+  });
+
+  it("names a stem that another word's split takes after the trade, and one that spells another word", () => {
+    const header = "stem,left,join,right,concrete,abstract,mnemonic,core";
+    const csv = (...rows: string[]) => [header, ...rows, ""].join("\n");
+    // A tail of the kind consonant that now spells the concrete ending: its word is a hook compound on that ending too.
+    const suffix = respellCompoundsCsv(csv(`ahuya${NAMED}o,ahuya,,${NAMED}o,hugger,,note,`), ctx);
+    assert.deepEqual(suffix.lines.map(({ level, line, text }) => [level, line, text]), [["warning", 2, `ahuya${NAMED}o`]]);
+    assert.match(suffix.lines[0]!.detail, new RegExp(`also splits as the hook compound ahuya${NAMED}o${NAMED}, `));
+    const raincoat = `erula${CONCRETE}ogoba,erula,concrete,ogoba,raincoat,,note,`;
+    const twins = respellCompoundsCsv(csv(raincoat, raincoat), ctx);
+    assert.deepEqual(twins.lines.map(({ level, line, detail }) => [level, line, detail]), [["blocking", 3, `is spelled erula${NAMED}ogoba after the move, as the row on line 2 is`]]);
   });
 
   it("respells an elided word as the words it ends, and a hook compound's formula by its words", () => {

@@ -5,8 +5,8 @@
  * the endings respells a hook compound's cited ending and its hook's (`owurolul` → `owuronun`), since a hook is its
  * column's vowels and an ending. The word splits by its parts, and each traded word reads as its untraded spelling does
  * on the tree as it stands. The closed words and the dictionary compounds are respelled as the retie respells them
- * (`respellCompoundsCsv`, held on this trade by retie-committed.test.ts): a hook row's `join`
- * and its hook `right` by the trade, its stem from its parts.
+ * (`respellCompoundsCsv`, held on this trade by retie-committed.test.ts): a hook in `right` by the trade, and each stem
+ * from its parts, its join as the trade spells the ending it names.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -34,16 +34,16 @@ const { visitResult } = await import("../parse/ast-walk.js");
 const { parseCsv, serializeCsv } = await import("../csv.js");
 const { written } = await import("./test-spelling.js");
 
-/** The trade's map of a hook row's cited ending (`join`), and of its hook's: the concrete ending takes the named one's letter; the abstract one stays. */
-const JOIN_TRADE: Readonly<Record<string, string>> = { [namedLetter]: concreteLetter, [abstractLetter]: abstractLetter };
+/** The trade's map of a hook's ending: the concrete ending takes the named one's letter; the abstract one stays. */
+const HOOK_TRADE: Readonly<Record<string, string>> = { [namedLetter]: concreteLetter, [abstractLetter]: abstractLetter };
 
 function tradedCompounds(text: string): string {
   const { headers, rows } = parseCsv(text, "lexicon-compounds.csv", { requireCols: ["stem"] });
   const traded = rows.map((row) => {
-    const join = JOIN_TRADE[row["join"]!];
-    if (!row["right"] || join === undefined) return row;
-    const right = row["right"].slice(0, -1) + JOIN_TRADE[row["right"].slice(-1)]!;
-    return { ...row, join, right, stem: `${row["left"]}${join}${right}` };
+    const ending = row["right"] ? HOOK_TRADE[row["right"].slice(-1)] : undefined;
+    const right = ending === undefined ? row["right"]! : row["right"]!.slice(0, -1) + ending;
+    const join = row["join"] === "" ? "" : members.find((member) => member.job === row["join"])!.form!;
+    return { ...row, right, stem: `${row["left"]}${join}${right}` };
   });
   return serializeCsv(headers, traded);
 }

@@ -20,10 +20,12 @@ import { listDirRequired, readRequired } from "../fs-required.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
 import { parseOverlayCsv, type OverlayRow } from "../lexicon-search.js";
 import { REPO_ROOT } from "../repo-paths.js";
-import { isTreeRoot } from "../parse/default-tables.js";
+import { joinText } from "../lexicon-compounds.js";
+import { isTreeRoot, treeCompounds } from "../parse/default-tables.js";
 import { hostMoves, measureSets, movedInventory, senseRoles, type MadeOf, type PartIndex } from "./drill-sets.js";
 import type { Inventory, TradeSlot } from "./respell.js";
 import { defaultFormInventory, type FormInventory } from "./inventory.js";
+import { isExtraNounHook } from "./hook-compounds.js";
 import { asSpelling, type SetForms } from "./spelling.js";
 import { memberForm } from "./tables.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
@@ -302,6 +304,23 @@ export function sourceParserOf(changes: readonly SetMoves[]): WordParser {
 }
 
 /**
+ * Each dictionary compound's stem whose join `endings` moves, to its new spelling: its join is its left root's own
+ * ending (compounds.md#dictionary-compounds), which the row names by its job. A hook compound is left out, since the
+ * respeller reads its parts, and so is a tail-suffix row, which has no join.
+ */
+function stemMoves(endings: ReadonlyMap<string, string> | undefined, from: FormInventory): ReadonlyMap<string, string> {
+  const stems = new Map<string, string>();
+  if (endings === undefined) return stems;
+  for (const { left, join, right } of treeCompounds()) {
+    if (join === "" || isExtraNounHook(asSpelling(right), from)) continue;
+    const ending = joinText(join, from);
+    const next = endings.get(ending) ?? ending;
+    if (next !== ending) stems.set(`${left}${ending}${right}`, `${left}${next}${right}`);
+  }
+  return stems;
+}
+
+/**
  * The respeller's inventory the map gives: each changed set's moved members in the place its made-of names (a sense
  * set's keys are each stored role letter plus the old sense form, and a set of hooks moves the `hook` slot too). A set
  * no word spells adds nothing; two sets that move one spelling in one place to two spellings throw.
@@ -327,6 +346,7 @@ export function mapInventory(map: FormsMap, tree: WordParser = DEFAULT_WORD_PARS
   }
   const endings = map.sets.find(({ set }) => set === "parser.WORD_ENDING_CONSTRUCTIONS")?.moved ?? []; // fallback: a map that moves no ending
   const hosts = hostMoves(new Map(endings.map(({ from, to }) => [from, to])), senses, source.inventory);
-  return { name: `forms map ${map.rev}`, words, senses, ...(hosts && { hosts }), slots, isRoot: isTreeRoot, parsers: { from: source, to: tree } };
+  const stems = stemMoves(slots.ending, source.inventory);
+  return { name: `forms map ${map.rev}`, words, senses, ...(hosts && { hosts }), slots, stems, isRoot: isTreeRoot, parsers: { from: source, to: tree } };
 }
 

@@ -111,6 +111,11 @@ function unreadLine(word: string, ctx: FormsRetieContext): string | undefined {
   return `no word before the move or after it, and it holds a moved spelling (${shown}); left as written`;
 }
 
+/** Whether the old grammar reads `word`, or it is a dictionary compound's bare stem that the map moves (`erulalogoba`), which is no word alone. */
+export function readsBefore(word: string, ctx: FormsRetieContext): boolean {
+  return ctx.inventory.stems?.has(word) === true || tryParseWord(word, ctx.source) !== undefined;
+}
+
 /** A word that the grammar reads only without the marks a text writes against it (`"zazozon`, `[dabedal]`, `hanurul:`): that word, where it starts; any other word as it is. An English word in such marks is English (`then:`). */
 function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext): { word: string; start: number } {
   if (tryParseWord(one.word, ctx.source)) return one;
@@ -147,6 +152,11 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
     const filled = hasSelfSlot(slot) ? fillSelf(slot) : undefined;
     const parsed = tryParseWord(filled ?? word, ctx.source);
     if (!parsed) {
+      const stem = ctx.inventory.stems?.get(word);
+      if (stem !== undefined) {
+        put(start, slot, stem);
+        continue;
+      }
       const tail = elidedTail(word);
       const respelled = tail === undefined ? undefined : respellTail(tail, ctx.inventory);
       if (respelled !== undefined) {
@@ -370,7 +380,7 @@ export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieC
   const names = new Map<string, string>();
   const named = ctx.moved.get(`parser.WORD_ENDING_CONSTRUCTIONS.${ENDING.named}`);
   if (!named) return names;
-  for (const word of new Set(changes.map((change) => change.from))) {
+  for (const [word, next] of new Map(changes.map((change) => [change.from, change.to]))) {
     const parsed = tryParseWord(word, ctx.source);
     if (!parsed || (parsed.ending !== ENDING.named && parsed.ending !== ENDING.nameInstance)) continue;
     const { family } = parsed;
@@ -379,7 +389,8 @@ export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieC
     // A compound name is one name in English, spelled as the word with no role letter (`zohuxaluden` → *Ohuxaluden*).
     else if (family.kind === "x" && family.xFamily === "compound") stem = stemOf(word, ctx.source);
     if (stem === undefined || NOT_NAMES.has(capitalized(stem + named.from))) continue;
-    names.set(capitalized(stem + named.from), capitalized(stem + named.to));
+    // A dictionary compound's stem moves with its join, so the new name is spelled on the new word's stem.
+    names.set(capitalized(stem + named.from), capitalized((stemOf(next, ctx.tree) ?? stem) + named.to));
   }
   return names;
 }

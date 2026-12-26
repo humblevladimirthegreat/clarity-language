@@ -10,7 +10,7 @@ import { dirname } from "node:path";
 import { echo, loadPron, pronCacheExists } from "./echo-metric.ts";
 import { buildPronunciationCache } from "./echo-pronunciation.ts";
 import { ENGLISH_IN_CODE } from "./english-in-code.ts";
-import { potentialCompoundSplits, type CompoundRow } from "./lexicon-compounds.ts";
+import { compoundStem, joinText, potentialCompoundSplits, type CompoundRow } from "./lexicon-compounds.ts";
 import { isJoinOverlayKind, type OverlayRow } from "./lexicon-search.ts";
 import { defaultFormInventory } from "./forms/inventory.ts";
 import { isExtraNounHook } from "./forms/hook-compounds.ts";
@@ -250,7 +250,7 @@ export function shortRootGuards(
     for (const form of moving === 0 ? [""] : pool) {
       const left = sides[0] === "static" ? c.left : form;
       const right = sides[1] === "static" ? c.right : form;
-      const stem = left + c.join + right;
+      const stem = compoundStem({ left, join: c.join, right });
       const item = sides.find((side): side is number => typeof side === "number");
       for (const split of potentialCompoundSplits(stem, isRoot)) {
         if (split.left === left && split.join === c.join) continue;
@@ -259,7 +259,7 @@ export function shortRootGuards(
         if (item === undefined) {
           if (dynamic.length === 1) guards.blocked.add(dynamic[0]!);
         } else if (dynamic.length === 0 || (dynamic.length === 1 && dynamic[0] === form)) {
-          ban(item, form, `compound ${stem} also reads ${split.left}+${split.join}+${split.right}`);
+          ban(item, form, `compound ${stem} also reads ${split.left}+${joinText(split.join)}+${split.right}`);
         } else if (dynamic.length === 1) {
           guards.conflicts.push({ item, form, other: dynamic[0]!, stem });
         }

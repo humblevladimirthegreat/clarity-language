@@ -175,7 +175,7 @@ describe("placement", () => {
       {
         blocked: [...shortBut("uvu"), ...tailBut("ro", "anoro", "ezoro")],
         kept: [{ emoji: "🛶", root: "uvura" }, { emoji: "⛏️", root: "oro" }],
-        compounds: [compound("evo", "r", "anoro")],
+        compounds: [compound("evo", "resume", "anoro")],
         annealRestarts: 1,
         annealSteps: 20,
         tailSteps: 100,
@@ -199,7 +199,7 @@ describe("placement", () => {
       staticRoots: new Set(["arewo", "awala"]),
       keptLong: ["arewo", "awala"],
       overlays: [],
-      compounds: [compound("eho", "l", "arewo")],
+      compounds: [compound("eho", "concrete", "arewo")],
     });
     assert.deepEqual(guards.conflicts, [{ item: 0, form: "awa", other: "ewo", stem: "awalarewo" }]);
     assert.deepEqual(anneal(guards), ["awa", "ogo"]);
