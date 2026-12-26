@@ -321,21 +321,30 @@ export async function resumeRun(record: string, { answer, ...starter }: Starter 
   });
 }
 
-/** Asks on a terminal, one line to a reply. `close` lets the program end. */
+/**
+ * Asks on a terminal, one line to a reply. When a question is taken back, the person may be typing the answer to it, so
+ * the next line is dropped: a number means something else to the next question. `close` lets the program end.
+ */
 export function terminal(from: Readable, print: (text: string) => void): Pick<Starter, "ask"> & { close: () => void } {
   const input = createInterface({ input: from });
   /** Replies that came before their question, as when they are piped in. */
   const early: string[] = [];
   let over = false;
   let reply: ((text?: string) => void) | undefined;
-  input.on("line", (text) => (reply ? reply(text) : early.push(text)));
+  let takenBack = false;
+  input.on("line", (text) => {
+    if (takenBack) print("Now the answer:");
+    else if (reply) reply(text);
+    else early.push(text);
+    takenBack = false;
+  });
   input.on("close", () => {
     over = true;
     reply?.();
   });
   return {
     ask: (lines, gone) => {
-      print(lines.join("\n"));
+      print([...(takenBack ? ["The question before is no longer asked. Press Enter, and then answer this one:"] : []), ...lines].join("\n"));
       if (early.length || over) return Promise.resolve(early.shift());
       return new Promise((done) => {
         const mine = (text?: string): void => {
@@ -343,8 +352,11 @@ export function terminal(from: Readable, print: (text: string) => void): Pick<St
           done(text);
         };
         reply = mine;
-        // The next reply is to the next question, not to one that is no longer asked.
-        gone.addEventListener("abort", () => { if (reply === mine) mine(); }, { once: true });
+        gone.addEventListener("abort", () => {
+          if (reply !== mine) return;
+          mine();
+          takenBack = true;
+        }, { once: true });
       });
     },
     close: () => input.close(),

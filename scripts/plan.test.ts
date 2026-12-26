@@ -251,17 +251,18 @@ describe("a run, over the files of its record", () => {
   });
 });
 
-it("a reply on the terminal goes to the question that is asked then, never to one that is gone", async () => {
+it("a reply on the terminal goes to the question it was typed for, or to none when that was taken back", async () => {
   const [typed, printed] = [new PassThrough(), [] as string[]];
   const { ask, close } = terminal(typed, (l) => void printed.push(l));
   const [first, second] = [new AbortController(), new AbortController()];
   const gone = ask(["one?"], first.signal);
   first.abort();
   const next = ask(["two?"], second.signal);
-  typed.write("1\n2\n");
-  assert.deepEqual([await gone, await next, printed], [undefined, "1", ["one?", "two?"]]);
+  typed.write("1\n2\n3\n");
+  assert.deepEqual([await gone, await next], [undefined, "2"]);
+  assert.deepEqual(printed, ["one?", "The question before is no longer asked. Press Enter, and then answer this one:\ntwo?", "Now the answer:"]);
   await setImmediate();
-  assert.equal(await ask(["three?"], second.signal), "2");
+  assert.equal(await ask(["three?"], second.signal), "3");
   typed.end();
   await setImmediate();
   assert.equal(await ask(["four?"], second.signal), undefined);

@@ -235,6 +235,7 @@ Log in Ageben: tmp/state/plan-runs/2026-12-26T18-22-40-174Z.log.gloss
 ```
 
 - **Without `--approve`** it asks on the terminal before each call that no rule allows. A reply is one line, and at the end of the input nobody is there to answer.
+- **When a question is taken back** because another has come up, the next line is dropped, and the command says so. The person may have been typing it for the first question, and a number means something else to the second.
 - **An agent approves nothing.** In a Claude Code session (`CLAUDECODE` is set), `--approve` and `--answer` are refused and no question is answered. So a plan that nobody approved runs there only as far as the rules allow.
 - **The end** names each sentence left undone with why, and counts the results that were not confirmed. The exit code is 0 when the plan is done, 3 when it is over and not done, 4 when the run is not over, and 1 when nothing was run.
 - **The record** goes to a new file in `tmp/state/plan-runs/`, or to the one that `--record` names. The world and [the run's log](#run-log) go beside it. A file that is there already is refused, since a record is for one run.

@@ -4689,7 +4689,7 @@
     "tracked": true
   },
   "scripts/plan.test.ts": {
-    "hash": "63d76048bc55",
+    "hash": "e49aa692c107",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
