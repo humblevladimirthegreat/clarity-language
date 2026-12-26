@@ -1,7 +1,7 @@
 /**
  * Family profiles: the derived pair table equals the hand-written table it replaced (frozen below as it stood before
  * the profiles, with the rows a decision changed since: `force` × `contrary` (contrary-to.md#contrary-to-stance) and the
- * channel's cases (evidentiality.md#evidence-clause; with a sake on the clause since the channel commutes with it), and the seam word over every family the holder owns (holder.md#what-the-holder-covers), NOTIONAL being no seam host (the parser takes no holder seam on it, `holderHost`)), case by case and anchor by anchor, and `explainPair` names the
+ * channel's cases (evidentiality.md#evidence-clause; with a sake on the clause since the channel commutes with it; over a hinge also cited at word-reach.md#boxes), and the seam word over every family the holder owns (holder.md#what-the-holder-covers), NOTIONAL being no seam host (the parser takes no holder seam on it, `holderHost`)), case by case and anchor by anchor, and `explainPair` names the
  * rule that decided a pair.
  */
 import assert from "node:assert/strict";
@@ -77,7 +77,7 @@ const FROZEN: readonly PairRow[] = [
   {"pair":["binder","mirative"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["binder","contrary"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["binder","occasion"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
-  {"pair":["hinge","stance"],"kind":"rule","cases":[{"order":"over","over":"stance","anchors":["holder.md#what-the-holder-covers"],"seam":true},{"order":"over","over":"stance","anchors":["evidentiality.md#evidence-clause","usually-vs-must.md#how-things-work"],"when":{"stance":["channel"]}},{"order":"textOrder","anchors":["clause.md#which-covers-which","already-still-yet.md#stage-of-change","dependents.md#hinges","stand-in-vowels.md#stand-in-back"]}]},
+  {"pair":["hinge","stance"],"kind":"rule","cases":[{"order":"over","over":"stance","anchors":["holder.md#what-the-holder-covers"],"seam":true},{"order":"over","over":"stance","anchors":["evidentiality.md#evidence-clause","usually-vs-must.md#how-things-work","word-reach.md#boxes"],"when":{"stance":["channel"]}},{"order":"textOrder","anchors":["clause.md#which-covers-which","already-still-yet.md#stage-of-change","dependents.md#hinges","stand-in-vowels.md#stand-in-back"]}]},
   {"pair":["hinge","holder"],"kind":"rule","cases":[{"order":"over","over":"holder","anchors":["holder.md#what-the-holder-covers"]}]},
   {"pair":["hinge","intention"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","dependents.md#hinges","stand-in-vowels.md#stand-in-back"]}]},
   {"pair":["hinge","ability"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","dependents.md#hinges","stand-in-vowels.md#stand-in-back"]}]},
