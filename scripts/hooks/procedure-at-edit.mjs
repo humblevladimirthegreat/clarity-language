@@ -289,13 +289,15 @@ export const WARNINGS = [
       "`confirm (N):` line, read those sections, then run that line. After each row edit, a fix after a failed verify included, start the verify as " +
       "`npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s verify -- --changed` (in a unit worktree " +
       "without `--render`, since stale blocks are expected there): the first command takes seconds and fails on a cite with no teaching witness, a " +
-      "stale stamp or a sentence with no verdict, so read its log when the verify does not start. Redirect it, never pipe it: a pipe hides its exit code. " +
+      "stale stamp or a sentence with no verdict, so read its log when the verify does not start; never pipe it, which hides its exit code. " +
       "When the edit only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`, not one a turn: the golden update, " +
       "`npm run -s grammar-rows -- --render --write` and `npm run -s page-readers -- --write` (in a unit worktree leave the last two to the merge), " +
       "each followed by its own commit, and at the end of that call check that the golden differs only in `cite` and the pages only in generated comments. " +
       "When a row id goes or is renamed, grep the old id over `src scripts data docs/meta docs/grammar` after the edits (`agent-rulings.tsv` and " +
       "`design-decisions.md` name ids too), and read the hits before you start a verify. After a new file under `src/grammar/`, or a removed row, " +
-      "run `npm test -- src/lint/grammar-literals.test.ts src/grammar/render-reserved.test.ts` (seconds).",
+      "run `npm test -- src/lint/grammar-literals.test.ts src/grammar/render-reserved.test.ts` (seconds). After you add or change a `same` or `differ` pair of a row, " +
+      "write one side of each pair to a file, one a line, and run `npm run -s solver-laws -- --law same differ --sentences FILE` (about 30 s; no build " +
+      "job runs the laws) before the commit: fix a new break, or mark it in `KNOWN_BREAKS` (`src/solver-laws/lists.ts`) with the story that fixes it.",
   },
   {
     id: "site-probe",

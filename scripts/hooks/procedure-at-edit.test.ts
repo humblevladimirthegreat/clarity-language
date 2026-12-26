@@ -263,6 +263,9 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run -s page-readers -- --write` \(in a unit worktree leave the last two to the merge\)/);
     assert.match(warning.text, /grep the old id over `src scripts data docs\/meta docs\/grammar` after the edits/);
     assert.match(warning.text, /`npm test -- src\/lint\/grammar-literals\.test\.ts src\/grammar\/render-reserved\.test\.ts`/);
+    assert.match(warning.text, /a `same` or `differ` pair of a row, write one side of each pair to a file/);
+    assert.match(warning.text, /`npm run -s solver-laws -- --law same differ --sentences FILE`/);
+    assert.match(warning.text, /mark it in `KNOWN_BREAKS`/);
   });
 
   it("warns an edit of a site component or module, not its tests, how to probe the site in a browser", () => {
