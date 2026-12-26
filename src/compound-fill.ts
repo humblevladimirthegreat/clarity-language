@@ -4,10 +4,14 @@
  * audit a head's compounds, and turn seed-keyed draft rows into validated stems.
  */
 import {
+  compoundStem,
+  isCompoundJoin,
+  joinText,
   validateCompoundRows,
+  type CompoundJoin,
   type CompoundRow,
 } from "./lexicon-compounds.js";
-import { memberText } from "./forms/set-jobs.js";
+import { PLAIN_ENDINGS } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 import type { ClosedWordRow } from "./closed-words.js";
 import { posEnglishLemmaList, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
@@ -153,12 +157,9 @@ export type DraftResult = {
   warnings: string[];
 };
 
-/** Whether a join letter is the abstract ending's, which reads the left root's abstract sense. */
-const isAbstractJoin = (join: string): boolean => join === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
-
-/** The house mnemonic opening for a draft: `<left sense> specifying <head>`. */
-export function mnemonicPrefix(left: PublishedRow, join: string, head: PublishedRow): string {
-  const leftSense = isAbstractJoin(join) ? left.abstract : left.concrete;
+/** The house mnemonic opening for a draft: `<left sense> specifying <head>`, the left root's abstract sense on the abstract join. */
+export function mnemonicPrefix(left: PublishedRow, join: CompoundJoin, head: PublishedRow): string {
+  const leftSense = join === ENDING.abstract ? left.abstract : left.concrete;
   return `${leftSense} specifying ${head.concrete}`;
 }
 
@@ -175,14 +176,16 @@ export function draftCompounds(drafts: readonly DraftRow[], lexicon: Lexicon): D
     const head = resolveCue(draft.head, lexicon.published);
     if (!left.ok) errors.push(`left: ${left.reason}`);
     if (!head.ok) errors.push(`head: ${head.reason}`);
-    const join = draft.join.trim().replace(/^-/, "");
+    const join = draft.join.trim();
+    if (!isCompoundJoin(join)) errors.push(`join: ${PLAIN_ENDINGS.join(", ")} (got ${join || "(empty)"})`);
     const result: DraftResult = { draft, errors, warnings };
     if (!left.ok || !head.ok) return result;
     result.leftRow = left.row;
     result.headRow = head.row;
+    if (!isCompoundJoin(join)) return result;
 
-    if (isAbstractJoin(join) && !left.row.abstract.trim()) {
-      errors.push(`join -${join} reads the left root's abstract, but ${describeRow(left.row)} has none`);
+    if (join === ENDING.abstract && !left.row.abstract.trim()) {
+      errors.push(`join -${joinText(join)} reads the left root's abstract, but ${describeRow(left.row)} has none`);
     }
     if (GENERIC_HEAD_SEEDS.has(head.row.emoji)) {
       warnings.push(`generic head ${describeRow(head.row)}: check that no narrower root covers it`);
@@ -203,7 +206,7 @@ export function draftCompounds(drafts: readonly DraftRow[], lexicon: Lexicon): D
     }
 
     result.compound = {
-      stem: `${left.row.root}${join}${head.row.root}`,
+      stem: compoundStem({ left: left.row.root, join, right: head.row.root }),
       left: left.row.root,
       join,
       right: head.row.root,

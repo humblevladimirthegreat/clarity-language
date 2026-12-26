@@ -6,6 +6,7 @@
 
 import { assertNever, invariant } from "../assert.js";
 import {
+  joinText,
   parseCompoundCsv,
   potentialCompoundSplits,
   type CompoundRow,
@@ -966,15 +967,15 @@ function potentialCompoundsFor(
   return splits.map((split) => {
     const left = tables.published.get(split.left);
     const right = tables.published.get(split.right);
-    const ending = memberOfTextIn("parser.WORD_ENDING_CONSTRUCTIONS", split.join);
+    const join = joinText(split.join);
     const leftSense =
-      ending === ENDING.abstract
+      split.join === ENDING.abstract
         ? left?.abstract || left?.concrete || split.left
-        : ending === ENDING.concrete
+        : split.join === ENDING.concrete
           ? left?.concrete || split.left
           : split.left;
     const rightSense = right?.concrete || right?.abstract || split.right;
-    return { ...split, gloss: `${leftSense}-${split.join} ${rightSense}` };
+    return { ...split, join, gloss: `${leftSense}-${join} ${rightSense}` };
   });
 }
 

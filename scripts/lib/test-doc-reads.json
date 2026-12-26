@@ -2607,7 +2607,7 @@
     "tracked": true
   },
   "scripts/lib/lexicon-review.test.ts": {
-    "hash": "a00bb72ea34b",
+    "hash": "051e35137a02",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -5593,7 +5593,7 @@
     "tracked": true
   },
   "src/compound-fill.test.ts": {
-    "hash": "0b89c871a97c",
+    "hash": "0d68b8b4f571",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -5797,7 +5797,7 @@
     "tracked": true
   },
   "src/english-helper/lexicon.test.ts": {
-    "hash": "c5a7e8ec2430",
+    "hash": "fafd3c2ec078",
     "reads": [
       "tsconfig.json"
     ],
@@ -6310,7 +6310,7 @@
     "tracked": true
   },
   "src/forms/hook-compound-trade.test.ts": {
-    "hash": "bf1e2355d55b",
+    "hash": "026867943a80",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6436,7 +6436,7 @@
     "tracked": true
   },
   "src/forms/retie-data.test.ts": {
-    "hash": "981c3d8da505",
+    "hash": "dee1a6dbacda",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -9882,7 +9882,7 @@
     "tracked": true
   },
   "src/lexicon-compounds.test.ts": {
-    "hash": "17453e4fdd47",
+    "hash": "23a76a08b079",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-published.csv",
@@ -9891,7 +9891,7 @@
     "tracked": true
   },
   "src/lexicon-place.test.ts": {
-    "hash": "439eae78e2bc",
+    "hash": "7da2fb976d35",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -11867,7 +11867,7 @@
     "tracked": true
   },
   "src/retie/lexicon.test.ts": {
-    "hash": "ef3ad118e4a6",
+    "hash": "a82116753479",
     "reads": [
       "tsconfig.json"
     ],

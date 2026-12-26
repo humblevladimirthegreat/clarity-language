@@ -40,7 +40,7 @@ describe("rowMatchesOnly", () => {
 
 describe("compoundPartDrift", () => {
   const compound = (left: string, right: string): CompoundRow =>
-    ({ emoji: "🛏️", stem: `${left}l${right}`, left, join: "l", right, concrete: "bedroom", abstract: "", mnemonic: "" }) as CompoundRow;
+    ({ emoji: "🛏️", stem: `${left}l${right}`, left, join: "concrete", right, concrete: "bedroom", abstract: "", mnemonic: "" }) as CompoundRow;
   const published = [
     { emoji: "🛏", root: "ubudu" },
     { emoji: "🏠", root: "ahaza" },

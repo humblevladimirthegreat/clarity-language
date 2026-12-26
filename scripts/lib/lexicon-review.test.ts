@@ -412,7 +412,7 @@ test("storedTag takes the one model tag across the stores, and refuses none or s
 });
 
 test("a compound member with no published row takes its closed-words English, markup stripped", () => {
-  const compound = (left: string, right: string) => ({ stem: `${left}l${right}`, left, join: "l" as const, right, concrete: "c", abstract: "", mnemonic: "m" });
+  const compound = (left: string, right: string) => ({ stem: `${left}l${right}`, left, join: "concrete" as const, right, concrete: "c", abstract: "", mnemonic: "m" });
   const withCompounds: LexiconData = {
     ...data,
     compounds: [compound("aba", "al"), compound("abe", "ye")],

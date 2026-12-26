@@ -26,7 +26,7 @@ const bySeed = (seed: string) => lexicon.published.find((row) => row.emoji === s
 const draft = (over: Partial<DraftRow>): DraftRow => ({
   english: "test-kind",
   left: "🍕",
-  join: "l",
+  join: "concrete",
   head: "🧲",
   abstract: "",
   mnemonic: "pizza specifying magnet is a test",
@@ -104,7 +104,7 @@ describe("draftCompounds", () => {
   });
 
   it("rejects -m on a left root with no abstract", () => {
-    const [result] = draftCompounds([draft({ left: "🌿", head: "🍕", join: "m" })], lexicon);
+    const [result] = draftCompounds([draft({ left: "🌿", head: "🍕", join: "abstract" })], lexicon);
     assert.ok(result!.errors.some((e) => e.includes("has none")));
   });
 

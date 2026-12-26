@@ -15,12 +15,14 @@ import {
   resolveCue,
   senseCoverage,
   type CoverageHit,
+  type DraftResult,
   type DraftRow,
   type Lexicon,
 } from "../src/compound-fill.js";
 import { parseCsv } from "../src/csv.js";
 import { defineCli } from "../src/define-cli.mjs";
-import { parseCompoundCsv, serializeCompoundCsv } from "../src/lexicon-compounds.js";
+import { PLAIN_ENDINGS } from "../src/forms/word-endings.js";
+import { isCompoundJoin, joinText, type CompoundJoin, parseCompoundCsv, serializeCompoundCsv } from "../src/lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../src/lexicon-search.js";
 import { ensureFrequencyFile, loadFrequencyRanks } from "../src/lexicon-place.js";
 import { dataPath } from "../src/repo-paths.js";
@@ -81,7 +83,8 @@ const cli = defineCli({
         "Checks each row of a draft CSV and prints the compounds it would make.\n" +
         "The draft CSV has the header\n" +
         "  english,left,join,head,abstract,mnemonic\n" +
-        "where `left` and `head` are seeds or English labels and `join` is l, m, n, or r.",
+        "where `left` and `head` are seeds or English labels and `join` is the left root's ending by its job:\n" +
+        `${PLAIN_ENDINGS.join(", ")}.`,
       flags: {
         write: { type: "boolean", help: "append the rows to data/lexicon-compounds.csv, only when no row has an error" },
         json,
@@ -147,7 +150,7 @@ function heads(cues: string[], lexicon: Lexicon, json: boolean): number {
       report.headed.length
         ? table(
             ["compound", "left", "join", "stem", "abstract"],
-            report.headed.map((c) => [c.concrete, label(c.left), c.join, c.stem, c.abstract || "—"]),
+            report.headed.map((c) => [c.concrete, label(c.left), joinText(c.join), c.stem, c.abstract || "—"]),
           )
         : "No compounds on this head yet.",
     );
@@ -264,6 +267,8 @@ function draft(path: string, write: boolean, lexicon: Lexicon, json: boolean): n
   }
   const drafts = rows.map((r) => Object.fromEntries(DRAFT_HEADERS.map((h) => [h, r[h] ?? ""])) as DraftRow);
   const results = draftCompounds(drafts, lexicon);
+  /** A draft with no mnemonic: how one opens, where its roots and its join are known. */
+  const opening = ({ leftRow, headRow, draft: { join } }: DraftResult): string => (leftRow && headRow && isCompoundJoin(join.trim()) ? `(${mnemonicPrefix(leftRow, join.trim() as CompoundJoin, headRow)} is …)` : "—");
   const bad = results.filter((r) => r.errors.length);
 
   if (json) {
@@ -279,8 +284,7 @@ function draft(path: string, write: boolean, lexicon: Lexicon, json: boolean): n
           r.headRow ? describeRow(r.headRow) : r.draft.head,
           r.compound?.stem ?? "—",
           r.draft.abstract || "—",
-          r.draft.mnemonic ||
-            (r.leftRow && r.headRow ? `(${mnemonicPrefix(r.leftRow, r.draft.join.replace(/^-/, ""), r.headRow)} is …)` : "—"),
+          r.draft.mnemonic || opening(r),
           [...r.errors.map((e) => `**${e}**`), ...r.warnings].join("; ") || "—",
         ]),
       ),

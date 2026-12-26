@@ -133,8 +133,8 @@ export function compoundLetters(row: Pick<CompoundRow, "left" | "join" | "right"
   const left = published.get(row.left);
   if (!left) return undefined;
   const lines: LetterLine[] = [{ letters: row.left, text: `left piece: *${left.concrete}*` }];
-  if (row.join === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)) lines.push({ letters: shown(ENDING.concrete), text: "join: the left piece in its everyday sense" });
-  else if (row.join === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract)) lines.push({ letters: shown(ENDING.abstract), text: left.abstract ? `join: the left piece in its abstract sense, *${left.abstract}*` : "join: the left piece in its abstract sense" });
+  if (row.join === ENDING.concrete) lines.push({ letters: shown(ENDING.concrete), text: "join: the left piece in its everyday sense" });
+  else if (row.join === ENDING.abstract) lines.push({ letters: shown(ENDING.abstract), text: left.abstract ? `join: the left piece in its abstract sense, *${left.abstract}*` : "join: the left piece in its abstract sense" });
   else if (row.join) return undefined;
   const right = published.get(row.right);
   if (right) return [...lines, { letters: row.right, text: `kind of thing: *${right.concrete}*` }];

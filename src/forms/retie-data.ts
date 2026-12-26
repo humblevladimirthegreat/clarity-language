@@ -16,6 +16,7 @@
 import { camelKind } from "../../scripts/grammar-sets.ts";
 import { escapeCsvField, parseCsvLine } from "../csv.js";
 import { overlayPrefix } from "../parse/classify.js";
+import { memberJob, memberSpelling } from "./set-jobs.js";
 import { respellWords, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine } from "./retie.js";
 
 /** The data files this module respells, by their name under `data/`. */
@@ -34,6 +35,9 @@ export type DataRetieResult = { text: string; changes: DataRetieChange[]; lines:
 
 /** The set whose members a compound row's `right` names when it is a hook (`owurolul`: `owuro` + `l` + `ul`). */
 const HOOK_SET = "parser.HOOK_EXTRA_NOUN";
+
+/** The set whose member a compound row's `join` names, by its job. */
+const ENDING_SET = "parser.WORD_ENDING_CONSTRUCTIONS";
 
 type RowRespell = (row: Record<string, string>, lines: Omit<DataRetieLine, "line">[]) => Record<string, string>;
 
@@ -110,7 +114,11 @@ export function respellOverlaysCsv(text: string, ctx: FormsRetieContext): DataRe
  * (a dictionary compound, read as one root) is left whole, so that it still spells the stem the pages write.
  */
 export function respellCompoundsCsv(text: string, ctx: FormsRetieContext): DataRetieResult {
-  const endings = ctx.inventory.slots.ending;
+  const joinAs = (join: string): string => {
+    if (join === "") return "";
+    const ending = memberSpelling(ENDING_SET, memberJob(ENDING_SET, join), ctx.source.inventory);
+    return ctx.inventory.slots.ending?.get(ending) ?? ending;
+  };
   const hookMove = (right: string): string => {
     const ref = (ctx.movedBySpelling.get(right) ?? []).find((member) => member.startsWith(`${HOOK_SET}.`));
     return ref === undefined ? right : ctx.moved.get(ref)!.to;
@@ -118,11 +126,10 @@ export function respellCompoundsCsv(text: string, ctx: FormsRetieContext): DataR
   return respellCsv(text, "lexicon-compounds.csv", ["stem", "left", "join", "right"], (row, lines) => {
     const stem = respellCell(row["stem"]!, ctx, lines);
     if (stem === row["stem"]) return row;
-    const join = endings?.get(row["join"]!) ?? row["join"]!;
-    const right = join === "" ? row["right"]! : hookMove(row["right"]!);
-    const parts = `${row["left"]}${join}${right}`;
+    const right = row["join"] === "" ? row["right"]! : hookMove(row["right"]!);
+    const parts = `${row["left"]}${joinAs(row["join"]!)}${right}`;
     if (parts !== stem) lines.push({ level: "warning", text: row["stem"]!, detail: `the respeller spells the stem ${stem}, its parts under the map ${parts}` });
-    return { ...row, stem, join, right };
+    return { ...row, stem, right };
   });
 }
 

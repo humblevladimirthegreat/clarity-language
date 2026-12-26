@@ -54,9 +54,9 @@ const FROM = memberText("parser.HOOK_EXTRA_NOUN", "from");
 
 const COMPOUNDS = [
   "stem,left,join,right,concrete,abstract,mnemonic,core",
-  "erulalogoba,erula,l,ogoba,raincoat,,rain specifying coat is weather-shell clothing,compounds.md#beginner-practice",
+  "erulalogoba,erula,concrete,ogoba,raincoat,,rain specifying coat is weather-shell clothing,compounds.md#beginner-practice",
   "ebaheha,ebahe,,ha,bedroom,sanctum,bed + ha (a place that holds it) is the sleeping room; sanctum is a guarded inner place,",
-  `«owurolul»,owuro,${CONCRETE},${FROM},leave,,walk cited -l plus from is leave,`,
+  `«owurolul»,owuro,concrete,${FROM},leave,,walk cited -l plus from is leave,`,
   "",
 ].map(before).join("\n");
 
@@ -111,14 +111,14 @@ describe("respellCompoundsCsv", () => {
   const fields = (line: string) => line.split(",");
 
   it("leaves a dictionary compound and a tail-suffix row whole: the respeller reads their stems as one root", () => {
-    assert.equal(lines[1], "erulalogoba,erula,l,ogoba,raincoat,,rain specifying coat is weather-shell clothing,compounds.md#beginner-practice");
+    assert.equal(lines[1], "erulalogoba,erula,concrete,ogoba,raincoat,,rain specifying coat is weather-shell clothing,compounds.md#beginner-practice");
     assert.equal(lines[2], COMPOUNDS.split("\n")[2]);
   });
 
   it("respells a hook compound by its parts: the stem by the respeller, the cited ending through the ending map", () => {
     const [stem, left, join, right, ...rest] = fields(lines[3]!);
     assert.equal(stem, respellWords(written("owurolul"), CTX));
-    assert.deepEqual([left, join, right, rest.join(",")], ["owuro", NAMED, FROM, "leave,,walk cited -l plus from is leave,"]);
+    assert.deepEqual([left, join, right, rest.join(",")], ["owuro", "concrete", FROM, "leave,,walk cited -l plus from is leave,"]);
   });
 
   it("respells a hook compound's hook through the hook set's moves", () => {
@@ -128,7 +128,7 @@ describe("respellCompoundsCsv", () => {
     };
     const out = respellCompoundsCsv(COMPOUNDS, formsRetieContext(hooks, new Set()));
     const [, left, join, right] = fields(out.text.split("\n")[3]!);
-    assert.deepEqual([left, join, right], ["owuro", NAMED, "uz"]);
+    assert.deepEqual([left, join, right], ["owuro", "concrete", "uz"]);
   });
 
   it("dispatches by file name", () => {
