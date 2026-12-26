@@ -382,13 +382,14 @@ export const WARNINGS = [
     applies: (path) => /^src\/(?:interpret|truth-check)\/.*(?<!\.test)\.ts$/.test(path),
     text:
       "interpret-tests: before the cluster's first scoped verify, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts " +
-      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts` (about 15 s) and the test file beside each other file you changed; before " +
-      "each commit, `npm run -s lint:inventory-sides` (about 10 s); and once before the full `verify`, `npm run claims -- --solver` (about 2 minutes). A new translation-table row also raises " +
+      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts` (about 15 s) and the test file beside each other file you changed; and before " +
+      "each commit, `npm run -s lint:inventory-sides` (about 10 s). A new translation-table row also raises " +
       "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` may import one call of the solver (in `ask.ts`) and no more. " +
       "Run `npm run truth-check -- --rows ID…` in a call of its own, since its four processes hold about 4 GB, and never pass it `--full`: that is another story's job. " +
-      "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait " +
-      "for the baseline or a check, since it takes no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground. In a phase after " +
-      "the story's first, add `--base HEAD` and start it before the cluster's commit: the diff against the fork from main is the landing's.",
+      "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` and `npm run claims -- --solver > " +
+      "tmp/scratch/claims.txt 2>&1`, each in its own call with `run_in_background`, and go on with the tests, records and commit: neither takes a " +
+      "heavy slot. Read the claims before the full `verify`, and collect the sweep with `npm run sweep -- --wait` before the phase ends. In a phase after " +
+      "the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit: the diff against the fork from main is the landing's.",
   },
   {
     id: "law-exceptions",

@@ -315,7 +315,6 @@ describe("procedure-at-edit", () => {
     assert.ok(!warning.applies("src/realize/realize.ts"));
     assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts`/);
     assert.match(warning.text, /before each commit, `npm run -s lint:inventory-sides`/);
-    assert.match(warning.text, /once before the full `verify`, `npm run claims -- --solver`/);
     assert.match(warning.text, /`npm run truth-check -- --rows ID…` in a call of its own/);
     assert.match(warning.text, /never pass it `--full`/);
     const key = "warning:interpret-tests";
@@ -330,11 +329,11 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run sweep -- --wait`/);
   });
 
-  it("warns at the first interpreter edit, before any sweep, to run its diff in the background, against HEAD after the first phase", () => {
+  it("warns at the first interpreter edit, before any sweep, to run its diff and the claims side by side in the background, the diff against HEAD after the first phase", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "interpret-tests");
-    assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` with `run_in_background`, beside a wait for the baseline or a check/);
-    assert.match(warning.text, /collect it with `npm run sweep -- --wait`/);
-    assert.match(warning.text, /In a phase after the story's first, add `--base HEAD` and start it before the cluster's commit/);
+    assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` and `npm run claims -- --solver > tmp\/scratch\/claims\.txt 2>&1`, each in its own call with `run_in_background`/);
+    assert.match(warning.text, /Read the claims before the full `verify`, and collect the sweep with `npm run sweep -- --wait`/);
+    assert.match(warning.text, /In a phase after the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit/);
     const sweep = WARNINGS.find((rule: { id: string }) => rule.id === "sweep");
     assert.match(sweep.text, /from a file, and never cut it with `tail`/);
     assert.doesNotMatch(sweep.text, /run_in_background/);
