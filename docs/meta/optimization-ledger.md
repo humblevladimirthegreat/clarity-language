@@ -16113,3 +16113,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm run (?:-s )?solver-laws -- --jobs/` or `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/` or `phase-owner: bash /claims -- --solver/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-237 Record four tests at once in full-check's read-records
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `20a7e924b`, `tips-from_full-check-command.md` #3 (sketch 3)
+- **Cause:** in `full-check-command` P2 (call 7) the `read-records` check took 52 of the command's 103 minutes, about 49 for 853 test files and 3 for 30 build jobs, since `record` passed no `--jobs` and both recorders default to 3; the machine has 12 cores, its mean load was about 5 to 10, and its least free memory 7.3 GB with another story under way (medium confidence)
+- **Change:** `scripts/lib/full-check-records.ts` (`record` passes `--jobs 4` to both recorders, whose own default stays 3), `scripts/full-check.ts` (the check's `runs` text), `scripts/lib/full-check-records.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 12 critical-path minutes per run of the whole `npm run full-check`
+- **Watch:** runs of `npm run full-check` that reach `read-records`: whether the check takes about 40 minutes in place of 52, and the least free memory while it runs
+- **Harm:** a recorder that runs out of memory or is stopped, so that the check is `not run`; tests that fail while recorded only because four run at once; or another story's checks held up beside it
+- **Probe:** `bash /npm run (?:-s )?full-check(?! -- --(?:blame|save-passes|help))/`
+- **Status:** trial
+- **Runs:**
