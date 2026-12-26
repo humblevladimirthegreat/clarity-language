@@ -361,6 +361,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### solver-change-asks-every-question
+
+- **Cause:** any change to the solver makes `truth-check` and `solver-laws` ask every question again, since each kept answer's key holds a hash of the solver's code (`solverKey`); in `event-roots-walking-walks` the new row touched only sentences with an event root on `/ɡ/`, yet `solver-laws` took 5.8 minutes (call 70) and `truth-check` about 20 (calls 71 to 73), both at 9 jobs, with the owner waiting (high confidence on the cause)
+- **Estimate:** about 14 to 15 critical-path minutes per run that changes the solver, 2 retros, about 29 critical-path minutes in total (solver-laws 14, which running the full checks once a story would save too, event-roots-walking-walks 15)
+- **Fix size:** medium, `solverKey` in `scripts/lib/truth-check-run.ts`, `scripts/truth-check.ts` and `scripts/solver-laws.ts`: key each kept answer by the program the solver builds for the question, the code that reads the solver's models, and the `clingo-wasm` version; over 1,500 page examples in one process building took 2.8 ms each, against about 19 ms of process time a question in the full truth check, so allow 30% for the build; a key that misses an input would keep a wrong answer, so one full run with `--no-cache` has to match a kept run after a solver change before anyone relies on it (low confidence on the saving)
+- **Source:** `tips-from_solver-laws.md`, `tips-from_event-roots-walking-walks.md`
+- **Notified:** 2026-12-25, about 29 critical-path minutes
+- **Status:** open
+
 ## Entries
 
 <!--
