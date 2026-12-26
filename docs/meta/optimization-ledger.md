@@ -15964,7 +15964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `claims -- --solver`: whether it and `sweep -- --diff` run in the background in calls of their own while other work goes on, and whether the claims are read before the full `verify`
 - **Harm:** an engine edit made after the two started, so that they judge a stale tree or run again, or a phase that ends with either result unread
 - **Probe:** `phase-owner: bash /claims -- --solver/`
-- **Status:** trial
+- **Status:** superseded by OPT-236
 - **Runs:**
   - solver-noun-endings 2026-12-26: helped, the sweep (4.6 min) and the claims (3.3 min) each ran in a background call of its own (calls 24 and 25) beside the tests and the laws; both were read at call 32, before the full `verify`, and only a comment of the engine changed after they started
 
@@ -15978,7 +15978,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run the full `solver-laws` or the full `truth-check`: whether they start them in the background after the tests pass, do the records meanwhile, and read both results before the full `verify`
 - **Harm:** an engine edit made after the two started, so that they run again; a full run in a story that did not need one; a new break or difference left unread; or a run the memory guard stops
 - **Probe:** `phase-owner: bash /npm run (?:-s )?solver-laws -- --jobs/` or `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/`
-- **Status:** trial
+- **Status:** superseded by OPT-236
 - **Runs:**
 
 ### OPT-235 Put the row check in front of a full verify too
@@ -15991,5 +15991,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit a file under `src/grammar/`: whether `grammar-rows -- --check --render` runs, joined with `&&`, before the next verify, scoped or full, and whether a full `verify` still fails on a stale stamp
 - **Harm:** an owner that runs a full `verify` where a scoped one would do because the warning names it, or a unit worktree that checks with `--render`
 - **Probe:** `phase-owner: edit src/grammar/**/*.ts` or `phase-owner: bash /src\/grammar\/[\s\S]*\.write\(/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-236 Warn at the first solver test run to run the long checks side by side
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `d76fefe05`, `tips-from_solver-every-order.md` #4 (sketch 4)
+- **Cause:** refines OPT-233 and OPT-234, which it replaces: in `solver-every-order` P1 the full laws (call 51, 5.1 minutes), the truth check (call 52, 2.7) and the word test, sweep and claims (call 53, one chain, 5.9) ran one after another in the foreground, with nothing beside them; the `interpret-tests` warning said to run them in the background, but came at the first engine edit (call 39), 12 calls before the laws, as one of seven warnings in one message (high confidence on the times, medium on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the sentences on the sweep, the claims, the laws and the truth check move from the `interpret-tests` warning to a `solver-long-checks` warning, once per context, on an `npm test` of files under `src/interpret/`, `src/solver-laws/` or `src/truth-check/`; it names the word test too), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 5 critical-path minutes per run that changes the solver
+- **Watch:** phase owners that run the full `solver-laws`, the full `truth-check` or `claims -- --solver`: whether these and `sweep -- --diff` run in the background beside each other and other work, and whether all are read before the full `verify`; a run that still takes them one after another is the case for one script that starts all five
+- **Harm:** an engine edit made after they started, so that they judge a stale tree or run again; a full run in a story that did not need one; a result left unread; a run the memory guard stops; or an owner that starts them with no `npm test` of the solver's files before, and so never gets the warning
+- **Probe:** `phase-owner: bash /npm run (?:-s )?solver-laws -- --jobs/` or `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/` or `phase-owner: bash /claims -- --solver/`
 - **Status:** trial
 - **Runs:**
