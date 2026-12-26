@@ -3075,7 +3075,7 @@
     "tracked": true
   },
   "scripts/lib/plan-record-file.test.ts": {
-    "hash": "d41f56d3c298",
+    "hash": "6e316f45b5c7",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -11236,7 +11236,7 @@
     "tracked": true
   },
   "src/plan/resume-world.test.ts": {
-    "hash": "f50acb400358",
+    "hash": "b27d28c52270",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

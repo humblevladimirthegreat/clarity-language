@@ -168,8 +168,10 @@ describe("a lock that changes hands while it is read", () => {
  */
 const PROGRAM = `
 import { openRecord } from ${JSON.stringify(MODULE)};
+// Milliseconds of the one clock that all processes share: a wall clock is set as each starts, and they drift apart.
+const now = () => Number(process.hrtime.bigint()) / 1e6;
 const open = (path, from) => {
-  while (performance.timeOrigin + performance.now() < from);
+  while (now() < from);
   try {
     return openRecord(path);
   } catch (error) {
@@ -189,7 +191,7 @@ const DO = {
   },
   turns: ({ path, from, to }) => {
     const had = [];
-    while (performance.timeOrigin + performance.now() < to) {
+    while (now() < to) {
       const mine = open(path, from);
       if (typeof mine === "string") continue;
       had.push([String(process.hrtime.bigint()), String(process.hrtime.bigint())]);
@@ -222,7 +224,7 @@ describe("a record that two programs want", () => {
     program.send(ask);
     return ((await answer) as [T])[0];
   };
-  const now = (): number => performance.timeOrigin + performance.now();
+  const now = (): number => Number(process.hrtime.bigint()) / 1e6;
 
   it("goes to one of two that find the same dead lock at once, every time", async () => {
     const path = recordOf(textOf(START));

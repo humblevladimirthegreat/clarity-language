@@ -1,5 +1,5 @@
 /**
- * A run that waits, asks, loses a call or dies, on the wizard's world (docs/meta/plan-executor.md#stops). A later program
+ * A run that waits, asks, loses a call or dies, on the wizard's world (docs/meta/plan-executor.md#driver). A later program
  * is a new host and a new conversation over the same world, with nothing of the run but its lines.
  */
 import assert from "node:assert/strict";
