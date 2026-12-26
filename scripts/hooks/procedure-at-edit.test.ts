@@ -331,11 +331,26 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run sweep -- --wait`/);
   });
 
-  it("warns at the first interpreter edit, before any sweep, to run its diff and the claims side by side in the background, the diff against HEAD after the first phase", () => {
-    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "interpret-tests");
+  it("warns once at the first test run on the solver's files, before any long check, to run the long checks side by side in the background", () => {
+    const key = "warning:solver-long-checks";
+    const due = (command: string, delivered = new Set<string>()): boolean =>
+      warningsFor({ root: repoRoot, edits: [], runs: runNames(command) }, delivered, command).keys.includes(key);
+    for (const command of [
+      "npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts src/interpret/solve-fns.test.ts",
+      "cd /x && timeout 90 npm test -- src/solver-laws/laws.test.ts > tmp/scratch/t.log 2>&1",
+      "npm test -- --test-timeout=20000 src/truth-check/pairs.test.ts",
+    ]) {
+      assert.ok(due(command), command);
+      assert.ok(!due(command, new Set([key])), command);
+    }
+    for (const command of ["npm test -- src/parse/index.test.ts", "npm run solver-laws -- --jobs 9", "grep -n 'npm test -- src/interpret/' docs/meta/solver.md"])
+      assert.ok(!due(command), command);
+    assert.ok(!warningsFor({ root: repoRoot, edits: ["src/interpret/translate.ts"], runs: [] }, new Set()).keys.includes(key));
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "solver-long-checks");
     assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` and `npm run claims -- --solver > tmp\/scratch\/claims\.txt 2>&1`, each in its own call with `run_in_background`/);
     assert.match(warning.text, /start both once the tests pass, in one background call \(`npm run solver-laws -- --jobs 9 > tmp\/scratch\/laws\.txt 2>&1; npm run truth-check > tmp\/scratch\/truth\.txt 2>&1`\)/);
-    assert.match(warning.text, /Read the claims, the laws and the truth check before the full `verify`, and collect the sweep with `npm run sweep -- --wait`/);
+    assert.match(warning.text, /`npm run word-test > tmp\/scratch\/word-test\.txt 2>&1`\) goes after the claims in their call/);
+    assert.match(warning.text, /Read the claims, the word test, the laws and the truth check before the full `verify`, and collect the sweep with `npm run sweep -- --wait`/);
     assert.match(warning.text, /In a phase after the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit/);
     const sweep = WARNINGS.find((rule: { id: string }) => rule.id === "sweep");
     assert.match(sweep.text, /from a file, and never cut it with `tail`/);
