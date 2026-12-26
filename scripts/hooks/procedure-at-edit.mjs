@@ -388,7 +388,9 @@ export const WARNINGS = [
       "Run `npm run truth-check -- --rows ID…` in a call of its own, since its four processes hold about 4 GB, and never pass it `--full`: that is another story's job. " +
       "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` and `npm run claims -- --solver > " +
       "tmp/scratch/claims.txt 2>&1`, each in its own call with `run_in_background`, and go on with the tests, records and commit: neither takes a " +
-      "heavy slot. Read the claims before the full `verify`, and collect the sweep with `npm run sweep -- --wait` before the phase ends. In a phase after " +
+      "heavy slot. When the story runs the full laws or the full truth check, start both once the tests pass, in one background call " +
+      "(`npm run solver-laws -- --jobs 9 > tmp/scratch/laws.txt 2>&1; npm run truth-check > tmp/scratch/truth.txt 2>&1`), and write the records " +
+      "meanwhile. Read the claims, the laws and the truth check before the full `verify`, and collect the sweep with `npm run sweep -- --wait` before the phase ends. In a phase after " +
       "the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit: the diff against the fork from main is the landing's.",
   },
   {

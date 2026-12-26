@@ -332,7 +332,8 @@ describe("procedure-at-edit", () => {
   it("warns at the first interpreter edit, before any sweep, to run its diff and the claims side by side in the background, the diff against HEAD after the first phase", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "interpret-tests");
     assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` and `npm run claims -- --solver > tmp\/scratch\/claims\.txt 2>&1`, each in its own call with `run_in_background`/);
-    assert.match(warning.text, /Read the claims before the full `verify`, and collect the sweep with `npm run sweep -- --wait`/);
+    assert.match(warning.text, /start both once the tests pass, in one background call \(`npm run solver-laws -- --jobs 9 > tmp\/scratch\/laws\.txt 2>&1; npm run truth-check > tmp\/scratch\/truth\.txt 2>&1`\)/);
+    assert.match(warning.text, /Read the claims, the laws and the truth check before the full `verify`, and collect the sweep with `npm run sweep -- --wait`/);
     assert.match(warning.text, /In a phase after the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit/);
     const sweep = WARNINGS.find((rule: { id: string }) => rule.id === "sweep");
     assert.match(sweep.text, /from a file, and never cut it with `tail`/);
