@@ -113,6 +113,11 @@ describe("the closed-form retie of a trade committed to the tree", () => {
     assert.equal(text, row(id, `${traded("zalazul")} ${host} ${traded("vudurun")}.`));
     assert.deepEqual(lines.map(({ level, text: word }) => [level, word]), [["review", host]]);
     assert.match(lines[0]!.detail, /^a reject witness of word\.xFamily\.holder/);
+    // Its shape's new spelling is a root with a cluster, so it stays as it is.
+    const order = written("zolamalrawal");
+    const kept = respellSourceForms(row("numeric.rootFirst", order), "src/grammar/x.ts", ctx);
+    assert.equal(kept.text, row("numeric.rootFirst", order));
+    assert.match(kept.lines[0]!.detail, /^a reject witness of numeric\.rootFirst/);
   });
 
   it("spells a resume on the stem of the word before it, and an old word's ending where the traded grammar reads another", () => {

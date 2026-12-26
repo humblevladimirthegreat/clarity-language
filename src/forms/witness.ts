@@ -66,10 +66,11 @@ function byShape(word: string, old: MorphWord | undefined, row: WordShapeRow, ct
   return undefined;
 }
 
-/** A reject witness of the row `id` respelled: a wrong form by its shape, the row's own before another's, and any other word as `respellWords` does. */
+/** A reject witness of the row `id` respelled: a wrong form by its shape, the row's own before another's, and any other word as `respellWords` does. Each line names the row. */
 export function respellWitness(text: string, id: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
   const rows = [...shapeRows()].sort((a, b) => Number(b.id === id) - Number(a.id === id));
-  return respellWords(text, ctx, 0, changes, lines, (word, index) => {
+  const own: FormsRetieLine[] = [];
+  const respelled = respellWords(text, ctx, 0, changes, own, (word, index) => {
     const old = tryParseWord(word, ctx.source);
     const known = old?.family.kind === "content" && old.family.roots.every((root) => ctx.inventory.isRoot?.(root));
     if (!known) {
@@ -82,7 +83,9 @@ export function respellWitness(text: string, id: string, ctx: FormsRetieContext,
     }
     const next = old ? respellWordAlone(word, DEFAULT_INVENTORY, ctx.inventory) : word;
     if (readsAlike(old, word, next, ctx)) return undefined;
-    lines.push({ level: "review", index, text: word, detail: `a reject witness of ${id}: ${next === word ? "as written" : `respelled ${next}`}, it would no longer show its fault; left as written, respell it by hand` });
+    own.push({ level: "review", index, text: word, detail: `${next === word ? "as written" : `respelled ${next}`}, it would no longer show its fault; left as written, respell it by hand` });
     return word;
   });
+  lines.push(...own.map((line) => ({ ...line, detail: `a reject witness of ${id}: ${line.detail}` })));
+  return respelled;
 }
