@@ -20,6 +20,7 @@ import { tryParseWord } from "../parse/try-parse.js";
 import { followProse } from "../retie/follow.js";
 import { decodeHtmlCode, encodeValue, SOURCE_IDENTIFIERS } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
+import { elidedTail, respellTail } from "./elided.js";
 import { tagParts } from "./form-tag.js";
 import { fragmentLetters, hasNativeLetters, isBareRoot, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
 import { mapInventory, type FormsMap } from "./map.js";
@@ -121,18 +122,37 @@ function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext
  * Each word of `text` respelled under the context's inventory as the drill's text is (`respellTextWord`: a resume, a
  * holder compound and a lateral with the word they are built on). A word that parses as no word is kept as written, and
  * so is one whose parts cannot be placed; each gets a review line when `lines` is given, the first only when it holds a
- * moved spelling and the tree does not read it either ({@link unreadLine}).
+ * moved spelling and the tree does not read it either ({@link unreadLine}). An elided word (`…thal`) is respelled as the
+ * words it ends (`respellTail`), and a capital a word starts with (`Zazozon`) is kept. `own` spells a word by a rule of
+ * the caller's instead, or gives undefined for one these rules spell.
  */
-export function respellWords(text: string, ctx: FormsRetieContext, at = 0, changes: FormsRetieChange[] = [], lines?: FormsRetieLine[]): string {
+export function respellWords(text: string, ctx: FormsRetieContext, at = 0, changes: FormsRetieChange[] = [], lines?: FormsRetieLine[], own?: (word: string, index: number) => string | undefined): string {
   let out = "";
   let from = 0;
+  const put = (start: number, before: string, after: string): void => {
+    if (after === before) return;
+    changes.push({ from: before, to: after, index: at + start });
+    out += text.slice(from, start) + after;
+    from = start + before.length;
+  };
   const latest = new Map<string, string>(); // each stem as the trade spells it, for a resume (`respellTextWord`)
   for (const { word, start } of textWords(text, undefined, ctx.source.inventory).map((one) => quotedWord(one, ctx))) {
     // A learner-name slot (`zSELFn`) is read and spelled as the name that fills it, then given back.
     const slot = text.slice(start, start + word.length);
+    const given = own?.(word, at + start);
+    if (given !== undefined) {
+      put(start, slot, given);
+      continue;
+    }
     const filled = hasSelfSlot(slot) ? fillSelf(slot) : undefined;
     const parsed = tryParseWord(filled ?? word, ctx.source);
     if (!parsed) {
+      const tail = elidedTail(word);
+      const respelled = tail === undefined ? undefined : respellTail(tail, ctx.inventory);
+      if (respelled !== undefined) {
+        put(start + word.length - tail!.length, tail!, respelled);
+        continue;
+      }
       const detail = lines && unreadLine(word, ctx);
       if (detail) lines.push({ level: "review", index: at + start, text: word, detail });
       continue;
@@ -150,10 +170,8 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
       const back = unfillSelfChange(slot, filled, next);
       invariant(back !== null, () => `a respelled name slot keeps its slot: ${slot} (${next})`);
       next = back;
-    }
-    changes.push({ from: text.slice(start, start + word.length), to: next, index: at + start });
-    out += text.slice(from, start) + next;
-    from = start + word.length;
+    } else if (/^[A-Z]/.test(slot)) next = capitalized(next);
+    put(start, slot, next);
   }
   return out + text.slice(from);
 }
@@ -241,6 +259,24 @@ function isCommandText(text: string, ctx: FormsRetieContext): boolean {
   });
 }
 
+/**
+ * A text of several words with each capital a word starts with lowered (`Zazozon vowurol.`, whose capital reads as its
+ * lowercase letter, phonology.md#phonology), when the old grammar reads every word so and one of them is no English
+ * word; any other text as it is, such as a name in English (`Azozon walks`).
+ */
+export function uncapitalized(text: string, ctx: FormsRetieContext): string {
+  if (!/(?<![A-Za-z])[A-Z][a-z]/.test(text)) return text;
+  const lowered = text.replace(/(?<![A-Za-z])[A-Z](?=[a-z])/g, (letter) => letter.toLowerCase());
+  const words = lowered.match(/[A-Za-z']+/g) ?? [];
+  if (words.length < 2 || words.some((word) => tryParseWord(word, ctx.source) === undefined)) return text;
+  return words.some((word) => !ctx.english.has(word)) ? lowered : text;
+}
+
+/** Whether a line is a formula of a word's parts (`owurol + ul → owurolul`): words the old grammar reads, joined by `+`, with an arrow to the word they make. */
+function isFormula(text: string, ctx: FormsRetieContext): boolean {
+  return /\s→\s/.test(text) && text.trim().split(/\s+[+→]\s+/).every((word) => /^[a-z]+$/.test(word) && tryParseWord(word, ctx.source) !== undefined);
+}
+
 /** Whether a one-word span is a number word cited alone (`ragel`, `zre'ebal`), which the body test, made for words with a role letter and roots, does not know. */
 function isLoneNumber(text: string, ctx: FormsRetieContext): boolean {
   const word = text.trim().replace(/[.?!]$/, "");
@@ -266,7 +302,7 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
   const line = (text: string, index: number): string => {
     if (!text.trim()) return text;
     const command = isCommandText(text, ctx);
-    if (!command && (REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(text))) || isLoneNumber(text, ctx))) return asAgeben(text, index);
+    if (!command && (REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(uncapitalized(text, ctx)))) || isLoneNumber(text, ctx) || isFormula(text, ctx))) return asAgeben(text, index);
     const probe: FormsRetieChange[] = [];
     respellWords(text, ctx, index, probe);
     const words = probe.filter((change) => !TOOL_WORDS.has(change.from));

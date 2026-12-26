@@ -333,6 +333,11 @@ export function mapInventory(map: FormsMap, tree: WordParser = DEFAULT_WORD_PARS
   return { name: `forms map ${map.rev}`, words, senses, ...(hosts && { hosts }), slots, isRoot: isTreeRoot, parsers: { from: source, to: tree } };
 }
 
+/** The stems of the sense forms that host a holder (a channel's, MAY's), each less its graded ending. */
+export function holderHostStems(inventory: FormInventory): Set<string> {
+  return new Set([...HOLDER_HOST_KINDS].flatMap((kind) => Object.values(inventory.sets[`overlay.${camelKind(kind)}`]!).map((form) => form.slice(0, -1))));
+}
+
 /**
  * What a holder compound's host reads (`Inventory.hosts`) when a map moves an ending: the host is a sense form with its
  * own graded ending in the middle of the word (`thebalazozon`), where no ending slot reads it. The hosts are the
@@ -342,8 +347,7 @@ function hostMoves(map: FormsMap, senses: ReadonlyMap<string, string>, from: For
   const moved = map.sets.find(({ set }) => set === "parser.WORD_ENDING_CONSTRUCTIONS")?.moved.filter((ending) => endsOn(ending.from, SENSE_FORM_ENDINGS, from)) ?? []; // fallback: a map that moves no ending
   if (moved.length === 0) return undefined;
   const stance = memberText("form.roleLetter", ROLE.stance);
-  const stems = new Set([...HOLDER_HOST_KINDS].flatMap((kind) => Object.values(from.sets[`overlay.${camelKind(kind)}`]!).map((form) => form.slice(0, -1))));
-  const hosts = new Map([...stems].flatMap((stem) => moved.map((ending) => [stance + stem + ending.from, stem + ending.to] as const)));
+  const hosts = new Map([...holderHostStems(from)].flatMap((stem) => moved.map((ending) => [stance + stem + ending.from, stem + ending.to] as const)));
   for (const [host, sense] of senses) hosts.set(host, sense);
   return hosts;
 }

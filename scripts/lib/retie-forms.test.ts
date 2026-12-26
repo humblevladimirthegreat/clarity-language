@@ -4,7 +4,8 @@ import { describe, it } from "node:test";
 import type { FormsMap } from "../../src/forms/map.js";
 import { onEnding } from "../../src/forms/word-endings.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
-import { FORMS_REGENERATE, headingIdMoves, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
+import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
+import { FORMS_REGENERATE, headingIdMoves, pageQuotes, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
 
 describe("retie-forms", () => {
   it("runs the set files, the job tables and the word parser first, and the row blocks that may stop on a stamp after everything else", () => {
@@ -67,6 +68,19 @@ describe("retie-forms", () => {
     assert.equal(text, pageWith(concrete));
     assert.deepEqual([changes, missed], [1, 0]);
     assert.equal(respellMorphNameLabels(page, { ...map, sets: [] }).text, page);
+  });
+
+  it("moves a quote with the page its cite names, whichever other file shares that page's name, and a link in it with the heading", () => {
+    const page = (word: string, said: string) => `# Page\n\n### Always (\`${word}\`)\n\nClosed ${said}, as [always](#always-${word}) says.\n`;
+    const pages = [
+      { file: `${GRAMMAR_DIR}/beginner/joins.md`, before: page("hal", "`-l`"), after: page("han", "`-n`").replace("(#always-han)", "(#always-hal)") },
+      { file: `${GRAMMAR_DIR}/cheat-sheets/joins.md`, before: "On a sheet, `-l`.", after: "On a sheet, `-n`." },
+      { file: `${REPO_ROOT}/docs/backlog/ideas/joins.md`, before: "In an idea, `-l`.", after: "In an idea, `-n`." },
+    ];
+    const quotes = pageQuotes(pages, headingIdMoves(pages.slice(0, 1)));
+    assert.equal(quotes("joins.md", "Closed `-l`, as [always](#always-hal) says"), "Closed `-n`, as [always](#always-han) says");
+    assert.equal(quotes("cheat-sheets/joins.md", "a sheet, `-l`"), "a sheet, `-n`");
+    assert.equal(quotes("joins.md", "In an idea, `-l`."), undefined);
   });
 
   it("moves the id of a heading that spells a moved form, never a pinned one, keyed by page", () => {
