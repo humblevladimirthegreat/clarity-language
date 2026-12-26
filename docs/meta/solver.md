@@ -110,7 +110,7 @@ A sentence two pairs build runs once. The world check of `src/truth-check/world.
 
 Which question is drawn stays the same for one solver and changes with it.
 
-**Never pass `--full` in a story that is not about running it.** The full run asks every question and checks the marks' numbers of cases. It takes most of an hour with the four processes, and it is the work of stories of its own. It finds what the shorter run mostly leaves out: a *yes* or a *no* where the right answer is *unknown*, and a claim made where a view or an imagined scene covers the second sentence.
+**Never pass `--full` in a story that is not about running it.** The full run asks every question and checks the marks' numbers of cases. It takes most of an hour with the four processes, and it is the work of stories of its own: [`npm run full-check`](full-check.md) is the command that runs it. It finds what the shorter run mostly leaves out: a *yes* or a *no* where the right answer is *unknown*, and a claim made where a view or an imagined scene covers the second sentence.
 
 **To ask less**, name what you are working on. While you write the rules of a few rows, `npm run truth-check -- --rows ID…` asks only the questions they are in, and no pairs. While you fix the answers after some pairs, `npm run truth-check -- --sentences FILE` asks only the pairs whose sentence the file lists, one a line, as the log spells them. Neither checks the marks.
 
@@ -141,7 +141,7 @@ The laws (`src/solver-laws/`, `npm run solver-laws`) say what holds of any answe
 - **A known break** (`KNOWN_BREAKS`) is a wrong answer not yet fixed, with the story that fixes it and two statements that show it. It is asked before the exceptions. Take its mark off with the fix.
 - **An entry of either list that covers nothing** fails the full run.
 
-`npm test` gives each law a wrong answer and asks a dozen cases of each. The full run is no build job: run `npm run solver-laws -- --jobs 9` in a story that changes the solver, which takes about six minutes. While you fix some breaks, `--sentences FILE` asks only the cases whose statements the file lists, and `--law LAW` only one law's; neither checks for idle entries. The answers are kept in `tmp/cache/solver-laws.json` as the truth check keeps its own.
+`npm test` gives each law a wrong answer and asks a dozen cases of each. The full run is no build job: run `npm run solver-laws -- --jobs 9` in a story that changes the solver, which takes about six minutes. [`npm run full-check`](full-check.md) runs it too. While you fix some breaks, `--sentences FILE` asks only the cases whose statements the file lists, and `--law LAW` only one law's; neither checks for idle entries. The answers are kept in `tmp/cache/solver-laws.json` as the truth check keeps its own.
 
 ## Dropped parts
 <a id="dropped-parts"></a>

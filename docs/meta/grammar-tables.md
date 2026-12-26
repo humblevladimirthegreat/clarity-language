@@ -268,7 +268,7 @@ The words come from the word lists and the form tables, never from a page (`src/
 
 - **`npm run claims`**, the build's `claims` job, tries every claim the parser answers. It reads no page. It keeps each claim's last pass in `tmp/cache/claims.json`, keyed by the claim, the kinds it tried and what the parser is built from, so a changed claim runs alone and a change to the parser runs every claim. When the dictionary, the roots the rows name and the word groups are also unchanged, a claim is passed over before its words are found.
 - **`npm run claims -- --solver`**, the build's `claims for the solver` job, tries every claim the solver answers: what `given` says is one turn, and the claim holds when the solver answers *yes* to `follows`. It keeps its passes the same way, in `tmp/cache/claims-solver.json`, and a changed dictionary row of a word a claim says runs that claim too. With no pass kept it takes about 2 minutes, so `npm run verify -- --changed` leaves it out, and `--since`, which `npm run land` runs, takes it in. A sentence that says two orders or two words mean the same takes two claims, one each way.
-- **`npm run claims -- --every-word`** tries every word of a sample of the claims and fails when two words of one kind get different answers. Nothing runs it on its own: run it after a change to the kinds.
+- **`npm run claims -- --every-word`** tries every word of a sample of the claims and fails when two words of one kind get different answers. Run it after a change to the kinds; otherwise only [`npm run full-check`](full-check.md) does.
 
 ## Tools
 <a id="tools"></a>

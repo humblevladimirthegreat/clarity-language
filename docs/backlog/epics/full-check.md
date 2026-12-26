@@ -13,11 +13,7 @@ Run every check that is too slow for a build, all together and now and then, and
 
 A finding here is a real fault: a wrong answer, a sentence with two trees, a printed sheet that breaks, a cache that skipped a check it should have run. That is what sets it apart from `hygiene.md`, whose findings block nothing.
 
-**A check belongs here** when all three hold:
-
-- it asks about the whole corpus or every combination, so its cost does not shrink with the change;
-- a smaller check of the same thing stays in the build, `npm test` or a story's own Definition of Done, unless nothing smaller would mean anything;
-- a fault found days later is still cheap to fix, since the check names the case that fails.
+What belongs here is in [full-check.md](../../meta/full-check.md#what-belongs), the command's page.
 
 **Not here:**
 
@@ -45,11 +41,7 @@ A finding here is a real fault: a wrong answer, a sentence with two trees, a pri
 | `round-trip-variants` | `npm run round-trip -- --variants --check` | the doc examples' round trip in `npm test` (from `full-check-variants`) |
 | `goal-slices`, `word-diff` | every goal and every reversed choice of the two test files | a few of each in `npm test` (from `full-check-tests`) |
 
-- **What it writes:** a line for each check with its verdict and its time, and every failure, one line each, in `tmp/logs/full-check.txt` and `tmp/logs/full-check.json`.
-- **Not run is not passed.** A check that crashed, or that gave up for lack of memory, says so and counts as neither.
-- **The passes** are a file in git, `scripts/lib/full-check-passes.json`: for each check, the commit of `main` it last passed on, and the date. Only a run on a tree whose code is that commit's writes it.
-- **Which merge broke it.** `npm run full-check -- --blame CHECK` takes the failing cases of the last run and tries them on the merges since that check's last pass, halving the range each time, in a worktree of its own. Only the failing cases run again, where the check has a way to name cases.
-- **Beside other work.** The solver's checks take no heavy-build slot, as today: one of them runs for most of an hour, and holding the slot would stop every other story's verify. Each check first waits for the free memory a heavy run needs.
+What it writes, the passes, `--blame`, and how to add or move a check are in [full-check.md](../../meta/full-check.md).
 
 ## What moves here
 <a id="moves"></a>
