@@ -15798,14 +15798,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
 - **Tier:** unattended
-- **Applied:** 2026-12-24, `8e08c94d3`, `tips-from_knowledge-realizer-follow-ups-2026-12-24.md` #1
+- **Applied:** 2026-12-26, `e63c550b5`, `tips-from_knowledge-realizer-follow-ups-2026-12-24.md` #1
 - **Cause:** in `knowledge-realizer-follow-ups-2026-12-24` P1 the owner timed the solver calls of `slice.test.ts` (call 52): the six `follows` calls alone took 11.0 s against a budget of 5 s; it still read the solver and rewrote the test to merge only the `clashes` calls (calls 53 and 54), then put it back and added its row in `scripts/lib/test-cost-allow.tsv` (call 55)
-- **Change:** none yet; the sketch adds a sentence to `docs/meta/testing.md` (*The check*), or to the line `test-times -- --alone` prints (`aloneVerdict` in `scripts/lib/test-cost.ts`), which the retro recommends if the cause comes back: before you change a slow test, time its parts, and tune it only when the parts you can remove bring it within the budget; otherwise add its row
+- **Change:** `scripts/lib/test-cost.ts` (`aloneVerdict`): for a file over its budget, the line `test-times -- --alone` prints says to time its parts, to make it faster only when the parts you can remove bring it within the budget, and otherwise to add its row
 - **Expected:** about 100k weighted tokens and 1.5 minutes per run that tunes a test file which cannot reach its budget
 - **Watch:** phase owners that time a slow test file alone: whether they tune it though its own timings show it cannot reach the budget, or add its row at once
 - **Harm:** a row added for a test file whose removable parts would have brought it within the budget
 - **Probe:** `phase-owner: bash /test-times .*--alone/`
-- **Status:** deferred: a later retro finds another owner that tuned a test file whose own timings showed it could not reach the budget
+- **Status:** trial
 - **Runs:**
   - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - prose-claims-trial 2026-12-24: not exercised, probe matched nothing
