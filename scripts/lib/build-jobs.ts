@@ -214,8 +214,8 @@ const TABLE: readonly BuildJob[] = [
   // .venv/bin/python packages the decks and runs the Anki import check: its scripts and the anki and genanki pins.
   {
     label: "flashcards",
-    command: "npm",
-    args: ["run", "-s", "flashcards"],
+    ...tsx("scripts/flashcards.ts"),
+    seeds: true,
     cache: cached("scripts/flashcards.ts", {
       outputs: ["tmp/out/flashcards/"],
       spawns: { ".venv/bin/python": ["scripts/flashcards-package.py", "scripts/flashcards-check.py", "requirements.txt", "requirements-publish.txt"] },

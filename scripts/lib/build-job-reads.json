@@ -24503,9 +24503,8 @@
   },
   "flashcards": {
     "hash": "d1657d6a070b",
-    "command": "npm run -s flashcards",
+    "command": "tsx --import=./scripts/lib/lookahead-seed.ts scripts/flashcards.ts",
     "reads": [
-      ".npmrc",
       ".venv/bin/python",
       "data/claritish-keywords.csv",
       "data/closed-words.csv",
@@ -24519,6 +24518,7 @@
       "docs/grammar/advanced/hooked-joins.md",
       "docs/grammar/advanced/initials.md",
       "docs/grammar/advanced/join-limits.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/nested-dependents.md",
       "docs/grammar/advanced/numeric-derivation.md",
       "docs/grammar/advanced/open-ranges.md",
@@ -24530,7 +24530,6 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner/already-still-yet.md",
       "docs/grammar/beginner/can-and-cant.md",
@@ -24651,10 +24650,13 @@
       "docs/grammar/intermediate/word-reach.md",
       "docs/grammar/introduction.md",
       "package.json",
+      "scripts/lib/lookahead-seed.ts",
+      "scripts/lib/write-atomic.ts",
       "src/define-cli.mts",
       "src/generated/word-parser.ts",
       "src/generated/word-parser.tsx",
       "src/package.json",
+      "src/parse/lookahead-cache.ts",
       "tsconfig.json"
     ],
     "bundles": [],
@@ -24663,7 +24665,9 @@
     ],
     "trees": [],
     "git": false,
-    "tmp": [],
+    "tmp": [
+      "tmp/cache/lookahead.json"
+    ],
     "net": []
   }
 }
