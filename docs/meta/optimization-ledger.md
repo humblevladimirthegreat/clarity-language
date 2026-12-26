@@ -15861,3 +15861,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /claims -- --solver/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-234 Run the full laws and truth check in the background once the tests pass
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `4409f83dc`, `tips-from_solver-noun-endings.md` #1 (sketch 1)
+- **Cause:** in `solver-noun-endings` P1 the owner ran the full `solver-laws -- --jobs 9` (call 32, 5.9 minutes) and the full `truth-check` (call 42, 2.6 minutes) in the foreground, with the records, generators and commits (calls 43 to 46, 3 minutes) only after both; the `interpret-tests` warning named only the sweep and the claims to run in the background (high confidence on the times, medium on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `interpret-tests` warning: when the story runs the full laws or the full truth check, start both once the tests pass, in one background call, write the records meanwhile, and read both before the full `verify`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 5 critical-path minutes per run that runs the full laws and the full truth check
+- **Watch:** phase owners that run the full `solver-laws` or the full `truth-check`: whether they start them in the background after the tests pass, do the records meanwhile, and read both results before the full `verify`
+- **Harm:** an engine edit made after the two started, so that they run again; a full run in a story that did not need one; a new break or difference left unread; or a run the memory guard stops
+- **Probe:** `phase-owner: bash /npm run (?:-s )?solver-laws -- --jobs/` or `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/`
+- **Status:** trial
+- **Runs:**
