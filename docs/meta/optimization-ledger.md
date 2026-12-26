@@ -17757,3 +17757,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that installed packages in a scratch tree and then failed a check in its run worktree for want of the same package
 - **Runs:**
 
+### OPT-251 Say at a leaf's start that the baseline stopped early
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `7fde905ab`, `tips-from_plan-resume.md` #1
+- **Cause:** in `plan-resume` P1 the start baseline (call 4) stopped at `tsc` for want of the `xstate` package and still exited 0; the owner started three leaves and first read its output 10 minutes later (call 50), after each leaf had found the fault alone (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/nudge-leaf-cap.mjs` (`brokenBaselineDue`, `baselineStopped`): at a background `worker` launch, once per agent, one line when the full baseline of the agent's checkout never reached `test`, with the steps for a missing package; it logs as `nudge-broken-baseline`
+- **Expected:** about 400k weighted tokens and 8 critical-path minutes per run that starts leaves on such a baseline
+- **Watch:** owners the `nudge-broken-baseline` hook fired for: whether they repair the baseline before their next leaf, and whether a leaf still meets the fault alone; also owners that ran `npm-ci.mjs` after leaves had started, with no fire
+- **Harm:** a fire on a baseline that did reach its tests, or an owner that holds back or stops leaves the fault does not touch
+- **Probe:** `hook nudge-broken-baseline` or `phase-owner: bash /npm-ci\.mjs/`
+- **Status:** trial
+- **Runs:**
+
