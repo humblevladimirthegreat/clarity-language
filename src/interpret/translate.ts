@@ -50,13 +50,13 @@ import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-
 import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
-import { likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
+import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
 import { gradeOf, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { UNDER_WAY_TITLE, underWaySection } from "./translate-under-way.js";
-import { detailPhase, impliedStage, lapsed, noteStage, STAGE_TITLE, stageOf, stageSection } from "./translate-phase.js";
+import { detailPhase, lapsed, STAGE_TITLE, stageRows, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, saidTerm, sentenceTerm } from "./translate-speech-acts.js";
 import { detailKind, noteKind, rootName, shutOutCounts, thingKind } from "./translate-numeric.js";
 import { plainVerb } from "./built-kind.js";
@@ -940,8 +940,13 @@ export class Translator {
     const recast = recastHeads(this, reading, claim, heads, ranked, ctx, !(denial || frames.universal || ctx.wrap || ctx.deny));
     if (recast !== true) return recast;
     // Row 94: what *almost* and *barely* leave of the claim, wherever it holds; a universal's per member, for fits too.
+    const deniedParts = denial ? [denial, ...(second ? [second] : [])] : ctx.deny && frames.phase ? [] : undefined;
     for (const h of heads) {
-      if (h.sign < 0) continue;
+      if (h.sign < 0) {
+        // Row 76 where the part a same-role word's two share is denied: each of the two is, and *not yet* and *no longer* are said of each (row 72).
+        if (deniedParts) for (const m of deniedMemberRows(this, reading, h, deniedParts, denial ? { ...ctx, asserted: false } : ctx, list ? { list, kind, too, leftovers } : undefined)) stageRows(this, reading, frames, ctx, m, []);
+        continue;
+      }
       rateRows(this, reading, ctx, h);
       // Row 76 for each member of a universal's set, and on each verb of a list.
       if (frames.universal || ranked?.verbs) memberRows(this, reading, h.text, h.claim, ctx, list ? { set: { list, kind, too, leftovers } } : {});
@@ -985,10 +990,7 @@ export class Translator {
       }
       // Row 67: RESIDUE claims the event (row 1, above) and that its outcome is still in effect.
       if (frames.climate && !ctx.wrap) this.fromRow(ctx, 67, { values: { T: h.text }, lead: body });
-      // Row 72: the four phase words write their stage beside the claim or its denial.
-      const stage = frames.phase && !ctx.wrap ? stageOf(frames.phase) : undefined;
-      if (stage && !impliedStage(this, reading, stage)) this.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
-      if (stage) noteStage(this, reading, stage, h, ctx.id);
+      stageRows(this, reading, frames, ctx, h, body);
       if (zone) headAgainst(this, reading, ctx, h, zone, body);
       if (list) this.templates.push({ ctx, list, kind: shape.kind, too: shape.too, claim: h.claim, sign: ban ? -1 : h.sign, leftovers: shape.leftovers });
       else if (!h.unasked) poolClaim(this, reading, h.text, h.claim, ban ? -1 : h.sign);

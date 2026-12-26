@@ -246,6 +246,19 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
       return { said, readings: [{ truth: inner.rule.truth, seats: { ...innerSeats, A: seats[people ? "B" : "A"]! } }], settled: true };
     }
   }
+  // "Whatever the sentence says of that shared part, it says of each of the two" (`same-role-words.md#same-role-words`), so a
+  // word that denies the act says all it says of both. *Never* is about the times, and a denial after a second act is a list
+  // of its own, "finished first" (`in-clause-hooks.md#parallel-chains`).
+  const [pair, share, at] = phrase.sameRole ? [inner, outer, seats] as const : [outer, inner, innerSeats] as const;
+  if (pair.row === SAME_ROLE_ROW && SHARED_ACT.test(share.rule.says) && deniesShared(share.rule.truth)) {
+    const people = gapsOf(pair.rule.says).includes("B");
+    const [first, second] = people ? (["A", "B"] as const) : (["P", "Q"] as const);
+    if (people || share.row !== NOT_ROW) {
+      // The act phrase with the word fills a gap of the pair's sentence: its own act is the one said there.
+      const seatOf = (name: Gap) => (share === outer ? innerSeats[name]! : name === gap ? innerSeats.P! : seats[name]!);
+      return { said, readings: [{ truth: { all: [share.rule.truth, renamed(share.rule.truth, first, second)] }, seats: { ...at, A: seats.A!, [first]: seatOf(first), [second]: seatOf(second) } }], settled: true };
+    }
+  }
   if (own?.adverb) {
     // The adverb comes after the inner act phrase, so the inner words come first, and each act they name may be what the adverb is about.
     const each = Object.fromEntries(gapsOf(phrase.words).filter(sortOf).map((name) => [name, { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats[name] }, hole: "A", deniesEach: false } satisfies Phrase]));
@@ -329,6 +342,11 @@ const deniesAct = (truth: Truth, gap: Gap): boolean => ("all" in truth ? truth.a
 
 /** Whether a rule's hook puts B in A's place (*instead*), so that A's part is denied. */
 const replaces = ({ row, rule: { says, truth } }: FiledRule): boolean => row === HOOK_ROW && / el /.test(says) && deniesAct(truth, "A");
+
+/** A sentence of one person and one act, or a list of two, with one word after it. */
+const SHARED_ACT = /^\{A\} \{P\}(?: \{Q\})? \S+\.$/;
+/** Whether a word on the act denies it at the plain time, *almost* among them, which leaves *never* out. */
+const deniesShared = (truth: Truth): boolean => deniesAct("event" in truth ? { all: truth.event } : truth, "A");
 
 /** Whether a truth denies that A does the act, at the plain time or at any. */
 const deniesClaim = (truth: Truth): boolean => deniesAct(truth, "A") || ("every" in truth && truth.of === "times" && !truth.but && deniesAct(truth.holds, "A"));

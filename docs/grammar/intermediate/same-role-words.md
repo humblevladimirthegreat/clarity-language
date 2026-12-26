@@ -59,6 +59,8 @@ A WORD B
 - **A** is the phrase right before the word, in the same role as B, as before a hook. A phrase in another role can't stand between A and the word. When B is a verb, A is the verb right before the word, not the subject.
 - The word itself has no role letter, like a hook. You can still tell the two apart by length: a same-role word is a whole root plus an ending, four letters or more, and a hook is two or three letters.
 
+Whatever the sentence says of that shared part, it says of each of the two. So when it denies the part, or says *almost* or *not yet*, neither of them does it: *Azozon, ahead of Ahelan, doesn't walk yet* says that Azozon doesn't walk yet, and that Ahelan doesn't either.
+
 Four relation words have a same-role form. To make one, take the relation word in the **From** column and drop its `h`{data-form=form.roleLetter.adverb}:
 
 <!-- table-source: overlay@same-role-words.md#before-and-after+overlay@same-role-words.md#same-role-while+overlay@same-role-words.md#same-role-like column=1 -->
@@ -200,6 +202,16 @@ Both of these end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, 
 > z-Azozon | after.closed | z-Ahelan | v-walk
 >
 > "Azozon walks behind just Ahelan."
+
+The walking is what the two share, so when you deny it, or say [*not yet* or *no longer*](/already-still-yet#stage-of-change), you say so of both walkers:
+
+> `zazozon abam zahelan thelom vowurol.`
+>
+> z-Azozon | before.open | z-Ahelan | th-not-yet | v-walk
+>
+> "Azozon, ahead of Ahelan, hasn't walked yet." (Ahelan hasn't walked yet either)
+
+[*Never*](/restrictors#only-when-never-hal) is about the times instead. `zazozon abam zahelan vowurol hal.` says that there is no time when Azozon walks ahead of Ahelan, and each of them may still walk.
 
 A second word after B relates its own phrase to A again. Here Azozon is ahead of each of the two, and the sentence doesn't say which of them is ahead of the other:
 

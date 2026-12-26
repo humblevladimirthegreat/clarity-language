@@ -15,7 +15,8 @@
  *   `A gewem blB.`, as row 28 writes it for a list with no verb.
  *
  * A derived claim M holds wherever the claim's own term T does, `holds(M) :- holds(T), on(Id).`: under MAY in the
- * worlds that hold T, as a hinge's outcome when its condition holds, and never from a denied T. So the step runs
+ * worlds that hold T, as a hinge's outcome when its condition holds, and never from a denied T, whose own step is
+ * {@link deniedMemberRows}. So the step runs
  * under any frame but a say word's. A same-role word's step also runs from each other claim a row writes with the word on
  * it ({@link memberRows}): a member's of a list, a universal's over its set, an item's of an *or* list, each verb's of a
  * verb list, and the second clause of a hinge, a channel or a speech-act verb. Inside a holder's view both terms are the
@@ -29,7 +30,7 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, plainView } from "./translate-helpers.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import type { Ctx } from "./translate-types.js";
-import type { Translator, UniversalTemplate } from "./translate.js";
+import type { Head, Translator, UniversalTemplate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { isClaimRole, type ClaimRole } from "./claim-roles.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -248,4 +249,45 @@ export function memberRows(tr: Translator, reading: Reading, source: string, cla
   const one = at.one && sharedClaims(at.one);
   const own: Ctx = reading === ctx.reading ? { ...ctx } : { ...ctx, reading, asserted: false };
   memberClaimRows(tr, reading, { claims: claims.filter(names), used: [] }, source, own, { one: one?.filter((_, i) => names(claims[i]!)), set: at.set });
+}
+
+/** Whether one of the clause's denied lists stands in the role a same-role word relates, so that the denial is not in the part the two share. */
+const deniesPart = (claim: Claim, part: string | undefined, denied: readonly Term[]): boolean => denied.some((t) => (part === ROLE.verb ? claim.verb === t : !!part && isClaimRole(part) && claim.roles[part] === t));
+
+/**
+ * Row 76 under a denial of the part a same-role word's two share, by a list (`vul`) or by *not yet* or *no longer*: the
+ * sentence says it of each of the two (same-role-words.md#same-role-words), so the claim of A and of each B without the
+ * same-role words is denied wherever the denied head `h` is, `holds(neg(M)) :- holds(neg(T)), on(Id).` A denied T says
+ * nothing of a claim with less in it, so A's own is written as each B's is. `denied` is the clause's denied lists. The
+ * claims it denies, and the order from B's side, for the row of the word that denies them: a denial of B's claim covers
+ * that order, and a stage (row 72) does not.
+ */
+export function deniedMemberRows(tr: Translator, reading: Reading, h: Head, denied: readonly Term[], ctx: Ctx, set?: MemberClaimOf["set"]): Head[] {
+  if (ctx.wrap && !plainView(ctx.wrap)) return [];
+  if ([...sameRoleParts(reading.claim).keys()].some((part) => deniesPart(reading.claim, part, denied))) return [];
+  const found = sameRoleClaims(h.claim);
+  if (!found?.length) return [];
+  ctx.own = h.text;
+  const plain: Ctx = { ...ctx, choice: false, gate: undefined };
+  const view = ctx.wrap?.kind === "view" ? ctx.wrap : undefined;
+  const held = (t: string): string => (view?.may ? `may(neg(${t}))` : `neg(${t})`);
+  const heads = new Map<string, Head>();
+  const turnedRound: Head[] = [];
+  for (const [i, { claim: said, member, word }] of [{ claim: h.claim, member: undefined, word: undefined }, ...found].entries()) {
+    const words = [...sameRoleParts(said).values()].flat();
+    const claim: Claim = { ...said, details: said.details.filter((d) => !words.includes(d)) };
+    const subst = member ? new Map(ctx.subst).set(member.term, { text: memberTermText(tr, member, i - 1, ctx) }) : ctx.subst;
+    const turned = word && tr.options.lexicon?.inventory && converseWord(word, tr.options.lexicon.inventory);
+    if (turned) {
+      const order: Claim = { ...claim, details: [...claim.details, turned] };
+      turnedRound.push({ text: tr.claim(order, { ...ctx, subst }), claim: order, sign: -1 });
+    }
+    const text = tr.claim(claim, { ...ctx, subst });
+    if (heads.has(text)) continue;
+    heads.set(text, { text, claim, sign: -1 });
+    tr.fromRow(plain, 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(h.text) } } : { when: "plain", values: { M: held(text), T: held(h.text) }, wrap: (t) => tr.w(ctx, t) });
+    if (set) tr.templates.push({ ...set, ctx: { ...ctx, subst }, claim, sign: -1 });
+    else poolClaim(tr, reading, text, claim, -1);
+  }
+  return [...heads.values(), ...turnedRound];
 }

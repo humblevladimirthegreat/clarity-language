@@ -173,6 +173,19 @@ test("*instead* replaces every item of an and-list, and a denial or *not yet* be
   assert.deepEqual(only(sentence("zazozon vowurol el vozuyel thelom.", "{A} {P} el {Q}.", "{A} {P} thelom."), "zazozon vowurol.", "zazozon vozuyel."), ["unknown", "no"]);
 });
 
+test("what a word says of the part a same-role word's two share, it says of each, and *never* is about the times", () => {
+  const before = "{A} abam {B} {P}.";
+  for (const [word, says] of [["vul", "{A} {P} vul."], ["huvum", "{A} {P} huvum."], ["hruwul", "{A} {P} hruwul."]] as const) {
+    assert.deepEqual(only(sentence(`zazozon abam zalazun vowurol ${word}.`, before, says), "zazozon vowurol.", "zalazun vowurol.", "zahelan vowurol."), ["no", "no", "unknown"], word);
+  }
+  assert.deepEqual(only(sentence("zazozon alam zalazun vowurol vozuyel vul.", "{A} alam {B} {P}.", "{A} {P} {Q} vul."), "zazozon vowurol.", "zalazun vozuyel."), ["no", "no"]);
+  assert.deepEqual(only(sentence("zazozon abam zalazun vowurol hal.", before, "{A} {P} hal."), "zazozon vowurol.", "zalazun vowurol."), ["unknown", "unknown"]);
+  // Between two acts too, but a denial after the second closes a list of its own, which denies that act alone.
+  const acts = "{A} {P} abam {Q}.";
+  assert.deepEqual(only(sentence("zazozon vowurol abam vozuyel thelom.", acts, "{A} {P} thelom."), "zazozon vowurol.", "zazozon vozuyel."), ["no", "no"]);
+  assert.deepEqual(only(sentence("zazozon vowurol abam vozuyel vul.", acts, "{A} {P} vul."), "zazozon vowurol.", "zazozon vozuyel."), ["yes", "no"]);
+});
+
 /** A stand-in solver that answers every question alike, but for those it is given. */
 const says = (rest: Reply, but: Record<string, Reply> = {}): Ask => (_, asked) => Promise.resolve(but[asked] ?? rest);
 const UNKNOWN: Reply = { verdict: "unknown", left: [] };

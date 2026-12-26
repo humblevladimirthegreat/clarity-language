@@ -15,7 +15,7 @@ import { linkedYou, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
 import { contentKind, isPerson, throughAntecedent, type ListTerm, type PersonTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
-import { memberRows, membersBeside } from "./translate-members.js";
+import { deniedMemberRows, memberRows, membersBeside } from "./translate-members.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
@@ -673,7 +673,8 @@ function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: C
   const slot = `i(${key},${k})`;
   tr.slots.set(slot, { reading: reading.id, claim });
   poolClaim(tr, reading, text, claim, node.denial ? -1 : 1);
-  if (!node.denial) memberRows(tr, reading, text, claim, at);
+  if (node.denial) deniedMemberRows(tr, reading, { text, claim, sign: -1 }, [node.denial], at);
+  else memberRows(tr, reading, text, claim, at);
   return { text, slot, sign: node.denial ? -1 : 1 };
 }
 
