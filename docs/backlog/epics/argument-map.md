@@ -260,5 +260,4 @@ None.
 
 - Whether the lists make sense to two people who did not design them. That is what the first version is for.
 - How long an exchange a link can hold.
-- The solver in a browser page. No page loads it yet; each release builds it on its own ([what stops a deploy](../../meta/releases.md#what-stops-a-deploy)).
 - A quote, a plan, and an exchange of more than a few turns.

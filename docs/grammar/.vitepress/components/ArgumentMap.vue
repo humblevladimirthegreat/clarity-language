@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { LINK_LIMIT, exchangeLog, listsOf, nameProblem, readExchange, readLink, wholeAnswer, writeExchange, writeLink, type Exchange, type ExchangeTurn, type WholeAnswer } from '@argument-browser'
+import { LINK_LIMIT, exchangeLog, hasEarlierTurn, listsOf, nameProblem, noteOf, readExchange, readLink, wholeAnswer, writeExchange, writeLink, type Exchange, type ExchangeTurn, type Note, type WholeAnswer } from '@argument-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
+import ArgumentCrux from './ArgumentCrux.vue'
 import ArgumentLists from './ArgumentLists.vue'
+import ArgumentNote from './ArgumentNote.vue'
 import ArgumentTurn from './ArgumentTurn.vue'
 
 const EnglishHelper = defineAsyncComponent(() => import('./EnglishHelper.vue'))
@@ -72,24 +74,59 @@ function checkDraft() {
   const at = exchange.value.turns.length
   const refused = exchangeLog({ ...exchange.value, turns: [...exchange.value.turns, of] }, tables.value).rejected.find((r) => r.at === at)
   const whole = refused ? undefined : wholeAnswer(exchange.value, of, tables.value)
+  if (!refused) noteFor(of)
   return (check.value = { of, ...(refused ? { error: refused.error } : {}), ...(whole ? { whole } : {}) })
+}
+
+/**
+ * What the draft contradicts of its writer's own earlier claims (docs/meta/argument-map.md#note). It is for that writer
+ * alone, so it lives here and goes with the draft: never in the exchange, its link or its file.
+ */
+const note = shallowRef<{ of: ExchangeTurn; done: Promise<void>; found?: Note; failed?: string } | null>(null)
+/** The turn that waits for its note before it is sent. */
+const waiting = shallowRef<ExchangeTurn | null>(null)
+const conflicts = computed(() => note.value?.found?.conflicts.length ?? 0)
+
+function noteFor(of: ExchangeTurn) {
+  if (!exchange.value || !tables.value || !hasEarlierTurn(exchange.value, of.by)) return (note.value = null)
+  if (note.value && same(note.value.of, of)) return note.value
+  const answer = (got: { found: Note } | { failed: string }) => {
+    if (note.value?.done === done) note.value = { of, done, ...got }
+  }
+  const done: Promise<void> = noteOf(exchange.value, of, tables.value).then(
+    (found) => answer({ found }),
+    (err: unknown) => answer({ failed: message(err) }), // fallback: a page showing a user what failed, such as a solver that did not load
+  )
+  return (note.value = { of, done })
 }
 
 watch([draft, target, by], () => {
   check.value = null
+  note.value = null
+  waiting.value = null
   window.clearTimeout(checkTimer)
   checkTimer = window.setTimeout(checkDraft, CHECK_IDLE_MS)
 })
 
 async function send() {
   const seen = check.value
+  const read = conflicts.value ? note.value : null
   const now = checkDraft()
   if (!exchange.value || !now || now.error) return
   // The writer reads what the reply answers before it goes: a second press sends it.
   if (now.whole && !(seen?.whole && same(seen.of, now.of))) return
+  // So does a note: the turn waits for it, unless the writer has read it or presses again rather than wait.
+  if (note.value && !waiting.value && read?.of !== note.value.of) {
+    waiting.value = now.of
+    await note.value.done
+    if (waiting.value !== now.of) return
+    waiting.value = null
+    if (conflicts.value) return
+  }
   const turn = exchange.value.turns.length
   exchange.value = { ...exchange.value, turns: [...exchange.value.turns, now.of] }
   unsaved.value = true
+  waiting.value = null
   link.value = null
   by.value = other(by.value)
   draft.value = ''
@@ -232,6 +269,7 @@ onBeforeUnmount(() => {
         />
       </ClientOnly>
       <ArgumentLists v-if="exchange.turns.length > 1" :lists="lists" :names="exchange.names" @show="show" />
+      <ArgumentCrux v-if="exchange.turns.length" :exchange="exchange" :lists="lists" :tables="tables" @show="show" />
 
       <div class="next" :class="{ wide: helperOpen }">
         <form class="write" @submit.prevent="send">
@@ -252,7 +290,12 @@ onBeforeUnmount(() => {
               To say {{ offer.says }} to that part alone: <button type="button" class="plain" @click="write(offer.text)"><code>{{ offer.text }}</code></button>
             </p>
           </div>
-          <button type="submit" class="main" :disabled="!draft.trim()">{{ check?.whole ? 'Send anyway' : 'Send' }}</button>
+          <div role="status">
+            <ArgumentNote v-if="note?.found" :note="note.found" :names="exchange.names" :by="by" @show="show" @write="write" />
+            <p v-else-if="note?.failed" class="target">Not checked against what you said earlier: {{ note.failed }}</p>
+            <p v-else-if="waiting" class="target">Checking your turn against what you said earlier…</p>
+          </div>
+          <button type="submit" class="main" :disabled="!draft.trim()">{{ waiting ? 'Send without the check' : conflicts ? 'Send as it is' : check?.whole ? 'Send anyway' : 'Send' }}</button>
           <button type="button" class="side" :aria-expanded="helperOpen" @click="helperOpen = !helperOpen">English helper</button>
         </form>
         <aside v-if="helperOpen" class="helper-side" aria-label="English helper"><EnglishHelper draft-to="your turn" @draft="write" /></aside>

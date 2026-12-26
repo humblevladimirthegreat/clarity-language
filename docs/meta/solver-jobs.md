@@ -11,6 +11,7 @@ The questions the [solver](solver.md) answers over a log, each a job, and what e
 | `follows` | An `Answer`, cautious: what holds in every world |
 | `couldBe` | An `Answer`, brave: what holds in some world |
 | `clashes` | The log's clashes, each with its atom and its readings in log order |
+| `everyClash` | Every smallest clash among some of the log's readings. `clashes` gives one set for each atom of a one-world log, so of two sets that rest on one atom it gives one |
 | `giveUp` | A smallest set of readings whose removal leaves a world with no clash |
 | `stands` | Each reading's label, the attacks and the extensions ([What stands](solver.md#what-stands)) |
 | `sayStands` | The say words that fit the act, which were withdrawn and which hold, and a verdict on the act ([holders and say words](solver.md#holders-and-say-words)) |
@@ -34,7 +35,7 @@ A yes/no question goes in as one more reading. The rows translate it as they tra
 - **A turn person** in a question (*I*, *you*, *we*) is no one the log names, since a question has no turn. A speaker's term fits only its own turn's, so after `zuwen vowurol.` the question `yel zuwen vowurol.` is *unknown*, and so is a question whose term holds the speaker (a sake's stake, a say word's *who*). A caller may name who asks (`SolveOptions.asker`): a speaker, whose the question's *I* then is, or a turn of the log, whose *I*, *you* and *we* the question then takes. With a named asker, *everyone* and *nobody* take in the asker.
 - **A question with its own MAY** asks whether it could be so: it runs without the MAY, as `couldBe`, whichever job is called. So its `always(T)` is held by a statement's `always(may(T))` too (`hual` over MAY), which holds no plain `hual` question.
 
-`src/interpret/solve-browser.ts` exports the same jobs, each loading its module on its first call (checked at each release, [what stops a deploy](releases.md#what-stops-a-deploy)). A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await.
+`src/interpret/solve-browser.ts` exports the same jobs, each loading its module on its first call (checked at each release, [what stops a deploy](releases.md#what-stops-a-deploy)). The [Argument Map](argument-map.md#note) page loads it. A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await, and `clingo-wasm` kept out of the packages the dev server bundles at its start, since a bundled copy cannot find its worker.
 
 ## Self-answer counts
 

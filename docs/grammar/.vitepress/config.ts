@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
@@ -109,13 +109,16 @@ export default defineConfig({
         'lodash-es/reduce.js',
         'lodash-es/uniqBy.js',
       ],
+      // The solver starts its worker from a file beside its own, which it would not find from the bundled copy.
+      exclude: ['clingo-wasm'],
     },
     worker: {
       format: 'es',
     },
     server: {
       fs: {
-        allow: [repoRoot],
+        // A worktree's node_modules is a link to the main checkout's, where the solver's worker then lies.
+        allow: [repoRoot, realpathSync(`${repoRoot}node_modules`)],
       },
       // Rebuild on disk; the tab only picks up changes on a manual refresh.
       hmr: false,

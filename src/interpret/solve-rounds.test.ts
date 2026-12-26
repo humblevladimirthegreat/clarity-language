@@ -7,7 +7,7 @@ import { before, describe, it } from "node:test";
 
 import { buildLog, readQuestion, type Log } from "./log.js";
 import { readText } from "./read.js";
-import { clashes, stands, type SolveOptions } from "./solve.js";
+import { clashes, everyClash, stands, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
@@ -820,5 +820,22 @@ describe("solve: restrictor occasions come from the reader's Frame.occasions (re
   });
   it("hual after the verb's occasion adverb lists exceptions: marker only (a9)", async () => {
     assert.equal((await follows(log("always", ["a9"]), walks, base)).verdict, "unknown");
+  });
+});
+
+describe("solve: every clash among some readings", () => {
+  const said = logOf(["zohol galayom.", "zohor galayom.", "zohor galayom gul."].map((text, at) => ({ speaker: "ab"[at % 2]!, at, text })), tables);
+  const ids = said.readings.map((r) => r.id);
+  const sets = async (among: string[]) => (await everyClash(said, new Set(among), base)).clashes.map((c) => c.readings);
+
+  it("gives both sets that rest on one atom, and only those of the readings asked about", async () => {
+    const [a, b, denial] = ids as [string, string, string];
+    assert.deepEqual(await sets(ids), [[a, denial], [b, denial]]);
+    assert.deepEqual(await sets([b, denial]), [[b, denial]]);
+    assert.deepEqual(await sets([a, b]), []);
+  });
+
+  it("a program over the size limit is refused, never read as no clash", async () => {
+    assert.match((await everyClash(said, new Set(ids), { ...base, maxBytes: 1 })).refused!, /too large/);
   });
 });

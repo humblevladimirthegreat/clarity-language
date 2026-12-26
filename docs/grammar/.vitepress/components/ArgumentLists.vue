@@ -44,7 +44,7 @@ const held = computed(() => LISTS.map((list) => ({ list, lines: props.lists.line
         <li v-for="turn in lists.notRead" :key="turn.turn">{{ names[turn.by] }}, turn {{ turn.turn + 1 }}: {{ turn.error }}</li>
       </ul>
     </div>
-    <p class="known">{{ WHAT_THE_LISTS_HOLD }} They miss a counter-case to an <em>every</em> or an <em>if</em>, half of an <em>and</em>, and a claim said with more detail.</p>
+    <p class="known">{{ WHAT_THE_LISTS_HOLD }} They miss half of an <em>and</em>, and a claim said with more detail.</p>
   </section>
 </template>
 

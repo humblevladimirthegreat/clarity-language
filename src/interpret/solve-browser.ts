@@ -8,7 +8,7 @@ import type * as Solve from "./solve.js";
 import type * as Questions from "./solve-questions.js";
 import type * as Say from "./solve-say.js";
 
-export type { Answer, BlankSite, Clash, ClashResult, FillAnswer, Filler, FillOptions, FillVerdict, GiveUpResult, Label, Semantics, SolveOptions, SolveSwitch, SolveVerdict, Standing, StandsOptions, StandsResult, WhyNotResult } from "./solve.js";
+export type { Answer, BlankSite, Clash, ClashResult, EveryClashResult, FillAnswer, Filler, FillOptions, FillVerdict, GiveUpResult, Label, Semantics, SolveOptions, SolveSwitch, SolveVerdict, Standing, StandsOptions, StandsResult, WhyNotResult } from "./solve.js";
 export type { Prepared } from "./solve-questions.js";
 export type { SayEntry, SayStanding, SayTest, SayVerdict } from "./solve-say.js";
 
@@ -45,6 +45,11 @@ export async function couldBe(...args: Parameters<typeof Questions.couldBe>): Re
 /** {@link Solve.clashes}: the log's smallest clashes. */
 export async function clashes(...args: Parameters<typeof Solve.clashes>): ReturnType<typeof Solve.clashes> {
   return (await solver()).clashes(...args);
+}
+
+/** {@link Solve.everyClash}: every smallest clash among some readings. */
+export async function everyClash(...args: Parameters<typeof Solve.everyClash>): ReturnType<typeof Solve.everyClash> {
+  return (await solver()).everyClash(...args);
 }
 
 /** {@link Solve.giveUp}: a smallest set of readings to give up. */

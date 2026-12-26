@@ -9,6 +9,7 @@
  *   holds in every world, *unknown* otherwise.
  * - {@link clashes}: the smallest clashes. One world: each `clash` atom in it, with the readings behind it, shrunk by
  *   one removal pass. Several worlds: re-solved with the switch atoms free (QuickXplain).
+ * - {@link everyClash}: every smallest clash among some of the log's readings, by the same re-solve.
  * - {@link giveUp}: a smallest set to give up, by one optimization run. {@link whyNot}: the smallest clash a claim joins.
  * - {@link stands}: what stands, each reading in, out or undecided over the attacks clashes give (ASPARTIX encodings).
  * - {@link fill}: what fills a fill question's blanks, from the solved atoms (R4c-9 to R4c-11, D10).
@@ -89,6 +90,9 @@ export type Clash = {
 };
 
 export type ClashResult = { clashes: Clash[]; left: LeftOut[]; refused?: string | undefined };
+
+/** `more`: the search stopped at its limit, so there may be clashes it does not give. */
+export type EveryClashResult = ClashResult & { more?: true };
 
 // ── Explaining ──────────────────────────────────────────────────────────────
 
@@ -490,6 +494,8 @@ function switchIds(program: string): string[] {
 class Resolver {
   runs = 0;
   failed?: string;
+  /** Whether {@link allClashes} stopped at its limit with nodes left to walk. */
+  stopped = false;
   private readonly memo = new Map<string, boolean>();
 
   constructor(
@@ -561,6 +567,7 @@ class Resolver {
       }
       for (const id of clash) queue.push(new Set([...removed, id]));
     }
+    this.stopped = queue.length > 0;
     return found;
   }
 }
@@ -621,9 +628,9 @@ async function clashesOneWorld(p: Extract<Prepared, { ok: true }>, atoms: readon
   return { clashes: sortClashes(out, p.translation.readings), left: p.translation.left };
 }
 
-/** Several worlds: the smallest clashes by re-solving with the switch atoms free (QuickXplain under a hitting-set tree). */
-async function clashesUnderChoices(p: Extract<Prepared, { ok: true }>): Promise<ClashResult> {
-  const resolver = new Resolver(p.program, switchIds(p.program));
+/** The smallest clashes among the readings `ids`, by re-solving with the switch atoms free (QuickXplain under a hitting-set tree). */
+async function clashesUnderChoices(p: Extract<Prepared, { ok: true }>, ids: readonly string[]): Promise<EveryClashResult> {
+  const resolver = new Resolver(p.program, ids);
   const sets = await resolver.allClashes();
   if (resolver.failed) return { clashes: [], left: p.translation.left, refused: resolver.failed };
   const out: Clash[] = [];
@@ -631,7 +638,7 @@ async function clashesUnderChoices(p: Extract<Prepared, { ok: true }>): Promise<
     const { atom, switches } = await describe(readings, p);
     out.push({ atom, readings, switches, english: clashEnglish(atom, readings, p.translation) });
   }
-  return { clashes: sortClashes(out, p.translation.readings), left: p.translation.left };
+  return { clashes: sortClashes(out, p.translation.readings), left: p.translation.left, ...(resolver.stopped ? { more: true } : {}) };
 }
 
 /**
@@ -647,8 +654,21 @@ export async function clashes(log: Pick<Log, "readings">, options: SolveOptions 
   const big = tooLarge(p.program, options);
   if (big) return { clashes: [], left: p.translation.left, refused: big };
   const world = await oneWorld(p.program);
-  if (world === "several") return clashesUnderChoices(p);
+  if (world === "several") return clashesUnderChoices(p, switchIds(p.program));
   return world.ok ? clashesOneWorld(p, world.atoms) : { clashes: [], left: p.translation.left, refused: world.why };
+}
+
+/**
+ * Every smallest clash among the readings `among`, with the rest of the log switched off. {@link clashes} gives one set
+ * for a `clash` atom of a one-world log, so two sets that rest on the same atom (a claim made twice, then denied) show as
+ * one; here each is found. The whole log is read, so a pronoun of `among` keeps its noun in a reading left out.
+ */
+export async function everyClash(log: Pick<Log, "readings">, among: ReadonlySet<string>, options: SolveOptions = {}): Promise<EveryClashResult> {
+  const p = prepare(log, undefined, options);
+  if (!p.ok) return { clashes: [], left: p.answer.left, refused: p.answer.english };
+  const big = tooLarge(p.program, options);
+  if (big) return { clashes: [], left: p.translation.left, refused: big };
+  return clashesUnderChoices(p, switchIds(p.program).filter((id) => among.has(id)));
 }
 
 export type GiveUpResult = {

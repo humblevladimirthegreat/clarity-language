@@ -57,7 +57,7 @@ export function wholeAnswer(exchange: Exchange, reply: ExchangeTurn, tables: Cla
 const textOf = (words: readonly PassageWord[]): string => words.map((w) => w.raw).join(" ");
 
 /** The whole sentence a reading stands in, with its dependents: its turn, and its words counted in the turn. */
-function sentenceAt({ log }: Sides, id: string): { turn: number; words: PassageWord[] } | undefined {
+export function sentenceAt({ log }: Pick<Sides, "log">, id: string): { turn: number; words: PassageWord[] } | undefined {
   for (const entry of log.entries) {
     const top = entry.readings.find((r) => r.id === id || id.startsWith(`${r.id}/`));
     if (!top || !entry.words) continue;
@@ -79,22 +79,26 @@ export function claimAt({ stands }: Pick<Sides, "stands">, target: Target): Stan
  * the part's own claim. Undefined when no spelling tried here reads back as that answer, so none is offered on trust.
  */
 function answerTo(exchange: Exchange, reply: ExchangeTurn, says: "yes" | "no", tables: ClassifyTables): string | undefined {
-  const verb = memberText("form.roleLetter", ROLE.verb) + memberText("parser.JOIN_SERIES", says === "yes" ? SERIES.inOrder : SERIES.rankLess) + endingText(ENDING.standInNamed);
-  const speaker = memberText("form.roleLetter", ROLE.subject) + memberText("closed.pronoun", "speaker");
   const part = claimAt(sidesOf(exchange, tables), reply.target!);
   if (!part || part.reading.id.includes("/q")) return undefined;
-  const { words, put } = claimWords(part.reading);
-  const seen = new Set<string>();
-  for (const kept of [words.filter((w) => !put.has(w.at)), words]) {
-    for (const resume of [true, false]) {
-      const claim = kept.map((w) => fromTheOther(w, resume)).join(" ");
-      const text = `${speaker} ${verb} ${claim}.`;
-      if (seen.has(text)) continue;
-      seen.add(text);
-      if (answers({ ...exchange, turns: [...exchange.turns, { ...reply, text }] }, reply.target!, says, tables)) return text;
-    }
-  }
-  return undefined;
+  const texts = claimAgain(part.reading, true).map((claim) => `${ownAnswer(says)} ${claim}.`);
+  return texts.find((text) => answers({ ...exchange, turns: [...exchange.turns, { ...reply, text }] }, reply.target!, says, tables));
+}
+
+/** The words that say yes or no to the claim after them as the writer's own act: `zuwen vaorn`, `zuwen vuorn`. */
+export function ownAnswer(says: "yes" | "no"): string {
+  const verb = memberText("form.roleLetter", ROLE.verb) + memberText("parser.JOIN_SERIES", says === "yes" ? SERIES.inOrder : SERIES.rankLess) + endingText(ENDING.standInNamed);
+  return `${memberText("form.roleLetter", ROLE.subject)}${memberText("closed.pronoun", "speaker")} ${verb}`;
+}
+
+/**
+ * The spellings to try for saying a claim again in a later turn, best first: without what only says how it is put, and
+ * with a noun brought in as new pointed back to. `other`: said by the other person, so *I* and *you* change places.
+ */
+export function claimAgain(reading: Reading, other: boolean): string[] {
+  const { words, put } = claimWords(reading);
+  const kept = [words.filter((w) => !put.has(w.at)), words];
+  return [...new Set(kept.flatMap((all) => [true, false].map((resume) => all.map((w) => again(w, other, resume)).join(" "))))];
 }
 
 type ClaimWord = PassageWord & { word: ReturnType<typeof tryParseWord> };
@@ -124,12 +128,12 @@ function claimWords(reading: Reading): { words: ClaimWord[]; put: Set<number> } 
   return { words, put };
 }
 
-/** A word of one person's claim as the other says it: *I* and *you* change places and, with `resume`, a noun brought in as new is pointed back to. */
-function fromTheOther({ raw, word }: ClaimWord, resume: boolean): string {
+/** A word of a claim said again: *I* and *you* change places for the `other` person and, with `resume`, a noun brought in as new is pointed back to. */
+function again({ raw, word }: ClaimWord, other: boolean, resume: boolean): string {
   const [me, you] = [memberText("closed.pronoun", "speaker"), memberText("closed.pronoun", "listener")];
   const stem = word?.family.kind === "content" && word.ending === ENDING.named ? word.family.roots.join("") + endingText(ENDING.named) : undefined;
-  if (stem === me) return raw.replace(me, you);
-  if (stem === you) return raw.replace(you, me);
+  if (other && stem === me) return raw.replace(me, you);
+  if (other && stem === you) return raw.replace(you, me);
   const noun = word?.pos === ROLE.subject || word?.pos === ROLE.object || word?.pos === ROLE.extraNoun;
   if (!resume || !noun || word.family.kind !== "content" || (word.ending !== ENDING.concrete && word.ending !== ENDING.abstract)) return raw;
   const at = raw.lastIndexOf(endingText(word.ending));
