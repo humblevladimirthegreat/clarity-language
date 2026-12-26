@@ -2,13 +2,104 @@
   "created": "2026-12-25T00:58:21.472Z",
   "last": true,
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.88
+      }
+    ],
+    "end": {
+      "at": "2026-12-26T19:20:09.090Z",
+      "main": "6bbf90a02422afc56825690ebb1eda7b36610a50",
+      "step": "retro",
+      "tip": "e0a351a91443642c934725393446e7d1b0737b4f"
+    },
+    "finished": [
+      "1"
+    ],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "refill": {
+      "at": "2026-12-26",
+      "auto": 2,
+      "written": 6
+    },
+    "rest": true,
+    "sessions": [
+      "cdf374b4-ce5f-4e1f-9e19-4191832c013d",
+      "a3069ff1-f2f3-404d-b277-c40431fcce2a"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "cells": {
+          "opus/process": 4.88
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.88
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 57
+        },
+        "cells": {
+          "opus/process": 0.69
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "audit",
+        "usd": 0.69
+      }
+    ],
+    "status": "finishing",
+    "takenUp": "2026-12-26T18:58:33.889Z"
   },
   "priority": {
     "at": "2026-12-25T00:58:21.472Z",
     "by": "ui",
     "value": 96
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-26T18:59:31.633Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map: one cluster, C1, the findings' evidence read and at most 6 stories written, in one context",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
-  "staged": {}
+  "staged": {
+    "hygiene-reword-editor-pages": {
+      "at": "2026-12-26T19:20:03.484Z",
+      "by": "auditor",
+      "value": 17
+    },
+    "hygiene-split-translate-read": {
+      "at": "2026-12-26T19:20:02.693Z",
+      "by": "auditor",
+      "value": 16
+    }
+  }
 }
