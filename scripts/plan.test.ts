@@ -27,6 +27,16 @@ it("a plan in Ageben and in morph gloss gets one report, which ends with the cod
   assert.equal(banned.lines.at(-1), ageben.lines.at(-1));
 });
 
+it("a wait's clock time is counted from the moment of the check, in the person's time zone", async () => {
+  const waits = async (zone: string) => {
+    const out = await check("yol vabahom harum blazurom grabal.", "wizard", [], { now: Date.UTC(2026, 11, 26, 17), zone });
+    assert.ok("lines" in out, JSON.stringify(out));
+    return out.lines[0];
+  };
+  assert.equal(await waits("America/New_York"), "Waits until «blazurom grabal»: Sun 27 Dec 2026, 00:00 (America/New_York).");
+  assert.equal(await waits("Asia/Tokyo"), "Waits until «blazurom grabal»: Mon 28 Dec 2026, 00:00 (Asia/Tokyo).");
+});
+
 it("a text that is no plan prints every refusal and exits with an error", () => {
   const dir = mkdtempSync(join(tmpdir(), "plan-"));
   try {

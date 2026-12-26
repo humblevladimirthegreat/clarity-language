@@ -100,12 +100,12 @@ function sessionOn(application: Application, tables: ClassifyTables, policy: rea
   return { ...createSession(host, tables), host };
 }
 
-/** The rehearsal of a plan file's text as lines, or in `refused` why it is no plan. */
-export async function check(file: string, app: string, policy: readonly Turn[] = []): Promise<{ lines: string[] } | { refused: string[] }> {
+/** The rehearsal of a plan file's text as lines, or in `refused` why it is no plan. Its waits are counted from `now`, in the time zone `zone`. */
+export async function check(file: string, app: string, policy: readonly Turn[] = [], { now = Date.now(), zone = Intl.DateTimeFormat().resolvedOptions().timeZone }: { now?: number; zone?: string } = {}): Promise<{ lines: string[] } | { refused: string[] }> {
   const tables = loadDefaultTables();
   const plan = readFile(file, tables);
   if ("refused" in plan) return plan;
-  const rehearsal = await rehearse(plan.sentences, sessionOn(APPS[app]!(tables), tables, policy));
+  const rehearsal = await rehearse(plan.sentences, sessionOn(APPS[app]!(tables), tables, policy), { now, zone });
   return { lines: [...formatRehearsal(rehearsal), `Approval code: ${await approvalCode(plan.text)}`] };
 }
 

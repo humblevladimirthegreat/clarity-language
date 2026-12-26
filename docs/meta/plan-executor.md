@@ -30,7 +30,7 @@ Approval code: 1235ca2ad9258a74
 | allowed | *allowed* needs no approval, *allowed if you approve* does, and *banned* names the rule and holds for an approved plan too |
 | the result | whether a query can look it up afterwards, which query needs leave first, or that none can |
 | when | the member of a set, the condition, or the steps that must fail first |
-| waits, questions | what the plan waits for and asks, in its own words |
+| waits, questions | what the plan waits for and asks, in its own words, and the [clock time](#wait-times) that each wait or its deadline ends |
 | most calls | the [bound](ageben-plan.md#bound), with a count for each member of a set whose size may still change |
 
 - **Nothing that acts is called.** The one tool it may call is a query that finds a thing the talk described, and only when a rule allows that query. A line then names it.
@@ -44,7 +44,8 @@ Approval code: 1235ca2ad9258a74
 - **It shows the world as it is now.** An earlier step may move a thing that a later one uses, or put a second one beside it, and the rules may change before the run. So each call goes through [the gate](generic-ui.md#the-gate) again when it is made.
 - **It never says that a step will succeed.** The tool may refuse, and nothing compares the tool's needs with the world.
 - **It doesn't tell a condition.** The step under one is shown as if it held.
-- **It doesn't work out clock times.** A wait's end is given in the plan's words.
+- **It counts waits from the moment of the check.** A later start moves each time that is counted from now. The steps and the person's answers take time too, and none is counted.
+- **It doesn't know when an event comes.** The line for a wait for one gives only its deadline.
 
 ## Approval code
 <a id="approval"></a>
@@ -53,6 +54,36 @@ A person approves one exact text, by the code that the rehearsal ends with. `app
 
 - **It isn't the knowledge store's [hash](knowledge-store.md#hash),** which two texts that say the same share.
 - **It has 16 digits,** so that trying texts until one has the same code would take years.
+
+## Wait times
+<a id="wait-times"></a>
+
+`waitEnds` (`src/plan/clock.ts`) turns the time words of a wait into clock times, in the person's time zone. Its choices are settings of this tool, and no reading of the words. `check` prints every time they give, with its zone, so a person sees them before approving.
+
+| The plan says | The wait ends |
+|---------------|---------------|
+| seconds, minutes or hours from now | exactly that long after it starts |
+| days from now | when that day begins, at 00:00: *until tomorrow* is 00:00 tomorrow |
+| weeks, months or years from now | at 00:00 of the day that is that far on from today. A month too short for that day ends it on its last day, so a month from 31 January is the last day of February |
+| a clock time | the next time the clock shows it, after the wait starts |
+| a date | at 00:00 of that day. With no year, or no month, it is the next such day, today included |
+| a month or a year alone | at 00:00 of its first day, for a month the next one |
+| a time of day | the next time the clock shows its hour, from the table below |
+
+| Time of day | Hour (`TIMES_OF_DAY`) |
+|-------------|------|
+| sunrise | 06:00 |
+| morning | 08:00 |
+| sunset | 18:00 |
+| nightfall | 19:00 |
+| night | 21:00 |
+
+- **A time already past is over.** *Until yesterday* or a date in a past year ends the wait at once, and the line says that it is past.
+- **When the clocks change,** a time that they skip is the moment right after the gap. One that comes twice is the first, or the second once the first is past.
+- **An amount with a mark for *about*** counts as its number.
+- **A wait after another wait** is counted from the time that the earlier one ends at the latest, and its line says so. For an event that is the deadline. Two waits in either order start together, and in a set each member's wait starts when the one before is over.
+
+The plan reader asks the same module whether a phrase is a time, so each time it accepts has a clock time. What it takes for no time is [Ageben Plan](ageben-plan.md#termination)'s to say.
 
 ## Driver
 <a id="driver"></a>

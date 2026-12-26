@@ -4,8 +4,6 @@
  * command does from the evaluator (src/interpret/evaluate.ts). Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";
-import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
-import { ENDING } from "../grammar/jobs.generated.js";
 import { reached } from "../interpret/evaluate.js";
 import { blankSites, isTimeHinge } from "../interpret/host.js";
 import { statementKind } from "../interpret/kinds.js";
@@ -17,6 +15,7 @@ import type { Detail, Frame, Reading, ReadingId, Term } from "../interpret/types
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import { rootOf } from "../realize/words.js";
+import { isTime } from "./clock.js";
 import { stepsIn, treeOf, type PlanTree, type TreeStep } from "./tree.js";
 
 /** The rules that refuse a plan, each with what it tells the author (docs/meta/ageben-plan.md#refusals). */
@@ -59,18 +58,6 @@ export type PlanRead = { sentences: PlanSentence[] } | { refusals: PlanRefusal[]
 
 /** The concrete sense of the root of *wait*. */
 const WAIT = "bus-stop";
-
-/** Times of day by their concrete senses: each comes by itself within a day. Any other noun is an event that may not come. */
-const TIMES_OF_DAY = ["morning", "sunrise", "sunset", "nightfall", "night"] as const;
-const UNITS: ReadonlySet<string> = new Set(HOSTED_KINDS.offset.amountOn.roots);
-
-/** Whether a landmark says when by itself: a date or a clock time, an offset from now, a time of day. */
-function isTime(term: Term | undefined, tables: ClassifyTables): boolean {
-  if (term?.kind === "number") return true;
-  if (term?.kind !== "thing") return false;
-  if (UNITS.has(term.root)) return term.details.some((d) => d.values["number"] !== undefined);
-  return term.values?.["ending"] === ENDING.concrete && TIMES_OF_DAY.some((sense) => rootOf({ sense }, tables) === term.root);
-}
 
 const gloss = (x: Detail | Frame): string | undefined => x.values["gloss"];
 

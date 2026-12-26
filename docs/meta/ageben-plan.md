@@ -101,7 +101,7 @@ One run of one plan ends by construction, because each way to repeat without bou
 
 One more is checked when a pack is loaded: [no method uses itself](#method-cycles).
 
-**A time comes by itself, and an event may not.** An offset from now, a date, a clock time and a time of day are times. Any other noun after *until* is an event, as in *until the storm*, and needs a deadline as a clause does. The deadline itself must be a time.
+**A time comes by itself, and an event may not.** An offset from now, a date, a clock time and a time of day are times. Any other noun after *until* is an event, as in *until the storm*, and needs a deadline as a clause does. The deadline itself must be a time. A number that says no time, such as a plain count, a range or an hour that no clock shows, is treated as an event, and so is a time with more said of it, as in *three working days*. [Wait times](plan-executor.md#wait-times) says which clock time each time is.
 
 The language is not Turing-complete, on purpose. **Ending is not safety:** a plan that ends may still do harm, and nothing here guarantees that a step does what its description says.
 
