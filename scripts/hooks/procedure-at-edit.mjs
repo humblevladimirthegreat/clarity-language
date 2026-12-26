@@ -387,6 +387,14 @@ export const WARNINGS = [
       "the story's first, add `--base HEAD` and start it before the cluster's commit: the diff against the fork from main is the landing's.",
   },
   {
+    id: "law-exceptions",
+    applies: (path) => path === "src/solver-laws/lists.ts",
+    text:
+      "law-exceptions: copy an exception's quote as whole sentences from the page's source, links as written there, and none that ends in a colon, " +
+      "then run `npm test -- src/solver-laws/laws.test.ts`. A new quote makes its page's read-by block stale: run " +
+      "`npm run -s page-readers -- --write` again, even if it ran before, and commit the pages before the full `verify` (in a unit worktree, leave it to the merge).",
+  },
+  {
     id: "cli-entry",
     applies: (path) => /^scripts\/[^/]+\.(?:ts|mjs)$/.test(path) && !/\.test\.(?:ts|mjs)$/.test(path),
     text:

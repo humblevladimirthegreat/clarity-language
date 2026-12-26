@@ -393,6 +393,20 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run -s page-readers -- --write && npm run -s lint:fallbacks && npm run -s lint:meta-docs -- <changed files> && npm run -s verify -- --changed`/);
   });
 
+  it("warns once an edit of the law exceptions, by a Python heredoc too, to check the quote and write the read-by blocks again", () => {
+    const key = "warning:law-exceptions";
+    const command = "python3 - <<'EOF'\np = 'src/solver-laws/lists.ts'\ns = open(p).read()\nopen(p, 'w').write(s.replace('a', 'b'))\nEOF";
+    const script = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+    for (const call of [script, { root: repoRoot, edits: ["src/solver-laws/lists.ts"], runs: [] }]) {
+      assert.ok(warningsFor(call, new Set()).keys.includes(key));
+      assert.ok(!warningsFor(call, new Set([key])).keys.includes(key));
+    }
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "law-exceptions");
+    assert.ok(!warning.applies("src/solver-laws/laws.ts"));
+    assert.match(warning.text, /`npm test -- src\/solver-laws\/laws\.test\.ts`/);
+    assert.match(warning.text, /`npm run -s page-readers -- --write` again, even if it ran before/);
+  });
+
   it("warns once a call that joins an edit script to an npm check with `;`, not one joined with `&&`", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
