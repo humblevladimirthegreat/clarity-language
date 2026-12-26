@@ -196827,5 +196827,305 @@
       "id": "full-check-variants",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T13:31:06.110Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "phase-started",
+      "session": "8250a92c-fcc7-44a4-8607-145d775b63a9"
+    },
+    "seq": 9894,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:31:07.619Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 13.01
+      },
+      "finished": "2",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 53
+        },
+        "cells": {
+          "opus/process": 13.01
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 13.01
+      }
+    },
+    "seq": 9895,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:31:07.896Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "finishing"
+    },
+    "seq": 9896,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:31:07.946Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:31:07.928Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a98febdf811684efa037102b77ed065f4b87ccdf",
+      "step": "retro",
+      "tip": "cd0744f228b68422defa793831ecb3c9f1f76300"
+    },
+    "seq": 9897,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:38:11.845Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 2.02
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 2.02
+      }
+    },
+    "seq": 9898,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:38:11.883Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:38:11.866Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a98febdf811684efa037102b77ed065f4b87ccdf",
+      "step": "rebase",
+      "tip": "4c4115cadbf24b86c1863628b286d620935842f2"
+    },
+    "seq": 9899,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:38:11.986Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:38:11.973Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a98febdf811684efa037102b77ed065f4b87ccdf",
+      "step": "rebase",
+      "tip": "ce1f126da3b0b7c8bef59c6701f476f63d56bad1"
+    },
+    "seq": 9900,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:38:13.732Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:38:13.717Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a98febdf811684efa037102b77ed065f4b87ccdf",
+      "step": "verify",
+      "tip": "43939d0e799e241a2d8da7c71e64b230ac7f847d"
+    },
+    "seq": 9901,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:40:27.894Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9902,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:40:27.958Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:40:27.942Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a98febdf811684efa037102b77ed065f4b87ccdf",
+      "step": "merge",
+      "tip": "43939d0e799e241a2d8da7c71e64b230ac7f847d"
+    },
+    "seq": 9903,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:40:28.345Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:40:28.325Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "82bcc7c473d9d5c28fe9114b9e52b290726e97d8",
+      "step": "fold",
+      "tip": "43939d0e799e241a2d8da7c71e64b230ac7f847d"
+    },
+    "seq": 9904,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:40:28.780Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T13:40:28.763Z",
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "82bcc7c473d9d5c28fe9114b9e52b290726e97d8",
+      "step": "cleanup",
+      "tip": "43939d0e799e241a2d8da7c71e64b230ac7f847d"
+    },
+    "seq": 9905,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T13:40:29.308Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 16,
+        "files_changed": 83,
+        "lines": {
+          "backlog": {
+            "added": 207,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 363,
+            "moved": 0,
+            "removed": 141
+          },
+          "data": {
+            "added": 451,
+            "moved": 0,
+            "removed": 449
+          },
+          "generated": {
+            "added": 7,
+            "moved": 0,
+            "removed": 5
+          },
+          "grammar": {
+            "added": 85,
+            "moved": 0,
+            "removed": 50
+          },
+          "meta": {
+            "added": 10,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 57,
+            "moved": 0,
+            "removed": 18
+          },
+          "test": {
+            "added": 159,
+            "moved": 0,
+            "removed": 21
+          }
+        },
+        "lines_added": 1339,
+        "lines_modified": 666,
+        "lines_removed": 690
+      },
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "done"
+    },
+    "seq": 9906,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
   }
 ]
