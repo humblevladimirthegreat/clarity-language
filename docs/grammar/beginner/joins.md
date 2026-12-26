@@ -36,7 +36,7 @@ Sections named by data:
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 24 grammar row cites (src/grammar/)
 - #join-endings: 2 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
-- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 37 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 36 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -959,7 +959,7 @@ row sentence.clause.midJoin | placement | allowed
 row sentence.clauseItem.standIn | placement | allowed
   slot: x {parser.JOIN_SERIES}
   prefer: realizer clauseOfItsOwn
-  also cites: joins.md#clause-joins, joins.md#clause-joins
+  also cites: joins.md#clause-joins
   accept: xal.
   teach: xal. ; xar. ; xur. ; xual. ; zazozon vowurol xam xar. ; zazozon vowurol xel xal. ; zazozon vowurol xol xur.
 row sentence.bodyClause.crossJoin | placement | allowed

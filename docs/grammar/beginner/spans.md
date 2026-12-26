@@ -28,7 +28,7 @@ Sections named by data:
 - #loans: 1 construction home, 1 interpreter class, 20 grammar row cites (src/grammar/)
 - #y-spans: 2 rejections, 9 grammar row cites (src/grammar/)
 - #asides-th: 1 construction home, 1 rejection, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 28 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #pos: 1 rejection, 21 grammar row cites (src/grammar/)
+- #pos: 1 rejection, 20 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
 -->
@@ -392,7 +392,7 @@ row spanSlot.aside | word | allowed | rejects spanSlot
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
-  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans.md#pos, spans-as-words.md#written-only, quote-contents.md#topic-quotes
+  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans-as-words.md#written-only, quote-contents.md#topic-quotes
   accept: zazozon d[azozon] vezuyol.
   teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol. ; zalazun dazozon v<google>. ; zalazun d[odoze] varuyol. ; x@[onuren alazun] dalen vozuyel. ; x@<Sam> zalen vowurol.
   reject: zazozon vezuvel th[odoze].

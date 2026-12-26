@@ -28,7 +28,7 @@ Sections named by data:
 - #hooked-joins: 2 construction homes, 2 rejections, 1 interpreter class, 18 grammar row cites (src/grammar/)
 - #hooked-joins-hooks: 16 grammar row cites (src/grammar/)
 - #hooked-joins-endings: 20 grammar row cites (src/grammar/)
-- #hooked-joins-point-back: 1 construction home, 2 rejections, 1 interpreter class, 1 discourse slot cell, 23 grammar row cites (src/grammar/)
+- #hooked-joins-point-back: 1 construction home, 2 rejections, 1 interpreter class, 1 discourse slot cell, 22 grammar row cites (src/grammar/)
 - #hooked-joins-time: 2 rejections, 22 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 7 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)
@@ -221,7 +221,7 @@ rows: 4 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
-  also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.

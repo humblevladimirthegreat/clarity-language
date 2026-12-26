@@ -29,7 +29,7 @@ Sections named by data:
 - #contrary-to: 3 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 31 grammar row cites (src/grammar/)
 - #contrary-to-say: 10 grammar row cites (src/grammar/)
-- #channel-zone: 18 grammar row cites (src/grammar/)
+- #channel-zone: 17 grammar row cites (src/grammar/)
 - #contrary-to-holder: 1 construction home, 16 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md
@@ -55,7 +55,7 @@ row sentence.hookUnit.zone | placement | allowed
   prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
   solve: fn zoneOf
-  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say, contrary-to.md#channel-zone, contrary-to.md#channel-zone, dated-channel.md#counting-from-now
+  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say, contrary-to.md#channel-zone, dated-channel.md#counting-from-now
   accept: zazozon vowurol uom thagom.
   teach: zazozon vowurol uom thagom. ; yol vowurol uom thagom. ; yel zazozon vowurol uom thagom. ; zazozon vowurol uom thagom thomam. ; zazozon theguyom vowurol uom thagom. ; uom thagom zual godozel vowurol. ; zazozon vowurol uom thebam. ; zazozon vowurol uom thabem. ; zazozon vowurol uom thubom. ; zazozon vowurol uom hwuvul. ; zazozon vowurol uom theguyom. ; zazozon vowurol uom theyom blarl zalazun vezuvel. ; zazozon vezuyol balazun uom hwubum. ; zazozon vowurol uom thebam blalazun. ; zazozon vowurol uom thevum blazurom grubal.
   reject: zazozon vowurol uom thomam. (zoneKind)

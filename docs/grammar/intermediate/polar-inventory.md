@@ -28,7 +28,7 @@ Sections named by data:
 - #polar-pairs: 7 grammar row cites (src/grammar/)
 - #check-backs: 1 rejection, 15 grammar row cites (src/grammar/)
 - #confirming-a-negative: 8 grammar row cites (src/grammar/)
-- #yes-no-with-single-item-standalone: 10 grammar row cites (src/grammar/)
+- #yes-no-with-single-item-standalone: 9 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
