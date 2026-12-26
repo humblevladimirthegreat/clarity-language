@@ -17605,3 +17605,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm (?:install|i|uninstall|update) /`
 - **Status:** trial
 - **Runs:**
+
+### OPT-249 End a cut test footer with the count and one rerun of every failing file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `986de484a`, `tips-from_forms-tree-trade-trial-3.md` #2 (sketch 2)
+- **Cause:** `jobFooter` cut the build's `test` job at 30 lines and counted only the lines left out; in `forms-tree-trade-trial-3` P1 it showed 3 of 13 failing tests and `rerun:` lines for 2 of 12 files, and the owner went through the build log in four calls (48, 50, 52 and 53) to find the rest (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/lib/build-output.ts` (`jobFooter`: after a cut, how many tests failed in how many files, and one `rerun: npm test -- FILE…` that names every failing file), `scripts/lib/build-output.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 70k weighted tokens per run whose build fails in many tests
+- **Watch:** phase owners whose build fails with a cut `test` footer: whether they run the one `rerun:` line, and whether they still search `tmp/logs/build-last.log` for the failing tests
+- **Harm:** a rerun line of so many files that running it costs more than reading the log, or an owner that takes the count as whole though a shard ended before its totals
+- **Probe:** `phase-owner: bash /build-last\.log/`
+- **Status:** trial
+- **Runs:**
