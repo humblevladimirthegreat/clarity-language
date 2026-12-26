@@ -60,7 +60,7 @@ Grammar cheat sheets live in `docs/grammar/cheat-sheets/`, one lookup page per l
 ## Print breaks {#print-breaks}
 <!-- when: task=set-print-breaks; runs=lint:cheat-sheet-print -->
 
-`npm run lint:cheat-sheet-print` prints Chromium's PDF of the sheets and fails on a page break that is not a `<PageBreak />` a table split across pages, or a table taller than one page; `--help` lists its flags. It is not part of `npm run build`, `npm test` or `npm run verify`, so run it yourself.
+`npm run lint:cheat-sheet-print` prints Chromium's PDF of the sheets and fails on a page break that is not a `<PageBreak />` a table split across pages, or a table taller than one page; `--help` lists its flags. It is not part of `npm run build`, `npm test` or `npm run verify`, so run it yourself; [`npm run full-check`](../full-check.md) runs it too, on every sheet.
 
 - **Calibrate:** never commit the PDFs `--calibrate` writes.
 - **Setup:** it needs Playwright's Chromium and its system libraries. The dev container installs both when it is created (`.devcontainer/post-create.sh`); a container built before that needs `npx playwright install --with-deps chromium` once.

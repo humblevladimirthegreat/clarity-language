@@ -1,0 +1,63 @@
+# Full check
+
+Editors only. The checks too slow for a build: what `npm run full-check` runs, what belongs in it, how its passes are kept, how it finds the merge that broke a check, and how to add or move one.
+
+A build tests a change. These checks test the whole language against the whole engine, and most changes leave their answers alone, so they run all together, now and then, in work whose job is to run them. No build, verify, test or hook starts the command, and a story about something else never does. A failure here is a real fault, unlike a [hygiene finding](hygiene-checks.md): a wrong answer, a sentence with two trees, a printed sheet that breaks, a cache that skipped a check it should have run.
+
+## What belongs here
+<a id="what-belongs"></a>
+
+A check belongs here when all three hold:
+
+- it asks about the whole corpus or every combination, so its cost does not shrink with the change;
+- a smaller check of the same thing stays in the build, `npm test` or a story's own Definition of Done, unless nothing smaller would mean anything;
+- a fault found days later is still cheap to fix, since the check names the case that fails.
+
+A lint does not belong here, since what it finds is most often the edit just made. Nor does a paid check, which the user starts.
+
+## The checks
+<a id="checks"></a>
+
+| Check | Its own page | What stays in a build or a story |
+|-------|--------------|----------------------------------|
+| `truth-check` | [the truth check](solver.md#truth-run) | the default run, in a story that changes the solver; one question a rule in `npm test` |
+| `solver-laws` | [the laws](solver.md#laws) | a dozen cases of each law in `npm test`; a story that changes the solver may still run them all |
+| `claims-every-word` | [claims](grammar-tables.md#claims-words) | the build's claims jobs, on one word of each kind |
+| `grammar-check` | [one tree per sentence](procedures/read-ageben.md#grammar-check) | its quick part in `npm test`; a story that changes the sentence grammar runs it all |
+| `cheat-sheet-print` | [print breaks](procedures/cheat-sheets.md#print-breaks) | a story that changes a sheet's layout runs it |
+| `no-cache-build` | [test caches](test-caches.md) | the same jobs and tests, less those a cache skips |
+| `read-records` | [test caches](test-caches.md) | the record of each test or job a change edits |
+
+- **`no-cache-build`** marks a failure as the cache's fault when the keys the caches held before the run would have skipped that job or test. The fix is then the key or the record, as well as what failed.
+- **`read-records`** makes each test's and each build job's record of what it reads again, and fails on a file the record in git lacks: a change to that file skips the test. A file that only the old record names is no failure, and neither is one that every key holds or that git ignores. It leaves out a test or job with no current record, which always runs, and it puts both record files back.
+- **Not run is not passed.** A check that crashed, or did not get the memory it needs, is `not run`. Run it again alone with `--check NAME`.
+- **Beside other work.** Each check waits for the free memory a heavy run needs. Only the build in `no-cache-build` takes a heavy-build slot: the solver's checks run for most of an hour, and a held slot would stop every other verify.
+
+## The passes
+<a id="passes"></a>
+
+`scripts/lib/full-check-passes.json` holds, for each check, the commit of `main` it last passed on and the day. `npm run full-check -- --save-passes` writes it from the last run: each check that passed gets that run's commit, and every other check keeps the pass it had.
+
+A pass speaks for one commit's code, so the command refuses a run on any other code, and a checkout that has changed since. Files under `docs/plans/` and `docs/backlog/` do not count as code. So run the checks before the branch's first change, and write only stories and plans before you save.
+
+## Which merge broke it
+<a id="blame"></a>
+
+`npm run full-check -- --blame NAME` takes the failing cases of the check's last run and finds the merge each one came in with. It tries them on the last run's commit and on the last pass, then halves the range between, in a worktree it removes at the end. Each commit is checked by its own code.
+
+- **Not new:** the case fails at the last pass too, so the check or the case was added since.
+- **Does not fail again:** the case passed on the last run's own commit the second time, so it fails by luck.
+- **With no pass recorded** there is no range, so it says so and searches nothing.
+
+Where the failing cases can be named to the check, only they run again: the truth check's and the laws' sentences, a sheet, a test file, a job's record. One case that cannot be named makes each step run the whole check.
+
+## Adding or moving a check
+<a id="adding-a-check"></a>
+
+A check is an entry of `CHECKS` in `scripts/full-check.ts`: its name, what it finds, the command it runs, and the function that runs it (`scripts/lib/full-check-output.ts`).
+
+- **Failures.** The function reads the command's output into failures. A failure's `case` must be spelled the same on every commit, so leave counts and line numbers out of it, or `--blame` takes one fault for two.
+- **An unfinished command** throws `NotRun`. Test for the last line the command prints, never the exit code alone, since a crash can exit 1 too.
+- **Named cases.** When the command can run some cases alone, give each failure `named`, and leave out a name an older commit does not know.
+
+A check moved here from the build or the merge gate leaves a smaller one behind, and in the same change leaves the build's jobs (`scripts/lib/build-jobs.ts`) and the scoped verify's (`scripts/lib/changed-scope.ts`). Add its row to [the checks](#checks), and say on its own page that this command runs it.

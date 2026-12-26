@@ -132,6 +132,7 @@
     "rejection-of": "tsx scripts/rejection-of.ts",
     "deps": "tsx scripts/deps.ts",
     "hygiene": "tsx scripts/hygiene.ts",
+    "full-check": "tsx scripts/full-check.ts",
     "move-decl": "tsx scripts/move-decl.ts",
     "page-readers": "tsx scripts/page-readers.ts",
     "unit-worktree": "tsx scripts/unit-worktree.ts",

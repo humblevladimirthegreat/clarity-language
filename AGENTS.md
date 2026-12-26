@@ -116,6 +116,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `forms-drill.md` | The forms drill (`npm run forms -- --drill`): what it measures, how it trades a set's members, its baseline. |
 | `code-layout.md` | Source file size limits, failing loudly, workarounds and their markers, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `hygiene-checks.md` | Checks whose findings block nothing (every size limit, repeated code, code smells): `npm run hygiene`, which nothing runs on its own, what belongs there, adding a check. |
+| `full-check.md` | Checks too slow for a build (the whole truth check, the laws, a build with no cache): `npm run full-check`, which nothing runs on its own, what belongs there, the passes, finding the merge that broke one, adding or moving a check. |
 | `testing.md` | Writing tests: test hooks and shard balance, lean tests, the test cost budget and its warnings. |
 | `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, the runner's model words and `modelOverrides`, prices, adding a provider, `npm run models`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |

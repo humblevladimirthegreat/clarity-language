@@ -2084,6 +2084,31 @@
     ],
     "tracked": true
   },
+  "scripts/lib/full-check-output.test.ts": {
+    "hash": "e335ebc99257",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/full-check-records.test.ts": {
+    "hash": "311c220d0c45",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/full-check-run.test.ts": {
+    "hash": "89af271be90f",
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/full-check.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/full-runs-line.test.ts": {
     "hash": "4e576120f5ca",
     "reads": [

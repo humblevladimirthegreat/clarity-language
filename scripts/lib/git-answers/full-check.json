@@ -1,0 +1,297 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "cc809b41f3e4869a",
+  "scenes": {
+    "plansOnly": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/x.md": "x\n",
+          "docs/backlog/y.md": "y\n",
+          "docs/backlog/z.md": "z\n",
+          "docs/plans/active/s.md": "s\n",
+          "scripts/lib/full-check-passes.json": "{ }\n",
+          "src/a.ts": "a\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "305a1a81e5bc83e95ab88931590674013ac8958a\n",
+          "tree": "239801d324ebf4c9"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "HEAD",
+            "main"
+          ],
+          "ok": true,
+          "out": "5032c14f06edba00da64ab4914ec11fa7e3ecd35\n",
+          "tree": "239801d324ebf4c9"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "5032c14f06edba00da64ab4914ec11fa7e3ecd35",
+            "--"
+          ],
+          "ok": true,
+          "out": "docs/backlog/y.md\u0000docs/plans/active/s.md\u0000scripts/lib/full-check-passes.json\u0000",
+          "tree": "239801d324ebf4c9"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " M scripts/lib/full-check-passes.json\u0000?? docs/backlog/z.md\u0000",
+          "tree": "239801d324ebf4c9"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "5032c14f06edba00da64ab4914ec11fa7e3ecd35\n",
+          "tree": "239801d324ebf4c9"
+        }
+      ]
+    },
+    "codeChanged": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/x.md": "x\n",
+          "scripts/lib/full-check-passes.json": "{}\n",
+          "src/a.ts": "edited\n",
+          "src/b.ts": "b\n",
+          "src/d.ts": "d\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "17cf47d79480ea7de391e0935325adcf90d67716\n",
+          "tree": "e6e5ee55587f6ac1"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "HEAD",
+            "main"
+          ],
+          "ok": true,
+          "out": "5032c14f06edba00da64ab4914ec11fa7e3ecd35\n",
+          "tree": "e6e5ee55587f6ac1"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "5032c14f06edba00da64ab4914ec11fa7e3ecd35",
+            "--"
+          ],
+          "ok": true,
+          "out": "src/a.ts\u0000src/b.ts\u0000",
+          "tree": "e6e5ee55587f6ac1"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " M src/a.ts\u0000?? src/d.ts\u0000",
+          "tree": "e6e5ee55587f6ac1"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "main",
+            "run/s"
+          ],
+          "ok": true,
+          "out": "5032c14f06edba00da64ab4914ec11fa7e3ecd35\n",
+          "tree": "e6e5ee55587f6ac1"
+        }
+      ]
+    },
+    "merges": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/x.md": "x\n",
+          "scripts/lib/full-check-passes.json": "{}\n",
+          "src/a.ts": "a\n",
+          "src/b.ts": "bb\n",
+          "src/c.ts": "c\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main~2"
+          ],
+          "ok": true,
+          "out": "5032c14f06edba00da64ab4914ec11fa7e3ecd35\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "880d6b202cf9003196e8ac0f4939686fda014ef1\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "5032c14f06edba00da64ab4914ec11fa7e3ecd35",
+            "880d6b202cf9003196e8ac0f4939686fda014ef1"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-list",
+            "--first-parent",
+            "--reverse",
+            "5032c14f06edba00da64ab4914ec11fa7e3ecd35..880d6b202cf9003196e8ac0f4939686fda014ef1"
+          ],
+          "ok": true,
+          "out": "fa25218dc6c1432fe5c9cbe18336bd4c4074edf3\n880d6b202cf9003196e8ac0f4939686fda014ef1\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%h %s",
+            "5032c14f06edba00da64ab4914ec11fa7e3ecd35"
+          ],
+          "ok": true,
+          "out": "5032c14 start\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%h %s",
+            "fa25218dc6c1432fe5c9cbe18336bd4c4074edf3"
+          ],
+          "ok": true,
+          "out": "fa25218 s: merge run/s\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "-1",
+            "--format=%h %s",
+            "880d6b202cf9003196e8ac0f4939686fda014ef1"
+          ],
+          "ok": true,
+          "out": "880d6b2 main: direct\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "880d6b202cf9003196e8ac0f4939686fda014ef1\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "run/s"
+          ],
+          "ok": true,
+          "out": "848957784cdd9c38bea6ac0e81a407d558019b37\n",
+          "tree": "ae1b9bf934c52e3b"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "880d6b202cf9003196e8ac0f4939686fda014ef1",
+            "848957784cdd9c38bea6ac0e81a407d558019b37"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "ae1b9bf934c52e3b"
+        }
+      ]
+    }
+  }
+}
