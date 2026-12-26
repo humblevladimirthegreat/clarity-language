@@ -11,7 +11,7 @@
     "engine"
   ],
   "kind": "lookup",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 A story of standing epic `optimization.md` (kind `lookup`, audit `auto`), from the 2026-12-26 refill (scouts S1 and S2 found it apart, as `translator-sites-held` and `solver-fits-site-table`): while the solver's translator compares every slot with every term, it keeps each reading's site in a table, in place of building it again for each comparison. No program, reading or output changes.
@@ -48,3 +48,5 @@ Scout files `docs/plans/run-state/optimization-refill-2026-12-25/S2.md`, `## sol
 - `npm run claims -- --solver --no-cache` prints the same line before and after, apart from the seconds.
 - `npm test -- src/knowledge/slice.test.ts src/interpret/translate.test.ts src/interpret/solve.test.ts` passes, and the commit message names the first file's user CPU before and after.
 - `npm run verify` passes.
+
+**Audit:** moved to review: one figure did not reproduce: the log of the core and wizard packs holds 226 readings, not 185, and no other count tried gives 185. The rest of that measurement did: 345 terms, 246 slots, 147 conditionals, 424,280 `site()` calls and the scout's program hash, with the hash unchanged and the CPU cut to about a third when each site is kept while `finish()` runs. The story meets its kind's rules, and its effort fits.
