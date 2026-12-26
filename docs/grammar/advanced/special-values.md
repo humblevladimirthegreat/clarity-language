@@ -34,7 +34,7 @@ Sections named by data:
 - #scalar-ra-ru: 3 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 5 grammar row cites (src/grammar/)
 - #special-number-as-stance: 10 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #value-exceptions: 5 grammar row cites (src/grammar/)
+- #value-exceptions: 6 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->

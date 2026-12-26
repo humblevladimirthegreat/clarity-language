@@ -47,7 +47,7 @@ The fixed pairs keep one order wherever they sit, because when only one order ma
 | A stance word | A holder named on the word covers it, by the word's shape | [What belongs to the holder](/holder#what-the-holder-covers) | I |
 | A channel | Its order with a hand count changes nothing | [Second-hand and further (th#N)](/evidentiality#hand-depth) | I |
 | A channel | Its order with your attitude, MIRATIVE, or a sake word on the clause changes nothing | [Evidence clause (blarl)](/evidentiality#evidence-clause) | I |
-| A channel | Covers a *because* or *if* hinge, wherever it sits | [Evidence clause (blarl)](/evidentiality#evidence-clause), [How things work, and definitions](/usually-vs-must#how-things-work) | A |
+| A channel | Covers a *because* or *if* hinge, wherever it sits | [Evidence clause (blarl)](/evidentiality#evidence-clause), [How things work, and definitions](/usually-vs-must#how-things-work), [Box: what gets in and out](/word-reach#boxes) | A |
 <!-- /generated -->
 
 <PageBreak />

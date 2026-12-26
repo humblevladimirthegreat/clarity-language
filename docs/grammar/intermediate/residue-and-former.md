@@ -45,7 +45,7 @@ Neither word says when anything happened, so use them alongside a channel or a w
 ### What is still in effect {#residue}
 <!-- Agent summary: RESIDUE = `haram` (the root of `zaram` *debt*, on `/h/`): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone. No `haram` → no claim that anything is left over. It does not say when or how you know, so a channel goes beside it: `zalazun thevum vudurul.` = I remember Alazun leaving; `zalazun thevum haram vudurul.` = …and Alazun is still gone; `zalazun thugem haram vudurul.` = what is left over is in view. ≠ *after* (`halam blohel` orders two events; `haram` does not say the leaving was earlier). ≠ LIVE (how you know, not what is left over). A result as a property → an ordinary `/ɡ/` adjective, no residue word. After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #residue | rows e7ac36a6d77e | prose 8f9fa6de627d | confirmed by agent 2026-12-24, prose unchanged
+stamp: #residue | rows ed7faa73fdc0 | prose 8f9fa6de627d | confirmed by agent 2026-12-26, prose unchanged
 rows: 2 (src/grammar/residue/core.ts)
 form haram = RESIDUE | job residue | set overlay.residue
 family residue | seat body | order text | forms overlay:residue:adverb/clause, overlay:residue:nextDescriber/adjective, overlay:former_climate:adverb/clause, overlay:former_climate:nextDescriber/adjective
