@@ -199682,5 +199682,225 @@
       "id": "every-day-and-per-day",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T16:54:38.889Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "cells": {
+          "opus/process": 1.9
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.9
+      }
+    },
+    "seq": 10023,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:54:38.924Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:54:38.909Z",
+      "id": "plan-run",
+      "kind": "step-begun",
+      "main": "3a64efa27700db0f2887bdd1edfe129c33a160e1",
+      "step": "rebase",
+      "tip": "cdda801576843a5ea4ad9b11bc5560eef872d85c"
+    },
+    "seq": 10024,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:54:39.040Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:54:39.021Z",
+      "id": "plan-run",
+      "kind": "step-begun",
+      "main": "3a64efa27700db0f2887bdd1edfe129c33a160e1",
+      "step": "rebase",
+      "tip": "ba49bd96cc7e83836b99ca5111f761efd1af5761"
+    },
+    "seq": 10025,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T16:54:40.728Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T16:54:40.714Z",
+      "id": "plan-run",
+      "kind": "step-begun",
+      "main": "3a64efa27700db0f2887bdd1edfe129c33a160e1",
+      "step": "verify",
+      "tip": "854712e1d347f28715dd44683113850db54772be"
+    },
+    "seq": 10026,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T17:00:34.968Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-run",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 56
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10027,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T17:00:35.046Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T17:00:35.029Z",
+      "id": "plan-run",
+      "kind": "step-begun",
+      "main": "3a64efa27700db0f2887bdd1edfe129c33a160e1",
+      "step": "merge",
+      "tip": "854712e1d347f28715dd44683113850db54772be"
+    },
+    "seq": 10028,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T17:00:35.328Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T17:00:35.291Z",
+      "id": "plan-run",
+      "kind": "step-begun",
+      "main": "ef633f61cf4abf29cf84a6fab905ec526dc2481e",
+      "step": "fold",
+      "tip": "854712e1d347f28715dd44683113850db54772be"
+    },
+    "seq": 10029,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T17:00:35.937Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T17:00:35.913Z",
+      "id": "plan-run",
+      "kind": "step-begun",
+      "main": "ef633f61cf4abf29cf84a6fab905ec526dc2481e",
+      "step": "cleanup",
+      "tip": "854712e1d347f28715dd44683113850db54772be"
+    },
+    "seq": 10030,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T17:00:37.163Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 13,
+        "files_changed": 40,
+        "lines": {
+          "backlog": {
+            "added": 176,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1627,
+            "moved": 120,
+            "removed": 202
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 135,
+            "moved": 0,
+            "removed": 11
+          },
+          "other": {
+            "added": 334,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 796,
+            "moved": 10,
+            "removed": 148
+          }
+        },
+        "lines_added": 3068,
+        "lines_modified": 137,
+        "lines_removed": 364
+      },
+      "id": "plan-run",
+      "kind": "done"
+    },
+    "seq": 10031,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
   }
 ]
