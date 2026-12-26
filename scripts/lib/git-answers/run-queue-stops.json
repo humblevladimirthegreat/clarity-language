@@ -428,33 +428,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/opt-refill-2026-12-05",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
-          "tree": "1a743b0c668b5e17"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "1a743b0c668b5e17"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1160,33 +1133,6 @@
           ],
           "ok": true,
           "out": "[run/opt-refill-2026-12-05 4fd0751] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
-          "tree": "1a743b0c668b5e17"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "merge-base",
-            "--is-ancestor",
-            "main",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "1a743b0c668b5e17"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/opt-refill-2026-12-05",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
           "tree": "1a743b0c668b5e17"
         },
         {
@@ -2177,20 +2123,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -3065,20 +2997,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "2e47110d56e8aa83"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -3247,20 +3165,6 @@
           ],
           "ok": true,
           "out": "78227a76ee696778d3a699ad2ef19363d443728f",
-          "tree": "2e47110d56e8aa83"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "2e47110d56e8aa83"
         },
         {
@@ -4235,20 +4139,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -5099,17 +4989,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "5746bdc514d69c7a7104f5b7ca92126eea0e82c3",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
@@ -5237,20 +5116,6 @@
           ],
           "ok": true,
           "out": "5746bdc514d69c7a7104f5b7ca92126eea0e82c3",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -6105,42 +5970,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "5746bdc514d69c7a7104f5b7ca92126eea0e82c3",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "5746bdc514d69c7a7104f5b7ca92126eea0e82c3",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "main...HEAD"
-          ],
-          "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -6991,17 +6820,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "5746bdc514d69c7a7104f5b7ca92126eea0e82c3",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
@@ -7507,17 +7325,6 @@
             "--verify",
             "--quiet",
             "run/alpha"
-          ],
-          "ok": true,
-          "out": "5746bdc514d69c7a7104f5b7ca92126eea0e82c3",
-          "tree": "9b66080fc91b6e01"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
           ],
           "ok": true,
           "out": "5746bdc514d69c7a7104f5b7ca92126eea0e82c3",
