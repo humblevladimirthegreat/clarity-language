@@ -18401,3 +18401,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --render --write/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-255 Name the accounting test and the word test before a scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `ce5c72f1a`, `tips-from_rulings-lists-before-instead.md` #5
+- **Cause:** in `rulings-lists-before-instead` P1 three `verify -- --since` runs of one cluster failed after 6 to 7 minutes each, one on `src/interpret/accounting.test.ts` (call 70) and two on the `word test` job alone (calls 81 and 82), faults that each show in under a minute alone; the `interpret-tests` warning named neither, and `word-test.test.ts` had passed (call 80) just before the job failed (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `interpret-tests` warning: `accounting.test.ts` among the named tests, and `npm run word-test -- --jobs 4` in a call of its own before each `verify -- --since`, after a change to what the solver writes or reports left out), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 17 critical-path minutes per run that meets such faults
+- **Watch:** phase owners that edit the solver: whether they run the accounting test and the word test before a scoped verify, and whether a `verify -- --since` still fails on either
+- **Harm:** the word test run after edits that leave the program alone, or beside other heavy work until memory runs short
+- **Probe:** `phase-owner: edit src/interpret/**/*.ts` or `phase-owner: bash /npm run (?:-s )?word-test/`
+- **Status:** trial
+- **Runs:**
