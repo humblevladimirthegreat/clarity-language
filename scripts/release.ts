@@ -197,9 +197,18 @@ async function solverBundles(): Promise<boolean> {
   return !problem;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/** The command: the recordings and the bundle checked, then the release. Gives the exit code. */
+async function main(argv: string[]): Promise<number> {
   // The arguments first, so --help and a refused flag answer before the recordings and the bundle are checked.
-  cli.parse(process.argv.slice(2));
-  const deps: ReleaseDeps = { root: process.cwd(), run: realGit, now: new Date(), say: console.log, warn: console.error };
-  process.exitCode = (await recordingsCurrent()) && (await solverBundles()) ? release(process.argv.slice(2), deps) : 1;
+  cli.parse(argv);
+  if (!(await recordingsCurrent()) || !(await solverBundles())) return 1;
+  return release(argv, { root: process.cwd(), run: realGit, now: new Date(), say: console.log, warn: console.error });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // Never a top-level await: recordingsCurrent imports every scene file, and git-scenes/release.ts imports this module,
+  // which would then wait for itself (exit 13).
+  void main(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
 }
