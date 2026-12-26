@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { readText } from "./read.js";
-import type { Frame, Reading, Term } from "./types.js";
+import type { Detail, Frame, Reading, Term } from "./types.js";
 import { asList, families, frame, one, orders, stanceList, tables } from "./read-test-helpers.js";
 
 describe("reader audit (R4): doc examples, one per test, checked against the doc's meaning", () => {
@@ -271,9 +271,36 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     // On the item before the join word, the hook is that item's alone.
     const item = readText("zazozon zodozel om blazozor zal vowurol.", tables)[0]!.claim.roles.subject;
     assert.ok(item?.kind === "list" && !item.sharedDetails);
-    // Anywhere else it is an extra noun of the clause.
-    const clause = readText("zodozel zogozel zal gamahum om blahelan vowurol.", tables)[0]!;
-    assert.deepEqual(clause.claim.details.map((d) => d.key), ["hookJob:genitive"]);
+  });
+
+  it("list-structure.md#a-word-for-the-whole-list: `om` after the list's SHARED adjective is each item's, and after an item's adjective that item's", () => {
+    const keys = (details: Detail[] | undefined) => (details ?? []).map((d) => [d.key, d.values["role"], d.hosted?.kind === "thing" ? d.hosted.root : undefined]);
+    const cases: [text: string, role: "subject" | "object", adjective: string][] = [
+      ["zodozel zogozel zal gamahum om blahelan vowurol.", "subject", "distribute"],
+      ["zazozon dodozel dogozel dal gamahum om blahelan vayebel.", "object", "distribute"],
+      // After a rank join the adjective is still the scale, and after a tie its quality.
+      ["zodozel zogozel zol garolem om blahelan vowurol.", "subject", "scale"],
+      ["zodozel zogozel zoel garolem om blahelan.", "subject", "equative"],
+    ];
+    for (const [text, role, adjective] of cases) {
+      const { claim } = readText(text, tables)[0]!;
+      const list = claim.roles[role];
+      assert.ok(list?.kind === "list", text);
+      assert.deepEqual([keys(list.sharedDetails), claim.details], [[["slot:adj", adjective, undefined], ["hookJob:genitive", "distribute", "ahela"]], []], text);
+      assert.deepEqual(list.parts.map((p) => p.shared), [list.sharedDetails], text);
+    }
+    const own = [["slot:adj", undefined, undefined], ["hookJob:genitive", undefined, "ahela"]];
+    const dog = readText("zodozel gamahum om blahelan vowurol.", tables)[0]!.claim.roles.subject;
+    assert.ok(dog?.kind === "thing");
+    assert.deepEqual(keys(dog.details), own);
+    const list = readText("zodozel zogozel gamahum om blahelan zal vowurol.", tables)[0]!.claim.roles.subject;
+    const cat = list?.kind === "list" && !list.sharedDetails ? list.members[1] : undefined;
+    assert.ok(cat?.kind === "thing");
+    assert.deepEqual(keys(cat.details).map(([, , root]) => root), [undefined, "ahela"]);
+    // A plain `/ɡ/` word after a hosted list is the outer noun's (longer-chains.md#complex-chaining), and so is the `om` after it.
+    const outer = readText("zodozel gewem blodozel blogozel bal gamahum om blazozon vowurol.", tables)[0]!.claim.roles.subject;
+    assert.ok(outer?.kind === "thing");
+    assert.deepEqual(outer.details.map((d) => d.key), ["overlay:likeness:adjective", "slot:adj", "hookJob:genitive"]);
   });
 
   it("list-structure.md#a-word-for-the-whole-list: a hook after a hosted list's join, or after a join with no items and its kind, is SHARED", () => {

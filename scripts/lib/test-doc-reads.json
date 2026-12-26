@@ -8438,7 +8438,7 @@
     "tracked": true
   },
   "src/interpret/read-audit.test.ts": {
-    "hash": "bd062a0a3be3",
+    "hash": "bcf78688fac2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9230,7 +9230,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "3eff261d1747",
+    "hash": "f652107c826d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11100,7 +11100,7 @@
     "tracked": true
   },
   "src/realize/variants-genitive.test.ts": {
-    "hash": "bff8282639ee",
+    "hash": "db593dfa6cff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
