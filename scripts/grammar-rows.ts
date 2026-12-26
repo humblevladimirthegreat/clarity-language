@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { checkGrammarFiles, coverage, pairId, rejectionStatuses, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
-import { citesIn, splitAnchor } from "../src/grammar/cites.js";
+import { citeProblem, citesIn, partQuote, splitAnchor } from "../src/grammar/cites.js";
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
@@ -244,7 +244,7 @@ const cli = defineCli({
       type: "boolean",
       help: "list every block whose last stamp is a confirm that found its section's prose and summary unchanged, with who confirmed it; a report, never a failure",
     },
-    write: { type: "boolean", help: "with --render: write the stale blocks, badges and rendered summary lines of the pages (never a grammar file)" },
+    write: { type: "boolean", help: "with --render: write the stale blocks, badges and rendered summary lines of the pages (never a grammar file); ends with the cites whose quote --check will refuse as part of a sentence, which do not fail it" },
     trait: {
       type: "string",
       value: "KEY=VALUE",
@@ -907,6 +907,20 @@ export function lostBlocks(off: readonly { anchor: string }[], unplaced: readonl
   return [...gone, ...unplaced];
 }
 
+/** The cites of the files' rows whose quote is no whole sentence or table row of its section, a line each and once each: what `--check` will refuse, found in the time a render has. Cites on meta pages are left to the check. */
+export function partCites(files: readonly GrammarFile[], sectionsOf: SectionsOf): string[] {
+  // The row lists the check reads for cites; a file's prose verdicts may quote part of a sentence.
+  const rowsOf = (file: GrammarFile) => [file.wordRules, file.constructions, file.families, file.everyProgram, file.pairExceptions, file.sounds];
+  const problems = files.flatMap((file) =>
+    citesIn(rowsOf(file))
+      // A bare anchor names no page to read, and the check reports it.
+      .filter((cite) => cite.quote !== undefined && splitAnchor(cite.anchor).page && sectionsOf(splitAnchor(cite.anchor).page))
+      .flatMap((cite) => citeProblem(cite, sectionsOf) ?? partQuote(cite, sectionsOf) ?? [])
+      .map((problem) => `${file.file} ${problem}`),
+  );
+  return [...new Set(problems)];
+}
+
 /**
  * Each grammar page a block's anchor names gets its blocks beside its headings' summaries (src/grammar/render.ts),
  * and each badge `pageBadges` gives under its heading. Without `--write`, a page prints a line for its missing badges
@@ -988,6 +1002,7 @@ function runRender(args: string[], write: boolean): boolean {
   }
   if (write || problems.length === 0) {
     console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${written} page(s) written` : "up to date"}, ${missing} missing${offNote}`);
+    if (write) printList("cites the row check will refuse; fix them, then run `npm run grammar-rows -- --check` before the next verify:", partCites(GRAMMAR_FILES, sectionsReader()));
     return stampProblems.length === 0;
   }
   console.error(`Grammar row blocks (${problems.length}):`);

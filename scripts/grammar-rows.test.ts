@@ -7,9 +7,9 @@ import { fileURLToPath } from "node:url";
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
 import { pageSections } from "../src/lint/learning-order.js";
 import type { SectionsOf } from "../src/grammar/teaching.js";
-import type { ConstructionRow } from "../src/grammar/types.js";
+import type { ConstructionRow, GrammarFile } from "../src/grammar/types.js";
 import { NO_CITE } from "../src/grammar/render.js";
-import { ArgError, badgeDrift, confirmAll, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, run, unmetWitnesses } from "./grammar-rows.ts";
+import { ArgError, badgeDrift, confirmAll, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, partCites, run, unmetWitnesses } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -98,6 +98,17 @@ describe("grammar-rows --render", () => {
     ];
     assert.equal(confirmAll(lines), "confirm (2): npm run grammar-rows -- --confirm as-of.md#as-of causation.md#if");
     assert.equal(confirmAll(["docs/grammar/p.md: not a stamp line, which only the tool writes: x"]), "");
+  });
+
+  it("names each cite that quotes part of a sentence, once", () => {
+    const markdown = "# Page\n\n<a id=\"one\"></a>\n## One\n\nThe first rule holds. The second rule holds, but not here.\n";
+    const sectionsOf: SectionsOf = (page) => (page === "fixture.md" ? { ...pageSections(page, markdown), markdown } : undefined);
+    const row = (id: string, quote: string) => ({ id, cite: { anchor: "fixture.md#one", quote } }) as unknown as ConstructionRow;
+    const file = (quote: string) => ({ file: "src/grammar/f.ts", constructions: [row("a", quote), row("b", quote)] }) as unknown as GrammarFile;
+    const found = partCites([file("The second rule holds")], sectionsOf);
+    assert.equal(found.length, 1);
+    assert.match(found[0]!, /^src\/grammar\/f\.ts fixture\.md#one: "The second rule holds" is no whole sentence.*quote "The second rule holds, but not here\."/);
+    assert.deepEqual(partCites([file("The first rule holds.")], sectionsOf), []);
   });
 
   it("refuses to write a grammar file", () => {
