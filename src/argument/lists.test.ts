@@ -87,6 +87,13 @@ describe("the lists", () => {
     assert.deepEqual(names("A: zohol vagowum.", "B: zohor vagowum.", "B: yel zohor vagowum.", "B: zohor thebam blalazun vagowum vul."), ["you both accept"]);
   });
 
+  it("a claim that its writer says no longer holds is where they stood, and not where they stand", () => {
+    assert.deepEqual(names("A: zohol galayom.", "B: zohor galayom.", "A: zohor galayom huvum."), []);
+    assert.deepEqual(names("A: zohol galayom.", "B: zohor galayom gul.", "A: zohor galayom huvum."), []);
+    // Someone else's view of it, and an end of the opposite, leave the claim standing.
+    assert.deepEqual(names("A: zohol galayom.", "B: zohor galayom.", "A: zohor galayom huvum theyomahelan."), ["you both accept"]);
+  });
+
   it("a turn that does not parse is given with its reason, and the rest still compared", () => {
     const out = listsOf(readExchange("A:\nB:\nA: zohol vagowum.\nB: xyz.\nB: zohor vagowum.\n"), tables);
     assert.deepEqual(out.notRead.map((n) => [n.by, n.turn, n.text]), [[1, 1, "xyz."]]);

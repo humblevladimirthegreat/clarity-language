@@ -87,11 +87,46 @@ Two claims are the same (`sameClaim`, `src/argument/same.ts`) when each fits the
 | *Not checked* | either is *not checked*, and the other says something of the claim |
 
 - **A line** holds both people's words, by turn and place, and how each knows it (`evidenceOf`).
-- **A person's latest word** on a claim is where they stand, so a changed mind moves the line and shows no contradiction. What they pass on never replaces what they said themselves.
+- **A person's latest word** on a claim is where they stand, so a changed mind moves the line and shows no contradiction. A claim they later say no longer holds (`huvum`) is where they stood, and leaves the lists. What they pass on never replaces what they said themselves.
 - **A no to a whole sentence** (`noes`) is on no list, since it doesn't say which part is meant.
-- **What the lists miss:** a counter-case to an *every* or an *if*, half of an *and*, and a claim said with more detail. A smaller denial (*it didn't break at night*) is no denial of the whole. An empty list never means that two people agree on nothing, and a tool that shows the lists says so.
+- **What the lists miss:** a counter-case to an *every* or an *if*, which [the crux](#crux) gives, half of an *and*, and a claim said with more detail. A smaller denial (*it didn't break at night*) is no denial of the whole. An empty list never means that two people agree on nothing, and a tool that shows the lists says so.
 
 The exchanges the rules were tried on are in `src/argument/trial.test.ts`, each with its lines.
+
+## The crux
+<a id="crux"></a>
+
+`cruxOf` (`src/argument/crux.ts`) gives each smallest set of claims, taken from both people, that can't all hold: leave any one out and the rest can.
+
+- **From the lists:** each pair on *One of you denies*, whether or not the solver reads its sentences.
+- **From the solver:** each smallest set of sentences that clash ([`everyClash`](solver-jobs.md)), such as an *every* with a counter-case, or an *if* whose condition is met and whose outcome is denied. A set that holds a pair from the lists is left out, since the pair is the smaller set.
+- **A set of one person's claims is dropped inside `cruxOf`,** so no caller can show one person's contradiction to the other. A set of both people that rests on the same clash is still given.
+- **Only what each person stands by goes to the solver.** To it, a claim passed on from a source is a claim, so a sentence that holds one is left out. So is a sentence with a claim its writer has since taken back.
+- **What was not compared** is in `left`, and the page shows it as *not checked*, so that silence never reads as no contradiction: each sentence the solver left out, whole or in part, and each one kept from it that still says something its writer stands by. A question claims nothing, so it is not in `left`. `refused` says that the solver could not answer at all, and `more` that it stopped at its limit.
+
+## Open steps
+<a id="open-steps"></a>
+
+`openSteps` (`src/argument/steps.ts`) lists each reason, the clause of a *because*, that nobody has supported or challenged. Its writer must still stand by it, and by what it is given for.
+
+| The reason is | When |
+|---------------|------|
+| supported | the other person claims it too, or either person gives a reason for it |
+| challenged | the other person denies it, denies that it is why, or replies to the badge that says how its writer knows it |
+
+How its writer knows it is shown beside the reason and does not support it: the other person has still not said whether they accept it. A question to the reason, or a no to the whole sentence, leaves it open.
+
+## The note to the writer
+<a id="note"></a>
+
+`noteOf` (`src/argument/note.ts`) says what the next turn contradicts of its writer's own earlier claims, before the turn is sent. It is for that writer alone.
+
+- **What is compared:** where the writer stood before the draft, and what the draft says, by the same two ways as the crux. The whole exchange is read, so that a pronoun finds its noun, but only the writer's own sentences are compared. So the note names the writer's first claim, and never the other person's *yes* to it.
+- **The exits:** take the earlier claim back (`zuwen vuorn`, then the claim), say that it held then and not now (the claim with `huvum`), narrow the new claim, or send the turn as it is. The first two are offered as a turn to send, and only when it reads back as that and keeps the rest of the draft. A claim that no spelling fits gets no offer.
+- **An open denial takes a claim back.** After `zuwen vuorn` and the claim there is nothing left to warn of. A plain `vul` or `gul` only says the opposite, so it gets the note.
+- **It leaves nothing behind.** A note is an answer about a turn that is not in the exchange yet. The page keeps it beside the box and drops it when the draft or the writer changes, or the turn is sent, so it is never in the exchange's text, link or file.
+
+**On the page** the solver runs in a worker of its own, and loads the first time a crux or a note is needed: once both people have written, or once a writer who has written before writes again. *Send* waits for the note. A second press sends without it, and the page says which it is.
 
 ## The command
 <a id="command"></a>

@@ -45,7 +45,8 @@ export function listsOf(exchange: Exchange, tables: ClassifyTables): ArgumentLis
   return { lines: lines.sort((x, y) => LISTS.indexOf(x.list) - LISTS.indexOf(y.list)), noes: sides.noes, notRead: sides.notRead, sides };
 }
 
-const isVouched = (s: Stand): boolean => s.side === "holds" || s.side === "denies";
+/** Whether a person claims it, or claims that it is not so. */
+export const isVouched = (s: Stand): boolean => s.side === "holds" || s.side === "denies";
 const isCall = (s: Stand): boolean => s.side === "calls for" || s.side === "calls against";
 /** A claim held is so, and a claim passed on is said to be so, unless denied. */
 const isDenied = (s: Stand): boolean => s.side === "denies" || !!s.denied;
@@ -63,14 +64,25 @@ function listOf(x: Stand, y: Stand): ListName | undefined {
 
 /**
  * Where one person stands now: their latest word on each claim, since a person may change their mind. What they pass on
- * never takes the place of what they say themselves, and is left out once they have said it or its denial themselves.
+ * never takes the place of what they say themselves, and is left out once they have said it or its denial themselves. A
+ * claim they later say no longer holds is left out. `before`: where they stood before that turn.
  */
-function latest(sides: Sides, by: 0 | 1): Stand[] {
-  const own = sides.stands.filter((s) => s.by === by);
+export function latest(sides: Sides, by: 0 | 1, before = Infinity): Stand[] {
+  const own = sides.stands.filter((s) => s.by === by && s.turn < before);
   const over = (later: Stand, s: Stand): boolean =>
     (isVouched(later) && (isVouched(s) ? own.indexOf(later) > own.indexOf(s) : s.side === "passes on")) ||
     (own.indexOf(later) > own.indexOf(s) && ((isCall(later) && isCall(s)) || (later.side === "passes on" && s.side === "passes on")));
-  return own.filter((s) => !own.some((later) => over(later, s) && sameClaim(later, s, sides) === "same"));
+  return own.filter((s) => !own.some((later) => (over(later, s) && sameClaim(later, s, sides) === "same") || (own.indexOf(later) > own.indexOf(s) && stops(later, s, sides))));
+}
+
+/** Whether `later` says that the claim of `s` no longer holds (`huvum`), so that `s` held then and not now. */
+export function stops(later: Stand, s: Stand, sides: Sides): boolean {
+  const ends = later.steps.flatMap((x) => (x.kind === "mode" && x.mode === "former" && x.frame?.family === "phase" && x.reading === later.reading ? [x.frame] : []));
+  if (!ends.length || !isVouched(s)) return false;
+  const denied = later.steps.some((x) => x.kind === "mode" && x.mode === "denied");
+  if (denied !== (s.side === "denies") || later.steps.some((x) => x.kind !== "mode" || (x.mode !== "former" && x.mode !== "denied"))) return false;
+  const path = { ...later.path, frames: later.path.frames.filter((pf) => !ends.includes(pf.frame)) };
+  return sameClaim({ ...later, path }, s, sides) === "same";
 }
 
 /** A hinge a person holds or denies, with the claims at its two ends. */
@@ -88,7 +100,7 @@ function hingesOf(sides: Sides, by: 0 | 1): Hinge[] {
 }
 
 /** The clause a hinge takes, in its own sentence or past a period. */
-function hostedId(reading: Reading, frame: Frame): string | undefined {
+export function hostedId(reading: Reading, frame: Frame): string | undefined {
   if (frame.hosted?.kind === "clause") return frame.hosted.reading.id;
   return reading.links.find((l) => l.kind === "grounds" && l.frame === frame)?.to;
 }
