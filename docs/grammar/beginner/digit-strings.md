@@ -139,6 +139,8 @@ row number.reserved.dateFields | word | closed | rejects dateFields
   reject: h_#22,7,2,026 zazozon vowurol.
 row number.pos.adverb | word | allowed
   slot: root pos.adverb {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-roles.md#grid-exceptions
+  exception to: word.reading.number
   accept: h_15,30 zazozon vowurol.
   teach: h_15,30 zazozon vowurol. ; h_9 zazozon vowurol.
 row reading.fromTo | word | allowed

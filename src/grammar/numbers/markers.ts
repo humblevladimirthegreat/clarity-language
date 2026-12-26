@@ -18,12 +18,17 @@ export const grammar = {
       cite: [{
         anchor: "number-markers.md#marker-vowel-referential-identity",
         quote: "The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.",
-      }],
+      }, { anchor: "measures-and-percent.md#fractions", quote: "`g-N` right after a noun divides, unless the noun is a [measure](#measure-phrases) unit, which can take a negative amount: `bozerom grudol` is *minus 2 meters*.", exceptionTo: "measures-and-percent.md#fractions" }, { anchor: "special-values.md#value-exceptions", quote: "`bozerom grudol` | *minus 2 meters* | `g-N` right after a noun divides, unless the noun is a unit, which can take a negative amount | [Fractions](/measures-and-percent#fractions)" }],
       agentText: [
         { anchor: "number-markers.md#marker-vowel-referential-identity", says: "`a`{data-form=form.vowelSeries.open} (`+`) positive scalar, a count or measure amount (`gragel`); `u`{data-form=form.vowelSeries.close} (`-`) negative scalar (`drugel` −3); `o`{data-form=form.vowelSeries.back} (`#`) ordinal, rank from the start (`grogel`); `e`{data-form=form.vowelSeries.front} (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`).", name: "positive-scalar-count" },
         { anchor: "number-markers.md#marker-vowel-referential-identity", says: "Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o`{data-form=form.vowelSeries.back} = direction from the start; a label is unsigned.", name: "sign-on-scalar" },
+        { anchor: "measures-and-percent.md#percent-and-percentage-points", says: "Exception: on a unit `g-N` is a negative amount, not a fraction (`bozerom grudol` = minus 2 meters)." },
       ],
-      accept: ["zalazun drugel vayebel.", "zalazun d-3 vayebel.", { text: "zahelan drugel vayebel.", teach: true }],
+      noTeaching: {
+        "measures-and-percent.md#fractions": "names `bozerom grudol` only to set it apart from a fraction, in no sentence",
+        "special-values.md#value-exceptions": "a table row that names `bozerom grudol` alone",
+      },
+      accept: ["zalazun drugel vayebel.", "zalazun d-3 vayebel.", { text: "zahelan drugel vayebel.", teach: true }, "zazozon bozerom grudol vowurol."],
       reject: [],
       reader: { says: [
         { anchor: "number-markers.md#marker-vowel-referential-identity", says: "Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3.", name: "contrast-three-trophies" },
@@ -47,6 +52,7 @@ export const grammar = {
         { anchor: "initials.md#initials", quote: "The whole rule is *say each root's first consonant by its letter name*, so you can make the initials while you talk, in the middle of a sentence." },
         { anchor: "phonotactics.md#number-word-exception", quote: "A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time." },
         { anchor: "letter-names.md#letter-names", quote: "There the pause before a vowel is required, and you write it `'` (`zre'ebal`)." },
+        { anchor: "phonotactics.md#number-word-exception", quote: "The part that holds them may break the ordinary word shape in two ways.", exceptionTo: "sound.rootShape" },
       ],
       agentText: [
         { anchor: "letter-names.md#letter-names", says: "A code inside a number word spells its letters with these names; there the pause before a vowel is required (`zre'ebal`)." },

@@ -27,6 +27,7 @@
 // `(a | b)` a choice, `(a b)` a group, `(a)?` optional, `(a)+` or `(a){min,max}` repeated, `(a - slot)` an exclusion.
 // A compare list is `first then second`; a rule with a trace id ends `% trace ID`. A row with no cite sits under its
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
+import { departuresIn } from "./cites.js";
 import { invariant } from "../assert.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { headingSummaries } from "../lint/agent-summaries.js";
@@ -461,6 +462,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("advice", row.advice);
   fact("no spelling", row.noSpelling ? "the row rejects a shape or reserves a reading, not a form, so it has no witness" : undefined);
   fact("also cites", citesOf(row.cite).slice(1).map((c) => c.anchor).join(", "));
+  fact("exception to", [...new Set(departuresIn(row).map((d) => d.rule))].join(", "));
   fact("accept", row.accept[0] && witnessText(row.accept[0]));
   fact("teach", teachingTexts(row.accept).join(" ; "));
   fact("reject", row.reject[0] && rejectString(row.reject[0]));

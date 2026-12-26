@@ -32,7 +32,7 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "`zal` is inside, so it joins only what the island holds, and `zam` is outside, so it looks back in the ordinary way:" },
         { anchor: "word-reach.md#reach-sizes", quote: "Here `hogugem` *possibly* reaches only *a red dog*, not the seeing." },
         { anchor: "word-reach.md#boxes", quote: "What stops at the braces is the binder inside them: in `zazozon { hogugem dodozel gerulol } vayebel.`, `hogugem` reaches only the red dog." },
-        { anchor: "scope-islands.md#scope-islands", quote: "The binder is what stops at the braces: it reaches what they hold and nothing more." },
+        { anchor: "scope-islands.md#scope-islands", quote: "The binder is what stops at the braces: it reaches what they hold and nothing more.", exceptionTo: "scope-islands.md#scope-islands" },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk." },
         { anchor: "scope-islands.md#scope-islands", quote: "`/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`)." },
       ],
@@ -45,6 +45,7 @@ export const grammar = {
         { anchor: "word-reach.md#reach-sizes", says: "**span**: what its braces or brackets hold: an island's binder (`zazozon { hogugem dodozel gerulol } vayebel.`: `hogugem` reaches only the red dog), a tone mark before a bracket." },
         { anchor: "word-reach.md#boxes", says: "Island (`{ … }`): everything that reaches the clause gets in; its binder reaches only the island (`zazozon { hogugem dodozel gerulol } vayebel.`)." },
         { anchor: "scope-islands.md#scope-islands", says: "Quoting, asides, mentions and opaque text use spans, not islands.", name: "near-miss" },
+        { anchor: "scope-islands.md#scope-islands", says: "The binder alone stops at the braces.", name: "binder-stops" },
       ],
       accept: [
         { text: "zazozon { hogugem dodozel gerulol } vayebel.", teach: true },
@@ -267,7 +268,7 @@ export const grammar = {
       predicate: "clauseHasOneIsland",
       status: "allowed",
       message: "a clause has at most one scope island, and islands do not nest",
-      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest." }],
+      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "A clause has at most one island, and islands do not nest.", exceptionTo: "sentence.unit.islandUnit" }],
       agentText: [
         { anchor: "scope-islands.md#scope-islands", saidBy: "emptyIsland" },
       ],
@@ -390,10 +391,10 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "scope-islands.md#clause-groups", says: "Aloud: a break before the first clause and after the last.", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
-      { anchor: "scope-islands.md#scope-islands", says: "Box: open, the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces.", kind: "pending", why: "the island box's traits (word-reach.md#boxes): the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in, such as an act or stance word outside reaching the words inside (run-state R2, Fields)" },
+      { anchor: "scope-islands.md#scope-islands", says: "Box: open, the opposite of a cite: whatever reaches the clause reaches inside.", kind: "pending", why: "the island box's traits (word-reach.md#boxes): the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in, such as an act or stance word outside reaching the words inside (run-state R2, Fields)" },
     ],
     order: [
-      { anchor: "scope-islands.md#scope-islands", order: ["sentence.unit.islandUnit#braces-group-chunk", "islandBinder", "sentence.unit.islandUnit#azozon-sees-what", "sentence.unit.islandUnit#join-inside-joins", "sentence.unit.islandUnit#and-join-may", "islandOneSlot", "sentence.islandUnit.unit", "islandEdgeLetter", "reserved.blNoHost (src/grammar/clause/core.ts)", "emptyIsland", "sentence.unit.islandUnit#prefer-scope-taking", "tone.scope.island", "pending", "sentence.unit.islandUnit#near-miss"] },
+      { anchor: "scope-islands.md#scope-islands", order: ["sentence.unit.islandUnit#braces-group-chunk", "islandBinder", "sentence.unit.islandUnit#azozon-sees-what", "sentence.unit.islandUnit#join-inside-joins", "sentence.unit.islandUnit#and-join-may", "islandOneSlot", "sentence.islandUnit.unit", "islandEdgeLetter", "reserved.blNoHost (src/grammar/clause/core.ts)", "emptyIsland", "sentence.unit.islandUnit#prefer-scope-taking", "tone.scope.island", "pending", "sentence.unit.islandUnit#binder-stops", "sentence.unit.islandUnit#near-miss"] },
       { anchor: "scope-islands.md#clause-groups", order: ["sentence.islandUnit.midJoin#island-may-also", "sentence.islandUnit.midJoin#one-sentence-where", "islandClauseWhole", "islandClauseNested", "islandClauseStandIn", "noise"] },
     ],
   },

@@ -29,7 +29,7 @@ Sections named by data:
 - #the-other-one: 1 construction home, 6 grammar row cites (src/grammar/)
 - #whoever-it-was: 1 construction home, 13 grammar row cites (src/grammar/)
 - #a-new-one: 1 construction home, 2 rejections, 18 grammar row cites (src/grammar/)
-- #share: 1 construction home, 2 rejections, 13 grammar row cites (src/grammar/)
+- #share: 1 construction home, 2 rejections, 14 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 interpreter class, 9 grammar row cites (src/grammar/)
 - #generic-pronoun: 2 rejections, 1 closed word, 12 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Most mentions → resume; a run of sentences about the same people, and *the other one* (`a`{data-form=form.vowelSeries.open}) → a role pointer. Vowel `e`{data-form=form.vowelSeries.front} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`; `a`{data-form=form.vowelSeries.open} = the other one, `o`{data-form=form.vowelSeries.back} = this sentence, `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.pluralMark.plural} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 0613c341e140 | prose 8ab731f5ee2c | confirmed by agent 2026-12-24, prose unchanged
+stamp: #role-pointers | rows 25feba8ac9fc | prose 98ec3096e7b7 | confirmed by agent 2026-12-26, prose changed
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
@@ -190,9 +190,10 @@ row resolve.pointer.bound | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: link | key anaphor:pointer
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers, plurality.md#associative
+  exception to: word.plural.subject
   accept: zazozon dalazun vayebel. zwuder veruvol.
-  teach: zazozon dalazun vayebel. zwuder veruvol. ; zazozon dalazun vayebel. zahelan dwuder vayebel.
+  teach: zazozon dalazun vayebel. zwuder veruvol. ; zazozon dalazun vayebel. zahelan dwuder vayebel. ; zazozon vowurol. zwuzerx vehohel.
 row pointer.scope.close | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon vowurol. zwuzer vehohel.
@@ -545,7 +546,8 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
   solve: fn Translator.term
-  also cites: pronouns.md#share, pronouns.md#share, role-parts.md#reach
+  also cites: pronouns.md#share, pronouns.md#share, role-parts.md#reach, pronouns.md#share
+  exception to: knowing.md#ending-traits
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuzem vayebel. ; zazozon dalazun vabuvul. zahelan dwudem vayebel. ; zazozon veduyol. zahelan dwuzem vayebel. ; zazozon veduyol. zahelan dwozem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf

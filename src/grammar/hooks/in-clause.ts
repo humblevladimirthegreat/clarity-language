@@ -23,7 +23,7 @@ export const grammar = {
       status: "allowed",
       cite: [{ anchor: "in-clause-hooks.md#hook-w", quote: "A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.*" }],
       agentText: [
-        { anchor: "in-clause-hooks.md#hook-w", says: "Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`); `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after the hook → still an extra-noun hook.", pending: "the engines agree (`wal al blohahal zodozel vezuvel.` on `sentence.hookUnit.W`), but the job selection order (`hookJob`, first match) has no field" },
+        { anchor: "in-clause-hooks.md#hook-w", says: "Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`)." },
       ],
       accept: [{ text: "welazem al zazozon vowurol", teach: true }, "zahelan veruvol. wemem al zalazun vowurol."],
       reject: [],
@@ -52,6 +52,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-w", quote: "There, `/w/` goes before the hook and the `bl-` word still comes right after it." },
         { anchor: "in-clause-hooks.md#hook-w", quote: "A `/w/` word always describes the word *right after* it, and a hook takes one the same way a `/ɡ/` or `/h/` word does." },
         { anchor: "ranges.md#ranges", quote: "To describe the range itself, put `/w/` right before the hook:" },
+        { anchor: "in-clause-hooks.md#hook-w", quote: "With a `bl-` word right after it, a hook at the front is still an extra-noun hook: `wal al blohahal zodozel vezuvel` is *a dog sleeps, never in a house*.", exceptionTo: "sentence.leftEdge.W" },
       ],
       agentText: [
         { anchor: "in-clause-hooks.md#hook-w", says: "detail on the hook itself → a `/w/` word right before the hook (a `/w/` word describes the word right after it); a restrictor works there too; the hook's right-hand piece follows as usual.", name: "detail-on-hook" },
@@ -59,6 +60,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-w", says: "Between two people, plain `al` adds the second in the first's role (`zalazun al zazozon vowurol.` = Alazun walks, and Azozon does too); `wemem al` = *even*: adds B and says B is the one nobody expected (`zalazun wemem al zazozon vowurol.`).", name: "between-two-people" },
         { anchor: "in-clause-hooks.md#hook-w", says: "Extra-noun hook: `/w/` before the hook, its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark still right after it (`zodozel vezuvel wal al blohahal.`); a `/ɡ/` word after the landmark still describes the landmark.", name: "extra-noun-hook" },
         { anchor: "ranges.md#ranges", says: "A word right after B describes B alone; `/w/` right before the hook describes the range (`zazozon wemem oel zahelan vowurol.`)." },
+        { anchor: "in-clause-hooks.md#hook-w", says: "`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after a hook at the front → still an extra-noun hook (`wal al blohahal zodozel vezuvel.`).", name: "front-landmark" },
       ],
       accept: [{ text: "zuvayal wuzugom ul zazozon vuguyol.", teach: true }, { text: "zalazun wemem al zazozon vowurol.", teach: true }, { text: "zodozel vezuvel wal al blohahal.", teach: true }, { text: "wal al blohahal zodozel vezuvel.", teach: true }, "zuvayal wal ul zazozon vuguyol.", { text: "zazozon wemem oel zahelan vowurol.", teach: true }],
       reject: [],
@@ -201,6 +203,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "Every landmark is of a hooked join's kind, as it is of a free hook's." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A sentence with no verb that has a subject, a predicate and a hook with `-r` after them is a claim of its own, not a [short reply](/fill-ask-jobs#short-replies): it borrows no verb from the sentence before, so it can start a conversation too." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "The hook may also come right before the verb or that piece, with the same meaning: `zalazun ar guzemel.` is *Alazun is sleepy in there* too." },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "In the goodbye sentence itself, a hook with `-r` still points back to the landmark in play.", exceptionTo: "in-clause-hooks.md#hook-resume" },
       ],
       agentText: [
         { anchor: "in-clause-hooks.md#hook-resume", says: "extra-noun hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`).", name: "extra-noun-hook" },
@@ -212,6 +215,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-resume", says: "No landmark in play → the place you both already know, as resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier word (`zalazun vehohel er.` as a first sentence).", name: "no-landmark-in" },
         { anchor: "in-clause-hooks.md#hook-resume", says: "One line: key = a landmark (a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know.", name: "one-line-key" },
         { anchor: "in-clause-hooks.md#hook-resume", says: "Stacked: `aer` on it, `aor` with it, `uer` through there, `oer` toward it (*there* with a verb of going: `er` = where it happens, `oer` = where it's headed), `uar` out of there, `uor` against it, so every extra-noun hook points back; a stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks first for the latest landmark that a hook with its own vowels named.", name: "stacked-on-it" },
+        { anchor: "in-clause-hooks.md#hook-resume", says: "In the goodbye sentence itself it still takes the landmark in play.", name: "goodbye-sentence" },
       ],
       accept: [
         { text: "zazozon vowurol al blohahal. zalazun guzemel ar.", teach: true },
@@ -227,6 +231,7 @@ export const grammar = {
         "zahelan vezuvel hewem blogozel. zazozon vuguyol or.",
         "zexual blohahal vezuvel. zalazun vehohel er.",
         "zazozon vehohel ael blehohel. zalazun vehohel el blohahal. zahelan vehohel aer.",
+        "alazuxan. zazozon danal aol blabewol varuyol. alazuxan zalazun varuyol aor.",
       ],
       reject: [],
       same: [["zazozon vowurol al blohahal. zalazun guzemel ar.", "zazozon vowurol al blohahal. zalazun ar guzemel."], ["zazozon vehohel el blohahal. zalazun gamezem er.", "zazozon vehohel el blohahal. zalazun er gamezem."], ["zazozon vehohel el blohahal. zalazun vehohel er.", "zazozon vehohel el blohahal. zalazun er vehohel."]],
@@ -337,7 +342,7 @@ export const grammar = {
       cite: [
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook)." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "In a sentence with no verb, the predicate stands for the verb: the hook comes after the piece English would put after *is*." },
-        { anchor: "in-clause-hooks.md#hook-resume", quote: "A stacked hook with `-r` may come before the verb too, except `aer`: put that one after the verb." },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "A stacked hook with `-r` may come before the verb too, except `aer`: put that one after the verb.", exceptionTo: "hookJob.resume" },
       ],
       agentText: [
         { anchor: "in-clause-hooks.md#hook-resume", saidBy: "hookResumeNoun" },
@@ -375,12 +380,13 @@ export const grammar = {
         { anchor: "ranges.md#number-ranges", quote: "`-m` on the hook keeps what its vowel says about each end and only blurs where the end falls: `oem` keeps both ends in, and `uem` still leaves the 5 out." },
         { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." },
         { anchor: "open-ranges.md#named-ranges", quote: "In Ageben the range hook takes the other hook endings for this: `-n` names the band, and `-r` stands for some value in it." },
+        { anchor: "ranges.md#ranges", quote: "`uol` is the one cell to learn by heart: it takes the reading left over, both ends out.", exceptionTo: "ranges.md#ranges" },
       ],
       agentText: [
         { anchor: "ranges.md#ranges", says: "range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said; a range hook is a hook between two phrases (hooks#closed-open, linked, not restated).", name: "range-two-same" },
         { anchor: "ranges.md#ranges", says: "`oel` = A, B and everything between (`zazozon oel zahelan vowurol.`); `uel` = the end said second left out (`zahelan uel zazozon` leaves out Azozon); with `oel`, `uol`, `ual` either order names the same members, and only `uel` and `aol` depend on which end comes first; `uol` = both ends out; `ual` = only what lies outside, the ends left out with the stretch (everything `oel` does not keep); `aol` = A through B one after another, in the order said (`oel` = a set, all at once).", name: "b-and-everything" },
         { anchor: "ranges.md#ranges", says: "Endings keep their trait (knowing#ending-traits): open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft ends (`oem`; the ends stay in, as with `oel`, only roughly placed: the when-unsure choice for where a range stops), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the range as a whole as a title (`zazozon oen zahelan vowurol.` = Azozon-Through-Ahelan walks), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = one member not named (`uor`, `uer`), the set case of hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (in-clause-hooks#hook-resume); the one exception: on `aol`, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = whoever's turn it is now (`aor`).", name: "endings-keep-their" },
-        { anchor: "ranges.md#ranges", says: "Ends share any role (`bazozon oel bahelan`); a hook that passes the landmark test (hooks#landmark-test, linked) is an extra-noun hook (`zazozon vowurol uel blohahal.` = walks through the house).", name: "ends-share-any", pending: "the engines agree (`zalazun varal bazozon oel bahelan.` is a range, `zazozon vowurol uel blohahal.` an extra noun), but the job selection order (`hookJob`, first match) has no field" },
+        { anchor: "ranges.md#ranges", says: "Ends share any role (`bazozon oel bahelan`).", name: "ends-share-any" },
         { anchor: "ranges.md#number-ranges", says: "range of numbers = two numbers with a range hook between them, `A oel B` (`zragel oel zrazal` = from 3 to 5, both ends in); no join word closes it and no extra word names the scale.", name: "range-of-numbers" },
         { anchor: "ranges.md#number-ranges", says: "Range of a count: both ends on the counted noun (`zodozel gragel oel grazal vowurol.` = three to five dogs walk); the noun names the line; a word on the counted noun describes the whole range, a word after B describes B alone.", name: "range-of-count" },
         { anchor: "ranges.md#number-ranges", says: "A landmark's number: range hook + second `/ɡ/` label after the noun's label (`zazozon al blurahal g_3 oel g_5 vowurol.` = walks in rooms 3 through 5); counts and ordinals the same way.", name: "landmark-s-number" },
@@ -455,7 +461,7 @@ export const grammar = {
       eachMember: true,
       reads: { class: "detail:range", classKey: "word:rangeMember" },
       status: "allowed",
-      cite: [{ anchor: "ranges.md#ranges", quote: "`-r` stands in for one member you are not naming." }, { anchor: "ranges.md#ranges", quote: "A range hook on `-r` always has a word on each side." }, { anchor: "ranges.md#ranges", quote: "With no such pair, the same word is the [point-back hook](in-clause-hooks.md#hook-resume): it stands for a landmark already named, and it names no range." }, { anchor: "open-ranges.md#named-ranges", quote: "With `-r`, the hook stands in for one value you are not naming:" }, { anchor: "open-ranges.md#named-ranges", quote: "The other [range hooks](/ranges#ranges) take `-r` the same way." }],
+      cite: [{ anchor: "ranges.md#ranges", quote: "`-r` stands in for one member you are not naming." }, { anchor: "ranges.md#ranges", quote: "A range hook on `-r` always has a word on each side." }, { anchor: "ranges.md#ranges", quote: "With no such pair, the same word is the [point-back hook](in-clause-hooks.md#hook-resume): it stands for a landmark already named, and it names no range." }, { anchor: "open-ranges.md#named-ranges", quote: "With `-r`, the hook stands in for one value you are not naming:" }, { anchor: "open-ranges.md#named-ranges", quote: "The other [range hooks](/ranges#ranges) take `-r` the same way." }, { anchor: "ranges.md#ranges", quote: "`aor` is the one range hook whose `-r` doesn't follow its trait.", exceptionTo: "knowing.md#ending-traits" }],
       agentText: [
         { anchor: "ranges.md#ranges", saidBy: "hookJob.span#endings-keep-their" },
         { anchor: "ranges.md#ranges", says: "Under a question `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`).", name: "asks-which-one" },
@@ -519,6 +525,7 @@ export const grammar = {
         { anchor: "ranges.md#ranges", quote: "After an `ul` extra on the clause, `oel` and a `bl-` word right after its landmark X describe X, so `ul` X `oel` Y reads as one extra, *from X, on to Y*: `zazozon ul bl_9 oel bl_17 vowurol` is *Azozon walks from 9:00 to 17:00*." },
         { anchor: "ranges.md#ranges", quote: "A hook and its `bl-` word right after a landmark describe that landmark, never a range: `al blohahal oel blobewol` is *in the house toward the pencil*." },
         { anchor: "ranges.md#number-ranges", quote: "For the path *from room 3 to room 5*, keep a `bl-` word on the right: `zazozon ul blurahal g_3 oel blurahal g_5 vowurol.` The second end is then a second landmark with a label of its own." },
+        { anchor: "ranges.md#ranges", quote: "Between two words in the same role, as in the example above, they name a range, unless the first is a landmark (below).", exceptionTo: "hookJob.span" },
       ],
       agentText: [
         { anchor: "ranges.md#ranges", says: "A hook and a `/b/` right after a landmark describe the landmark (`al blohahal oel blobewol`); *from X to Y* is its corollary: after an `ul` extra on the clause, `oel` + `/b/` right after its landmark describes it, so `ul` X `oel` Y reads as one extra, from X on to Y (`zazozon ul bl_9 oel bl_17 vowurol`)." },
@@ -590,10 +597,8 @@ export const grammar = {
       { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of numbers puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#number-ranges; no new rule" },
     ],
     pending: [
-      { anchor: "in-clause-hooks.md#hook-w", quote: "With a `bl-` word right after it, a hook at the front is still an extra-noun hook", why: "the engines agree (`wal al blohahal zodozel vezuvel.` on `sentence.hookUnit.W`), but the job selection order (`hookJob`, first match) has no field" },
       { anchor: "in-clause-hooks.md#hook-resume", quote: "a hook with `-r` after one never points to a landmark named before it", why: "the reader agrees (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
       { anchor: "in-clause-hooks.md#hook-resume", quote: "Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.", why: "the reader agrees (read.test.ts), but no field states how far back a point-back hook looks" },
-      { anchor: "ranges.md#ranges", quote: "With a `bl-` word right after them, by the [landmark rule](/hooks#landmark-test), they are [extra-noun hooks](/hooks#extra-noun)", why: "the engines agree (`zalazun varal bazozon oel bahelan.` is a range, `zazozon vowurol ul blohahal oel blohowel.` extra nouns), but the job selection order (`hookJob`, first match) has no field" },
     ],
   },
   claims: [
@@ -631,15 +636,15 @@ export const grammar = {
   ],
   summaries: {
     texts: [
-      { anchor: "in-clause-hooks.md#hook-resume", says: "A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play).", name: "written-or-by", kind: "pending", why: "the reader follows it (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
+      { anchor: "in-clause-hooks.md#hook-resume", says: "A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it).", name: "written-or-by", kind: "pending", why: "the reader follows it (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
       { anchor: "in-clause-hooks.md#hook-resume", says: "Inside a quote: looks only within the quoted words.", name: "inside-quote-looks", kind: "pending", why: "the reader follows it (read.test.ts), but no field states how far back a point-back hook looks" },
     ],
     order: [
       { anchor: "in-clause-hooks.md#in-clause", order: ["hookJob.clause#same-role-hooks", "hookJob.clause#hook-with-whole", "hookJob.clause#near-miss-no"] },
       { anchor: "in-clause-hooks.md#parallel-chains", order: ["hookJob.clause#more-than-one", "hookJob.clause#chain-case-of", "hookJob.clause#c-never-applies", "hookJob.clause#list-join-after"] },
-      { anchor: "in-clause-hooks.md#hook-w", order: ["sentence.hookUnit.W#detail-on-hook", "sentence.hookUnit.W#same-role-hook", "sentence.hookUnit.W#between-two-people", "sentence.hookUnit.W#extra-noun-hook", "sentence.leftEdge.W"] },
-      { anchor: "in-clause-hooks.md#hook-resume", order: ["hookJob.resume#extra-noun-hook", "hookResumeNoun", "hookJob.resume#one-hook-rule", "hookJob.resume#no-verb-hook", "hookJob.resume#before-verb", "joinlessRun (src/grammar/joins/lists.ts)", "hookJob.resume#one-carry-rule", "hookJob.resume#for-these-free", "pending#written-or-by", "hookJob.resume#no-landmark-in", "hookJob.resume#one-line-key", "hookJob.resume#stacked-on-it", "pending#inside-quote-looks"] },
-      { anchor: "ranges.md#ranges", order: ["hookJob.span#range-two-same", "hookJob.span#b-and-everything", "hookJob.span#endings-keep-their", "rangeMember#asks-which-one", "rangeMember#word-each-side", "hookJob.span#ends-share-any", "sentence.hookUnit.W", "choose hookJob.span#through-in-range", "hookJob.span#join-two-ends", "hookJob.fromTo"] },
+      { anchor: "in-clause-hooks.md#hook-w", order: ["sentence.hookUnit.W#detail-on-hook", "sentence.hookUnit.W#same-role-hook", "sentence.hookUnit.W#between-two-people", "sentence.hookUnit.W#extra-noun-hook", "sentence.leftEdge.W", "sentence.hookUnit.W#front-landmark"] },
+      { anchor: "in-clause-hooks.md#hook-resume", order: ["hookJob.resume#extra-noun-hook", "hookResumeNoun", "hookJob.resume#one-hook-rule", "hookJob.resume#no-verb-hook", "hookJob.resume#before-verb", "joinlessRun (src/grammar/joins/lists.ts)", "hookJob.resume#one-carry-rule", "hookJob.resume#for-these-free", "pending#written-or-by", "hookJob.resume#goodbye-sentence", "hookJob.resume#no-landmark-in", "hookJob.resume#one-line-key", "hookJob.resume#stacked-on-it", "pending#inside-quote-looks"] },
+      { anchor: "ranges.md#ranges", order: ["hookJob.span#range-two-same", "hookJob.span#b-and-everything", "hookJob.span#endings-keep-their", "rangeMember#asks-which-one", "rangeMember#word-each-side", "hookJob.span#ends-share-any", "sentence.hookUnit.ExtraNoun (src/grammar/hooks/core.ts)", "sentence.hookUnit.W", "choose hookJob.span#through-in-range", "hookJob.span#join-two-ends", "hookJob.fromTo"] },
       { anchor: "ranges.md#number-ranges", order: ["hookJob.span#range-of-numbers", "hookJob.span#range-of-count", "hookJob.span#landmark-s-number", "hookJob.fromTo", "hookJob.span#other-hooks-and", "rangeEndpointKind", "hookJob.clause"] },
     ],
   },

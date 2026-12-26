@@ -115,11 +115,13 @@ As an extra noun it takes `b`{data-form=form.roleLetter.extraNoun}. The Beginner
 ### Count, rank, or label: the marker vowel {#marker-vowel-referential-identity}
 <!-- Agent summary: marker vowel V = the kind of number. `a`{data-form=form.vowelSeries.open} (`+`) positive scalar, a count or measure amount (`gragel`); `u`{data-form=form.vowelSeries.close} (`-`) negative scalar (`drugel` −3); `o`{data-form=form.vowelSeries.back} (`#`) ordinal, rank from the start (`grogel`); `e`{data-form=form.vowelSeries.front} (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`). Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3. One marker per word → one kind of number. Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code. Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o`{data-form=form.vowelSeries.back} = direction from the start; a label is unsigned. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #marker-vowel-referential-identity | rows 59bdc6531014 | prose 5e8f20709c88 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #marker-vowel-referential-identity | rows 4b338a37d6ca | prose 5e8f20709c88 | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 form marker.scalarNeg | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.scalarNeg | word | allowed
   slot: root marker.scalarNeg {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: measures-and-percent.md#fractions, special-values.md#value-exceptions
+  exception to: measures-and-percent.md#fractions
   accept: zalazun drugel vayebel.
   teach: zahelan drugel vayebel.
 -->
@@ -431,7 +433,8 @@ rows: 5 (src/grammar/numbers/markers.ts)
 form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
   slot: root code {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-markers.md#letter-codes, number-markers.md#letter-codes, initials.md#initials, phonotactics.md#number-word-exception, letter-names.md#letter-names
+  also cites: number-markers.md#letter-codes, number-markers.md#letter-codes, initials.md#initials, phonotactics.md#number-word-exception, letter-names.md#letter-names, phonotactics.md#number-word-exception
+  exception to: sound.rootShape
   accept: zrenulan vezuyol.
   teach: zazozon debebul g_b12 vozedal. ; zazozon debebul grebubadol vozedal. ; zre'ebal ; zre'e'el ; zrethowal ; z@_nl vezuyol.
   reject: zreebal vowurol.

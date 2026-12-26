@@ -571,8 +571,10 @@ export const grammar = {
       { anchor: "as-of.md#stance-as-of", quote: "Digitless `blrul` is *back then*, with no amount claimed:", why: "It glosses one word." },
       { anchor: "as-of.md#stance-as-of", quote: "That's how you report a change of mind: *I was fairly sure on the 22nd* takes `thenam`, *I'm unsure now* takes no pair, and both are true.", why: "It is usage advice on one example; it states no rule on forms." },
       { anchor: "as-of.md#advanced-what-changes", quote: "**`henam`** claims 22 July as a real dated entry (*as of 22 July, Azozon sits*); **`hunom`** only takes it as a placeholder now (*taking 22 July as now, Azozon would sit*).", why: "It is a practice summary restating the as-of words' readings, which the overlay rows state." },
+    ],    pending: [
+      { anchor: "as-of.md#as-of", quote: "Channel words, apart from LIVE at the snapshot, still say how *you* know at speech-now.", why: "the engine differs on LIVE: the reader and the gloss take `thugem` beside `henam` as they take `thebam`, with nothing that dates the seeing to the snapshot (`zazozon thugem henam bl_#22,7 vowurol.`)" },
     ],
-    pending: [],
+
   },
   summaries: {
     texts: [

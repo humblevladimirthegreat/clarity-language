@@ -99,6 +99,7 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "That can't be true together with *Azozon never walks* (`zazozon vowurol hal.`)." },
         { anchor: "fill-ask-jobs.md#when", quote: "To ask when one adjective holds, put `war` right before that adjective instead, the same place an [`/w/` restrictor](restrictors.md#on-the-following-adjective-w) goes." },
         { anchor: "label-seams.md#reach-vowels", quote: "To say *when* that claim counts (*only at school*, *always except when it rains*), add a [restrictor](restrictors.md), a word such as *only when* or *always* that says on which occasions the claim holds. Put it on `/w/` immediately before a `/ɡ/` word with a reach vowel, with the circumstance words on `/w/` too." },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "A restrictor covers an *if* hinge, since the condition holds on each occasion.", exceptionTo: "word-reach.md#earlier-covers-later" },
       ],
       agentText: [
         { anchor: "fill-ask-jobs.md#when", says: "To ask when one adjective holds: `war` right before that adjective (`yel war guzemel zahelan.`)." },
@@ -107,8 +108,9 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", says: "Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can.", name: "bare-covers-time" },
         { anchor: "restrictors.md#always-hual", says: "`hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.`", name: "before-may-possible" },
         { anchor: "restrictors.md#on-the-following-adjective-w", says: "a restrictor on `w`{data-form=form.roleLetter.nextDescriber} right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`{data-form=form.roleLetter.adverb}: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`)." },
+        { anchor: "word-reach.md#earlier-covers-later", says: "A restrictor covers an *if* hinge (`zazozon hual vowurol thohem blerulal.` = on each occasion, if it rains, Azozon walks)." },
       ],
-      accept: [{ text: "zazozon vowurol herulal hal.", teach: true }, { text: "zahelan vozuyel hual.", teach: true }, { text: "zalazun veruvol har.", teach: true }, { text: "zazozon wal guzemel.", teach: true }, { text: "zazozon werulal wal guzemel.", teach: true }, { text: "zalazun wanurul wal gwozeduyol.", teach: true }, { text: "yel war guzemel zahelan.", teach: true }, { text: "hual zazozon vowurol thomam.", teach: true }],
+      accept: [{ text: "zazozon vowurol herulal hal.", teach: true }, { text: "zahelan vozuyel hual.", teach: true }, { text: "zalazun veruvol har.", teach: true }, { text: "zazozon wal guzemel.", teach: true }, { text: "zazozon werulal wal guzemel.", teach: true }, { text: "zalazun wanurul wal gwozeduyol.", teach: true }, { text: "yel war guzemel zahelan.", teach: true }, { text: "hual zazozon vowurol thomam.", teach: true }, { text: "zazozon hual vowurol thohem blerulal.", teach: true }],
       reject: [],
     },
 

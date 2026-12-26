@@ -51,7 +51,7 @@ Inbound links: npm run page-refs -- knowing.md
 
 # Knowing {#knowing}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #knowing | rows 9464d95fc45c | prose f85e74ab28db | confirmed by agent 2026-12-22, prose unchanged
+stamp: #knowing | rows 0df4dc8a581b | prose f85e74ab28db | confirmed by agent 2026-12-26, prose unchanged
 rows: 1 (src/grammar/knowing/core.ts)
 family stance | seat body | order text | forms overlay:evidential:stance/clause, overlay:evidential:nextDescriber/adjective, overlay:may:stance/clause, overlay:may:nextDescriber/adjective, joinSeries:and:standalone/clause, joinSeries:rankMore:standalone/clause, joinSeries:inOrder:standalone/clause, joinSeries:everythingBut:standalone/clause, joinSeries:rankLess:standalone/clause, joinSeries:orExactlyOne:standalone/clause, joinSeries:andOr:standalone/clause, joinSeries:equalRank:standalone/clause, joinSeries:anythingBut:standalone/clause, lexReading:number:stance/clause
   carries: carriedFrame channel

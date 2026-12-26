@@ -114,12 +114,15 @@ export const grammar = {
       cite: [{
         anchor: "number-roles.md#number-as-discourse-marker-by-marker",
         quote: "To number the points of a list (*point 2:*, *firstly*) or to cite a label (*item 12*), put the number on `/x/`, the role of words like *therefore* that open a sentence and link it to the one before.",
-      }],
+      }, { anchor: "number-roles.md#grid-exceptions", quote: "`/x/` `+` and `-` | `x+N` (`xradol`), `x-N` (`xrudol`) | corroborating point N, independent point N | they say whether a point backs up an earlier one or is a new line of support, which a plain point number leaves open | [list label](#number-as-discourse-marker-by-marker)", exceptionTo: "word.reading.number" }],
       agentText: [
         { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "number on `/x/` = list label or cited label, outside the sentence's own roles.", name: "number-on-list" },
         { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "Marker = how the point stands toward the other points: `x#N` neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra`{data-form=form.numberMarker.plus} (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru`{data-form=form.numberMarker.minus} (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re`{data-form=form.numberMarker.label} (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`).", name: "marker-how-point" },
         { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} newly stated item, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as in (N) above (needs a digit; digitless `xror` = blank), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titled item name, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} around item N.", name: "endings-newly-stated" },
       ],
+      noTeaching: {
+        "number-roles.md#grid-exceptions": "a row of the table that gathers the grid's exceptions; the list-label section shows the forms",
+      },
       accept: [
         { text: "xrobal zalazun vowurol. xrodol zazozon veruvol.", teach: true }, { text: "xradol zazozon veruvol.", teach: true }, { text: "xrudol zazozon veruvol.", teach: true },
         "x_12 zazozon veruvol.", "xrodon zazozon veruvol.", "xrodom zazozon veruvol.", "xrodol zazozon veruvol. xrodor zalazun veruvol.", "xror zazozon veruvol.",
@@ -144,6 +147,8 @@ export const grammar = {
           quote: "`th_N` names a numbered source, such as a footnote, and with no digits `th_` is *per a source* you do not name:",
         },
         { anchor: "number-roles.md#number-as-stance-by-marker", quote: "With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*" },
+        { anchor: "number-roles.md#grid-exceptions", quote: "`/th/` `+` | `th+N` (`th+70`) | N percent likely | the digits are already a percent, from 0 to 100, so `%` is left out | [how likely](#number-as-stance-by-marker)", exceptionTo: "word.reading.number" },
+        { anchor: "number-roles.md#grid-exceptions", quote: "`/th/` `_` | `th_N` (`th_3`), `th_` | according to source N; per a source you do not name | the label says which source the claim rests on | [how likely](#number-as-stance-by-marker)", exceptionTo: "word.reading.number" },
       ],
       agentText: [
         { anchor: "number-roles.md#number-as-stance-by-marker", says: "`/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands.", name: "number-stance-on" },
@@ -355,6 +360,7 @@ export const grammar = {
         { anchor: "stacked-markers.md#stacked-markers", quote: "A bound with anything else after it has no reading: an adjective, an adverb, a rank, a noun." },
         { anchor: "comparative-arity.md#place-on-a-scale", quote: "A factor (*twice as big*) goes on `/h/`." },
         { anchor: "special-values.md#special-values", quote: "The same pair sits on `/w/` before an adjective or adverb, to say *barely* or *almost* of a quality: **`wrawul`** is *barely* and **`wruwul`** is *almost*." },
+        { anchor: "number-roles.md#grid-exceptions", quote: "`/w/` `+`, `-` and `_` | `w+3` | not used: `w#N` alone gives a reading | for *twice as big*, the factor is the `/h/` number `hradol`, after the adjective of an equative | [place on a scale](#number-as-degree)", exceptionTo: "word.reading.number" },
       ],
       agentText: [
         { anchor: "comparative-arity.md#place-on-a-scale", says: "Near misses: an ordinal after a noun = the Nth thing (`zodozel grodol` = the second dog); a factor (*twice as big*) goes on `/h/`." },
@@ -422,7 +428,7 @@ export const grammar = {
       note: "A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.",
       advice: "Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.",
       message: "a stance number takes + (likelihood), _ (source) or # (Nth-hand); th- with digits and th#- are not used",
-      cite: [{ anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus is used only without digits." }],
+      cite: [{ anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus is used only without digits." }, { anchor: "number-roles.md#grid-exceptions", quote: "`/th/` `-` | `th-N` | not used with digits; `thrul` *unlikely* has none | for *30% unlikely*, give the likelihood of the claim itself (`th+70`) | [how likely](#number-as-stance-by-marker)", exceptionTo: "word.reading.number" }],
       agentText: [
         { anchor: "number-roles.md#number-as-stance-by-marker", says: "*30% unlikely* → likelihood of the claim itself (`th+70`)." },
         { anchor: "number-roles.md#number-as-stance-by-marker", saidBy: "handDepth (src/grammar/knowing/channels.ts)" },
@@ -553,6 +559,8 @@ export const grammar = {
   prose: {
     judged: ["number-roles.md", "stacked-markers.md"],
     noise: [
+      { anchor: "number-roles.md#a-number-in-other-roles", quote: "Once you know a role and a marker, you can work out their cell, unless it is marked †.", why: "introduces the marked cells; the rows of the exceptions table cite each one" },
+      { anchor: "number-roles.md#a-number-in-other-roles", quote: "A † cell is an exception that its row and column do not predict.", why: "says what the mark means; the rows of the exceptions table cite each one" },
       {
         anchor: "number-roles.md#number-as-adverb-by-marker",
         quote: "`ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*.",

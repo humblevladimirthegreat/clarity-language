@@ -366,7 +366,8 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "After a person, `om` says what it says after a thing: `zazozon om blalazun vowurol.` is *Azozon, who is in Alazun's use, walks.*" },
         { anchor: "social-ties.md#genitive", quote: "After a feeling or trait, `om` says the same: `zazozon devemul om blalazun vayebel.` is *Azozon sees the fear that is in Alazun's use.*" },
         { anchor: "social-ties.md#genitive", quote: "That is odd too, because B has a feeling or trait rather than uses it." },
-        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`om` is the one hook whose `-m` isn't a looser version of its `-l` relation." },
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`om` is the one hook whose `-m` isn't a looser version of its `-l` relation.", exceptionTo: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m" },
+        { anchor: "social-ties.md#genitive", quote: "`om` is the one hook whose `-m` isn't a looser version of its `-l` relation ([extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m)): it has a job of its own, *B's*, and its own rules for where it goes, which the rest of this section gives." },
       ],
       agentText: [
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", says: "`om` = *used by* (*B's*), the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is not a looser `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: right after a noun, with the user in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon danal om blalazun vayebel.` = sees Alazun's book)." },

@@ -59,11 +59,12 @@ export const grammar = {
       cite: [
         { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
         { anchor: "pronouns.md#role-pointers", quote: "When an earlier sentence has two people in it, the part consonant picks between them." },
+        { anchor: "plurality.md#associative", quote: "There is one exception: if the earlier sentence had a joined list in that part, the pointer with `-x` means the whole list, taken as one group.", exceptionTo: "word.plural.subject" },
       ],
       agentText: [
         { anchor: "pronouns.md#role-pointers", says: "Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun." },
       ],
-      accept: [{ text: "zazozon dalazun vayebel. zwuder veruvol.", teach: true }, { text: "zazozon dalazun vayebel. zahelan dwuder vayebel.", teach: true }],
+      accept: [{ text: "zazozon dalazun vayebel. zwuder veruvol.", teach: true }, { text: "zazozon dalazun vayebel. zahelan dwuder vayebel.", teach: true }, { text: "zazozon vowurol. zwuzerx vehohel.", teach: true }, "zazozon zalazun zal vowurol. zwuzerx vehohel."],
       reject: [],
     },
     {
@@ -310,6 +311,7 @@ export const grammar = {
         { anchor: "pronouns.md#share", quote: "That lets you talk about an act, to praise or criticize it, without making it a claim about the person." },
         { anchor: "pronouns.md#share", quote: "Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*." },
         { anchor: "role-parts.md#reach", quote: "With `-m`, the same two vowels tell one act from a practice. `dwuzem` is *what they did (this time)*:" },
+        { anchor: "pronouns.md#share", quote: "On a pointer, `-m` has this reading of its own, not a looser sense of the person.", exceptionTo: "knowing.md#ending-traits" },
       ],
       agentText: [
         { anchor: "pronouns.md#share", says: "pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person.", name: "pointer-share-participant" },

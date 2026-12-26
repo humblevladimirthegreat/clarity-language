@@ -356,7 +356,7 @@ export const grammar = {
       status: "open",
       note: "An aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`), or a cite, opaque or mention under `/th/` (`th[…]`): an aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word.",
       advice: "Put an aside under `/th/`, `/ɡ/`, `/w/` or `/h/`, and a quoted or foreign phrase in a role slot, an aside or a `/y/` interjection.",
-      cite: { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`." },
+      cite: { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`.", exceptionTo: "spanSlot.cite" },
       accept: [],
       reject: [
         "zazozon d(zalazun vezuvel) vayebel.",
@@ -528,7 +528,7 @@ export const grammar = {
       // span-nesting first: the row's reserved-forms entry goes under Spans, with `closeMarkStray`
       cite: [
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "`#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben." },
-        { anchor: "spans.md#y-spans", quote: "A cite's words must be Ageben, unless `#` just inside its closing bracket marks them as cut off or faulty." },
+        { anchor: "spans.md#y-spans", quote: "A cite's words must be Ageben, unless `#` just inside its closing bracket marks them as cut off or faulty.", exceptionTo: "spans.md#writing" },
       ],
       agentText: [
         { anchor: "spans.md#y-spans", saidBy: "word.family.foreign" },

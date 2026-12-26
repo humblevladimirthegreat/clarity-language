@@ -34,7 +34,7 @@ Sections named by data:
 - #adjectives-g: 1 construction home, 1 interpreter class, 20 grammar row cites (src/grammar/)
 - #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 11 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #vocatives-y: 1 construction home, 1 rejection, 10 grammar row cites (src/grammar/)
-- #where-x-sits: 12 grammar row cites (src/grammar/)
+- #where-x-sits: 13 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- collectives.md
@@ -359,7 +359,8 @@ row link.addressees | predicate | allowed
   slot: root youAll {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x
+  exception to: word.plural.subject
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
 row word.softWe | word | allowed

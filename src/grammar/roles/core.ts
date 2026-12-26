@@ -34,6 +34,8 @@ export const grammar = {
         { anchor: "roles.md#one-time-or-a-practice", quote: "A role compound always has one of these vowels, at the front, right after `w`." },
         { anchor: "roles.md#the-event-itself", quote: "Use `wuz`, `wud`, or `wub` only when you mean who fights, who is fought, or the extra `/b/` party." },
         { anchor: "compound-families.md#families-by-shape", quote: "A [role compound](/roles#role-compounds), which names a participant from an event (`zwuzeduyol` *someone who teaches*), is not one of these families, and neither is a [role pointer](/pronouns#role-pointers) such as `zwuzer` *the latest doer*. Each opens with `w`, a reach vowel, and a part consonant, and only a noun inside its stem takes `x`." },
+        { anchor: "compound-families.md#ordinary-compound-order", quote: "A [role compound](/roles#role-compounds) can take such a stack as its stem (`zwuzodozexowurol` *someone who walks dogs*), but is never one piece of a stack.", exceptionTo: "word.xFamily.compound" },
+        { anchor: "compound-families.md#which-family-is-this", quote: "A [role compound](/roles#role-compounds) can take a compound as its stem, but it is never one piece of another compound." },
       ],
       agentText: [
         { anchor: "roles.md#role-compounds", says: "role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w`{data-form=form.wordMark.roleMarker} + reach vowel `u`{data-form=form.vowelSeries.close} (one act is enough; no earlier event needed, no claim about how often) + part consonant `z`{data-form=form.roleLetter.subject} (the doer: sat in `/z/` in the event) + event stem + ordinary word ending.", name: "role-compound-one" },
@@ -49,7 +51,13 @@ export const grammar = {
         { anchor: "compound-families.md#families-by-shape", says: "Not a family: a role compound or role pointer (opens with `w`{data-form=form.wordMark.roleMarker}, a reach vowel and a part consonant: `zwuzeduyol`, `zwuzer`); only a noun inside its stem takes `x`{data-form=form.wordMark.compoundSeam}.", pending: "a role compound's stem shape is the word grammar's (the roles batch's construction); no field states it, and the parser reads the stem's last root as the event (`zwuzowuroxodozel`)" },
         { anchor: "role-parts.md#reach", saidBy: "reserved.roleReachAfterStem" },
         { anchor: "roles.md#the-event-itself", says: "Related: a verb's own `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the event (`vuvuvur` that fighting); a role compound names the people.", name: "near-miss" },
+        { anchor: "compound-families.md#ordinary-compound-order", says: "A role compound can take a stack as its stem (`zwuzodozexowurol` = someone who walks dogs) but is never one piece of a stack." },
+        { anchor: "compound-families.md#which-family-is-this", says: "Exception: a role compound can take a compound as its stem but is never a piece of one." },
       ],
+      noTeaching: {
+        "compound-families.md#ordinary-compound-order": "sets a role compound apart from a stack; roles.md shows the word in sentences",
+        "compound-families.md#which-family-is-this": "sets a role compound apart from the families; roles.md shows the word in sentences",
+      },
       accept: [
         { text: "zwuzeduyol", teach: true },
         { text: "zwuzeduyol veruvol.", teach: true },
@@ -65,6 +73,7 @@ export const grammar = {
         { text: "zwuzuvuvul vezuvel.", teach: true },
         { text: "zazozon dwuzuvuvul vayebel.", teach: true },
         { text: "zwuzeduyol", teach: true },
+        "zwuzodozexowurol veruvol.",
       ],
       reject: ["zodozwuzeduyol vezuvel.", "zwzeduyol veruvol."],
       differ: [
@@ -440,7 +449,6 @@ export const grammar = {
       agentText: [
         { anchor: "compound-families.md#families-by-shape", saidBy: "word.xFamily.scope (src/grammar/predication/reach.ts)" },
         { anchor: "compound-families.md#which-family-is-this", saidBy: "word.xFamily.scope (src/grammar/predication/reach.ts)" },
-        { anchor: "compound-families.md#which-family-is-this", says: "Exceptions: after a sake root, letters that look like a root are always the feeling tail (urge vowel + last ending), never a lateral (`guwathamel` = `guwatham` + tail); a direction root takes only `e`{data-form=form.vowelSeries.front} reach after `th`{data-form=form.wordMark.reachSeam}, and DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} needs a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark (viewpoint.md#landmark-facing); a role compound can take a compound as its stem but is never a piece of one.", pending: "a role compound inside a stack fails only the lexicon check (no rejection id), so no reject witness states it; the stack's pieces are the word grammar's" },
         { anchor: "viewpoint.md#a-side-of-a-facing-person", says: "viewpoint lateral = role letter + arrow root (DIR) + mid-word `th`{data-form=form.wordMark.reachSeam} + anchor + ordinary ending, one word; the anchor's facing counts as north.", name: "viewpoint-lateral-role" },
         { anchor: "viewpoint.md#a-side-of-a-facing-person", says: "`yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map).", name: "walk-left-azozon" },
         { anchor: "viewpoint.md#a-side-of-a-facing-person", says: "Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left).", name: "anchor-special-pronoun" },
@@ -491,11 +499,15 @@ export const grammar = {
       slotsList: "rejected",
       status: "allowed",
       message: "on a direction root the th seam takes only e (the landmark's own facing)",
-      cite: [{ anchor: "viewpoint.md#landmark-facing", quote: "Arrow roots take no other reach vowel." }],
+      cite: [{ anchor: "viewpoint.md#landmark-facing", quote: "Arrow roots take no other reach vowel.", exceptionTo: "word.xFamily.scope" }, { anchor: "compound-families.md#which-family-is-this", quote: "A direction root takes only `e` after `th` as a reach vowel, and a direction with `th` and `e` needs its landmark in a `bl-` word ([the landmark's own front](viewpoint.md#landmark-facing))." }],
       agentText: [
         { anchor: "viewpoint.md#landmark-facing", says: "`e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts.", name: "label-reach-on" },
         { anchor: "viewpoint.md#landmark-facing", says: "Arrow roots take no other reach vowel.", name: "arrow-roots-take" },
+        { anchor: "compound-families.md#which-family-is-this", says: "Exception: a direction root takes only `e`{data-form=form.vowelSeries.front} reach after `th`{data-form=form.wordMark.reachSeam}, and DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} needs a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark (viewpoint.md#landmark-facing)." },
       ],
+      noTeaching: {
+        "compound-families.md#which-family-is-this": "points to the direction words that viewpoint.md#landmark-facing shows",
+      },
       accept: [{ text: "zodozel vehohel gewuhothel blohahal.", teach: true }],
       reject: [
         "zodozel vehohel gewuhothul blohahal.",

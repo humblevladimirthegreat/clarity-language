@@ -29,15 +29,20 @@ export type FnName = string;
 /** A word ending, by its job in `parser.WORD_ENDING_CONSTRUCTIONS` (`concrete`, `named`, `standInBack`, …). */
 export type Ending = ParserWordEndingConstructionsJob;
 
-/** A page sentence a row rests on. `quote` is compared with whitespace and Markdown emphasis removed. */
-export type Cite = { anchor: string; quote: string };
+/**
+ * A page sentence a row rests on. `quote` is compared with whitespace and Markdown emphasis removed. `exceptionTo`: the
+ * sentence states an exception, which the row holds, to the rule it names (grammar-tables.md#exceptions).
+ */
+export type Cite = { anchor: string; quote: string; exceptionTo?: ExceptionTo };
+/** The rule an exception departs from: the row that states it (its `id`, or `family F`), or the section that teaches it (`page.md#id`) where no row does. */
+export type ExceptionTo = string;
 /**
  * A cite of a section that teaches the row in no prose sentence, list item or table row, with the reason (`noQuote`).
  * The row check fails a row's cite that has neither a quote nor a reason, and one that has both.
  */
 export type BareCite = { anchor: string; noQuote: string };
 /** A cite where the page states no single sentence to quote (a family's sub-cite). */
-export type AnchorCite = { anchor: string; quote?: string; noQuote?: string };
+export type AnchorCite = { anchor: string; quote?: string; noQuote?: string; exceptionTo?: ExceptionTo };
 /** A row's cite or cites: one, or a list where the row rests on more than one sentence. The first is where the row sits. */
 export type Cites = Cite | BareCite | (Cite | BareCite)[];
 export type AnchorCites = AnchorCite | AnchorCite[];
@@ -1509,8 +1514,10 @@ export type ArityCell = {
   english: string;
   /** What a SHARED word right after the join makes of it, as Markdown (`scale → superlative`). */
   shared?: string;
-  /** A fixed phrase: a reading the vowel and the ending don't give. */
+  /** A fixed phrase: a reading the vowel and the ending don't give. Its `cite` is the sentence that teaches it. */
   idiom?: true;
+  /** The sentence that teaches the cell, on a fixed phrase or a cell that departs from a rule (its `exceptionTo`). */
+  cite?: Cite;
   /** Where the cell is first taught: B on joins.md, I on set-joins.md or rank-joins.md. */
   stage: "B" | "I";
 };

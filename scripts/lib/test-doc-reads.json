@@ -436,7 +436,7 @@
     "tracked": true
   },
   "scripts/grammar-exceptions.test.ts": {
-    "hash": "8956669c341a",
+    "hash": "b96ce78d7bab",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -7958,7 +7958,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "e73822a81437",
+    "hash": "2d2876ab0454",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8030,8 +8030,12 @@
     "tracked": true
   },
   "src/grammar/joins/arity.test.ts": {
-    "hash": "bc54c739cd86",
+    "hash": "d5897def9c65",
     "reads": [
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/intermediate/rank-joins.md",
+      "docs/grammar/intermediate/set-joins.md",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

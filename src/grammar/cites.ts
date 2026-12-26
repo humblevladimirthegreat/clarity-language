@@ -14,6 +14,22 @@ export function citesIn(value: unknown): Cite[] {
   return [...own, ...Object.entries(obj).flatMap(([k, v]) => (k === "anchor" || k === "quote" ? [] : citesIn(v)))];
 }
 
+/** A cite that states an exception: the rule it departs from (`exceptionTo`), and the sentence. */
+export type Departure = { rule: string; anchor: string; quote: string | undefined };
+
+/** Every cite inside a value that names the rule its sentence is an exception to. */
+export function departuresIn(value: unknown): Departure[] {
+  if (Array.isArray(value)) return value.flatMap(departuresIn);
+  if (!value || typeof value !== "object") return [];
+  const obj = value as Record<string, unknown>;
+  const own: Departure[] =
+    typeof obj["exceptionTo"] === "string" && typeof obj["anchor"] === "string" ? [{ rule: obj["exceptionTo"], anchor: obj["anchor"], quote: typeof obj["quote"] === "string" ? obj["quote"] : undefined }] : [];
+  return [...own, ...Object.values(obj).flatMap(departuresIn)];
+}
+
+/** Whether an exception's rule is a section (`page.md#id`), not a row. */
+export const isSectionRule = (rule: string): boolean => rule.includes(".md#");
+
 /**
  * Split a cite's anchor into page and id. Every cite names its page (`page.md#id`): a row's first cite is the page it
  * sits on, so a bare `id` or `#id` has no page (`page` is empty) and the check reports it.

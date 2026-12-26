@@ -1,28 +1,31 @@
 /**
  * The generated list of docs/meta/grammar-exceptions.md: every exception the grammar rows of src/grammar/ state to
  * their own rule, read from the rows' exception fields (word-rule exceptions, partner and template exceptions, scope
- * order other than text order, pair exceptions) and the join grid's fixed phrases. Prose states none of them: a rule's
- * exception the rows do not hold is missing from the list until a row holds it.
+ * order other than text order, pair exceptions, a cite's `exceptionTo`) and the join grid's fixed phrases. Prose states
+ * none of them: a rule's exception the rows do not hold is missing from the list until a row holds it.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { invariant } from "../src/assert.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { isMemberJob, memberSpelling } from "../src/forms/set-jobs.js";
-import { splitAnchor } from "../src/grammar/cites.js";
+import { stripFormTags } from "../src/forms/form-tag.js";
+import { departuresIn, isSectionRule, splitAnchor } from "../src/grammar/cites.js";
 import { rowSite, sideString } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
 import { endingSpellings, slotString } from "../src/grammar/render.js";
 import { deriveFamilyRow } from "../src/grammar/traits.js";
-import type { DerivedFamilyRow, GrammarFile, PairException, Partner, Slot } from "../src/grammar/types.js";
+import type { ArityCell, DerivedFamilyRow, GrammarFile, PairException, Partner, Slot } from "../src/grammar/types.js";
 import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 
 const PAGE = "grammar-exceptions.md";
 const PAGE_PATH = join(REPO_ROOT, "docs/meta", PAGE);
+const ARITY_FILE = "src/grammar/joins/arity.ts";
 const START = "<!-- generated:grammar-exceptions (npm run grammar-exceptions -- --write; do not edit) -->";
 const END = "<!-- /generated -->";
 
@@ -39,6 +42,7 @@ const cli = defineCli({
 
 /** The kinds, in the order the page lists them, each with the sentence that heads its table. */
 export const KINDS = {
+  rule: "Rule exceptions: a case a row holds that the page states as an exception to another rule, in the page's words.",
   wordRule: "Word rules: a feature's rule that does not hold for a named slot.",
   partner: "Partners: a word's partner rule that does not hold on an ending, or for a host and partner pair.",
   template: "Templates: a position that takes what its item takes, except the words a slot picks out.",
@@ -90,7 +94,7 @@ const ORDER_WORDS = { covers: "covers its whole clause, wherever it sits", commu
 
 function familyExceptions(f: DerivedFamilyRow, push: (e: Omit<GrammarException, "kind" | "file"> & { kind: Kind }) => void): void {
   if (f.order !== "text") push({ kind: "order", row: f.family, what: ORDER_WORDS[f.order], site: f.orderCite?.anchor ?? f.anchor });
-  if (f.remark) push({ kind: "order", row: f.family, what: "a remark: commutes with another remark", site: f.remark.anchor });
+  if (f.remark) push({ kind: "order", row: f.family, what: "a remark: outside what the act word asks, though that comes first, and commutes with another remark", site: f.remark.anchor });
   if (f.operand) push({ kind: "order", row: f.family, what: `the ${f.operand.families.join(" / ")} word right after it is its operand, so it commutes with that family elsewhere`, site: f.operand.cite.anchor });
   for (const m of f.members ?? []) {
     for (const c of m.cases ?? []) {
@@ -118,27 +122,44 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
       const site = rowSite(row);
       nestedExceptions(row, (kind, what) => add({ kind, row: row.id, what, site }));
     }
+    for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? []), ...(file.sounds ?? [])]) out.push(...ruleExceptions(row.id, row, file.file));
+    for (const f of file.families ?? []) out.push(...ruleExceptions(`family ${f.family}`, f, file.file));
+    for (const p of file.pairExceptions ?? []) out.push(...ruleExceptions("pair", p, file.file));
     for (const f of file.families ?? []) familyExceptions(deriveFamilyRow(f, families), add);
     for (const p of file.pairExceptions ?? []) add({ kind: p.rightBefore ? "pair" : "solverPair", row: "pair", what: pairWhat(p), site: rowSite(p), ...(p.decision ? { decision: p.decision } : {}) });
   }
-  for (const c of JOIN_ARITY) {
+  for (const c of JOIN_ARITY as readonly ArityCell[]) {
+    out.push(...ruleExceptions("join arity", c, ARITY_FILE));
     if (!c.idiom) continue;
     const what = `\`${memberSpelling("parser.JOIN_SERIES", c.series, defaultFormInventory())}\` + \`-${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
-    out.push({ kind: "idiom", row: "join arity", what, site: undefined, file: "src/grammar/joins/arity.ts" });
+    out.push({ kind: "idiom", row: "join arity", what, site: c.cite?.anchor, file: ARITY_FILE });
   }
   return out;
+}
+
+/** A quoted sentence as the list shows it: one line, its form tags and link targets left out. */
+const sentenceShown = (quote: string): string => stripFormTags(quote).replace(/\]\([^)]*\)/g, "]").replace(/\s+/g, " ").trim();
+
+/** Each exception a value's cites state (`exceptionTo`), with the rule it departs from. */
+function ruleExceptions(row: string, value: unknown, file: string): GrammarException[] {
+  return departuresIn(value).map((d) => {
+    invariant(d.quote !== undefined, `${file} ${row}: ${d.anchor} names the rule ${d.rule} and quotes no sentence`);
+    return { kind: "rule", row, what: `to ${isSectionRule(d.rule) ? sectionLink(d.rule) : `\`${d.rule}\``}: ${sentenceShown(d.quote)}`, site: d.anchor, file };
+  });
 }
 
 const ITEMS_BEFORE = ["no item before", "one item before"] as const;
 
 const cell = (s: string): string => s.replace(/\|/g, "\\|");
 
-function where(site: string | undefined, file: string): string {
-  if (!site) return `\`${file}\` (no cite)`;
+/** A section (`page.md#id`) as a link from the page of the list. */
+function sectionLink(site: string): string {
   const { page, id } = splitAnchor(site);
   const meta = existsSync(join(REPO_ROOT, "docs/meta", page));
   return `[${site}](${meta ? page : `../grammar/${pageRelPath(page)}`}${id ? `#${id}` : ""})`;
 }
+
+const where = (site: string | undefined, file: string): string => (site ? sectionLink(site) : `\`${file}\` (no cite)`);
 
 /** The list as Markdown: one table per kind, in page order within it. */
 export function exceptionLines(items: readonly GrammarException[]): string[] {

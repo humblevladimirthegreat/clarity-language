@@ -23,7 +23,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #naming-with-a-tag: 5 construction homes, 5 rejections, 3 interpreter classes, 8 discourse slot cells, 64 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #naming-with-a-tag: 5 construction homes, 5 rejections, 3 interpreter classes, 8 discourse slot cells, 65 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #tag-pairs: 1 rejection, 15 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- tag-pronouns.md
 -->
@@ -93,7 +93,8 @@ row tagSlot | word | allowed | rejects tagSlot
   reject: zwal vowurol. vwar.
 row tagEnding | word | allowed | rejects tagEnding
   slot: -l|r|m|n
-  also cites: tag-pronouns.md#naming-with-a-tag
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag
+  exception to: knowing.md#ending-traits
   accept: zwal vowurol. zwar veruvol.
   teach: zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.
   reject: zwal vowurol. zwarl veruvol.

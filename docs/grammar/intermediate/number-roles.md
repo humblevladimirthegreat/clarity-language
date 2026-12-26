@@ -18,12 +18,14 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
+- #a-number-in-other-roles: 2 grammar row cites (src/grammar/)
 - #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #number-as-adverb-by-marker: 10 grammar row cites (src/grammar/)
 - #number-as-interjection-by-marker: 1 construction home, 7 grammar row cites (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #number-as-degree: 1 rejection, 14 grammar row cites (src/grammar/)
 - #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 24 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #grid-exceptions: 7 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->
@@ -184,6 +186,8 @@ rows: 1 (src/grammar/numbers/roles.ts)
 form pos.joiner | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.joiner | word | allowed
   slot: root pos.joiner {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-roles.md#grid-exceptions
+  exception to: word.reading.number
   accept: xrobal zalazun vowurol. xrodol zazozon veruvol.
   teach: xrobal zalazun vowurol. xrodol zazozon veruvol. ; xradol zazozon veruvol. ; xrudol zazozon veruvol.
 -->
@@ -229,7 +233,8 @@ row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w family number body(markers ro) ; w family number -r body(markers ra, tails none, groups ..0) ; w family number body(markers ra|ru, digits 0, tails wu, groups ..0) ; w family number body(markers rua, digits 1.., tails none)
   note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.
-  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, comparative-arity.md#place-on-a-scale, special-values.md#special-values
+  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, comparative-arity.md#place-on-a-scale, special-values.md#special-values, number-roles.md#grid-exceptions
+  exception to: word.reading.number
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; yel zodozel zol wror gelazem.
   reject: zazozon zol wragel gelazem.
@@ -274,13 +279,16 @@ rows: 4 (src/grammar/numbers/roles.ts)
 form pos.stance | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.stance | word | allowed
   slot: root pos.stance {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
+  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#grid-exceptions, number-roles.md#grid-exceptions
+  exception to: word.reading.number
   accept: zalazun vowurol th+70.
   teach: zalazun vowurol th+70. ; zalazun vowurol thral. ; zalazun vowurol th_3. ; zalazun vowurol throgel.
 row number.reserved.stanceMinus | word | open | rejects stanceNumber
   slot: th family number body(markers ru, digits 1..)
   note: A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.
   advice: Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.
+  also cites: number-roles.md#grid-exceptions
+  exception to: word.reading.number
   accept: zalazun vowurol thrul.
   teach: zalazun vowurol thrul. ; zalazun vowurol th+70.
   reject: zalazun vowurol thrudol.

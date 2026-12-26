@@ -232,17 +232,20 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together: a **hinge** word that names the link, then the stand-in **`blarl`**." },
         { anchor: "dependents.md#beginner-fix-it", quote: "A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own." },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion." },
+        { anchor: "because-and-iff.md#closed-hinges", quote: "The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that matches something English says.", exceptionTo: "because-and-iff.md#closed-hinges" },
       ],
       agentText: [
         { anchor: "dependents.md#hinges", says: "*because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses)." },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", says: "Occasion = a whole sentence (*if Azozon walks*) → hinge + `blarl`: `/th/` `thohem` *if*, or an `/h/` time hinge such as `herom` *while*; the main sentence stops after `blarl` and the next sentence is the occasion (`zahelan vozuyel thohem blarl zazozon vowurol.`, `zahelan vozuyel herom blarl zazozon vowurol.`).", name: "occasion-whole-sentence" },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", says: "Near miss: `blarl` right after a restrictor such as `hal`; a restrictor is not a hinge.", name: "near-miss-right" },
+        { anchor: "because-and-iff.md#closed-hinges", says: "No closed form: *until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, the *as of* hinges." },
       ],
       noTeaching: {
         "dependents.md#dependent-clauses": "dependents.md#dependent-clauses only points ahead to the hinge and its blarl, which the next section teaches and shows",
+        "because-and-iff.md#closed-hinges": "names the hinges with no closed form, so it has no form to show",
       },
       accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol.", { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true }, { text: "zalazun vebumol thezem blarl zagayul veruvol.", teach: true }, { text: "zahelan vozuyel thohem blarl zazozon vowurol.", teach: true }],
-      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol.", "zazozon vowurol thovam durl zalazun vezuvel.", "zazozon vowurol hal blarl zalazun veruvol."],
+      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol.", "zalazun vebumol thezem barl zagayul.", "zazozon vowurol thohem burl zalazun veruvol.", "zazozon vowurol thovam durl zalazun vezuvel.", "zazozon vowurol hal blarl zalazun veruvol.", { text: "zalazun vebumol thezel blarl zagayul veruvol.", rejection: "standInHost" }, { text: "zalazun vebumol hezel blarl zagayul veruvol.", rejection: "standInHost" }, { text: "zalazun vebumol harul blarl zagayul veruvol.", rejection: "standInHost" }],
     },
 
     // ---- reservation rows ----

@@ -255,7 +255,7 @@ One noun can take both a `tha`{data-form=form.wordMark.reachSeam+form.vowelSerie
 <a id="sake-stake"></a>
 <!-- Agent summary: Sake word = sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + stance vowel + ending. Stance vowel: `a`{data-form=form.vowelSeries.open} serves (met), `u`{data-form=form.vowelSeries.close} detracts from (unmet). The stance is one vowel: two vowels in a row after `th`{data-form=form.wordMark.reachSeam} make no sake word. Ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the one *how long the effect lasts* scale, never `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th`{data-form=form.wordMark.reachSeam} the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-shape | rows daa4021e9ce2 | prose 1c52c4f4cab1 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #word-shape | rows 3fcf456259f1 | prose 1c52c4f4cab1 | confirmed by agent 2026-12-26, prose unchanged
 rows: 10 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form thunam = autonomy | job autonomy | set overlay.sake
@@ -291,7 +291,8 @@ row sakeEnding | word | allowed | rejects sakeEnding
 row word.xFamily.sake | word | allowed
   slot: root sake {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:sake | family sake | reach clause | key xFamily:sake
-  also cites: sakes.md#sake-inventory, can-and-cant.md#ability, sakes.md#met
+  also cites: sakes.md#sake-inventory, can-and-cant.md#ability, sakes.md#met, viewpoint.md#a-side-of-a-facing-person, compound-families.md#which-family-is-this
+  exception to: word.xFamily.lateral
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zohahal gobatham. ; thuwathum.
 row word.reading.sake | word | allowed

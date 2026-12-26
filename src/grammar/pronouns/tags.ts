@@ -255,6 +255,7 @@ export const grammar = {
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "The ending says what you're doing with the tag." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`-m` is the exception, as on a pointer: instead of following its trait, it makes a [share](/pronouns#share).", exceptionTo: "knowing.md#ending-traits" },
       ],
       agentText: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Endings read by their traits (knowing#ending-traits): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} pinned, fixes a new tag; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} displaced, the one tagged, already in play; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} designated, one real person; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reads against its trait, a share, the same exception as on pointers (pronouns#share)." },

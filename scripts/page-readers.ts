@@ -28,6 +28,7 @@ import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { CLASSES } from "../src/interpret/classes.js";
 import { citesIn, splitAnchor } from "../src/grammar/cites.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
+import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
 import { loadSoundNames, SOUND_NAME_FILE } from "../src/sound-names.js";
 import { FAMILY_TERMS } from "../src/interpret/inspect-notes.js";
 import { HARMLESS_WORDS } from "../src/interpret/word-test-lists.js";
@@ -106,6 +107,7 @@ const READ_FILES = new Set([
   "src/interpret/word-test-lists.ts",
   "src/solver-laws/lists.ts",
   ...GRAMMAR_FILES.map((f) => f.file),
+  "src/grammar/joins/arity.ts",
   // Not a registry: it reads the pages that grammar-row cites name, to check each quote (src/grammar/check.ts).
   "scripts/grammar-rows.ts",
   // Not a registry: the headings that carry a trait badge come from the rows' anchors, BADGE_SKIP names the ones
@@ -345,8 +347,8 @@ function registryRefs(): RegistryRef[] {
   }
   for (const { why, quotes } of HARMLESS_WORDS) for (const { anchor } of quotes) refs.push(anchorRef("harmless-words", anchor, `word-test-lists.ts ${why}`));
   for (const { why, quotes } of LAW_EXCEPTIONS) for (const { anchor } of quotes) refs.push(anchorRef("law-exceptions", anchor, `solver-laws/lists.ts ${why}`));
-  // A grammar file's rows cite the sections they rest on (src/grammar/check.ts reads the same cites).
-  for (const file of GRAMMAR_FILES) {
+  // A grammar file's rows cite the sections they rest on (src/grammar/check.ts reads the same cites), and so do cells of the join grid.
+  for (const file of [...GRAMMAR_FILES, { file: "src/grammar/joins/arity.ts", cells: JOIN_ARITY }]) {
     for (const cite of citesIn(file)) {
       const { page, id } = splitAnchor(cite.anchor);
       // A cite that names no page is the grammar-rows check's finding, not a reader of any page.

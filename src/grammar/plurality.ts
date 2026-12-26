@@ -390,6 +390,7 @@ export const grammar = {
         { anchor: "collectives.md#addressing-several-people", quote: "If you have called no one, `awanx` is everyone else in the conversation." },
         { anchor: "plurality.md#person-role-x", quote: "English *you and yours* looks like a case for `awanx`, but `awanx` means only the address set, the people you're talking to." },
         { anchor: "collectives.md#vocatives-y", quote: "When you have no name to use, **`yawanx`** calls the people you are addressing now:" },
+        { anchor: "plurality.md#person-role-x", quote: "This is an exception to the [set built on the word](#associative): `awanx` is the people you address, not the listener and that person's associates.", exceptionTo: "word.plural.subject" },
       ],
       agentText: [
         { anchor: "plurality.md#person-role-x", says: "Exception to the set built on the word (#associative): `awanx` = address set, everyone you are talking to right now, speaker out, not the listener's associates (`zawan vowurol.` = you walk; `zawanx vowurol.` = you all walk).", name: "exception-to-set" },
@@ -541,6 +542,7 @@ export const grammar = {
   prose: {
     judged: ["plurality.md", "collectives.md"],
     noise: [
+      { anchor: "collectives.md#where-x-sits", quote: "person-role specials | speaker’s people / address set (an [exception](/plurality#person-role-x)) | *I and my people*; *you all*", why: "restates the address set, whose row cites plurality.md#person-role-x" },
       { anchor: "plurality.md#person-role-x", quote: "It means *you and I* with no `-x`.", why: "a lexicon gloss of `ayan`" },
       { anchor: "collectives.md#groups-further", quote: "It covers who counts when you leave the group open; the same ending on a verb for one shared act, and on an adjective for a property of the whole group; how to say *each other*; how to address several people, in a sentence and in a call; and a table of every word that takes the ending.", why: "a page overview" },
       { anchor: "collectives.md#verbs-v", quote: "**Related form:** *three times* uses a [number](/numbers) under `/h/`; *always* uses `hual`.", why: "points to other pages' forms" },

@@ -44,6 +44,8 @@ export const grammar = {
         { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount is a number word like any other, so it takes the usual number endings." },
         { anchor: "number-markers.md#word-shape", quote: "In Beginner you built a number as one word: role letter, marker, digit syllables, ending. Every **free number** has those same four slots." },
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart." },
+        { anchor: "phonotactics.md#number-word-exception", quote: "Ordinary words never have that cluster, because their roots start with a vowel, so a role letter followed directly by `r` tells you a number is coming.", exceptionTo: "word.family.content" },
+        { anchor: "numbers.md#counts", quote: "A number word stresses its last digit instead, so `gradomol` takes its stress on `mo`.", exceptionTo: "sound.firstStress" },
       ],
       agentText: [
         { anchor: "digit-strings.md#digit-strings", says: "Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact label (usual), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} official designation." },
@@ -261,11 +263,14 @@ export const grammar = {
       cite: [{
         anchor: "digit-strings.md#time",
         quote: "To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it.",
-      }],
+      }, { anchor: "number-roles.md#grid-exceptions", quote: "`/h/` `-` | `h-N` (`hrugel`) | *÷N*, *into N parts*, also *every Nth* | the inverse of the factor `h+N`: *every third* is *a third as often* | [how often](#number-as-adverb-by-marker)", exceptionTo: "word.reading.number" }],
       agentText: [
         { anchor: "digit-strings.md#time", says: "clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position.", name: "clock-or-calendar" },
         { anchor: "digit-strings.md#time", says: "Clock: marker `re`{data-form=form.numberMarker.label}, spoken `hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`).", name: "clock-marker-spoken" },
       ],
+      noTeaching: {
+        "number-roles.md#grid-exceptions": "a row of the table that gathers the grid's exceptions; the how-often section shows the form",
+      },
       accept: [{ text: "h_15,30 zazozon vowurol.", teach: true }, { text: "h_9 zazozon vowurol.", teach: true }, "h_15,30,00 zazozon vowurol.", "hrebazathegemol zazozon vowurol."],
       reject: [],
       reader: { says: [

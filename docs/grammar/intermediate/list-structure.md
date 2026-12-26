@@ -30,8 +30,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 53 grammar row cites (src/grammar/)
-- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 31 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
+- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 54 grammar row cites (src/grammar/)
+- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 32 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #fence-nesting: 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -281,7 +281,8 @@ row sentence.adjectiveJoinClose.W | placement | allowed
   slot: w {overlay.pairing}
   template: [list] items:g+ pairing:(w {overlay.pairing}) join:(g {parser.JOIN_SERIES})
   at: listLast
-  also cites: list-structure.md#respectively
+  also cites: list-structure.md#respectively, list-structure.md#respectively
+  exception to: longer-chains.md#complex-chaining
   accept: zazozon zalazun zal gelazem gamezem wubam gal.
   teach: zazozon zalazun zal gelazem gamezem wubam gal. ; zazozon zalazun zal gewem blagayul guzemel wubam gal.
 row joinDetail | partner | allowed | rejects joinDetail
@@ -290,6 +291,7 @@ row joinDetail | partner | allowed | rejects joinDetail
   at: listLast
   predicate: enforceRespectively (kept as code)
   also cites: list-structure.md#respectively, list-structure.md#respectively, join-limits.md#allowed-joins-by-pos
+  exception to: overlay.respectively.nextDescriber
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zal vowurol veruvol wubam val.
   reject: zazozon zalazun zal dogozel dodozel wubam del vayebel.
@@ -298,6 +300,7 @@ row unpickedJoin | partner | allowed | rejects unpickedJoin
   partner: after root equalRank {parser.JOIN_SERIES} [required, adjacent]
   at: listLast
   predicate: isUnpickedJoinHost (kept as code)
+  exception to: joinDetail
   accept: zazozon zalazun wohevem zoem gamahum.
   teach: zazozon zalazun wohevem zoem gamahum.
   reject: zazozon zalazun wohevem zal vowurol.

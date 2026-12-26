@@ -54,6 +54,7 @@ export const grammar = {
         { anchor: "proper-names.md#countries-traditions", quote: "So `-l` gives the symbol and `-m` belonging to its people, and `-n` and `-ln` stay the usual name endings:" },
         { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." },
         { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "A content word or a stand-in ends in one of a short list of endings, so you can hear where it stops even when a song removes the pauses of speech." },
+        { anchor: "compounds.md#words-you-look-up-not-build", quote: "A few dictionary words end in a bare tail in place of a second root, and those have no join letter.", exceptionTo: "compounds.md#words-you-look-up-not-build" },
       ],
       agentText: [
         { anchor: "knowing.md#ending-traits", says: "Not a trait: on an ordinary content word, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} pick the lexicon reading (the content scale, word-endings#named-n-beginner)." },
@@ -65,7 +66,11 @@ export const grammar = {
         { anchor: "place-name-roots.md#place-name-roots", says: "Endings as on any country root: `azabanan` Japan, `gazabanam` Japanese (belonging to its people), `dazabanal` a Japanese flag; `gavranzam` French." },
         { anchor: "proper-names.md#countries-traditions", says: "country and tradition roots are a lexicon class read on the content scale (word-endings.md#named-n-beginner): the published concrete sense is the symbol, the abstract sense belonging to its people; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} are the ordinary name endings.", name: "country-and-tradition" },
         { anchor: "proper-names.md#countries-traditions", says: "A country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each.", name: "country-root-or" },
+        { anchor: "compounds.md#words-you-look-up-not-build", says: "A few entries end in a bare tail in place of a second root and have no join letter (`zebahehal` = bedroom: `ebahe` *bed* + `ha`{data-form=form.letter.glottalFricative+form.letter.openVowel})." },
       ],
+      noTeaching: {
+        "compounds.md#words-you-look-up-not-build": "names the entry `zebahehal` on its own, in no sentence",
+      },
       accept: [
         { text: "azozol", teach: true },
         { text: "azozom", teach: true },
@@ -83,6 +88,7 @@ export const grammar = {
         "Zazozon vowurol.",
         // A word in `-rn` names a kind of content (phonotactics.md#phonotactics's edge table).
         "zarn vowurol.",
+        "zebahehal vuzuvem.",
       ],
       reject: ["zazozob vowurol.", "zazozo vowurol."],
       same: [["Zazozon vowurol.", "zazozon vowurol."]],

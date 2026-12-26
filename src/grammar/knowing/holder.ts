@@ -264,9 +264,10 @@ export const grammar = {
       cite: [{
         anchor: "holder.md#what-the-holder-covers",
         quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
-      }],
+      }, { anchor: "holder.md#what-the-holder-covers", quote: "A new `/x/` sentence is yours again unless it has its own seam word, and a dependent with its own seam word switches holder for that sentence only.", exceptionTo: "family holder" }, { anchor: "word-reach.md#whose-it-is", quote: "A dependent with a seam word of its own switches the holder for that sentence only." }],
       agentText: [
         { anchor: "holder.md#what-the-holder-covers", says: "One holder per clause: it covers the clause and any dependent sentence inside it, except grounds on the seam word (yours); a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only." },
+        { anchor: "word-reach.md#whose-it-is", says: "A dependent with a seam word of its own switches the holder for that sentence only (`wawethum goyom zarl zalazun wawethum goyom theyomazozon.`: the first sake word is the speaker's, the second the holder's)." },
       ],
       accept: [
         "zalazun theyomazozon vudurul.",
@@ -342,6 +343,9 @@ export const grammar = {
       family: "holder",
       anchor: "holder.md#naming-a-holder",
       traits: { reach: "clause", order: "covers", layer: "ground", owner: "view", carry: "frame" },
+      agentText: [
+        { anchor: "word-reach.md#earlier-covers-later", says: "**covers**: a holder's seam word covers its whole clause wherever it sits (`zalazun theyomazozon thugem vudurul.`)." },
+      ],
       orderCite: {
         anchor: "holder.md#what-the-holder-covers",
         quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
@@ -516,11 +520,6 @@ export const grammar = {
         anchor: "holder.md#naming-a-holder",
         quote: "A holder on MAY carries too, but MAY itself is part of the claim, so it covers only its own sentence.",
         why: "no field states it: the family's `carries` has no field for a seam host whose own frame stops at its sentence while the holder it hosts carries",
-      },
-      {
-        anchor: "holder.md#what-the-holder-covers",
-        quote: "a dependent with its own seam word switches holder for that sentence only",
-        why: "no field states it: the family's `carries` has no field for where a carried holder stops (a dependent's own seam word)",
       },
     ],
   },
