@@ -17100,3 +17100,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- [^;&|]*--mark-teaching/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-245 Name the change's own unrecorded tests in a scoped check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `b6a0d1959`, `tips-from_grammar-exceptions-audit.md` #4 (sketch 4)
+- **Cause:** a test file edited again after its doc-reads record was written has a stale record, and `verify -- --changed` passed with only a count of the whole checkout's unrecorded tests; in `grammar-exceptions-audit` P1 the owner recorded `scripts/grammar-exceptions.test.ts` (call 46) and then fixed its types (call 49), the scoped check and the full `verify` (338 s) passed, and the runner's gate refused the phase, which took a fix session (high confidence)
+- **Change:** `scripts/verify.ts` (`--changed` without `--since`: a last line that names each test file of the change with no current record and the `test-doc-reads -- --write` to run; it fails nothing), `scripts/verify.test.ts`
+- **Expected:** about 84k weighted tokens and 8 critical-path minutes per run that edits a test after recording it
+- **Watch:** phase owners that edit a test file: whether they record it after a scoped check's warning, and whether the runner's gate still refuses a phase for a changed test with no current record
+- **Harm:** an owner that records its tests again after every scoped check, or runs a scoped check again only to clear the warning
+- **Probe:** `phase-owner: bash /test-doc-reads -- --write/` or `phase-owner: report /doc-reads record/`
+- **Status:** trial
+- **Runs:**
