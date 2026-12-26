@@ -164,7 +164,7 @@ The percent word takes the same endings as other numbers: with `-m`{data-form=pa
 **Compare with:** the plus number `g+3` (`gragel`) in the same place is a count, *three cats*. On `/h/`, `h-3` is *every third time*: it counts repeats of the event, not members of a group.
 
 ### *Per hour* and *3 to 1* {#per-unit}
-<!-- Agent summary: *N times per unit* = the count on `/h/`, then the divider `hrubal` (÷1), then the unit as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zazozon vowurol hragel hrubal blugorum.` The divider hosts the unit → the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is structural, not a recipient. A ratio (*three cats to one dog*) = a factor on the equative amount scale: `zogozelx zodozelx zoel gral hragel` = three times as many cats as dogs. -->
+<!-- Agent summary: *N times per unit* = the count on `/h/`, then the divider `hrubal` (÷1), then the unit as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zazozon vowurol hragel hrubal blugorum.` No count = one: `hrubal blazurom` once a day. A digit above one on the divider = that many units together: `hrudol blazurom` every other day, `hradol hrugel blazurom` twice every three days. An average; each day without fail → `hual` + the day (How often). The divider hosts the unit → the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is structural, not a recipient. A ratio (*three cats to one dog*) = a factor on the equative amount scale: `zogozelx zodozelx zoel gral hragel` = three times as many cats as dogs. -->
 
 **Needs:** [Number as adverb](/number-roles#number-as-adverb-by-marker) · [Measure phrases](/measures-and-percent#measure-phrases) · [Factor](/comparative-arity#factor)
 
@@ -173,12 +173,26 @@ The percent word takes the same endings as other numbers: with `-m`{data-form=pa
 | English | Ageben |
 |---------|--------|
 | *per* (*per hour*, *three times an hour*) | the count, then `hrubal`, then the unit in `/b/` |
+| *once a day* / *once per day* | `hrubal blazurom` |
+| *twice a week* | `hradol hrubal blogorom` |
+| *every other day* / *every two days* / *every second day* | `hrudol blazurom` |
+| *twice every three days* | `hradol hrugel blazurom` |
 
 > `zazozon vowurol hragel hrubal blugorum.`
 >
 > z-Azozon | v-walk | h-three | [h-divided-by-one | bl-hour]
 >
 > "Azozon walks three times an hour."
+
+With no count written, the count is one. For a longer stretch, put its number of units on the divider in place of `hrubal`, so `hrudol` (*÷2*) is once for every two:
+
+> `zazozon hrudol blazurom vowurol.`
+>
+> z-Azozon | [h-divided-by-two | bl-day] | v-walk
+>
+> "Azozon walks every other day."
+
+These counts are averages, so a missed day can be made up on another. When each day has to have its own walk, say [every day](#frequency-words) with `hual`.
 
 A ratio (*three cats to one dog*) is a different recipe. It is a [factor](/comparative-arity#factor), an `/h/` number placed after the scale of an equative, here the amount scale `gral`: `zogozelx zodozelx zoel gral hragel` is *three times as many cats as dogs*.
 
@@ -321,11 +335,11 @@ A bar is what a comparison measures against, written in the second name's place.
 > "Azozon writes properly." (as correctly as the rules require)
 
 ### How often {#frequency-words}
-<!-- Agent summary: restrictors on `/h/`: `hual` always; `huam` usually / as a rule; `har` sometimes (some occasion, not *often*); `hal` never; `ham` never, as far as I know; `hal thevumayan` = never, in all the times we both know. *Often* = `thubom zol hral` before the verb (`zazozon thubom zol hral vowurol.`). *Frequent* / *regular* / *usual* → put the frequency on the verb (`zazozon vavobol huam.`). *Daily* / *weekly* / *monthly* / *annually* = `herom blual` + the unit on `/ɡ/`: `gazurom`, `gogorom`, `gamalom`, `govuvam` (`zazozon herom blual gazurom vowurol.`). -->
+<!-- Agent summary: restrictors on `/h/`: `hual` always; `huam` usually / as a rule; `har` sometimes (some occasion, not *often*); `hal` never; `ham` never, as far as I know; `hal thevumayan` = never, in all the times we both know. *Often* = `thubom zol hral` before the verb (`zazozon thubom zol hral vowurol.`). *Frequent* / *regular* / *usual* → put the frequency on the verb (`zazozon vavobol huam.`). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} time right after a restrictor = what it counts over: `hual blazurom` every day, none missed; `huam blazurom` daily, as a rule (`zazozon huam blazurom vowurol.`); weekly `huam blogorom`, monthly `huam blamalom`, annually `huam blovuvam`; `hual blanurul` every night; `hual blolerom grobal` every Monday, `hal blolerom grobal` never on a Monday; `hual blahelom blavelum blal` every spring and every fall; `har blazurom` some days. An average (*once a day*, *every other day*) → the divider (Per hour). -->
 
-**Needs:** [Always](/restrictors#always-hual) · [Sometimes](/restrictors#sometimes-anytime-some-other-time) · [Frequency scale](/comparative-arity#frequency-scale) · [Whose view](/holder#what-the-holder-covers)
+**Needs:** [Always](/restrictors#always-hual) · [Sometimes](/restrictors#sometimes-anytime-some-other-time) · [A time after a restrictor](/restrictors#time-after-restrictor) · [Frequency scale](/comparative-arity#frequency-scale) · [Whose view](/holder#what-the-holder-covers)
 
-English *always*, *usually*, *often* and *sometimes* sit on a scale from every time to some time. Ageben uses a restrictor, an `/h/` word that limits when the claim holds, for the ends of that scale, and the frequency scale for *often*. For *every day*, put `bual` (*everything*) after `herom` (*while*), and the unit on `bual`.
+English *always*, *usually*, *often* and *sometimes* sit on a scale from every time to some time. Ageben uses a restrictor, an `/h/` word that limits when the claim holds, for the ends of that scale, and the frequency scale for *often*. For *every day*, put the time right after the restrictor, as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word.
 
 | English | Ageben |
 |---------|--------|
@@ -337,10 +351,16 @@ English *always*, *usually*, *often* and *sometimes* sit on a scale from every t
 | *never, as far as I know* / *as a rule, never* | `ham` |
 | *never* | `hal` |
 | *never, in all the times we both know* | `hal thevumayan` |
-| *daily* | `herom blual gazurom` |
-| *weekly* | `herom blual gogorom` |
-| *monthly* | `herom blual gamalom` |
-| *annually* | `herom blual govuvam` |
+| *every day* / *each day* / *every single day* | `hual blazurom` |
+| *daily* | `huam blazurom` |
+| *weekly* | `huam blogorom` |
+| *monthly* | `huam blamalom` |
+| *annually* / *yearly* | `huam blovuvam` |
+| *every night* | `hual blanurul` |
+| *every Monday* | `hual blolerom grobal` |
+| *never on a Monday* | `hal blolerom grobal` |
+| *every spring and every fall* | `hual blahelom blavelum blal` |
+| *some days* / *on some days* | `har blazurom` |
 
 The one-word rows are the restrictors, and their vowels and endings work as they do on joins. `hual` has the vowels of `zual` *everything*, and bare `hal` is *never*. The open ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} adds *as far as I know*: `huam` is *always, as far as I know*, which English usually says as *usually* or *as a rule*, and `ham` is *never, as far as I know*. The ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is some time you aren't naming (`har`). `har` says there is some occasion; it does not mean *often*.
 
@@ -352,13 +372,23 @@ The one-word rows are the restrictors, and their vowels and endings work as they
 >
 > "Azozon often walks." (more often than usual)
 
-The last four rows name a period: `herom blual`, then the unit as a `/ɡ/` word on `bual`.
+The rows from *every day* down have a time after the restrictor, and the restrictor counts over that time. `hual blazurom` leaves no day out, so one day without a walk makes it false. English *daily* and *weekly* usually name a habit that a missed day doesn't break, and the open `huam` says that:
 
-> `zazozon herom blual gazurom vowurol.`
+> `zazozon huam blazurom vowurol.`
 >
-> z-Azozon | [h-while | [bl-everything | g-day]] | v-walk
+> z-Azozon | [h-always.open | bl-day] | v-walk
 >
-> "Azozon walks daily."
+> "Azozon walks daily." (every day, as a rule)
+
+A weekday is a [rank on *weekday*](/digit-strings#time), counted from Monday, and it goes in the same place:
+
+> `zazozon hal blolerom grobal vowurol.`
+>
+> z-Azozon | [h-never | [bl-weekday | g-1st]] | v-walk
+>
+> "Azozon never walks on a Monday."
+
+To give an average (*once a day*, *every other day*), use the divider in [per hour](#per-unit).
 
 `thevumayan` is MEMORY, a claim that rests on your memory, with you and the listener together as holder, so `hal thevumayan` covers only the times you both remember ([whose view](/holder#what-the-holder-covers)).
 

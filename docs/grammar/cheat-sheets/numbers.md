@@ -190,6 +190,11 @@ The role letter picks the use; the marker still says amount, rank, or code. Ever
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
 | [Every third](/number-roles#number-as-adverb-by-marker): `h-N` divides | `hrugel` | *divided by three*, *every third* | I |
+| [Once a day](/number-roles#number-as-adverb-by-marker): the divider + a unit of time | `hrubal blazurom` | *once a day* | I |
+| [Three times a day](/number-roles#number-as-adverb-by-marker): the count goes first | `hragel hrubal blazurom` | *three times a day* | I |
+| [Every other day](/number-roles#number-as-adverb-by-marker) | `hrudol blazurom` | *once every two days* | I |
+| [Every third week](/number-roles#number-as-adverb-by-marker) | `hrugel blogorom` | *once every three weeks* | I |
+| [Twice every three days](/number-roles#number-as-adverb-by-marker) | `hradol hrugel blazurom` | *twice every three days* | I |
 | [Corroborating 2](/number-roles#number-as-discourse-marker-by-marker) | `xradol` | *corroborating 2:* | I |
 | [Independent 2](/number-roles#number-as-discourse-marker-by-marker) | `xrudol` | *independent 2:* | I |
 | [Place on a scale](/number-roles#number-as-degree): `w#N` from 2; [see comparatives](/comparative-arity#place-on-a-scale) | `zazozon zol wrodol gelazem.` | *Azozon is the second biggest.* | I |

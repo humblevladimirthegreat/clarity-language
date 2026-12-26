@@ -266,7 +266,7 @@ A promise is a vow, **`hwuzal`**, after the verb: `zuwen vowurol hwuzal.`, said 
 **Compare with:** a forecast always names how you know, so *it will rain* has no bare form. For *I hope it will*, see [hoping](say-reasons.md#hope-forecast).
 
 ### Everyday time words {#time-words}
-<!-- Agent summary: English time words mostly reuse the tense forms. About a third of the rows = a channel + an amount. A measured offset: *today* / *now* (zero days), *yesterday* / *tomorrow* (one day back / ahead), *tonight* / *last night* (+ `herom blanurul`). An unmeasured word in the same place: *recently* `blruwum`, *just now* `blruwul`, *immediately* `blrawul`, *in the future* `blral`. A word from the tense recipes: *currently* → LIVE `thugem` or the bare verb; *previously* → FORMER `helam`; *continue* → `hawum`; *ever* → `havem` + `her` under `yel`. A time named with `herom` / `halam` / `habam` + `/b/`: *during*, *after*, *prior to*, *in March*; *whenever* → `herom blual`. A word or phrase of their own: `xrowal` *finally*, `hugulom` *first*, `h+1` *one time*, `bovuvam grawal` *forever*. -->
+<!-- Agent summary: English time words mostly reuse the tense forms. About a third of the rows = a channel + an amount. A measured offset: *today* / *now* (zero days), *yesterday* / *tomorrow* (one day back / ahead), *tonight* / *last night* (+ `herom blanurul`). An unmeasured word in the same place: *recently* `blruwum`, *just now* `blruwul`, *immediately* `blrawul`, *in the future* `blral`. A word from the tense recipes: *currently* → LIVE `thugem` or the bare verb; *previously* → FORMER `helam`; *continue* → `hawum`; *ever* → `havem` + `her` under `yel`. A time named with `herom` / `halam` / `habam` + `/b/`: *during*, *after*, *prior to*, *in March*. *Whenever* → `hual` + the event as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `hual blerulal`. A word or phrase of their own: `xrowal` *finally*, `hugulom` *first*, `h+1` *one time*, `bovuvam grawal` *forever*. -->
 
 **Needs:** [Dated channel](/dated-channel#counting-from-now) · [Just and soon](/special-values#just-short) · [Now and today](/dated-channel#now) · [RESIDUE and FORMER](/residue-and-former#residue) · [Already, still, not yet](/already-still-yet#stage-of-change) · [Forecasts](/evidentiality#forecast) · [Dependent clauses](/dependents#dependent-clauses)
 
@@ -281,7 +281,7 @@ English time words (*today*, *previously*, *continue*) mostly use the same chann
 | *recently* / *recent* | a channel + **`blruwum`** (*a short while before now*; **`blruwul`** is *just now*) |
 | *forever* / *permanent* | a measure phrase with an unbounded amount: `bovuvam grawal` (for *permanent*, add **`hawum`**) |
 | *eventually* / *ultimately* | **`xrowal`** opens the last point (*Finally, …*) |
-| *whenever* | **`herom blual`** + the occasion as a quality: `herom blual gerulal` |
+| *whenever* / *every time* | **`hual`** + the event in `/b/`: `hual blerulal` (*whenever it rains*) |
 | *currently* / *nowadays* / *at present* / *modern* / *contemporary* | LIVE **`thugem`** when it is in view; otherwise the bare verb, which reports this stretch |
 | *previously* / *formerly* / *originally* / *once* (*once walked*) | FORMER **`helam`** |
 | *past* / *in the past* | FORMER **`helam`**, or a channel with a `-` offset |
@@ -298,7 +298,7 @@ English time words (*today*, *previously*, *continue*) mostly use the same chann
 
 The rows fall into four groups. About a third of the rows are a channel with an amount after it. *Today*, *yesterday*, *tonight* and *last night* take a measured offset. *Recently*, *immediately* and *in the future* take a word that goes in the same place when you don't measure: `blruwum`, `blrawul` and `blral`.
 
-Some reuse a word from the tense recipes above: `thugem` for *currently*, `helam` for *previously*, `hawum` for *continue*, `havem` for *ever* (*in the past* can be either of these first two kinds). Some name a time with **`herom`**, **`halam`** or **`habam`** and a `/b/` word: *during*, *after*, *prior to*, *in March*, *whenever*, and the *at night* in *tonight*. The rest have a word or phrase of their own: *forever*, *eventually*, *once* (*one time*) and *initially*.
+Some reuse a word from the tense recipes above: `thugem` for *currently*, `helam` for *previously*, `hawum` for *continue*, `havem` for *ever* (*in the past* can be either of these first two kinds). Some name a time with **`herom`**, **`halam`** or **`habam`** and a `/b/` word: *during*, *after*, *prior to*, *in March*, and the *at night* in *tonight*. The rest have a word or phrase of their own: *forever*, *eventually*, *once* (*one time*), *initially* and *whenever*, which is `hual` with the event [right after it](/restrictors#time-after-restrictor).
 
 *Today* is a channel with an offset of zero days:
 
@@ -331,7 +331,7 @@ Some reuse a word from the tense recipes above: `thugem` for *currently*, `helam
 > "Have you ever walked?"
 
 ### Used to and would (habit) {#used-to}
-<!-- Agent summary: English *used to walk* (and *would walk* for a past habit) = a habit from an earlier time: `hual` *always* + FORMER `helam` after the verb: `zazozon hual vezuyol helam.` vs `zazozon hual vezuyol.` (today's habit). FORMER makes no claim about now, so whether the habit stopped stays open; *doesn't … anymore* → `huvum` in a second sentence: `zazozon hual vezuyol helam. zazozor huvum vezuyol.` *Would* in a condition → remote and unreal conditions, on the reasons recipe page. -->
+<!-- Agent summary: English *used to walk* (and *would walk* for a past habit) = a habit from an earlier time: `hual` *always* + FORMER `helam` after the verb: `zazozon hual vezuyol helam.` vs `zazozon hual vezuyol.` (today's habit). FORMER makes no claim about now, so whether the habit stopped stays open; *would walk every day* → the time right after `hual`: `zazozon hual blazurom vowurol helam.`; *doesn't … anymore* → `huvum` in a second sentence: `zazozon hual vezuyol helam. zazozor huvum vezuyol.` *Would* in a condition → remote and unreal conditions, on the reasons recipe page. -->
 
 **Needs:** [FORMER](/residue-and-former#former-climate) · [Always](/restrictors) · [If](/causation#if)
 
@@ -348,6 +348,14 @@ English *used to walk* is a habit from an earlier time, not today's report. The 
 > z-Azozon | h-always | v-tell | h-FORMER
 >
 > "Azozon always used to talk." (no claim about now)
+
+To say how often the habit came round, put the time [right after `hual`](say-amounts.md#frequency-words):
+
+> `zazozon hual blazurom vowurol helam.`
+>
+> z-Azozon | [h-always | bl-day] | v-walk | h-FORMER
+>
+> "Azozon would walk every day." (at that time in the past)
 
 English *used to* often suggests the habit has stopped. FORMER makes no claim about now, so `helam` leaves that open. To say that it has stopped, add a sentence with NO LONGER **`huvum`** ([already, still, not yet](/already-still-yet#stage-of-change)):
 

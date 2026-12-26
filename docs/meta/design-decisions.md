@@ -159,6 +159,14 @@ A dependent runs to the end of the written sentence, so `dorl P xol Q` is *wheth
   - Recipes alone: *domesticated*, *invented* and *evolved* do not reduce to claims about members.
 - **The kind itself takes no collective `-x`.** In a clause whose subject is `zuan` + kind, the verb and its adjectives stay singular (`zuan gogozel vezuvelx.` and `zuan gogozel gedozemx.` are not sentences). The kind is one individual, so there are no members acting together. *All the cats together* is `zual gogozel` with `-x` on the verb.
 
+### Every day and once a day
+
+*Every day* is a restrictor and the time (`hual blazurom`, open `huam blazurom` *daily*), and *once a day* is the divider and the time (`hrubal blazurom`).
+
+- **No plural on a time adverb** (`hazuromx`, as in *works nights*). It would be the shortest form, but **-x** says *more than one day*, not *every day*, and it would make sense on time words only. The parser rejects it (`pluralOnPos`), and the spelling stays open in [unassigned-reserved](unassigned-reserved.md).
+- **No roots for *daily*, *weekly* and so on.** That is one more word to learn for each unit, and it leaves *every night* and *every Monday* with none.
+- **No one form for both jobs.** The two differ on a day without a walk: *every day* is then false, and *once a day*, an average, may still be true. A single form would hide which of the two was claimed.
+
 ### Kind indefinites
 
 Role letter + `w` + knowledge vowel + kind letter + a standalone join (`zwayer` *someone; I don't know who*, `zweyual` *everyone we know*, `hweral` *never, in the times we both know*) is retired.
