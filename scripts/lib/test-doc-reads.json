@@ -436,7 +436,7 @@
     "tracked": true
   },
   "scripts/grammar-exceptions.test.ts": {
-    "hash": "2e465bfafb13",
+    "hash": "b96ce78d7bab",
     "reads": [
       "package.json",
       "tsconfig.json"
