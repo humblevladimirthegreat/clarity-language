@@ -193,14 +193,17 @@ const TABLE: readonly BuildJob[] = [
   // The claims' words (docs/meta/grammar-tables.md#claims): it reads no page, and keeps each claim's last pass itself.
   { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"] }) },
   // The claims the solver answers, which take minutes when the solver changed: only a full build and verify --since run it.
-  { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"] }) },
+  // `test` waits for it, the longest job with one process. In builds with nothing cached (2026-12-26), one process ended
+  // 33 to 34 s after `docs:publish`, and the jobs before `test` peaked at 11.1 to 11.8 GB; two ended 1 to 2 s after it, at
+  // 11.9 to 12.1 GB; three ended 18 s before it, at 13.4 GB, which would start `test` only those 1 to 2 s sooner.
+  { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver", "--jobs", "2"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"] }) },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), seeds: true, cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
   // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
   // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to
   // prose does not run it. Only a full build and verify --since run it. Four processes, each with a parser of its own,
   // hold about 4.5 GB where one held 2, so the job waits for the example lint, when most of the short jobs have ended:
-  // the jobs before `test` then peak at 11.1 GB with nothing cached (one build, 2026-12-26). It ends before the site
-  // build and the solver's claims do.
+  // the jobs before `test` then peak at 12.1 GB with nothing cached, the solver's claims in two processes (the higher of
+  // two builds, 2026-12-26). It ends before the site build and the solver's claims do.
   { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "4"), after: "lint ageben", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack

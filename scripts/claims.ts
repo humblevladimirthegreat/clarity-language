@@ -12,7 +12,8 @@ import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../src/grammar/index.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.js";
-import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, NO_PASSES, parserKey, runClaims, wordsKey, type Passes } from "./lib/claims-run.ts";
+import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, inTurn, NO_PASSES, parserKey, runClaims, wordsKey, type Passes } from "./lib/claims-run.ts";
+import { claimsInShares } from "./lib/claims-shard.ts";
 import { bySolver } from "./lib/claims-solver.ts";
 import { readJson, writeJson } from "./lib/test-cache.ts";
 import { solverKey } from "./lib/truth-check-run.ts";
@@ -30,7 +31,8 @@ const cli = defineCli({
     `last pass still stands (${PASSES_FILE}, ${SOLVER_PASSES_FILE}) is not tried again. A build job, and with\n` +
     "--solver another; exits 1 on a failure.",
   flags: {
-    solver: { type: "boolean", help: "try the claims the solver answers, in place of those the parser answers and the checks of each sentence (about 2 minutes with no pass kept)" },
+    solver: { type: "boolean", help: "try the claims the solver answers, in place of those the parser answers and the checks of each sentence (about 90 seconds with no pass kept, and a minute with --jobs 2)" },
+    jobs: { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "with --solver, how many processes try the claims (default 1); the output is the same" },
     "no-cache": { type: "boolean", help: "try every claim, whatever passed before (the passes are still saved)" },
     "every-word": {
       type: "boolean",
@@ -43,9 +45,17 @@ const cli = defineCli({
 const solverBuiltFrom = (tables: ReturnType<typeof loadDefaultTables>): string =>
   hash(solverKey(REPO_ROOT, GRAMMAR_FILES, tables, () => false) + builtFrom(["scripts/lib/claims-solver.ts"], REPO_ROOT, GRAMMAR_FILES));
 
+/** Why the flags given do not go together, if they don't. */
+export function flagClash(flags: { solver?: boolean; jobs?: string | undefined; "every-word"?: boolean }): string | undefined {
+  if (flags.jobs !== undefined && !flags.solver) return "--jobs splits the solver's claims, so it goes only with --solver";
+  if (flags.solver && flags["every-word"]) return "--every-word tries the parser's claims, so it does not go with --solver";
+  return undefined;
+}
+
 async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
-  if (flags.solver && flags["every-word"]) return cli.refuse("--every-word tries the parser's claims, so it does not go with --solver");
+  const clash = flagClash(flags);
+  if (clash) return cli.refuse(clash);
   const started = performance.now();
   const seconds = () => ((performance.now() - started) / 1000).toFixed(1);
   const tables = loadDefaultTables();
@@ -65,7 +75,7 @@ async function main(): Promise<number> {
   const before = flags["no-cache"] ? NO_PASSES : readJson<Passes>(file, NO_PASSES, arePasses);
   const words = wordsKey(REPO_ROOT, options.roots);
   const by = flags.solver ? bySolver(options, solverBuiltFrom(tables)) : byParser(options, engine, parserKey(REPO_ROOT, GRAMMAR_FILES));
-  const run = await runClaims(claims, by, words, before.claims);
+  const run = await runClaims(claims, by, words, before.claims, flags.solver ? claimsInShares(claims, by, Number(flags.jobs ?? "1")) : inTurn(by));
   // The sentences are the parser's run's to check: their claims together, whoever answers each.
   const sentences = flags.solver ? { failures: [], passes: [] } : checkSentences(claims, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
   writeJson(file, { claims: run.passes, sentences: sentences.passes } satisfies Passes);
