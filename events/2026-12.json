@@ -197555,5 +197555,414 @@
       "id": "full-check-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T14:13:08.681Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9928,
+    "subject": {
+      "id": "full-check-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:13:10.249Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:13:10.231Z",
+      "id": "full-check-drill",
+      "kind": "taken-up"
+    },
+    "seq": 9929,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:13:10.961Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-drill",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9930,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:13:11.006Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-drill",
+      "kind": "run-started"
+    },
+    "seq": 9931,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:19:23.933Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.48
+      },
+      "finished": "1",
+      "id": "grammar-exceptions-audit",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 4.48
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.48
+      }
+    },
+    "seq": 9932,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:19:23.954Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 0.31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1 fix",
+        "usd": 0.31
+      }
+    },
+    "seq": 9933,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:19:27.332Z",
+    "by": "runner",
+    "command": {
+      "id": "grammar-exceptions-audit",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 9934,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:18.705Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-drill",
+      "kind": "phase-started",
+      "session": "10ae87a1-b7c7-4e25-b001-cfe4628a2784"
+    },
+    "seq": 9935,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:20.806Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.78
+      },
+      "finished": "1",
+      "id": "full-check-drill",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 54
+        },
+        "cells": {
+          "opus/process": 3.78
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.78
+      }
+    },
+    "seq": 9936,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:21.175Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-drill",
+      "kind": "finishing"
+    },
+    "seq": 9937,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:21.245Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:33:21.227Z",
+      "id": "full-check-drill",
+      "kind": "step-begun",
+      "main": "4bf58a7b0c64da14efe00c2a9cdc7e4bb2d1b4ce",
+      "step": "retro",
+      "tip": "1dc416dd059db04bb82a179040fbd9aedfacc660"
+    },
+    "seq": 9938,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:21.335Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-drill",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 9939,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:21.390Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:33:21.364Z",
+      "id": "full-check-drill",
+      "kind": "step-begun",
+      "main": "4bf58a7b0c64da14efe00c2a9cdc7e4bb2d1b4ce",
+      "step": "rebase",
+      "tip": "1dc416dd059db04bb82a179040fbd9aedfacc660"
+    },
+    "seq": 9940,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:21.659Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:33:21.637Z",
+      "id": "full-check-drill",
+      "kind": "step-begun",
+      "main": "4bf58a7b0c64da14efe00c2a9cdc7e4bb2d1b4ce",
+      "step": "merge",
+      "tip": "a1e34184ed52842a90a2a15abd27ddcb0edcab60"
+    },
+    "seq": 9941,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:21.916Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: full-check-drill"
+    },
+    "seq": 9942,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:21.984Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:33:21.960Z",
+      "id": "full-check-drill",
+      "kind": "step-begun",
+      "main": "617b215e78e285d4fcb74b99affb7ebb0f5193ba",
+      "step": "fold",
+      "tip": "a1e34184ed52842a90a2a15abd27ddcb0edcab60"
+    },
+    "seq": 9943,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:22.662Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T14:33:22.645Z",
+      "id": "full-check-drill",
+      "kind": "step-begun",
+      "main": "617b215e78e285d4fcb74b99affb7ebb0f5193ba",
+      "step": "cleanup",
+      "tip": "a1e34184ed52842a90a2a15abd27ddcb0edcab60"
+    },
+    "seq": 9944,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T14:33:23.231Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 27,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 71,
+            "moved": 8,
+            "removed": 153
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 12,
+            "moved": 0,
+            "removed": 6
+          },
+          "other": {
+            "added": 16,
+            "moved": 9,
+            "removed": 2032
+          },
+          "test": {
+            "added": 87,
+            "moved": 0,
+            "removed": 83
+          }
+        },
+        "lines_added": 186,
+        "lines_modified": 74,
+        "lines_removed": 2274
+      },
+      "id": "full-check-drill",
+      "kind": "done"
+    },
+    "seq": 9945,
+    "subject": {
+      "id": "full-check-drill",
+      "kind": "story"
+    }
   }
 ]
