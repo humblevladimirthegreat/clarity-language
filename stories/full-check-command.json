@@ -7,17 +7,30 @@
         "phase": "1",
         "units": 0,
         "usd": 5.03
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.15
       }
     ],
+    "end": {
+      "at": "2026-12-26T07:00:39.784Z",
+      "main": "4f138cd2175850380f321d97371bbc0e1ce10eb5",
+      "step": "retro",
+      "tip": "23a09a892d591b69dc94713219fe390bb30fa6e2"
+    },
     "finished": [
-      "1"
+      "1",
+      "2"
     ],
     "phase": "2",
     "phases": [
       "1",
       "2"
     ],
-    "rest": false,
+    "rest": true,
     "spent": [
       {
         "after": {
@@ -36,9 +49,27 @@
         "shared": true,
         "step": "phase 1",
         "usd": 5.03
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 52
+        },
+        "cells": {
+          "opus/session": 3.15
+        },
+        "id": "runner-2",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.15
       }
     ],
-    "status": "running",
+    "status": "finishing",
     "takenUp": "2026-12-26T04:36:50.678Z"
   },
   "priority": {
