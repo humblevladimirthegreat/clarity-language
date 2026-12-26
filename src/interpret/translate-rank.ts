@@ -1,0 +1,86 @@
+/** The terms a rank or tie list claims (`Translator.ranked`, translate.ts), and a claim with its list terms replaced by their items. */
+import { memberText } from "../forms/set-jobs.js";
+import { SERIES, ENDING, ROLE } from "../grammar/jobs.generated.js";
+import type { Series } from "../parse/types.js";
+import { placeOf, replaceTerm } from "./translate-helpers.js";
+import { thingKind } from "./translate-numeric.js";
+import { rowHead } from "./translate-steps.js";
+import type { Ctx, Subst } from "./translate-types.js";
+import type { Translator, RankHead } from "./translate.js";
+import type { Reading, Claim, Detail, Term } from "./types.js";
+import { detailNumber, wordStem } from "./value.js";
+
+/**
+ * One name before `zol` (R4c-1): the superlative `most(S, A)`, its `/w/` degree to the notes; or (D22) its place on
+ * the scale, `place(S, A, N)`, when an ordinal is on the `/w/`.
+ */
+export function placeHeads(tr: Translator, reading: Reading, claim: Claim, scale: Detail, ctx: Ctx, names: (i: number) => string): RankHead[] | undefined {
+  const inner = scale.details ?? [];
+  const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
+  if (place) {
+    if (claim.verb) return undefined;
+    tr.write(inner[0]!);
+    return [{ text: rowHead(32, 0, { S: tr.detail({ ...scale, details: undefined }, ctx), A: names(0), N: tr.value(place) }), claim }];
+  }
+  if (inner.some((d) => detailNumber(d))) return undefined;
+  const text = rowHead(23, 0, { S: tr.detail({ ...scale, details: undefined }, ctx), A: names(0) });
+  inner.forEach((d) => tr.notes.push({ reading: reading.id, frame: d }));
+  return [{ text, claim }];
+}
+
+/** Two or more names before `zol` (R1-8, R4c decision 3), or `zaol` low to high: `more(S, A, B)` for each pair. */
+export function rankHeads(tr: Translator, scale: Detail, ctx: Ctx, series: Series | undefined, n: number, names: (i: number) => string, pair: (i: number, j: number) => Claim): RankHead[] {
+  const heads: RankHead[] = [];
+  const s = tr.detail(scale, ctx);
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const [hi, lo] = series === SERIES.rankMore ? [i, j] : [j, i];
+      heads.push({ text: rowHead(17, 0, { S: s, A: names(hi), B: names(lo) }), claim: pair(hi, lo) });
+    }
+  return heads;
+}
+
+/**
+ * A tie (R4c-2, D17): `tie(S, A, B, E)` per ordered pair; a closed tie of two with a factor (R4c decision 4) is
+ * `ratio(S, A, B, V)` instead.
+ */
+export function tieHeads(tr: Translator, claim: Claim, scale: Detail, ctx: Ctx, ending: string, n: number, names: (i: number) => string, pair: (i: number, j: number) => Claim): RankHead[] | undefined {
+  const inner = scale.details ?? [];
+  const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
+  if (factor) {
+    if (ending !== ENDING.concrete || n !== 2 || claim.verb) return undefined;
+    // The inverse marker `ru` divides (*half as big*): the same ratio the other way round.
+    const inverse = wordStem(factor)?.marker === "-";
+    const v = tr.value(factor);
+    if (inverse && !/^v\(-/.test(v)) return undefined;
+    tr.write(inner[0]!);
+    const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];
+    return [{ text: rowHead(24, 1, { S: tr.detail({ ...scale, details: undefined }, ctx), A: a, B: b, V: inverse ? v.replace(/^v\(-/, "v(") : v }), claim }];
+  }
+  if (inner.length) return undefined;
+  const heads: RankHead[] = [];
+  const s = tr.detail(scale, ctx);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) heads.push({ text: rowHead(24, 0, { S: s, A: names(i), B: names(j), E: ending }), claim: pair(i, j) });
+  return heads;
+}
+
+/** The claim with each list term replaced by the item paired with it (R4c-4: one item of each of two denial lists). */
+export function substitutedAll(tr: Translator, claim: Claim, pairs: [Term, Term][], ctx: Ctx): { text: string; claim: Claim } {
+  const subst: Subst = new Map(ctx.subst);
+  let out = claim;
+  for (const [list, item] of pairs) {
+    // Row 75: a place claim's landmark, written as its place detail writes it.
+    const place = out.details.find((d) => d.hosted === list);
+    const enc = list === claim.verb && item.kind === "thing"
+      ? thingKind(tr, item)
+      : claim.predicate.includes(list)
+      ? tr.kind(item, memberText("form.roleLetter", ROLE.adjective), ctx)
+      : place
+      ? tr.term(item, place.kind, { ...ctx, asserted: false })
+      : tr.term(item, placeOf(claim, list), ctx);
+    subst.set(list, { text: enc, term: item });
+    tr.write(list);
+    out = replaceTerm(out, list, item);
+  }
+  return { text: tr.claim(claim, { ...ctx, subst }), claim: out };
+}

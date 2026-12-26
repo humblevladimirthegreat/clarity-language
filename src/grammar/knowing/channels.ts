@@ -348,7 +348,7 @@ export const grammar = {
       predicate: "hostedTerm",
       reads: { class: "link", classKey: "slot:grounds", classNote: "`blarl`: the next sentence is the content of the frame it hosts on (see [links](#links))" },
       // The grounds on your own channel are row 31's, on overlay.evidential.stance above. On a holder's seam word they are
-      // yours too (holder.md#what-the-holder-covers): `claimReading` (translate.ts) reads them through `groundsOf` when the
+      // yours too (holder.md#what-the-holder-covers): `claimReading` (translate-reading.ts) reads them through `groundsOf` when the
       // holder and its seam channel are the reading's only frames; grounds after another channel under the holder stay left.
       solve: {
         fn: "groundsOf",
