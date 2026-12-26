@@ -17,6 +17,8 @@ import { splitAtom } from "./solve-clingo.js";
 import { throughAntecedent } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { name } from "./translate-helpers.js";
+import { senseOf } from "./sense.js";
+import { rootName } from "./translate-numeric.js";
 import { gradedPredicate } from "./translate-recast.js";
 import { lapses } from "./translate-phase.js";
 import { ruleText, rowRules } from "./translate-rows.js";
@@ -27,14 +29,15 @@ type Thing = Extract<Term, { kind: "thing" }>;
 
 /**
  * Whether the sense a word's ending picks names an event: the everyday one on `-l`, the abstract one on `-m`. A resume
- * (`gowuror`) takes the sense of the word before it, which the reader does not link here, so each sense its root has must.
+ * (`gowuror`) takes the sense of the word before it, and where it reaches no word, each sense its root has must.
  */
 function namesEvent({ head, named, root, values }: Thing, published: ReadonlyMap<string, PublishedRow>): boolean {
   if (named || head.overlay || head.plural || head.family.kind !== "content" || values?.["built"]) return false;
   const row = published.get(root);
   if (!row?.event || row.event === "none") return false;
-  if (head.ending === ENDING.concrete) return row.event !== "abstract";
-  if (head.ending === ENDING.abstract) return row.event !== "concrete";
+  const sense = senseOf(head);
+  if (sense === ENDING.concrete) return row.event !== "abstract";
+  if (sense === ENDING.abstract) return row.event !== "concrete";
   return head.ending === ENDING.resume && (row.event === "both" || (row.event === "concrete" && !row.abstract));
 }
 
@@ -72,12 +75,14 @@ export function underWaySection(tr: Translator): string[] {
   if (!published) return [];
   const facts: string[] = [];
   for (const [text, source] of [...tr.terms]) {
-    // One term may be said in two senses (a term holds the root alone), so each claim of it is an event.
+    // A kind's term may be a noun's too, so each claim of it is an event.
     const act = [source, ...(source.also ?? [])].map((s) => actUnderWay(s.claim, published)).reduce((first, next) => next && first);
     const reading = act && tr.byId.get(source.reading);
     if (!reading) continue;
     const term = actTerm(text);
-    if (act.verb?.kind === "thing" && !tr.verbs.has(name(act.verb.root))) tr.verbs.set(name(act.verb.root), act.verb);
+    const verb = act.verb?.kind === "thing" ? act.verb : undefined;
+    const said = verb && rootName(tr, verb.head, verb.root);
+    if (verb && said && !tr.verbs.has(said)) tr.verbs.set(said, verb);
     poolClaim(tr, reading, term, act, 1);
     facts.push(`underway(${text},${term}).`);
   }

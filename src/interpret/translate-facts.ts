@@ -8,7 +8,7 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import { replaceTerm, name } from "./translate-helpers.js";
 import { pairFits, pairSlots, setMembers, sites } from "./translate-hinge-members.js";
 import { excepted } from "./translate-links.js";
-import { prefixHeads } from "./translate-numeric.js";
+import { prefixHeads, rootName } from "./translate-numeric.js";
 import type { Conditional, Subst, TermSource } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { compareValues, inRange } from "./value.js";
@@ -76,8 +76,9 @@ export function headLines(tr: Translator): string[] {
     for (const [k, term] of tr.kinds) {
       let from = k;
       for (const h of compoundHeads(term, tr.options.lexicon)) {
-        heads.push(`head(${from},${name(h)}).`);
-        from = name(h);
+        const to = term.kind === "thing" ? rootName(tr, term.head, h) : name(h);
+        heads.push(`head(${from},${to}).`);
+        from = to;
       }
     }
   }

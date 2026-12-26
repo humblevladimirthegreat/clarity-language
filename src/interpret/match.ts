@@ -5,7 +5,7 @@
  * It compares readings only; it never walks the parse tree, never decides that a framed claim holds (the host's verdict
  * does), and never picks an order for an unsettled pair (it travels with the match).
  *
- * - Verb by root; roles by letter, never by word order; a role the query leaves out matches anything.
+ * - Verb by root and sense (sense.ts); roles by letter, never by word order; a role the query leaves out matches anything.
  * - Terms by the host's referent when both resolve; otherwise by root, the query's details a subset of the target's. A
  *   pronoun matches through its antecedent; a share (pronouns.md#share) and a pointer to an unsaid part or a quality of
  *   an event have none, and fit only the same part of the same event. A literal matches by exact payload. A number
@@ -28,6 +28,7 @@ import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eve
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
+import { sameSense, sensedRoot, senseOf } from "./sense.js";
 import { afterItsNoun, sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
 
 export { throughAntecedent };
@@ -195,11 +196,12 @@ function builtDetailFits(query: Detail, target: Detail): boolean {
 
 /**
  * A pointer adjective on **-r** (`gugowur`, `g-←quiet`) says the word of its stem before it again (pronouns.md#resume-r),
- * so it fits the plain adjective of its root on `-l` (`gugowul`), as the translator writes both as one `isa`.
+ * so it fits the plain adjective of its root in the sense it resumes (`gugowul`), as the translator writes both as one `isa`.
  */
 function pointerFits(pointer: Detail, plain: Detail): boolean {
   const root = pointer.values["root"];
-  if (pointer.values["ending"] !== ENDING.resume || plain.values["ending"] !== ENDING.concrete || !root || plain.values["root"] !== root) return false;
+  const sense = pointer.words.length === 1 ? senseOf(pointer.words[0]!) : undefined;
+  if (pointer.values["ending"] !== ENDING.resume || plain.values["ending"] !== (sense ?? ENDING.concrete) || !root || plain.values["root"] !== root) return false;
   return sameButEnding(plainWords(pointer), plainWords(plain));
 }
 
@@ -561,6 +563,10 @@ function sameEvent(query: Reading, target: Reading, state: State, at: string): b
   return fits;
 }
 
+/** Whether two things of one root are one in sense too, as a verb or a `/ɡ/` word tells: *struggles* does not say *fights* (sense.ts). */
+const told = (query: Extract<Term, { kind: "thing" }>, target: Extract<Term, { kind: "thing" }>): boolean =>
+  ![query, target].some((t) => t.head.pos === ROLE.verb || t.head.pos === ROLE.adjective) || sameSense(query.head, target.head);
+
 function structural(query: Term, target: Term, state: State, at: string): boolean {
   // R4a-7, R4a-8: a turn person fits whatever its site names it as (`zawan` after a call to Azozon is Azozon), and a
   // name fits a turn person the site names with that name; two turn terms with no site fall back to their kind.
@@ -585,6 +591,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return (
         target.kind === "thing" &&
         target.root === query.root &&
+        told(query, target) &&
         target.named === query.named &&
         instance(target) === instance(query) &&
         kindItself(target) === kindItself(query) &&
@@ -661,12 +668,12 @@ function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state
   // *Something else* is something too; a list's own members are claims of their own.
   if (target.kind === "list") return !query.members.length && unnamedMember(target);
   const { lexicon } = state.options;
-  const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])];
+  const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])].map((r) => sensedRoot(t.head, r, lexicon?.published));
   return query.members.every((m) => {
     const x = throughAntecedent(m);
     if (x.kind !== "thing" || target.kind !== "thing" || x.named !== target.named) return false;
     if (x.named) return x.root !== target.root;
-    return query.join?.pos === ROLE.verb && !!lexicon && !heads(x).includes(target.root) && !heads(target).includes(x.root);
+    return query.join?.pos === ROLE.verb && !!lexicon && !heads(x).includes(heads(target)[0]!) && !heads(target).includes(heads(x)[0]!);
   });
 }
 

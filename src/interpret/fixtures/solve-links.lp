@@ -377,8 +377,8 @@ mark("t:21.10",closed(d)) :- on("t:21.10").
 fired("t:21.10",mark("t:21.10",closed(d))) :- on("t:21.10").
 % t:21.11
 on("t:21.11").
-holds(alo(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
-fired("t:21.11",alo(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
+holds(alo_m(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
+fired("t:21.11",alo_m(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
 mark("t:21.11",closed(d)) :- on("t:21.11").
 fired("t:21.11",mark("t:21.11",closed(d))) :- on("t:21.11").
 % t:21.12
@@ -543,8 +543,8 @@ holds(neg(aruyo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
 fired("t:26.1",neg(aruyo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
 holds(neg(ezuyo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
 fired("t:26.1",neg(ezuyo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
-holds(neg(alo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
-fired("t:26.1",neg(alo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
+holds(neg(alo_m(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
+fired("t:26.1",neg(alo_m(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
 holds(neg(ewobo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
 fired("t:26.1",neg(ewobo(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
 holds(neg(varn(z(azozo),d(nm("t:26.1",d))))) :- on("t:26.1").
@@ -567,8 +567,8 @@ holds(neg(aruyo(z(azozo)))) :- on("t:26.2").
 fired("t:26.2",neg(aruyo(z(azozo)))) :- on("t:26.2").
 holds(neg(ezuyo(z(azozo)))) :- on("t:26.2").
 fired("t:26.2",neg(ezuyo(z(azozo)))) :- on("t:26.2").
-holds(neg(alo(z(azozo)))) :- on("t:26.2").
-fired("t:26.2",neg(alo(z(azozo)))) :- on("t:26.2").
+holds(neg(alo_m(z(azozo)))) :- on("t:26.2").
+fired("t:26.2",neg(alo_m(z(azozo)))) :- on("t:26.2").
 holds(neg(ewobo(z(azozo)))) :- on("t:26.2").
 fired("t:26.2",neg(ewobo(z(azozo)))) :- on("t:26.2").
 holds(neg(ugudo(z(azozo)))) :- on("t:26.2").
@@ -599,8 +599,8 @@ holds(neg(aruyo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
 fired("t:26.5",neg(aruyo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
 holds(neg(ezuyo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
 fired("t:26.5",neg(ezuyo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
-holds(neg(alo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
-fired("t:26.5",neg(alo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
+holds(neg(alo_m(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
+fired("t:26.5",neg(alo_m(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
 holds(neg(ewobo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
 fired("t:26.5",neg(ewobo(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
 holds(neg(varn(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
@@ -621,7 +621,7 @@ fits(eba(z(azozo),d(nm("t:26.1",d))),eba(z(azozo),d(nm("t:26.5",d1)))).
 fits(avobo(z(azozo),d(nm("t:26.1",d))),avobo(z(azozo),d(nm("t:26.5",d1)))).
 fits(aruyo(z(azozo),d(nm("t:26.1",d))),aruyo(z(azozo),d(nm("t:26.5",d1)))).
 fits(ezuyo(z(azozo),d(nm("t:26.1",d))),ezuyo(z(azozo),d(nm("t:26.5",d1)))).
-fits(alo(z(azozo),d(nm("t:26.1",d))),alo(z(azozo),d(nm("t:26.5",d1)))).
+fits(alo_m(z(azozo),d(nm("t:26.1",d))),alo_m(z(azozo),d(nm("t:26.5",d1)))).
 fits(ewobo(z(azozo),d(nm("t:26.1",d))),ewobo(z(azozo),d(nm("t:26.5",d1)))).
 fits(varn(z(azozo),d(nm("t:26.1",d))),varn(z(azozo),d(nm("t:26.5",d1)))).
 fits(vuorn(z(azozo),d(nm("t:26.1",d))),vuorn(z(azozo),d(nm("t:26.5",d1)))).
@@ -645,8 +645,8 @@ fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(u,ehohe)),b(alazu))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(nm("t:26.1",d)))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(nm("t:26.5",d1)))).
-fits(alo(z(azozo)),alo(z(azozo),d(nm("t:26.1",d)))).
-fits(alo(z(azozo)),alo(z(azozo),d(nm("t:26.5",d1)))).
+fits(alo_m(z(azozo)),alo_m(z(azozo),d(nm("t:26.1",d)))).
+fits(alo_m(z(azozo)),alo_m(z(azozo),d(nm("t:26.5",d1)))).
 fits(ewobo(z(azozo)),ewobo(z(azozo),d(nm("t:26.1",d)))).
 fits(ewobo(z(azozo)),ewobo(z(azozo),d(nm("t:26.5",d1)))).
 fits(ugudo(z(azozo)),ugudo(z(azozo),d(nm("t:26.1",d)))).
@@ -667,7 +667,7 @@ fits(eba(z(azozo),d(nm("t:26.5",d1))),eba(z(azozo),d(nm("t:26.1",d)))).
 fits(avobo(z(azozo),d(nm("t:26.5",d1))),avobo(z(azozo),d(nm("t:26.1",d)))).
 fits(aruyo(z(azozo),d(nm("t:26.5",d1))),aruyo(z(azozo),d(nm("t:26.1",d)))).
 fits(ezuyo(z(azozo),d(nm("t:26.5",d1))),ezuyo(z(azozo),d(nm("t:26.1",d)))).
-fits(alo(z(azozo),d(nm("t:26.5",d1))),alo(z(azozo),d(nm("t:26.1",d)))).
+fits(alo_m(z(azozo),d(nm("t:26.5",d1))),alo_m(z(azozo),d(nm("t:26.1",d)))).
 fits(ewobo(z(azozo),d(nm("t:26.5",d1))),ewobo(z(azozo),d(nm("t:26.1",d)))).
 fits(varn(z(azozo),d(nm("t:26.5",d1))),varn(z(azozo),d(nm("t:26.1",d)))).
 fits(vuorn(z(azozo),d(nm("t:26.5",d1))),vuorn(z(azozo),d(nm("t:26.1",d)))).

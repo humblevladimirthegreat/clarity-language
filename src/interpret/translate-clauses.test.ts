@@ -25,7 +25,7 @@ describe("translate: a reported question (fill-ask-roles.md#blank-in-dependent)"
   it("a blank under `derl` stays open in the content: `cl(e,owuro(z(blank)))`", async () => {
     const t = program("zazozon vanam derl zar vowurol.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(ana\(z\(azozo\),d\(cl\(e,owuro\(z\(blank\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(ana_m\(z\(azozo\),d\(cl\(e,owuro\(z\(blank\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(["zazozon vanam derl zar vowurol."], "zazozon vanam derl zar vowurol."), "yes");
   });
 });
@@ -195,7 +195,7 @@ describe("translate: list ids, keyed by the reading that holds the list", () => 
     const said = ["zodozel zogozel zal vanam darl zar vowurol."];
     const t = program(...said);
     assert.deepEqual(t.left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", 'list joinSeries:and "zar"']);
-    assert.match(t.program, /^holds\(ana\(z\(ls\("t:0\.0",z\)\),d\(cl\(owuro\(z\(ls\("t:0\.0\/d",z\)\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(ana_m\(z\(ls\("t:0\.0",z\)\),d\(cl\(owuro\(z\(ls\("t:0\.0\/d",z\)\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(said, "zodozel vowurol."), "unknown");
   });
 });

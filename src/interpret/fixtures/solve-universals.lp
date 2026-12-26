@@ -153,16 +153,16 @@ holds(say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), X!=lit("
 fired("t:0.10",say(rules,v,close,open,concrete,aruyo(z(azozo),d(X)))) :- any(X), X!=lit("src/a.ts"), on("t:0.10").
 % t:0.11
 on("t:0.11").
-holds(ana(z(sp("a")),d(ahela))) :- on("t:0.11").
-fired("t:0.11",ana(z(sp("a")),d(ahela))) :- on("t:0.11").
+holds(ana_m(z(sp("a")),d(ahela))) :- on("t:0.11").
+fired("t:0.11",ana_m(z(sp("a")),d(ahela))) :- on("t:0.11").
 % t:0.12
 on("t:0.12").
-holds(ana(z(sp("a")),d(X))) :- holds(isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))), on("t:0.12").
-fired("t:0.12",ana(z(sp("a")),d(X))) :- holds(isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))), on("t:0.12").
-used("t:0.12",ana(z(sp("a")),d(X)),isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))) :- holds(isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))), on("t:0.12").
-holds(ezuve(z(X))) :- holds(ana(z(sp("a")),d(X))), on("t:0.12").
-fired("t:0.12",ezuve(z(X))) :- holds(ana(z(sp("a")),d(X))), on("t:0.12").
-used("t:0.12",ezuve(z(X)),ana(z(sp("a")),d(X))) :- holds(ana(z(sp("a")),d(X))), on("t:0.12").
+holds(ana_m(z(sp("a")),d(X))) :- holds(isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))), on("t:0.12").
+fired("t:0.12",ana_m(z(sp("a")),d(X))) :- holds(isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))), on("t:0.12").
+used("t:0.12",ana_m(z(sp("a")),d(X)),isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))) :- holds(isa(X,kd(rw(d,e,ana),w(dt("slot:adj","gwedanam",sp("a"),w))))), on("t:0.12").
+holds(ezuve(z(X))) :- holds(ana_m(z(sp("a")),d(X))), on("t:0.12").
+fired("t:0.12",ezuve(z(X))) :- holds(ana_m(z(sp("a")),d(X))), on("t:0.12").
+used("t:0.12",ezuve(z(X)),ana_m(z(sp("a")),d(X))) :- holds(ana_m(z(sp("a")),d(X))), on("t:0.12").
 % t:0.13
 on("t:0.13").
 holds(owuro(z(azozo))) :- on("t:0.13").
