@@ -17087,3 +17087,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another phase owner that waited 3 minutes or more on a scratch script in the foreground while it had other work to do
 - **Runs:**
   - argument-sakes-endings 2026-12-26: not exercised, every scratch script finished in under 30 s
+
+### OPT-244 Mark only the teaching witnesses that close a finding
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `130b0ffe7`, `tips-from_grammar-exceptions-audit.md` #2 (sketch 2)
+- **Cause:** `grammar-rows -- --mark-teaching FILE…` marks every witness a cited section shows, whatever the row check found; in `grammar-exceptions-audit` P3 (calls 68 to 74) the check had 31 `teach` findings, a run over eight files marked 35 witnesses, and the owner wrote a script that undid 33, then put back a second file whose run had marked 22 (medium confidence)
+- **Change:** `scripts/grammar-rows.ts` (`--unmet`, with `--mark-teaching`: only the witnesses that stand in a section where their row has a teaching gap; the help of `--mark-teaching` says it marks every witness it can), `scripts/grammar-rows.test.ts`
+- **Expected:** about 130k weighted tokens and 2 critical-path minutes per run that closes `teach` findings with the bulk mark
+- **Watch:** phase owners that run `grammar-rows -- --mark-teaching`: whether they pass `--unmet`, and whether they still undo marks by hand
+- **Harm:** an owner that takes a `--unmet` run for a full one, and leaves a finding it did not close unread
+- **Probe:** `phase-owner: bash /grammar-rows -- [^;&|]*--mark-teaching/`
+- **Status:** trial
+- **Runs:**
