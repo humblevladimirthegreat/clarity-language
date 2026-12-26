@@ -292,7 +292,7 @@ export const grammar = {
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After an `a` join it's a property, of each item or (with `-x`) of the list as one unit." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "When an adjective comes right after the join word and `om` follows it, both are SHARED, so each belongs to every item:" },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A second adjective there is SHARED too, as a second adjective after a single noun describes that noun:" },
-        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "An `om` after that SHARED pair belongs to every item, as it does after a plain SHARED adjective, because `om` comes after all of a noun's `/ɡ/` words" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "An `om` after that SHARED pair belongs to every item, as it does after a plain SHARED adjective, because `om` comes after all of a noun's `/ɡ/` words ([whose](/social-ties#genitive))." },
       ],
       agentText: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", says: "SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat).", name: "shared-word-right" },
