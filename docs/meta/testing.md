@@ -35,6 +35,22 @@ A test earns its place by catching a bug no other test catches. A redundant test
 - **A child process that cannot multiply.** A process a test starts never imports a test file: plain `node` runs the `node:test` tests it imports, so each child would start the test's children again, without end. A child is piped, not `detached`, unless a detached process is the subject. Only `heavy-lock.test.ts` and a script's one wiring spawn start a process that re-runs itself under `flock`; a lock's caller is tested in process, on `busyFlock` (`scripts/lib/heavy-lock-fake.ts`). The build's lint (`npm run lint:test-children`) fails on an import of a test file, on source built in a string that imports one, and on a test file that takes its own path (`import.meta.filename`, or `import.meta.url` outside `new URL(…)` and `dirname(…)`). A run whose processes multiply anyway is stopped whole by the memory guard (`scripts/lib/mem-guard.mjs`).
 - **One pass over the corpus.** A test over every doc example, every lexicon row or every grammar row, or one that checks our code against a reference (Chevrotain's lookahead), is the language's safety net, and the costliest kind. Add one only when no test of a single example catches the bug, and add it to an existing pass over the same corpus rather than reading the corpus again.
 
+## Full check cases
+<!-- when: task=write-test; edits=scripts/lib/every-case.ts -->
+
+A slow test file may run a few of its cases in `npm test` and leave the rest to [the full check](full-check.md). It may when all of these hold:
+
+- its cases ask one thing of many inputs, each case is slow, and no cheaper test shows the same;
+- the cases kept cover each kind of outcome, and any case that alone reaches a part of the code;
+- a fault in a case left out is still cheap to fix when it is found days later, on a `main` that has moved on.
+
+Make the file faster first ([lean tests](#lean-tests)).
+
+- **In the test file,** take the cases to run from `casesToRun` (`scripts/lib/every-case.ts`), which is given every case and the kept ones by name, each with why it is kept. A new case is so left to the full check until someone names it, and a kept name that no case has fails the file.
+- **In the full check,** add an entry to `CHECKS` that runs the file with `everyCase` ([adding a check](full-check.md#adding-a-check)). It sets `TEST_EVERY_CASE`, which makes `casesToRun` give every case.
+- **By hand,** `TEST_EVERY_CASE=1 npm test -- FILE` runs every case, for a story that changes what the cases test. A run with it set neither reads nor saves the [result cache](test-caches.md#result-cache).
+- **Its allow row** in `scripts/lib/test-cost-allow.tsv` goes once the file is within its budget, or says what the kept cases cover and which check runs the others.
+
 ## Test cost
 <!-- when: task=write-test; runs=test -->
 

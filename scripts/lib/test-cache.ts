@@ -17,6 +17,7 @@ import { dirname, join } from "node:path";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { sourceHash, type DocReads } from "./doc-reads.ts";
+import { EVERY_CASE_ENV } from "./every-case.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
 import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
@@ -42,9 +43,10 @@ export const SHARED_INPUTS = [
 /**
  * Environment variables that turn the cache off for a run. The first two leave the tests as they are, so the run still
  * saves its passes: `TEST_NO_CACHE=1` is `--no-cache` set through the build, and `TEST_BUDGETS` needs every file's
- * times. The rest change what a test does or prints (`UPDATE_GOLDEN` rewrites goldens), so that run saves nothing.
+ * times. The rest change what a test does or prints (`UPDATE_GOLDEN` rewrites goldens, and {@link EVERY_CASE_ENV} runs the
+ * cases a test file leaves to the full check), so that run saves nothing, whichever of the first two is set beside it.
  */
-export const CACHE_OFF_ENV = ["TEST_NO_CACHE", "TEST_BUDGETS", "UPDATE_GOLDEN", "AGEBEN_TRACE", "AGEBEN_DEBUG"] as const;
+export const CACHE_OFF_ENV = ["TEST_NO_CACHE", "TEST_BUDGETS", EVERY_CASE_ENV, "UPDATE_GOLDEN", "AGEBEN_TRACE", "AGEBEN_DEBUG"] as const;
 const SAVING_ENV = new Set<string>(["TEST_NO_CACHE", "TEST_BUDGETS"]);
 
 /** Where each test file's last passing key and times are kept. */
@@ -329,8 +331,8 @@ export type CacheMode = { use: boolean; save: boolean; why: string | null };
 export function cacheMode(run: { named: boolean; nodeFlags: boolean; noCache: boolean; budgets: boolean; memory?: boolean; env: NodeJS.ProcessEnv }): CacheMode {
   if (run.named) return { use: false, save: false, why: "a run of named files" };
   if (run.nodeFlags) return { use: false, save: false, why: "a flag passed to node" };
-  const set = CACHE_OFF_ENV.find((name) => run.env[name]);
-  if (set && !SAVING_ENV.has(set)) return { use: false, save: false, why: `${set} is set` };
+  const [set, changing] = [CACHE_OFF_ENV.find((name) => run.env[name]), CACHE_OFF_ENV.find((name) => run.env[name] && !SAVING_ENV.has(name))];
+  if (changing) return { use: false, save: false, why: `${changing} is set` };
   if (run.noCache) return { use: false, save: true, why: "--no-cache" };
   if (run.budgets) return { use: false, save: true, why: "--budgets, which needs every file's times" };
   if (run.memory) return { use: false, save: true, why: "--memory, which needs every file's heap" };

@@ -2037,6 +2037,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/every-case.test.ts": {
+    "hash": "1a0bf5354425",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/failed-log.test.ts": {
     "hash": "c83e22320a1d",
     "reads": [
@@ -2086,7 +2093,7 @@
     "tracked": true
   },
   "scripts/lib/full-check-output.test.ts": {
-    "hash": "1c9c01a5e6df",
+    "hash": "c01e485ba265",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3778,7 +3785,7 @@
     "tracked": true
   },
   "scripts/lib/test-cache.test.ts": {
-    "hash": "4ba9a57eb926",
+    "hash": "2b5886bb12cd",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/test-cache.json",
@@ -6431,7 +6438,7 @@
     "tracked": true
   },
   "src/forms/word-diff.test.ts": {
-    "hash": "2993a95d9992",
+    "hash": "f1bc2392735b",
     "reads": [
       "package.json",
       "src/forms/word.peggy",
@@ -9475,7 +9482,7 @@
     "tracked": true
   },
   "src/knowledge/slice.test.ts": {
-    "hash": "700f90b05aca",
+    "hash": "c6587c009456",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

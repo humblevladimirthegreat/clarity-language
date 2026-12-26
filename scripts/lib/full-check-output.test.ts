@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { checkEnd, checkRatchet } from "../../src/round-trip/round-trip.ts";
-import { buildFailures, cheatSheetPrint, claimFailures, grammarFailures, lawFailures, roundTripVariants, truthCheck, truthFailures } from "./full-check-output.ts";
+import { buildFailures, cheatSheetPrint, claimFailures, everyCase, grammarFailures, lawFailures, roundTripVariants, truthCheck, truthFailures } from "./full-check-output.ts";
 import { type Failure, NotRun, type Ran, type Tree } from "./full-check-run.ts";
 
 const root = mkdtempSync(join(tmpdir(), "full-check-output-"));
@@ -95,6 +95,23 @@ describe("full-check: a check's output as failures", () => {
     const fault = " [the cache's fault: it would have skipped this]";
     assert.deepEqual(failures.map(({ text }) => text), [`lint anchors | docs/a.md | no such id${fault}`, `scripts/a.test.ts: adds: AssertionError: 1 !== 2${fault}`]);
     assert.deepEqual(ended, ["claims (job ended: killed by SIGKILL)", "test shard 2/2 (FATAL ERROR: heap)"]);
+  });
+});
+
+describe("full-check: a test file that leaves cases to it", () => {
+  const file = "src/a.test.ts";
+  const run = (code: number, out: string, asked: unknown[] = []) => everyCase({ root, npm: async (args, env) => (asked.push(args.join(" "), env), { code, signal: null, stdout: out, out }) }, file);
+
+  it("runs every case of the file, and names each test that fails", async () => {
+    const asked: unknown[] = [];
+    const out = ["✖ failing tests:", "", `test at ${root}/${file}:3:1`, "✖ adds (1.2ms)", "  AssertionError: 1 !== 2", "✗ shard 1/1: 4/5 passed (3.0s)", ""].join("\n");
+    assert.deepEqual((await run(1, out, asked)).failures, [{ case: "test | adds", text: `${file}: adds: AssertionError: 1 !== 2`, named: { by: "test", values: [file] } }]);
+    assert.deepEqual(asked, [`test -- ${file}`, { TEST_REPORT: "raw", TEST_NO_CACHE: "1", TEST_EVERY_CASE: "1" }]);
+  });
+
+  it("passes when every test does, and is not run when the file is gone", async () => {
+    assert.deepEqual(await run(0, "✓ shard 1/1: 5/5 passed (3.0s)\n"), { failures: [] });
+    await assert.rejects(run(2, `${file}: no such file\n`), NotRun);
   });
 });
 

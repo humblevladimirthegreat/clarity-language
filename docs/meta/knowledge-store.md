@@ -204,7 +204,7 @@ A slice starts from the goal's claims. It takes each unit that gives one of them
 ### What a slice saves
 <a id="slice-measure"></a>
 
-`src/knowledge/slice.test.ts` asks the goals of `src/knowledge/fixtures/wizard-goals.txt` over the core pack, the wizard pack and a short log of events. `follows` and `clashes` answer the same on each slice as on the whole store. Of the store's 229 entries, these slices hold:
+`src/knowledge/slice.test.ts` asks the goals of `src/knowledge/fixtures/wizard-goals.txt` over the core pack, the wizard pack and a short log of events: one goal for each verdict in `npm test`, and all of them in the [full check](full-check.md)'s `goal-slices`. `follows` and `clashes` answer the same on each slice as on the whole store. Of the store's 229 entries, these slices hold:
 
 | Goals about | Entries in the slice |
 |-------------|----------------------|
