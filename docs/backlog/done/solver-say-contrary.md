@@ -6,7 +6,7 @@
     "solver-every-order"
   ],
   "effort": "high",
-  "size": null,
+  "size": 1,
   "defer_until": null,
   "cloud": true,
   "areas": [
@@ -26,6 +26,8 @@ Fixes a wrong answer of the solver: it does not tell whether a say word covers a
 **What the page says:** "When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the earlier of the two words covers the later" (`permission-consent.md#say-words`). So the first allows a walk despite the rain, and the second says that, despite the rain, he may walk.
 
 `solver-every-order` fixes another order the solver does not tell, an *every* phrase or a channel against a new noun. Read it, or what it landed, first: one change may settle both.
+
+**Fixed by `solver-every-order`** (`8ac88283a`): one change settled both. A *contrary to* phrase before the say word is a mark on the say (`contraryToSay`, `src/interpret/translate-cover.ts`), and its test is in `src/interpret/translate-marks.test.ts`. This story changes no code, and only checks the items below.
 
 ## Definition of Done
 
