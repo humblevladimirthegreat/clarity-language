@@ -25,7 +25,7 @@ Story `plan-resume.md`, design `plan-executor.md#stops` and `plan-executor.md#te
 | D14 | `npm run verify -- --changed` | C5 | open |
 
 - C1 (D7): landable. A leaf: clock times and the rehearsal's lines.
-- C2 (D3, D4): landable. The adapter's lost call, the binding key, and what the host tells whoever watches its calls.
+- C2 (D3, D4): landable. A leaf: the adapter's lost call, the binding key, and what the host tells whoever watches its calls.
 - C3 (D1, D10): landable. A leaf: the record's file, its lock, and the wizard world kept beside it, as modules that nothing calls yet.
 - C4 (D2, D3, D4, D5, D6, D8, D9, D11): landable. The driver and the record: a run is worked out from its lines alone.
 - C5 (D1, D9, D10, D12, D13, D14): landable. The command, and the page.
@@ -42,11 +42,11 @@ None yet.
 
 ## Clusters left
 
-1. C1: `src/plan/clock.ts` (new), its test, `src/plan/rehearse.ts`, `src/plan/format-rehearsal.ts`, `src/plan/rehearse.test.ts`.
-2. C2: `src/generic-ui/adapter.ts`, `mcp.ts`, `manifest.ts`, `host.ts`, their tests, `src/interpret/host.ts` (`CallWatch`), `docs/meta/generic-ui.md`.
-3. C3: `scripts/lib/plan-record-file.ts` and `src/game/kept-world.ts` (both new), their tests.
-4. C4: `src/plan/record.ts`, `driver.ts`, `format-run.ts`, `test-walk.ts`, `driver.test.ts`, `driver-world.test.ts`, `format-run.test.ts`, `run-log.ts`.
-5. C5: `scripts/plan.ts`, `scripts/plan.test.ts`, `docs/meta/plan-executor.md`.
+1. C1 (D7): `src/plan/clock.ts` (new), its test, `src/plan/rehearse.ts`, `src/plan/format-rehearsal.ts`, `src/plan/rehearse.test.ts`, `src/plan/read-plan.ts`, and `check` in `scripts/plan.ts`.
+2. C2 (D3, D4): `src/generic-ui/adapter.ts`, `mcp.ts`, `manifest.ts`, `host.ts`, their tests, `src/interpret/host.ts` (`CallWatch`), `docs/meta/generic-ui.md`.
+3. C3 (D1, D10): `scripts/lib/plan-record-file.ts` and `src/game/kept-world.ts` (both new), their tests.
+4. C4 (D2, D3, D4, D5, D6, D8, D9, D11): `src/plan/record.ts`, `driver.ts`, `format-run.ts`, `test-walk.ts`, `driver.test.ts`, `driver-world.test.ts`, `format-run.test.ts`, `run-log.ts`.
+5. C5 (D1, D9, D10, D12, D13, D14): `scripts/plan.ts`, `scripts/plan.test.ts`, `docs/meta/plan-executor.md`.
 
 ## Open files
 
