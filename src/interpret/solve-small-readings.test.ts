@@ -1,5 +1,6 @@
 // Two forms a page tells apart, which the solver once wrote as one: a date and a clock time, *does the same with X* and
-// *does too*, one thing a title names and the title, and how long a sake's effect lasts.
+// *does too*, one thing a title names and the title, and how long a sake's effect lasts. Beside them, *from X to Y*, which
+// a page says in two word orders with one meaning.
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -24,7 +25,7 @@ const answers = async (cases: readonly (readonly [string, string, string])[]): P
 };
 const clashed = async (said: string): Promise<boolean> => (await clashes(logOf(said), { lexicon: tables })).clashes.length > 0;
 
-describe("two forms a page tells apart answer apart", () => {
+describe("two forms answer apart where a page tells them apart", () => {
   it("a date is no clock time, and its zeros say nothing (digit-strings.md#time)", async () => {
     await answers([
       ["h_9 zazozon vowurol.", "h_#9 zazozon vowurol.", "unknown"],
@@ -75,6 +76,15 @@ describe("two forms a page tells apart answer apart", () => {
     ]);
     assert.equal(await clashed("zalazun dazozoln vayebel vul. zalazun dazozon vayebel."), false);
     assert.equal(await clashed("zalazun dazozoln vayebel vul. zalazun dazozoln vayebel."), true);
+  });
+
+  it("*from X to Y* says one thing before the verb and around it (digit-strings.md#time)", async () => {
+    await answers([
+      ["zazozon ul bl_9 oel bl_17 vowurol.", "zazozon ul bl_9 vowurol oel bl_17.", "yes"],
+      ["zazozon ul bl_9 vowurol oel bl_17.", "zazozon ul bl_9 oel bl_17 vowurol.", "yes"],
+      ["zazozon ul bl_9 vowurol oel bl_17.", "zazozon ul bl_9 oel bl_18 vowurol.", "unknown"],
+      ["zazozon ul bl_9 oel bl_17 vowurol.", "zazozon ul bl_8 vowurol oel bl_17.", "unknown"],
+    ]);
   });
 
   it("the ending of a sake word says how long, and resumes nothing (sakes.md#time-horizon-endings-on-met)", async () => {

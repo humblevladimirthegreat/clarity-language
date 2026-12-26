@@ -8748,7 +8748,7 @@
     "tracked": true
   },
   "src/interpret/solve-small-readings.test.ts": {
-    "hash": "22814f822615",
+    "hash": "b9e96d0d93b3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11367,6 +11367,7 @@
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
+      "docs/grammar/beginner/digit-strings.md",
       "docs/grammar/beginner/hooks.md",
       "docs/grammar/beginner/joins.md",
       "docs/grammar/beginner/knowing.md",
