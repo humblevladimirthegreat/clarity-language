@@ -73,8 +73,9 @@ it("an agent approves nothing: no code and no reply counts from a Claude Code se
   assert.ok("refused" in approved.out && /`--approve` is refused in a Claude Code session/.test(approved.out.refused.join()));
   assert.deepEqual([approved.lines, approved.told], [[], []]);
   const step = await runIn(GIFT, { env, replies: ["1", "1"] });
-  assert.ok("end" in step.out);
-  assert.deepEqual([step.asked, step.out.end.end, step.lines.filter((l) => l.kind === "call" || l.kind === "reply")], [[], "ended", []]);
+  assert.ok("rest" in step.out);
+  assert.deepEqual(step.out.rest, ["The run is not over.", "  it waits for an answer: May I use carry of eguyen?"]);
+  assert.deepEqual([step.asked, step.lines.filter((l) => l.kind === "call" || l.kind === "reply")], [[], []]);
 });
 
 it("a run with no approval asks for each step in English and in Ageben, and says at the end what is left undone", async () => {

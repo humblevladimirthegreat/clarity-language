@@ -3,6 +3,7 @@
 import { existsSync, fsyncSync, mkdirSync, openSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative } from "node:path";
 import { createInterface } from "node:readline";
+import { setTimeout } from "node:timers/promises";
 
 import { turnsOf } from "../src/agent/permissions/cli.js";
 import { defineCli } from "../src/define-cli.mjs";
@@ -19,12 +20,12 @@ import { createSession } from "../src/interpret/run.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { approvalCode } from "../src/plan/approval.js";
-import { runPlan, UI_THINGS } from "../src/plan/driver.js";
+import { runPlan, uiThings } from "../src/plan/driver.js";
 import { formatRehearsal } from "../src/plan/format-rehearsal.js";
-import { formatEnd, formatPut, formatRunLine } from "../src/plan/format-run.js";
+import { formatEnd, formatPut, formatRest, formatRunLine } from "../src/plan/format-run.js";
 import { planText, readPlanText } from "../src/plan/read-gloss.js";
 import { refusalText, type PlanSentence } from "../src/plan/read-plan.js";
-import { endOf, startOf, writeLine, type RecordLine, type RunEnd } from "../src/plan/record.js";
+import { endOf, startOf, wordsAt, writeLine, type RecordLine, type RunEnd } from "../src/plan/record.js";
 import { rehearse } from "../src/plan/rehearse.js";
 import { runLog } from "../src/plan/run-log.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
@@ -60,7 +61,7 @@ approve this exact text by. Past ${LONG_LINES} lines the steps go to tmp/logs/pl
     run: {
       summary: `Runs a plan from start to end (docs/meta/plan-executor.md#driver), and says what is left undone and which results
 nobody could confirm. Approved, its steps run unless a rule forbids one; with no approval, it asks before each call that no
-rule allows. It asks on the terminal, one line to a reply; at the end of the input the run ends. In a Claude Code session it
+rule allows. It asks on the terminal, one line to a reply; with no reply, and with only waits of more than a minute left, it stops and says what it waits for. In a Claude Code session it
 takes no approval and no reply. Every line goes to the record before the next thing happens.`,
       flags: {
         app: APP,
@@ -69,7 +70,7 @@ takes no approval and no reply. Every line goes to the record before the next th
         record: { type: "string", value: "FILE", path: true, help: "where to write the record, a new file; the run's log in Ageben goes beside it (default: a new file in tmp/state/plan-runs/)" },
       },
       args: [FILE],
-      exits: { 0: "the plan is done", 1: "nothing was run: the text is no plan, it waits, or the approval is refused (each reason printed)", 3: "the plan is not done, or the run was ended early" },
+      exits: { 0: "the plan is done", 1: "nothing was run: the text is no plan, or the approval is refused (each reason printed)", 3: "the plan is not done, or the run was ended early", 4: "the run is not over: it waits for a time or a reply" },
     },
   },
 });
@@ -113,7 +114,7 @@ export type RunOptions = {
   app: string;
   policy?: readonly Turn[];
   approve?: string | undefined;
-  /** Puts a question's lines to the person and gives their reply; undefined when there is none, which ends the run. */
+  /** Puts a question's lines to the person and gives their reply; undefined when nobody is there. */
   ask: (lines: string[]) => Promise<string | undefined>;
   /** Gets each line of the record, before what it announces happens. */
   write: (line: RecordLine) => void;
@@ -122,39 +123,37 @@ export type RunOptions = {
   env: NodeJS.ProcessEnv;
 };
 
-/** Run a plan file's text to its end, with its log in Ageben; or in `refused` why nothing was run. */
-export async function runFile(file: string, { app, policy = [], approve, ask, write, tell, env }: RunOptions): Promise<{ end: RunEnd; log: string } | { refused: string[] }> {
+/** Run a plan file's text to its end, with its log in Ageben, or until it can only wait, `rest` saying for what; or in `refused` why nothing was run. */
+export async function runFile(file: string, { app, policy = [], approve, ask, write, tell, env }: RunOptions): Promise<{ end: RunEnd; log: string } | { rest: string[] } | { refused: string[] }> {
   const byAgent = !!env["CLAUDECODE"];
   if (byAgent && approve !== undefined) return { refused: ["`--approve` is refused in a Claude Code session (`CLAUDECODE` is set): an agent can't approve a plan. With no approval, it runs each call that a rule allows"] };
   const tables = loadDefaultTables();
   const plan = readFile(file, tables);
   if ("refused" in plan) return plan;
   const application = APPS[app]!(tables);
-  const { states } = startOf({ kind: "run", plan: plan.text }, tables);
-  const wordsAt = (at: string): string => {
-    const meta = states.get(at)?.state.meta;
-    if (!meta || !("words" in meta)) throw new Error(`the state ${at} has no words`);
-    return meta.words;
-  };
+  const { timeZone: zone } = Intl.DateTimeFormat().resolvedOptions();
+  const start = startOf({ kind: "run", plan: plan.text, zone }, tables);
+  const session = sessionOn(application, tables, policy);
   const lines: RecordLine[] = [];
-  const state = await runPlan(plan.text, approve, {
-    session: sessionOn(application, tables, policy),
+  const state = await runPlan({ plan: plan.text, zone, ...(approve === undefined ? {} : { approval: approve }) }, {
+    session,
     write: (line) => {
       write(line);
       lines.push(line);
-      formatRunLine(line, wordsAt).forEach(tell);
+      formatRunLine(line, (at) => wordsAt(start, at), zone).forEach(tell);
     },
     ask: async (put, again) => {
       if (!byAgent) return ask(formatPut(put, put.gloss === undefined ? undefined : spell({ gloss: put.gloss, english: put.english }, tables), again));
       tell("Nobody is asked: in a Claude Code session, no reply is a person's.");
       return undefined;
     },
-    things: UI_THINGS,
+    clock: { now: Date.now, sleep: (ms, gone) => setTimeout(ms, undefined, { signal: gone }).catch((error: unknown) => { if (!gone.aborted) throw error; }) },
+    things: uiThings(session.host),
     agent: HOST,
   });
   if ("refused" in state) return state;
   const end = endOf(state);
-  if (!end) throw new Error("the run stopped before its end");
+  if (!end) return { rest: formatRest(state, zone) };
   return { end, log: await runLog(lines, [application.manifest], tables) };
 }
 
@@ -209,6 +208,11 @@ async function runCommand(file: string, options: Pick<RunOptions, "app" | "polic
       },
     });
     if ("refused" in out) return refusedWith("Nothing was run:", out.refused);
+    if ("rest" in out) {
+      console.log([...out.rest.map(clip), `Record: ${relative(process.cwd(), path)}`].join("\n"));
+      process.exitCode = 4;
+      return;
+    }
     writeFileSync(logPath, out.log, { flag: "wx" });
     console.log([...formatEnd(out.end).map(clip), `Record: ${relative(process.cwd(), path)}`, `Log in Ageben: ${relative(process.cwd(), logPath)}`].join("\n"));
     if (out.end.end !== "done") process.exitCode = 3;

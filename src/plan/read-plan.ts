@@ -104,6 +104,26 @@ function saidIn(sentence: Reading): Said {
 /** The terms of a sentence that `word` names. */
 export const termsNamed = ({ reading }: PlanSentence, word: LexWord): Term[] => saidIn(reading).terms.filter((t) => wordOf(t) === word);
 
+/**
+ * The terms of a plan, each by a key that the same text always gives it: its word's place and spelling, and which of the
+ * word's terms it is. So a text that is read otherwise later finds no term for a key, and never another word's.
+ */
+export function termKeys(sentences: readonly PlanSentence[]): Map<string, Term> {
+  const out = new Map<string, Term>();
+  for (const term of sentences.flatMap(({ reading }) => saidIn(reading).terms)) {
+    const word = wordOf(term);
+    if (word?.at === undefined) continue;
+    const key = `${word.at} ${word.raw}`;
+    let nth = 1;
+    while (out.has(nth > 1 ? `${key} ${nth}` : key)) nth++;
+    out.set(nth > 1 ? `${key} ${nth}` : key, term);
+  }
+  return out;
+}
+
+/** The terms that a reading holds, at any depth. */
+export const termsIn = (reading: Reading): Term[] => saidIn(reading).terms;
+
 /** Each tag given to a phrase in a sentence, and whether the phrase is a question's blank. */
 const tagsOf = (said: Said): (PlanTag & { blank: boolean })[] =>
   said.readings.flatMap((r) =>
