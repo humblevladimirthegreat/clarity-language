@@ -59,6 +59,17 @@ describe("grammar row check", () => {
     assert.deepEqual(checkGrammarFiles([], { tables, readPage }), { rows: 0, findings: [] });
   });
 
+  it("holds a cite's exceptionTo to a row, a family or a section, and to a quote", () => {
+    const cite = { anchor: "fixture.md#ends", quote: "A sentence ends in a period." };
+    const to = (exceptionTo: string) => check({ ...base, cite: { ...cite, exceptionTo } }).findings.map((f) => f.message);
+    for (const rule of ["polarOrder", "family holder", "fixture.md#ends"]) assert.deepEqual(to(rule), [], rule);
+    assert.deepEqual(to("sentenceEndMark"), ["fixture.md#ends: exceptionTo sentenceEndMark names its own row: name the rule it departs from"]);
+    assert.match(to("noSuchRow").join(), /exceptionTo noSuchRow names no row/);
+    assert.match(to("fixture.md#gone").join(), /exceptionTo fixture\.md#gone: .*no such anchor/);
+    const bare = checkGrammarFiles([{ ...fileWith(), families: holder.families!.map((f) => ({ ...f, ownerCite: { anchor: "fixture.md#ends", exceptionTo: "polarOrder" } })) }], { tables, readPage }).findings.map((f) => f.message);
+    assert.ok(bare.includes("fixture.md#ends: exceptionTo polarOrder has no quote: quote the sentence that states the exception"));
+  });
+
   it("reports a reject that fails with another rejection id", () => {
     // The message's tail is polarOrder's own message, which its row states.
     const { findings } = check({ ...base, reject: ["yael yal."] });

@@ -32,7 +32,7 @@ import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
-import { GRAMMAR_SOURCES } from "./index.js";
+import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { pairName, summaryTextProblems } from "./summary-text.js";
 import { templateProblem } from "./summary-templates.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows, rowSite, sideRefs, solvesOf, witnessText } from "./expand.js";
@@ -80,7 +80,7 @@ import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wor
 import { checkShapeRows } from "./check-shape-rows.js";
 import { sharedWitnesses, slotMiss, slotRuleProblems } from "./check-slots.js";
 import type { AnaphorKind, ParseResult } from "../parse/types.js";
-import { citeProblem, citesIn, partQuote } from "./cites.js";
+import { citeProblem, citesIn, type Departure, departuresIn, isSectionRule, partQuote } from "./cites.js";
 
 /** The file of the numeric prefix rows, where a word row's `prefixTwin` is (slotRuleProblems). */
 const PREFIX_FILE = "src/grammar/numeric-prefixes.ts";
@@ -118,6 +118,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const shapeNames = new Set(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).flatMap((r) => (r.wordShape ? [r.id] : [])));
   const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape, shapeNames));
   const uncovered = new Set(wordShapeCoverage(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]), (word) => wordFailure(word, deps.tables)));
+  const ruleNames = new Set([...rowNames([...GRAMMAR_FILES, ...files]), ...expanded.flat().map((r) => r.id)]);
   for (const [i, file] of files.entries()) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
     const constructions = expanded[i]!;
@@ -185,6 +186,10 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
         const message = citeProblem(cite, sectionsOf) ?? partQuote(cite, sectionsOf);
         if (message) add(row, "cite", message);
       }
+      for (const d of departuresIn(value)) {
+        const message = departureProblem(row, d, ruleNames, sectionsOf);
+        if (message) add(row, "cite", message);
+      }
     }
     for (const r of [...(file.wordRules ?? []), ...constructions, ...(file.sounds ?? [])])
       for (const c of citesOf(r.cite)) if (c.quote === undefined && c.noQuote === undefined) add(r.id, "cite", `${c.anchor}: the cite has no quote and no reason: quote what the section shows a learner, or say in \`noQuote\` why nothing there can be quoted`);
@@ -202,6 +207,22 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   // fallback: a file with no GRAMMAR_SOURCES entry (a test's fixture) is its own source.
   findings.push(...checkTraitRows(files.map((file) => SOURCES.get(file.file) ?? file)));
   return { rows, findings };
+}
+
+/** What an exception may name as its rule (`exceptionTo`), a section aside: each construction row, word rule and sound row by its id, and `family F`. */
+const rowNames = (files: readonly GrammarFile[]): string[] =>
+  files.flatMap((f) => [...(f.constructions ?? []), ...(f.wordRules ?? []), ...(f.sounds ?? [])].map((r) => r.id).concat((f.families ?? []).map((r) => `family ${r.family}`)));
+
+/** Why a cite's `exceptionTo` fails: no sentence quoted, its own row, or a rule that is no row and no section; undefined when it holds. */
+function departureProblem(row: string, d: Departure, names: ReadonlySet<string>, sectionsOf: Parameters<typeof citeProblem>[1]): string | undefined {
+  const head = `${d.anchor}: exceptionTo ${d.rule}`;
+  if (d.quote === undefined) return `${head} has no quote: quote the sentence that states the exception`;
+  if (d.rule === row) return `${head} names its own row: name the rule it departs from`;
+  if (isSectionRule(d.rule)) {
+    const problem = citeProblem({ anchor: d.rule }, sectionsOf);
+    return problem && `${head}: ${problem}`;
+  }
+  return names.has(d.rule) ? undefined : `${head} names no row: write a row's id, \`family F\`, or \`page.md#id\` where no row states the rule`;
 }
 
 /** No two word rules share an `id` (the parser reads a rule by id, `wordRuleAllows`) or a `feature`, across the files. */

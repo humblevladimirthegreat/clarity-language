@@ -168,6 +168,13 @@ One file orders all the sections of a page, in its `summaries.order`: `{ anchor,
 - `npm run grammar-rows -- --own-summaries [PAGE|BAND…]` is the coverage report: each summary sentence at a base commit beside the one the page has now. It never fails.
 - `npm run grammar-rows -- --homes [PAGE|BAND…]` is what that review reads: each owned sentence whose `home` waits beside what the home gives, with the forms only the owned text holds. The report goes to `tmp/out/summary-homes.md`. It never fails.
 
+### Exceptions
+<a id="exceptions"></a>
+
+A sentence that states an exception to a rule is quoted by the row that holds the excepted case, and that cite names the rule in `exceptionTo`: `{ anchor, quote, exceptionTo: "word.reading.join" }`. The rule is a row's id or `family F`, or `page.md#id`, the section that teaches it, where no row states it. Any cite of a row can carry it, so the exception has the witnesses and the [teaching witness](#teaching-witnesses) its row needs, and a page that rewords the exception away fails the row's quote. The row check fails an `exceptionTo` with no quote, one that names its own row, and one that names no row, family or section.
+
+An exception that another field states needs no `exceptionTo`: a word rule's `exceptions`, a partner's `unlessEnding` or `except`, a template item's `except`, a scope order other than text order, a pair exception, or a fixed phrase of the join grid (`idiom`, whose `cite` is the sentence that teaches it). `npm run grammar-exceptions -- --write` lists them all, by kind, on [grammar exceptions](grammar-exceptions.md).
+
 ## Section stamps
 <a id="stamps"></a>
 

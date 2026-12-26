@@ -61,7 +61,7 @@ export const WORDS_ONLY: ReadonlySet<string> = new Set([
 ]);
 
 /** The block lines whose fact is only words (`note: …`), which a comparison leaves out (see {@link WORDS_ONLY}). */
-const WORDS_ONLY_FACTS: ReadonlySet<string> = new Set(["note", "decision", "advice", "also cites", "teach"]);
+const WORDS_ONLY_FACTS: ReadonlySet<string> = new Set(["note", "decision", "advice", "also cites", "exception to", "teach"]);
 
 function canon(value: unknown, key?: string): unknown {
   // A teaching witness's mark says what the page shows, not what the engine accepts: the dump reads it as its text.

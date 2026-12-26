@@ -5,6 +5,7 @@
  */
 import { posix } from "node:path";
 
+import { departuresIn } from "../../src/grammar/cites.js";
 import { decisionAnchor, expandRows, rowSite, witnessText } from "../../src/grammar/expand.js";
 import { deriveFamilyRow } from "../../src/grammar/traits.js";
 import type { ConstructionRow, FamilyRow, GrammarFile, WordRule } from "../../src/grammar/types.js";
@@ -345,11 +346,12 @@ export const STEPS: readonly Step[] = [
   },
   {
     command: "npm run grammar-exceptions -- --write",
-    when: "a word rule's exceptions; a partner's unlessEnding or except; a template item's except; a family's order other than text, remark or operand; a member's cases; the file's pairExceptions",
+    when: "a word rule's exceptions; a partner's unlessEnding or except; a template item's except; a family's order other than text, remark or operand; a member's cases; the file's pairExceptions; a cite's exceptionTo",
     rows: (view, deps) => {
       const out: string[] = [];
       for (const r of view) {
         if (r.kind === "wordRule" && r.row.exceptions?.length) out.push(`${r.id}: exceptions`);
+        if (departuresIn(r.row).length) out.push(`${r.id}: exceptionTo`);
         if (r.kind === "construction" && r.written === r.row) {
           if (hasObject(r.row, (o) => "side" in o && "need" in o && "slot" in o && ("unlessEnding" in o || Array.isArray(o["except"])))) out.push(`${r.id}: partner unlessEnding / except`);
           if (hasObject(r.row, (o) => "item" in o && Array.isArray(o["except"]))) out.push(`${r.id}: template item except`);
