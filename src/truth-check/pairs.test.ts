@@ -43,8 +43,6 @@ test("a pair's truth is the outer rule's with the inner rule's in the gap", () =
   assert.deepEqual(right(sentence("zual vowurol vul.", "zual {P}.", "{A} {P} vul."), "zazozon vowurol."), ["no"]);
   // Two denials are one, and deny every pairing.
   assert.deepEqual(right(sentence("zazozon zalazun zul vowurol vozuyel vul.", "{A} {B} zul {P}.", "{A} {P} {Q} vul."), "zalazun vozuyel."), ["no"]);
-  // Two and-lists do not say who goes with what, and no page says whether a list of acts is one of them.
-  assert.deepEqual(right(sentence("zazozon zalazun zam vowurol vozuyel vam.", "{A} {B} zam {P}.", "{A} {P} {Q} vam."), "zazozon vowurol."), ["unknown", "yes"]);
   // *Except* takes out whom a list names, and nobody the list shuts out.
   assert.deepEqual(right(sentence("zual vowurol. ul zazozon zalazun zal.", "zual {P}. ul {A}.", "{A} {B} zal {P}."), "zahelan vowurol."), ["yes"]);
   // A list of two acts denied as a whole is *neither of them* or *not both*, with no word of another act.
@@ -154,19 +152,40 @@ test("a chain relates each phrase to the first, and a list after a same-role wor
   assert.deepEqual(all(either, "zazozon vowurol.", "zalazun vowurol."), [["yes"], ["unknown"]]);
 });
 
+/** The one right answer to each of several questions, undefined where a sentence's truths give more than one. */
+const only = (pair: PairSentence, ...asked: string[]): (Verdict | undefined)[] => all(pair, ...asked).map((verdicts) => (new Set(verdicts).size === 1 ? verdicts[0] : undefined));
+
+test("each person of a list does each act, and whoever a closed list shuts out does none", () => {
+  for (const [people, acts] of [["zal", "val"], ["zal", "vam"], ["zam", "val"]] as const) {
+    const both = sentence(`zazozon zalazun ${people} vowurol vozuyel ${acts}.`, `{A} {B} ${people} {P}.`, `{A} {P} {Q} ${acts}.`);
+    assert.deepEqual(only(both, "zazozon vowurol.", "zalazun vozuyel."), ["yes", "yes"]);
+    assert.deepEqual(only(both, "zahelan vowurol.", "zazozon vezuvel."), [people === "zal" ? "no" : "unknown", acts === "val" ? "no" : "unknown"]);
+  }
+  assert.deepEqual(only(sentence("zazozon zal vowurol vozuyel val.", "{A} zal {P}.", "{A} {P} {Q} val."), "zalazun vowurol.", "zalazun vozuyel.", "zazozon vezuvel.", "zalazun vezuvel."), ["no", "no", "no", "unknown"]);
+});
+
+test("*instead* replaces every item of an and-list, and a denial or *not yet* beside it is said of B alone", () => {
+  const instead = "{A} el {B} {P}.";
+  assert.deepEqual(only(sentence("zazozon zalazun zal el zahelan vowurol.", instead, "{A} {B} zal {P}."), "zazozon vowurol.", "zalazun vowurol.", "zahelan vowurol."), ["no", "no", "yes"]);
+  for (const [word, says] of [["vul", "{A} {P} vul."], ["hal", "{A} {P} hal."], ["huvum", "{A} {P} huvum."]] as const) {
+    assert.deepEqual(only(sentence(`zazozon el zalazun vowurol ${word}.`, instead, says), "zazozon vowurol.", "zalazun vowurol."), ["unknown", "no"], word);
+  }
+  assert.deepEqual(only(sentence("zazozon vowurol el vozuyel thelom.", "{A} {P} el {Q}.", "{A} {P} thelom."), "zazozon vowurol.", "zazozon vozuyel."), ["unknown", "no"]);
+});
+
 /** A stand-in solver that answers every question alike, but for those it is given. */
 const says = (rest: Reply, but: Record<string, Reply> = {}): Ask => (_, asked) => Promise.resolve(but[asked] ?? rest);
 const UNKNOWN: Reply = { verdict: "unknown", left: [] };
 
 test("an answer no reading gives is a difference, one that some give is a question, and an unknown with a part left out a gap", async () => {
-  const pair = sentence("zazozon zal vowurol vozuyel vam.", "{A} zal {P}.", "{A} {P} {Q} vam.");
-  assert.deepEqual([...right(pair, "zalazun vowurol.")].sort(), ["no", "unknown"]);
-  const good: Record<string, Reply> = { "zazozon vowurol.": { verdict: "yes", left: [] }, "zazozon vozuyel.": { verdict: "yes", left: [] } };
+  const pair = sentence("zazozon zul vowurol el vozuyel.", "{A} zul {P}.", "{A} {P} el {Q}.");
+  assert.deepEqual([...right(pair, "zazozon vozuyel.")].sort(), ["no", "unknown"]);
+  const good: Record<string, Reply> = { "zazozon vowurol.": { verdict: "no", left: [] } };
   const asked = (found: { asked: string }[]) => found.map((one) => one.asked);
   const plain = await checkPair(pair, says(UNKNOWN, good));
-  assert.deepEqual([asked(plain.differences), asked(plain.questions)], [[], ["zalazun vowurol.", "zalazun vozuyel."]]);
-  const wrong = await checkPair(pair, says(UNKNOWN, { ...good, "zalazun vowurol.": { verdict: "yes", left: [] } }));
-  assert.deepEqual(asked(wrong.differences), ["zalazun vowurol."]);
+  assert.deepEqual([asked(plain.differences), asked(plain.questions)], [[], ["zazozon vowurol.", "zazozon vozuyel."]]);
+  const wrong = await checkPair(pair, says(UNKNOWN, { ...good, "zazozon vozuyel.": { verdict: "yes", left: [] } }));
+  assert.deepEqual(asked(wrong.differences), ["zazozon vozuyel."]);
   assert.match(pairText(wrong.differences[0]!), /the solver: yes; the count: .*\n.*world of the statement: .*\n  rules: /);
   const gap = await checkPair(pair, says({ verdict: "unknown", left: ["joinSeries:and: noRow"] }, {}));
   assert.deepEqual([gap.differences, asked(gap.gaps).includes("zazozon vowurol.")], [[], true]);

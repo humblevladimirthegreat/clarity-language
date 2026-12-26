@@ -23,6 +23,7 @@ import { ruleText, rowRules } from "./translate-rows.js";
 import type { Frames, PhaseName, Why, Wrap } from "./translate-types.js";
 import type { Head, Translator } from "./translate.js";
 import type { Detail, Frame, Reading } from "./types.js";
+import { phraseHookOf } from "./value.js";
 
 export type PhaseWrap = Extract<Wrap, { kind: "phase" }>;
 
@@ -54,7 +55,9 @@ export function phaseOf(tr: Translator, reading: Reading, frames: Frames): Phase
   if (reading.links.some((l) => l.kind === "carriedFrame" && l.key !== "carry:channel")) return bad;
   const claim = reading.claim;
   if (verbAbility(claim) || predicateAbility(claim)) return bad;
-  if ([claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate].some((t) => t?.kind === "list")) return bad;
+  // The phrase *instead* puts in a role's place is the one the word is about (hooks.md#instead-el), a list no less.
+  const inPlace = claim.details.flatMap((d) => (phraseHookOf(d) === "instead" ? [d.hosted] : []));
+  if ([claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate, ...inPlace].some((t) => t?.kind === "list")) return bad;
   tr.use(f);
   return { kind: "phase", name };
 }
