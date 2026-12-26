@@ -17364,3 +17364,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /tmp\/scratch\/\S*probe\S*\.(?:ts|mjs)/`
 - **Status:** deferred: a later retro finds another owner that wrote four or more scratch probes in a row for one fault, for 50k weighted or more avoidable
 - **Runs:**
+
+### OPT-248 Warn before npm writes through a linked node_modules
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `2d88293e2`, `tips-from_hygiene-dead-exports-2.md` #1 (sketch 2)
+- **Cause:** npm run in a worktree whose `node_modules` is a link writes the main checkout's hidden lockfile through it, even with `--package-lock-only`; `plan-run` P1 added `xstate` that way, so the hidden lockfile named a package that was not there, the runner's package check passed, and `hygiene-dead-exports-2` P1 paid about 55k weighted tokens (calls 14 to 17) to find and install it (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (an `npm-through-link` warning, once per context, on `npm install`, `npm i`, `npm uninstall` or `npm update` in a checkout), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 55k weighted tokens and 1.5 critical-path minutes per run that starts from a main checkout such a write left out of step
+- **Watch:** phase owners that add, remove or update a package: whether they remove the linked `node_modules` before npm runs and run `node scripts/npm-ci.mjs` after it, and whether the main checkout's hidden lockfile still names a package that is not there
+- **Harm:** an owner that removes a `node_modules` of its own, or that leaves its worktree without packages after the unlink
+- **Probe:** `phase-owner: bash /npm (?:install|i|uninstall|update) /`
+- **Status:** trial
+- **Runs:**
