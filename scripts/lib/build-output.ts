@@ -32,11 +32,15 @@ const FOOTER_NOISE = [/^OK\b/, /^warning: /, /^[✓✗] shard \d+\/\d+:/, /^[A-Z
 /**
  * Footer lines for one failed build job: its issue lines (paths, indented details and the headers
  * over them) up to `limit`, then how many more are in the log, then its summary lines (headers
- * with no details under them, where the lints name the fix and the rule's anchor).
+ * with no details under them, where the lints name the fix and the rule's anchor). A cut `test`
+ * job ends with {@link cutTestLines} instead.
  */
 export function jobFooter(label: string, output: string, log: string, limit = ISSUE_LIMIT): string[] {
   const lines = stripAnsi(output).split("\n");
-  if (label === "test") return capped(testFailureLines(output), limit, log);
+  if (label === "test") {
+    const body = testFailureLines(output);
+    return [...capped(body, limit, log), ...(body.length > limit ? cutTestLines(output) : [])];
+  }
   const issues = issueLines(lines).filter((issue) => !FOOTER_NOISE.some((re) => re.test(issue.text)));
   const body: string[] = [];
   const summaries: string[] = [];
@@ -53,6 +57,15 @@ export function jobFooter(label: string, output: string, log: string, limit = IS
 function capped(lines: string[], limit: number, log: string): string[] {
   if (lines.length <= limit) return lines;
   return [...lines.slice(0, limit), `… ${lines.length - limit} more in ${log}`];
+}
+
+/** After a cut list of failing tests: how many failed in how many files, and one rerun of every failing file; nothing when none parsed. */
+function cutTestLines(output: string): string[] {
+  const failures = parseTestFailures(output);
+  if (!failures.length) return [];
+  const files = [...new Set(failures.map((f) => f.testFile))];
+  const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+  return [`${count(failures.length, "failing test")} in ${count(files.length, "file")}`, `rerun: npm test -- ${files.join(" ")}`];
 }
 
 function lastLines(lines: string[], n: number): string[] {

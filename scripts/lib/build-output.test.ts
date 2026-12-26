@@ -142,6 +142,18 @@ describe("test failures", () => {
     assert.ok(jobFooter("test", out, LOG, 3).includes("  FATAL ERROR: heap out of memory; its failing tests are not listed"), "a capped build footer keeps it");
   });
 
+  it("ends a cut test job with the count and one rerun of every failing file, and adds nothing to an uncut one", () => {
+    const out = `${TEST_OUT}\ntest at src/render.test.ts:1:1\n✖ renders (1ms)\n  AssertionError [ERR_ASSERTION]: no\n`;
+    const all = testFailureLines(out);
+    assert.deepEqual(jobFooter("test", out, LOG, 3), [
+      ...all.slice(0, 3),
+      `… ${all.length - 3} more in ${LOG}`,
+      "3 failing tests in 2 files",
+      "rerun: npm test -- scripts/lib/demo.test.ts src/render.test.ts",
+    ]);
+    assert.deepEqual(jobFooter("test", out, LOG, all.length), all);
+  });
+
   it("reruns the file that declares the test, not a helper that asserted", () => {
     const out = [
       "✖ failing tests:",

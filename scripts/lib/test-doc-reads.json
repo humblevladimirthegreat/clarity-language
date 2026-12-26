@@ -1481,7 +1481,7 @@
     "tracked": true
   },
   "scripts/lib/build-output.test.ts": {
-    "hash": "78ec6c2f5bbd",
+    "hash": "951346d1a11f",
     "reads": [
       "package.json",
       "tsconfig.json"
