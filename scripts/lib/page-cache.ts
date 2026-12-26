@@ -3,7 +3,8 @@
  * code, and the data files. An entry is reused while three things hold: the page's path and text
  * hash the same, the code key (a hash of the given source trees) is the same, and every other file
  * a page computation was seen to read still has the hash it had then. Any change to the code key or
- * to one of those files empties the whole cache, so a stale entry is never served.
+ * to one of those files empties the whole cache, so a stale entry is never served. The lookahead cache of a seeded
+ * parser (docs/meta/parser-pipeline.md#lookahead-cache) changes no result, so a read of it is never recorded.
  */
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -11,10 +12,14 @@ import { syncBuiltinESMExports } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { tmpRel } from "../../src/tmp-paths.ts";
 import { scanGraph, scanImports } from "./test-imports.ts";
 
 const VERSION = 1;
 const MISSING = "missing";
+
+/** The lookahead cache's file, from the root. */
+const LOOKAHEAD_FILE = tmpRel("cache", "lookahead.json");
 
 const sha = (text: string | Buffer): string => createHash("sha1").update(text).digest("hex");
 
@@ -122,7 +127,7 @@ export class PageCache<T> {
       const path = typeof target === "string" ? target : target instanceof URL ? fileURLToPath(target) : undefined;
       if (path === undefined) return;
       const rel = relative(this.root, resolve(path));
-      if (this.covered.some((c) => rel === c || rel.startsWith(`${c}/`)) || this.deps.has(rel)) return;
+      if (rel === LOOKAHEAD_FILE || this.covered.some((c) => rel === c || rel.startsWith(`${c}/`)) || this.deps.has(rel)) return;
       // A file outside the repo (a temp file, a package) is not this cache's to watch.
       if (rel.startsWith("..") || isAbsolute(rel) || rel.startsWith("node_modules/")) return;
       this.deps.set(rel, fileHash(resolve(path), (p) => original(p)));

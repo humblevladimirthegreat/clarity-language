@@ -12,7 +12,8 @@ export type ReadSource = (path: string) => string | undefined;
 
 // ── The sources a command runs ──
 
-const SOURCE_PATH = /(?:scripts|src)\/[\w./-]*?\.(?:mjs|cjs|ts|js)(?![\w/-])/g;
+/** A source file a command names, less a module it preloads (`--import=./scripts/x.ts`), which is no entry. */
+const SOURCE_PATH = /(?<!--import=\.\/)(?:scripts|src)\/[\w./-]*?\.(?:mjs|cjs|ts|js)(?![\w/-])/g;
 
 const RUN_BUNDLED = /runBundled\(\s*["']([\w-]+)["']\s*(?:,\s*\[([^\]]*)\])?/g;
 

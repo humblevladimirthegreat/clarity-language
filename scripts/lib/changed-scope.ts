@@ -102,14 +102,16 @@ export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
  * in one shard, so several scoped checks fit beside each other and a full run.
  */
 export function scopedJobs(scope: ChangedScope): ScopedJob[] {
+  const ageben = BUILD_JOBS.find((job) => job.label === "lint ageben");
+  invariant(ageben, () => "the build's job table has no `lint ageben`");
   const tsx = "node_modules/.bin/tsx";
   // The pages are repo-relative: an empty INIT_CWD makes a `path` argument resolve against the job's cwd, not where npm ran.
   const atCwd = { INIT_CWD: "" };
   const pad: ScopedJob[] = scope.pages.length ? [{ label: "pad spoiler blanks", cmd: tsx, args: ["scripts/pad-exercise-spoiler-blanks.ts", ...scope.pages], env: atCwd }] : [];
   const runs = (job: ScopedJob) => (job.label === "tsc" ? scope.code : job.args[0] !== "-p" || scope.projects.includes(job.args[1]!));
   const jobs = [...pad, ...LINT_JOBS.filter(runs)];
-  if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
-  else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages], env: atCwd });
+  if (scope.corpus) jobs.push(scopedJob(ageben));
+  else if (scope.pages.length) jobs.push(scopedJob({ ...ageben, args: [...ageben.args, ...scope.pages], env: atCwd }));
   if (scope.tests.length) jobs.push(testJob(scope.tests));
   return jobs;
 }

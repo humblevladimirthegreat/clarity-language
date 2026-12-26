@@ -2,7 +2,8 @@
  * The build job cache (docs/meta/test-caches.md#build-job-cache): `npm run build` skips a job of scripts/lib/build-jobs.ts
  * whose inputs are unchanged since it last passed, and prints `↷ <label> (cached)` where its `✓` line would be.
  *
- * A job's key hashes the import closure of its entry and of each file its record saw esbuild bundle, the files its
+ * A job's key hashes the import closure of its entry, of the preload that seeds its parser (`seeds` in the job table) and
+ * of each file its record saw esbuild bundle, the files its
  * record saw it read, the files listed by hand for a process it starts that the record cannot follow, its command line,
  * and the inputs every job shares ({@link SHARED_INPUTS}, Node's version). The tree, the hashes and the key recipe are
  * the result cache's of `npm test` (scripts/lib/test-cache.ts, `readTree` and `unitKeys`).
@@ -19,7 +20,7 @@ import { tmpRel } from "../../src/tmp-paths.ts";
 import { sourceHash } from "./doc-reads.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { exampleView } from "./example-view.ts";
-import { BUILD_JOBS, commandLine, type BuildJob, type JobCache } from "./build-jobs.ts";
+import { BUILD_JOBS, commandLine, SEED_PRELOAD, type BuildJob, type JobCache } from "./build-jobs.ts";
 import { blobHash, readJson, readTree, unitKeys, writeJson, type FileKey, type KeyUnit } from "./test-cache.ts";
 import { scanImports, scanKey, type ImportScan } from "./test-imports.ts";
 
@@ -143,7 +144,7 @@ export function jobUnits(jobs: readonly BuildJob[], inputs: JobInputs): KeyUnit[
     const reads = [...new Set([...record.reads, ...byHand, ...cacheReads, ...bundleConfigs])].sort();
     const viewed = pages ? reads.filter(isGrammarPage) : [];
     const extra = [`command ${commandLine(job)}`, ...(pages ? [examplesLine(viewed, inputs)] : [])];
-    units.push({ name: job.label, entries: [entry, ...record.bundles], reads: reads.filter((path) => !viewed.includes(path)), trees: record.trees, extra });
+    units.push({ name: job.label, entries: [entry, ...(job.seeds ? [SEED_PRELOAD] : []), ...record.bundles], reads: reads.filter((path) => !viewed.includes(path)), trees: record.trees, extra });
   }
   return units;
 }

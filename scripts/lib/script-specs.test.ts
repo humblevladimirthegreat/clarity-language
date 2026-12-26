@@ -30,6 +30,10 @@ describe("the sources a command runs", () => {
     assert.deepEqual(scriptEntries("node scripts/find.mjs", read), ["scripts/find.mjs", "src/find/cli.ts", "src/find/cli-args.ts", "src/find/worker.ts"]);
   });
 
+  it("counts no module a command preloads as its entry", () => {
+    assert.deepEqual(scriptEntries("tsx --import=./scripts/lib/deep.ts scripts/verify.ts --quiet", read), ["scripts/verify.ts"]);
+  });
+
   it("follows relative imports to every level, once each, and drops files that do not exist", () => {
     assert.deepEqual(sourceClosure(scriptEntries(SCRIPTS.verify, read), read), ["scripts/lib/deep.ts", "scripts/lib/verify-args.ts", "scripts/verify.ts", "src/run/index.ts"]);
     assert.deepEqual(sourceClosure(scriptEntries(SCRIPTS.parse, read), read), [

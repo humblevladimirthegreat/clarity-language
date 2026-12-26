@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { runBuildJobs, scopedJob } from "./build-jobs.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { BUILD_JOBS, commandLine, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, type BuildJob } from "./build-jobs.ts";
+import { readImportGraph } from "./test-imports.ts";
 
 describe("scopedJob", () => {
   it("runs a tool from node_modules/.bin and leaves node and npm to the PATH", () => {
@@ -10,6 +14,36 @@ describe("scopedJob", () => {
 
   it("keeps the job's label, arguments and environment", () => {
     assert.deepEqual(scopedJob({ label: "x", command: "npm", args: ["a", "--b"], env: { C: "1" } }), { label: "x", cmd: "npm", args: ["a", "--b"], env: { C: "1" } });
+  });
+});
+
+describe("a job that seeds", () => {
+  const row: BuildJob = { label: "lint a", command: "tsx", args: ["scripts/a.ts", "--check"], seeds: true, cache: { entry: "scripts/a.ts", caches: ["tmp/cache/a.json"] } };
+
+  it("starts with the preload, in the build and in a scoped check, and counts the lookahead file among its caches", () => {
+    const job = seededJob(row);
+    const args = [`--import=./${SEED_PRELOAD}`, "scripts/a.ts", "--check"];
+    assert.deepEqual(job.args, args);
+    assert.deepEqual(scopedJob(job).args, args);
+    assert.equal(commandLine(job), `tsx ${args.join(" ")}`);
+    assert.deepEqual("entry" in job.cache && job.cache.caches, ["tmp/cache/a.json", "tmp/cache/lookahead.json"]);
+  });
+
+  it("leaves a row without the field as it is, and refuses one that tsx does not run", () => {
+    const { seeds: _, ...plain } = row;
+    assert.equal(seededJob(plain), plain);
+    assert.throws(() => seededJob({ ...row, command: "npm" }), /only a cached job tsx runs can take `seeds`/);
+  });
+
+  it("reads no ALL(*) ambiguity report, which a seeded parser skips", () => {
+    const reader = "takeAmbiguityReports";
+    const entries = BUILD_JOBS.flatMap((job) => (job.seeds && "entry" in job.cache ? [job.cache.entry] : []));
+    assert.ok(entries.length > 0);
+    /** The files `entry` reaches that name the reports' reader, less the module that declares it. */
+    const readers = (from: readonly string[]): string[] =>
+      [...readImportGraph([...from], REPO_ROOT).keys()].filter((path) => path !== "src/parse/sentence-shapes.ts" && readFileSync(join(REPO_ROOT, path), "utf8").includes(reader));
+    assert.deepEqual(readers(["scripts/grammar-check.ts"]), ["scripts/grammar-check.ts"], "the scan finds the one script that reads them");
+    assert.deepEqual(readers(entries), []);
   });
 });
 

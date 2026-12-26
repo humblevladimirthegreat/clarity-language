@@ -111,7 +111,6 @@ import { lintLevelReview } from "../src/lint/level-review.js";
 import { loadAllowlist } from "../src/lint/allowlist.js";
 import { lintCheckpointInventory, practiceSettings, recipeBlocks } from "../src/lint/checkpoint-inventory.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
-import { LOOKAHEAD_CACHE_FILE, useLookaheadCache } from "../src/parse/lookahead-cache.js";
 import { lineIndex, lineNumberAt } from "../src/retie/tokens.js";
 import { fillSelf } from "../src/learner-name.js";
 import { listMarkdown } from "../src/markdown-files.js";
@@ -644,8 +643,6 @@ function main(): void {
   // `--deps` prints only its report: the lint findings are silenced while the corpus is read.
   const quiet = { log: console.log, error: console.error };
   if (deps) Object.assign(console, { log: () => {}, error: () => {} });
-  // Seed only: a build job leaves the cache file to the processes that save it.
-  useLookaheadCache(undefined, { save: false });
   const hostIssues = lintOverlayHosts();
   const files = resolveTargets(paths);
   const tables = loadDefaultTables();
@@ -654,9 +651,7 @@ function main(): void {
   const pages = new Map<string, PageSections>();
   const uses: ConstructionUse[] = [];
   const code = cache ? cacheCode() : [];
-  // The lookahead file changes no result, so it is covered (no page depends on it) but left out of the key.
-  const covered = [...code, relative(REPO_ROOT, LOOKAHEAD_CACHE_FILE)];
-  const pageCache = cache ? new PageCache<PageResult>(tmpPath("cache", "lint-ageben-pages.json"), REPO_ROOT, treeKey(REPO_ROOT, code, [process.version]), covered) : undefined;
+  const pageCache = cache ? new PageCache<PageResult>(tmpPath("cache", "lint-ageben-pages.json"), REPO_ROOT, treeKey(REPO_ROOT, code, [process.version]), code) : undefined;
 
   for (const file of files) {
     const source = blankEditorData(readFileSync(file, "utf8"));
