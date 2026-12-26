@@ -9918,7 +9918,7 @@
     "tracked": true
   },
   "src/interpret/translate-members.test.ts": {
-    "hash": "31ab9627d0dd",
+    "hash": "6028f24e0f54",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -12916,7 +12916,7 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "f564f560280b",
+    "hash": "774f401bdfc2",
     "reads": [
       "tsconfig.json"
     ],
