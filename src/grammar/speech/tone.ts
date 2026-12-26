@@ -291,7 +291,7 @@ export const grammar = {
       { anchor: "tone-marks.md#showing-your-tone", quote: "A mark adds no syllables in speech: you say the words it applies to in that voice.", why: "how a mark is said; no form is ruled out" },
       { anchor: "tone-marks.md#emphasis-and-clefts", quote: "The [speech act](/speech-moves#act-word-order) sets a default order, and a sentence in any other order means the same, so word order carries no emphasis.", why: "word order is speech-moves.md's (`act-word-order`); a pointer, no form is ruled out here" },
       { anchor: "tone-marks.md#emphasis-and-clefts", quote: "- If it only puts the new part first, with nothing to set it against (answering *What does Azozon see?* with *It's a cat that Azozon sees*), write the plain sentence.", why: "advice on translating an English cleft; no form is ruled out" },
-      { anchor: "tone-marks.md#intermediate-pick-one", quote: "`?` only raises the voice; **`yem`** makes the whole turn a soft question. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "tone-marks.md#intermediate-pick-one", quote: "`?` only raises the voice; **`yem`** makes the whole turn a soft question.", why: "a practice answer's meaning; no form is ruled out" },
     ],
     pending: [],
   },

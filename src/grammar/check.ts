@@ -921,10 +921,6 @@ function checkPair(row: string, kind: "same" | "differ", a: string, b: string, t
   else if (kind === "differ" && result.verdict !== "different") add(row, kind, `${pair}: read the same`);
 }
 
-// ---------------------------------------------------------------- cites
-
-export type Cite = { anchor: string; quote?: string; noQuote?: string };
-
 // ---------------------------------------------------------------- placeholders
 
 /**

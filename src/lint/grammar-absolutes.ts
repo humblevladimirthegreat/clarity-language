@@ -4,7 +4,7 @@
 // Every prose sentence of a grammar page with an absolute (*always*, *never*, *only*, *every*, *no*) gets a verdict:
 // - backed: a row that the row check runs (a rejection row, a closed exception, or a row with witnesses) has a cite
 //   that quotes the sentence (the quote lies inside the sentence, or the sentence inside the quote, compared as the
-//   cite check compares them: `normalizeQuote`, src/grammar/check.ts). A row backs it only while the engine rejects
+//   cite check compares them: `normalizeQuote`, src/grammar/cites.ts). A row backs it only while the engine rejects
 //   each of its reject witnesses: a witness that parses with a word the lexicon lacks (an unlisted compound) is not
 //   accepted, as `parse.mjs --check-lexicon` reports it.
 // - noise or pending: an entry in some file's `prose.noise` or `prose.pending` quotes it, the same way.

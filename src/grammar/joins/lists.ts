@@ -632,7 +632,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
-        { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
+        { anchor: "joins.md#negation-u", quote: "To deny the items in a list, close it with vowel `u`." },
       ],
       agentText: [
         { anchor: "joins.md#negation-u", says: "One item + `zul` = *not X* (`zazozon zul`, `gamahum gul`), two = *neither A nor B* (`zedudal zogudal zul`), more = *none of these*; the join alone (`zul` / `zum`) = *no*." },
@@ -659,7 +659,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
-        { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
+        { anchor: "joins.md#negation-u", quote: "To deny the items in a list, close it with vowel `u`." },
         { anchor: "list-structure.md#fence-nesting", quote: "Adjectives nest the same way" },
       ],
       agentText: [
@@ -683,7 +683,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
-        { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
+        { anchor: "joins.md#negation-u", quote: "To deny the items in a list, close it with vowel `u`." },
       ],
       agentText: [
         { anchor: "joins.md#negation-u", saidBy: "sentence.unit.adjectiveCoord" },
@@ -703,7 +703,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: [
-        { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
+        { anchor: "joins.md#negation-u", quote: "To deny the items in a list, close it with vowel `u`." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after the row makes the same claim as the bare row, with the qualities taken as one list:" },
       ],
       agentText: [
@@ -722,7 +722,7 @@ export const grammar = {
       slots: [{ roles: ["adjective"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
-      cite: { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
+      cite: { anchor: "joins.md#negation-u", quote: "To deny the items in a list, close it with vowel `u`." },
       agentText: [
         { anchor: "joins.md#negation-u", saidBy: "sentence.unit.adjectiveCoord" },
       ],

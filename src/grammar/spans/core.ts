@@ -618,10 +618,10 @@ export const grammar = {
       { anchor: "spans.md#loans", quote: "On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either.", why: "a citation form outside a sentence, which the sentence grammar does not parse; no sentence form is ruled out" },
       { anchor: "spans.md#loans", quote: "The span is still correct anywhere else, only less usual.", why: "a usage convention (respelling a name); no form is ruled out" },
       { anchor: "spans.md#asides-th", quote: "A one-word comment needs no aside.", why: "advice: `zazozon vowurol h(hugowul).` parses (`spanSlot.aside`); no form is ruled out" },
-      { anchor: "spans.md#beginner-pick-one", quote: "What was said is the object, so it is a cite in `/d/`; an aside only comments on the sentence. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "spans.md#beginner-pick-one", quote: "What was said is the object, so it is a cite in `/d/`; an aside only comments on the sentence.", why: "a practice answer's meaning; no form is ruled out" },
       { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Only one span is open here, so that one is what `|` closes.", why: "the reading of one example (`d[abezum#|]`, a `closedSpanBracket` witness); no form is ruled out" },
       { anchor: "span-nesting.md#advanced-english-to-ageben", quote: "*Ahelan said “flaw…”* (the quote trails off; close every open bracket at once)", why: "a practice prompt; no form is ruled out" },
-      { anchor: "span-nesting.md#advanced-what-changes", quote: "Both quotes trail off; with **`|`**, the closer also shuts every span still open. :::", why: "a practice answer; the rule is `closedSpanBracket`" },
+      { anchor: "span-nesting.md#advanced-what-changes", quote: "Both quotes trail off; with **`|`**, the closer also shuts every span still open.", why: "a practice answer; the rule is `closedSpanBracket`" },
     ],
     pending: [
       { anchor: "spans.md#exact-approximate-proper", quote: "You claim its whole meaning, and its words only roughly.", why: "a reading of `~`: the solver leaves every turn with a cite (`noRow unit:writingSpan`), so no row reads it" },

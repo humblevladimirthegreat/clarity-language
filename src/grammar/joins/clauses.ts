@@ -26,7 +26,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{K:z} {P}.", truth: { any: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "<a id=\"new-member-in-a-statement\"></a>\nIn a statement, a noun you mention for the first time, such as *a cat*, says the claim holds of one such thing." } },
+        { says: "{K:z} {P}.", truth: { any: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "In a statement, a noun you mention for the first time, such as *a cat*, says the claim holds of one such thing." } },
       ],
       status: "allowed",
       cite: [

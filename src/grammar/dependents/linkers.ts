@@ -203,7 +203,7 @@ export const grammar = {
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "On a topic word, `-l`, `-m` and `-n` keep their content jobs (`xodozel` *the dog*, `xodozem` *loyalty*, `xazozon` *Azozon*); only `-r` changes what the word does.", why: "a reading (the endings on a topic word); no form is ruled out" },
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "With no earlier linker of that stem, `-r` falls back to the topic return (`xezer` *back to the zebra*).", why: "a reading (`-r` with no earlier linker); no form is ruled out" },
       { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "(the contrast holds no matter what) `zahelan veruvol. xezel zalazun vehohel.` or `zahelan veruvol. xezem zalazun vehohel.`", why: "a practice question on firm `xezel` against `xezem`; no form is ruled out" },
-      { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "Firm **-l** says the contrast holds no matter what; **`xezem`** is plain *however*. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "Firm **-l** says the contrast holds no matter what; **`xezem`** is plain *however*.", why: "a practice answer's meaning; no form is ruled out" },
     ],
     pending: [
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists; firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, a reading `reserved.firmLinker` reserves" },

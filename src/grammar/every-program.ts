@@ -13,7 +13,7 @@ export const grammar = {
       id: "clash",
       rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))", "not apart(P, P)"], kind: "clash" },
       noTruth: "No sentence says that two claims cannot both hold: it is what the count finds when no world makes a statement true.",
-      cite: { anchor: "solver.md#encoding", quote: "clash(P) :- holds(P), holds(neg(P)), not apart(P, P)." },
+      cite: { anchor: "solver.md#encoding", quote: "A claim clashes with its own denial: `clash(P) :- holds(P), holds(neg(P)), not apart(P, P).`" },
       table: {
         row: 3,
         title: "A clash: a claim and its denial",
@@ -26,7 +26,7 @@ export const grammar = {
       id: "clash.fits",
       rule: { head: "clash(Q)", body: ["holds(neg(Q))", "holds(P)", "fits(Q, P)", "not apart(Q, P)"], kind: "clash" },
       noTruth: "No sentence says that two claims cannot both hold: it is what the count finds when no world makes a statement true.",
-      cite: { anchor: "solver.md#encoding", quote: "clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P)." },
+      cite: { anchor: "solver.md#encoding", quote: "The denial of Q clashes with a claim that says at least Q: `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`" },
       table: {
         row: 3,
         title: "A clash: a claim and its denial",
@@ -38,12 +38,12 @@ export const grammar = {
     {
       id: "widen",
       rule: { head: "holds(isa(X, H))", body: ["holds(isa(X, C))", "head(C, H)", "switch(widen)"], kind: "holds", trace: "widen" },
-      cite: { anchor: "solver.md#encoding", quote: "holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen)." },
+      cite: { anchor: "solver.md#encoding", quote: "With the `widen` switch, whatever is of a kind is of the kind that its last root names: `holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).`" },
     },
     {
       id: "closed",
       rule: { head: "holds(neg(P))", body: ["candidate(P)", "not holds(P)", "switch(closed)"], kind: "holds" },
-      cite: { anchor: "solver.md#encoding", quote: "holds(neg(P)) :- candidate(P), not holds(P), switch(closed)." },
+      cite: { anchor: "solver.md#encoding", quote: "With the `closed` switch, a candidate that does not hold is denied: `holds(neg(P)) :- candidate(P), not holds(P), switch(closed).`" },
     },
     {
       id: "view.clash",

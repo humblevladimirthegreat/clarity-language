@@ -1,11 +1,14 @@
+// The sentences and table rows of a grammar page, which its rows and claims quote (`src/grammar/cites.ts`) and the prose
+// check judges (grammar-absolutes.ts).
 import { stripFormTags } from "../forms/form-tag.js";
 import { BADGE_START, BADGE_END } from "../grammar/trait-badge.js";
 
 type Span = { start: number; end: number };
 
-/** The page's prose spans: the text outside front matter, comments, fences, block quotes, tables and headings. */
-function proseSpans(markdown: string): Span[] {
-  const spans: Span[] = [];
+/** The page's prose lines and its table rows: the lines outside front matter, comments, fences, block quotes and headings, less the marks of a `:::` box and the lines that hold only an anchor. */
+function pageLines(markdown: string): { prose: Span[]; rows: Span[] } {
+  const prose: Span[] = [];
+  const rows: Span[] = [];
   let at = 0;
   let fence = false;
   let comment = false;
@@ -37,10 +40,10 @@ function proseSpans(markdown: string): Span[] {
       fence = !fence;
       continue;
     }
-    if (fence || trimmed === "" || /^(#|>|\|)/.test(trimmed)) continue;
-    spans.push({ start, end: start + line.length });
+    if (fence || trimmed === "" || /^(#|>|:::)/.test(trimmed) || /^<a id="[^"]*"><\/a>$/.test(trimmed)) continue;
+    (trimmed.startsWith("|") ? rows : prose).push({ start, end: start + line.length });
   }
-  return spans;
+  return { prose, rows };
 }
 
 /** Inline code masked with `x`, so a sentence never splits inside it; the offsets stay. */
@@ -49,14 +52,19 @@ export const maskCode = (text: string) => text.replace(/`[^`\n]*`/g, (m) => "`" 
 /** An italic run on one line, `*…*` or `_…_` (never bold `**…**`, nor a `_` inside a word). */
 const ITALIC = /(?<!\*)\*(?![\s*])[^*\n]*?(?<!\s)\*(?!\*)|(?<![_\w])_(?![\s_])[^_\n]*?(?<!\s)_(?![_\w])/g;
 
-/** Sentence ends (`.`, `?`, `!`) inside italics masked with `x`, after {@link maskCode}; the offsets stay. */
-const maskItalics = (text: string) => text.replace(ITALIC, (m) => m.replace(/[.?!]/g, "x"));
+/** Sentence ends (`.`, `?`, `!`) inside italics masked with `x`, after {@link maskCode}; the offsets stay. The last one stays an end when a capital follows, as in `is *Azozon walks.* The verb…`. */
+const maskItalics = (text: string) =>
+  text.replace(ITALIC, (m, at: number) => {
+    const ends = /^[)"”]*\s+[A-Z]/.test(text.slice(at + m.length)) ? m.length - 2 : m.length;
+    return m.slice(0, ends).replace(/[.?!]/g, "x") + m.slice(ends);
+  });
 
 /**
  * The sentences of one run of text, with their offsets in it: split after `.`, `?`, `!` (and a closing mark) before a
  * space and a capital, an emphasis mark, a backtick, a paren or a quote, never inside inline code or italics or after
  * *e.g.* or *i.e.*, and before a list item on a line of its own. `→`, `≈` and `;` split nothing. A sentence whose last
- * mark sits inside italics (`*A trace remains!* Next.`) therefore joins the next one.
+ * mark sits inside italics ends there only before a capital (`*A trace remains!* Next.`): before a backtick, a paren or
+ * more italics the rest often belongs to it (`*A trace remains!* (said of rain)`).
  */
 export function splitSentences(raw: string): { start: number; text: string }[] {
   return splitTagged(raw).map((s) => ({ start: s.start, text: stripFormTags(s.text) }));
@@ -92,5 +100,8 @@ function sentences(markdown: string, spans: Span[]): { start: number; text: stri
   return out;
 }
 
-/** Every prose sentence of a page, with its offset: what {@link grammarAbsolutes} and {@link formTriggers} read. */
-export const proseSentences = (markdown: string): { start: number; text: string }[] => sentences(markdown, proseSpans(markdown));
+/** Every prose sentence of a page, with its offset: what the prose check reads (`grammarAbsolutes`, `formTriggers`). */
+export const proseSentences = (markdown: string): { start: number; text: string }[] => sentences(markdown, pageLines(markdown).prose);
+
+/** Every table row of a page, with its offset. */
+export const tableRows = (markdown: string): { start: number; text: string }[] => pageLines(markdown).rows.map(({ start, end }) => ({ start, text: stripFormTags(markdown.slice(start, end)) }));
