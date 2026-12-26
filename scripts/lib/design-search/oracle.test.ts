@@ -39,6 +39,25 @@ describe("the oracle", () => {
     assert.ok(report.judged.some((j) => j.source === "parse" && j.respelled.includes(" ol ") && j.expected.endsWith("on.it")));
   });
 
+  it("judges a trade of word endings the same where a holder's host keeps its own ending inside the word", async () => {
+    // The channel's three grades, a resumed holder, a holder on a category, a MAY host, and a tag in the holder slot, which no word takes.
+    const holders = [
+      "zazozon thebalazozon blogoron thagom vezuyol.",
+      "zalazun theyomazozon vudurul.",
+      "zazozon vowurol. zalazun thebarazozor vudurul.",
+      "zalazun theyomeyel vudurul.",
+      "zalazun thomalazozon vudurul.",
+      "zalazun theyomwar vudurul.",
+    ];
+    const holdersCtx = drillContext(holders.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
+    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: onEnding("", ENDING.named), named: onEnding("", ENDING.concrete) } } };
+    const report = await judgeCandidate(endings, holdersCtx, { kinds: ["parse", "read", "solve", "realize"], examples: holders, realize: holders.slice(0, -1) }, recordUnder);
+    assert.deepEqual(failures(report).map((j) => `${j.source}: ${j.text}: ${j.expected} / ${j.got}`), []);
+    const parse = report.judged.filter((j) => j.source === "parse");
+    assert.ok(parse.some((j) => j.respelled.includes("thebanazozol") && j.expected.startsWith("accept")));
+    assert.ok(parse.some((j) => j.text.includes("theyomwar") && j.expected.includes("holderSeamW")));
+  });
+
   it("gives a parse its verdict: gained, lost, changed or same", () => {
     assert.equal(verdictOf("parse", "reject a", "accept b"), "gained");
     assert.equal(verdictOf("sub", "accept a", "reject b"), "lost");

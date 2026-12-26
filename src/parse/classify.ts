@@ -682,7 +682,7 @@ function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; gra
   if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return [];
   const root = family.roots[0]!;
   if (tables.published.has(root)) return [];
-  return hostSplits(root).flatMap(({ host, grade, holder }) => {
+  return hostSplits(root, tables.inventory).flatMap(({ host, grade, holder }) => {
     const row = /^[aeou]/.test(holder) ? tables.overlays.get(hostKey(host, grade, tables.inventory)) : undefined;
     return row ? [{ host, grade, holder, kind: row.kind }] : [];
   });
@@ -716,7 +716,7 @@ export function isHolderSeamW(word: MorphWord, tables: ClassifyTables): boolean 
   const family = word.family;
   if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return false;
   // Only the first seam before a `w` and a vowel is read.
-  const split = hostSplits(family.roots[0]!).find(({ holder }) => /^w[aeou]/.test(holder));
+  const split = hostSplits(family.roots[0]!, tables.inventory).find(({ holder }) => /^w[aeou]/.test(holder));
   const row = split && tables.overlays.get(hostKey(split.host, split.grade, tables.inventory));
   return !!row && HOLDER_HOST_KINDS.has(row.kind);
 }

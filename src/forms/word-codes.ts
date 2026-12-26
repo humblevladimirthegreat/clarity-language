@@ -8,7 +8,7 @@ import { invariant } from "../assert.js";
 import { codeOfJob, codesByJob, codeText, defaultFormInventory, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "./inventory.js";
 import { type Code, type Spelling } from "./spelling.js";
 import { hookSpellingParts } from "./hook-members.js";
-import { memberCode, memberText } from "./set-jobs.js";
+import { memberCode, memberSpelling, memberText } from "./set-jobs.js";
 import type { VowelJob } from "./vowel-parts.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { SetName } from "../grammar/sets.generated.js";
@@ -193,18 +193,17 @@ export type HostGrade = Extract<Ending, "concrete" | "abstract" | "resume">;
 
 const HOST_GRADES: readonly HostGrade[] = [ENDING.concrete, ENDING.abstract, ENDING.resume];
 
-/** The host grade a letter inside a root spells, as the tree spells it (`HostGrade`); undefined for any other letter. */
-export function hostGradeOf(letter: string): HostGrade | undefined {
-  const job = jobOfText("parser.WORD_ENDING_CONSTRUCTIONS", letter);
-  return HOST_GRADES.find((grade) => grade === job);
-}
-
-/** Each way a root splits into a host's stem, its grade and what stands after it (`eyom` + `azozo`). */
-export function hostSplits(root: string): { host: string; grade: HostGrade; holder: string }[] {
+/**
+ * Each way a root splits into a host's stem, its grade and what stands after it (`eyom` + `azozo`), the grade read as
+ * `inventory`, that of the tables the word is read with, spells it.
+ */
+export function hostSplits(root: string, inventory: FormInventory): { host: string; grade: HostGrade; holder: string }[] {
+  const grades = HOST_GRADES.map((grade) => [grade, memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", grade, inventory)] as const);
   const out: { host: string; grade: HostGrade; holder: string }[] = [];
   for (let cut = 1; cut < root.length - 2; cut++) {
-    const grade = hostGradeOf(root[cut]!);
-    if (grade) out.push({ host: root.slice(0, cut), grade, holder: root.slice(cut + 1) });
+    for (const [grade, spelled] of grades) {
+      if (root.startsWith(spelled, cut)) out.push({ host: root.slice(0, cut), grade, holder: root.slice(cut + spelled.length) });
+    }
   }
   return out;
 }

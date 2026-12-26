@@ -17,20 +17,16 @@ import ts from "typescript";
 import { camelKind, dataForms } from "../../scripts/grammar-sets.ts";
 import { parseClosedWordsCsv } from "../closed-words.js";
 import { listDirRequired, readRequired } from "../fs-required.js";
-import { ROLE } from "../grammar/jobs.generated.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
 import { parseOverlayCsv, type OverlayRow } from "../lexicon-search.js";
 import { REPO_ROOT } from "../repo-paths.js";
-import { HOLDER_HOST_KINDS } from "../parse/classify.js";
 import { isTreeRoot } from "../parse/default-tables.js";
-import { measureSets, movedInventory, senseRoles, type MadeOf, type PartIndex } from "./drill-sets.js";
+import { hostMoves, measureSets, movedInventory, senseRoles, type MadeOf, type PartIndex } from "./drill-sets.js";
 import type { Inventory, TradeSlot } from "./respell.js";
 import { defaultFormInventory, type FormInventory } from "./inventory.js";
-import { memberText } from "./set-jobs.js";
 import { asSpelling, type SetForms } from "./spelling.js";
 import { memberForm } from "./tables.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
-import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
 import { wordParserFor } from "./word-grammar.js";
 
 // ── Inventories ──
@@ -329,25 +325,8 @@ export function mapInventory(map: FormsMap, tree: WordParser = DEFAULT_WORD_PARS
       mergeMoves((slots[slot] ??= new Map()), moved, ownerOf(`slot:${slot}`), change.set, `the ${slot} value`);
     }
   }
-  const hosts = hostMoves(map, senses, source.inventory);
+  const endings = map.sets.find(({ set }) => set === "parser.WORD_ENDING_CONSTRUCTIONS")?.moved ?? []; // fallback: a map that moves no ending
+  const hosts = hostMoves(new Map(endings.map(({ from, to }) => [from, to])), senses, source.inventory);
   return { name: `forms map ${map.rev}`, words, senses, ...(hosts && { hosts }), slots, isRoot: isTreeRoot, parsers: { from: source, to: tree } };
 }
 
-/** The stems of the sense forms that host a holder (a channel's, MAY's), each less its graded ending. */
-export function holderHostStems(inventory: FormInventory): Set<string> {
-  return new Set([...HOLDER_HOST_KINDS].flatMap((kind) => Object.values(inventory.sets[`overlay.${camelKind(kind)}`]!).map((form) => form.slice(0, -1))));
-}
-
-/**
- * What a holder compound's host reads (`Inventory.hosts`) when a map moves an ending: the host is a sense form with its
- * own graded ending in the middle of the word (`thebalazozon`), where no ending slot reads it. The hosts are the
- * channels' and MAY's stems, on each graded ending. Undefined when no such ending moves: the senses then say it.
- */
-function hostMoves(map: FormsMap, senses: ReadonlyMap<string, string>, from: FormInventory): Map<string, string> | undefined {
-  const moved = map.sets.find(({ set }) => set === "parser.WORD_ENDING_CONSTRUCTIONS")?.moved.filter((ending) => endsOn(ending.from, SENSE_FORM_ENDINGS, from)) ?? []; // fallback: a map that moves no ending
-  if (moved.length === 0) return undefined;
-  const stance = memberText("form.roleLetter", ROLE.stance);
-  const hosts = new Map([...holderHostStems(from)].flatMap((stem) => moved.map((ending) => [stance + stem + ending.from, stem + ending.to] as const)));
-  for (const [host, sense] of senses) hosts.set(host, sense);
-  return hosts;
-}

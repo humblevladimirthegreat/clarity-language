@@ -17,7 +17,7 @@ import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";
 import { defaultFormInventory, type FormInventory } from "./inventory.js";
 import { asSpelling } from "./spelling.js";
-import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
+import { endsOn, PLAIN_ENDINGS, SENSE_FORM_ENDINGS } from "./word-endings.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
 export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign"> | "seamVowel";
@@ -29,8 +29,7 @@ export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign"> | "seam
  * kept; a same-role word has no role letter, so its key is its sense form alone. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
  * value this inventory gives it. A spelling the maps leave out stays as it is, so empty maps are the default inventory.
  * `hosts`, when given, is what a holder compound's host reads in place of `senses` (`spellHolder`): a `/th/` word's role
- * letter and sense form to the sense form this inventory gives the member, its ending as the member writes it, since a
- * holder's host keeps its ending as its code (`seamHosts`, classify.ts), which an ending trade does not move.
+ * letter and sense form to the sense form this inventory gives the member, its ending with it (`seamHosts`, classify.ts).
  */
 export type Inventory = {
   readonly name: string;
@@ -233,8 +232,8 @@ function roleLetters(parts: readonly WordPart[]): string {
 /**
  * A built word (built.ts) as `to` spells it: the one step that writes a sequence of codes as text. It takes the rules
  * a parsed word takes ({@link respellWordAlone}) from the parts it is given: `spellParts`, but for a holder's or a
- * lateral's anchor (`anchorAt`), which is spelled as its noun is, and a holder's host, which keeps its ending as its
- * code unless `to` trades the host itself (`Inventory.hosts`). A `written` word is text, which it reads by parse.
+ * lateral's anchor (`anchorAt`), which is spelled as its noun is, and a holder's host, which is spelled as the
+ * sense form it is (`Inventory.hosts`). A `written` word is text, which it reads by parse.
  */
 export function spellSequence(word: BuiltWord, to: Inventory): string {
   if (word[0]?.slot === "written") return respellWordAlone(builtText(word), DEFAULT_INVENTORY, to);
@@ -305,7 +304,7 @@ function spellAlone(parsed: MorphWord, to: Inventory): string {
   const parts = respellerParts(parsed, to.isRoot, sourceParser(to));
   const { prefix } = splitWord(parts);
   // A holder's host first: its anchor, the word's end, is spelled with it, where the parts would move the end alone.
-  let next = spellHolder(parsed.raw, prefix, to) ?? spellParts(parts, to);
+  let next = spellHolder(parsed, prefix, to) ?? spellParts(parts, to);
   if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
   return next;
 }
@@ -402,18 +401,19 @@ export function resumeOnStem(word: BuiltWord, moved: ReadonlyMap<string, string>
  * A holder compound (holder.md#naming-whose-view-a-sentence-gives) as `to` spells it: a host the inventory trades
  * (role letter + sense form, by `hosts` when the inventory gives them, else the sense rule) whose own last letter is
  * followed by the holder as its noun would be written without a role letter (`theyom` + `azozon`), which is spelled
- * as that noun is. Undefined for a word that opens with no traded host.
+ * as that noun is. A host on the named ending is no holder, and is respelled the same way so that it stays none
+ * (`hostMoves`, drill-sets.ts). Undefined for a word that opens with no traded host, or whose root the lexicon lists.
  */
-function spellHolder(raw: string, prefix: string, to: Inventory): string | undefined {
+function spellHolder({ raw, family }: MorphWord, prefix: string, to: Inventory): string | undefined {
   // Only a `/th/` overlay hosts a holder, and the holder opens on a vowel other than `i` (`seamHosts`, classify.ts).
-  if (prefix !== "th") return undefined;
+  if (prefix !== "th" || (family.kind === "content" && family.roots.length === 1 && to.isRoot?.(family.roots[0]!))) return undefined;
   const hosts = to.hosts ?? to.senses;
   const parser = sourceParser(to);
   for (let k = raw.length - 1; k > prefix.length; k--) {
     const host = raw.slice(0, k);
-    if (!endsOn(host, SENSE_FORM_ENDINGS, parser.inventory) || !/^[aeou]/.test(raw.slice(k))) continue;
+    if (!endsOn(host, PLAIN_ENDINGS, parser.inventory) || !/^[aeou]/.test(raw.slice(k))) continue;
     const sense = hosts.get(host);
-    const next = sense !== undefined ? prefix + sense : undefined;
+    const next = sense !== undefined ? spellSlot("pos", prefix, to) + sense : undefined;
     if (next === undefined || next === host) continue;
     if (tryParseWord(`z${raw.slice(k)}`, parser)) return next + (spellAnchorNoun(raw.slice(k), to) ?? raw.slice(k));
   }
@@ -450,7 +450,7 @@ function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string
 function spellAnchorNoun(anchor: string, to: Inventory): string | undefined {
   const parser = sourceParser(to);
   const noun = tryParseWord(`z${anchor}`, parser);
-  return noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot, parser), to).slice(1) : undefined;
+  return noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot, parser), to).slice(spellSlot("pos", "z", to).length) : undefined;
 }
 
 /** One word of a text and its spelling under `to`. */

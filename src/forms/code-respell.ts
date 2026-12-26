@@ -34,13 +34,6 @@ function movedMembers(set: string, inventory: FormInventory): [string, string][]
   });
 }
 
-/** A `/th/` sense form `inventory` spells, as a holder's host is written: its stem, and its ending as its code (`hostGradeOf`, word-codes.ts). */
-function hostSpelling(written: string, inventory: FormInventory): string {
-  const parts = stemParts(written, inventory);
-  invariant(parts, () => `inventory ${inventory.name}: the sense form ${written} is no stem and one-letter ending`);
-  return `${parts.stem}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", parts.ending)}`;
-}
-
 /** The resume of a linker `word` that `inventory` spells: its stem on the resume ending; undefined for one that is a resume itself, or no stem and ending. */
 function linkerResume(word: string, inventory: FormInventory): string | undefined {
   const parts = stemParts(word, inventory);
@@ -64,9 +57,8 @@ function put(map: Map<string, string>, from: string, to: string, set: string): v
  * same-role row, a `rootEnding` member
  * on every role letter, a `seriesEnding` member on each letter its row's `after` names; a `series`, `ending`,
  * `roleLetter` or `seamVowel` member by the per-slot rule (`series`, `ending`, `pos`, `seamVowel`). A row with `same` reads another row's members
- * and adds nothing. A `/th/` sense member is also a holder compound's host (`hosts`), its ending written as its code
- * (`hostSpelling`): a holder's host keeps its ending (`seamHosts`, classify.ts), so `theyomazozor` keeps its
- * `m` when an ending trade writes `theyom` as `theyol`.
+ * and adds nothing. A `/th/` sense member is also a holder compound's host (`hosts`), its ending as
+ * `inventory` spells it: `theyomazozor` is `theyolazozor` when an ending trade writes `theyom` as `theyol`.
  */
 export function respellerInventory(inventory: FormInventory, overlays: Iterable<OverlayRow> = []): Inventory {
   const words = new Map<string, string>();
@@ -90,8 +82,7 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
       } else if (row.part === "sense") {
         for (const pos of rolesOf.get(`${row.set}\0${code}`) ?? []) {
           put(senses, pos + code, written, row.set);
-          const host = pos === "th" ? hostSpelling(written, inventory) : code;
-          if (host !== code) put(hosts, pos + code, host, row.set);
+          if (pos === "th") put(hosts, pos + code, written, row.set);
         }
       }
       else if (row.part === "rootEnding") for (const pos of roleCodes()) put(senses, pos + code, written, row.set);

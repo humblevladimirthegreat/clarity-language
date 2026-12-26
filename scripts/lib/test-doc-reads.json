@@ -1938,7 +1938,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/oracle.test.ts": {
-    "hash": "0488fc26fb9e",
+    "hash": "f0ccfd372b67",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6000,7 +6000,7 @@
     "tracked": true
   },
   "src/forms/code-respell.test.ts": {
-    "hash": "c1ed75b6d9a3",
+    "hash": "770adaa36191",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6029,7 +6029,7 @@
     "tracked": true
   },
   "src/forms/ending-trade.test.ts": {
-    "hash": "dfdb8c7b220e",
+    "hash": "7fd13f8009ee",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6171,7 +6171,7 @@
     "tracked": true
   },
   "src/forms/retie-committed.test.ts": {
-    "hash": "f82d0a80cde8",
+    "hash": "09c7c7f4217f",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6335,7 +6335,7 @@
     "tracked": true
   },
   "src/forms/word-codes.test.ts": {
-    "hash": "fa2ca25a3e99",
+    "hash": "507af4ebbc05",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",

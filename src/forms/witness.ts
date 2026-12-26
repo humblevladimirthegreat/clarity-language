@@ -7,7 +7,7 @@
 import { ROLE } from "../grammar/jobs.generated.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
-import { holderHostStems } from "./map.js";
+import { holderHostStems } from "./drill-sets.js";
 import { respellWordAlone, DEFAULT_INVENTORY, spellSlot, type TradeSlot } from "./respell.js";
 import { respellWords, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine } from "./retie.js";
 import { memberSpelling } from "./set-jobs.js";

@@ -47,11 +47,21 @@ describe("code respell", () => {
       assert.equal(respellWord(written(word), DEFAULT_INVENTORY, to), written(spelled));
     });
   }
-  it("keeps a holder's host's ending as its code under an ending trade, and trades the host with its sense member", () => {
+  it("trades a holder's host's ending with the endings, and the host with its sense member", () => {
     const endings = respellerInventory(traded(ENDINGS), tables.overlays.values());
-    assert.deepEqual([respellWordAlone(written("theyom"), DEFAULT_INVENTORY, endings), respellWordAlone(written("theyomazozor"), DEFAULT_INVENTORY, endings)], ["theyol", "theyomazozor"].map((word) => written(word)));
+    assert.deepEqual([respellWordAlone(written("theyom"), DEFAULT_INVENTORY, endings), respellWordAlone(written("theyomazozor"), DEFAULT_INVENTORY, endings)], ["theyol", "theyolazozor"].map((word) => written(word)));
     const senses = respellerInventory(traded(CLUES), tables.overlays.values());
     assert.equal(respellWordAlone(written("theyomazozor"), DEFAULT_INVENTORY, senses), written("theyolazozor"));
+    // Its role letter moves too, as a word built in codes has it.
+    const roles = traded(["form.roleLetter", "stance", "subject"], ENDINGS);
+    const holder = built(frontParts(ROLE.stance), part("root", "eyo"), endingPart(ENDING.abstract), part("root", "azozo"), endingPart(ENDING.resume));
+    const moved = `${memberText("form.roleLetter", "subject")}${written("theyolazozor").slice(memberText("form.roleLetter", "stance").length)}`;
+    assert.deepEqual([respellWordAlone(written("theyomazozor"), DEFAULT_INVENTORY, respellerInventory(roles, tables.overlays.values())), spellBuilt(holder, { ...tables, inventory: roles })], [moved, moved]);
+  });
+  it("spells a built holder's host as the sense form it is, and its anchor as its noun", () => {
+    const word = built(frontParts(ROLE.stance), part("root", "eyo"), endingPart(ENDING.abstract), part("root", "azozo"), endingPart(ENDING.named));
+    assert.equal(spellBuilt(word, { ...tables, inventory: traded(ENDINGS) }), written("theyolazozon"));
+    assert.equal(spellBuilt(word, { ...tables, inventory: traded(["parser.WORD_ENDING_CONSTRUCTIONS", "abstract", "named"]) }), written("theyonazozom"));
   });
   it("trades a linker resumed on -r as the linker it resumes is spelled", () => {
     const to = respellerInventory(traded(LINKERS), tables.overlays.values());
