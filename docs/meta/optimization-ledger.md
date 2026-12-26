@@ -1446,6 +1446,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1685,6 +1686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1919,6 +1921,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2404,6 +2407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2621,6 +2625,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2837,6 +2842,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3121,6 +3127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3333,6 +3340,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, the match is only the report's text; the one scoped check passed with 0 new keys
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3610,6 +3618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 15 heredoc calls, none hung or timed out
   - rulings-lists-before-instead 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; many heredoc calls in all three phases, none hung or timed out
   - solver-say-contrary 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 5 heredoc calls, none hung or timed out
+  - claims-solver-in-shares 2026-12-26: helped, 1 `deny-stdin-read` fire (call 28) on an unquoted `cat $o` beside a heredoc, which would have waited on stdin when empty; the owner resent it corrected 4 s later (call 29); 0 `diagnose-background` fires, and no heredoc call hung
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4035,6 +4044,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4272,6 +4282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4544,6 +4555,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: helped, 1 fire (20:25, call 33, after the lookup turns of calls 31 and 32); no chain of three one-lookup turns came after it
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4746,6 +4758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5031,6 +5044,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5255,6 +5269,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, no chain of three or more turns came after the one fire, so no second nudge was due
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5453,6 +5468,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5651,6 +5667,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5848,6 +5865,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6045,6 +6063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6337,6 +6356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -6531,6 +6551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -6725,6 +6746,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -6919,6 +6941,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -7111,6 +7134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7303,6 +7327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -7495,6 +7520,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -7686,6 +7712,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -7878,6 +7905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -8069,6 +8097,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -8259,6 +8288,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -8503,6 +8533,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -8686,6 +8717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -8868,6 +8900,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -9049,6 +9082,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -9226,6 +9260,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -9402,6 +9437,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, no leaf ran; the matched report line is about the owner's own context
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -9578,6 +9614,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -9765,6 +9802,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, no parked handoff; the matches are a look at an earlier story's handoff commits (call 11) and a read of the memory guard's log (call 27)
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -9950,6 +9988,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -10118,6 +10157,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -10325,6 +10365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -10490,6 +10531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -10677,6 +10719,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -10841,6 +10884,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -11005,6 +11049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -11399,6 +11444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -11612,6 +11658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -11785,6 +11832,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, trigger not met: the one fire came at 164k context after about three turns, far from 10 turns and 200k weighted
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -11940,6 +11988,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -12095,6 +12144,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -12502,6 +12552,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -12652,6 +12703,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -12801,6 +12853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -12945,6 +12998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -13337,6 +13391,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -13631,6 +13686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -13836,6 +13892,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -14059,6 +14116,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, P3 call 22 held an empty `tsx -e ''` beside a heredoc, but a pipe fed its stdin; `deny-stdin-read` rightly did not fire, and the call returned in 11 s
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -14175,6 +14233,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -14290,6 +14349,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, no *Machine stops* section, and the heavy lock waited 0.9 min in all
   - rulings-lists-before-instead 2026-12-26: not exercised, the pack has no *Machine stops* section, and the calls around each long gap account for it
   - solver-say-contrary 2026-12-26: not exercised, the pack has no *Machine stops* section, and the lock waits were 0; both long gaps were a running `verify`
+  - claims-solver-in-shares 2026-12-26: not exercised, no *Machine stops* section, and running commands explain the long gaps; the heavy lock waited 1.7 min in all
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -14406,6 +14466,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, no foreign-word fence was written and no verify failed on `lint md balance`
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -14522,6 +14583,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, the one scoped check (call 42, 139 s) ran without `--lints` first and passed at once
   - rulings-lists-before-instead 2026-12-26: not exercised, no `--lints` run; P2's one `verify -- --changed` (call 70, 81 s) passed, and P1's three failed scoped checks failed on tests, not lints
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, no full scoped check ran: the one `--changed --lints` (call 48, 26 s, passed) checked the idea file after the full `verify` had passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -14762,6 +14824,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -14922,6 +14985,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, trigger not met: the recording step (call 41) named no failing test, and the full `verify` passed (301 s)
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: no recording step named a failing test
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, trigger not met: the recording step (call 41) named no failing test, and the full `verify` passed (226 s)
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -15038,6 +15102,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -15460,6 +15525,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -15668,6 +15734,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -15797,6 +15864,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -15880,6 +15948,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -15976,6 +16045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -16056,6 +16126,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -16239,6 +16310,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -16308,6 +16380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -16443,6 +16516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, call 39 timed the claims from 2 up to 24, each run under 24 s, and none was too slow to go on
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -16604,6 +16678,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, trigger not met: no list of examples was sorted by hand
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: no list of over 100 examples was sorted by hand
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, trigger not met: no list of examples was sorted by hand
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -16667,6 +16742,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: P3 sent its full `verify` (call 36) after its commits had returned
   - solver-say-contrary 2026-12-26: not exercised, trigger not met: no commit went out beside a full `verify` (calls 20 and 26)
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -16728,6 +16804,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -16789,6 +16866,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -16850,6 +16928,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -16911,6 +16990,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -17011,6 +17091,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, both `build-job-reads -- --write` calls (41 and 45) recorded their jobs with no failure
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, both `build-job-reads -- --write` calls (40 and 41) recorded their jobs with no failure
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -17084,6 +17165,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -17139,6 +17221,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -17194,6 +17277,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: no effect, the warning came in all three phases (after P1 call 57, P2 call 37 and P3 call 23), and P1 calls 66, 68 and 69 still put `;` after `grammar-rows -- --check`, though redirected and with the exit code printed; the check failed in two of them and only quick commands ran on
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -17248,6 +17332,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -17302,6 +17387,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: P1 joined a piped named test to a commit (call 85), and the test had passed
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -17416,6 +17502,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -17466,6 +17553,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -17559,6 +17647,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -17609,6 +17698,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: P1 call 7 named single sections, and P2 call 15 cut one page's summaries to 40 lines
   - solver-say-contrary 2026-12-26: not exercised, trigger not met: calls 11 and 16 cut the summaries of one and two pages to 20 to 40 lines
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -17657,6 +17747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -17722,6 +17813,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -17767,6 +17859,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -17812,6 +17905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, `pairs.sh` here is a timing script, and no solver pair was checked
   - rulings-lists-before-instead 2026-12-26: helped, all three checks of chosen pairs in P1 (calls 48, 54 and 81) and those in P2 (calls 22, 55 and 56) used `--sentences`, and no owner wrote a pair script
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -17855,6 +17949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -17898,6 +17993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-226 Print the law breaks by row with solver-laws --by-row
 
@@ -17940,6 +18036,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, trigger not met: call 8 tried one pair and found 0 breaks
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -17981,6 +18078,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -18021,6 +18119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, trigger not met: the cluster was sized at about 10k and the phase ended at 204k of context
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: P1 passed the threshold through wide mapping reads and three failed checks, not through new files left out of the size
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -18061,6 +18160,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: no solver change was reverted because a test had settled the answer
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -18122,6 +18222,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -18157,6 +18258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, no `same` or `differ` pair of a row was added or changed
   - solver-say-contrary 2026-12-26: not exercised, no `same` or `differ` pair of a row was added or changed; call 8 ran the law as a Done item
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-233 Start the solver's claims beside the sweep diff, in the background
 
@@ -18239,6 +18341,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: helped, P3 ran the sweep beside the truth check and claims in the background while it wrote the page, row and tests (calls 17 to 27), all read before the full `verify`, and P1 ran the truth check beside its commits (calls 58 and 63); P2 ran it in the foreground after the full `verify` (call 67, 3.3 minutes)
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, the claims run was the thing being timed; no `solver-laws` or `truth-check` ran beside it, and the solver did not change
 
 ### OPT-237 Record four tests at once in full-check's read-records
 
@@ -18271,6 +18374,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -18300,6 +18404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, no file under `src/parse/` was edited; the matches are scratch scripts that import from it
   - rulings-lists-before-instead 2026-12-26: no effect, the warning came after P3 call 15 on a `src/parse/scope.ts` edit, and the owner ran only `read-audit` and `solve-rounds` by name (call 23), not the `translate*` tests; no solver test failed later
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-239 Say when a law exception's quote may end in a colon
 
@@ -18328,6 +18433,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, call 12 only read `src/solver-laws/lists.ts`
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -18356,6 +18462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -18383,6 +18490,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -18410,6 +18518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -18436,6 +18545,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: promote, trigger met as worded: call 35 timed four jobs in the foreground for 5.2 min while C1's docs, records and scoped check (calls 39 to 42) were still to do; here the wait did not lengthen the run, since the next batch had to follow it
   - rulings-lists-before-instead 2026-12-26: no effect, it fired twice, after P2 call 47 and P3 call 45, both on scripts that ended within 10 seconds under a long timeout; nothing waited on a long script
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: helped, 1 fire (call 23, a 2.7 min foreground wait); the next long run (call 26) went to the background while the owner wrote the build script (calls 27 to 29), and the later foreground waits had no other work beside them; the owner had sent runs to the background before the fire too, so the saving is small
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -18460,6 +18570,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -18484,6 +18595,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, the owner recorded its five changed tests (call 41) before the scoped check, whose warning named 2 files that were not only of its change
   - rulings-lists-before-instead 2026-12-26: not exercised, P2 recorded its edited test again (call 70) before the scoped check, and the runner refused no phase
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, the owner recorded its two changed tests (call 41), and no full scoped check ran to warn of them
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -18506,6 +18618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: helped, P2 copied the function C3 changes into the handoff (call 64), and P3 read one closed file, a test (1k); P2 read two closed files of P1 (3 calls, about 5k)
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-247 Probe one fault with one script over every stage and role
 
@@ -18517,7 +18630,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that write scratch probes: whether four or more in a row chase one fault, and what one probe over every stage would have saved
 - **Harm:** a wide probe whose output costs more than the short ones it replaces
 - **Probe:** `phase-owner: bash /tmp\/scratch\/\S*probe\S*\.(?:ts|mjs)/`
-- **Status:** deferred: a later retro finds another owner that wrote four or more scratch probes in a row for one fault, for 50k weighted or more avoidable
+- **Status:** dormant (was deferred: a later retro finds another owner that wrote four or more scratch probes in a row for one fault, for 50k weighted or more avoidable)
 - **Runs:**
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
   - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
@@ -18528,6 +18641,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, trigger not met: calls 21 to 23 wrote three probes for one fault, about 40k avoidable, under the 50k it asks for
   - rulings-lists-before-instead 2026-12-26: not exercised, trigger not met: P3 wrote two probe scripts and ran one again, under four in a row
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -18549,6 +18663,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -18568,6 +18683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, the build passed; the match is a grep of its log for job times (call 46)
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -18587,6 +18703,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, probe matched nothing
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -18606,6 +18723,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-by-field 2026-12-26: not exercised, no leaf ran; the owner found the missing package itself (call 27) and ran `npm-ci.mjs` (call 34)
   - rulings-lists-before-instead 2026-12-26: not exercised, P1's start baseline did stop at `tsc`, but the owner started no leaf, so the hook had no call to fire on
   - solver-say-contrary 2026-12-26: not exercised, the start baseline did stop at `tsc`, but the owner started no leaf, so the hook had no call to fire on
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -18622,6 +18740,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-reword-editor-pages 2026-12-26: not exercised, no start baseline ran, so none stopped at `tsc`; the missing package showed in `lint:meta-docs`
   - rulings-lists-before-instead 2026-12-26: helped, P1 read the hint in the baseline's output (call 47) and ran its repair in the next turn (call 49), though only after its own `typecheck` had failed (call 46)
   - solver-say-contrary 2026-12-26: no effect, the baseline printed the hint to its background output file, but the owner read the result with `verify -- --wait` (call 18), which leaves the hint out; it met the fault in the full `verify` (call 20) and searched in calls 21 to 24
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -18637,6 +18756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-lists-before-instead 2026-12-26: not exercised, probe matched nothing
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
+  - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -18691,4 +18811,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** the line under a baseline that stopped for another cause, or an owner that reinstalls packages that are there again since the baseline was saved
 - **Probe:** `phase-owner: bash /npm-ci\.mjs/`
 - **Status:** trial
+- **Runs:**
+
+### OPT-258 Time one job's command before judging its design by whole builds
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `6078eda30`, `tips-from_claims-solver-in-shares.md` #1
+- **Cause:** a phase owner measures a change to one build job by whole builds before the job's own command has settled its design; in `claims-solver-in-shares` calls 32 to 34 ran four uncached builds on a split that call 35 then replaced, and calls 37 and 38 ran four again, though the command's timings of calls 26 to 31 already showed two processes using 149.8 and 206.7 s of user CPU against 117.3 s for one, and 3.6 GB against 1.4 GB (high confidence on the cause, medium on the saving)
+- **Change:** not applied: `.claude/agents/phase-owner.md`, a sentence in **Harness**: when a change to one build job is judged by whole builds, first time the job's command alone and settle its design from the time, CPU and memory; when its CPU or memory grows far more than expected, find out why before the first build (medium-low confidence, on one run); written as one rule with OPT-240 if both are applied
+- **Expected:** about 8 to 13 critical-path minutes per run whose owner builds to measure a design it then replaces
+- **Watch:** phase owners that change one build job and judge it by whole builds: whether they build to measure a design they then replace, when the command's own timings had already shown its cost
+- **Harm:** an owner that goes on timing the command alone when only a whole build could settle the design
+- **Probe:** `phase-owner: bash /BUILD_SKIP_TEST=1/`
+- **Status:** deferred: a later retro finds another owner that ran whole builds to measure a design it then replaced, when the command's own timings had already shown the cost
 - **Runs:**
