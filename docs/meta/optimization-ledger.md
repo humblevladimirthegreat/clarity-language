@@ -18556,3 +18556,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/`
 - **Status:** deferred: a later retro finds another phase owner that ran the full `truth-check` only after its full `verify`, and had to fix what it found
 - **Runs:**
+
+### OPT-257 Name the missing package in verify --wait
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `4ef9789b1`, `tips-from_solver-say-contrary.md` #1
+- **Cause:** in `solver-say-contrary` P1 the start baseline (call 4) stopped at `tsc` for want of the `xstate` package, and the hint of OPT-252 went only to its background output file; the owner read the result with `verify -- --wait` (call 18), which left the hint out, met the fault in its full `verify` (call 20) and searched for the remedy (calls 21 to 25) (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/lib/verify.ts` (`waitLines`: under the baseline's line, the hint for a baseline that never ran `test` and whose `tsc` keys name a missing package that `package.json` lists; `missingPackageLines`, which `missingPackageHint` shares), `scripts/verify.ts`, `scripts/lib/verify.test.ts`
+- **Expected:** about 95k weighted tokens and 1.5 critical-path minutes per run that reads such a baseline with `--wait`
+- **Watch:** phase owners that read a baseline which stopped at `tsc` for want of a package with `verify -- --wait`: whether they run `node scripts/npm-ci.mjs` next, without searching for the cause, and before their first full `verify`
+- **Harm:** the line under a baseline that stopped for another cause, or an owner that reinstalls packages that are there again since the baseline was saved
+- **Probe:** `phase-owner: bash /npm-ci\.mjs/`
+- **Status:** trial
+- **Runs:**
