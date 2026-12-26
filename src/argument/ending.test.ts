@@ -65,9 +65,11 @@ describe("the ending suggested", () => {
     assert.deepEqual(claimsToSettle(lists, found).map((s) => s.text), ["zohor thebam blalazun vagowum", "zohol galayom", "zohor vagowum vul"]);
   });
 
-  it("a solver that could not answer leaves *converged* out", () => {
+  it("a solver that could not answer leaves *converged* out, and what the lists give stays", () => {
     const exchange = exchangeOf("A: zohol galayom.", "B: yaol.");
     assert.deepEqual(endingsFor(exchange, listsOf(exchange, tables), { cruxes: [], left: [], refused: "too long" }), []);
+    const denied = exchangeOf("A: zohol galayom.", "B: zohor galayom gul.");
+    assert.deepEqual(endingsFor(denied, listsOf(denied, tables), { cruxes: [], left: [], refused: "too long" }), [{ name: "crux agreed" }]);
   });
 });
 

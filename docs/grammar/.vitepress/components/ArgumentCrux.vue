@@ -6,13 +6,15 @@ import ArgumentSentence from './ArgumentSentence.vue'
 
 /** What takes more than one step in an exchange: the crux and the open steps (docs/meta/argument-map.md#crux, #open-steps). */
 const props = defineProps<{ exchange: Exchange; lists: ArgumentLists; tables: ClassifyTables }>()
-const emit = defineEmits<{ show: [turn: number] }>()
+const emit = defineEmits<{ show: [turn: number]; found: [crux: CruxResult | null] }>()
 
 const steps = computed(() => openSteps(props.exchange, props.lists))
 const bothWrote = computed(() => new Set(props.exchange.turns.map((t) => t.by)).size > 1)
 
 const crux = shallowRef<CruxResult | null>(null)
 const failed = shallowRef('')
+// The endings wait for it: null while it is looked for.
+watch([crux, failed], () => emit('found', crux.value ?? (failed.value ? { cruxes: [], left: [], refused: failed.value } : null)))
 
 // The solver loads here the first time both people have written, and answers from a worker of its own.
 watch(

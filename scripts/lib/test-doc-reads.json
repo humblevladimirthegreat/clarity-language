@@ -5173,7 +5173,7 @@
     "tracked": true
   },
   "src/argument/ending.test.ts": {
-    "hash": "02cf4c9cb640",
+    "hash": "8211516b450e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -25,7 +25,8 @@ export function endingsFor(exchange: Exchange, lists: ArgumentLists, crux: CruxR
   const opposed = lines.filter((l) => l.list === "you want opposite things");
   const out: Suggestion[] = [];
   if (agreed && !crux.cruxes.length && !waitsOn.length && !unsure) out.push({ name: "converged" });
-  if (crux.cruxes.length || lines.some((l) => l.list === "you disagree on why")) out.push({ name: "crux agreed" });
+  // A crux from the lists holds whether or not the solver answered.
+  if (crux.cruxes.length || lines.some((l) => l.list === "one of you denies" || l.list === "you disagree on why")) out.push({ name: "crux agreed" });
   if (opposed.length && !deniesAClaim(lists) && !crux.cruxes.length && opposed.every(({ claims: [a, b] }) => differ(a, b, sides))) out.push({ name: "different sakes" });
   if (waitsOn.length) out.push({ name: "open", waitsOn: waitsOn.filter((s, i) => waitsOn.indexOf(s) === i) });
   return out;

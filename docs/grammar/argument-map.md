@@ -9,14 +9,14 @@ Inbound links: npm run page-refs -- argument-map.md
 
 # Argument Map
 
-This page is for two people who disagree and want to find out where. You write to each other in Ageben, each reply can point to one part of what the other person wrote, and the page lists what you both accept and what one of you denies. It never judges who is right, and it does not check whether a claim is true.
+This page is for two people who disagree and want to find out where. You write to each other in Ageben, each reply can point to one part of what the other person wrote, and the page lists what you both accept and what one of you denies. When you are done, you both confirm how the exchange ended. The page never judges who is right, and it does not check whether a claim is true.
 
 Enter two names to start. You can both write on one screen, or send each other a link after each turn.
 
 <ArgumentMap />
 
 ## Controls
-<!-- Agent summary: Two people, one exchange, turns in Ageben, each drawn as a map. Reply to a part = ↩ on a clause (key R) or a click on a badge; the reply then shows as a marker there. A short reply (yes, no) to a part → page says it answers the whole sentence and offers an answer to the part alone. Turn that does not parse → not sent, reason shown. Link holds the whole exchange after `#`, never sent to the site; whoever has it can read and change it. Too long for a link → file. -->
+<!-- Agent summary: Two people, one exchange, turns in Ageben, each drawn as a map. Reply to a part = ↩ on a clause (key R) or a click on a badge; the reply then shows as a marker there. A short reply (yes, no) to a part → page says it answers the whole sentence and offers an answer to the part alone. Turn that does not parse → not sent, reason shown. Link holds the whole exchange after `#`, its ending too, never sent to the site; whoever has it can read and change it. Too long for a link → file. -->
 
 | Control | What it does |
 |---------|--------------|
@@ -45,6 +45,15 @@ After each turn, the page compares what each of you claims and lists the claims 
 | **Not checked** | The page could not tell what one of you does with the claim. |
 
 A short list does not mean that you agree on little. The page lists two claims only when they say the same thing, so it misses a pair that you would see at once.
+
+## What you want it for
+<!-- Agent summary: Opposite acts wanted + neither denies what the other said → the page asks each person who has named no sake what theirs is for. Answer = the act said again with a sake word (`thobathem`); the question then goes away. A fact in dispute comes first: no question while one denies a claim. -->
+
+You can agree on every fact and still want opposite things. If you want the bridge closed and the other person wants it open, more facts won't help until you both know what each of you wants it for.
+
+So when you want opposite things and neither of you denies what the other claims, the page asks each of you what sake yours is for. It asks only a person who hasn't named one. To answer, say the act again with a [word for the sake](/ought-for-a-sake), such as `thobathem` for safety. The question goes away when you send that turn.
+
+If one of you denies a claim of the other, the page doesn't ask yet, since settling the claim may settle what to do.
 
 ## The crux and the open steps
 <!-- Agent summary: Crux = each smallest set of claims, taken from both people, that can't all be so; giving up any one ends that disagreement. Never lists a set that is one person's alone. Open step = a reason (*because*) that nobody has supported or challenged. "Not checked for the crux" = sentences the page could not compare; none found ≠ no contradiction there. -->
@@ -81,3 +90,23 @@ The page also names any sentence of yours that it could not compare, since a con
 The note is for you alone. It is not in the exchange, the link or the file, and it goes away when you send your turn or change it. If you are both at one screen, though, the other person can see it there.
 
 The first time, the check takes a moment. If you don't want to wait, press **Send** again, and your turn is sent without waiting for the check.
+
+## How an exchange ends
+<!-- Agent summary: 4 endings: converged (nothing left to differ on), crux agreed (you agree where you differ), different sakes (opposite acts, each for another sake), open (waits on evidence for one named claim). The page only suggests; it ends when both confirm the same one. Kept in the link and the file; a new turn opens it again; a confirmation can be taken back. -->
+
+Without a clear ending, an exchange tends to stop when one of you gets tired, and neither knows what was settled. Here an exchange ends when you both confirm the same ending. The page suggests an ending when it fits what you wrote, but you can confirm any of the four.
+
+| Ending | What it says | When the page suggests it |
+|--------|--------------|---------------------------|
+| **Converged** | You agree, and nothing is left that you differ on. | The lists show only agreement, and there is no crux and no open step. |
+| **Crux agreed** | You still differ, and you agree on where. | There is a crux, or one of you denies that one claim is why the other is so. |
+| **Different sakes** | You want opposite things, each for a different sake. | You have both named a sake, they are not the same, and neither of you denies what the other claims. |
+| **Open** | You can't settle it yet, because it waits on evidence for one claim. | One of you denies a claim that the other passed on from someone else, or there is an open step. |
+
+| Control | What it does |
+|---------|--------------|
+| **Other endings** | Shows the endings that the page does not suggest. |
+| The list of claims under **Open** | Sets the claim that you wait on evidence for. The page shows how its writer knows it, so you can see whom to ask or what to check. You must both choose the same claim. |
+| A name and **confirms** | Confirms that ending for that person. Choose it again to take it back. |
+
+The link and the file hold the ending and who confirmed it, so you can each confirm on your own screen: confirm, make a link, and send it. As with a turn, nothing proves who confirmed. If either of you writes another turn, the exchange is open again.
