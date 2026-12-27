@@ -113,6 +113,8 @@ describe("no plan", () => {
     const lines = await linesOf("zuwen dolerol vohurol.");
     assert.equal(lines[0], "No plan: nobody can tell whether the goal can be reached. Ezuyon holds a new alarm-clock.", lines.join("\n"));
     assert.ok(lines.includes("  Ezuyon makes a new alarm-clock only if a new alarm-clock can be made."), lines.join("\n"));
+    // One more of what is there already is called what that is called.
+    assert.ok(formatWhy(await searched("zahelan deboral vohurol.")).includes("  make: Ezuyon makes a new magnifier only if a new magnifier can be made."));
   });
 
   it("for a goal that is no plain statement, or about what nothing here is known as", async () => {

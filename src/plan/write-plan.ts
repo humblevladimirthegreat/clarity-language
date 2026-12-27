@@ -125,7 +125,8 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
   const isNew = new Set(made.map(({ thing }) => valueKey(thing)));
   /** What an application calls a thing is better English than the word of its root. */
   const the = (thing: Value, traits: readonly Trait[]): string => {
-    const own = /^(?:an?|some|the) (.+)$/.exec(thing.label ?? "")?.[1];
+    const label = thing.label ?? there.find((k) => k.noun?.kind === "thing" && k.noun.root === nouns.get(valueKey(thing))?.root)?.thing.label;
+    const own = /^(?:an?|some|the) (.+)$/.exec(label ?? "")?.[1];
     return [isNew.has(valueKey(thing)) ? "a new" : "the", ...(own && !traits.length ? [own] : [...traits.map((t) => t.english), englishFor(nounOf(thing))])].join(" ");
   };
   const out: Names = {
@@ -134,6 +135,8 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
     english: (thing) => {
       const called = out.of(thing);
       const name = names.get(valueKey(thing));
+      // A new thing is told from the old ones by being new.
+      if (isNew.has(valueKey(thing))) return the(thing, []);
       return "english" in called ? called.english : `${name === undefined ? the(thing, []) : capitalized(name)} (${valueKey(thing)})`;
     },
     of: (thing) => {
