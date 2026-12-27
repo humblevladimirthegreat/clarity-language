@@ -17789,7 +17789,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and workers that time new solver code: whether they go from the smallest log up and stop at the first size that takes over about 5 s
 - **Harm:** a timing stopped at a size too small to show how the code grows
 - **Probe:** `phase-owner: bash /performance\.now\(\)/` or `worker: bash /performance\.now\(\)/`
-- **Status:** dormant (was deferred: a later retro finds another owner or leaf that timed solver code for over 2 minutes after a smaller size had already shown it too slow)
+- **Status:** superseded by OPT-273
 - **Runs:**
   - prose-claims-trial 2026-12-24: not exercised, trigger not met: the timed code was the claims' word pool and runner, not the solver; the slow first pool ran once (69 s) and was then rewritten
   - learner-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
@@ -21265,4 +21265,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** the warning on a plain append to the page, or a workaround taken out of a story whose fault still stands
 - **Probe:** `report /(?:story|its text) (?:asked|asks|told|says).*(?:fixed since|already fixed|out of date)/i`
 - **Status:** deferred: a later retro finds another story whose text sends its owner round a fault that a fix had already removed
+- **Runs:**
+
+### OPT-273 Start a scratch search or solver at its smallest size
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `e07635c34`, `tips-from_planner-unknowns.md` #3
+- **Cause:** in `planner-unknowns` P2 the owner ran the branching search twice with no limit before it timed one (calls 43 and 45): each hit its 170 s timeout inside the first goal and showed nothing about where the time went; call 46 then went on to seven calls each time after six had taken 16 s and 26 s, until its 80 s timeout (high confidence on the cause, medium on the saving). Replaces OPT-190, which covered solver code only and was never applied
+- **Change:** `.claude/agents/phase-owner.md` (the bullet on one-off scripts: a search or a solver runs from its smallest limit or size up, prints each time as it comes, and stops at the first that takes more than a few seconds)
+- **Expected:** about 6 critical-path minutes per run that times a slow search or solver
+- **Watch:** phase owners that run a search or a solver from a script in `tmp/scratch/`: whether they start at the smallest limit or size and stop at the first slow one, and whether a run hits its timeout with nothing printed
+- **Harm:** a timing stopped at a size too small to show how the code grows
+- **Probe:** `phase-owner: bash /timeout \d+ npx --no-install tsx tmp\/scratch\//`
+- **Status:** trial
 - **Runs:**
