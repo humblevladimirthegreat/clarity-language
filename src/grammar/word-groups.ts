@@ -176,4 +176,5 @@ export const NO_GROUP = [
   "all be watched", "any displaced `-r`", "each plain word", "no / false", "no `yel`", "no `xarl`", "no `-rl`", "no `/x/` word", "no `-r`", "every one of them",
   "every other one", "each belongs", "all of a noun's", "all the rest", "each only stands", "each of these", "each as a move", "all it takes", "each", "each other / one another", "each other only", "other forbids",
   "no `ya`", "no manner word", "no more than", "each closes", "each follows", "each keeping", "each opens", "each need", "each has its own", "other to differ from", "any, then",
+  "no landmark",
 ] as const satisfies readonly string[];
