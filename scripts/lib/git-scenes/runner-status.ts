@@ -280,18 +280,19 @@ const CASES = {
     return w.status({ claims: { now: SAMPLED } });
   },
   overloaded: (w: StatusWorld) => {
-    w.writeSamples({ ...sample("2026-12-06T10:05:00.000Z", ["swap-in"]), units: 2, checkoutKb: { main: GB, "run/r": GB, "unit/r.U1": GB, "unit/r.U2": 2 * GB } });
+    // The sample two hours before is the last of a runner that died.
+    w.writeSamples(sample("2026-12-06T08:05:00.000Z"), { ...sample("2026-12-06T10:05:00.000Z", ["swap-in"]), units: 2, checkoutKb: { main: GB, "run/r": GB, "unit/r.U1": GB, "unit/r.U2": 2 * GB } });
     return w.status({ claims: { now: SAMPLED } });
   },
   staleCode: (w: StatusWorld) => {
     writeLockOf(w, { merged: ["a"], stale: { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"] } });
     w.writeSamples(sample("2026-12-06T10:05:00.000Z"));
-    return w.status();
+    return w.status({ claims: { now: SAMPLED } });
   },
   backupCount: (w: StatusWorld) => {
     w.writeSamples(sample("2026-12-06T10:05:00.000Z"));
     const asked: string[] = [];
-    const s = w.status({ backupBehind: (r) => (asked.push(r), { events: 52, oldest: "2026-12-06T09:00:00.000Z" }) });
+    const s = w.status({ backupBehind: (r) => (asked.push(r), { events: 52, oldest: "2026-12-06T09:00:00.000Z" }), claims: { now: SAMPLED } });
     const under = w.status({ backupBehind: () => ({ events: 49, oldest: "2026-12-06T09:00:00.000Z" }), claims: { now: new Date("2026-12-07T08:59:00.000Z") } }).backupBehind;
     const old = w.status({ backupBehind: () => ({ events: 1, oldest: "2026-12-06T09:00:00.000Z" }), claims: { now: new Date("2026-12-07T09:00:00.000Z") } }).backupBehind;
     return { s, asked, under, old };

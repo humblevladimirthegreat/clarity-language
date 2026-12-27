@@ -82,14 +82,17 @@ describe("token-report --retro caps", () => {
 describe("token-report --retro machine stops", () => {
   const session = (role: string, phase: string | null, start: string, end: string) => ({ id: role, role, phase, start, end });
   const run = { sessions: [session("phase-owner", "1", "2026-12-23T10:06:00Z", "2026-12-23T12:26:00Z"), session("retro", null, "2026-12-23T12:30:00Z", "2026-12-23T13:00:00Z")] } as unknown as StoryRun;
-  const sample = (t: string, intervalS?: number) => ({ t, intervalS, cores: 12, stories: [], slotsHeld: 0, overload: [] });
+  const sample = (t: string, intervalS?: number, ended?: true) => ({ t, intervalS, cores: 12, stories: [], slotsHeld: 0, overload: [], ...(ended && { ended }) });
 
   it("names each stop with its length, start and phase, and prints no section without one", () => {
     assert.deepEqual(machineStopLines(run, [], [sample("2026-12-23T12:25:34.335Z", 7189.3), sample("2026-12-23T12:50:00Z", 600)]), [
       "\n## Machine stops",
-      "  no load sample for 119.8 min from 2026-12-23 10:25, inside phase P1: the machine probably stopped; the phase's minutes and lock waits include it",
-      "  no load sample for 10.0 min from 2026-12-23 12:40, inside no phase: the machine probably stopped",
+      "  no load sample for 119.8 min from 2026-12-23 10:25, inside phase P1: the machine or the runner stopped; the phase's minutes and lock waits include it",
+      "  no load sample for 10.0 min from 2026-12-23 12:40, inside no phase: the machine or the runner stopped",
     ]);
+    // A runner that did not outlive the stop left no `intervalS`; one that ended as asked marked its last line.
+    const restarted = (ended?: true) => machineStopLines(run, [], [sample("2026-12-23T11:00:00Z", 30, ended), sample("2026-12-23T11:45:00Z")]);
+    assert.deepEqual([restarted().length, restarted()[1]?.slice(0, 53), restarted(true)], [2, "  no load sample for 45.0 min from 2026-12-23 11:00, ", []]);
     assert.deepEqual(machineStopLines(run, [], [sample("2026-12-23T12:25:34.335Z"), sample("2026-12-23T12:26:04Z", 30)]), []);
     assert.deepEqual(machineStopLines({ ...run, sessions: [] }, [], [sample("2026-12-23T12:25:34.335Z", 7189.3)]), []);
   });

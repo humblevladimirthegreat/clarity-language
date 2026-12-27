@@ -7,7 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
-import { machineStops, type LoadSample } from "./machine-load.ts";
+import type { LoadSample } from "./machine-load.ts";
+import { machineStops } from "./machine-stops.ts";
 import { reportInefficient, reportOutcome, reportSameFix } from "./run-queue-state.ts";
 import type { ProcedurePage } from "./procedure-sections.ts";
 import { closureLines, runClosurePhases, sharedReadLines } from "./token-report-closure.ts";
@@ -33,7 +34,7 @@ export function keepCostliest<T>(rows: T[], cap: number, rank: (row: T) => numbe
   return { kept: rows.filter((r) => keep.has(r)), left: rows.length - cap };
 }
 
-/** The *Machine stops* section: each probable stop (`machineStops`) during the story's sessions, with the phases it fell in; [] when there is none. */
+/** The *Machine stops* section: each stop of the machine or the runner (`machineStops`) during the story's sessions, with the phases it fell in; [] when there is none. */
 export function machineStopLines(run: StoryRun, analyses: StoryAnalysis[], samples: LoadSample[]): string[] {
   const spans = run.sessions.flatMap((s) => {
     const { start, end } = sessionSpan(s, analyses);
@@ -43,7 +44,7 @@ export function machineStopLines(run: StoryRun, analyses: StoryAnalysis[], sampl
   const rows = stops.map(({ from, to }) => {
     const phases = [...new Set(spans.flatMap(({ s, start, end }) => (s.role === PHASE_OWNER && start < to && end > from ? (phaseLabel(s.phase) ?? []) : [])))];
     const at = new Date(from).toISOString().slice(0, 16).replace("T", " ");
-    const where = phases.length ? `inside phase ${phases.join(", ")}: the machine probably stopped; the phase's minutes and lock waits include it` : "inside no phase: the machine probably stopped";
+    const where = phases.length ? `inside phase ${phases.join(", ")}: the machine or the runner stopped; the phase's minutes and lock waits include it` : "inside no phase: the machine or the runner stopped";
     return `  no load sample for ${((to - from) / 60_000).toFixed(1)} min from ${at}, ${where}`;
   });
   return rows.length ? ["\n## Machine stops", ...rows] : [];

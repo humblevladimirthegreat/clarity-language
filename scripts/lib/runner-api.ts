@@ -234,6 +234,8 @@ export const statusBodySchema = z.object({
         failures: z.boolean(),
       }),
       guard: z.object({ stops: z.number(), reasons: z.string(), last: z.string() }).nullable(),
+      /** The machine's or the runner's stops with a story under way (scripts/lib/machine-stops.ts); `to` null while one is open. */
+      machineStops: z.array(z.object({ from: z.string(), to: z.string().nullable(), stories: z.array(z.string()) })),
     })
     .nullable(),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable(), today: z.number().nullable() }).nullable(),

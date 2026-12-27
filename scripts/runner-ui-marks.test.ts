@@ -8,16 +8,19 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import type { StatusBody } from "./lib/runner-api.ts";
 import type { BacklogStoryView, BacklogView } from "./lib/run-queue-status.ts";
 import { pageWindow as window } from "./lib/runner-ui-test-dom.ts";
+import { when } from "./runner-ui/times.ts";
 
 /** The settings the stub's `/api/status` holds. */
 let settings: Record<string, unknown> = {};
+/** The load it holds. */
+let load: StatusBody["load"] = null;
 /** The paths the stub `fetch` saw. */
 const requests: string[] = [];
 
 function status(): StatusBody {
   return {
     running: false, pid: null, started: null, stories: [], idle: [], settings, reload: null, lockError: null, merged: [], parallel: 1, stops: [], canResume: false,
-    cloud: [], cloudCount: 0, cloudCap: 0, cloudStop: null, sessionBuilds: [], load: null, usage: null, staleCode: null,
+    cloud: [], cloudCount: 0, cloudCap: 0, cloudStop: null, sessionBuilds: [], load, usage: null, staleCode: null,
     stopAfterFired: null, slotHold: null, idleReason: null, backupBehind: null, reloadCommand: null, waitingCommands: [], doctor: [], live: {}, readOnly: false,
   };
 }
@@ -74,4 +77,14 @@ describe("runner-ui marks", () => {
       assert.deepEqual(requests, ["/api/status", "/api/status"], "no backlog read is waited for");
     });
   }
+
+  it("shows each stop of the machine or the runner in an orange row, with its start and length", async () => {
+    const advice = { since: null, verdict: "hold" as const, line: "hold", rows: [], idleLine: "", heavyLine: "", failures: false };
+    const from = "2026-12-23T10:25:45.035Z";
+    load = { at: "2026-12-23T12:26:00Z", line: "load 1.0", overloaded: [], units: null, advice, guard: null, machineStops: [{ from, to: "2026-12-23T12:25:34.335Z", stories: ["a", "b"] }] };
+    await pollStatus();
+    load = null;
+    const warnings = [...window.document.querySelectorAll("#status .warn")].map((node) => node.textContent);
+    assert.deepEqual(warnings, [`the machine or the runner stopped for 1h 59m from ${when(from)}, with a, b under way`]);
+  });
 });
