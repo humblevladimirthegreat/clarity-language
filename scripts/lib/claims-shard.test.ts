@@ -7,7 +7,7 @@ import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/clai
 import type { Claim } from "../../src/grammar/types.js";
 import { flagClash } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
-import { claimsInParts, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim } from "./claims-shard.ts";
+import { claimsInParts, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
 
 const filed = (file: string, claim: object): FiledClaim => ({ file, claim: { cite: { anchor: "topic.md#topic", quote: "A." }, fill: [{ group: "adjective", as: "adjective" }], ...claim } as Claim });
 const solved = (n: number): FiledClaim => filed(`src/grammar/${n}.ts`, { given: `${n} ….`, follows: "…." });
@@ -26,6 +26,12 @@ const wordsOf = (claim: Claim) => [[{ text: `${numberOf(claim)}`, kind: "n", wor
 const answerer = (asked: Claim[] = []): Answerer => ({ who: "solver", takes: isSolved, words: wordsOf, run: (claim) => (asked.push(claim), runOf(claim)), inputs: (claim) => JSON.stringify(claim), key: "s" });
 /** A part's results, copied as the message between the processes copies them. */
 const answers = (claims: readonly FiledClaim[], part: SentClaim[]): PartRun => structuredClone({ runs: part.map(({ place }) => runOf(claims[place]!.claim)), seconds: part.length });
+/** Other processes that have their claims at once, and tell `heard` of each part. */
+const elsewhere = (claims: readonly FiledClaim[], heard: (part: SentClaim[]) => void = () => {}): TryPart => async (part, sent) => {
+  sent();
+  heard(part);
+  return answers(claims, part);
+};
 
 test("failures, passes and counts come in the claims' order from any number of parts, as one process gives them", async () => {
   const by = answerer();
@@ -35,7 +41,7 @@ test("failures, passes and counts come in the claims' order from any number of p
   for (const jobs of [2, 3, 4]) {
     const parts: SentClaim[][] = [];
     let took: number[] = [];
-    const split = await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs, tryPart: async (part) => (parts.push(part), answers(CLAIMS, part)), took: (seconds) => void (took = seconds) }));
+    const split = await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs, tryPart: elsewhere(CLAIMS, (part) => parts.push(part)), took: (seconds) => void (took = seconds) }));
     assert.deepEqual(split, whole);
     // The passes file is written from this object, so the order of its keys counts too.
     assert.equal(JSON.stringify(split.passes), JSON.stringify(whole.passes));
@@ -46,17 +52,23 @@ test("failures, passes and counts come in the claims' order from any number of p
   }
 });
 
-test("the other parts get their claims while the first is tried, and not after it", async () => {
-  // As the parser does, it answers with no wait, so only the split itself can give the forks a turn.
+test("the first part starts once every other part's claims have gone out, and waits for no answer", async () => {
   const asked: Claim[] = [];
-  const by = answerer(asked);
-  let before = -1;
-  await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, tryPart: async (part) => {
-    await setImmediate();
-    before = asked.length;
+  const first = Promise.withResolvers<void>();
+  const by: Answerer = { ...answerer(), run: (claim) => (asked.push(claim), first.resolve(), runOf(claim)) };
+  const gone: (() => void)[] = [];
+  const run = runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 3, tryPart: async (part, sent) => {
+    gone.push(sent);
+    await first.promise;
     return answers(CLAIMS, part);
   } }));
-  assert.ok(before < asked.length, `the fork had its claims after ${before} of ${asked.length} were tried`);
+  await setImmediate();
+  gone[0]!();
+  await setImmediate();
+  assert.equal(asked.length, 0, "one part's claims are still going out");
+  gone[1]!();
+  await run;
+  assert.ok(asked.length > 0);
 });
 
 test("a claim whose pass stands goes to no part", async () => {
@@ -66,7 +78,7 @@ test("a claim whose pass stands goes to no part", async () => {
   const asked: Claim[] = [];
   const here = answerer(asked);
   const sent: number[] = [];
-  const again = await runClaims(grown, here, "w", passes, claimsInParts(grown, here, { tryPart: async (part) => (sent.push(...part.map(({ place }) => place)), answers(grown, part)) }));
+  const again = await runClaims(grown, here, "w", passes, claimsInParts(grown, here, { tryPart: elsewhere(grown, (part) => sent.push(...part.map(({ place }) => place))) }));
   assert.equal(again.kept, Object.keys(passes).length);
   assert.ok(asked.length > 0 && sent.length > 0);
   assert.deepEqual([...asked.map((claim) => grown.findIndex((one) => one.claim === claim)), ...sent].sort((a, b) => a - b), again.ran.map((one) => grown.indexOf(one)));
@@ -85,7 +97,7 @@ test("more claims make more parts, with no list of them, up to what the memory a
     const claims = claimsUpTo(count);
     const by = answerer();
     let forks = 0;
-    const run = await runClaims(claims, by, "w", {}, claimsInParts(claims, by, { tryPart: async (part) => (forks++, answers(claims, part)) }));
+    const run = await runClaims(claims, by, "w", {}, claimsInParts(claims, by, { tryPart: elsewhere(claims, () => forks++) }));
     assert.equal(forks, partsFor("solver", count) - 1);
     assert.equal(run.ran.length, count);
   }

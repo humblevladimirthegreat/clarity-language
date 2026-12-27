@@ -48,7 +48,9 @@ describe("forkJob", () => {
         if (say) process.send(say);
         if (fail) { closeSync(2); throw new Error("broken"); }
       });`);
-    assert.deepEqual(await forkJob(entry, { say: [undefined, new Set(["a"])] }, "run"), [undefined, new Set(["a"])]);
+    let sent = 0;
+    assert.deepEqual(await forkJob(entry, { say: [undefined, new Set(["a"])] }, "run", () => void sent++), [undefined, new Set(["a"])]);
+    assert.equal(sent, 1, "the job had gone out before it was answered");
     // The first never answers: it ends only because the second one's end stops it.
     const ended = await Promise.allSettled([forkJob(entry, {}, "run"), forkJob(entry, { fail: true }, "run")]);
     assert.deepEqual(

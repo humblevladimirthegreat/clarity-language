@@ -51,15 +51,20 @@ type Sent = { who: Answerer["who"]; part: SentClaim[] };
 /** A result for each claim of a part in order, and how long the part took, a fork's start included. */
 export type PartRun = { runs: ClaimRun[]; seconds: number };
 
+/** Tries a part's claims in another process, and calls `sent` once they have all gone out to it. */
+export type TryPart = (part: SentClaim[], sent: () => void) => Promise<PartRun>;
+
 /** Tries a part's claims in a fork of this file. */
-const forkPart = (who: Answerer["who"]) => (part: SentClaim[]): Promise<PartRun> =>
-  forkJob<PartRun>(import.meta.filename, { who, part } satisfies Sent, who === "solver" ? "claims --solver" : "claims");
+const forkPart = (who: Answerer["who"]): TryPart => (part, sent) =>
+  forkJob<PartRun>(import.meta.filename, { who, part } satisfies Sent, who === "solver" ? "claims --solver" : "claims", sent);
 
 /** How a run is split when not by {@link partsFor} and {@link forkPart}, and who is told how long each part took, in order. */
-export type SplitOptions = { jobs?: number | undefined; tryPart?: (part: SentClaim[]) => Promise<PartRun>; took?: (seconds: number[]) => void };
+export type SplitOptions = { jobs?: number | undefined; tryPart?: TryPart; took?: (seconds: number[]) => void };
 
 /**
- * Tries the claims a run has left in parts: the first here by `by`, and each other one by `tryPart`.
+ * Tries the claims a run has left in parts: the first here by `by`, and each other one by `tryPart`. The first starts once
+ * the others have gone out. The parser never rests, so a fork whose claims were still going out got them only bit by bit
+ * between this process's own, a minute late (115 and 205 s, 2026-12-27).
  */
 export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { jobs, tryPart = forkPart(by.who), took }: SplitOptions = {}): TryClaims {
   const places = new Map(claims.map((filed, place) => [filed, place]));
@@ -73,18 +78,21 @@ export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { job
       const started = performance.now();
       const runs: ClaimRun[] = [];
       for (const { claim } of part) {
-        // A turn of the event loop first: a fork's words are too many for one write, and the rest go out only when this process
-        // rests. The parser never waits, so without it a fork got its claims once this part was done (94 and 199 s, 2026-12-27).
-        await setImmediate();
         runs.push(await by.run(claim));
+        // A turn of the event loop, so a fork that has failed ends the run here and not at this part's end.
+        await setImmediate();
       }
       return { runs, seconds: (performance.now() - started) / 1000 };
     };
     const parts = Math.max(1, Math.min(jobs ?? partsFor(by.who, left.length), left.length));
     const [own, ...others] = dealShares(left, parts);
-    // The forks first, so that they start while this process tries its own part.
-    const forked = others.map((part) => tryPart(part.map(sent)));
-    const done = await Promise.all([tryHere(own!), ...forked]);
+    const gone: Promise<void>[] = [];
+    const forked = others.map((part) => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      gone.push(promise);
+      return tryPart(part.map(sent), resolve);
+    });
+    const done = await Promise.all([Promise.all(gone).then(() => tryHere(own!)), ...forked]);
     took?.(done.map(({ seconds }) => seconds));
     return mergeShares(done.map(({ runs }) => runs));
   };
