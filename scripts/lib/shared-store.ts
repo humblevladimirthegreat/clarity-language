@@ -2,7 +2,7 @@
  * The clone's shared stores of tool records: a folder in the common git directory, one JSON file per inputs key
  * (`inputsKey` of engine-diff-record.ts), so a record one checkout made serves every checkout and branch of the
  * clone whose commit has the same key. `engine-diff/` holds `engine-diff` saves, `verify-full/` full verifies,
- * `sweep-accounting/` the `sweep` counts `sweep --diff` compares against. A tool that computes a missing record
+ * `sweep-accounting/` the `sweep` counts `sweep --diff` compares against, `claims-passes/` the passes of `npm run claims`. A tool that computes a missing record
  * holds the store's compute lock (`underFlock` on LOCK_NAME) and looks in the store again first, so checkouts that miss
  * the same key at once compute it once.
  */
@@ -32,6 +32,9 @@ export const VERIFY_STORE: SharedStore = { name: "verify-full", keep: 20 };
 /** `sweep` counts of a commit, the base a `sweep --diff` compares against (sweep-base.ts). */
 export const SWEEP_STORE: SharedStore = { name: "sweep-accounting", keep: 12 };
 
+/** The passes of `npm run claims` by what the parser, or the solver, is built from (claims-store.ts). */
+export const CLAIMS_STORE: SharedStore = { name: "claims-passes", keep: 24 };
+
 /** The folder of `store` for the clone `root` belongs to, in its common git directory; undefined outside git. */
 export function sharedStoreDir(root: string, store: SharedStore, git: GitRun = STORE_GIT): string | undefined {
   const common = git(root, "rev-parse", "--git-common-dir");
@@ -40,7 +43,11 @@ export function sharedStoreDir(root: string, store: SharedStore, git: GitRun = S
 
 /** The record filed under `key` in `store`, or undefined (outside git, no record, or one that does not parse). */
 export function readSharedRecord<T>(root: string, store: SharedStore, key: string, git: GitRun = STORE_GIT): T | undefined {
-  const dir = sharedStoreDir(root, store, git);
+  return readRecordIn(sharedStoreDir(root, store, git), key);
+}
+
+/** The record filed under `key` in the store's folder `dir`, as {@link readSharedRecord} reads it. */
+export function readRecordIn<T>(dir: string | undefined, key: string): T | undefined {
   const file = dir && join(dir, `${key}.json`);
   if (!file || !existsSync(file)) return undefined;
   try {
@@ -54,7 +61,11 @@ export function readSharedRecord<T>(root: string, store: SharedStore, key: strin
 
 /** Files `record` under `key` in `store` (written whole, then renamed), and keeps the newest `store.keep` records. */
 export function fileSharedRecord(root: string, store: SharedStore, key: string, record: unknown, git: GitRun = STORE_GIT): void {
-  const dir = sharedStoreDir(root, store, git);
+  fileRecordIn(sharedStoreDir(root, store, git), store.keep, key, record);
+}
+
+/** Files `record` under `key` in the store's folder `dir`, as {@link fileSharedRecord} files it. */
+export function fileRecordIn(dir: string | undefined, keep: number, key: string, record: unknown): void {
   if (!dir) return;
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${key}.json`);
@@ -65,7 +76,7 @@ export function fileSharedRecord(root: string, store: SharedStore, key: string, 
     .filter((name) => name.endsWith(".json"))
     .map((name) => ({ path: join(dir, name), at: statSync(join(dir, name), { throwIfNoEntry: false })?.mtimeMs ?? 0 }))
     .sort((a, b) => b.at - a.at);
-  for (const old of kept.slice(store.keep)) {
+  for (const old of kept.slice(keep)) {
     try {
       unlinkSync(old.path);
     } catch (e) {

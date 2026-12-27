@@ -8,7 +8,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { BUILD_JOBS, SEED_PRELOAD, seededJob, splitParts, type BuildJob } from "./build-jobs.ts";
 import { exampleView } from "./example-view.ts";
-import { openRecording, planJobs, recordedReason, saveResults, type JobRecord, type JobRecords, type JobRun } from "./build-job-cache.ts";
+import { openRecording, planJobs, recordedReason, recordOf, sharedStoreEnv, saveResults, type JobRecord, type JobRecords, type JobRun } from "./build-job-cache.ts";
 import { blobHash } from "./test-cache.ts";
 import { importSpecifiers } from "./test-imports.ts";
 import type { GitRun } from "./git-run.ts";
@@ -329,5 +329,15 @@ describe("the job table", () => {
     const publish = BUILD_JOBS.find((job) => job.label === "docs:publish")!;
     assert.ok("entry" in publish.cache && publish.cache.always === undefined);
     assert.deepEqual(publish.cache.spawns?.[".venv/bin/python"], ["scripts/flashcards-package.py", "requirements-publish.txt"]);
+  });
+});
+
+describe("a job with a shared store", () => {
+  const claims = BUILD_JOBS.find(({ label }) => label === "claims")!;
+  it("is told the store's folder, and a read of it is no read of git", () => {
+    assert.match(sharedStoreEnv(REPO_ROOT, claims)["CLAIMS_STORE_DIR"]!, /\/claims-passes$/);
+    assert.deepEqual(sharedStoreEnv(REPO_ROOT, BUILD_JOBS.find(({ label }) => label === "eslint")!), {});
+    const git = (path: string) => recordOf(claims, ["scripts/claims.ts"], [`git ${path}`])!.git;
+    assert.deepEqual([".git/claims-passes/ab.json", ".git/HEAD"].map(git), [false, true]);
   });
 });

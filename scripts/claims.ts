@@ -16,11 +16,12 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.js";
 import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, NO_PASSES, parserKey, runClaims, wordsKey, type Passes } from "./lib/claims-run.ts";
 import { claimsInParts } from "./lib/claims-shard.ts";
+import { claimsStoreDir, joinPasses, sharedPasses, sharePasses } from "./lib/claims-store.ts";
 import { bySolver } from "./lib/claims-solver.ts";
 import { readJson, writeJson } from "./lib/test-cache.ts";
 import { solverKey } from "./lib/truth-check-run.ts";
 
-/** Where the parser's passes are kept, and the solver's. */
+/** Where a checkout keeps the parser's passes, and the solver's; the clone shares them too (claims-store.ts). */
 const PASSES_FILE = tmpRel("cache", "claims.json");
 const SOLVER_PASSES_FILE = tmpRel("cache", "claims-solver.json");
 /** How many claims `--every-word` samples. */
@@ -32,7 +33,7 @@ const cli = defineCli({
     "prints each that fails: its sentence, how many words were tried, and the first few that break it. A claim whose\n" +
     `last pass still stands (${PASSES_FILE}, ${SOLVER_PASSES_FILE}) is not tried again. The claims left are\n` +
     "tried in parts beside each other, more parts for more claims, and the last line says how long each part took. A\n" +
-    "build job, and with --solver another; exits 1 on a failure.",
+    "build job, and with --solver another; exits 1 on a failure. A pass made in any checkout of this clone counts.",
   flags: {
     solver: { type: "boolean", help: "try the claims the solver answers, in place of those the parser answers and the checks of each sentence (1 to 3 minutes with no pass kept)" },
     jobs: { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many parts try the claims, each in a process of its own (default: by how many claims are left); the output is the same" },
@@ -75,15 +76,18 @@ async function main(): Promise<number> {
     return disagree.length ? 1 : 0;
   }
   const file = join(REPO_ROOT, flags.solver ? SOLVER_PASSES_FILE : PASSES_FILE);
-  const before = flags["no-cache"] ? NO_PASSES : readJson<Passes>(file, NO_PASSES, arePasses);
   const words = wordsKey(REPO_ROOT, options.roots);
   const by = flags.solver ? bySolver(options, solverBuiltFrom(REPO_ROOT, GRAMMAR_FILES, tables)) : byParser(options, engine, parserKey(REPO_ROOT, GRAMMAR_FILES));
+  const store = claimsStoreDir(REPO_ROOT);
+  const before = flags["no-cache"] ? NO_PASSES : joinPasses(sharedPasses(store, by.key), readJson<Passes>(file, NO_PASSES, arePasses));
   let parts: number[] = [];
   const split = claimsInParts(claims, by, { jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), took: (each) => void (parts = each) });
   const run = await runClaims(claims, by, words, before.claims, split);
   // The sentences are the parser's run's to check: their claims together, whoever answers each.
   const sentences = flags.solver ? { failures: [], passes: [] } : checkSentences(claims, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
-  writeJson(file, { claims: run.passes, sentences: sentences.passes } satisfies Passes);
+  const passes: Passes = { claims: run.passes, sentences: sentences.passes };
+  writeJson(file, passes);
+  sharePasses(store, by.key, passes);
   const failures = [...run.failures, ...sentences.failures];
   for (const f of failures) console.error(`${f.file} ${f.anchor}: "${f.quote}"\n  ${f.problem}`);
   const count = (test: (c: FiledClaim["claim"]) => boolean) => claims.filter(({ claim }) => test(claim)).length;

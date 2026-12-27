@@ -21,6 +21,7 @@ import { dirname, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { sourceHash } from "./doc-reads.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
+import { sharedStoreDir } from "./shared-store.ts";
 import { exampleView } from "./example-view.ts";
 import { BUILD_JOBS, commandLine, SEED_PRELOAD, type BuildJob, type JobCache } from "./build-jobs.ts";
 import { blobHash, readJson, readTree, unitKeys, writeJson, type FileKey, type KeyUnit } from "./test-cache.ts";
@@ -163,10 +164,18 @@ export function openRecording(root: string): Recording {
   };
 }
 
+/** The variable that names a job's shared store to it (the table's `shared`); none for a job with no store, or outside git. */
+export function sharedStoreEnv(root: string, job: BuildJob): Record<string, string> {
+  const shared = "entry" in job.cache ? job.cache.shared : undefined;
+  const dir = shared && sharedStoreDir(root, shared.store);
+  return shared && dir ? { [shared.env]: dir } : {};
+}
+
 /** The record of one run from its read log and event log (the preload's lines), less the job's outputs; undefined with no line logged. */
 export function recordOf(job: BuildJob, readLines: readonly string[], eventLines: readonly string[]): JobRecord | undefined {
   if (!readLines.length) return undefined;
   const outputs = "entry" in job.cache ? (job.cache.outputs ?? []) : [];
+  const shared = "entry" in job.cache ? job.cache.shared : undefined;
   const inOutput = (path: string) => outputs.some((output) => path === output || (output.endsWith("/") && (path.startsWith(output) || path === output.slice(0, -1))));
   const words = (kind: string) => [...new Set(eventLines.filter((line) => line.startsWith(`${kind} `)).map((line) => line.slice(kind.length + 1)))].sort();
   return {
@@ -174,7 +183,7 @@ export function recordOf(job: BuildJob, readLines: readonly string[], eventLines
     bundles: words("bundle"),
     spawns: words("spawn").filter((program) => !program.endsWith(" followed")),
     trees: words("tree").filter((path) => !inOutput(path)),
-    git: words("git").length > 0,
+    git: words("git").some((path) => !(shared && path.startsWith(`.git/${shared.store.name}`))),
     tmp: words("tmp").filter((path) => !inOutput(path)),
     net: words("net"),
   };

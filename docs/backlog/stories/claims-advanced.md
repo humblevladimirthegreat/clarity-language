@@ -25,7 +25,7 @@ A sentence that a rejection row quotes starts from that row. One that is false i
 
 - `npm run grammar-rows -- --claims` lists no rule sentence of these pages without a claim or a `noise` verdict.
 - A `noise` verdict given here says why the sentence states no rule, and none is given because a claim was hard to write.
-- Every claim has been compared with its sentence by a reader that did not write it, and every difference it found is settled.
+- Every claim has been compared with its sentence by a reader that did not write it, in two rounds at most, and every difference it found is settled or logged as a follow-up (`docs/meta/grammar-tables.md`, *Two rounds, then stop*).
 - Every `untestable` reason says what no tool can check, and the solver was asked before a reason says that it can't answer.
 - Every claim that is false is fixed in the wording, with the row messages that say the same, or marked `pending` with its reason.
 - `prose-claims.md#found` lists each false sentence with what was wrong and what happened, and how many sentences got each kind.

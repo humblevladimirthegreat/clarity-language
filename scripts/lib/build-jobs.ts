@@ -6,6 +6,7 @@
  */
 import { invariant } from "../../src/assert.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
+import { CLAIMS_STORE, type SharedStore } from "./shared-store.ts";
 
 /** How the cache treats a job. */
 export type JobCache =
@@ -24,6 +25,11 @@ export type JobCache =
        * every run, since a run the cache answers is recorded like any other.
        */
       caches?: readonly string[];
+      /**
+       * A store of the clone (shared-store.ts) whose records the job keys on such files too, so that a read of one is no
+       * input either. The build names its folder in the variable `env`, since a job that starts git runs on every build.
+       */
+      shared?: { store: SharedStore; env: string };
       /**
        * With `examples`, the job reads each grammar page through `exampleView` (scripts/lib/example-view.ts): its key hashes that view of
        * the pages in place of the pages, so an edit to prose does not run it. With `none` it reads no page, and a run
@@ -147,6 +153,8 @@ export function commandLine(job: BuildJob): string {
 }
 
 const tsx = (script: string, ...args: string[]): Pick<BuildJob, "command" | "args"> => ({ command: "tsx", args: [script, ...args] });
+/** The passes both claims jobs share with the clone's other checkouts, and the variable claims-store.ts reads their folder from. */
+const CLAIMS_SHARED = { store: CLAIMS_STORE, env: "CLAIMS_STORE_DIR" };
 const cached = (entry: string, more: Omit<Extract<JobCache, { entry: string }>, "entry"> = {}): JobCache => ({ entry, ...more });
 
 const TABLE: readonly BuildJob[] = [
@@ -192,12 +200,12 @@ const TABLE: readonly BuildJob[] = [
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
   { label: "unassigned rows", ...tsx("scripts/unassigned-rows.ts", "--check"), cache: cached("scripts/unassigned-rows.ts") },
   // The claims' words (docs/meta/grammar-tables.md#claims): it reads no page, and keeps each claim's last pass itself.
-  { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"], pages: "none" }) },
+  { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"], shared: CLAIMS_SHARED, pages: "none" }) },
   // The claims the solver answers, which take minutes when the solver changed: only a full build and verify --since run it.
   // `test` waits for it, so it tries its claims in parts beside each other, more parts for more claims (SPLIT,
   // scripts/lib/claims-shard.ts, with their times). In a build with nothing cached and another checkout's tests beside it
   // (2026-12-27), three parts ended 6 s after `docs:publish`.
-  { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"], pages: "none" }) },
+  { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"], shared: CLAIMS_SHARED, pages: "none" }) },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), seeds: true, cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
   // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
   // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to

@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
 import { BUILD_JOBS, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
-import { openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
+import { openRecording, planJobs, saveResults, sharedStoreEnv } from "./lib/build-job-cache.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { fullRunRefusal } from "./lib/wave-active.ts";
@@ -206,7 +206,7 @@ async function job(entry) {
   }
   // The test job's shard count follows TEST_SHARDS, so a build may set it.
   const records = recording && plan.keys.has(entry.label);
-  const env = entry.label === "test" ? { ...entry.env, TEST_SHARDS: process.env.TEST_SHARDS ?? "4" } : { ...entry.env, ...(records ? recording.env(entry) : {}) };
+  const env = entry.label === "test" ? { ...entry.env, TEST_SHARDS: process.env.TEST_SHARDS ?? "4" } : { ...entry.env, ...(records ? recording.env(entry) : {}), ...sharedStoreEnv(root, entry) };
   const results = await run(entry.label, commandOf(entry.command), [...entry.args], env, entry.parts);
   if (records) runs.set(entry.label, { passed: results.every((r) => r.code === 0), record: recording.record(entry) });
   return results;
