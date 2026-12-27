@@ -19074,3 +19074,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
   - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
+
+### OPT-259 Nudge a recording of every test to the background
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `4013583e8`, `tips-from_cache-records-fresh.md` #3
+- **Cause:** in `cache-records-fresh` P1 the owner recorded every test in the foreground (call 24, `test-doc-reads -- --write --jobs 5` with a 600 s timeout); at the timeout 270 of 882 tests were done, and it stopped the run and started again in batches (call 35), though the mapping of calls 25 to 39 could have run beside the first one. `--help` gave about 4 minutes at 3 jobs, where the recording took 8 to 27; the nudge of OPT-243 covers only scripts under `tmp/scratch/` (high confidence on the cause, medium on how often it comes up)
+- **Change:** `scripts/hooks/nudge-scratch-wait.mjs` (`recordNudgeDue`: at most once per session, with a marker apart from OPT-243's, for a foreground `npm run test-doc-reads -- --write` with no file and no `--since`, whatever its timeout: start it with `run_in_background` and a `timeout` of 3600000; never for a subagent), `scripts/hooks/nudge-scratch-wait.test.ts`, `scripts/test-doc-reads.ts` (the times in the `--write` help), `scripts/lib/test-doc-reads.json`, `docs/backlog/follow-ups.md` (the item on that help, removed)
+- **Expected:** about 10.9 critical-path minutes per run whose owner records every test
+- **Watch:** phase owners that record every test file: whether they start it with `run_in_background` and a timeout that outlasts it, or move it there after the nudge, and go on with other work
+- **Harm:** a fire on a recording that names its files or has `--since`, or a second recording started beside the one that was nudged
+- **Probe:** `phase-owner: bash /test-doc-reads -- --write(?![^|;&]*(?:\.test\.|--since))/`
+- **Status:** trial
+- **Runs:**
