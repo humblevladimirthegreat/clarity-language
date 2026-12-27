@@ -45,13 +45,14 @@ function saysText(claim: TriedClaim): string {
   if ("works" in claim) return `${capital(words)}${limited(claim)} ${verb} in \`${claim.works}\``;
   if ("refused" in claim) return `The parser refuses \`${claim.refused}\` with ${words}, by \`${claim.by}\``;
   if ("worksIn" in claim) return `What works in \`${claim.worksIn}\` works in \`${claim.soWorksIn}\` too, for ${words}`;
-  if ("given" in claim) return `Whoever says \`${claim.given}\` says that \`${claim.follows}\`, with ${words}`;
+  if ("follows" in claim) return `Whoever says \`${claim.given}\` says that \`${claim.follows}\`, with ${words}`;
+  if ("notFollows" in claim) return `Whoever says \`${claim.given}\` ${claim.answer === "no" ? "rules out that" : "leaves open whether"} \`${claim.notFollows}\`, which does follow from \`${claim.yesFrom}\`, with ${words}`;
   return assertNever(claim);
 }
 
 /** A word of a fill as its frame shows it, with the letter the frame writes before the gap (`xahol` in `x\u2026 zalazun vezuyol.`). */
 function shownWord(claim: TriedClaim, fill: string): string {
-  const gap = framesOf(claim)[0]!.split(/\s+/).find((word) => word.includes("\u2026"))!;
+  const gap = framesOf(claim).flatMap((frame) => frame.split(/\s+/)).find((word) => word.includes("\u2026"))!;
   return `\`${gap.replace("\u2026", fill).replace(/[.?!,]+$/, "")}\``;
 }
 

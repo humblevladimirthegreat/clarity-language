@@ -8,7 +8,7 @@ export const grammar = {
   file: "src/grammar/knowing/may.ts",
   claims: [
     { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, worksIn: "zalazun thomam dahelan ….", soWorksIn: "zalazun dahelan ….", fill: [{ group: "verb" }] },
-    { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, untestable: "That it is reported as happening is what the sentence itself says, and that the longer one does not say so is what does not follow from it." },
+    { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, given: "zalazun thomam dahelan ….", notFollows: "zalazun dahelan ….", answer: "unknown", yesFrom: "zalazun dahelan ….", fill: [{ group: "verb" }] },
   ],
   constructions: [
     // ---- MAY (knowing.md#may, #follow-up-endings-may) ----

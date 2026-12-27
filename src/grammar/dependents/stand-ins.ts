@@ -288,7 +288,8 @@ export const grammar = {
   },
   claims: [
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." }, worksIn: "….", soWorksIn: "zodozel vayebel darl ….", fill: [{ group: "verb" }] },
-    { cite: { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." }, untestable: "That it says nothing about who acts is what does not follow from it, and a claim says only what does." },
+    { cite: { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." }, given: "….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." }, given: "zazozon vayebel darl ….", notFollows: "zazozon vayebel darl zazozon ….", answer: "unknown", yesFrom: "zazozon vayebel darl zazozon ….", fill: [{ group: "verb" }] },
   ],
   summaries: {
     texts: [

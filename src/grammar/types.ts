@@ -1378,6 +1378,8 @@ export type GrammarFile = {
   wordShapes?: ShapeRow[];
   /** What the sentences of this file's pages say, as data the build runs ({@link Claim}). */
   claims?: Claim[];
+  /** The pages (`page.md`) whose rule sentences each have a claim or a `noise` verdict, so that one with neither fails the build (grammar-tables.md#claimed-pages). */
+  claimedPages?: string[];
 };
 
 // ---- claims (grammar-tables.md#claims) ----
@@ -1437,12 +1439,17 @@ type Tried = { fill: Fill[]; leftOut?: RejectionId[]; pending?: string };
  * whole sentence, or several that follow each other. A word the parser refuses breaks the claim, unless the refusal is
  * by a rule `leftOut` lists, or for the first of two frames `firstLeavesOut`. `pending` keeps a claim that is false
  * until the user rules which side changes, with the reason; a pending claim that comes true fails.
+ *
+ * With `notFollows` the claim says that a sentence does not follow from `given`: `answer` is `"unknown"` when `given`
+ * leaves it open and `"no"` when `given` rules it out. `yesFrom` is a text that it does follow from, which shows that
+ * the solver can read the question at all.
  */
 export type Claim = { cite: Cite } & (
   | ({ works: Frame } & Tried)
   | ({ refused: Frame; by: RejectionId } & Tried)
   | ({ worksIn: Frame; soWorksIn: Frame; firstLeavesOut?: RejectionId[] } & Tried)
   | ({ given: Frame; follows: string; unanswered?: Unanswered[] } & Tried)
+  | ({ given: string; notFollows: string; answer: "unknown" | "no"; yesFrom: string; unanswered?: Unanswered[] } & ({ given: Frame } | { notFollows: Frame }) & Tried)
   | { untestable: string }
 );
 

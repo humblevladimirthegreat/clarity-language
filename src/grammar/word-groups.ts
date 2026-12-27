@@ -128,7 +128,7 @@ export const WORD_GROUPS = {
 /** What stands after *any*, *every*, *all*, *each*, *no* or *other* on a page and names no group of words, with that word. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
 export const NO_GROUP = [
   // times, cases, sentences and people
-  "any time", "all times", "every other case", "any sentence", "any other sentence", "other person", "each of them", "each member",
+  "any time", "all times", "every other case", "any sentence", "any other sentence", "other person", "any other particular individual", "each of them", "each member",
   // letters, vowels, endings and digits, whose words the claims name
   "other two vowels", "other three vowels", "other vowel", "any other pair", "other two endings", "other digits", "other role letters",
   // what a sentence lacks

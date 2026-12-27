@@ -19,16 +19,33 @@ const problem = async (claim: SolvedClaim) => runProblem(claim, await solver.run
 
 test("a claim the solver answers holds, or names the words that break it", async () => {
   const cite = { anchor: "clause.md#who-acts-and-the-action", quote: "A." };
-  const claim = (follows: string, rest: Partial<SolvedClaim> = {}): SolvedClaim => ({ cite, given: "zazozon … vowurol.", follows, fill: [{ group: "adjective", as: "adjective", only: [{ said: "A.", roots: ["azozo", "odoze"], endings: ["concrete"], plural: false }] }], ...rest });
+  type Follows = Extract<SolvedClaim, { follows: string }>;
+  const claim = (follows: string, rest: Partial<Follows> = {}): Follows => ({ cite, given: "zazozon … vowurol.", follows, fill: [{ group: "adjective", as: "adjective", only: [{ said: "A.", roots: ["azozo", "odoze"], endings: ["concrete"], plural: false }] }], ...rest });
   assert.equal(await problem(claim("zazozon vowurol.")), undefined);
   assert.equal(await problem(claim("zazozon ….")), undefined);
   assert.match((await problem(claim("zalazun …."))) ?? "", /2 of 2 tried break it: 2 by the solver says unknown, as `zazozon g\S+ vowurol\.`/);
   // A word the solver can't answer is left out with a reason, and one the parser refuses by a rule the claim lists.
   assert.match((await problem(claim("zalazun ….", { unanswered: [{ root: "odoze", why: "no row" }] }))) ?? "", /1 of 1 tried break it/);
   assert.match((await problem(claim("zazozon ….", { unanswered: [{ root: "odoze", why: "no row" }] }))) ?? "", /`unanswered` says "no row", which leaves no word out/);
-  const topics = (rest: Partial<SolvedClaim>) => problem(claim("zazozon d… vayebel.", { given: "x… zazozon dalen vayebel.", fill: [{ group: "contentWord", as: "bare", only: [{ said: "A.", roots: ["odoze", "aho"], endings: ["concrete"], plural: false }] }], ...rest }));
+  const topics = (rest: Partial<Follows>) => problem(claim("zazozon d… vayebel.", { given: "x… zazozon dalen vayebel.", fill: [{ group: "contentWord", as: "bare", only: [{ said: "A.", roots: ["odoze", "aho"], endings: ["concrete"], plural: false }] }], ...rest }));
   assert.match((await topics({})) ?? "", /1 of 2 tried break it: 1 by topicUnbound, as `xahol zazozon dalen vayebel/);
   assert.equal(await topics({ leftOut: ["topicUnbound"] }), undefined);
+});
+
+test("a claim that a sentence does not follow is asked of the solver, with the text that guards it", async () => {
+  const cite = { anchor: "clause.md#who-acts-and-the-action", quote: "A." };
+  type NotFollows = Extract<SolvedClaim, { notFollows: string }>;
+  const sits: NotFollows["fill"] = [{ group: "verb", only: [{ said: "A.", roots: ["ehohe", "owuro"], endings: ["concrete"], plural: false }] }];
+  const claim = (rest: Partial<NotFollows>): SolvedClaim => ({ cite, given: "zazozon valom dorl ….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: sits, ...rest }) as SolvedClaim;
+  assert.equal(await problem(claim({})), undefined);
+  assert.match((await problem(claim({ answer: "no" }))) ?? "", /2 by the solver says unknown, not no/);
+  assert.match((await problem(claim({ given: "zazozon …." }))) ?? "", /2 by the solver says yes, not unknown/);
+  // The question is one the solver can't read, or the text one it reads in part: no answer to it counts.
+  assert.match((await problem(claim({ notFollows: "zazozon … hwadal.", yesFrom: "zazozon … hwadal." }))) ?? "", /2 by the solver says beyond, not unknown/);
+  assert.match((await problem(claim({ given: "yol zazozon …." }))) ?? "", /left out/);
+  assert.match((await problem(claim({ yesFrom: "zalazun …." }))) ?? "", /2 by the solver says unknown where `yesFrom` must give yes, as `zalazun/);
+  // The question is asked in the text's own turn, so its *you* is the text's.
+  assert.equal(await problem(claim({ given: "zuwenx ….", notFollows: "zawan ….", yesFrom: "zawan …." })), undefined);
 });
 
 test("a claim's inputs to the solver follow the dictionary rows of its words", () => {

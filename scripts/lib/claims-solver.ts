@@ -1,10 +1,11 @@
 /**
  * The solver as the claims' answerer (`npm run claims -- --solver`, docs/meta/grammar-tables.md#claims): what `given`
- * says is one turn, and the claim holds when the solver answers *yes* to `follows`.
+ * says is one turn, and the claim holds when the solver answers *yes* to `follows`, or to `notFollows` the `answer` it
+ * names and *yes* after `yesFrom`.
  */
 import { invariant } from "../../src/assert.js";
 import { frameWord, type PoolOptions } from "../../src/grammar/claim-words.js";
-import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome, rootsOf, trySolved, wordsIn, type Outcome, type TriedClaim } from "../../src/grammar/claims.js";
+import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome, rootsOf, trySolved, wordsIn, type Answered, type Outcome, type TriedClaim } from "../../src/grammar/claims.js";
 import { buildLog, readQuestion } from "../../src/interpret/log.js";
 import { follows } from "../../src/interpret/solve-questions.js";
 import type { Answerer } from "./claims-run.ts";
@@ -33,19 +34,19 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
     read.set(text, kept);
     return kept;
   };
-  /** Whether the solver says a sentence follows from a text said in one turn. The sentence is read after the text, so a pointer in it finds its noun there. */
-  const followsFrom = async (given: string, sentence: string): Promise<Outcome> => {
+  /** What the solver says of a sentence after a text said in one turn. The sentence is read after the text, so a pointer in it finds its noun there, and in the same turn, so its *you* and *we* are the text's. */
+  const solve = async (given: string, sentence: string): Promise<Answered> => {
     const refused = [given, `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
-    if (refused) return refused;
+    if (refused && !refused.ok) return refused;
     const log = buildLog([{ speaker: "speaker", at: 0, text: given }], tables);
-    const { verdict } = await follows(log, readQuestion(log, sentence, tables)[0]!, { lexicon: tables, asker: "speaker" });
-    return verdict === "yes" ? { ok: true } : { ok: false, why: `the solver says ${verdict}` };
+    const { verdict, left } = await follows(log, readQuestion(log, sentence, tables, { speaker: "speaker" })[0]!, { lexicon: tables, asker: { turn: 0 } });
+    return { verdict, left: [...new Set(left.map(({ construction }) => construction))] };
   };
   return {
     takes: isSolved,
     run: async (claim) => {
       invariant(isSolved(claim), "the solver was given a claim the parser answers");
-      return trySolved(claim, options, parse, followsFrom);
+      return trySolved(claim, options, parse, solve);
     },
     inputs: (claim) => solvedInputs(claim, options),
     key,

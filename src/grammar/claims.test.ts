@@ -4,7 +4,7 @@ import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
-import { parserOutcome, runProblem, tryClaim, type ClaimRun, type TriedClaim } from "./claims.js";
+import { filled, parserOutcome, runProblem, tryClaim, type Answered, type ClaimRun, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
 
@@ -20,6 +20,8 @@ test("the claim types refuse what no claim can mean", () => {
     { cite: cite("A."), refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyOne"], roles: ["joiner"] }] },
     { cite: cite("A."), given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ roles: ["adjective"] }] },
     { cite: cite("A."), untestable: "The sentence is about what a listener feels." },
+    { cite: cite("A."), given: "zazozon valom dorl ….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },
+    { cite: cite("A."), given: "zeyen vowurol.", notFollows: "… vowurol.", answer: "no", yesFrom: "… vowurol.", fill: [{ group: "name", as: "subject" }] },
   ];
   const bad: Claim[] = [
     // @ts-expect-error a fill is a slot, never a loose string
@@ -38,10 +40,18 @@ test("the claim types refuse what no claim can mean", () => {
     { cite: cite("A."), works: "… vowurol.", fill: [{ group: "verb", as: "subject" }] },
     // @ts-expect-error a limit is a slot
     { cite: cite("A."), works: "… vowurol.", fill: [{ group: "noun", as: "subject", only: [{ said: "on `-n`", endings: ["name"] }] }] },
+    // @ts-expect-error what does not follow says which answer it means
+    { cite: cite("A."), given: "zeyen ….", notFollows: "zazozon ….", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },
+    // @ts-expect-error and has a text it does follow from
+    { cite: cite("A."), given: "zeyen ….", notFollows: "zazozon ….", answer: "unknown", fill: [{ group: "verb" }] },
+    // @ts-expect-error the answer is one of the two that say it does not follow
+    { cite: cite("A."), given: "zeyen ….", notFollows: "zazozon ….", answer: "beyond", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },
+    // @ts-expect-error what is said or what does not follow has a gap
+    { cite: cite("A."), given: "zeyen vowurol.", notFollows: "zazozon vowurol.", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },
     // @ts-expect-error a rule left out is a rejection id
     { cite: cite("A."), works: "… vowurol.", fill: [{ group: "noun", as: "subject" }], leftOut: ["noSuchRule"] },
   ];
-  assert.equal(good.length + bad.length, 13);
+  assert.equal(good.length + bad.length, 19);
 });
 
 /** Nouns on `-l` and `-n`, the sentence quoted for the limit. */
@@ -82,6 +92,44 @@ test("the first of two frames leaves a word out by a rule listed for it alone", 
   assert.match(problem({ leftOut: rules }), /`leftOut` lists/);
   assert.match(problem({ firstLeavesOut: rules.slice(1) }), new RegExp(`by ${rules[0]}, by the first frame`));
   assert.match(problem({ firstLeavesOut: [...rules, "choiceJoinOpens"] }), /`firstLeavesOut` lists choiceJoinOpens/);
+});
+
+test("a claim that a sentence does not follow holds on the one answer it means, with a yes from the text that guards it", () => {
+  type NotFollows = Extract<TriedClaim, { notFollows: string }>;
+  const claim = (rest: Partial<NotFollows> = {}): NotFollows => ({ cite: cite("A."), given: "zazozon … vowurol.", notFollows: "zalazun vowurol.", answer: "unknown", yesFrom: "zalazun … vowurol.", fill: [{ roles: ["adjective"], roots: ["elaze"], endings: ["abstract"], plural: false, notGl: true }], ...rest }) as NotFollows;
+  const [given, guard] = ["zazozon gelazem vowurol.", "zalazun gelazem vowurol."];
+  /** What is wrong with a claim whose solver gives `said` after what is said, and `guarded` after the guard. */
+  const problem = (said: string | Answered, guarded: string | Answered = "yes", rest: Partial<NotFollows> = {}): string | undefined => {
+    const asked: string[] = [];
+    const own = claim(rest);
+    const answered = (answer: string | Answered): Answered => (typeof answer === "string" ? { verdict: answer, left: [] } : answer);
+    const ran = tryClaim(own, options, { ...engine, solve: (text, sentence) => (asked.push(text, sentence), answered(text === given ? said : guarded)) });
+    assert.deepEqual(asked, [given, "zalazun vowurol.", guard, "zalazun vowurol."]);
+    return runProblem(own, ran);
+  };
+  assert.equal(problem("unknown"), undefined);
+  assert.equal(problem("no", "yes", { answer: "no" }), undefined);
+  // Yes, both, the other of the two answers, beyond and a refusal each break it, whichever it means.
+  for (const answer of ["unknown", "no"] as const)
+    for (const said of ["yes", "both", answer === "no" ? "unknown" : "no", "beyond", "refused"])
+      assert.match(problem(said, "yes", { answer }) ?? "", new RegExp(`1 of 1 tried break it: 1 by the solver says ${said}, not ${answer}, as \`${given}\``));
+  // So does anything but a yes from the guard, which is then the text shown.
+  for (const guarded of ["no", "both", "unknown", "beyond", "refused"]) assert.match(problem("unknown", guarded) ?? "", new RegExp(`the solver says ${guarded} where \`yesFrom\` must give yes, as \`${guard}\``));
+  // An unknown from only part of what was said shows nothing, and neither does a text that is no sentence.
+  assert.match(problem({ verdict: "unknown", left: ["token.force"] }) ?? "", /says unknown, and left out token\.force/);
+  assert.match(problem({ ok: false, why: "finalPeriod" }) ?? "", /1 by finalPeriod/);
+  assert.match(problem("unknown", { ok: false, why: "finalPeriod" }) ?? "", /finalPeriod where `yesFrom` must give yes/);
+  // A reason leaves out a word the solver can't answer, and never one it answers against the sentence.
+  const excused: Partial<NotFollows> = { unanswered: [{ root: "elaze", why: "no row" }] };
+  assert.match(problem("beyond", "yes", excused) ?? "", /finds no word to try/);
+  assert.match(problem("unknown", "beyond", excused) ?? "", /finds no word to try/);
+  for (const said of ["yes", "both", "no"]) assert.match(problem(said, "yes", excused) ?? "", /`unanswered` says "no row", which leaves no word out/);
+});
+
+test("a claim's texts are each parsed, the guard too, and a gap that stands twice takes one word", () => {
+  const claim: TriedClaim = { cite: cite("A."), given: "zazozon … vowurol.", notFollows: "zazozon vowurol.", answer: "unknown", yesFrom: "zazozon vowurol … zalen.", fill: [{ group: "adverb", only: [{ roots: ["aduro"], endings: ["abstract"], plural: false }] }] };
+  assert.match(runProblem(claim, run(claim))!, /as `zazozon vowurol hadurom zalen\. zazozon vowurol\.`/);
+  assert.equal(filled("zazozon …. zalazun ….", "vowurol"), "zazozon vowurol. zalazun vowurol.");
 });
 
 test("a claim fails when its fill finds no word to try", () => {
