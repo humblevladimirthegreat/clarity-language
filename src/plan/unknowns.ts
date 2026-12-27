@@ -9,7 +9,7 @@ import { VOWEL } from "../grammar/jobs.generated.js";
 import { needsOf, played } from "./look-ahead.js";
 import { isMet, opposed, wantedKey, type Ground, type Wanted } from "./relevance.js";
 import { MOST_CALLS, search, type Searched, type SearchAsking, type Unmet } from "./search.js";
-import { clausesOf, revise, stateKey, truthOf, waysIn, type Clause, type Fact, type TrialCopy } from "./trial-copy.js";
+import { clausesOf, learned, stateKey, truthOf, waysIn, type Clause, type Fact, type TrialCopy } from "./trial-copy.js";
 
 /** Steps to try, and those to take instead when the application refuses one of them: their first may be refused, the rest can't be. */
 export type Tried = { steps: readonly Ground[]; backup: readonly Ground[] };
@@ -62,7 +62,7 @@ export const callsOf = (parts: readonly Part[]): number => parts.reduce((n, p) =
 
 /** The copy where something unknown is as it is given; undefined where the rules leave no such world. */
 function worldOf(copy: TrialCopy, news: readonly Fact[], { rules }: Pick<SearchAsking, "rules">): TrialCopy | undefined {
-  const { copy: world, clashes } = revise(copy, news, rules);
+  const { copy: world, clashes } = learned(copy, news, rules);
   return clashes.length || news.some((f) => truthOf(world, f.says, f.of) !== f.so) ? undefined : world;
 }
 

@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { warmSolver } from "../interpret/solve-warm.js";
-import { bell, ben, BIG, door, fact, findForked, HANDS, HERE, HOLDS, IF, KNOWS, me, namesOf, ONE_HOLDER, ONLY, OPEN, open, partText, PERSON, RED, table, wanted } from "./test-tools.js";
+import { bell, ben, BIG, door, fact, findForked, HANDS, HERE, HOLDS, IF, KNOWS, me, namesOf, ONE_HOLDER, ONLY, OPEN, open, partText, PERSON, RED, table, told, wanted } from "./test-tools.js";
+import { emptyCopy, learned, revise, truthOf } from "./trial-copy.js";
 import type { Found } from "./unknowns.js";
 
 before(warmSolver);
@@ -28,6 +29,10 @@ const OPENS = ["open.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open", `
 const PAINTS = ["paint.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-burn", `paint.needs-open: z-tag.A | d-tag.O | v-burn | ${ONLY} | z-←tag.O | g-openness`, `paint.gives: ${RED} | ${IF} | z-tag.A | d-←tag.O | v-burn`];
 /** A comes to know of O from E, who has to know of it. */
 const SAYS = ["say.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-tell | b-tag.E", `say.needs: z-tag.A | d-tag.O | v-tell | b-tag.E | ${ONLY} | z-←tag.E | d-←tag.O | v-knowledge`, `say.gives: z-tag.A | d-tag.O | v-knowledge | ${IF} | z-←tag.A | d-←tag.O | v-tell | b-tag.E`];
+/** A picks up only what nobody holds. */
+const FREE = ["carry.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-carry", `carry.needs-free: z-tag.A | d-tag.O | v-carry | ${ONLY} | d-←tag.O | [v-hold | v-not]`, `carry.gives: z-tag.A | d-tag.O | v-hold | ${IF} | z-←tag.A | d-←tag.O | v-carry`];
+const HELD = "d-tag.O | v-hold";
+const SOMEBODY = `held.rule-someone: ${HELD} | ${IF} | z-tag.A | d-←tag.O | v-hold`;
 const maybeBig = [...HERE, BELL, open(BIG, bell)];
 const mine = [wanted(HOLDS, [me, bell])];
 const bens = [wanted(HOLDS, [ben, bell])];
@@ -93,6 +98,22 @@ describe("a plan where something isn't known", () => {
     assert.ok(found.kind === "untold");
     // A look comes before a question.
     assert.deepEqual(forkedOf(await findForked(SAYS, [...HERE, BELL, open(KNOWS, ben, bell)], mineToKnow, { tells: { [KNOWS]: "now" } })), [["knows ben bell: say(me, bell, ben)"], "looks", false]);
+  });
+
+  it("takes back a doubt that a rule spread once its cause is known, and none that the facts have on their own", async () => {
+    const facts = [...HERE, BELL, open(HOLDS, ben, bell)];
+    const tools = [...FREE, ONE_HOLDER, SOMEBODY];
+    assert.deepEqual(forkedOf(await findForked(tools, facts, mine, { tells: { [HOLDS]: "now" } })), [["not holds ben bell: carry(me, bell)"], "looks", false]);
+    assert.equal((await findForked(tools, [...facts, open(HELD, bell)], mine, { tells: { [HOLDS]: "now" } })).kind, "untold");
+  });
+
+  it("leaves a doubt open for good once its cause has changed", () => {
+    const { rules } = told([...HANDS, ONE_HOLDER]);
+    const [bens, no] = [open(HOLDS, ben, bell), { ...fact(HOLDS, ben, bell), so: "no" as const }];
+    const { says } = bens;
+    const unsure = revise(revise(emptyCopy(true), [fact(HOLDS, me, bell)], rules).copy, [bens], rules).copy;
+    const mine = [unsure, learned(unsure, [no], rules).copy, learned(unsure, [fact(HOLDS, ben, bell)], rules).copy, revise(unsure, [no], rules).copy].map((copy) => truthOf(copy, says, [me, bell]));
+    assert.deepEqual(mine, ["unknown", "yes", "no", "unknown"]);
   });
 
   it("tells what isn't known from a goal that takes too many calls, or that nothing brings about", async () => {

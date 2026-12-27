@@ -19,15 +19,20 @@ export type Truth = "yes" | "no" | "unknown";
 /** That something is so of these things, isn't, or can't be told. */
 export type Fact = { says: Saying; of: readonly Value[]; so: Truth };
 
+/** A fact that a rule left open, as it was before, and by their ids the facts that the rule's cause rests on. */
+export type Doubt = { was: Fact; from: ReadonlySet<string> };
+
 export type TrialCopy = {
   /** What the copy does not hold is not so, since whoever gave the facts gave all of them; otherwise it can't be told. */
   closed: boolean;
   things: ReadonlyMap<string, Value>;
   /** By what is said, then by the things' keys. */
   facts: ReadonlyMap<string, ReadonlyMap<string, Fact>>;
+  /** What can't be told only since a cause can't be, by the fact's id: {@link learned} settles it once the cause is known. */
+  doubts: ReadonlyMap<string, Doubt>;
 };
 
-export const emptyCopy = (closed = false): TrialCopy => ({ closed, things: new Map(), facts: new Map() });
+export const emptyCopy = (closed = false): TrialCopy => ({ closed, things: new Map(), facts: new Map(), doubts: new Map() });
 
 /** What a term of a description stands for: a tag, or any one thing of a kind (*a door*), named by the kind's {@link Saying.key}. */
 export type Slot = { tag: ActionTag } | { kind: string };
@@ -241,7 +246,15 @@ const TURNS = 20;
  * until something ends it. Where a cause can't be told, what the rule would end can't be told from then on. A thing first
  * named in the news exists, unless the news says that it doesn't.
  */
-export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Revised {
+export const revise = (copy: TrialCopy, news: readonly Fact[], rules: Rules): Revised => revised(copy, news, rules, false);
+
+/**
+ * The copy once it is known how it is with something that could not be told. Nothing has changed, so what a rule left open
+ * only since that could not be told is as it was before, or as the rules have it now.
+ */
+export const learned = (copy: TrialCopy, news: readonly Fact[], rules: Rules): Revised => revised(copy, news, rules, true);
+
+function revised(copy: TrialCopy, news: readonly Fact[], rules: Rules, learning: boolean): Revised {
   const things = new Map(copy.things);
   const facts = new Map<string, ReadonlyMap<string, Fact>>(copy.facts);
   const now: Facts = { closed: copy.closed, things, facts };
@@ -249,11 +262,21 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
   /** What rests on each fact, by its id, or by a kind's key when it rests on which things are of that kind. */
   const restsOn = new Map<string, Set<string>>();
   const turns = new Map<string, number>();
+  const doubts = new Map(copy.doubts);
   const clashes: Clash[] = [];
   const work: Map<string, Tagged<Value>>[] = rules.list.map(() => new Map());
   const put = (rule: number, tags: Tagged<Value> | undefined): void => void (tags && work[rule]!.set(JSON.stringify(Object.entries(tags).map(([tag, v]) => [tag, valueKey(v)])), tags));
 
   const written = new Map<string, Map<string, Fact>>();
+  /** What is left of the doubts that rest on a fact once it is written: a change leaves an old one open for good, and what is learned takes it back. */
+  const settleDoubts = ({ so }: Fact, changed: readonly string[]): void => {
+    if (learning && so === "unknown") return;
+    for (const [id, { was, from }] of learning ? [...doubts] : copy.doubts) {
+      if (!changed.some((key) => from.has(key)) || !doubts.delete(id) || !learning) continue;
+      write(was);
+      again(was);
+    }
+  };
   let untold = [...facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"));
   const write = (fact: Fact): void => {
     const { key } = fact.says;
@@ -262,9 +285,15 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
     written.set(key, own);
     facts.set(key, own.set(keyOf(fact.of), fact));
     untold ||= fact.so === "unknown";
+    doubts.delete(id);
     turns.set(id, (turns.get(id) ?? 0) + 1);
     for (const { rule, clause } of rules.causes.get(key) ?? []) put(rule, clause ? match(clause, fact.of, {}) : {});
     for (const one of [...(restsOn.get(id) ?? []), ...(restsOn.get(key) ?? [])]) withdraw(one, [id, key]);
+    settleDoubts(fact, [id, key]);
+  };
+  /** Work each rule again that says how it is with a fact. */
+  const again = ({ says, of }: Fact): void => {
+    for (const rule of rules.results.get(says.key) ?? []) put(rule, match(rules.list[rule]!.result, of, {}));
   };
   const restsUpon = (id: string, on: string, seen = new Set<string>()): boolean => id === on || (!seen.has(id) && !!seen.add(id) && !!settled.get(id)?.from.some((key) => restsUpon(key, on, seen)));
   /** Take back what a rule made in this change from a cause that this same change ended, unless that is what ended the cause: a holder who is gone holds it no more. */
@@ -274,7 +303,7 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
     settled.delete(id);
     const { fact, was } = made;
     if (was !== fact.so) write({ ...fact, so: was });
-    for (const rule of rules.results.get(fact.says.key) ?? []) put(rule, match(rules.list[rule]!.result, fact.of, {}));
+    again(fact);
   };
   const settle = (fact: Fact, from: readonly string[]): void => {
     const id = idOf(fact.says, fact.of);
@@ -317,9 +346,14 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
     }
     return false;
   };
-  const weaken = (fact: Fact): void => {
+  const weaken = (fact: Fact, grounds: () => readonly string[]): void => {
+    const id = idOf(fact.says, fact.of);
     const so = truthOf(now, fact.says, fact.of);
-    if (so !== fact.so && so !== "unknown" && !settled.has(idOf(fact.says, fact.of)) && !isMade(fact, so)) write({ ...fact, so: "unknown" });
+    const had = doubts.get(id);
+    if (had && had.was.so !== fact.so) doubts.set(id, { ...had, from: new Set([...had.from, ...grounds()]) });
+    if (so === fact.so || so === "unknown" || settled.has(id) || isMade(fact, so)) return;
+    write({ ...fact, so: "unknown" });
+    doubts.set(id, { was: { ...fact, so }, from: new Set(grounds()) });
   };
 
   const fire = (rule: Rule, tags: Tagged<Value>): void => {
@@ -341,7 +375,7 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
         }
     if (now.closed && !untold) return;
     for (const start of unsaid(now) === opposite(said) ? [tags] : against())
-      for (const way of [...waysIn(now, when, start, true)]) if (way.so === "unknown") made(way.tags).forEach(weaken);
+      for (const way of [...waysIn(now, when, start, true)]) if (way.so === "unknown") for (const fact of made(way.tags)) weaken(fact, () => groundsFor(rule, way.tags));
   };
 
   const told = new Map(news.filter((f) => f.so !== "unknown").map((f) => [idOf(f.says, f.of), f]));
@@ -360,7 +394,13 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
   for (const fact of told.values()) settle(fact, []);
   // News is news even when the copy had it: what follows from it may be missing there.
   for (const { says, of } of told.values()) for (const { rule, clause } of rules.causes.get(says.key) ?? []) put(rule, clause ? match(clause, of, {}) : {});
-  for (const f of news) if (f.so === "unknown" && !settled.has(idOf(f.says, f.of)) && truthOf(now, f.says, f.of) !== "unknown") write(f);
+  for (const f of news) {
+    const id = idOf(f.says, f.of);
+    if (f.so !== "unknown" || settled.has(id)) continue;
+    // Nothing settles what the news itself leaves open.
+    doubts.delete(id);
+    if (truthOf(now, f.says, f.of) !== "unknown") write(f);
+  }
 
   for (let rule = 0; rule >= 0 && !clashes.length; rule = work.findIndex((w) => w.size)) {
     const next = work[rule]?.entries().next().value;
@@ -373,7 +413,7 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
     const maker = makersOf(fact, opposite(fact.so)).next().value;
     if (maker) clashes.push({ fact, rule: maker.rule.entry, news: newsBehind([id, ...groundsFor(maker.rule, maker.tags)]) });
   }
-  return { copy: { closed: copy.closed, things, facts }, clashes };
+  return { copy: { closed: copy.closed, things, facts, doubts }, clashes };
 }
 
 /** A state by what it holds otherwise than the first copy. */

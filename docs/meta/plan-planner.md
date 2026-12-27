@@ -71,7 +71,7 @@ A **step** (`Step`) is an act's description and what stands for each of its tags
 
 - **In the rules' order, from what is new.** After each change it starts again from the first rule. So the order counts: where things are comes before who sees them.
 - **What a rule made stays when its cause ends,** as what an act made does, until a rule or an act says it is over. So the rules have to say both ways (*if A holds O*, *if A does not hold O*). Only within one change is a result taken back when its cause goes, unless the result is what ended it.
-- **A doubt spreads.** When a cause can't be told, what the rule would end can't be told from then on. Something known for certain is never weakened by a doubt. Two facts that only make each other so (*in the hall*, *at the hall*) don't make each other certain.
+- **A doubt spreads.** When a cause can't be told, what the rule would end can't be told from then on. Something known for certain is never weakened by a doubt. Two facts that only make each other so (*in the hall*, *at the hall*) don't make each other certain. The copy keeps what each doubt rests on (`doubts`), and `learned` takes the doubt back once that is known. When an act changes it instead, the doubt stays: *I had the bell unless the guard did* isn't settled by the guard letting go of it.
 - **A clash** is a rule that denies what is news. The step can't be played, and `clashes` names the fact, the rule and the news on both sides.
 
 ### Facts
@@ -169,7 +169,7 @@ Where none can be, the answer stays `untold` and names what isn't known. It is n
 
 - **A plan that reaches the goal either way comes before one that may not.** A look may show that there is no way. Then no step that rests on it is taken, and `full` is false.
 - **Every plan is played in every world** that its unknown facts leave open (`endsOf`), by the rules of [looking ahead](#looking-ahead). In each one, every step's needs are known to hold at its turn, unless the step is on trial. A condition is known at its turn, and only one of two opposite ways is taken. A world that the rules deny is left out.
-- **A doubt that a rule spread stays one.** *Somebody holds the bell* can't be told while the guard may hold it, and still can't once it is known that the guard doesn't. A plan that needs nobody to hold it is then not found.
+- **A doubt that a rule spread goes with its cause.** *Somebody holds the bell* can't be told while the guard may hold it. In the world where he doesn't, nobody does. When it is said of its own that somebody may hold it, that stays open.
 - **A query that was asked and could not tell** is asked `later`, after at least one step. It may tell more from another room.
 - **What a tool does may turn on something unknown too.** Then no way is known to reach the goal at all, and the same is tried with each case of a result or a rule that can't be told.
 - **A plan holds only what one sentence each can say** (`isSayable`). Several conditions go with one step, so each step of such a way asks them again. A backup under a condition is one step.

@@ -13486,7 +13486,7 @@
     "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/unknowns.test.ts": {
-    "hash": "e84dd5a77bad",
+    "hash": "f520f2a5faea",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
