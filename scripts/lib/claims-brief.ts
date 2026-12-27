@@ -2,7 +2,7 @@
 // what a reader who sees nothing else needs to compare claims with their sentences, and word groups with the phrases
 // the pages call them by. sentences.md holds the claims in plain English, groups.md each group's words, the words of the
 // same set it leaves out and what its phrases mean, and key.md the notation and the answers.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { defaultFormInventory, formOfJob, membersByJob } from "../../src/forms/inventory.js";
@@ -285,10 +285,23 @@ function keyFile(): BriefFile {
   return { name: "key.md", text: `${text}\n`, holds: "the notation and the answers" };
 }
 
-/** The three files for what is to be compared; `pages` are searched for the sections that define the groups' phrases. */
+/** The file of a brief that `--confirm-claims --brief` reads: what each sentence and group was when the brief was written. The reader does not need it. */
+export const COMPARED_FILE = "compared.json";
+/** A sentence or group a brief lists, by the hash its stamp would have. */
+export type Briefed = Pick<Compared, "of" | "hash" | "says">;
+
+/** What the brief in `dir` lists; throws when it holds no list. */
+export function readBriefed(dir: string): Briefed[] {
+  const read: unknown = JSON.parse(readFileSync(join(dir, COMPARED_FILE), "utf8"));
+  invariant(Array.isArray(read) && read.every((item) => [item?.of, item?.hash, item?.says].every((field) => typeof field === "string")), `${join(dir, COMPARED_FILE)} is no list of a brief`);
+  return read as Briefed[];
+}
+
+/** The files for what is to be compared; `pages` are searched for the sections that define the groups' phrases. */
 export function briefFiles(compared: readonly Compared[], read: (claim: FiledClaim) => string, options: PoolOptions, pages: readonly BriefPage[]): BriefFile[] {
   const isGroup = ({ of }: Compared): boolean => of.startsWith(GROUP);
-  return [sentencesFile(compared.filter((c) => !isGroup(c)), read), groupsFile(compared.filter(isGroup).map(({ of }) => of.slice(GROUP.length)), options, pages), keyFile()];
+  const listed: BriefFile = { name: COMPARED_FILE, text: `${JSON.stringify(compared.map(({ of, hash, says }): Briefed => ({ of, hash, says })), null, 1)}\n`, holds: "for --confirm-claims --brief, not for the reader" };
+  return [sentencesFile(compared.filter((c) => !isGroup(c)), read), groupsFile(compared.filter(isGroup).map(({ of }) => of.slice(GROUP.length)), options, pages), keyFile(), listed];
 }
 
 /** Writes the files into `dir`, made when it is missing; a line for each. */

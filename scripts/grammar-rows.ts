@@ -25,7 +25,7 @@ import { headingSummaries } from "../src/lint/agent-summaries.js";
 import { comparedNow, toCompare, unknownTargets } from "../src/grammar/claim-stamps.js";
 import { namedRoots } from "../src/grammar/claim-words.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
-import { briefFiles, writeBrief } from "./lib/claims-brief.ts";
+import { briefFiles, COMPARED_FILE, readBriefed, writeBrief, type Briefed } from "./lib/claims-brief.ts";
 import { claimFindings, confirmClaims, lacksClaim, needsClaim, readingsWith, readStamps, sentenceLines, sentencesOf, stampLines } from "./lib/grammar-rows-claims.ts";
 import { lineFindings, truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
@@ -150,7 +150,8 @@ const cli = defineCli({
       help:
         "with --claims: in place of the list, write into DIR the files of a reader who compares the claims with the pages and\n" +
         "sees nothing else (docs/meta/grammar-tables.md#claims-stamps): sentences.md, groups.md and key.md. They hold every\n" +
-        "sentence and word group whose stamp is missing or old; the names after --claims, here PAGE#ID or group:ID, narrow them",
+        "sentence and word group whose stamp is missing or old; the names after --claims, here PAGE#ID or group:ID, narrow them.\n" +
+        "With --confirm-claims, which then takes no names: the brief whose sentences and groups to stamp",
     },
     unclaimed: {
       type: "boolean",
@@ -163,7 +164,9 @@ const cli = defineCli({
       help:
         "confirm a claimed sentence or a word group once a reader that did not write its claims has compared them: prints\n" +
         "each new or changed one of the page, section or group named, its claims in plain English, and stamps it in\n" +
-        "data/claim-stamps.csv; written by `agent` in a Claude Code session, else `user`",
+        "data/claim-stamps.csv; written by `agent` in a Claude Code session, else `user`. With --brief DIR, stamps every\n" +
+        "sentence and group the brief in DIR lists, once its reader's differences are settled, and names, without stamping it,\n" +
+        "each one whose sentence or claims have changed since",
     },
     "form-triggers": {
       type: "string",
@@ -336,7 +339,6 @@ export function parseArgs(argv: string[]): Args {
   const args: Args = {};
   for (const name of ["check", "lint", "prose", "render", "confirm", "claims"] as const) if (flags[name]) args[name] = flags[name];
   if (flags.brief !== undefined) args.brief = flags.brief;
-  if (args.brief !== undefined && !args.claims) throw new ArgError("--brief goes with --claims");
   if (flags.unclaimed) args.unclaimed = true;
   if (args.unclaimed && (!args.claims || args.brief !== undefined)) throw new ArgError("--unclaimed goes with --claims, and not with --brief");
   if (flags.summaries) args.summaries = flags.summaries;
@@ -355,6 +357,8 @@ export function parseArgs(argv: string[]): Args {
   if (args.from && !args.adoptExamples && !args.addVerdicts) throw new ArgError("--from goes with --adopt-examples or --add-verdicts");
   if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
   if (flags["confirm-claims"]) args.confirmClaims = flags["confirm-claims"];
+  if (args.brief !== undefined && !args.claims === !args.confirmClaims) throw new ArgError("--brief goes with --claims or with --confirm-claims");
+  if (args.brief !== undefined && args.confirmClaims?.length) throw new ArgError("--confirm-claims takes names or --brief, not both");
   if (flags["bare-confirms"]) args.bareConfirms = true;
   if (flags.impact) args.impact = flags.impact;
   if (flags.trait !== undefined) args.trait = flags.trait;
@@ -607,6 +611,12 @@ function runClaimsBrief(dir: string, targets: string[]): void {
   const pages = stagePages().map(({ page }) => ({ page, markdown: readFileSync(grammarPath(page)!, "utf8") }));
   const files = briefFiles(toCompare(now, stamps, targets), readingsWith(GRAMMAR_FILES, tables), { tables, roots: namedRoots(GRAMMAR_FILES) }, pages);
   for (const line of writeBrief(dir, files)) console.log(line);
+}
+
+/** `--confirm-claims --brief`: what the brief in `dir` lists, refused when `dir` holds no brief, or one from before it kept the list. */
+function briefedIn(dir: string): Briefed[] {
+  if (!existsSync(join(dir, COMPARED_FILE))) throw new ArgError(`--brief: ${dir} has no ${COMPARED_FILE}, which --claims --brief writes`);
+  return readBriefed(dir);
 }
 
 /** `--claims`: each sentence that a claim is for, on the pages named (or every stage page), with its claims; with `unclaimed`, only the rule sentences that need one, trying none. A report. */
@@ -1234,7 +1244,7 @@ function runArgs(args: Args): void {
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.teaching) ok = runTeaching(args.teaching) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;
-  if (args.confirmClaims) confirmClaims(claimsOf(GRAMMAR_SOURCES), args.confirmClaims, stampWriter(process.env), new Date().toISOString().slice(0, 10), readingsWith(GRAMMAR_FILES, loadDefaultTables()));
+  if (args.confirmClaims) confirmClaims(claimsOf(GRAMMAR_SOURCES), args.brief === undefined ? args.confirmClaims : { briefed: briefedIn(args.brief) }, stampWriter(process.env), new Date().toISOString().slice(0, 10), readingsWith(GRAMMAR_FILES, loadDefaultTables()));
   if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching, args.unmet) && ok;

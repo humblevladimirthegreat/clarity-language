@@ -1,5 +1,8 @@
 /** The files a reader compares claims from (scripts/lib/claims-brief.ts; docs/meta/grammar-tables.md#claims-stamps). */
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { comparedNow, confirmed, toCompare, type ClaimStamp } from "../../src/grammar/claim-stamps.js";
@@ -9,7 +12,8 @@ import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import type { Claim, NumberBody, Slot, WordGroup } from "../../src/grammar/types.js";
 import { WORD_GROUPS } from "../../src/grammar/word-groups.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { BODY_KEY, briefFiles, groupWords, SLOT_KEY } from "./claims-brief.ts";
+import { BODY_KEY, briefFiles, groupWords, readBriefed, SLOT_KEY, writeBrief } from "./claims-brief.ts";
+import { confirmedAsBriefed } from "./grammar-rows-claims.ts";
 
 const options = { tables: loadDefaultTables(), roots: namedRoots(GRAMMAR_FILES) };
 
@@ -39,6 +43,22 @@ test("the files hold every sentence and group that is not confirmed and no other
   assert.deepEqual(some("fixture.md#one"), [[], []]);
   // With no stamp at all, every one is there.
   assert.equal(toCompare(NOW, [], []).length, Object.keys(WORD_GROUPS).length + CLAIMS.length);
+});
+
+test("a brief's own sentences and groups are stamped, and one changed since, or left out of the brief, is not", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "claims-brief-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const stamps = stampsBut("fixture.md#one", "fixture.md#two", "group:timeHinge", "group:polarWord");
+  // The brief leaves out group:polarWord; afterwards one claim of #two changes and #two gets a third sentence.
+  const compared = toCompare(NOW, stamps, ["fixture.md", "group:timeHinge"]);
+  writeBrief(dir, briefFiles(compared, () => "READING", options, PAGES));
+  const [one, two, changed] = CLAIMS as [FiledClaim, FiledClaim, FiledClaim];
+  const later = comparedNow([one, two, { ...changed, claim: { ...changed.claim, untestable: "another reason" } as Claim }, filed("fixture.md#two", "Some hook is new.")]);
+  const result = confirmedAsBriefed(later, stamps, readBriefed(dir), "agent", "2026-12-28");
+  assert.deepEqual(result.confirmed.map(({ says }) => says).sort(), [one.claim.cite.quote, two.claim.cite.quote, WORD_GROUPS.timeHinge.phrases.join(", ").slice(0, 60)].sort());
+  assert.deepEqual(result.changed.map(({ of, says }) => [of, says]), [["fixture.md#two", "No hook is long."]]);
+  assert.deepEqual(toCompare(later, result.stamps, []).map(({ says }) => says).slice(1), ["No hook is long.", "Some hook is new."]);
+  assert.equal(result.stamps.length, stamps.length + 3);
 });
 
 test("a group has the summary of each section whose heading holds its phrase, and a phrase with none is listed", () => {

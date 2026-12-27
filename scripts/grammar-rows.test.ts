@@ -147,8 +147,17 @@ describe("grammar-rows --claims --brief", () => {
   });
 
   it("is refused without --claims, and for a target nothing is of", () => {
-    assert.throws(() => parseArgs(["--brief", "out"]), new ArgError("--brief goes with --claims"));
+    assert.throws(() => parseArgs(["--brief", "out"]), new ArgError("--brief goes with --claims or with --confirm-claims"));
     assert.throws(() => run(["--claims", "--brief", "out", "group:noun", "group:none", "topic.md#none"]), new ArgError("--brief: no claimed sentence and no word group is of group:none, topic.md#none; name PAGE#ID or group:ID"));
+  });
+});
+
+describe("grammar-rows --confirm-claims --brief", () => {
+  it("takes a brief in place of names, and refuses a folder that holds none", () => {
+    assert.deepEqual(parseArgs(["--confirm-claims", "--brief", "out"]), { confirmClaims: [], brief: "out" });
+    assert.throws(() => parseArgs(["--confirm-claims", "topic.md", "--brief", "out"]), new ArgError("--confirm-claims takes names or --brief, not both"));
+    assert.throws(() => parseArgs(["--claims", "--confirm-claims", "--brief", "out"]), new ArgError("--brief goes with --claims or with --confirm-claims"));
+    assert.throws(() => run(["--confirm-claims", "--brief", "no-such-brief"]), /--brief: no-such-brief has no compared\.json/);
   });
 });
 

@@ -15,6 +15,7 @@ import { claimSentences, quoteProblem, quotes, type PageSentence } from "../../s
 import { proseVerdicts, rowCites, type RowCite } from "../../src/lint/grammar-absolutes.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
+import type { Briefed } from "./claims-brief.ts";
 
 /** Where the stamps are kept. */
 export const STAMPS_FILE = "data/claim-stamps.csv";
@@ -111,11 +112,26 @@ export function stampLines(claims: readonly FiledClaim[]): string[] {
   return [...unconfirmed.map(({ of, says }) => `${of}: "${says}…" is not compared as it stands`), ...stale.map(({ of, says }) => `${of}: the stamp of "${says}…" is of what is no longer there`)];
 }
 
-/** `--confirm-claims`: prints what is new or changed of the pages, sections or groups named, each claim in plain English, and stamps it. */
-export function confirmClaims(claims: readonly FiledClaim[], targets: readonly string[], by: StampBy, date: string, read: (claim: FiledClaim) => string): void {
-  const { stamps, confirmed: fresh } = confirmed(comparedNow(claims), readStamps(), targets, by, date);
+/**
+ * The stamps once what a brief lists is confirmed, as `confirmed` gives them for targets: `changed` is what stands no
+ * longer as the brief had it, which gets no stamp, and neither does a sentence of the same section the brief left out.
+ */
+export function confirmedAsBriefed(now: readonly Compared[], stamps: readonly ClaimStamp[], briefed: readonly Briefed[], by: StampBy, date: string): { stamps: ClaimStamp[]; confirmed: Compared[]; changed: Briefed[] } {
+  const key = ({ of, hash }: { of: string; hash: string }): string => `${of} ${hash}`;
+  const live = new Set(now.map(key));
+  const listed = new Set(briefed.map(key));
+  const all = confirmed(now, stamps, briefed.filter((item) => live.has(key(item))).map(({ of }) => of), by, date);
+  const unread = new Set(all.confirmed.map(key)).difference(listed);
+  return { stamps: all.stamps.filter((s) => !unread.has(key(s))), confirmed: all.confirmed.filter((c) => listed.has(key(c))), changed: briefed.filter((item) => !live.has(key(item))) };
+}
+
+/** `--confirm-claims`: prints what is new or changed of the pages, sections or groups named, or of what a brief lists, each claim in plain English, and stamps it. */
+export function confirmClaims(claims: readonly FiledClaim[], targets: readonly string[] | { briefed: readonly Briefed[] }, by: StampBy, date: string, read: (claim: FiledClaim) => string): void {
+  const now = comparedNow(claims);
+  const { stamps, confirmed: fresh, changed } = "briefed" in targets ? confirmedAsBriefed(now, readStamps(), targets.briefed, by, date) : { ...confirmed(now, readStamps(), targets, by, date), changed: [] };
   const shown = ({ of, says, claims: own }: Compared): string => [`${of}: ${own.length ? own[0]!.claim.cite.quote : says}`, ...own.map((filed) => `    - ${read(filed)}`)].join("\n");
   for (const compared of fresh) console.log(shown(compared));
   writeFileSync(join(REPO_ROOT, STAMPS_FILE), stampsText(stamps));
-  console.log(`grammar-rows --confirm-claims: ${fresh.length} sentence(s) or group(s) stamped by ${by}`);
+  for (const { of, says } of changed) console.log(`not stamped, changed since the brief: ${of}: "${says}…"`);
+  console.log(`grammar-rows --confirm-claims: ${fresh.length} sentence(s) or group(s) stamped by ${by}${changed.length ? `, ${changed.length} changed since the brief and not stamped` : ""}`);
 }
