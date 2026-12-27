@@ -7,7 +7,8 @@ import { GRAMMAR_FILES } from "../../src/grammar/index.js";
 import { warmSolver } from "../../src/interpret/solve-warm.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { bySolver, solvedInputs } from "./claims-solver.ts";
+import { parseWithTables } from "../../src/parse/parse-core.js";
+import { bySolver, lastParses, solvedInputs } from "./claims-solver.ts";
 
 before(warmSolver);
 
@@ -46,6 +47,21 @@ test("a claim that a sentence does not follow is asked of the solver, with the t
   assert.match((await problem(claim({ yesFrom: "zalazun …." }))) ?? "", /2 by the solver says unknown where `yesFrom` must give yes, as `zalazun/);
   // The question is asked in the text's own turn, so its *you* is the text's.
   assert.equal(await problem(claim({ given: "zuwenx ….", notFollows: "zawan ….", yesFrom: "zawan …." })), undefined);
+});
+
+test("the last parses are kept, a refusal too, and any other parse is made fresh", () => {
+  const parse = lastParses(tables);
+  const text = "zazozon vowurol.";
+  const first = parse(text, tables);
+  assert.deepEqual(first, parseWithTables(text, tables));
+  assert.equal(parse(text, tables), first);
+  const refusal = () => { try { parse("zazozon zazozon.", tables); } catch (error) { return error; } return undefined; };
+  assert.ok(refusal() instanceof Error);
+  assert.equal(refusal(), refusal());
+  assert.deepEqual(parse(text, tables, { speakers: ["A"] }), parseWithTables(text, tables, { speakers: ["A"] }));
+  assert.notEqual(parse(text, { ...tables }), first);
+  for (const root of [...tables.published.keys()].slice(0, 40)) try { parse(`z${root}l vowurol.`, tables); } catch { /* fallback: a root may take no such word; only the count matters */ }
+  assert.notEqual(parse(text, tables), first);
 });
 
 test("a claim's inputs to the solver follow the dictionary rows of its words", () => {

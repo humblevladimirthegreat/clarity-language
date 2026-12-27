@@ -26,8 +26,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #rank-joins: 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 26 grammar row cites (src/grammar/)
+- #rank-joins: 1 interpreter class, 17 grammar row cites (src/grammar/)
+- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 40 grammar row cites (src/grammar/)
 - #route-ao: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #rank-single-standalone: 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)

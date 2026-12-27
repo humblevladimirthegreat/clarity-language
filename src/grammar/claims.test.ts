@@ -4,9 +4,10 @@ import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
-import { filled, parserOutcome, runProblem, tryClaim, type Answered, type ClaimRun, type TriedClaim } from "./claims.js";
+import { filled, parserOutcome, runProblem, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
+import { WORD_GROUPS } from "./word-groups.js";
 
 const tables = loadDefaultTables();
 const options = { tables, roots: namedRoots(GRAMMAR_FILES) };
@@ -146,12 +147,38 @@ test("a pending claim fails once it holds", () => {
   assert.match(runProblem(claim, { ...ran, broken: [] })!, /take its `pending` off/);
 });
 
+test("a claim's questions are asked several at once, each once, and one that throws stops the claim", async () => {
+  const claim: SolvedClaim = { cite: cite("Any noun."), given: "… vowurol.", follows: "… vowurol.", fill: nouns("subject") };
+  let [open, most] = [0, 0];
+  const asked: string[] = [];
+  const parse = () => ({ ok: true }) as const;
+  const solve = async (given: string, sentence: string) => {
+    const fifth = asked.push(given) === 5;
+    assert.equal(sentence, given);
+    most = Math.max(most, ++open);
+    await new Promise((resolve) => setTimeout(resolve, asked.length % 3));
+    open--;
+    return { verdict: fifth ? "unknown" : "yes", left: [] } as const;
+  };
+  const ran = await trySolved(claim, options, parse, solve);
+  assert.ok(ran.tried > 20);
+  assert.deepEqual([asked.length, new Set(asked).size, ran.broken.map(({ text }) => text)], [ran.tried, ran.tried, [asked[4]]]);
+  assert.ok(most > 1 && most <= 8, `${most} at once`);
+  await assert.rejects(trySolved(claim, options, parse, async () => { throw new Error("no solver"); }), /no solver/);
+});
+
 test("a sentence's forms are tried or in a frame, and what it says of a group has a fill of that group", () => {
   const one = (quote: string, fill: TriedClaim["fill"]): string[] => sentenceProblems([{ cite: cite(quote), works: "zazozon … vowurol.", fill }], options);
   const hook: TriedClaim["fill"] = [{ group: "hook" }];
   assert.deepEqual(one("`zazozon` takes `al` and `el`.", hook), []);
   assert.match(one("`zalazun` takes `al`.", hook)[0]!, /names `zalazun`/);
   assert.deepEqual(one("`A al B` is a pattern.", hook), []);
+  // An ending written after a hyphen or a `…` is held only by a word that ends in it.
+  for (const mark of ["-", "…"]) {
+    assert.deepEqual(one(`\`${mark}zon\` goes there.`, hook), []);
+    assert.match(one(`\`${mark}thom\` goes there.`, hook)[0]!, /names `.thom`/);
+    assert.match(one(`\`${mark}zozo\` goes there.`, hook)[0]!, /names `.zozo`/);
+  }
   assert.deepEqual(one("It takes any noun.", nouns("hosted")), []);
   assert.match(one("It takes *any other* noun.", hook)[0]!, /says "any other noun", and no fill of its claims is of the group noun/);
   assert.match(one("It takes every blue word.", hook)[0]!, /says "every blue word\.", which names no group/);
@@ -170,6 +197,11 @@ test("the phrases of a sentence that speak of a group are read with their groups
   assert.deepEqual(groups("It no longer goes there at *any time*."), []);
   assert.deepEqual(groups("Any nouns-only list."), ["? Any nouns-only list."]);
   assert.deepEqual(groups("It goes on a yes/no question, which leaves a yes-or-no open."), []);
+  // A noun that names no group names none after any of the words, and gives way to a longer phrase of a group.
+  assert.deepEqual(groups("Each other reading, and no readings of every other clause."), []);
+  assert.deepEqual(groups("No relation goes there, and no relation root does."), ["relationRoot"]);
+  // A quoted *no* speaks of no group; one that is only stressed does.
+  assert.deepEqual(groups("A *no* corrects it (*Is it cold? No, at night.*), and *no* hook does."), ["hook"]);
 });
 
 test("a limit is in the sentence, and leaves a word out", () => {
@@ -218,4 +250,12 @@ test("the words tried are those the sentence speaks of", () => {
   assert.deepEqual(alone.filter(({ text }) => !/^zazozo[a-z]{1,3}$/.test(text)), []);
   // A field no site reads on a word is refused, not passed over.
   assert.throws(() => texts({ kind: "act" }), /reads only the hook, stand-in and linker kinds/);
+});
+
+test("the group of country roots holds each root of the dictionary that a flag seeds, but the two unions'", () => {
+  // Two letters of a country code, or the black flag with a tag for England, Scotland or Wales.
+  const flag = /^(?:\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0061}-\u{E007A}]+\u{E007F})$/u;
+  const flagged = [...tables.published.values()].filter(({ emoji, kind }) => kind === "named" && flag.test(emoji)).map(({ root }) => root);
+  const unions = ["uyuwene", "uyurabeyanyunyana"];
+  assert.deepEqual([...WORD_GROUPS.countryRoot.pick.roots, ...unions].sort(), flagged.sort());
 });

@@ -198,7 +198,9 @@ Some words add to a claim and change nothing the claim's term holds: when the ev
 - **Provenance.** Each rule has a twin `fired(Id, C)` with the same body, and a `used(Id, C, Premise)` for each `holds` literal in its body, so *why* is a walk over the answer set from a conclusion back to the readings.
 - **Size.** The jobs refuse a program text too large for `clingo-wasm`, whose fixed WebAssembly stack the text is copied onto (`src/interpret/solve.test.ts`).
 
-The generic rules are in every program. `fits(Q, P)` is a fact computed before solving: `match(Q, P)` succeeds, so P says at least Q.
+The generic rules are in every program's text. Clingo gets it without those that can't fire (`liveProgram`, `src/interpret/live-rules.ts`): a rule needs each name in its premises to be written somewhere else, and most need a say word, a place or a holder. Reading and grounding them was most of what a small program cost.
+
+`fits(Q, P)` is a fact computed before solving: `match(Q, P)` succeeds, so P says at least Q.
 
 - A claim clashes with its own denial: `clash(P) :- holds(P), holds(neg(P)), not apart(P, P).`
 - The denial of Q clashes with a claim that says at least Q: `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`

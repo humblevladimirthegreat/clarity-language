@@ -134,6 +134,7 @@ export function slotString(slot: Slot): string {
   if (slot.endings?.length) parts.push(`-${endingSpellings(slot.endings).join("|")}`);
   if (slot.notEndings?.length) parts.push(`!-${endingSpellings(slot.notEndings).join("|")}`);
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
+  if (slot.pinned !== undefined) parts.push(slot.pinned ? "pinned" : "!pinned");
   if (slot.seam) parts.push(`+${slot.seam}`);
   if (slot.landmark) parts.push("landmark");
   if (slot.leftRoots?.length) parts.push(`left ${slot.leftRoots.map(slotRootText).join("|")}`);

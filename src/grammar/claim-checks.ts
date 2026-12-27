@@ -10,7 +10,7 @@ import { endingPattern } from "../forms/word-endings.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import type { LexWord } from "../parse/types.js";
 import type { Claim, GroupId, GroupPick, WordGroup, WordPick } from "./types.js";
-import { NO_GROUP, WORD_GROUPS } from "./word-groups.js";
+import { NO_GROUP, NO_GROUP_NOUNS, WORD_GROUPS } from "./word-groups.js";
 
 /** The forms a sentence names in backticks, by word, a sound between slashes (`/z/`) by its letter; a span of marks alone names none, nor does the capital that stands for any item of a pattern (`A xel B`), since Ageben has no capitals. */
 function formsNamed(sentence: string): string[] {
@@ -32,9 +32,9 @@ const endingAfterRoot = (): RegExp => (afterRoot ??= new RegExp(`^${endingPatter
 /** Whether a word is one a form names: the word itself, or the form is its citation or its root, with or without its ending. */
 const isNamed = (word: string, form: string): boolean => word === form || bareOf(word) === form || (!PART.test(form) && bareOf(word).startsWith(form) && endingAfterRoot().test(bareOf(word).slice(form.length)));
 
-/** Whether a word tried or in a frame holds a form the sentence names: it is the word ({@link isNamed}), its part before or after a hyphen, a {@link PART} anywhere in it, or what a seam joins to more. */
+/** Whether a word tried or in a frame holds a form the sentence names: it is the word ({@link isNamed}), its part before a hyphen, its end after a hyphen or a `…` (`-thom`, `…thom`), a {@link PART} anywhere in it, or what a seam joins to more. */
 function holds(word: string, form: string): boolean {
-  if (form.startsWith("-")) return word.endsWith(form.slice(1));
+  if (form.startsWith("-") || form.startsWith("…")) return word.endsWith(form.slice(1));
   if (form.endsWith("-")) return word.startsWith(form.slice(0, -1));
   if (PART.test(form)) return word.includes(form);
   return isNamed(word, form) || (bareOf(word).startsWith(form) && /^(?:x|th)[aeiou].*$/.test(bareOf(word).slice(form.length)));
@@ -76,8 +76,14 @@ const SAYS_GROUP = /(?<![/-])\b(?:any|every|all|each|no|other)\b/gi;
 /** What may stand between one of {@link SAYS_GROUP} and the name of the group: another of them, a count, or *of the*. */
 const BETWEEN = /^(?:\s+(?:any|every|all|each|no|other|one|single|two|three|four|five|six|seven|eight|nine|ten|such|of|the|these|those))*\s+/i;
 
-/** A sentence as its phrases are read: link targets, form tags and the marks of bold and italics out. */
-const readable = (sentence: string): string => sentence.replace(/\{data-form=[^}]*\}/g, "").replace(/\]\([^)]*\)/g, "").replace(/<!--.*?-->|\[|\*+/g, "").replace(/\u0261/g, "g").replace(/\s+/g, " ");
+/** Stands before a *no* that a sentence quotes. */
+const QUOTED = "\u0001";
+/** A text in italics, and in it the English word *no* as an answer: alone, or with a comma or a full stop after it (*No, at night*). */
+const ITALICS = /(?<!\*)\*(?!\*)[^*]+\*(?!\*)/g;
+const ANSWER_NO = /\bno(?=[*,.!?])/gi;
+
+/** A sentence as its phrases are read: link targets, form tags and the marks of bold and italics out, a quoted *no* marked. */
+const readable = (sentence: string): string => sentence.replace(ITALICS, (text) => text.replace(ANSWER_NO, `${QUOTED}$&`)).replace(/\{data-form=[^}]*\}/g, "").replace(/\]\([^)]*\)/g, "").replace(/<!--.*?-->|\[|\*+/g, "").replace(/\u0261/g, "g").replace(/\s+/g, " ");
 
 /** Whether a text begins with a phrase, whole. */
 const begins = (text: string, phrase: string): boolean => text.toLowerCase().startsWith(phrase.toLowerCase().replace(/\u0261/g, "g")) && !/^[\p{L}\d-]/u.test(text.slice(phrase.length));
@@ -85,12 +91,12 @@ const begins = (text: string, phrase: string): boolean => text.toLowerCase().sta
 /** A line of {@link NO_GROUP} that is the mark of a group alone, which stands where nothing follows it. */
 const WORD_ALONE = /^(?:(?:any|every|all|each|no|other) ?)+$/;
 
-/** One place where a sentence speaks of a group: its words, and the groups they name, none when no group and no line of NO_GROUP has them. */
+/** One place where a sentence speaks of a group: its words, and the groups they name, none when no group, no line of NO_GROUP and no noun of NO_GROUP_NOUNS has them. */
 export type GroupPhrase = { text: string; groups: GroupId[] };
 
 const longest = (phrases: readonly string[]): number => Math.max(0, ...phrases.map((phrase) => phrase.length));
 
-/** Each phrase of a sentence that speaks of a group of words, after *any*, *every*, *all*, *each*, *no* and *other*; one {@link NO_GROUP} lists is left out. */
+/** Each phrase of a sentence that speaks of a group of words, after *any*, *every*, *all*, *each*, *no* and *other*. Left out are one {@link NO_GROUP} lists, one whose noun is of {@link NO_GROUP_NOUNS}, unless a group's phrase is longer (*relation root* beside *relation*), and a quoted *no* with no group after it. */
 export function groupPhrases(sentence: string): GroupPhrase[] {
   const text = readable(sentence);
   const out: GroupPhrase[] = [];
@@ -102,10 +108,13 @@ export function groupPhrases(sentence: string): GroupPhrase[] {
     const between = BETWEEN.exec(rest.slice(word.length));
     const named = rest.slice(word.length + (between?.[0].length ?? 0));
     const alone = /^(?:\w+ )*?\w+(?=[^\w\s]|$)/.exec(rest)?.[0].toLowerCase();
-    const none = longest(NO_GROUP.filter((phrase) => (WORD_ALONE.test(phrase) ? alone === phrase : begins(rest, phrase))));
+    const before = rest.length - named.length;
+    const noun = longest(NO_GROUP_NOUNS.flatMap((noun) => [noun, `${noun}s`]).filter((noun) => begins(named, noun)));
+    const none = Math.max(longest(NO_GROUP.filter((phrase) => (WORD_ALONE.test(phrase) ? alone === phrase : begins(rest, phrase)))), noun && before + noun);
     const found = (Object.entries(WORD_GROUPS) as [GroupId, WordGroup][]).map(([id, { phrases }]) => ({ id, length: longest(phrases.filter((phrase) => begins(named, phrase))) })).filter(({ length }) => length > 0);
     const length = longest(found.map(({ length }) => ".".repeat(length)));
-    const end = rest.length - named.length + length;
+    if (length === 0 && text[index - 1] === QUOTED) continue;
+    const end = before + length;
     if (none >= end || (none > 0 && length === 0)) {
       from = index + none;
       continue;
@@ -155,7 +164,7 @@ export function sentenceProblems(claims: readonly Claim[], options: PoolOptions)
   const picks = tried.flatMap((claim) => claim.fill.flatMap(picksOf));
   const filled = new Set(picks.filter(isGroupPick).map(({ group }) => group));
   for (const { text, groups } of groupPhrases(quote)) {
-    if (groups.length === 0) problems.push(`says "${text}", which names no group: add it to a group's phrases or to NO_GROUP (src/grammar/word-groups.ts)`);
+    if (groups.length === 0) problems.push(`says "${text}", which names no group: add it to a group's phrases, its noun to NO_GROUP_NOUNS or, when only this phrase names none, the phrase to NO_GROUP (src/grammar/word-groups.ts)`);
     else if (!groups.some((id) => filled.has(id))) problems.push(`says "${text}", and no fill of its claims is of the group ${groups.join(" or ")}`);
   }
   if (SAME_AS.test(readable(quote)) && filled.size === 0) problems.push("speaks of a whole group, and no fill of its claims is of a group");

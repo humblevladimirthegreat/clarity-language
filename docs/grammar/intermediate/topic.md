@@ -20,12 +20,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #topic: 1 rejection, 7 discourse slot cells, 33 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
-- #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 22 grammar row cites (src/grammar/)
+- #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 143 grammar row cites (src/grammar/)
 - #topic-resets: 5 grammar row cites (src/grammar/)
-- #topic-return: 14 grammar row cites (src/grammar/)
+- #topic-return: 54 grammar row cites (src/grammar/)
 - #topic-groups: 1 construction home, 5 grammar row cites (src/grammar/)
 - #topic-dependents: 1 overlay row, 1 discourse slot cell, 13 grammar row cites (src/grammar/)
-- #topic-question: 7 grammar row cites (src/grammar/)
+- #topic-question: 22 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- topic.md
 -->
@@ -186,7 +186,7 @@ So write `zalen` whenever the topic is the doer.
 
 The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences. To set the same topic afresh, name it again with `xazozor`. On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the star root keeps its ordinary senses: `zalel` *a star*, `zalem` *visibility*.
 
-Because `zalen` means whatever the topic is, you need to know which words change the topic. Only an `/x/` word does. A sentence with another subject doesn't change the topic, so the `zalen` in the last sentence here is still Azozon:
+Because `zalen` means whatever the topic is, you need to know which words change the topic. Only an `/x/` word or a goodbye does. A sentence with another subject doesn't change the topic, so the `zalen` in the last sentence here is still Azozon:
 
 > `xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`
 >

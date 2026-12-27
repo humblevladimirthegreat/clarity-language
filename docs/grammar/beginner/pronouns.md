@@ -45,7 +45,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the content is not in this word, it was said earlier. Common noun: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows e8103e71af7f | prose 277b2b79491d | confirmed by agent 2026-12-25, prose unchanged
+stamp: #resume-r | rows 0d18b8d55c79 | prose 277b2b79491d | confirmed by agent 2026-12-27, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.resume | word | allowed
   slot: -r
@@ -87,7 +87,7 @@ row resolve.role.bound | binding | allowed
   teach: zazozon vehohel. zwuzehoher vowurol. ; zalazun voguyol. zazozon dwudoguyor vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 41825d0d5494 | prose 277b2b79491d | confirmed by agent 2026-12-25, prose unchanged
+stamp: #resume-r | rows 41825d0d5494 | prose 277b2b79491d | confirmed by agent 2026-12-27, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row resolve.role.unbound | binding | allowed
   slot: -r

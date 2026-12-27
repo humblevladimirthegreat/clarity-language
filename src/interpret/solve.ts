@@ -28,7 +28,7 @@ import { match, throughAntecedent, type Binding, type TermSite } from "./match.j
 import { isPerson, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, oneWorld } from "./solve-clingo.js";
+import { unquote, Model, call, negOf, splitAtom, tooLarge, inWorlds, consequences, oneWorld } from "./solve-clingo.js";
 import { marked, sourcesOf } from "./solve-marks.js";
 import { namesElse } from "./translate-closed.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
@@ -349,9 +349,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   const left = p.translation.left;
   const big = tooLarge(p.program, options);
   if (big) return out("refused", { left, english: big });
-  const program = await worlds(p.program);
-  if (typeof program !== "string") return out("refused", { left, english: program.why });
-  const run = await consequences(program, possible ? "brave" : "cautious");
+  const run = await inWorlds(p.program, possible ? "brave" : "cautious");
   if (!run.ok) return out("refused", { left, english: run.why });
   const model = new Model(run.atoms);
   // The question with each listed blank as one open blank; its bindings are kept only among the listed items.

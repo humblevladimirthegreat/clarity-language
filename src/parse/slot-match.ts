@@ -30,7 +30,7 @@ import { VOWEL_PARTS } from "../forms/vowel-parts.js";
 export type SlotTables = Pick<ClassifyTables, "inventory"> & Partial<Pick<ClassifyTables, "overlays">>;
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "notGl", "gl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
+const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "notGl", "gl", "body", "landmark", "plural", "pinned", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
 
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
@@ -301,6 +301,8 @@ function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   if (slot.landmark && !(word.family.kind === "x" && word.family.landmark)) return false;
   // The plural `-x` (`zwalx`: ending `l`, plural), or none.
   if (slot.plural !== undefined && Boolean(word.plural) !== slot.plural) return false;
+  // A resume pinned to one sense (`zodozerm`: ending `r`, sense `m`), or none.
+  if (slot.pinned !== undefined && Boolean(word.resumeSense) !== slot.pinned) return false;
   return true;
 }
 

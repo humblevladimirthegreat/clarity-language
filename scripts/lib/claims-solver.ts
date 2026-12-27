@@ -6,8 +6,12 @@
 import { invariant } from "../../src/assert.js";
 import { frameWord, type PoolOptions } from "../../src/grammar/claim-words.js";
 import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome, rootsOf, triesOf, trySolved, wordsIn, type Answered, type Outcome, type TriedClaim } from "../../src/grammar/claims.js";
-import { buildLog, readQuestion } from "../../src/interpret/log.js";
+import { buildLog, readQuestion, type LogParse } from "../../src/interpret/log.js";
 import { follows } from "../../src/interpret/solve-questions.js";
+import type { ClassifyTables } from "../../src/parse/classify.js";
+import { parseWithTables } from "../../src/parse/parse-core.js";
+import { isParseRejection } from "../../src/parse/try-parse.js";
+import type { ParseResult } from "../../src/parse/types.js";
 import type { Answerer } from "./claims-run.ts";
 
 /**
@@ -23,12 +27,40 @@ export function solvedInputs(claim: TriedClaim, options: PoolOptions): string {
   return JSON.stringify([claimInputs(claim, options), words, roots.map((root) => [root, tables.published.get(root), tables.compounds.get(root)])]);
 }
 
+/** How many parses {@link lastParses} keeps: the texts of the few questions a claim has open, since a parse is large. */
+const PARSES_KEPT = 16;
+
+/**
+ * `parseWithTables` that keeps its last parses with no options, a rejection too: the claims ask whether the parser takes
+ * `given` and the sentence after it, and the log and the question are then read from the same two texts.
+ */
+export function lastParses(tables: ClassifyTables): LogParse {
+  const kept = new Map<string, ParseResult | Error>();
+  return (text, given, options) => {
+    if (given !== tables || options) return parseWithTables(text, given, options);
+    let parsed = kept.get(text);
+    if (!parsed) {
+      try {
+        parsed = parseWithTables(text, tables);
+      } catch (error) {
+        if (!isParseRejection(error)) throw error;
+        parsed = error;
+      }
+      if (kept.size >= PARSES_KEPT) kept.delete(kept.keys().next().value!);
+      kept.set(text, parsed);
+    }
+    if (parsed instanceof Error) throw parsed;
+    return parsed;
+  };
+}
+
 /** The solver as the claims' answerer; `key` is what it is built from. */
 export function bySolver(options: PoolOptions, key: string): Answerer {
   const { tables } = options;
-  const outcome = parserOutcome(tables);
-  // Trying a claim parses each text up to three times: for the words its rules leave out, before the solver is asked, and to count.
-  const read = new Map<string, Outcome>();
+  const parseOnce = lastParses(tables);
+  const outcome = parserOutcome(tables, parseOnce);
+  // Trying a claim asks after each text up to three times: for the words its rules leave out, before the solver is asked, and to count.
+  let read = new Map<string, Outcome>();
   const parse = (text: string): Outcome => {
     const kept = read.get(text) ?? outcome(text);
     read.set(text, kept);
@@ -38,7 +70,7 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
   const solve = async (given: string, sentence: string): Promise<Answered> => {
     const refused = [given, `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
     if (refused && !refused.ok) return refused;
-    const log = buildLog([{ speaker: "speaker", at: 0, text: given }], tables);
+    const log = buildLog([{ speaker: "speaker", at: 0, text: given }], tables, { parse: parseOnce });
     const { verdict, left } = await follows(log, readQuestion(log, sentence, tables, { speaker: "speaker" })[0]!, { lexicon: tables, asker: { turn: 0 } });
     return { verdict, left: [...new Set(left.map(({ construction }) => construction))] };
   };
@@ -48,6 +80,7 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
     words: (claim) => triesOf(claim, options),
     run: async (claim, tries) => {
       invariant(isSolved(claim), "the solver was given a claim the parser answers");
+      read = new Map();
       return trySolved(claim, options, parse, solve, tries);
     },
     inputs: (claim) => solvedInputs(claim, options),

@@ -1,6 +1,7 @@
 // The groups of words that sentences of the grammar speak of, by id (grammar-tables.md#claims-groups): what the pages
 // call each, where its words stand, and the slot that picks them out. A claim's fill names a group (`GroupPick`), so
-// *any noun* is tried on the same nouns wherever it stands. `NO_GROUP` lists the phrases that name no group of words.
+// *any noun* is tried on the same nouns wherever it stands. `NO_GROUP_NOUNS` and `NO_GROUP` list
+// what names no group of words.
 //
 // A group holds only words that some sentence takes. Its words are read alone, so a group of open roots is told from a
 // closed word by its reading, and a pointer (`-r`) or a call for one bearer of a name (`-ln`) is no noun, verb or adjective.
@@ -28,12 +29,12 @@ export const WORD_GROUPS = {
   citation: { phrases: ["citation", "citations"], places: ["bare"], pick: { family: ["content", "x", "number"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] } },
 
   // ---- every word ----
-  word: { phrases: ["word", "words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "verb", "adjective", "adverb", "stance", "nextDescriber", "bare"], pick: {} },
+  word: { phrases: ["word", "words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "verb", "adjective", "beforeNoun", "adverb", "stance", "nextDescriber", "bare"], pick: {} },
 
   // ---- every word after one letter ----
   hWord: { phrases: ["`/h/` word", "`/h/` words", "`/h/`"], places: ["adverb"], pick: {} },
   thWord: { phrases: ["`/th/` word", "`/th/` words", "word about the whole claim"], places: ["stance"], pick: {} },
-  wWord: { phrases: ["`/w/` word", "`/w/` words"], places: ["nextDescriber"], pick: {} },
+  wWord: { phrases: ["`/w/` word", "`/w/` words", "`/w/`"], places: ["nextDescriber"], pick: {} },
   yWord: { phrases: ["`/y/` word", "`/y/` words", "turn word", "turn words"], places: ["act"], pick: {} },
   landmark: { phrases: ["landmark", "landmarks", "hosted `bl-` word", "`bl-` word", "`bl-` words"], places: ["hosted"], pick: {} },
 
@@ -51,11 +52,18 @@ export const WORD_GROUPS = {
   hookedJoin: { phrases: ["hooked join", "hooked joins"], places: ["subject", "object", "extraNoun", "hosted", "adverb"], pick: { set: "parser.JOIN_SERIES", vowels: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   restrictor: { phrases: ["restrictor", "restrictors"], places: ["adverb", "nextDescriber"], pick: { reading: ["restrictor"] } },
   standIn: { phrases: ["stand-in", "stand-ins"], places: ["subject", "object", "extraNoun", "hosted"], pick: { kind: "standIn" } },
+  // Every word that names what comes next: any content word that opens a sentence on `/x/`, a person pronoun (`xayan`) and a call for one
+  // bearer of a name (`xazozoln`) too. The words `except` lists are the six linkers, and each of them again on `-r` (`xahor`). A number
+  // there gives a point its place in the talk (`xrodol`) and names no topic, and no tag stands after `/x/`.
+  topicWord: { phrases: ["topic word", "topic words"], places: ["joiner"], pick: { family: ["content", "x"], reading: ["ordinary"] }, except: [{ roots: ["aho", "eze", "ugohu"], endings: ["concrete"] }, { roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["abstract", "resume"] }] },
   linker: { phrases: ["linker", "linkers", "sentence linker", "sentence linkers"], places: ["joiner"], pick: { kind: "linker", roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["concrete", "abstract", "resume"] }, except: [{ roots: ["ugoro", "evewo", "aveda"], endings: ["concrete"] }, { plural: true }] },
+  actWord: { phrases: ["act word", "act words"], places: ["act"], pick: { set: "parser.JOIN_SERIES", roots: ["and", "orExactlyOne", "rankMore", "not"], endings: ["concrete", "abstract", "resume"], plural: false } },
   firmAct: { phrases: ["firm act word", "firm act words", "act word on this page"], places: ["act"], pick: { set: "closed.turn" } },
   polarWord: { phrases: ["polar word", "polar words"], places: ["act"], pick: { set: "closed.polar" }, except: [{ set: "closed.polar", root: "wonder" }] },
   personPronoun: { phrases: ["person pronoun"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "bare"], pick: { set: "closed.pronoun" }, except: [{ set: "closed.pronoun", root: "topic" }] },
-  sayWord: { phrases: ["say word", "say words", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
+  sayWord: { phrases: ["say word", "say words", "intention adverb", "intention adverbs", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
+  // An intention adverb is a say word, an ability word or one of these (can-and-cant.md#intention-adverbs), so its phrases stand in all three groups.
+  tryWord: { phrases: ["intention adverb", "intention adverbs", "word about the whole claim"], places: ["adverb"], pick: { set: "overlay.attempt" } },
 
   // ---- open roots with a closed job ----
   stance: { phrases: ["stance", "stances"], places: ["stance"], pick: { notEndings: ["nameInstance"], family: ["content", "x", "number", "joinMarker"] } },
@@ -72,8 +80,10 @@ export const WORD_GROUPS = {
     pick: { roots: ["owa", "ewo", "aba", "aho", "ahu", "ala", "aru", "ebe", "ena", "ero", "ewu", "eze", "ohe", "ova", "uno", "uvahu", "oge", "abe", "ana", "eba", "evu", "eyo", "ubo", "uge", "eha", "ela", "ore", "ewe", "avuna", "eda", "egalo", "eraho", "eva", "oho", "uzuru", "oma", "eme", "eyu", "ada", "aha", "ehugo", "obo", "ozowu", "ulo", "uva", "ave", "awu", "elo", "uvu", "ago", "ane", "ara", "oyo", "alo", "oda", "uba", "ego", "oheve", "uwe", "awa", "aya", "eye", "ugohu", "ugoro", "evewo", "aveda"] },
   },
   hinge: { phrases: ["hinge", "hinges"], places: ["stance", "adverb", "adjective", "nextDescriber"], pick: { set: "overlay.clauseHinge" } },
+  closedHinge: { phrases: ["closed hinge", "closed hinges"], places: ["stance", "adverb", "adjective"], pick: { set: "overlay.clauseHinge", roots: ["iffEnough", "iffNeeded", "soThatOnly", "whileOnly"] } },
   relationRoot: { phrases: ["relation root", "relation roots"], places: ["adverb", "adjective"], pick: { overlayKind: ["locative", "likeness", "exchange", "proxy"] } },
   ofRelation: { phrases: ["of-relation", "of-relations"], places: ["adverb", "adjective"], pick: { set: "overlay.ofRelation" } },
+  listVerb: { phrases: ["list verb", "list verbs"], places: ["verb"], pick: { set: "overlay.listVerb" } },
   joinRelation: { phrases: ["join relation", "join relations"], places: ["adverb", "adjective"], pick: { set: "overlay.joinRelation" } },
   stageWord: { phrases: ["stage word"], places: ["adverb", "nextDescriber", "stance"], pick: { set: "overlay.phasal" } },
   degreeWord: {
@@ -100,6 +110,14 @@ export const WORD_GROUPS = {
     pick: { family: ["content"], roots: ["eguyo", "eveme", "uhame", "ozemu", "ubaya", "ehaye", "ezala", "ehaha", "egowo", "uduma", "ugove", "oguge"], reading: ["ordinary"], endings: ["abstract"] },
   },
 
+  // The roots of the dictionary whose concrete sense is a country's or territory's flag (kind `named`, data/lexicon-published.csv).
+  // The United Nations (`uyuwene`) and the European Union (`uyurabeyanyunyana`) have a flag and are no country.
+  countryRoot: {
+    phrases: ["country root", "country roots"],
+    places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "adverb", "joiner", "act", "bare"],
+    pick: { family: ["content"], reading: ["ordinary"], roots: ["azenzanaylanda", "andora", "uyuweyene", "avganazdana", "andegwa", "anwela", "albeyneya", "armeneya", "angola", "andargdega", "arzandena", "ameraganzamowa", "ozdreya", "ozdreylya", "orubana", "alandaylandza", "azorbayzana", "abazneya", "abarbeydozo", "abanladeze", "ebelzama", "oborgenavazo", "abalgereya", "abareyne", "oborande", "ebenene", "ezeyndbardelame", "obormyuda", "ubrunaya", "abaleveyana", "ogorebeyanedorlandza", "abrazele", "abahamazana", "ubudana", "ubuveyaylanda", "abadzwana", "ebelarazana", "ebelezene", "aganadana", "ogogozaylandza", "agangogenzaza", "ezendralavraganrebablaga", "agango", "ezwedzorlanda", "ogodevwara", "ugugaylandza", "ezelene", "agamorunu", "azayna", "agalambeya", "eglebordanaylanda", "azarga", "ogozdarega", "ugyuba", "egeybvorde", "ugyurazawa", "egrezmazaylanda", "azaybraza", "ezegeyana", "ozormane", "edeygogarzeya", "ezebudene", "edenmarga", "adamenegana", "adamenaganrebablaga", "alzereya", "ezeyudana", "egwadoro", "ezdoneya", "ezabda", "ewezdornzahera", "eredreya", "ezbeyne", "edewobeyana", "evenlanda", "evezene", "ovoglandaylandza", "amaygroneza", "everowaylandza", "avranza", "agabana", "uyugeyene", "egreneyda", "ozorza", "evrenzgeyana", "ogornze", "aganana", "ezebroldoro", "egrenlanda", "agambeya", "egenene", "agwadalubu", "egwadoreyalgene", "egreze", "azawdzorza", "agwadamala", "agwama", "egenebezawana", "agayana", "ohongono", "ohordaylanda", "ahanduraza", "ogroweyza", "eheyde", "ahangore", "aganereyaylandza", "endoneza", "ayorlanda", "ezreyala", "aylavmana", "endeya", "azagozono", "eragana", "eranana", "ayzlanda", "edalene", "ozorze", "azameyga", "ozordana", "azabana", "egenya", "egergezdana", "agambodeya", "egerebadene", "ogomorozono", "ezeyndgedze", "onordgoreya", "azawdgoreya", "uguweyde", "egeymanaylandza", "agazagzdana", "alawozono", "elebanana", "ezeyndluza", "elegdanzdayna", "ezrelanga", "alaybereya", "elezodono", "eledaweyneya", "alagzamborgo", "aladveya", "elebeyana", "omoragono", "amanagono", "omoldova", "amandaneygro", "ezeyndmardene", "amadagazgoro", "amarzalaylandza", "onordmazadoneya", "amalene", "amyanmara", "amangoleya", "amagawana", "onordornmereyanaylandza", "amardenege", "omoredeyneya", "amanzorada", "omolda", "omoredeyazana", "omoldayvza", "amalawene", "emegzago", "amaleyza", "omozambege", "anamebeyana", "unugaladoneyana", "anayzoro", "onorvagaylanda", "anayzereya", "enegoragwa", "enedorlandza", "onorweye", "anabolono", "anawurunu", "enewuweyene", "unuzelanda", "omanana", "abanamana", "oborunu", "evrenzbaleneza", "ababyuwanugene", "evelabenze", "abagezdana", "obolanda", "ezeyndbyere", "ebedgernaylandza", "ebwerdorego", "abalazdayna", "oborzagala", "abalawana", "eberagweye", "agadarana", "erewunyana", "oromeyneya", "ozorbeya", "arazana", "arawanda", "ozodeyareybeya", "azalamanaylandza", "ezeyzelze", "uzudana", "ezwedana", "ezenaborono", "ezeyndhelana", "ozloveneya", "azvalbara", "ozlovageya", "ezeralewono", "azanmoreno", "ezenagolono", "azamaleyana", "ozorenamana", "azawdzudana", "azawdomo", "elzalvadoro", "ezendmardana", "ezereyana", "ezwadene", "edrezdandaguna", "odorgzgeygozo", "azadana", "evrenzadornderadoreze", "odogono", "adaylanda", "adazegezdana", "odogalawana", "edemorlezdeye", "odorgmenezdana", "udunezana", "adanga", "odorgeye", "edrenedada", "uduvalunu", "adaywana", "adanzeyneya", "uyugreyne", "uyuganda", "uyuwezawdlayenaylandza", "uyuwezeyene", "oyoragweye", "uzbegezdana", "avadegana", "ezeyndvenzanda", "evenezweyla", "ebredezvorzenaylandza", "uyuwezvorzenaylandza", "evednama", "avanuwadunu", "owolezene", "azamowana", "ogozovono", "eyemana", "emeyodono", "azawdavraga", "azambeya", "ezembabweye", "englanda", "azgadlanda", "eweylze"] },
+  },
+
   // ---- words of two parts ----
   sakeWord: { phrases: ["sake word", "sake words", "sake root", "sake roots", "comment of yours"], places: ["stance", "nextDescriber", "adjective"], pick: { reading: ["sake"], horizon: false } },
   feelingWord: { phrases: ["feeling word", "feeling words"], places: ["stance", "nextDescriber", "adjective"], pick: { reading: ["sake"], horizon: true } },
@@ -107,10 +125,14 @@ export const WORD_GROUPS = {
   labelReachWord: { phrases: ["label reach word", "label reach words", "root, a vowel"], places: ["adjective", "subject", "object", "extraNoun", "hosted", "verb", "adverb"], pick: { reading: ["ordinary"], stanceVowel: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   lateral: { phrases: ["viewpoint lateral", "viewpoint laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted"], pick: { seam: "th", leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho", "abuho", "oduho"] }, except: [{ landmark: true }] },
   compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
-  nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act"], pick: { family: ["content"], endings: ["nameInstance"] } },
+  // A two-part name (`zazozoxalazuln`) is one too, but the word lists spell none on `-ln` yet (`rootSpellings`, claim-words.ts), so a
+  // claim writes one in its frame.
+  nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], endings: ["nameInstance"] } },
   // Any that is well formed on its own; most need someone an earlier sentence names, so a claim's frame names one first.
   rolePointer: { phrases: ["role pointer", "role pointers"], places: ["subject", "object", "extraNoun"], pick: { pointerVowel: ["open", "front", "back", "close"] } },
-  abilityWord: { phrases: ["ability word", "ability words", "word about the whole claim"], places: ["verb", "adjective", "adverb", "nextDescriber", "bare"], pick: { reading: ["ability"] } },
+  // Any that is well formed on its own: a recall (`zwar`, `zwan`, `zwam`) needs an earlier sentence that assigns its tag, so a claim's frame assigns one first.
+  tag: { phrases: ["tag", "tags"], places: ["subject", "object", "extraNoun", "hosted"], pick: { family: ["tag"] } },
+  abilityWord: { phrases: ["ability word", "ability words", "intention adverb", "intention adverbs", "word about the whole claim"], places: ["verb", "adjective", "adverb", "nextDescriber", "bare"], pick: { reading: ["ability"] } },
   prefixedWord: { phrases: ["numeric prefix", "numeric prefixes"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "adverb", "nextDescriber", "stance", "act", "joiner"], pick: { family: ["x"], body: {} } },
 
   // ---- numbers ----
@@ -127,25 +149,26 @@ export const WORD_GROUPS = {
   generation: { phrases: ["generation", "generations"], places: ["subject", "object", "verb", "adjective", "adverb", "act", "joiner"], pick: { family: ["number"], body: { markers: ["ro", "ruo"], exponent: { digits: { min: 1 } }, notTails: ["mowa", "mowu"] } } },
 } as const satisfies Record<string, WordGroup>;
 
-/** What stands after *any*, *every*, *all*, *each*, *no* or *other* on a page and names no group of words, with that word. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
+/** The nouns that name no group of words, in the singular: one after *any*, *every*, *all*, *each*, *no* or *other* speaks of none, unless a group's phrase there is longer. */
+export const NO_GROUP_NOUNS = [
+  // times, sentences and people
+  "time", "particular time", "night", "day", "occasion", "case", "scene", "sentence", "statement", "turn", "yes/no question", "person", "particular individual", "member", "participant",
+  "answer", "mention", "first mention",
+  // what a list holds, and the letters, vowels, endings and digits of a word, whose words the claims name
+  "item", "option", "pairing", "pair", "phrase", "role", "letter", "role letter", "part consonant", "vowel", "act vowel", "ending", "digit", "comma", "mark", "space", "stress",
+  // what a sentence or a word has or lacks
+  "reading", "time reading", "departure reading", "say", "claim", "name joined on", "root", "part", "host", "relation", "gap", "sequence", "clause", "second clause", "subject", "blank",
+  "body", "event", "job", "anchor", "associate", "doer", "kind to copy", "quality", "sake", "sense", "urge", "span", "slot", "call", "bid", "topic", "resume", "assignment",
+  "published abstract", "fault", "room", "order", "group", "route", "separate word", "earlier word", "earlier match", "earlier sentence", "prior telling",
+  // things in an example, not words
+  "thing", "building", "earlier building", "cat", "farmer", "book", "box", "drink", "loyalty mentioned",
+] as const satisfies readonly string[];
+
+/** What stands after one of those words and names no group though its noun may, with that word: *no hinge*, where *any hinge* speaks of every hinge. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
 export const NO_GROUP = [
-  // times, cases, sentences and people
-  "any time", "all times", "every time", "each time", "every night", "every day", "each day", "other times", "other time", "every occasion", "any occasion", "each of those times", "all the times", "any one particular time",
-  "every other case", "every case", "every scene", "any sentence", "any other sentence", "any statement", "every turn", "any yes/no question", "other person", "any other particular individual", "no one", "each of them", "all of them", "any of them", "each one",
-  "each member", "other members", "any such participant",
-  // what a list holds, whose words the claims name
-  "every item", "each item", "no item", "any item", "every pairing", "every role", "all four act vowels",
-  // letters, vowels, endings and digits, whose words the claims name
-  "other two vowels", "other three vowels", "other vowel", "any other pair", "other two endings", "other digits", "other role letters", "every letter", "every part consonant", "each digit", "each comma",
-  // what a sentence or a word lacks
-  "no longer", "no reading", "no time reading", "no say", "no claim", "no digits", "no name joined on", "no occasion", "no single root", "no hinge", "no part", "no host", "no relation", "no gap", "no sequence", "no role letter", "no letter", "no clause", "no verb", "no blank", "no sentence", "no body", "no event",
-  "no job", "no anchor", "no associates", "no doer", "no kind to copy", "no quality", "no sake", "no role of the verb", "no span", "no mark", "no slot", "no call", "no published abstract", "no fault", "no room", "no time when", "no thing", "no separate word", "no earlier sentence", "no earlier building", "no prior telling",
-  "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`", "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word",
-  // *each* and *other* for what was just named, and a mention of the word itself
-  "each is", "each with its own", "each takes", "each placement", "each root's place", "each other", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`", "no, like", "no), a call", "no, or with how often", "no takes that denial away", "no corrects the sentence", "no, not yet", "no, at night", "other", "no leaves",
-  "any of these four words", "no noun", "no single verb", "no word for", "no act word", "no other word has an `r`", "any first mention", "any order", "no more a word", "no pointer", "all right after", "all be watched",
-  // things, not words
-  "any one of the options", "any other drink",
-  // a comparison with no claim of its own
-  "any displaced `-r`",
+  "no one", "each of them", "all of them", "any of them", "each one", "no longer", "no hinge", "no act word", "no verb", "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`",
+  "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word", "each is", "each with its own", "each takes", "each word takes its own ending", "each placement", "each other", "every", "all", "any other",
+  "other", "no leaves", "any of these four words", "no noun", "no single verb", "no word for", "no other word has an `r`", "no more a word", "no pointer", "all right after",
+  "all be watched", "any displaced `-r`", "each plain word", "no / false", "no `yel`", "no `xarl`", "no `-rl`", "no `/x/` word", "no `-r`", "every one of them",
+  "every other one", "each belongs", "all of a noun's", "all the rest", "each only stands", "each of these", "each as a move", "all it takes", "each", "each other / one another", "each other only", "other forbids",
 ] as const satisfies readonly string[];

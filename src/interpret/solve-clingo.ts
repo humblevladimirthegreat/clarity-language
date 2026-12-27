@@ -1,6 +1,7 @@
 // The solver's Clingo calls (docs/meta/solver.md): one run, consequences, worlds, the model's atoms, and the program
 // size limit. The only importer of `clingo-wasm`, which it loads on the first run: the agent bundle leaves it out
 // (src/agent/ageben.ts), so the parser there runs with nothing installed.
+import { liveProgram } from "./live-rules.js";
 import type { SolveOptions } from "./solve.js";
 
 type Clingo = (typeof import("clingo-wasm"))["default"];
@@ -53,6 +54,8 @@ export function keepSolved(count: number): void {
 
 /** Solved calls by models, arguments and program, oldest first: Clingo gives one program the same answer every time. */
 const solved = new Map<string, Raw & { ok: true }>();
+/** The calls under way, by the same key, so that two questions asked at once don't solve one program twice. */
+const underWay = new Map<string, Promise<Raw>>();
 
 /**
  * One Clingo call: every witness printed, with its costs under the program's `#minimize` levels (highest priority
@@ -61,18 +64,28 @@ const solved = new Map<string, Raw & { ok: true }>();
 export async function call(program: string, models: number, args: string[]): Promise<Raw> {
   const key = `${models}\n${args.join(" ")}\n${program}`;
   const kept = solved.get(key);
-  if (kept) return { ...kept, witnesses: kept.witnesses.map((w) => [...w]), costs: kept.costs.map((c) => [...c]) };
-  const raw = await solve(program, models, args);
+  if (kept) return copied(kept);
+  const other = underWay.get(key);
+  if (other) {
+    const raw = await other;
+    return raw.ok ? copied(raw) : raw;
+  }
+  const solving = solve(program, models, args);
+  underWay.set(key, solving);
+  const raw = await solving.finally(() => underWay.delete(key));
   if (raw.ok) {
     if (solved.size >= solvedKept) solved.delete(solved.keys().next().value!);
-    solved.set(key, { ...raw, witnesses: raw.witnesses.map((w) => [...w]), costs: raw.costs.map((c) => [...c]) });
+    solved.set(key, copied(raw));
   }
   return raw;
 }
 
+/** A solved call's answer that its caller may change. */
+const copied = (raw: Raw & { ok: true }): Raw & { ok: true } => ({ ...raw, witnesses: raw.witnesses.map((w) => [...w]), costs: raw.costs.map((c) => [...c]) });
+
 async function solve(program: string, models: number, args: string[]): Promise<Raw> {
   try {
-    const result = (await (await clingo()).run(program, models, args)) as {
+    const result = (await (await clingo()).run(liveProgram(program), models, args)) as {
       Result: string;
       Error?: string;
       Call?: ({ Witnesses?: { Value?: string[]; Costs?: number[] }[] } | null)[];
@@ -99,14 +112,16 @@ export async function consequences(program: string, mode: "cautious" | "brave"):
 }
 
 /**
- * R3-4: the worlds a question reads. Clash-free worlds first (`:- clash(P).`); when every world clashes, every world, so
- * the log's own clash shows as `both`. A one-world log answers as before.
+ * R3-4: the {@link consequences} in the worlds a question reads, and the program that has just those worlds. Clash-free
+ * worlds first (`:- clash(P).`); when every world clashes, every world, so the log's own clash shows as `both`.
  */
-export async function worlds(program: string): Promise<string | { why: string }> {
-  const free = `${program}\n:- clash(P).`;
-  const r = await call(free, 1, []);
-  if (!r.ok) return { why: r.why };
-  return r.unsat ? program : free;
+export async function inWorlds(program: string, mode: "cautious" | "brave"): Promise<{ ok: true; atoms: string[]; program: string } | { ok: false; why: string }> {
+  for (const tried of [`${program}\n:- clash(P).`, program]) {
+    const run = await consequences(tried, mode);
+    if (run.ok) return { ...run, program: tried };
+    if (run.why !== NO_WORLD) return run;
+  }
+  return { ok: false, why: NO_WORLD };
 }
 
 /**

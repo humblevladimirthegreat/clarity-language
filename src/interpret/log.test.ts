@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { antecedentTurns, appendTurn, buildLog, readQuestion, sentenceSpeakers, speakerId, turnPersons, type Log } from "./log.js";
+import { antecedentTurns, appendTurn, buildLog, readQuestion, saidBy, sentenceSpeakers, speakerId, turnPersons, type Log } from "./log.js";
 import { readText } from "./read.js";
 import { clashes } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { parseWithTables } from "../parse/parse-core.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
@@ -20,6 +21,43 @@ const TURNS = [
 
 const summary = (log: Log): unknown =>
   log.entries.map((e) => ({ speaker: e.speaker, sentences: e.sentences, ids: e.readings.map((r) => r.id) }));
+
+describe("saidBy: who says each sentence of a text", () => {
+  // What `speakers` keeps apart: a carried channel and a call, what a goodbye ends, a stand-in and the sentence it points back to.
+  const texts = [
+    ["zexual blohahal vezuvel. zexal blohahal vezuvel.", 2],
+    ["yahelan zazozon hwudam vowurol. zalazun veruvol.", 2],
+    ["zazozon vowurol. zalazun vanam darl.", 2],
+    ["zazozon vezuyol darl. zalazun vowurol. veruvol val.", 3],
+  ] as const;
+  const parseCount = () => { let count = 0; const parse: typeof parseWithTables = (...args) => { count++; return parseWithTables(...args); }; return { parse, count: () => count }; };
+
+  it("one speaker's parse is the parse with none and `resolve.speakers`, with nothing parsed again", () => {
+    for (const [text, sentences] of texts) {
+      const speakers = Array<string>(sentences).fill("A");
+      const { parse, count } = parseCount();
+      assert.deepEqual(saidBy(text, parseWithTables(text, tables), speakers, tables, parse), parseWithTables(text, tables, { speakers }), text);
+      assert.equal(count(), 0);
+    }
+  });
+
+  it("two speakers' text is parsed again", () => {
+    for (const [text, sentences] of texts) {
+      const speakers = Array.from({ length: sentences }, (_, i) => (i ? "B" : "A"));
+      const { parse, count } = parseCount();
+      assert.deepEqual(saidBy(text, parseWithTables(text, tables), speakers, tables, parse), parseWithTables(text, tables, { speakers }), text);
+      assert.equal(count(), 1);
+    }
+  });
+
+  it("a turn, and a question by the same speaker, take one parse each, by the log's own", () => {
+    const { parse, count } = parseCount();
+    const log = buildLog([{ speaker: "A", at: 0, text: "zazozon vowurol." }], tables, { parse });
+    assert.equal(count(), 1);
+    assert.deepEqual(readQuestion(log, "zazozor veruvol.", tables, { speaker: "A" }), readQuestion(buildLog([{ speaker: "A", at: 0, text: "zazozon vowurol." }], tables), "zazozor veruvol.", tables, { speaker: "A" }));
+    assert.equal(count(), 2);
+  });
+});
 
 describe("speakerId: a label that spells a name word is that person (solver.md#encoding)", () => {
   it("the word is tested, not its last letter", () => {

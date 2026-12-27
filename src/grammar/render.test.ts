@@ -142,6 +142,7 @@ describe("grammar block render", () => {
     assert.equal(slotString({ roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", endings: ["concrete", "abstract", "resume"], seam: "x" }), `th {parser.HOLDER_HOST_KINDS} ${CONCRETE}|m|r +x`);
     assert.equal(slotString({ roles: ["subject"], roots: ["azo", "ulo"], endings: ["concrete"], plural: true }), `z root azo|ulo ${CONCRETE} plural`);
     assert.equal(slotString({ roles: ["object"], bracket: ["[", "("], plural: false }), "d span [|( !plural");
+    assert.equal(slotString({ roles: ["subject"], pinned: false }), "z !pinned");
     assert.equal(slotString({ roles: ["joiner"], landmark: true, body: {} }), "x landmark body");
     assert.equal(slotString({ roles: ["stance"], stanceVowel: ["open"], horizon: false }), "th stance a !horizon");
     assert.equal(slotString({ stanceVowel: 2 }), "stance 2 letters");

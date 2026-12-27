@@ -571,7 +571,7 @@ Source: [clause.md](/clause)
 Source: [speech-moves.md](/tone-marks#showing-your-tone), [intention.md](/can-and-cant#ability)
 
 <!-- generated:unassigned-rows speech -->
-- **closed ([D-23](design-decisions.md)):** Write a mark at most twice. Spellings: `!!! zazozon vowurol.`, `zazozon ???dodozel vayebel.`, `! ! zazozon vowurol.`; parser: `toneStack`. Row `toneStack`.
+- **closed ([D-23](design-decisions.md)):** Write a mark at most twice in a stack. Spellings: `!!! zazozon vowurol.`, `zazozon ???dodozel vayebel.`, `! ! zazozon vowurol.`; parser: `toneStack`. Row `toneStack`.
 - **closed ([D-23](design-decisions.md)):** Use one of `! ? % & ;`. Spellings: `~zazozon vowurol.`; parser: no word. Row `reserved.toneTilde`.
 - **open:** A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation. Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.newToneMark`.
 <!-- /generated -->

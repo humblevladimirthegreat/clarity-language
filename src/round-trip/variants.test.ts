@@ -92,14 +92,13 @@ describe("context variants", () => {
 describe("one turn's parse", () => {
   const text = "zexual blohahal vezuvel. zexal blohahal vezuvel.";
 
-  it("serves the parse with one speaker from the parse with none, as a fresh parse makes it", () => {
+  it("keeps the turn's parse with no options, as a fresh parse makes it", () => {
     const { parse, plain } = oneTurnParse(tables);
     assert.deepEqual(parse(text, tables), parseWithTables(text, tables));
     assert.equal(plain()?.text, text);
-    assert.deepEqual(parse(text, tables, { speakers: ["A", "A"] }), parseWithTables(text, tables, { speakers: ["A", "A"] }));
   });
 
-  it("parses fresh for two speakers or another text", () => {
+  it("parses fresh for speakers or another text", () => {
     const { parse } = oneTurnParse(tables);
     parse(text, tables);
     assert.deepEqual(parse(text, tables, { speakers: ["A", "B"] }), parseWithTables(text, tables, { speakers: ["A", "B"] }));

@@ -13,20 +13,20 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #place-name-roots: 4 grammar row cites (src/grammar/)
+- #place-name-roots: 11 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- place-name-roots.md
 -->
 
 # Place-name roots {#place-name-roots-sitting}
 
 ### Place-name roots {#place-name-roots}
-<!-- Agent summary: A country or territory name is a root spelled from the English sound; it still starts and ends with a vowel. It may keep a consonant cluster from the English name (`avranza`{data-form=none} from *France*). With no cluster: at least 7 letters, ending in `n`{data-form=form.letter.alveolarNasal} + the last vowel (`azabana` from *Japan*), so it does not look like a three- or five-letter dictionary root. Endings as on any country root: `azabanan` Japan, `gazabanam` Japanese (belonging to its people), `dazabanal` a Japanese flag; `gavranzam` French. A person or place not in the lexicon can take the same spelling (the lexicon writes it for a name you type); to keep the original letters → a span. -->
+<!-- Agent summary: A country or territory name is a root spelled from the English sound; it still starts and ends with a vowel. It may keep a consonant cluster from the English name (`avranza`{data-form=none} from *France*). With no cluster: at least 7 letters, ending in `n`{data-form=form.letter.alveolarNasal} + the last vowel (`azabana` from *Japan*), so it does not look like a three- or five-letter dictionary root. Endings as on any country root: `azabanan` Japan, `gazabanam` Japanese (belonging to its people, on a root with an abstract sense), `dazabanal` a Japanese flag; `gavranzam` French. A person or place not in the lexicon can take the same spelling (the lexicon writes it for a name you type); to keep the original letters → a span. -->
 
 A country or territory name is spelled from the English sound. The root still starts and ends with a vowel, and it has one of two shapes. Which one depends on whether the root keeps a consonant cluster (two consonants in a row).
 
 A root may keep a cluster from the English name: `avranza`{data-form=none}, from *France*, has `vr`{data-form=none} and `nz`{data-form=none}. A name with no cluster is at least seven letters and ends in `n`{data-form=form.letter.alveolarNasal} plus its last vowel, so `azabana`, from *Japan*, ends in `na`{data-form=form.letter.alveolarNasal+form.letter.openVowel}. At that length it does not look like a three- or five-letter dictionary root.
 
-The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
+The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
 
 > `zazozon gavranzam.`
 >

@@ -29,9 +29,9 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #because-and-iff: 1 grammar row cite (src/grammar/)
-- #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 41 grammar row cites (src/grammar/)
+- #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 53 grammar row cites (src/grammar/)
 - #unless-and-even-if: 9 grammar row cites (src/grammar/)
-- #closed-hinges: 8 overlay rows, 1 interpreter class, 36 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #closed-hinges: 8 overlay rows, 1 interpreter class, 85 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #intermediate-english-to-ageben: 8 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 5 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -273,7 +273,7 @@ row overlay.whileOnly.adjective | word | allowed
   teach: zalazun dowurol gerol blozulul vayebel.
 -->
 
-A hinge takes a B, the `/b/` word after it, as a hook does, so the [closed and open endings](/hooks#closed-open) of hooks apply to hinges too. They follow the [ending traits](/knowing#ending-traits): `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is open and leaves room for more than B, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is pinned and says B is the whole of it, a closed list. A hinge with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} keeps its own reading and adds *and B is the only one*. Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you want to rule the other conditions out in the same word. Otherwise keep `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the ending to use [when you're not sure](/knowing#when-unsure): it leaves open whether B is the only one.
+A hinge takes a B, the `/b/` word after it, as a hook does, so the [closed and open endings](/hooks#closed-open) of hooks apply to hinges too. They follow the [ending traits](/knowing#ending-traits): `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is open and leaves room for more than B, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is pinned and says B is the whole of it, a closed list. A closed hinge keeps its own reading and adds *and B is the only one*. Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you want to rule the other conditions out in the same word. Otherwise keep `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the ending to use [when you're not sure](/knowing#when-unsure): it leaves open whether B is the only one.
 
 Here is *if* with each ending. Plain `thohem` leaves room for other routes to the outcome, so `zazozon vowurol thohem blarl zalazun vezuvel.` allows a walk when Alazun is awake too. `thohel` says B is enough and no other route leads there:
 

@@ -37,7 +37,7 @@ Page shape read by code:
 - movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 56 grammar row cites (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 190 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 8 grammar row cites (src/grammar/)
 - #speech-manner: 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -123,7 +123,7 @@ row toneTarget | predicate | allowed | rejects toneTarget
 row toneStack | predicate | closed | rejects toneStack
   predicate: enforceTones (kept as code)
   decision: D-23
-  advice: Write a mark at most twice.
+  advice: Write a mark at most twice in a stack.
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon !!vowurol.
   teach: zazozon !!vowurol. ; ?! zalazun dodozel vayebel.
@@ -234,7 +234,7 @@ Doubling a mark makes it stronger, and combining two marks mixes their tones:
 | `%;` | teasing but fond |
 | `&!` | *this* one, and you feel strongly about it |
 
-Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same. Each mark can appear at most twice, so `!!!` isn't a mark. Marks in a row with a space between them (`! !`) aren't one either.
+Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same. Each mark can appear at most twice in a stack, so `!!!` isn't a mark. Marks in a row with a space between them (`! !`) aren't one either.
 
 A stack goes wherever a single mark goes. Here is each mark doubled. After the first, each sentence is one from above with its mark doubled, so compare the two translations:
 

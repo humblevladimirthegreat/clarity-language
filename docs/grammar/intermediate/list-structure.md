@@ -30,8 +30,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 56 grammar row cites (src/grammar/)
-- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 32 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
+- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 88 grammar row cites (src/grammar/)
+- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 119 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #fence-nesting: 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -163,7 +163,7 @@ Only the item just before the join word takes a hook this way. A hook right afte
 >
 > "Ahelan's dog and cat walk."
 
-When an adjective comes right after the join word and `om` follows it, both are SHARED, so each belongs to every item:
+When an adjective without `-x`{data-form=form.pluralMark.plural} comes right after `zal` and `om` follows it, both are SHARED, so each belongs to every item:
 
 > `zodozel zogozel zal gamahum om blahelan vowurol.`
 >
@@ -365,7 +365,7 @@ Two conditions hold wherever you use it:
 
 So both lists are *and*-lists, closed or open. Before a choice join such as `del`, `wubam` is an error.
 
-The spot right before a join word is that join's one **`/w/` slot**. A `/w/` word there sets how the join pairs or resolves its items, and each `/w/` word has its own joins that it can go before. For `wubam`, which pairs two lists, that is an `a`{data-form=parser.JOIN_SERIES.and} join on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
+The spot right before a join word is that join's one **`/w/` slot**. A `/w/` word there sets how the join pairs or resolves its items, and each `/w/` word has its own joins that it can go before. For `wubam`, which pairs two lists, that is `zal`, `dal`, `bal`, `val`, `gal`, or one of these on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` (`doem`, `boem`, `voem`, `goem`) or a hooked join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 > `zazozon zalazun wohevem zoem gamahum.`
 >

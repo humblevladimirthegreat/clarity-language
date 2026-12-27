@@ -31,9 +31,9 @@ Page shape read by code:
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #resume-further: 1 grammar row cite (src/grammar/)
-- #how-english-approximates-r: 25 grammar row cites (src/grammar/)
-- #resume-sense: 2 rejections, 1 discourse slot cell, 19 grammar row cites (src/grammar/)
-- #resuming-in-a-different-role: 1 rejection, 21 grammar row cites (src/grammar/)
+- #how-english-approximates-r: 96 grammar row cites (src/grammar/)
+- #resume-sense: 2 rejections, 1 discourse slot cell, 237 grammar row cites (src/grammar/)
+- #resuming-in-a-different-role: 1 rejection, 70 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- resume-sense.md
 -->
 
@@ -82,7 +82,7 @@ A relation word's resume includes the noun it had: after `hewem blazozon` *like 
 >
 > "A dog sleeps like Azozon. Ahelan walks that way."
 
-A `/w/` resume is the same degree again. Like every resume, it takes the most recent word with its stem, so after `welazem` *very*, `welazer` is *very* once more:
+A `/w/` resume is the same degree again. Like every resume on plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, it takes the most recent word with its stem, so after `welazem` *very*, `welazer` is *very* once more:
 
 > `zazozon welazem gugowul. zalazun welazer gerulol.`
 >
@@ -147,9 +147,9 @@ With the same subject, give the resumed verb a new object:
 **Compare with:** English *that* pointing at a quoted title, proverb, or aside uses a [role pointer](/pronouns#role-pointers) (`dwuder`, *that quote*), not whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. With a role pointer you point at whatever had a given part in an earlier sentence, and with a resume at a word with a given stem.
 
 ### Referring back to one sense of a root {#resume-sense}
-<!-- Agent summary: a root with two senses (concrete on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, abstract on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} = the concrete sense, `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} = the abstract sense (this `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}'s: the whole conversation, either speaker, until a goodbye; a quote starts over. One sense has come up, or the latest one is the one meant → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, since pinning is optional. Pinned resume with no earlier word of that sense → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin: after a name (`zazozon`), a pin with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. A word whose `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has a meaning of its own (`thagor`) takes no pin: `thagorl` is not a word. -->
+<!-- Agent summary: a root with two senses (concrete on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, abstract on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} = the concrete sense, `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} = the abstract sense (this `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}'s: the whole conversation, either speaker, until a goodbye; a quote starts over. One sense has come up, or the latest one is the one meant → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, since pinning is optional. Pinned resume with no earlier word of that sense and no name with its stem → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin: after a name (`zazozon`), a pin on its stem with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. A word whose `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has a meaning of its own (`thagor`) takes no pin: `thagorl` is not a word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-sense | rows 9bdb5bf1d549 | prose 7f9dda57f668 | first stamp by agent 2026-12-24
+stamp: #resume-sense | rows 9bdb5bf1d549 | prose ac485512a0dd | confirmed by agent 2026-12-27, prose changed
 rows: 1 (src/grammar/endings.ts)
 row reserved.pinnedEnding | word | open | rejects pinnedEnding
   slot: family content reading overlay ; family number|x -rl|rm
@@ -161,7 +161,7 @@ row reserved.pinnedEnding | word | open | rejects pinnedEnding
   reject: zazozon thomarl vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-sense | rows 5eaa3d9bad99 | prose 4d4297ab1ca0 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #resume-sense | rows 8c1dbfe14f4b | prose ac485512a0dd | confirmed by agent 2026-12-27, prose changed
 rows: 1 (src/grammar/pronouns/resume.ts)
 row resumeSenseName | predicate | allowed | rejects resumeSenseName
   bind: content pinnedName
@@ -181,7 +181,7 @@ Many roots have two senses, a concrete one on `-l`{data-form=parser.WORD_ENDING_
 
 In the third sentence, plain `dodozer` would be the loyalty, because `dodozem` is the most recent word with that stem. The fourth sentence needs its pin for the same reason: by then the most recent word with that stem is `dodozerl`, the dog. A pinned resume looks back as far as plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does: over the whole conversation, whoever said the word, until a goodbye, and a quote starts over inside its own words.
 
-Pinning is optional. Write plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when only one sense has come up, or when the latest one is the one you mean. A pinned resume with no earlier word of that sense works the way plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know. Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin. So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`.
+Pinning is optional. Write plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when only one sense has come up, or when the latest one is the one you mean. Unless an earlier word with its stem is a name, a pinned resume with no earlier word of that sense works the way plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know. Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin. So after a name, a pin on its stem with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`.
 
 > `zazozon vowurol. zazozor dodozerm vayebel.`
 >

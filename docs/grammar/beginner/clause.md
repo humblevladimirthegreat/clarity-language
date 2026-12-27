@@ -499,7 +499,7 @@ row blListItem | word | open | rejects blListItem
   reject: hewem blodozel bogozel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows f97b3db4de8c | prose 32f85c1c4145 | confirmed by agent 2026-12-27, prose unchanged
+stamp: #extra-nouns | rows 710b084a3a63 | prose 32f85c1c4145 | confirmed by agent 2026-12-27, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.adjectivePackage.B | placement | allowed
   template: [clause] host:g label:b
