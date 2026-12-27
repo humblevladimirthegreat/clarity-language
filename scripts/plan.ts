@@ -28,7 +28,7 @@ import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { drive, runPlan, uiThings, type Clock, type RunBy } from "../src/plan/driver.js";
-import { formatPlanned, formatWhy } from "../src/plan/format-planned.js";
+import { formatPlanned, formatWhy, stepLine } from "../src/plan/format-planned.js";
 import { formatRehearsal } from "../src/plan/format-rehearsal.js";
 import { formatAnswer, formatEnd, formatPut, formatRest, formatRunLine } from "../src/plan/format-run.js";
 import { changedSince, madeFrom, madeFromLines, readMadeFrom } from "../src/plan/made-from.js";
@@ -256,7 +256,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
     if (out === undefined) return { exit: 0, lines };
     if (found.kind === "plans" && found.plans.length > 1 && way === undefined) return { exit: 1, lines: [...lines, `Nothing was written to ${shown(out)}: pick a way with --way.`] };
     const from = madeFromLines(await madeFrom(given.plan, tables));
-    writeWhole(out, `# ${said.text}\n${from.map((l) => `${l}\n`).join("")}${given.plan.text}\n${given.plan.steps.map(({ step }) => `= ${planned.telling.step(step)}\n`).join("")}`);
+    writeWhole(out, `# ${said.text}\n${from.map((l) => `${l}\n`).join("")}${given.plan.text}\n${given.plan.steps.map((one) => `= ${stepLine(one, planned.telling)}\n`).join("")}`);
     return { exit: 0, lines: [...lines, `Written to ${shown(out)}. What it would do, and the code to approve it by: npm run plan -- check ${shellWord(shown(out))} --app ${app}`] };
   } finally {
     await opened.close?.();

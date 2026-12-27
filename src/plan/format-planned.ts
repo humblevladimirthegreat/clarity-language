@@ -38,8 +38,8 @@ function levelLines({ found, telling, way }: Found): string[] {
   return [`${found.plans.length} ways are level, and nothing says which is best. ${way ? `Above is way ${way.number}; ` : ""}--way N gives another:`, ...shortened(found.plans.map((plan, i) => `  ${i + 1}  ${calls(plan)}`), 2 * MOST_LINES)];
 }
 
-/** What a line of the plan is, before what it says. */
-const headOf = ({ at }: Way["plan"]["steps"][number]): string => (at === "backup" ? "If that can't be done: " : at === "not" ? "Not after that: " : "");
+/** A step in English, with what it is when it is a backup or a step not to take. */
+export const stepLine = ({ step, at }: Way["plan"]["steps"][number], telling: Telling): string => `${at === "backup" ? "If that can't be done: " : at === "not" ? "Not after that: " : ""}${telling.step(step)}`;
 
 /** The methods that a plan follows, each with its steps. */
 const methodLines = ({ plan: { followed } }: Way, { line }: Telling): string[] =>
@@ -54,7 +54,7 @@ function wayLines(way: Way, { telling }: Found): string[] {
   return [
     plan.text,
     "",
-    ...plan.steps.flatMap((one, i) => [`${String(i + 1).padStart(3)}  ${headOf(one)}${telling.step(one.step)}`, ...reasons[i]!.map((r) => `       ${reasonText(r, way, telling)}`)]),
+    ...plan.steps.flatMap((one, i) => [`${String(i + 1).padStart(3)}  ${stepLine(one, telling)}`, ...reasons[i]!.map((r) => `       ${reasonText(r, way, telling)}`)]),
     ...(plan.steps.length > 1 ? [`Order: ${orderText(plan.ordered)}.`] : []),
     ...methodLines(way, telling),
     `At most ${count(rehearsal.machine.meta.most.calls, "call")}.`,
