@@ -33,6 +33,7 @@
         "what": {
           "from": "d",
           "as": "string",
+          "word": true,
           "optional": true
         }
       }
@@ -209,7 +210,8 @@
       "params": {
         "what": {
           "from": "d",
-          "as": "string"
+          "as": "string",
+          "word": true
         }
       }
     },

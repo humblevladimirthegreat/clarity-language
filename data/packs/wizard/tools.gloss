@@ -28,6 +28,10 @@ z-tag.A | h-already | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | z-
 th-NOTIONAL-rehearse | [z-animal | z-tag.A] | d-tag.O | v-find
 = Suppose an animal, A, finds O.
 
+@ find.needs-thing
+z-tag.A | d-tag.O | v-find | [th-only-if | bl-that-clause] | z-←tag.O | [g-room | g-not]
+= A finds O only if O is not a room.
+
 @ find.needs-room
 z-tag.A | d-tag.O | v-find | [th-only-if | bl-that-clause] | z-←tag.O | [in | bl-tag.E] | [th-if | bl-that-clause] | z-←tag.A | [in | bl-←tag.E]
 = If A is in E, A finds O only if O is in E.

@@ -603,6 +603,7 @@
       "see.yields-kind": ["3.af4ec3b15aba4a80773d4e759bd18e4a70a3351e9a3ece8adad543b8ca8be94e", "6c1eb3d4"],
       "see.gives": ["3.5a1ebee30026ab32b4d1d18421a2b449f59219d52a94edd2bacb63590e317e01", "b5eb41be"],
       "find.call": ["3.ec784112826ec9169e5ac7bc57c0a61b41c5114a9b96e8d90495ba1aeec65bc0", "2a2250d2"],
+      "find.needs-thing": ["3.9a551b6f904265e36de16acce5d945f08f52009a6fefb5d813dadce070a7b6b8", "f59e2941"],
       "find.needs-room": ["3.daccbc36592fea57400e512d6d4c7ac3f7a05d37ea84e024122a8d87aac07378", "ea999864"],
       "find.needs-open": ["3.98299488ca728ef9dbff4acb6345ae56058ac9cd8681d2ef715c83e268d7f775", "23207b2a"],
       "find.needs-known": ["3.cea5566be450ef5c010b4784598939b6f6d37d47e8751be76f7c64b638a28339", "5147b653"],
@@ -775,7 +776,7 @@
   "tools": {
     "wizard": {
       "see": ["3.2db983ecb5c0b6729c250e1eb22a61f29914221dcdf3de8c4ccc42ab8c6a64b8", "9c19e91d"],
-      "find": ["3.6b04a5dd755b079f3456c9258efddbb6b2ad728300d6c09ed9fa16bf7dd5f023", "1de9877d"],
+      "find": ["3.56d683d883b3c893d542d57020170dd63922fe954dc83f1e05669967d063fe83", "216dc9eb"],
       "tell": ["3.d2108444ced107df10ad7aef8572971cdbfb7fe01d4c48c41ea9701d40fb6f70", "1cacae70"],
       "pay": ["3.18fd54f288438410b002ca56fc2e2e4194c5dfd031fe05bac2f7ec8392db86d9", "dd44e58c"],
       "carry": ["3.4bf061a66498ceb2f1313d20180058a4d347cc1df78401f3a4be4af9aade704b", "b4996398"],
