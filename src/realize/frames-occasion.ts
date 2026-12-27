@@ -9,6 +9,7 @@ import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { membersOfText } from "../forms/set-jobs.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { hostedLandmark, type FrameSlots } from "./frames.js";
+import { frameDegrees, ungraded } from "./frame-degrees.js";
 import { adverb, degreeLeaf, landmarkOf, unit } from "./terms.js";
 import { restrictorLeaf } from "./words.js";
 import { Unrealized } from "./gaps.js";
@@ -60,9 +61,9 @@ function restrictorPieces(frame: MeaningFrame, pos: typeof ROLE.adverb | typeof 
   void series;
   void ending;
   void ask;
-  if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length) throw noRule("a restrictor with its own parts");
+  if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length || ungraded(frame).details?.length) throw noRule("a restrictor with its own parts");
   // Its degree words (`restrictor.degree`: `welazem hual`, `wruwul hual`) right before it, bracketed with it.
-  const degrees = (frame.details ?? []).map((d) => degreeLeaf(d, frame.key, slots.tables));
+  const degrees = frameDegrees(frame, slots.tables);
   const onResume = hook !== undefined && hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).ending === ENDING.resume;
   const pointsBack = onResume && frame.hosted?.kind === "pronoun" && frame.hosted.bind === "landmark";
   const landmark = pointsBack ? undefined : frame.hosted;

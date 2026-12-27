@@ -10,6 +10,7 @@ import { sakeWordOf, viewVowelText } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { sakeGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
+import { frameDegrees, gradedWord, ungraded } from "./frame-degrees.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
@@ -35,14 +36,14 @@ export function sakeTakesParty(frame: Pick<MeaningFrame, "values">): boolean {
 }
 
 /**
- * True when the frame is a sake word with nothing on it but its own values, one `bl-` word and, on `/th/` or a `/w/`
- * feeling word, the degree words before it ({@link sakeDegrees}): a stake holder (`party`), or a feeling word's urge
+ * True when the frame is a sake word with nothing on it but its own values, one `bl-` word and the words that grade it
+ * (frame-degrees.ts): a stake holder (`party`), or a feeling word's urge
  * landmark (`hosted`), each only where the reader puts that `bl-` word ({@link sakeTakesParty}).
  */
 export function isSakeWord(frame: MeaningFrame): boolean {
   if (frame.family !== "sake") return false;
   if (frame.content || frame.inner?.length || frame.occasions || frame.holderHost) return false;
-  if (frame.details?.length && (!takesDegrees(frame) || !frame.details.every(plainDegree))) return false;
+  if (ungraded(frame).details?.length) return false;
   if (frame.party && !sakeTakesParty(frame)) return false;
   if (frame.hosted && (frame.party || sakeTakesParty(frame))) return false;
   return Object.keys(frame.values).every((key) => SAKE_VALUES.has(key));
@@ -55,34 +56,9 @@ export function isSakeWord(frame: MeaningFrame): boolean {
  * landmark is its `bl-` word right after it.
  */
 export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables): string {
-  const gloss = sakeWordAlone(frame, tables);
+  const word = gradedWord(frame, sakeWordAlone(frame, tables), tables);
   const bl = frame.party ?? frame.hosted;
-  const degrees = sakeDegrees(frame, tables);
-  return bl || degrees.length ? unit([...degrees, gloss, ...(bl ? [landmarkOf(bl, tables)] : [])]) : gloss;
-}
-
-/**
- * A plain degree word (a `slot:nextDescriber` degree detail with nothing on it), as the reader puts one on a sake frame or
- * a hinge (read-units.ts `frameDetails`, read-terms.ts `modifier`).
- */
-export function plainDegree(d: MeaningDetail): boolean {
-  return d.key === "slot:nextDescriber" && d.kind === "degree" && !d.content && !d.hosted && !d.details?.length && !d.frames?.length;
-}
-
-/** Whether the reader puts degree words on the frame: a `/th/` sake word, or a `/w/` feeling word (one with its emotion tail). */
-function takesDegrees(frame: MeaningFrame): boolean {
-  return frame.values["pos"] === ROLE.stance || (frame.values["pos"] === ROLE.nextDescriber && !!frame.values["horizon"]);
-}
-
-/**
- * The degree words on a `/th/` sake word or a `/w/` feeling word (feelings.md#feeling-strength: `wamezem thawethumem`,
- * `wamezem wawethumem goyom`, "right before the feeling word"), written right before it.
- */
-function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
-  return (frame.details ?? []).map((d) => {
-    if (!takesDegrees(frame) || !plainDegree(d)) throw new Unrealized("noRule", `${d.key} on ${frame.key}`);
-    return plainWord(d, ROLE.nextDescriber, d.values["root"], tables);
-  });
+  return bl ? unit([word, landmarkOf(bl, tables)]) : word;
 }
 
 /**
@@ -128,7 +104,7 @@ export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables)
   if (!gloss || !plain || !bare || own.key !== detail.key || own.values["gloss"] !== gloss) throw new Unrealized("noRule", `a ${detail.key} word with more than its feeling words`);
   const words = feelings.flatMap((frame) => {
     if (frame.values["pos"] !== ROLE.nextDescriber || frame.party || frame.hosted || !isSakeWord(frame)) throw new Unrealized("noRule", `a ${frame.key} frame on ${detail.key}`);
-    return [...sakeDegrees(frame, tables), sakeWordAlone(frame, tables)];
+    return [...frameDegrees(frame, tables), sakeWordAlone(frame, tables)];
   });
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:nextDescriber" || d.details?.length) throw new Unrealized("noRule", `${d.key} on ${detail.key}`);

@@ -7,8 +7,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { hingePair } from "./details-hinge.js";
-import { plainDegree } from "./frames-sake.js";
-import { plainWord, unit } from "./terms.js";
+import { gradedWord, ungraded } from "./frame-degrees.js";
 import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js";
 import { coversLater, type EarlyFrame } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
@@ -37,7 +36,7 @@ const HINGE_FRONT: Readonly<Record<string, LeafFront>> = {
  */
 export function isHinge(frame: MeaningFrame): boolean {
   if (frame.family !== "hinge" || !HINGE_FRONT[frame.key]) return false;
-  if (frame.party || frame.content || frame.inner?.length || !(frame.details ?? []).every(plainDegree) || frame.occasions || frame.holderHost) return false;
+  if (frame.party || frame.content || frame.inner?.length || ungraded(frame).details?.length || frame.occasions || frame.holderHost) return false;
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending");
 }
 
@@ -48,9 +47,7 @@ export function isHinge(frame: MeaningFrame): boolean {
 export function hingeWord(frame: MeaningFrame, tables: ClassifyTables): string {
   const gloss = frame.values["gloss"];
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
-  const word = frontLeaf(HINGE_FRONT[frame.key]!, gloss);
-  const degrees = (frame.details ?? []).map((d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables));
-  return degrees.length ? unit([...degrees, word]) : word;
+  return gradedWord(frame, frontLeaf(HINGE_FRONT[frame.key]!, gloss), tables);
 }
 
 /** A clause term: a hinge's condition written by its stand-in word. */

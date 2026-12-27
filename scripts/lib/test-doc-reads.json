@@ -12020,7 +12020,7 @@
     "tracked": true
   },
   "src/realize/frames-stance.test.ts": {
-    "hash": "21e35c534413",
+    "hash": "d9212ee0d3b1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

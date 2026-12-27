@@ -7,6 +7,7 @@ import { sayWordOf, viewVowelText } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningFrame, MeaningReading } from "./meaning.js";
+import { gradedWord, ungraded } from "./frame-degrees.js";
 import { landmarkOf, ownFrames, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
@@ -29,7 +30,7 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
   const { reach, part: job, answer, ending, source, ...rest } = frame.values;
   void source;
-  if (Object.keys(rest).length || frame.content || frame.details?.length || ownFrames(frame.inner).length) throw noRule("a say word with its own parts");
+  if (Object.keys(rest).length || frame.content || ungraded(frame).details?.length || ownFrames(frame.inner).length) throw noRule("a say word with its own parts");
   if (!reach || !job || !answer || !ending) throw new Unrealized("missingValue", "a say word with no reach, part, answer or ending in the view");
   const gloss = seamGloss(sayWordOf(reach, job as Pos, answer, ending), tables);
   if (!gloss) throw new Unrealized("noSpell", `a say word ${viewVowelText(reach)}-${memberText("form.roleLetter", job as Pos)}-${viewVowelText(answer)} on -${ending}`);
@@ -43,7 +44,7 @@ function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
  * is its `bl-` word right after it.
  */
 export function sayGloss(frame: MeaningFrame, tables: ClassifyTables): string {
-  const word = sayWord(frame, tables);
+  const word = gradedWord(frame, sayWord(frame, tables), tables);
   if (frame.party && frame.hosted) throw noRule("a say word with both a party and a hosted phrase");
   // The party left unwritten is the row's `implied` one (`word.family.say`), with no ending of its own.
   const implied = preferOf(SAY_ROW).implied;
