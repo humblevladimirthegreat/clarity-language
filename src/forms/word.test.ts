@@ -119,6 +119,15 @@ describe("parseWord", () => {
       );
     }
   });
+
+  it("keeps a rejected word's error without the trace that holds its whole parse, and throws one with a trace of its own", () => {
+    assert.throws(() => parseWord(REJECTED[0]!), (error: unknown) => {
+      assert.ok(error instanceof WordParseError);
+      assert.equal(error.peggyError.stack, `SyntaxError: ${error.message}`);
+      assert.match(error.stack ?? "", /\n\s+at /);
+      return true;
+    });
+  });
 });
 
 describe("parseNumberStem — a number stem read alone", () => {

@@ -93,6 +93,9 @@ function parseOrError(parser: WordParser, input: string, startRule?: string): un
     return parser.grammar.parse(input, startRule ? { startRule } : undefined);
   } catch (error) {
     if (!(error instanceof parser.grammar.SyntaxError)) throw error;
+    // An unread stack trace keeps alive the whole parse it was thrown in, about 70 KB for each word the memo holds. Nobody
+    // reads this one: a `WordParseError` is thrown with a trace of its own.
+    error.stack = `${error.name}: ${error.message}`;
     return new SyntaxErrorBox(error as PeggySyntaxError);
   }
 }
