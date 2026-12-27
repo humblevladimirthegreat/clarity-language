@@ -365,6 +365,8 @@ export const grammar = {
     { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "z+-25% ….", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "zazozon … h+-25%.", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "zazozon … b+-25%.", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "zogozelx g#-25%* ….", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "zogozelx g_#25%* ….", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
   ],
   summaries: {
     texts: [
