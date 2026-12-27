@@ -3927,10 +3927,11 @@
     "tracked": true
   },
   "scripts/lib/run-replay.test.ts": {
-    "hash": "479faeb248ae",
+    "hash": "286286fede47",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
+      "scripts/lib/run-recordings/real/",
       "scripts/lib/run-recordings/scenes/",
       "scripts/lib/run-recordings/schema.json",
       "tsconfig.json"

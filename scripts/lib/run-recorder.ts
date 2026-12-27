@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import { QueueRun, type Deps } from "../run-queue.ts";
 import type { Command } from "./backlog-commands.ts";
+import type { Who } from "./backlog-record.ts";
 import { type GitResult, type GitRun } from "./git-run.ts";
 import { seedDump } from "./backlog-store-seed.ts";
 import type { World } from "./run-queue-world.ts";
@@ -22,8 +23,10 @@ export type Recorder = {
   lines: Step[];
   /** Starts the runner, as a fresh process; its exit code once it ends, or `died` when `dieAt` ended it. */
   launch(opts?: { resume?: boolean; ceiling?: number }): Promise<number | "died">;
-  /** Sends the store a command as the user does. */
-  command(command: Command): void;
+  /** Sends the store a command as `by`, the user unless given. */
+  command(command: Command, by?: Who): void;
+  /** The world's own calls behind the runner's: one replaced here answers in its place. */
+  stands: Deps;
   /** Runs `write`, the user's own writing of files, and records what it wrote. */
   files(write: () => void): void;
   /** Asks the runner to stop, as a signal does. */
@@ -235,7 +238,8 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
       if (code !== "died") act({ act: "exit", code });
       return code;
     },
-    command: (command) => void byOthers(() => sendCommand(root, command, "user")),
+    command: (command, by = "user") => void byOthers(() => sendCommand(root, command, by)),
+    stands: base,
     files: (write) => {
       const before = filesUnder(root);
       write();
