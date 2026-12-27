@@ -33,9 +33,9 @@ export type Deed<F> = { verb: string | undefined; places: readonly { place: Role
 /**
  * What has to come true. Each thing of it has a tag, two tags being two things: `named` has the ones that mean one thing
  * each time, and `kinds` the kind of each that a noun names. Each of `parts` is so as a fact, or as an act that is done;
- * without `said` no fact can hold it, and without `deed` it is no act.
+ * without `said` no fact can hold it, and without `deed` it is no act. `tagOf`: the tag of each word of its sentence.
  */
-export type Condition<T> = { named: Tagged<T>; kinds: Tagged<string>; parts: readonly { said: readonly Clause[]; deed?: Deed<{ tag: ActionTag }> }[] };
+export type Condition<T> = { named: Tagged<T>; kinds: Tagged<string>; parts: readonly { sentence: Reading; tagOf: ReadonlyMap<Term, ActionTag>; said: readonly Clause[]; deed?: Deed<{ tag: ActionTag }> }[] };
 
 /** `requires`: the act has to be done, or must not be. An `if` that is about an act has come true once that act is done, as `after` has. */
 export type Instruction<T = Word> = { text: string; entry: LogEntry; requires: boolean; when: "if" | "before" | "after"; deed: Deed<Filler<T>>; condition: Condition<T> };
@@ -202,8 +202,9 @@ function readOne(reading: Reading, entry: LogEntry, asked: boolean): Instruction
   for (const { sentence, positive: { claim, negated } } of parts) {
     const facts = saidIn(sentence.claim, []);
     if (!facts && (negated || !claim.verb)) throw new Unread(`«${sentenceWords(sentence)}» is no plain statement that something is so, or that something is done`);
-    const deed = claim.verb && !negated && (verbKey(claim.verb) !== undefined || !facts) ? { verb: actOf({ ...sentence, claim }), places: places({ ...sentence, claim }).map(({ place, term }) => ({ place, by: { tag: tagFor(term, sentence) } })) } : undefined;
-    condition.parts.push({ said: (facts ?? []).map(({ says, of, so }) => ({ says, so, of: of.map((term) => ({ tag: tagFor(term, sentence) })) })), ...(deed ? { deed } : {}) });
+    const tagOf = new Map(places({ ...sentence, claim }).map(({ term }) => [term, tagFor(term, sentence)]));
+    const deed = claim.verb && !negated && (verbKey(claim.verb) !== undefined || !facts) ? { verb: actOf({ ...sentence, claim }), places: places({ ...sentence, claim }).map(({ place, term }) => ({ place, by: { tag: tagOf.get(term)! } })) } : undefined;
+    condition.parts.push({ sentence, tagOf, said: (facts ?? []).map(({ says, of, so }) => ({ says, so, of: of.map((term) => ({ tag: tagFor(term, sentence) })) })), ...(deed ? { deed } : {}) });
   }
 
   const deed = places(act).flatMap(({ place, term }): Deed<Filler<Word>>["places"][number][] => {

@@ -12,6 +12,7 @@ import type { Frame, Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tagOf } from "../generic-ui/query.js";
 import { kindOf, saidIn, wordingOf, type Said, type Saying } from "./sayings.js";
+import type { Instruction } from "./standing.js";
 
 /** Whether something is so: `unknown` when nobody can tell from what the copy holds. */
 export type Truth = "yes" | "no" | "unknown";
@@ -22,6 +23,17 @@ export type Fact = { says: Saying; of: readonly Value[]; so: Truth };
 /** A fact that a rule left open, as it was before, and by their ids the facts that the rule's cause rests on. */
 export type Doubt = { was: Fact; from: ReadonlySet<string> };
 
+/** A time that the condition of an instruction came true, the instruction by its place in the rules. `so`: `unknown` when only the run can tell whether it did. */
+export type Time = { of: number; tags: Tagged<Value>; so: Truth };
+
+/**
+ * Something that a point of a plan holds by the instructions. `owed`: an act that has still to be done. `barred`: one that
+ * may not be done any more. `did`: an act that was done and that an instruction names as one to do, or not to do, before
+ * something: `as` has each such instruction. Where such an act would set off something itself, that waits in `owes` and
+ * `lacks`, since it asks for nothing once it turns out to be what an instruction asked for.
+ */
+export type Due = ({ kind: "owed" | "barred" } & Time) | { kind: "did"; as: readonly Time[]; owes: readonly Time[]; lacks: readonly Time[] };
+
 export type TrialCopy = {
   /** What the copy does not hold is not so, since whoever gave the facts gave all of them; otherwise it can't be told. */
   closed: boolean;
@@ -30,9 +42,11 @@ export type TrialCopy = {
   facts: ReadonlyMap<string, ReadonlyMap<string, Fact>>;
   /** What can't be told only since a cause can't be, by the fact's id: {@link learned} settles it once the cause is known. */
   doubts: ReadonlyMap<string, Doubt>;
+  /** What the standing instructions ask for by now, given the steps that led here. */
+  dues: readonly Due[];
 };
 
-export const emptyCopy = (closed = false): TrialCopy => ({ closed, things: new Map(), facts: new Map(), doubts: new Map() });
+export const emptyCopy = (closed = false): TrialCopy => ({ closed, things: new Map(), facts: new Map(), doubts: new Map(), dues: [] });
 
 /** What a term of a description stands for: a tag, or any one thing of a kind (*a door*), named by the kind's {@link Saying.key}. */
 export type Slot = { tag: ActionTag } | { kind: string };
@@ -46,9 +60,9 @@ type Feed = { rule: number; clause?: Clause };
 
 /**
  * The rules of some descriptions, ready to work. `causes` and `results` find the ones with a saying in either part.
- * `beyond`: each line that says something no fact of a copy can hold.
+ * `beyond`: each line that says something no fact of a copy can hold. `instructions`: what has to be done, or must not be, when something comes true.
  */
-export type Rules = { list: readonly Rule[]; causes: ReadonlyMap<string, readonly Feed[]>; results: ReadonlyMap<string, readonly number[]>; exists: Saying; beyond: readonly ActionEntry[] };
+export type Rules = { instructions?: readonly Instruction<Value>[]; list: readonly Rule[]; causes: ReadonlyMap<string, readonly Feed[]>; results: ReadonlyMap<string, readonly number[]>; exists: Saying; beyond: readonly ActionEntry[] };
 
 /**
  * Something the news makes so, or a rule does, that `rule` denies, or that the news also denies: what the descriptions say
@@ -117,7 +131,7 @@ export function rulesOf(records: readonly Pick<ActionRecord, "rules">[], tables:
 }
 
 const keyOf = (of: readonly Value[]): string => of.map(valueKey).join("\u0000");
-const opposite = (so: Truth): Truth => (so === "yes" ? "no" : so === "no" ? "yes" : so);
+export const opposite = (so: Truth): Truth => (so === "yes" ? "no" : so === "no" ? "yes" : so);
 /** The truth of two things together. */
 export const both = (a: Truth, b: Truth): Truth => (a === "no" || b === "no" ? "no" : a === "yes" ? b : a);
 
@@ -126,7 +140,7 @@ type Facts = Pick<TrialCopy, "closed" | "things" | "facts">;
 /** How it is with what a copy does not hold. */
 const unsaid = ({ closed }: Facts): Truth => (closed ? "no" : "unknown");
 
-export const truthOf = (copy: Facts, says: Saying, of: readonly Value[]): Truth => copy.facts.get(says.key)?.get(keyOf(of))?.so ?? unsaid(copy);
+export const truthOf = (copy: Facts, says: Pick<Saying, "key">, of: readonly Value[]): Truth => copy.facts.get(says.key)?.get(keyOf(of))?.so ?? unsaid(copy);
 
 /** Whether the copy itself holds how it is with a fact, and does not only leave it out. */
 export const holdsFact = ({ facts }: Facts, { says, of }: Pick<Fact, "says" | "of">): boolean => !!facts.get(says.key)?.has(keyOf(of));
@@ -140,7 +154,7 @@ export function* factsOn({ facts }: Facts, things: readonly Value[], match: "eve
 const asSaid = ({ so }: Clause): Truth => (so ? "yes" : "no");
 
 /** What `tags` and `clause` make of a fact it fits: two tags are two things. */
-function match({ of }: Clause, things: readonly Value[], tags: Tagged<Value>): Tagged<Value> | undefined {
+export function fitting({ of }: Clause, things: readonly Value[], tags: Tagged<Value>): Tagged<Value> | undefined {
   const out = { ...tags };
   for (const [i, slot] of of.entries()) {
     if (!("tag" in slot)) continue;
@@ -202,7 +216,7 @@ function* fits(copy: Facts, clause: Clause, tags: Tagged<Value>, maybe: boolean)
   // Only the facts the copy holds can pass, unless what it does not hold passes too.
   if (clause.of.every((slot) => "tag" in slot) && !passes(clause.so ? unsaid(copy) : opposite(unsaid(copy)))) {
     for (const { of, so } of copy.facts.get(clause.says.key)?.values() ?? []) {
-      const filled = so === said || (maybe && so === "unknown") ? match(clause, of, tags) : undefined;
+      const filled = so === said || (maybe && so === "unknown") ? fitting(clause, of, tags) : undefined;
       if (filled) yield { tags: filled, so: so === said ? "yes" : "unknown" };
     }
     return;
@@ -287,13 +301,13 @@ function revised(copy: TrialCopy, news: readonly Fact[], rules: Rules, learning:
     untold ||= fact.so === "unknown";
     doubts.delete(id);
     turns.set(id, (turns.get(id) ?? 0) + 1);
-    for (const { rule, clause } of rules.causes.get(key) ?? []) put(rule, clause ? match(clause, fact.of, {}) : {});
+    for (const { rule, clause } of rules.causes.get(key) ?? []) put(rule, clause ? fitting(clause, fact.of, {}) : {});
     for (const one of [...(restsOn.get(id) ?? []), ...(restsOn.get(key) ?? [])]) withdraw(one, [id, key]);
     settleDoubts(fact, [id, key]);
   };
   /** Work each rule again that says how it is with a fact. */
   const again = ({ says, of }: Fact): void => {
-    for (const rule of rules.results.get(says.key) ?? []) put(rule, match(rules.list[rule]!.result, of, {}));
+    for (const rule of rules.results.get(says.key) ?? []) put(rule, fitting(rules.list[rule]!.result, of, {}));
   };
   const restsUpon = (id: string, on: string, seen = new Set<string>()): boolean => id === on || (!seen.has(id) && !!seen.add(id) && !!settled.get(id)?.from.some((key) => restsUpon(key, on, seen)));
   /** Take back what a rule made in this change from a cause that this same change ended, unless that is what ended the cause: a holder who is gone holds it no more. */
@@ -331,7 +345,7 @@ function revised(copy: TrialCopy, news: readonly Fact[], rules: Rules, learning:
   const makersOf = function* ({ says, of }: Fact, so: Truth, as: Facts = now): Generator<{ rule: Rule; tags: Tagged<Value> }> {
     for (const at of rules.results.get(says.key) ?? []) {
       const rule = rules.list[at]!;
-      const tags = asSaid(rule.result) === so ? match(rule.result, of, {}) : undefined;
+      const tags = asSaid(rule.result) === so ? fitting(rule.result, of, {}) : undefined;
       const way = tags && waysIn(as, rule.when, tags).next().value;
       if (way) yield { rule, tags: way.tags };
     }
@@ -360,7 +374,7 @@ function revised(copy: TrialCopy, news: readonly Fact[], rules: Rules, learning:
     const { entry, result, when } = rule;
     const said = asSaid(result);
     /** The ways to begin that lead to a fact the copy has otherwise. */
-    const against = (): Tagged<Value>[] => [...(facts.get(result.says.key)?.values() ?? [])].flatMap((f) => (f.so === said ? [] : (match(result, f.of, tags) ?? [])));
+    const against = (): Tagged<Value>[] => [...(facts.get(result.says.key)?.values() ?? [])].flatMap((f) => (f.so === said ? [] : (fitting(result, f.of, tags) ?? [])));
     /** What the rule makes, a tag that its result alone names being anything. */
     const made = (way: Tagged<Value>): Fact[] => [...anyThing(now, openTags(result, way), way)].map((filled) => factOf(result, filled));
     // What the copy leaves out is so already where the rule says no more than that.
@@ -393,7 +407,7 @@ function revised(copy: TrialCopy, news: readonly Fact[], rules: Rules, learning:
   }
   for (const fact of told.values()) settle(fact, []);
   // News is news even when the copy had it: what follows from it may be missing there.
-  for (const { says, of } of told.values()) for (const { rule, clause } of rules.causes.get(says.key) ?? []) put(rule, clause ? match(clause, of, {}) : {});
+  for (const { says, of } of told.values()) for (const { rule, clause } of rules.causes.get(says.key) ?? []) put(rule, clause ? fitting(clause, of, {}) : {});
   for (const f of news) {
     const id = idOf(f.says, f.of);
     if (f.so !== "unknown" || settled.has(id)) continue;
@@ -413,8 +427,13 @@ function revised(copy: TrialCopy, news: readonly Fact[], rules: Rules, learning:
     const maker = makersOf(fact, opposite(fact.so)).next().value;
     if (maker) clashes.push({ fact, rule: maker.rule.entry, news: newsBehind([id, ...groundsFor(maker.rule, maker.tags)]) });
   }
-  return { copy: { closed: copy.closed, things, facts, doubts }, clashes };
+  return { copy: { closed: copy.closed, things, facts, doubts, dues: copy.dues }, clashes };
 }
+
+const timeKey = ({ of, tags, so }: Time): string => `${of} ${so} ${Object.entries(tags).map(([tag, v]) => `${tag}=${valueKey(v)}`).sort().join(" ")}`;
+/** What a point of a plan holds by the instructions, as one text, for two points to be told apart by. */
+const duesKey = (dues: readonly Due[]): string[] =>
+  dues.map((d) => (d.kind === "did" ? `did ${[d.as, d.owes, d.lacks].map((all) => all.map(timeKey).sort().join(" & ")).join(" / ")}` : `${d.kind} ${timeKey(d)}`)).sort();
 
 /** A state by what it holds otherwise than the first copy. */
 export function stateKey(copy: TrialCopy, first: TrialCopy): string {
@@ -424,5 +443,5 @@ export function stateKey(copy: TrialCopy, first: TrialCopy): string {
     if (of === was) continue;
     for (const [id, { so }] of of) if (so !== (was?.get(id)?.so ?? (first.closed ? "no" : "unknown"))) out.push(`${key} ${id} ${so}`);
   }
-  return out.sort().join("\n");
+  return [...out.sort(), ...duesKey(copy.dues)].join("\n");
 }

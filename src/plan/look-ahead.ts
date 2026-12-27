@@ -5,14 +5,16 @@
  */
 import { VOWEL } from "../grammar/jobs.generated.js";
 import type { Value } from "../generic-ui/values.js";
-import { tagsIn, type ActionEntry, type ActionGive, type ActionNeed, type ActionRecord, type Tagged } from "../interpret/actions.js";
+import { tagsIn, type ActionEntry, type ActionGive, type ActionNeed, type ActionRecord, type ActionTag, type Tagged } from "../interpret/actions.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import type { Log } from "../interpret/log.js";
 import { follows, prepare, type Answer, type Prepared } from "../interpret/solve-browser.js";
 import type { Claim, Reading, Term } from "../interpret/types.js";
 import { asStore } from "../knowledge/derived.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { filledBy, obeying, type Obeyed } from "./owed.js";
 import { kindOf, saidIn, wordingOf } from "./sayings.js";
+import type { Instruction } from "./standing.js";
 import { both, clausesOf, factsOn, holdsFact, openTags, revise, saidFrames, tagIn, truthOf, waysIn, type Clause, type Fact, type Revised, type Rules, type TrialCopy, type Truth } from "./trial-copy.js";
 
 /** A step: what a description says of its act, and what stands for each tag. Without A, a thing does it to itself. */
@@ -47,11 +49,11 @@ function nounsOf(copy: TrialCopy, condition: Reading): { nouns: Map<Term, Value>
 }
 
 /** The solver's answer to a question about some things, from what the copy holds of them. */
-async function ask(copy: TrialCopy, question: Reading, things: readonly Value[], left: readonly Fact[], { tables, log }: Asking, asked: NeedFound["asked"]): Promise<Truth> {
+async function ask(copy: TrialCopy, question: Reading, things: readonly Value[], left: readonly Fact[], { tables, log }: Asking, asked: NeedFound["asked"], more: readonly Reading[] = []): Promise<Truth> {
   const facts = [...factsOn(copy, things, log ? "some" : "every"), ...left]
     .filter((f) => f.so !== "unknown")
     .map(({ says, of, so }, i) => asReading(`fact${i}`, wordingOf(tables).claim(says, of, so === "yes"), [...says.frames]));
-  const all = { ...log, readings: [...(log?.readings ?? []), ...facts] };
+  const all = { ...log, readings: [...(log?.readings ?? []), ...facts, ...more] };
   const prepared = await prepare(all, question, asStore(tables));
   const answer = await follows(all, question, asStore(tables), prepared);
   asked.push({ prepared, answer });
@@ -129,8 +131,8 @@ function openThings(copy: TrialCopy, step: Step, { result, act }: ActionGive): {
   return ways.length > 1 ? ways.map((way) => ({ ...way, so: "unknown" })) : ways;
 }
 
-/** `beyond`: each result that no fact of a copy can hold, so the copy says nothing of it. */
-export type Played = Revised & { beyond: readonly ActionEntry[] };
+/** `beyond`: each result that no fact of a copy can hold, so the copy says nothing of it. The rest is what the standing instructions make of the step. */
+export type Played = Revised & { beyond: readonly ActionEntry[] } & Pick<Obeyed, "set" | "lacks" | "barred">;
 
 /** The copy as it is after the step: its results are news to it, and the rules say what follows and what ends. It does not ask whether the step's needs hold. */
 export function played(copy: TrialCopy, step: Step, rules: Rules): Played {
@@ -156,5 +158,26 @@ export function played(copy: TrialCopy, step: Step, rules: Rules): Played {
         else if (truthOf(copy, clause.says, of) !== made) news.push({ says: clause.says, of, so: "unknown" });
       }
   }
-  return { ...revise(copy, news, rules), beyond };
+  const { copy: after, clashes } = revise(copy, news, rules);
+  const { dues, ...obeyed } = rules.instructions?.length ? obeying(copy, after, step, rules.instructions) : { dues: after.dues, set: [], lacks: [], barred: [] };
+  return { copy: { ...after, dues }, clashes, beyond, ...obeyed };
+}
+
+/**
+ * The solver's answer to whether the condition of an instruction is so of these things once the step is done, whose act
+ * it is told of beside what the copy holds.
+ */
+export async function hasComeTrue(after: TrialCopy, step: Step, { condition: { parts, kinds } }: Instruction<Value>, tags: Tagged<Value>, asking: Asking, asked: NeedFound["asked"] = []): Promise<Truth> {
+  const { about } = wordingOf(asking.tables);
+  const call = step.act.calls.filter(({ reading }) => isAbout(reading, step)).sort((a, b) => b.roles.length - a.roles.length)[0];
+  const act = call && asReading("act", about(call.reading.claim, (term) => step.things[tagIn(term, call.reading)!]), []);
+  let so = Object.entries(kinds).reduce<Truth>((all, [tag, kind]) => both(all, truthOf(after, { key: kind }, [tags[tag as keyof typeof tags]!])), "yes");
+  for (const { sentence, tagOf, said, deed } of parts) {
+    const byAct = !!deed && !!filledBy(after, deed, step, tags);
+    const facts = said.map(({ says, of }): Fact => ({ says, of: of.map((slot) => tags[(slot as { tag: ActionTag }).tag]!), so: "no" }));
+    const left = byAct ? [] : facts.map((f) => ({ ...f, so: truthOf(after, f.says, f.of) })).filter((f) => !holdsFact(after, f));
+    const question = asReading("condition", about(sentence.claim, (term) => tags[tagOf.get(term)!]), []);
+    so = both(so, await ask(after, question, [...tagOf.values()].map((tag) => tags[tag]!), left, asking, asked, byAct && act ? [act] : []));
+  }
+  return so;
 }
