@@ -247,7 +247,7 @@ The endings still apply. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concret
 
 ### A number as a place on a scale {#number-as-degree}
 <a id="place-on-a-scale"></a>
-<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. `w#N` only in this shape, one name before `zol` or `zuol`. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used. With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`. No other blank is used on `/w/` (`wrer`, `wrur`). Near miss: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`. -->
+<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. With digits, only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. `w#N` only in this shape, one name before `zol` or `zuol`. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used. With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`. No other blank is used on `/w/` (`wrer`, `wrur`). Near miss: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-degree | rows 5ad01a509ca8 | prose 8ba56e3c66ac | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
@@ -270,7 +270,7 @@ row number.reserved.degreeRank | word | open | rejects degreeNumber
   reject: zazozon zol wruodol gelazem.
 -->
 
-On `/w/`, a number sits in the degree position right before an adjective or adverb ([clause](/clause#adjective-detail-w)), where it describes the word right after it. Only the ordinal marker gives a new reading: **`w#N`** (N from 2) is the place on that scale, in superlative shape. A scale right after a rank join of one item is a superlative ([rank joins](rank-joins.md#rank-joins)): `zazozon zol gelazem` is *Azozon is the biggest*. Put the rank right before the adjective:
+On `/w/`, a number sits in the degree position right before an adjective or adverb ([clause](/clause#adjective-detail-w)), where it describes the word right after it. With digits, only the ordinal marker gives a new reading: **`w#N`** (N from 2) is the place on that scale, in superlative shape. A scale right after a rank join of one item is a superlative ([rank joins](rank-joins.md#rank-joins)): `zazozon zol gelazem` is *Azozon is the biggest*. Put the rank right before the adjective:
 
 > `zazozon zol wrodol gelazem.`
 > [z-Azozon | z-rank/more | [w-2nd | g-big]]
@@ -389,7 +389,7 @@ The table below is for all six roles on this page. It gathers the cells marked �
 |------|------|---------|----------------|---------|
 | `/h/` `-` | `h-N` (`hrugel`) | *÷N*, *into N parts*, also *every Nth* | the inverse of the factor `h+N`: *every third* is *a third as often* | [how often](#number-as-adverb-by-marker) |
 | `/x/` `+` and `-` | `x+N` (`xradol`), `x-N` (`xrudol`) | corroborating point N, independent point N | they say whether a point backs up an earlier one or is a new line of support, which a plain point number leaves open | [list label](#number-as-discourse-marker-by-marker) |
-| `/w/` `+`, `-` and `_` | `w+3` | not used: `w#N` alone gives a reading | for *twice as big*, the factor is the `/h/` number `hradol`, after the adjective of an equative | [place on a scale](#number-as-degree) |
+| `/w/` `+`, `-` and `_` | `w+3` | not used with digits: `w#N` alone gives a reading | for *twice as big*, the factor is the `/h/` number `hradol`, after the adjective of an equative | [place on a scale](#number-as-degree) |
 | `/th/` `-` | `th-N` | not used with digits; `thrul` *unlikely* has none | for *30% unlikely*, give the likelihood of the claim itself (`th+70`) | [how likely](#number-as-stance-by-marker) |
 | `/th/` `+` | `th+N` (`th+70`) | N percent likely | the digits are already a percent, from 0 to 100, so `%` is left out | [how likely](#number-as-stance-by-marker) |
 | `/th/` `_` | `th_N` (`th_3`), `th_` | according to source N; per a source you do not name | the label says which source the claim rests on | [how likely](#number-as-stance-by-marker) |

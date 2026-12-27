@@ -35,7 +35,12 @@ export const WORD_GROUPS = {
   hWord: { phrases: ["`/h/` word", "`/h/` words", "`/h/`"], places: ["adverb"], pick: {} },
   thWord: { phrases: ["`/th/` word", "`/th/` words", "word about the whole claim"], places: ["stance"], pick: {} },
   wWord: { phrases: ["`/w/` word", "`/w/` words", "`/w/`"], places: ["nextDescriber"], pick: {} },
-  yWord: { phrases: ["`/y/` word", "`/y/` words", "turn word", "turn words"], places: ["act"], pick: {} },
+  yWord: {
+    phrases: ["`/y/` word", "`/y/` words", "turn word", "turn words",
+      "opening `/y/` words"],
+    places: ["act"],
+    pick: {},
+  },
   landmark: { phrases: ["landmark", "landmarks", "hosted `bl-` word", "`bl-` word", "`bl-` words"], places: ["hosted"], pick: {} },
 
   // ---- closed function words ----
