@@ -21,6 +21,19 @@
       "phase": null,
       "reason": "Same engine code and solver questions on the trial copy as planner-look-ahead (estimated 2, ran 4), with a first phase that settles wording, but it extends the planner that is there, so 3 and not the ratio's 4",
       "to": 3
+    },
+    {
+      "after": {
+        "id": "planner-unknowns",
+        "phases": 5,
+        "size": 3
+      },
+      "at": "2026-12-27T15:18:35.617Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "Same planner, trial copy and search as planner-unknowns (first estimate 2, ran 5): each standing instruction is tried at each step of each plan, forked ones too, and phase 1 settles wording first",
+      "to": 5
     }
   ],
   "skipRetro": false,

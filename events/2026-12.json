@@ -214731,5 +214731,750 @@
       "id": "forms-tree-trade-trial-5",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T13:12:47.118Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-5",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 69
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10716,
+    "subject": {
+      "id": "forms-tree-trade-trial-5",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T13:12:48.654Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T13:12:48.626Z",
+      "id": "planner-unknowns",
+      "kind": "taken-up"
+    },
+    "seq": 10717,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T13:12:49.636Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10718,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T13:12:49.691Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "run-started"
+    },
+    "seq": 10719,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T13:27:51.816Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "phase-started",
+      "session": "92782b94-309b-453b-b394-57cb6c54891a"
+    },
+    "seq": 10720,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T13:28:00.508Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.53
+      },
+      "finished": "1",
+      "id": "planner-unknowns",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 69
+        },
+        "cells": {
+          "opus/process": 4.53
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.53
+      }
+    },
+    "seq": 10721,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T13:58:44.949Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "phase-started",
+      "session": "add21715-81d3-4c52-8f67-4d1d7b2ad0fe"
+    },
+    "seq": 10722,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T13:58:53.844Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.39
+      },
+      "finished": "2",
+      "id": "planner-unknowns",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 69
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 69
+        },
+        "cells": {
+          "opus/process": 5.39
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.39
+      }
+    },
+    "seq": 10723,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T14:23:20.970Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "phase-started",
+      "session": "5d897160-cc47-4cd6-b882-ac8823d3a1a9"
+    },
+    "seq": 10724,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T14:23:29.105Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.63
+      },
+      "finished": "3",
+      "id": "planner-unknowns",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 69
+        },
+        "cells": {
+          "opus/process": 5.63
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.63
+      }
+    },
+    "seq": 10725,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T14:26:21.474Z",
+    "by": "session",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-retie-gaps-5",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 10726,
+    "subject": {
+      "id": "forms-trade-retie-gaps-5",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T14:26:22.362Z",
+    "by": "session",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-6",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 10727,
+    "subject": {
+      "id": "forms-tree-trade-trial-6",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T14:52:26.636Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "phase-started",
+      "session": "cfcab0c2-b056-4241-a84f-b3f28b5cfe65"
+    },
+    "seq": 10728,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T14:52:35.373Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 5.67
+      },
+      "finished": "4",
+      "id": "planner-unknowns",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "cells": {
+          "opus/process": 5.67
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 5.67
+      }
+    },
+    "seq": 10729,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T14:52:38.757Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      }
+    },
+    "seq": 10730,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:05:06.572Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-intermediate-first",
+      "kind": "phase-started",
+      "session": "c044e0fe-f1b4-4af4-b4be-c0af80b7caf5"
+    },
+    "seq": 10731,
+    "subject": {
+      "id": "claims-intermediate-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:05:08.137Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 85.27
+      },
+      "id": "claims-intermediate-first",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 66
+        },
+        "cells": {
+          "opus/process": 85.27
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 85.27
+      }
+    },
+    "seq": 10732,
+    "subject": {
+      "id": "claims-intermediate-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:05:08.205Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-27T15:05:08.147Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`.",
+            "text": "**How a claim may name `…thom`.** The one sentence left without a claim (`for-a-sake.md#motive-tho-time-horizon`) names the motive ending as `…thom`. The check that a claim holds each form its sentence names (`holds` in `src/grammar/claim-checks.ts`) knows `-thom` but not `…thom`, so it refuses claims that a reader found right. A worker's edit of `holds` was refused by the permission check as weakening oversight; the phase owner did not make it in its place, nor reword the page to get past the check.\n   - (a) `holds` reads a form that starts with `…` as it reads one that starts with `-`: a word tried must end in it.\n   - (b) The page names a whole word, `thawethom`, in place of `…thom`.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "claims-intermediate-first",
+        "kind": "story"
+      }
+    },
+    "seq": 10733,
+    "subject": {
+      "id": "claims-intermediate-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:16:00.335Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "phase-started",
+      "session": "4378f215-a19c-41b7-b356-be96b28ea0d5"
+    },
+    "seq": 10734,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:16:01.858Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "5",
+        "units": 0,
+        "usd": 5.24
+      },
+      "finished": "5",
+      "id": "planner-unknowns",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "cells": {
+          "opus/process": 5.24
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 5.24
+      }
+    },
+    "seq": 10735,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:16:02.145Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "finishing"
+    },
+    "seq": 10736,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:16:02.196Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T15:16:02.180Z",
+      "id": "planner-unknowns",
+      "kind": "step-begun",
+      "main": "96cb25befd613af6747d47be53b62c3f4eb79452",
+      "step": "retro",
+      "tip": "f047cd302f021fdf8263004a45eb2e620624d39a"
+    },
+    "seq": 10737,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:18:35.617Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "planner-unknowns",
+        "phases": 5,
+        "size": 3
+      },
+      "from": 3,
+      "id": "planner-standing",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Same planner, trial copy and search as planner-unknowns (first estimate 2, ran 5): each standing instruction is tried at each step of each plan, forked ones too, and phase 1 settles wording first",
+      "to": 5
+    },
+    "seq": 10738,
+    "subject": {
+      "id": "planner-standing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:18:36.589Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "planner-unknowns",
+        "phases": 5,
+        "size": 3
+      },
+      "from": 2,
+      "id": "planner-files",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Same planner modules as planner-unknowns (first estimate 2, ran 5): goals over a set reach the search, the writer and the run, and a second application needs its own descriptions; no new kind of branch, so under the ratio's 5",
+      "to": 4
+    },
+    "seq": 10739,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:29.885Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "cells": {
+          "opus/process": 2.27
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 2.27
+      }
+    },
+    "seq": 10740,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:29.932Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T15:19:29.911Z",
+      "id": "planner-unknowns",
+      "kind": "step-begun",
+      "main": "8896dd28294a1ae619fa5bfa5cb3034a3e826da4",
+      "step": "rebase",
+      "tip": "8a14274aabd5248796ec70dd8ac785e2ce3ad9bd"
+    },
+    "seq": 10741,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:30.065Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T15:19:30.045Z",
+      "id": "planner-unknowns",
+      "kind": "step-begun",
+      "main": "8896dd28294a1ae619fa5bfa5cb3034a3e826da4",
+      "step": "rebase",
+      "tip": "9dd139afaa9ede7692cc6f1e5ac85577b9af2c0b"
+    },
+    "seq": 10742,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:33.023Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-unknowns",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 70
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10743,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:33.101Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T15:19:33.085Z",
+      "id": "planner-unknowns",
+      "kind": "step-begun",
+      "main": "8896dd28294a1ae619fa5bfa5cb3034a3e826da4",
+      "step": "merge",
+      "tip": "988ca8d67076fbe722479671c9869b128821cbfd"
+    },
+    "seq": 10744,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:33.349Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T15:19:33.333Z",
+      "id": "planner-unknowns",
+      "kind": "step-begun",
+      "main": "61b63f99d3d52dadf639341acc3e37b8585182dc",
+      "step": "fold",
+      "tip": "988ca8d67076fbe722479671c9869b128821cbfd"
+    },
+    "seq": 10745,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:33.955Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T15:19:33.937Z",
+      "id": "planner-unknowns",
+      "kind": "step-begun",
+      "main": "61b63f99d3d52dadf639341acc3e37b8585182dc",
+      "step": "cleanup",
+      "tip": "988ca8d67076fbe722479671c9869b128821cbfd"
+    },
+    "seq": 10746,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T15:19:34.412Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 17,
+        "files_changed": 56,
+        "lines": {
+          "backlog": {
+            "added": 186,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1299,
+            "moved": 71,
+            "removed": 244
+          },
+          "data": {
+            "added": 42,
+            "moved": 0,
+            "removed": 21
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 72,
+            "moved": 0,
+            "removed": 21
+          },
+          "other": {
+            "added": 339,
+            "moved": 4,
+            "removed": 51
+          },
+          "test": {
+            "added": 635,
+            "moved": 1,
+            "removed": 18
+          }
+        },
+        "lines_added": 2573,
+        "lines_modified": 253,
+        "lines_removed": 355
+      },
+      "id": "planner-unknowns",
+      "kind": "done"
+    },
+    "seq": 10747,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
   }
 ]

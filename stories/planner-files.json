@@ -21,6 +21,19 @@
       "phase": null,
       "reason": "Descriptions that say what each act ends for a second application, and plans over sets of unknown size, the work that made planner-look-ahead run 4 against 2, on a smaller set of tools",
       "to": 2
+    },
+    {
+      "after": {
+        "id": "planner-unknowns",
+        "phases": 5,
+        "size": 3
+      },
+      "at": "2026-12-27T15:18:36.589Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "Same planner modules as planner-unknowns (first estimate 2, ran 5): goals over a set reach the search, the writer and the run, and a second application needs its own descriptions; no new kind of branch, so under the ratio's 5",
+      "to": 4
     }
   ],
   "skipRetro": false,
