@@ -2,20 +2,26 @@
  * Each verb handler against its action description (wizard-game.md#descriptions). The worlds are small ones built from
  * the record: a doer, a thing and a receiver of each sort, in each state a need may ask about, here or in the other room.
  * The host says which needs hold in a world. Where all do, the handler must succeed and what the act gives must then hold;
- * where one alone fails, the game must refuse and change nothing.
+ * where one alone fails, the game must refuse and change nothing. A trial copy of the world (plan-planner.md#world) must
+ * say the same of the needs, and after the act of everything the host can answer, so an act that changes what its
+ * description does not say fails here; the changes no line can say yet are in trial-copy.test.ts, each with why.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { before, describe, it } from "node:test";
 
+import { EVERY_CASE_ENV } from "../../scripts/lib/every-case.js";
 import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { isRules, readActions, tagAt, tagsIn, waysOf, type ActionCall, type ActionRecord, type ActionTag, type Tagged } from "../interpret/actions.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import type { Bound } from "../interpret/host.js";
 import { emptyLog } from "../interpret/log.js";
 import { readText } from "../interpret/read.js";
+import { warmSolver } from "../interpret/solve-warm.js";
 import type { Reading, Term } from "../interpret/types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { needsOf, played } from "../plan/look-ahead.js";
+import { revise, rulesOf } from "../plan/trial-copy.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildGameData } from "./build.js";
 import { newCtx, type Ctx } from "./context.js";
@@ -26,6 +32,7 @@ import { gameLexicon } from "./lexicon.js";
 import { clauseTruth, isSo, type Truth } from "./live.js";
 import { knowsPlaceOf } from "./memory.js";
 import { buildWorld, PLAYER, type SceneSpec, type ThingSpec } from "./scene.js";
+import { copyOf, differences, introduced, kindsOf, thingOf } from "./test-copy.js";
 import type { EntityId, World } from "./types.js";
 import { HANDLERS, outOfSight, type Doing } from "./verbs.js";
 import { entity, knownTo, sees } from "./world.js";
@@ -38,10 +45,13 @@ const described = readActions(readFileSync(new URL("../interpret/fixtures/action
 const records = described.filter((r) => !isRules(r) && (r.gives.length || !r.yields.length));
 let data: ReturnType<typeof buildGameData>;
 let engine: ReturnType<typeof createEngine>;
+before(warmSolver);
 before(() => {
   data = buildGameData(tables);
   engine = createEngine(tables, data);
 });
+
+const rules = rulesOf(described, tables);
 
 /** Who and what stands for the record's A, O and E. */
 type Fill = Tagged<EntityId>;
@@ -242,6 +252,25 @@ function* casesOf(sense: string, call: ActionCall): Generator<{ at: string; ctx:
         }
 }
 
+const kinds = kindsOf(lex, [...new Set([...Object.values({ ...THINGS, ...RECEIVERS }).map((t) => t.thing), "school", "room", "bed", "door", "nerd", "cat", "magnify", "money", "conjure"])].map((concrete) => lex.root(concrete)), tables);
+
+/** Who and what is in an act, as a copy names them. */
+const thingsOf = (fill: Fill) => Object.fromEntries(Object.entries(fill).map(([tag, id]) => [tag, thingOf(id)]));
+
+/** What a copy of the world before an act says otherwise than the world after it, once the act is played on the copy. */
+function unsaidChanges(record: ActionRecord, was: World, now: World, fill: Fill, object: EntityId | undefined): string[] {
+  const made = record.name === "make" && object;
+  const { copy, clashes } = revise(copyOf(was, lex, kinds, rules), made ? introduced(now, lex, kinds, rules, made) : [], rules);
+  const after = played(copy, { act: record, things: thingsOf({ ...fill, ...(made ? { [O]: made } : {}) }) }, rules);
+  return [...[...clashes, ...after.clashes].map((c) => `${c.rule?.label} denies what the act changes`), ...differences(after.copy, now, lex, kinds)];
+}
+
+/** Each need that the solver, asked about a copy of the world, does not say holds or fails as it does. */
+async function needsToldWrong(record: ActionRecord, was: World, fill: Fill, failed: readonly string[]): Promise<string[]> {
+  const found = await needsOf(copyOf(was, lex, kinds, rules), { act: record, things: thingsOf(fill) }, { tables });
+  return found.flatMap(({ need, so }) => (so === (failed.includes(need.entry.label) ? "no" : "yes") ? [] : [`the copy says ${so} of ${need.entry.label}`]));
+}
+
 describe("verb descriptions", () => {
   it("every handler has one, and every one has a handler", () => {
     assert.deepEqual(described.flatMap((r) => r.gaps), []);
@@ -250,12 +279,14 @@ describe("verb descriptions", () => {
 
   for (const record of records) {
     const sense = lex.concrete(record.verb!);
-    it(`${record.name}: the handler does what its description says, and refuses when one need fails`, () => {
+    it(`${record.name}: the handler does what its description says, and refuses when one need fails`, async () => {
       const alone = new Set<string>();
       const given = new Set<string>();
       const wrong: string[] = [];
       /** Cases that differ only in what no need asks about are played once. */
       const played = new Set<string>();
+      /** The solver is asked in the first case of each call where all needs hold, and where each one fails; with every case to run, in all of them. */
+      const asked = new Set<string>();
       for (const call of record.calls) {
         if (UNPLAYED[call.entry.label]) continue;
         for (const { at, ctx, fill, doing, fits, unseen } of casesOf(sense, call)) {
@@ -266,6 +297,9 @@ describe("verb descriptions", () => {
           if (failed.length > 1 || (!failed.length && !fits) || played.has(key)) continue;
           played.add(key);
           const was = structuredClone(ctx.world);
+          const solved = `${call.entry.label} ${failed.join()}`;
+          if (!asked.has(solved) || process.env[EVERY_CASE_ENV]) wrong.push(...(await needsToldWrong(record, was, fill, failed)).map((line) => `${at}: ${line}`));
+          asked.add(solved);
           const outcome = unseen ? "refused" : HANDLERS[sense]!.run(doing);
           if (failed.length) {
             alone.add(failed[0]!);
@@ -280,6 +314,7 @@ describe("verb descriptions", () => {
           // A thing the act made, or the money it found, is what the event says it was done to.
           const object = [...ctx.told.values()][0]?.referents?.roles[ROLE.object];
           const after: Fill = { ...fill, ...(object ? { [O]: object } : {}) };
+          for (const line of unsaidChanges(record, was, ctx.world, fill, object)) wrong.push(`${at}: ${line}`);
           for (const { entry, result, act, when } of record.gives)
             for (const tags of waysOf(when, after, Object.keys(was.entities), (clause, filled) => clauseTruth({ world: was, lex }, clause.claim, filled) === "yes")) {
               if (![...tagsIn(act), ...tagsIn(result)].every((tag) => tags[tag] || (tag === A && !doing.actor))) continue;

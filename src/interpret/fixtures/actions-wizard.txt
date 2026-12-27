@@ -599,10 +599,22 @@ zwal dwol velobal thewom thohem blarl zwar dwor vohurol.
 zwal dwol velobal vul thewom thohem blarl zwar dwor vohurol vul.
 = If A does not hold O, that makes A not carry O.
 
+@ held.rule-someone-carries
+dwol velobal thewom thohem blarl dwor vohurol.
+= If someone holds O, that makes someone carry O.
+
+@ held.rule-no-one-carries
+dwol velobal vul thewom thohem blarl dwor vohurol vul.
+= If no one holds O, that makes no one carry O.
+
 # What does not exist is held by no one and is nowhere, and nothing is in it or at it.
 @ gone.rule-held
 dwol vohurol vul thewom thohem blarl zwor vuzuvem vul.
 = If O does not exist, that makes no one hold O.
+
+@ gone.rule-holder
+dwol vohurol vul thewom thohem blarl zwal dwor vohurol xam zwar vuzuvem vul.
+= If A holds O and A does not exist, that makes no one hold O.
 
 @ gone.rule-in
 zwol vuzuvem vul al blwel thewom thohem blarl zwor vuzuvem vul.
@@ -665,6 +677,10 @@ zwal dwol vayebel vul thewom thohem blarl zwor gohovam.
 @ sight.rule-gone
 zwal dwol vayebel vul thewom thohem blarl zwor vuzuvem vul.
 = If O does not exist, that makes A not see O.
+
+@ sight.rule-gone-viewer
+zwal dwol vayebel vul thewom thohem blarl zwar vuzuvem vul.
+= If A does not exist, that makes A not see O.
 
 @ sight.rule-elsewhere
 zwal dwol vayebel vul thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor vuzuvem vul al blwer.

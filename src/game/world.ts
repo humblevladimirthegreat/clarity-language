@@ -57,7 +57,7 @@ export function absent(world: World, id: EntityId): boolean {
 /** Whether `viewer` can see `id` now. With `hidden`, things hidden in the room count too (searching). */
 export function sees(world: World, viewer: EntityId, id: EntityId, { hidden = false }: { hidden?: boolean } = {}): boolean {
   if (viewer === id) return true;
-  if (absent(world, id) || (!hidden && has(world, id, "hidden"))) return false;
+  if (absent(world, viewer) || absent(world, id) || (!hidden && has(world, id, "hidden"))) return false;
   const room = roomOf(world, viewer);
   if (!room || !roomsOf(world, id).includes(room)) return false;
   const place = entity(world, id).place;

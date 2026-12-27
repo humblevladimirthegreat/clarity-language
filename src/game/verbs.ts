@@ -426,7 +426,7 @@ export const HANDLERS: Record<string, Handler> = {
       const kept = protect(d, patient, `${capitalize(the(d, patient))} flickers, but stays: someone needs it.`);
       if (kept) return kept;
       const room = roomOf(ctx.world, patient);
-      for (const inside of contents(ctx.world, patient)) if (room) moveTo(ctx.world, inside.id, { rel: "room", room });
+      for (const left of [...contents(ctx.world, patient), ...heldBy(ctx.world, patient)]) if (room) moveTo(ctx.world, left.id, { rel: "room", room });
       const outcome = report(d, d.actor ? clause(who(d), ["unmake", "unmakes"], the(d, patient)) : `${capitalize(the(d, patient))} fades away.`);
       setState(ctx.world, patient, "gone");
       return outcome;
