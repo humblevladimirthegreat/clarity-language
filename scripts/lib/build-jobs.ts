@@ -2,10 +2,7 @@
  * The parallel jobs of `npm run build` (scripts/build.mjs), in the order it starts them, with what the build job cache
  * (scripts/lib/build-job-cache.ts, docs/meta/test-caches.md#build-job-cache) needs to know of each: its entry, the outputs
  * it writes, the caches of its own it reads, the inputs of a process it starts that the read record cannot follow, and,
- * for a job that always runs, why.
- *
- * `npm run build-job-reads -- --write` records what each cached job reads (scripts/lib/build-job-reads.json); a test
- * checks that the reasons below match what that record saw.
+ * for a job that always runs, why. What else a job reads each run of it records.
  */
 import { invariant } from "../../src/assert.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
@@ -18,17 +15,21 @@ export type JobCache =
   | {
       /** The file the key's import closure starts from: the script the job runs, or the config file a tool reads. */
       entry: string;
-      /** Why the job runs on every build: its record saw it read what no key can hash. It is still recorded, to check the reason. */
+      /** Why the job runs on every build: it reads what no key can hash. */
       always?: string;
       /** What the job writes, each a file or a folder ending in `/`: a job whose output is missing runs. */
       outputs?: readonly string[];
-      /** Caches of the job's own under tmp/cache/, which it keys itself: a read of one is no input. */
+      /**
+       * Caches of the job's own under tmp/cache/: a read of one is no input. The job must key each on files it reads on
+       * every run, since a run the cache answers is recorded like any other.
+       */
       caches?: readonly string[];
       /**
-       * The job reads each grammar page through `exampleView` (scripts/lib/example-view.ts): its key hashes that view of
-       * the pages in place of the pages, so an edit to prose does not run it.
+       * With `examples`, the job reads each grammar page through `exampleView` (scripts/lib/example-view.ts): its key hashes that view of
+       * the pages in place of the pages, so an edit to prose does not run it. With `none` it reads no page, and a run
+       * that reads one saves no key and says so.
        */
-      pages?: "examples";
+      pages?: "examples" | "none";
       /**
        * A process the job starts that the read record cannot follow (not Node), by the program the record names, with
        * the files it reads, listed by hand.
@@ -139,7 +140,7 @@ export function jobLabels(jobs: readonly BuildJob[] = BUILD_JOBS): string[] {
   return jobs.flatMap((job) => job.parts ?? [job.label]);
 }
 
-/** The job's command line as the read record stores it: a change to it makes the record stale. */
+/** The job's command line, as its key holds it. */
 export function commandLine(job: BuildJob): string {
   const env = Object.entries(job.env ?? {}).map(([name, value]) => `${name}=${value} `).join("");
   return `${env}${job.command} ${job.args.join(" ")}`.trim();
@@ -191,12 +192,12 @@ const TABLE: readonly BuildJob[] = [
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
   { label: "unassigned rows", ...tsx("scripts/unassigned-rows.ts", "--check"), cache: cached("scripts/unassigned-rows.ts") },
   // The claims' words (docs/meta/grammar-tables.md#claims): it reads no page, and keeps each claim's last pass itself.
-  { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"] }) },
+  { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"], pages: "none" }) },
   // The claims the solver answers, which take minutes when the solver changed: only a full build and verify --since run it.
   // `test` waits for it, the longest job with one process. In builds with nothing cached (2026-12-26), one process ended
   // 33 to 34 s after `docs:publish`, and the jobs before `test` peaked at 11.1 to 11.8 GB; two ended 1 to 2 s after it, at
   // 11.9 to 12.1 GB; three ended 18 s before it, at 13.4 GB, which would start `test` only those 1 to 2 s sooner.
-  { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver", "--jobs", "2"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"] }) },
+  { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver", "--jobs", "2"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"], pages: "none" }) },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), seeds: true, cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
   // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
   // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to

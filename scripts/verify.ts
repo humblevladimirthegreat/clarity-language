@@ -38,7 +38,7 @@ import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
-import { NO_CACHE_ENV, planJobs, savePartResults } from "./lib/build-job-cache.ts";
+import { NO_CACHE_ENV, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { buildCrashed, jobsNotRun, missingPackageLines, waitLines, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -579,13 +579,14 @@ function sinceBuildJobs(): { jobs: ScopedJob[]; save: (results: readonly JobResu
   const jobs = BUILD_JOBS.filter((job) => SINCE_BUILD_JOBS.includes(job.label));
   const plan = planJobs(REPO_ROOT, true, jobs);
   const run = "error" in plan ? jobs : jobs.filter((job) => !plan.skip.has(job.label));
+  if ("error" in plan) return { jobs: run.map(scopedJob), save: () => {} };
+  const recording = openRecording(REPO_ROOT);
   const save = (results: readonly JobResult[]): void => {
-    if ("error" in plan) return;
-    const ran = results.filter((r) => run.some((job) => job.label === r.label)).map((r) => [r.label, r.ok ? "passed" : "failed"] as const);
-    const outcomes = new Map([...[...plan.skip].map((label) => [label, "skipped"] as const), ...ran]);
-    savePartResults(REPO_ROOT, plan, outcomes);
+    const runs = new Map(run.flatMap((job) => results.filter((r) => r.label === job.label).map((r) => [job.label, { passed: r.ok, record: recording.record(job) }] as const)));
+    for (const [label, why] of saveResults(REPO_ROOT, plan, runs)) console.log(`warning: build cache: ${label} runs on the next build too: ${why}`);
+    recording.close();
   };
-  return { jobs: run.map(scopedJob), save };
+  return { jobs: run.map((job) => scopedJob({ ...job, env: { ...job.env, ...recording.env(job) } })), save };
 }
 
 /**

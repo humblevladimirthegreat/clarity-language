@@ -18,6 +18,9 @@ import { askRules, hookOutput } from "./rules.mjs";
 // @ts-expect-error: a plain .mjs module with no type declarations
 import { readCommand } from "./shell-read.mjs";
 
+// The pages and agent files the hooks' tables name.
+// reads: .claude/agents/ docs/meta/
+
 type Input = { tool_name: string; tool_input: { command: string }; cwd: string; session_id: string; agent_id?: string; agent_type?: string };
 type Answer = { deny?: string; context?: string; fires?: string[]; change?: { reason: string; updatedInput: object } } | null;
 type Rule = [string, (input: Input, said: number) => Answer | Promise<Answer>];

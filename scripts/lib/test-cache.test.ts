@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { sourceHash, type DocReads } from "./doc-reads.ts";
+import { pathMark, sourceHash, type DocReads } from "./doc-reads.ts";
 import { replay } from "./git-replay.ts";
 import type { GitRun } from "./git-run.ts";
 import { KINDS, SCENES } from "./git-scenes/test-cache.ts";
-import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, parseLsFiles, readTree, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
-import { scanImports } from "./test-imports.ts";
+import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, parseLsFiles, readTree, scanModule, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
 
 describe("the tree", () => {
   it("hashes as git does, and reads ls-files output", () => {
@@ -56,7 +55,7 @@ describe("the key", () => {
     "stale.test.ts": { hash: "old", reads: [], tracked: true },
   };
   const base = new Map([...Object.keys(sources), "data/x.csv", "docs/grammar/clause.md", "package-lock.json"].map((path) => [path, `h-${path}`]));
-  const inputs = (tree: Map<string, string>): KeyInputs => ({ tree, scan: (path) => scanImports(sources[path]!), reads, source: (test) => sources[test]!, node: "v24.0.0" });
+  const inputs = (tree: Map<string, string>): KeyInputs => ({ tree, scan: (path) => scanModule(sources[path]!), reads, source: (test) => sources[test]!, node: "v24.0.0" });
   const edit = (...paths: string[]) => new Map([...base].map(([path, hash]) => [path, paths.includes(path) ? `${hash}-edited` : hash]));
   const passAll = (keys: ReturnType<typeof fileKeys>) => {
     const outcome: RunOutcome = { files: new Map(tests.map((test) => [test, 1])), tests: new Map(), failed: new Set() };
@@ -72,6 +71,39 @@ describe("the key", () => {
     assert.deepEqual(selectRuns(tests, fileKeys(tests, inputs(edit("docs/grammar/clause.md"))), cache).skip, ["a.test.ts", "b.test.ts"]);
     assert.deepEqual(selectRuns(tests, fileKeys(tests, inputs(new Map([...base, ["data/absent.csv", "new"]]))), cache).skip, ["a.test.ts", "b.test.ts"]);
     assert.deepEqual(selectRuns(tests, fileKeys(tests, inputs(edit("package-lock.json"))), cache).skip, []);
+  });
+
+  it("runs a file again when a file added after its record was made changes: one in a folder it lists, or one its script imports since", () => {
+    const files: Record<string, string> = { "lists.test.ts": "", "starts.test.ts": "", "covers.test.ts": "", "hooks/run.mjs": 'import "../lib/new.mjs";', "lib/new.mjs": 'import "./deep.mjs";', "lib/deep.mjs": "" };
+    const names = ["lists.test.ts", "starts.test.ts", "covers.test.ts"];
+    const record = (test: string, listed: string[], scripts?: string[]) => ({ hash: sourceHash(files[test]!), reads: listed, ...(scripts ? { scripts } : {}), tracked: true as const });
+    // The last one also lists the script's folder, which leaves the script out of its reads.
+    const records: DocReads = { "lists.test.ts": record("lists.test.ts", ["data/"]), "starts.test.ts": record("starts.test.ts", ["hooks/run.mjs"]), "covers.test.ts": record("covers.test.ts", ["hooks/"], ["hooks/run.mjs"]) };
+    const before = new Map([...Object.keys(files), "data/new.csv"].map((path) => [path, `h-${path}`]));
+    const keysOf = (tree: Map<string, string>) => fileKeys(names, { tree, scan: (path) => scanModule(files[path]!), reads: records, source: (test) => files[test]!, node: "v24.0.0" });
+    const cache = updateCache(EMPTY_CACHE, names, keysOf(before), names, { files: new Map(names.map((name) => [name, 1])), tests: new Map(), failed: new Set() }, new Set(names));
+    const runs = (path: string) => selectRuns(names, keysOf(new Map([...before, [path, "edited"]])), cache).run;
+    assert.deepEqual(selectRuns(names, keysOf(before), cache).run, []);
+    assert.deepEqual(runs("data/new.csv"), ["lists.test.ts"]);
+    assert.deepEqual(runs("lib/new.mjs"), ["starts.test.ts", "covers.test.ts"]);
+    assert.deepEqual(runs("lib/deep.mjs"), ["starts.test.ts", "covers.test.ts"]);
+  });
+
+  it("keys a file on each file its code has come to name since its record, and on none it named and did not read", () => {
+    const files: Record<string, string> = { "a.test.ts": 'import "./src/load.ts";', "src/load.ts": '// the page of "new.txt");\nread("old.csv"); cites(["listed.csv", 1]); read(join(DATA, "new.csv")); read(`${root}/data/deep/newer.csv`);' };
+    const cover = ["data/old.csv", "data/new.csv", "data/deep/newer.csv", "other/newer.csv", "data/new.txt", "data/listed.csv"];
+    const tree = new Map([...Object.keys(files), ...cover].map((path) => [path, `h-${path}`]));
+    const record = { hash: sourceHash(files["a.test.ts"]!), reads: [], unread: pathMark("data/old.csv"), tracked: true as const };
+    const keyOf = (edited?: string) => fileKeys(["a.test.ts"], { tree: edited ? new Map([...tree, [edited, "edited"]]) : tree, scan: (path) => scanModule(files[path]!), reads: { "a.test.ts": record }, source: (test) => files[test]!, node: "v24.0.0" }).get("a.test.ts");
+    assert.ok("key" in keyOf()!);
+    assert.deepEqual(cover.filter((path) => JSON.stringify(keyOf(path)) !== JSON.stringify(keyOf())), ["data/new.csv", "data/deep/newer.csv"]);
+  });
+
+  it("gives no key to a file whose script imports a computed path", () => {
+    const record = { "a.test.ts": { ...entry("a.test.ts", ["src/launch.mjs"]) } };
+    const tree = new Map([...base, ["src/launch.mjs", "h"]]);
+    const keys = fileKeys(["a.test.ts"], { ...inputs(tree), scan: (path) => scanModule(path === "src/launch.mjs" ? "await import(name);" : sources[path]!), reads: record });
+    assert.deepEqual(keys.get("a.test.ts"), { reason: "the import scan cannot see all it loads: src/launch.mjs holds an import() of a path that is not a string literal" });
   });
 
   it("runs every file again when the lookahead preload each shard loads, or the cache it imports, changes", () => {

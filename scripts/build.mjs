@@ -5,12 +5,12 @@
 // Every job's output is buffered and saved to tmp/logs/build-last.log, in the order jobs finish,
 // each followed by its `✓` / `✗ label (12.3s)` line (`npm run verify` reads that log).
 // The build job cache (scripts/lib/build-job-cache.ts, docs/meta/test-caches.md#build-job-cache) skips a job whose inputs
-// are unchanged since it last passed: its key hashes the import closure of the job's entry, the files its record
-// (scripts/lib/build-job-reads.json, from `npm run build-job-reads -- --write`) saw it read, and what every job shares.
+// are unchanged since it last passed. Each job that runs is recorded as it runs (scripts/lib/doc-reads-preload.cjs), and
+// its key hashes the files that run read, the import closure of its entry, and what every job shares.
 // A skipped job prints `↷ label (cached)` where its `✓` line would be, in stdout and the log. A job with no key runs:
-// no record or a stale one, a blind import scan, a missing output, or a record that saw it read git, tmp/ or the
-// network, or start a process the record cannot follow; the log's `build cache:` lines say why. The jobs that
-// always run, and why, are in the job table. BUILD_NO_CACHE=1 runs every job and still saves the passes.
+// no passing run, a blind import scan, a missing output, or a last run that read git, tmp/ or the network, started a
+// process the record cannot follow, or read a file that changed meanwhile; the `build cache:` lines say why. The jobs
+// that always run, and why, are in the job table. BUILD_NO_CACHE=1 runs every job and still saves the passes.
 // A job that reports several checks (`parts` in the table) is split into one status line per check.
 // stdout carries only the status lines, warnings, `build ok` / `build FAILED`, and on failure
 // a Failures footer: each failing job's issue lines with file:line, last. BUILD_VERBOSE=1 also
@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
 import { BUILD_JOBS, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
-import { planJobs, saveResults } from "./lib/build-job-cache.ts";
+import { openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { fullRunRefusal } from "./lib/wave-active.ts";
@@ -50,11 +50,11 @@ const cli = defineCli({
     "failing job's issue lines with file:line (the fix and the rule's docs/meta/ anchor where the check states them).\n" +
     "Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).\n\n" +
     "Build job cache: a job whose inputs are unchanged since it last passed is skipped, and prints `↷ <label> (cached)`.\n" +
-    "Its key hashes the import closure of the job's entry, the files its record says it reads, and what every job\n" +
-    "shares (package-lock.json, package.json, tsconfig.json, this script, the cache module, Node's version). Record a\n" +
-    "job's reads with npm run build-job-reads -- --write LABEL; a job with no current record always runs, as do the\n" +
-    "jobs the table in scripts/lib/build-jobs.ts says always run, and why. The log's `build cache:` lines name each job\n" +
-    "that ran with no key, and why. docs/meta/test-caches.md#build-job-cache has the rules.",
+    "Its key hashes the files its last passing run read, which every run records, the import closure of the job's entry,\n" +
+    "and what every job shares (package-lock.json, package.json, tsconfig.json, this script, the cache module, Node's\n" +
+    "version). The jobs that always run, and why, are in the table in scripts/lib/build-jobs.ts. The log's `build cache:`\n" +
+    "lines name each job that ran with no key, and why; a `warning: build cache:` line names one that passed with none to save.\n" +
+    " docs/meta/test-caches.md#build-job-cache has the rules.",
   exits: {
     0: "build ok: every job passed",
     1: ["a job failed", "asked for in a unit worktree"],
@@ -189,9 +189,11 @@ if ("error" in plan) {
 }
 const skip = "error" in plan ? new Set() : plan.skip;
 const commandOf = (command) => (existsSync(bin(command)) ? bin(command) : command);
-const outcomes = new Map();
+// Each job the cache may skip logs what it reads as it runs, and a pass is saved with that record.
+const recording = "error" in plan ? null : openRecording(root);
+const runs = new Map();
 
-/** Runs one job of the table, or reports it cached; records each outcome for the cache. */
+/** Runs one job of the table, or reports it cached; keeps how each ended, and what it read, for the cache. */
 async function job(entry) {
   const labels = entry.parts ?? [entry.label];
   if (skip.has(entry.label)) {
@@ -200,17 +202,24 @@ async function job(entry) {
       console.log(line);
       log.push(line);
     }
-    outcomes.set(entry.label, "skipped");
     return labels.map((label) => ({ label, code: 0, out: "" }));
   }
   // The test job's shard count follows TEST_SHARDS, so a build may set it.
-  const env = entry.label === "test" ? { ...entry.env, TEST_SHARDS: process.env.TEST_SHARDS ?? "4" } : entry.env;
+  const records = recording && plan.keys.has(entry.label);
+  const env = entry.label === "test" ? { ...entry.env, TEST_SHARDS: process.env.TEST_SHARDS ?? "4" } : { ...entry.env, ...(records ? recording.env(entry) : {}) };
   const results = await run(entry.label, commandOf(entry.command), [...entry.args], env, entry.parts);
-  outcomes.set(entry.label, results.every((r) => r.code === 0) ? "passed" : "failed");
+  if (records) runs.set(entry.label, { passed: results.every((r) => r.code === 0), record: recording.record(entry) });
   return results;
 }
 
 // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast). The test job runs alone, after the others (runBuildJobs).
 const results = await runBuildJobs(BUILD_JOBS.filter((entry) => !(entry.label === "test" && process.env.BUILD_SKIP_TEST)), job);
-if (!("error" in plan)) saveResults(root, plan, outcomes);
+if (recording) {
+  for (const [label, why] of saveResults(root, plan, runs)) {
+    const line = `warning: build cache: ${label} runs on the next build too: ${why}`;
+    log.push(line);
+    console.log(line);
+  }
+  recording.close();
+}
 finish(results.filter((r) => r.code !== 0));

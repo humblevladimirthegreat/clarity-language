@@ -6,6 +6,9 @@ import { after, describe, it } from "node:test";
 
 import { agentRules, readRules, REPO_PATHS, type AgentRule, type AgentRulesPaths } from "./agent-rules.ts";
 
+// The agent files scripts/agent-rules.json names.
+// reads: .claude/agents/
+
 const RULES: AgentRule[] = [
   { id: "first", text: "First rule, with `code`.", agents: ["alpha", "beta"] },
   { id: "second", text: "Second rule.", agents: ["beta"] },

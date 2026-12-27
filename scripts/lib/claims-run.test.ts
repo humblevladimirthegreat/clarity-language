@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 import { comparedNow, confirmed, stampState } from "../../src/grammar/claim-stamps.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
@@ -9,8 +7,7 @@ import { GRAMMAR_FILES } from "../../src/grammar/index.js";
 import type { Claim, GrammarFile } from "../../src/grammar/types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { REPO_ROOT } from "../../src/repo-paths.js";
-import type { JobRecords } from "./build-job-cache.ts";
+import { BUILD_JOBS } from "./build-jobs.ts";
 import { arePasses, byParser, checkSentences, everyWord, rowsKey, runClaims, type Passes } from "./claims-run.ts";
 
 const tables = loadDefaultTables();
@@ -97,11 +94,9 @@ test("two words of one kind that get different answers are named", () => {
   assert.match(disagree[0]!.other, /late/);
 });
 
-test("the build's claims jobs read no page, so an edit to a page's prose runs no claim's words", () => {
-  const records = JSON.parse(readFileSync(join(REPO_ROOT, "scripts/lib/build-job-reads.json"), "utf8")) as JobRecords;
+test("the build's claims jobs state that they read no page, so an edit to a page's prose runs no claim's words", () => {
   for (const label of ["claims", "claims for the solver"]) {
-    const { reads, trees } = records[label]!;
-    assert.ok(reads.includes("data/lexicon-published.csv"));
-    assert.deepEqual([...reads, ...trees].filter((path) => path.endsWith(".md") || path === "docs/grammar/"), []);
+    const { cache } = BUILD_JOBS.find((job) => job.label === label)!;
+    assert.equal("pages" in cache ? cache.pages : undefined, "none");
   }
 });

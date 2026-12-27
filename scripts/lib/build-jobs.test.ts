@@ -6,6 +6,9 @@ import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { BUILD_JOBS, commandLine, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, type BuildJob } from "./build-jobs.ts";
 import { readImportGraph } from "./test-imports.ts";
 
+// The imports of each entry the job table names.
+// reads: docs/grammar/.vitepress/ scripts/ src/
+
 describe("scopedJob", () => {
   it("runs a tool from node_modules/.bin and leaves node and npm to the PATH", () => {
     const cmd = (command: string) => scopedJob({ label: "x", command, args: ["a"] }).cmd;

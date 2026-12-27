@@ -3,8 +3,11 @@
  * it last passed is skipped, and its times carry over.
  *
  * A test file's key hashes three parts: its import closure (scripts/lib/test-imports.ts, `scanGraph`), the files it reads
- * that it does not import (the tracked-file record of scripts/lib/test-doc-reads.json, scripts/lib/doc-reads.ts), and
- * the inputs every test shares ({@link SHARED_INPUTS}, Node's version). A file's hash is its git blob hash: `git ls-files
+ * that it does not import (the tracked-file record of scripts/lib/test-doc-reads.json, scripts/lib/doc-reads.ts) with the
+ * import closure of each module among them, and the inputs every test shares ({@link SHARED_INPUTS}, Node's version).
+ * The record is older than the run, so the key holds what may have come since without the test changing: an import of a
+ * script the test starts, a file in a folder it lists (which the folder's hash holds), and a file its code names that it
+ * did not name when it was recorded ({@link testCovers}). A file's hash is its git blob hash: `git ls-files
  * -s` gives every tracked file's, and only the files `git status` names are read and hashed. Each module's scan is cached
  * by its blob hash, so a run scans only what changed since the last.
  *
@@ -16,14 +19,14 @@ import { lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, writeFile
 import { dirname, join } from "node:path";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { sourceHash, type DocReads } from "./doc-reads.ts";
+import { pathMark, readsCover, recorded, sourceHash, type DocReads } from "./doc-reads.ts";
 import { EVERY_CASE_ENV } from "./every-case.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
 import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe changes, so every stored key misses. */
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 3;
 
 /** The files every test depends on: a change to one runs every test file. */
 export const SHARED_INPUTS = [
@@ -130,7 +133,7 @@ export type FileKey = { key: string } | { reason: string };
 export type KeyInputs = {
   tree: ReadonlyMap<string, string>;
   /** A module's scan; the tree's hash names it. */
-  scan: (path: string) => ImportScan;
+  scan: (path: string) => ModuleScan;
   reads: DocReads;
   /** A test file's source text, for its record's hash. */
   source: (test: string) => string;
@@ -163,8 +166,9 @@ export type KeyUnit = {
   extra?: readonly string[];
 };
 
-/** What {@link unitKeys} reads: the tree, each module's scan, Node's version, and the files every unit depends on. */
-export type UnitKeyInputs = Pick<KeyInputs, "tree" | "scan" | "node" | "outside"> & {
+/** What {@link unitKeys} reads: the tree, each module's import scan, Node's version, and the files every unit depends on. */
+export type UnitKeyInputs = Pick<KeyInputs, "tree" | "node" | "outside"> & {
+  scan: (path: string) => ImportScan;
   shared: readonly string[];
   /**
    * What a listed directory in `reads` stands for: `tree` (the default), every file under it; `names`, the names in it,
@@ -172,6 +176,21 @@ export type UnitKeyInputs = Pick<KeyInputs, "tree" | "scan" | "node" | "outside"
    */
   listing?: "tree" | "names";
 };
+
+/** The files `entries` reach through their imports, and what the scan cannot see of them, if anything. */
+function closureOf(entries: readonly string[], graph: ReadonlyMap<string, GraphNode>): { files: Set<string>; blind: string | undefined } {
+  const files = new Set<string>();
+  const queue = [...entries];
+  let blind: string | undefined;
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    if (files.has(file)) continue;
+    files.add(file);
+    const node = graph.get(file)!;
+    if (node.blind.length) blind ??= `${file} holds ${node.blind[0]}`;
+    queue.push(...node.imports);
+  }
+  return { files, blind };
+}
 
 /**
  * Each unit's key, or why it has none: its import closure, its reads and its extra lines, over the shared part. A unit
@@ -197,9 +216,9 @@ export function unitKeys(units: readonly KeyUnit[], inputs: UnitKeyInputs, graph
     return hash;
   };
 
+  // The names in each folder that holds a file of the tree: its files, and its folders with a `/`.
   let children: Map<string, Set<string>> | undefined;
-  // A listing's names: each file and folder directly in it that holds a file of the tree.
-  const namesHash = (dir: string): string => {
+  const namesIn = (dir: string): ReadonlySet<string> | undefined => {
     if (!children) {
       children = new Map();
       for (const path of paths) {
@@ -213,29 +232,26 @@ export function unitKeys(units: readonly KeyUnit[], inputs: UnitKeyInputs, graph
         }
       }
     }
-    return sha([...(children.get(dir) ?? [])].sort().join("\n"));
+    return children.get(dir);
+  };
+  const namesHash = (dir: string): string => sha([...(namesIn(dir) ?? [])].sort().join("\n"));
+  // A read of a path with no hash asked only whether it is there: a folder that comes or goes changes the answer.
+  const readHash = (path: string): string => {
+    const hash = hashOf(path);
+    return hash === ABSENT && namesIn(`${path}/`) ? "folder" : hash;
   };
   const listingHash = inputs.listing === "names" ? namesHash : dirHash;
 
   const keys = new Map<string, FileKey>();
   for (const unit of units) {
-    const closure = new Set<string>();
-    const queue = [...unit.entries];
-    let blind: string | undefined;
-    for (let file = queue.pop(); file !== undefined && blind === undefined; file = queue.pop()) {
-      if (closure.has(file)) continue;
-      closure.add(file);
-      const node = graph.get(file)!;
-      if (node.blind.length) blind = `${file} holds ${node.blind[0]}`;
-      queue.push(...node.imports);
-    }
+    const { files: closure, blind } = closureOf(unit.entries, graph);
     if (blind !== undefined) keys.set(unit.name, { reason: `the import scan cannot see all it loads: ${blind}` });
     else if (unit.reason !== undefined) keys.set(unit.name, { reason: unit.reason });
     else {
       const lines = [
         shared,
         ...[...closure].sort().map((path) => `import ${path} ${hashOf(path)}`),
-        ...unit.reads.map((path) => `read ${path} ${path.endsWith("/") ? listingHash(path) : hashOf(path)}`),
+        ...unit.reads.map((path) => `read ${path} ${path.endsWith("/") ? listingHash(path) : readHash(path)}`),
         ...(unit.trees ?? []).map((path) => `tree ${path} ${path.endsWith("/") ? dirHash(path) : hashOf(path)}`),
         ...(unit.extra ?? []),
       ];
@@ -245,18 +261,84 @@ export function unitKeys(units: readonly KeyUnit[], inputs: UnitKeyInputs, graph
   return keys;
 }
 
+/** A module, whose imports the scan follows: a TypeScript or JavaScript file that is no declaration file. */
+const isModule = (path: string): boolean => /\.[cm]?[jt]sx?$/.test(path) && !/\.d\.[cm]?ts$/.test(path);
+
+/** One module's scan for a test's key: its imports, and the end of each quoted text that ends as a file's path does. */
+export type ModuleScan = ImportScan & { names: string[] };
+
+/**
+ * {@link scanImports}, with the names the module quotes at the end of a call or a statement, where a path to read stands:
+ * `"data/x.csv";`, `join(DATA, "x.csv")`, `read(\`${dir}/x.csv\`)`. One in a comment, a list or a table is left out: the
+ * grammar rows alone cite over a hundred pages, and a test that reads the files its data names states them.
+ */
+export function scanModule(text: string): ModuleScan {
+  const code = text.replace(/^\s*(?:\/\/|\/?\*).*$/gm, "");
+  const names = [...code.matchAll(/([\w@.\-/]*[\w@\-]\.[a-zA-Z]\w*)["'`](?=\s*(?:\)|;|, import\.meta))/g)].map((match) => match[1]!.replace(/^(?:\.{0,2}\/)+/, ""));
+  return { ...scanImports(text), names: [...new Set(names)] };
+}
+
+/** What a test's key follows from its record: `files`, the import closure of the test and of each module it read or ran; `blind`, what the scan cannot see of it; `named`, the files that closure names, which neither it nor the record's reads hold. */
+export type TestCover = { files: ReadonlySet<string>; blind: string | undefined; named: string[] };
+
+/**
+ * Each test's {@link TestCover} by its record. The recorder keeps `named` as the record's `unread`: the test ran, and
+ * read none of them. A name the code has gained since may be a file it now reads, so the key holds that file. `paths`
+ * are the files a name can stand for: each whose path ends with it. A module that is gone has no closure.
+ */
+export function testCovers(records: ReadonlyMap<string, Pick<DocReads[string], "reads" | "scripts">>, inputs: { paths: Iterable<string>; scan: (path: string) => ModuleScan; exists: (path: string) => boolean }, graph = new Map<string, GraphNode>()): Map<string, TestCover> {
+  const entries = new Map([...records].map(([test, record]) => [test, [test, ...[...record.reads, ...(record.scripts ?? [])].filter((path) => isModule(path) && inputs.exists(path))]]));
+  for (const [file, node] of scanGraph([...new Set([...entries.values()].flat())], inputs.scan, inputs.exists)) graph.set(file, node);
+  const byBase = new Map<string, string[]>();
+  for (const path of inputs.paths) {
+    const base = path.slice(path.lastIndexOf("/") + 1);
+    const same = byBase.get(base);
+    if (same) same.push(path);
+    else byBase.set(base, [path]);
+  }
+  const namedBy = new Map<string, string[]>();
+  const namesOf = (module: string): string[] => {
+    let found = namedBy.get(module);
+    if (!found) {
+      found = inputs.scan(module).names.flatMap((name) => (byBase.get(name.slice(name.lastIndexOf("/") + 1)) ?? []).filter((path) => path === name || path.endsWith(`/${name}`)));
+      namedBy.set(module, found);
+    }
+    return found;
+  };
+  const out = new Map<string, TestCover>();
+  for (const [test, from] of entries) {
+    const { files, blind } = closureOf(from, graph);
+    const named = new Set<string>();
+    for (const module of files) for (const path of namesOf(module)) if (!files.has(path)) named.add(path);
+    const { reads } = records.get(test)!;
+    out.set(test, { files, blind, named: [...named].filter((path) => !readsCover(reads, path)).sort() });
+  }
+  return out;
+}
+
+/** The files a test's code has come to name since it was recorded, which its key holds. */
+export function namedSince(cover: TestCover, record: DocReads[string]): string[] {
+  const unread = new Set(record.unread?.split(" "));
+  return cover.named.filter((path) => !unread.has(pathMark(path)));
+}
+
 /**
  * Each test file's key, or why it has none ({@link unitKeys} over {@link SHARED_INPUTS}). `graph` is filled with the
  * scan of every module the files reach, and so gives the import graph back to the caller.
  */
 export function fileKeys(tests: readonly string[], inputs: KeyInputs, graph = new Map<string, GraphNode>()): Map<string, FileKey> {
+  const { tree, scan, node, outside } = inputs;
+  const exists = (path: string): boolean => tree.has(path) || outside?.(path) !== undefined;
+  const current = (test: string): boolean => recorded(inputs.reads, test, sourceHash(inputs.source(test)));
+  const covers = testCovers(new Map(tests.filter(current).map((test) => [test, inputs.reads[test]!])), { paths: tree.keys(), scan, exists }, graph);
   const units = tests.map((test): KeyUnit => {
     const record = inputs.reads[test];
     if (!record?.tracked) return { name: test, entries: [test], reads: [], reason: "no record of the files it reads: npm run test-doc-reads -- --write FILE" };
-    if (record.hash !== sourceHash(inputs.source(test))) return { name: test, entries: [test], reads: [], reason: "its record of the files it reads is older than it: npm run test-doc-reads -- --write FILE" };
-    return { name: test, entries: [test], reads: record.reads };
+    const cover = covers.get(test);
+    if (!cover) return { name: test, entries: [test], reads: [], reason: "its record of the files it reads is older than it: npm run test-doc-reads -- --write FILE" };
+    // The closure is whole already, so its files are the entries; a script that is gone is a read of its path.
+    return { name: test, entries: [...cover.files], reads: [...record.reads, ...(record.scripts ?? []), ...namedSince(cover, record)] };
   });
-  const { tree, scan, node, outside } = inputs;
   return unitKeys(units, { tree, scan, node, ...(outside ? { outside } : {}), shared: SHARED_INPUTS }, graph);
 }
 
@@ -378,17 +460,17 @@ export function planFromCache(root: string, files: readonly string[], git: GitRu
   const read = readTree(root, git);
   if ("error" in read) return read;
   const { tree } = read;
-  const stored = readJson<Record<string, ImportScan>>(SCANS_FILE, {}, (value) => typeof value === "object" && value !== null);
-  const scans: Record<string, ImportScan> = {};
+  const stored = readJson<Record<string, ModuleScan>>(SCANS_FILE, {}, (value) => typeof value === "object" && value !== null);
+  const scans: Record<string, ModuleScan> = {};
   const outsideHashes = new Map<string, string | undefined>();
   const outside = (path: string): string | undefined => {
     if (!outsideHashes.has(path)) outsideHashes.set(path, diskHash(root, path));
     return outsideHashes.get(path);
   };
-  const scan = (path: string): ImportScan => {
+  const scan = (path: string): ModuleScan => {
     const hash = tree.get(path) ?? outside(path)!;
-    const key = scanKey(hash);
-    scans[key] ??= stored[key] ?? scanImports(readFileSync(join(root, path), "utf8"));
+    const key = `names 1:${scanKey(hash)}`;
+    scans[key] ??= stored[key] ?? scanModule(readFileSync(join(root, path), "utf8"));
     return scans[key]!;
   };
   const graph = new Map<string, GraphNode>();

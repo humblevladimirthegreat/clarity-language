@@ -2,18 +2,20 @@
  * The build job cache (docs/meta/test-caches.md#build-job-cache): `npm run build` skips a job of scripts/lib/build-jobs.ts
  * whose inputs are unchanged since it last passed, and prints `↷ <label> (cached)` where its `✓` line would be.
  *
- * A job's key hashes the import closure of its entry, of the preload that seeds its parser (`seeds` in the job table) and
- * of each file its record saw esbuild bundle, the files its
- * record saw it read, the files listed by hand for a process it starts that the record cannot follow, its command line,
- * and the inputs every job shares ({@link SHARED_INPUTS}, Node's version). The tree, the hashes and the key recipe are
- * the result cache's of `npm test` (scripts/lib/test-cache.ts, `readTree` and `unitKeys`).
+ * Each job that runs logs what it reads ({@link openRecording}, scripts/lib/doc-reads-preload.cjs), and a pass is saved
+ * with that record. So the record is never older than the pass: what a job reads can change only when a file it read has
+ * changed, and that file is in the key. The key hashes the files the record names, the import closure of the job's entry,
+ * of the preload that seeds its parser (`seeds` in the job table) and of each file esbuild bundled, the files listed by
+ * hand for a process the record cannot follow, the command line, and the inputs every job shares ({@link SHARED_INPUTS},
+ * Node's version). The tree, the hashes and the key recipe are the result cache's of `npm test`
+ * (scripts/lib/test-cache.ts, `readTree` and `unitKeys`).
  *
- * The record (scripts/lib/build-job-reads.json) is written by `npm run build-job-reads -- --write`, never by a build. A
- * job has no key, and always runs, when its record is missing or older than its entry or its command line, when the
- * scan is blind to part of its closure, when the record saw it read git, `tmp/` outside the caches, or the network, or
- * start a process it cannot follow that the job table lists no inputs for, and when an output it states is missing.
+ * A job has no key, and always runs, when it has no saved pass, when the scan is blind to part of its closure, when it
+ * read git, `tmp/` outside the caches, or the network, or started a process the record cannot follow that the job table
+ * lists no inputs for, when an output it states is missing, and when a file it read changed while it ran.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
@@ -25,23 +27,17 @@ import { blobHash, readJson, readTree, unitKeys, writeJson, type FileKey, type K
 import { scanImports, scanKey, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe or the stored shape changes, so every stored key misses. */
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 
 /** The files every job depends on: a change to one runs every job. */
-export const SHARED_INPUTS = ["package-lock.json", "package.json", "tsconfig.json", "scripts/build.mjs", "scripts/lib/build-jobs.ts", "scripts/lib/build-job-cache.ts", "scripts/lib/test-cache.ts", "scripts/lib/git-status.ts"] as const;
+export const SHARED_INPUTS = ["package-lock.json", "package.json", "tsconfig.json", "scripts/build.mjs", "scripts/lib/build-jobs.ts", "scripts/lib/build-job-cache.ts", "scripts/lib/test-cache.ts", "scripts/lib/git-status.ts", "scripts/lib/doc-reads-preload.cjs"] as const;
 
 /** Runs every job, and still saves the passes. */
 export const NO_CACHE_ENV = "BUILD_NO_CACHE";
 
-/** Where each job's last passing key is kept, and each module's import scan by blob hash, from the checkout's root. */
+/** Where each job's last passing key and the record it was made from are kept, and each module's import scan by blob hash, from the checkout's root. */
 export const RESULTS_FILE = tmpRel("cache", "build-jobs.json");
 export const SCANS_FILE = tmpRel("cache", "build-job-imports.json");
-
-/** The record of what each job reads, from the repo root. */
-export const READS_FILE = "scripts/lib/build-job-reads.json";
-
-/** The command that records a job's reads. */
-export const RECORD_COMMAND = "npm run build-job-reads -- --write";
 
 /** Where a cache the jobs read lives: a read under it is hashed by its content, a read elsewhere under tmp/ runs the job. */
 const CACHE_DIR = "tmp/cache/";
@@ -50,15 +46,12 @@ const CACHE_DIR = "tmp/cache/";
 const ESBUILD = "esbuild";
 
 /**
- * What one recorded run of a job saw (scripts/build-job-reads.ts): the hash of its entry and its command line when it
- * was recorded, the files it read and the directories it listed (less its entry's import closure and its outputs), the
- * entries esbuild bundled, the programs it started that the record could not follow, the directories it read whole,
- * and its reads of git, `tmp/` and the network. A listed directory's key part is the names in it, since the record
- * logs each file read under it.
+ * What one run of a job read: the files (one it looked for in vain too) and the directories it listed, less its outputs,
+ * the entries esbuild bundled, the programs it started that the log could not follow, the directories it read whole,
+ * and its reads of git, `tmp/` and the network. A listed directory's key part is the names in it, since each file read
+ * under it is logged.
  */
 export type JobRecord = {
-  hash: string;
-  command: string;
   reads: string[];
   bundles: string[];
   spawns: string[];
@@ -67,10 +60,8 @@ export type JobRecord = {
   git: boolean;
   tmp: string[];
   net: string[];
-  /** The job failed while it was recorded. */
-  failed?: true;
 };
-export type JobRecords = Record<string, JobRecord>;
+export type JobRecords = Readonly<Record<string, JobRecord>>;
 
 /** The cached form of {@link JobCache}. */
 type Cached = Extract<JobCache, { entry: string }>;
@@ -92,13 +83,15 @@ export function recordedReason(record: JobRecord, cache: Cached): string | undef
   const spawn = record.spawns.find((program) => program !== ESBUILD && !cache.spawns?.[program]);
   if (spawn !== undefined) return `it starts ${spawn}, which the read record cannot follow, and the job table lists no inputs for it`;
   if (record.bundles.includes("<stdin>")) return "esbuild bundles text it is handed, whose imports the scan cannot see";
+  const page = cache.pages === "none" ? record.reads.find((path) => isGrammarPage(path) || path === "docs/grammar/") : undefined;
+  if (page !== undefined) return `it reads ${page}, though the job table says it reads no page`;
   return undefined;
 }
 
 /** What {@link jobUnits} reads besides the jobs: each job's record, a file's text, and whether a path exists on disk. */
 export type JobInputs = { records: JobRecords; source: (path: string) => string; exists: (path: string) => boolean };
 
-/** Whether a read is a grammar page, whose examples alone a job with `pages: "examples"` reads. */
+/** Whether a read is a grammar page (`pages` in the job table). */
 const isGrammarPage = (path: string): boolean => path.startsWith("docs/grammar/") && path.endsWith(".md");
 
 /** The key line of the pages a job reads the examples of: a hash of each page's view, by its path. */
@@ -125,11 +118,7 @@ export function jobUnits(jobs: readonly BuildJob[], inputs: JobInputs): KeyUnit[
     const record = inputs.records[job.label];
     const unit = (reason: string): KeyUnit => ({ name: job.label, entries: [entry], reads: [], reason });
     if (!record) {
-      units.push(unit(`no record of what it reads: ${RECORD_COMMAND} ${job.label}`));
-      continue;
-    }
-    if (record.hash !== sourceHash(inputs.source(entry)) || record.command !== commandLine(job)) {
-      units.push(unit(`its record of what it reads is older than ${entry} or its command line: ${RECORD_COMMAND} ${job.label}`));
+      units.push(unit("no passing run"));
       continue;
     }
     const reason = recordedReason(record, job.cache);
@@ -142,49 +131,72 @@ export function jobUnits(jobs: readonly BuildJob[], inputs: JobInputs): KeyUnit[
     const cacheReads = record.tmp.filter((path) => path.startsWith(CACHE_DIR) && !caches.includes(path));
     const bundleConfigs = record.bundles.flatMap(tsconfigsAbove);
     const reads = [...new Set([...record.reads, ...byHand, ...cacheReads, ...bundleConfigs])].sort();
-    const viewed = pages ? reads.filter(isGrammarPage) : [];
-    const extra = [`command ${commandLine(job)}`, ...(pages ? [examplesLine(viewed, inputs)] : [])];
+    const viewed = pages === "examples" ? reads.filter(isGrammarPage) : [];
+    const extra = [`command ${commandLine(job)}`, ...(pages === "examples" ? [examplesLine(viewed, inputs)] : [])];
     units.push({ name: job.label, entries: [entry, ...(job.seeds ? [SEED_PRELOAD] : []), ...record.bundles], reads: reads.filter((path) => !viewed.includes(path)), trees: record.trees, extra });
   }
   return units;
 }
 
-// ── The stored keys ──
+// ── What a run reads ──
 
-export type JobResults = { version: number; jobs: Record<string, string> };
+/** The preload that logs a job's reads, in its own process and in the Node processes it starts. */
+const PRELOAD = join(import.meta.dirname, "doc-reads-preload.cjs");
+
+/** The logs of the jobs one build runs: `env` starts a job under the preload, `record` reads what it logged once it has ended. */
+export type Recording = { env: (job: BuildJob) => Record<string, string>; record: (job: BuildJob) => JobRecord | undefined; close: () => void };
+
+/** Opens the logs of a build in the checkout at `root`, in a temp folder of their own that `close` removes. */
+export function openRecording(root: string): Recording {
+  const dir = mkdtempSync(join(tmpdir(), "job-reads-"));
+  const file = (job: BuildJob, kind: "reads" | "events") => join(dir, `${job.label.replace(/[^\w-]+/g, "_")}.${kind}.txt`);
+  const lines = (path: string) => (existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean) : []);
+  return {
+    env: (job) => ({
+      DOC_READS_OUT: file(job, "reads"),
+      DOC_READS_EVENTS: file(job, "events"),
+      DOC_READS_ROOT: root,
+      NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim(),
+    }),
+    record: (job) => recordOf(job, lines(file(job, "reads")), lines(file(job, "events"))),
+    close: () => rmSync(dir, { recursive: true, force: true }),
+  };
+}
+
+/** The record of one run from its read log and event log (the preload's lines), less the job's outputs; undefined with no line logged. */
+export function recordOf(job: BuildJob, readLines: readonly string[], eventLines: readonly string[]): JobRecord | undefined {
+  if (!readLines.length) return undefined;
+  const outputs = "entry" in job.cache ? (job.cache.outputs ?? []) : [];
+  const inOutput = (path: string) => outputs.some((output) => path === output || (output.endsWith("/") && (path.startsWith(output) || path === output.slice(0, -1))));
+  const words = (kind: string) => [...new Set(eventLines.filter((line) => line.startsWith(`${kind} `)).map((line) => line.slice(kind.length + 1)))].sort();
+  return {
+    reads: [...new Set(readLines)].filter((path) => !inOutput(path)).sort(),
+    bundles: words("bundle"),
+    spawns: words("spawn").filter((program) => !program.endsWith(" followed")),
+    trees: words("tree").filter((path) => !inOutput(path)),
+    git: words("git").length > 0,
+    tmp: words("tmp").filter((path) => !inOutput(path)),
+    net: words("net"),
+  };
+}
+
+// ── The stored passes ──
+
+/** Each job's last pass: the record of what that run read, which the next build keys the job on, and its key, left out when it had none to save. */
+export type JobResults = { version: number; jobs: Record<string, { key?: string; record: JobRecord }> };
 export const EMPTY_RESULTS: JobResults = { version: CACHE_VERSION, jobs: {} };
 
 export const readResults = (file: string): JobResults => readJson(file, EMPTY_RESULTS, (value) => value?.version === CACHE_VERSION && typeof value.jobs === "object" && value.jobs !== null);
 
-/**
- * The stored keys after a build: each job that ran and passed gets its key, each job that ran and failed loses its
- * entry, a skipped job keeps its own, and a job no longer in `keys` keeps nothing.
- */
-export function updateResults(results: JobResults, keys: ReadonlyMap<string, FileKey>, outcomes: ReadonlyMap<string, "passed" | "failed" | "skipped">): JobResults {
-  const out: JobResults = { version: CACHE_VERSION, jobs: {} };
-  for (const [label, key] of keys) {
-    const outcome = outcomes.get(label);
-    if (outcome === "skipped" && results.jobs[label] !== undefined) out.jobs[label] = results.jobs[label]!;
-    else if (outcome === "passed" && "key" in key) out.jobs[label] = key.key;
-  }
-  return out;
-}
-
 // ── A build's plan ──
 
-/** A build's plan: each cacheable job's key or why it has none, the jobs to skip, and the stored keys it read. */
-export type JobPlan = { keys: Map<string, FileKey>; skip: Set<string>; results: JobResults };
+type Tree = ReadonlyMap<string, string>;
 
-/**
- * The plan of a build in the checkout at `root`: reads the tree and the record, scans the modules (from the scan cache
- * where it can), and keys each cacheable job. With `use` false (BUILD_NO_CACHE) it skips nothing, but still keys every
- * job, so the build saves its passes. An error when git fails, so the build runs every job.
- */
-export function planJobs(root: string, use: boolean, jobs: readonly BuildJob[] = BUILD_JOBS, git: GitRun = gitRaw): JobPlan | { error: string } {
-  const read = readTree(root, git);
-  if ("error" in read) return read;
-  const { tree } = read;
-  const records = readJson<JobRecords>(join(root, READS_FILE), {}, (value) => typeof value === "object" && value !== null);
+/** A build's plan: each cacheable job's key or why it has none, the jobs to skip, and what {@link saveResults} compares with: the jobs, the tree, the hashes of the files outside it that the last records name, and the time it was made. */
+export type JobPlan = { keys: Map<string, FileKey>; skip: Set<string>; jobs: readonly BuildJob[]; tree: Tree; outside: ReadonlyMap<string, string | undefined>; at: number };
+
+/** Keys jobs from their records over a tree, with each module's scan from the scan cache where it can. */
+function jobKeyer(root: string): { keys: (jobs: readonly BuildJob[], records: JobRecords, tree: Tree) => Map<string, FileKey>; outside: ReadonlyMap<string, string | undefined>; save: () => void } {
   const outsideHashes = new Map<string, string | undefined>();
   const outside = (path: string): string | undefined => {
     if (!outsideHashes.has(path)) {
@@ -195,19 +207,95 @@ export function planJobs(root: string, use: boolean, jobs: readonly BuildJob[] =
   };
   const stored = readJson<Record<string, ImportScan>>(join(root, SCANS_FILE), {}, (value) => typeof value === "object" && value !== null);
   const scans: Record<string, ImportScan> = {};
-  const scan = (path: string): ImportScan => {
-    const hash = tree.get(path) ?? outside(path)!;
-    const key = scanKey(hash);
-    scans[key] ??= stored[key] ?? scanImports(readFileSync(join(root, path), "utf8"));
-    return scans[key]!;
+  return {
+    keys: (jobs, records, tree) => {
+      const scan = (path: string): ImportScan => {
+        const key = scanKey(tree.get(path) ?? outside(path)!);
+        scans[key] ??= stored[key] ?? scanImports(readFileSync(join(root, path), "utf8"));
+        return scans[key]!;
+      };
+      const units = jobUnits(jobs, { records, source: (path) => readFileSync(join(root, path), "utf8"), exists: (path) => existsSync(join(root, path)) });
+      return unitKeys(units, { tree, scan, node: process.version, outside, shared: SHARED_INPUTS, listing: "names" });
+    },
+    outside: outsideHashes,
+    save: () => writeJson(join(root, SCANS_FILE), { ...stored, ...scans }),
   };
-  const units = jobUnits(jobs, { records, source: (path) => readFileSync(join(root, path), "utf8"), exists: (path) => existsSync(join(root, path)) });
-  const keys = unitKeys(units, { tree, scan, node: process.version, outside, shared: SHARED_INPUTS, listing: "names" });
-  writeJson(join(root, SCANS_FILE), scans);
-  const results = readResults(join(root, RESULTS_FILE));
+}
+
+/**
+ * The plan of a build in the checkout at `root`: reads the tree and each job's last pass, and keys each cacheable job on
+ * what that pass read. With `use` false (BUILD_NO_CACHE) it skips nothing. An error when git fails, so the build runs
+ * every job.
+ */
+export function planJobs(root: string, use: boolean, jobs: readonly BuildJob[] = BUILD_JOBS, git: GitRun = gitRaw): JobPlan | { error: string } {
+  const at = Date.now();
+  const read = readTree(root, git);
+  if ("error" in read) return read;
+  const passes = readResults(join(root, RESULTS_FILE)).jobs;
+  const keyer = jobKeyer(root);
+  const keys = keyer.keys(jobs, Object.fromEntries(Object.entries(passes).map(([label, { record }]) => [label, record])), read.tree);
+  keyer.save();
   const skip = new Set<string>();
-  if (use) for (const [label, key] of keys) if ("key" in key && results.jobs[label] === key.key) skip.add(label);
-  return { keys, skip, results };
+  if (use) for (const [label, key] of keys) if ("key" in key && passes[label]?.key === key.key) skip.add(label);
+  return { keys, skip, jobs, tree: read.tree, outside: keyer.outside, at };
+}
+
+/** How a job of a plan ended, with what its run read (undefined when it logged nothing). */
+export type JobRun = { passed: boolean; record: JobRecord | undefined };
+
+/**
+ * Saves each job of `runs` that passed, with its record and the key made from it, and drops the pass of each other job
+ * that ran; every job that did not run keeps its own. Returns why a job that passed has no key to save, by its label: its
+ * record is still kept, so the next plan hashes what it read before the job runs.
+ * A key vouches for the files as they were when the plan was made, so a job that read one changed since has none.
+ */
+export function saveResults(root: string, plan: JobPlan, runs: ReadonlyMap<string, JobRun>, git: GitRun = gitRaw): Map<string, string> {
+  const why = new Map<string, string>();
+  const out: JobResults = { version: CACHE_VERSION, jobs: { ...readResults(join(root, RESULTS_FILE)).jobs } };
+  for (const label of runs.keys()) delete out.jobs[label];
+  const passed = plan.jobs.filter((job) => cacheable(job) && runs.get(job.label)?.passed);
+  const now = readTree(root, git);
+  if ("error" in now) for (const { label } of passed) why.set(label, now.error);
+  else {
+    const records: Record<string, JobRecord> = {};
+    for (const { label } of passed) {
+      const record = runs.get(label)!.record;
+      if (record) records[label] = record;
+      else why.set(label, "its run logged nothing it reads");
+    }
+    const recorded = passed.filter(({ label }) => records[label]);
+    const moved = new Set([...plan.tree.keys(), ...now.tree.keys()].filter((path) => plan.tree.get(path) !== now.tree.get(path)));
+    const keyer = jobKeyer(root);
+    const keys = keyer.keys(recorded, records, now.tree);
+    const before = moved.size ? keyer.keys(recorded, records, plan.tree) : keys;
+    keyer.save();
+    for (const job of recorded) {
+      const { label } = job;
+      const [record, key, old] = [records[label]!, keys.get(label)!, before.get(label)!];
+      const changed = record.reads.find((path) => moved.has(path)) ?? writtenSince(root, job, record, plan, keyer.outside);
+      if ("reason" in key) why.set(label, key.reason);
+      else if (changed !== undefined) why.set(label, `${changed}, which it reads, changed while it ran`);
+      else if (!("key" in old) || old.key !== key.key) why.set(label, "a file it depends on changed while it ran");
+      out.jobs[label] = why.has(label) || !("key" in key) ? { record } : { key: key.key, record };
+    }
+  }
+  writeJson(join(root, RESULTS_FILE), out);
+  return why;
+}
+
+/**
+ * A file outside the tree (ignored, or a cache under tmp/cache/) that the job read and that was written since the plan was
+ * made, unless the plan hashed the same content: nothing says what the job read.
+ */
+function writtenSince(root: string, job: BuildJob, record: JobRecord, plan: JobPlan, now: ReadonlyMap<string, string | undefined>): string | undefined {
+  const own = "entry" in job.cache ? (job.cache.caches ?? []) : [];
+  return [...record.reads, ...record.tmp].find((path) => {
+    if (path.endsWith("/") || plan.tree.has(path) || own.includes(path)) return false;
+    const stat = statSync(join(root, path), { throwIfNoEntry: false });
+    if (stat?.isFile() !== true || stat.mtimeMs <= plan.at + 1) return false;
+    const before = plan.outside.get(path);
+    return before === undefined || before !== now.get(path);
+  });
 }
 
 /** The blob hash of a file on disk outside the tree; undefined for a directory. */
@@ -220,19 +308,4 @@ function blobHashOf(full: string): string | undefined {
     throw error;
   }
   return blobHash(bytes);
-}
-
-/**
- * Saves the keys of some jobs' outcomes, planned with `planJobs` on those jobs alone (`verify --since`), as
- * {@link saveResults} does, and keeps every other job's stored key.
- */
-export function savePartResults(root: string, plan: JobPlan, outcomes: ReadonlyMap<string, "passed" | "failed" | "skipped">): void {
-  const part = updateResults(plan.results, plan.keys, outcomes);
-  const kept = Object.entries(readResults(join(root, RESULTS_FILE)).jobs).filter(([label]) => !plan.keys.has(label));
-  writeJson(join(root, RESULTS_FILE), { ...part, jobs: { ...Object.fromEntries(kept), ...part.jobs } });
-}
-
-/** Saves the keys of a build's outcome (see {@link updateResults}). */
-export function saveResults(root: string, plan: JobPlan, outcomes: ReadonlyMap<string, "passed" | "failed" | "skipped">): void {
-  writeJson(join(root, RESULTS_FILE), updateResults(plan.results, plan.keys, outcomes));
 }

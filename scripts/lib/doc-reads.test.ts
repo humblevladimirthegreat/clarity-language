@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
-import { docTests, isTrackedDoc, normalizeReads, readsCover, recorded, sourceHash, type DocReads } from "./doc-reads.ts";
+import { docTests, isTrackedDoc, normalizeReads, readsCover, recorded, sourceHash, statedReads, type DocReads } from "./doc-reads.ts";
 import { EPICS_DIR } from "./plan-paths.ts";
 
 describe("normalizeReads", () => {
@@ -9,6 +14,29 @@ describe("normalizeReads", () => {
     const lines = ["docs/grammar/beginner/clause.md", "docs/grammar/", "docs/meta/glosses.md", "docs/meta/glosses.md", "docs/grammar/beginner/"];
     assert.deepEqual(normalizeReads(lines), ["docs/grammar/", "docs/meta/glosses.md"]);
     assert.deepEqual(normalizeReads([...lines, "./"]), ["./"]);
+  });
+});
+
+describe("the preload", () => {
+  it("logs the script of each process and worker a run starts", () => {
+    const root = mkdtempSync(join(tmpdir(), "doc-reads-"));
+    try {
+      writeFileSync(join(root, "main.mjs"), 'import { spawnSync } from "node:child_process";\nimport { Worker } from "node:worker_threads";\nspawnSync(process.execPath, ["child.mjs"], { cwd: import.meta.dirname });\nnew Worker(new URL("./worker.mjs", import.meta.url), { argv: ["child.mjs"] });\n');
+      for (const name of ["child.mjs", "worker.mjs"]) writeFileSync(join(root, name), "");
+      const [out, scripts] = [join(root, "out.txt"), join(root, "scripts.txt")];
+      const preload = fileURLToPath(new URL("./doc-reads-preload.cjs", import.meta.url));
+      const run = spawnSync(process.execPath, ["main.mjs"], { cwd: root, encoding: "utf8", env: { ...process.env, DOC_READS_OUT: out, DOC_READS_SCRIPTS: scripts, DOC_READS_ROOT: root, NODE_OPTIONS: `--require ${preload}` } });
+      assert.equal(run.status, 0, run.stderr);
+      assert.deepEqual(readFileSync(scripts, "utf8").trim().split("\n"), ["main.mjs", "child.mjs", "worker.mjs"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("statedReads", () => {
+  it("takes the paths of each `// reads:` line, and none from a comment that only mentions one", () => {
+    assert.deepEqual(statedReads("// reads: docs/meta/ data/x.csv\nconst a = 1;\n// reads: src/\n  // reads: no.md\n/** its // reads: line */\n"), ["docs/meta/", "data/x.csv", "src/"]);
   });
 });
 
