@@ -45,6 +45,10 @@ export const WORD_GROUPS = {
 
   // ---- closed function words ----
   hook: { phrases: ["hook", "hooks", "extra-noun hook", "extra-noun hooks"], places: ["bare"], pick: { kind: "hook" } },
+  // The twenty hooks that bring in a landmark of their own (`ul`, `um`): none on `-r`, which points back, and none on `-n`, which makes one name of two.
+  gridHook: { phrases: ["hook in the extra-noun grid", "hook in the grid"], places: ["bare"], pick: { kind: "hook", endings: ["concrete", "abstract"] } },
+  // What a join is written with after its role letter or its seam (`ual` in `zual` and `zexual`): the ten vowels and vowel pairs on each ending, spelled as the hooks are.
+  joinPart: { phrases: ["join ending", "join endings", "vowels and an ending"], places: ["bare"], pick: { kind: "hook" } },
   // A hook after B in a chain `A HOOK B HOOK C`. A plain `-r` hook takes no noun, the `ae` hooks stand between no two phrases of one role, and `-n` makes B and C one name.
   laterHook: {
     phrases: ["later hook"],
@@ -201,6 +205,8 @@ export const NO_GROUP = [
   "no `ya`", "no manner word", "no more than", "each closes", "each follows", "each keeping", "each opens", "each need", "each has its own", "other to differ from", "any, then",
   "no landmark",
   "each of the eight ranks",
+  // the letter a fused verb goes without, and the ten hooks taken up again as one (hook-compounds.md, hooked-joins.md)
+  "no `x` in the middle", "every one takes",
   // a part consonant that builds no role compound, and a clause with none of the words the sentence before lists (role-parts.md)
   "no compound", "no such word",
 ] as const satisfies readonly string[];
