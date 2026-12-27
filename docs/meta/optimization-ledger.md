@@ -19815,7 +19815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
   - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: P3 profiled its own test (calls 36 to 39), and no change was judged by a build
-  - claims-not-follow 2026-12-27: promote, P2 took a heap profile and swept a heap cap (calls 19 and 21, about 4.7 critical-path minutes) before any build measured the change; the cap was dropped and the build passed in 173 s
+  - claims-not-follow 2026-12-27: promote, P2 took a heap profile and swept a heap cap (calls 19 and 21, about 4.7 critical-path minutes) before any build measured the change; the cap was dropped and the build passed in 173 s; not applied: the sentence for `phase-owner.md` fails the envelope's carrier rule, since an edit-time warning on a command with `--max-old-space-size` or `--max-semi-space-size` can carry it, and no sketch names that edit
 
 ### OPT-241 Grep a message's old words before rewording it
 
