@@ -2019,14 +2019,14 @@
     "tracked": true
   },
   "scripts/lib/design-search/build-run.test.ts": {
-    "hash": "4d38611f3aa6",
+    "hash": "36af9619adfd",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
-    "unread": "32bd95e6 89aa4470 e31084a6 126283b0 aecdda71 1a51fa62 51a1911f ad6fd6e1 470acb9f f9ecf083 a63c0d0c bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 42393773 066b2668 8ef472ed 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 33d9277b 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 0cafe1bb d06acafd bd1e7d2b 545bec45 aade01ff 37d0cf72 d3b48cfc 76e6d370 ddc8cdcd 6ee7a999",
-    "tracked": true
+    "tracked": true,
+    "unread": "32bd95e6 89aa4470 e31084a6 126283b0 aecdda71 1a51fa62 51a1911f ad6fd6e1 470acb9f f9ecf083 a63c0d0c bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 42393773 066b2668 8ef472ed 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 33d9277b 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 0cafe1bb d06acafd bd1e7d2b 545bec45 aade01ff 37d0cf72 d3b48cfc 76e6d370 ddc8cdcd 6ee7a999"
   },
   "scripts/lib/design-search/build.test.ts": {
     "hash": "3b4b0c6f2a6e",
@@ -2221,7 +2221,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/oracle.test.ts": {
-    "hash": "f0ccfd372b67",
+    "hash": "24181ee55263",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -2231,8 +2231,8 @@
       "src/forms/word.peggy",
       "tsconfig.json"
     ],
-    "unread": "e31084a6 126283b0 aecdda71 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 42393773 8ef472ed 33d9277b b10183a5 dbd4db3e 6a522cb3 aade01ff 37d0cf72 d3b48cfc 76e6d370 ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "e31084a6 126283b0 aecdda71 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 42393773 8ef472ed 33d9277b b10183a5 dbd4db3e 6a522cb3 aade01ff 37d0cf72 d3b48cfc 76e6d370 ddc8cdcd"
   },
   "scripts/lib/design-search/program.test.ts": {
     "hash": "c6d251eb35ed",
@@ -6972,7 +6972,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "b942258a1559",
+    "hash": "c14093a764b3",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6984,8 +6984,8 @@
       "src/grammar/forms/",
       "tsconfig.json"
     ],
-    "unread": "bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b aade01ff d3b48cfc 76e6d370 ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b aade01ff d3b48cfc 76e6d370 ddc8cdcd"
   },
   "src/forms/ending-trade.test.ts": {
     "hash": "7fd13f8009ee",

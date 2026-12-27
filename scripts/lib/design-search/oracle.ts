@@ -9,6 +9,7 @@
  */
 import { forward, hasUnreadWord, wordTrade, type DrillContext } from "../../../src/forms/drill.js";
 import { membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
+import { newSplits, splitLine, splitsText, type StemSplit } from "../../../src/forms/moved-stems.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "../../../src/forms/respell.js";
 import type { ClassifyTables } from "../../../src/parse/classify.js";
 import { project, type MeaningReading } from "../../../src/realize/meaning.js";
@@ -47,8 +48,8 @@ export type Recorder = (
 /** The sentences the oracle compares: the kinds to record, the doc examples, and the `realize` texts as written. */
 export type OracleInput = { kinds: readonly RecordKind[]; examples: string[]; realize: string[] };
 
-/** The oracle's report: each judged sentence, the count of those left out as the drill leaves them out, and the sweep's run. */
-export type OracleReport = { candidate: string; judged: Judged[]; skipped: number; sweep?: SweepRun<Judged | undefined> };
+/** The oracle's report: each judged sentence, the count of those left out as the drill leaves them out, the compound stems the candidate makes split two ways, and the sweep's run. */
+export type OracleReport = { candidate: string; judged: Judged[]; skipped: number; splits: StemSplit[]; sweep?: SweepRun<Judged | undefined> };
 
 /** The check before any build, as lines: each hard constraint the candidate breaks, with what took a taken spelling. Empty when it breaks none. */
 export async function checkBeforeBuild(candidate: Candidate, design: Design = treeDesign()): Promise<string[]> {
@@ -116,7 +117,7 @@ export async function judgeCandidate(
     const base = await record(ctx.tables, input.kinds, input.examples, realizeTextsFor(input.realize));
     const subs = [...(base.records.sub?.keys() ?? [])].map((key) => base.texts.get(key)!);
     const moved = await record(tables, input.kinds, input.examples.map(respell), realizeTextsFor(input.realize.map(respell)), subs.map(respell));
-    const report: OracleReport = { candidate: candidate.name, judged: [], skipped: 0 };
+    const report: OracleReport = { candidate: candidate.name, judged: [], skipped: 0, splits: newSplits(ctx.compounds, ctx.tables.inventory, tables.inventory) };
     for (const kind of input.kinds) {
       for (const [key, value] of base.records[kind] ?? []) {
         const text = base.texts.get(key)!;
@@ -175,11 +176,12 @@ function countLine(list: readonly Judged[]): string {
   return VERDICTS.map((v) => `${v} ${list.filter((j) => j.verdict === v).length}`).join(", ");
 }
 
-/** The oracle's report as lines: the count per verdict, the sweep's share and counts, five examples of each failure, the declared changes apart, and the verdict. */
+/** The oracle's report as lines: the count per verdict, the sweep's share and counts, the compound stems that split two ways, five examples of each failure, the declared changes apart, and the verdict. */
 export function oracleLines(report: OracleReport): string[] {
   const sweep = report.sweep?.results.flatMap((r) => (r.result ? [r.result] : [])) ?? [];
   const out = [`oracle: ${report.candidate}: ${countLine(report.judged)}; ${report.skipped} skipped (a word the base parser rejects)`];
   if (report.sweep) out.push(sweepLine(report.sweep), `sweep: ${countLine(sweep)}; ${report.sweep.ran - sweep.length} skipped`);
+  if (report.splits.length > 0) out.push(`${splitsText(report.splits)}:`, ...report.splits.map(splitLine));
   const failed = failures(report);
   for (const verdict of VERDICTS.slice(1)) {
     const list = failed.filter((j) => j.verdict === verdict);

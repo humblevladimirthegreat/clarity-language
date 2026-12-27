@@ -22,6 +22,7 @@ import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
 import { FORM_TABLES, partsOfMember, writtenTwin } from "./tables.js";
 import { inventoryMovedBy } from "./moved-inventory.js";
+import { stemMoves } from "./moved-stems.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 import { codeSets, overlaySetOf } from "./word-codes.js";
 import { endsOn, PLAIN_ENDINGS } from "./word-endings.js";
@@ -412,7 +413,7 @@ export function holderHostStems(inventory: FormInventory): Set<string> {
  * wrong form that a row rejects (`theyonazozon`) stays wrong only when it moves too. Undefined when no such ending moves:
  * the senses then say it.
  */
-export function hostMoves(endings: ReadonlyMap<string, string>, senses: ReadonlyMap<string, string>, from: FormInventory): Map<string, string> | undefined {
+function hostMoves(endings: ReadonlyMap<string, string>, senses: ReadonlyMap<string, string>, from: FormInventory): Map<string, string> | undefined {
   const moved = [...endings].filter(([ending]) => endsOn(ending, PLAIN_ENDINGS, from));
   if (moved.length === 0) return undefined;
   const stance = memberText("form.roleLetter", ROLE.stance);
@@ -422,9 +423,22 @@ export function hostMoves(endings: ReadonlyMap<string, string>, senses: Readonly
 }
 
 /**
+ * A respeller inventory with what its moved endings carry along where no ending slot reads them: a holder's host
+ * (`hostMoves`) and a dictionary compound's stem (`stemMoves`). The forms map and the drill both take them from here, so
+ * a new move of this kind is added once, and the traded tables (`movedTables`, drill.ts) must then move by it too.
+ * `from` is the inventory the text to respell is spelled in.
+ */
+export function withEndingMoves(base: Inventory, from: FormInventory): Inventory {
+  const endings = base.slots.ending;
+  if (endings === undefined) return base;
+  const hosts = hostMoves(endings, base.senses, from);
+  return { ...base, ...(hosts && { hosts }), stems: stemMoves(endings, from) };
+}
+
+/**
  * The traded inventory of a set: its traded members cycled (`cycleOf`) in the place its made-of measured, a sense
- * set's keyed by `senseRoles`, and every member made of a traded part with them (`withPartMoves`). Undefined below two
- * traded members, or for a set no word spells.
+ * set's keyed by `senseRoles`, every member made of a traded part with them (`withPartMoves`), and what a moved ending
+ * carries along (`withEndingMoves`). Undefined below two traded members, or for a set no word spells.
  */
 export function tradedInventory(
   madeOf: MadeOf,
@@ -438,9 +452,7 @@ export function tradedInventory(
   // default inventory: the drill plans its trades from the tree's spellings
   const tree = defaultFormInventory();
   const followed = Object.hasOwn(tree.sets, madeOf.set) ? partMoves(tree, inventoryMovedBy(tree, new Map([[madeOf.set, cycle]]), moved.name)) : new Map();
-  const traded = withPartMoves(moved, followed, index, overlays);
-  const hosts = madeOf.set === "parser.WORD_ENDING_CONSTRUCTIONS" ? hostMoves(cycle, traded.senses, tree) : undefined;
-  return hosts ? { ...traded, hosts } : traded;
+  return withEndingMoves(withPartMoves(moved, followed, index, overlays), tree);
 }
 
 /** The overlay rows with an overlay set's traded senses moved: each row of its kind takes its sense form's next one. */
