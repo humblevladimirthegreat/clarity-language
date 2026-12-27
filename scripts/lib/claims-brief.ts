@@ -196,7 +196,7 @@ export const SLOT_KEY = {
   vowels: "`vowels X|Y`: the hook has one of these vowels, by name",
   set: "`{SET}`: a member of that closed set",
   notSet: "`!{SET}`: no member of that closed set",
-  family: "`family X|Y`: what the word is built from: `content` one root, `x` two parts with a seam between them (a compound, a role compound, a sake word), `number` a number word, `joinMarker` a join, `say` a say word",
+  family: "`family X|Y`: what the word is built from: `content` one root, `x` two parts with a seam between them (a compound, a role compound, a sake word), `number` a number word, `joinMarker` a join, `say` a say word, `tag` a tag pronoun (`zwal`)",
   reading: "`reading X`: how the dictionary reads it: `ordinary` a plain root, `sake` a sake, `ability` an ability word, `join` a join, `restrictor` a restrictor, `greeting` a name as you say it for hello or goodbye, alone or with the stance vowel that says how long you can talk (`azozoxan`)",
   overlayKind: "`overlay X|Y`: a root with a fixed job of one of these kinds",
   holderKind: "`holder on X`: a word of that kind with a person joined on, whose it is",
