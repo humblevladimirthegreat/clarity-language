@@ -4,7 +4,7 @@
  * call and how each role is written. The two must name the same functions, and everything wrong is reported at once.
  */
 import { ACTION_SENSES, KIND_SENSES, type ActionClass, type ResourceKind } from "../agent/permissions/act.js";
-import { readActions, type ActionRecord, type ActionRole } from "../interpret/actions.js";
+import { isRules, readActions, type ActionRecord, type ActionRole, type ActionRule } from "../interpret/actions.js";
 import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { WrittenAs } from "./adapter.js";
@@ -40,7 +40,8 @@ export type BindingFile = { application: string; functions: Readonly<Record<stri
 /** One function the host can call. `query`: it has a yields line and no gives line, so it answers and is never commanded. */
 export type UiFunction = { application: string; name: string; root: string; record: ActionRecord; binding: FunctionBinding; query: boolean };
 
-export type Manifest = { application: string; functions: UiFunction[] };
+/** `rules`: what follows in the application from how things are, whatever act brought it about. */
+export type Manifest = { application: string; functions: UiFunction[]; rules: ActionRule[] };
 
 /** The manifest and its binding do not make an application: every problem, each naming its function. */
 export class ManifestError extends Error {
@@ -108,7 +109,8 @@ export function loadManifest(text: string, file: BindingFile, tables: ClassifyTa
   const records = readActions(text, tables);
   const problems: string[] = [];
   const out: UiFunction[] = [];
-  for (const name of Object.keys(functions)) if (!records.some((r) => r.name === name)) problems.push(`${name}: a binding with no action description`);
+  const acts = records.filter((r) => !isRules(r));
+  for (const name of Object.keys(functions)) if (!acts.some((r) => r.name === name)) problems.push(`${name}: a binding with no action description`);
   const byRoot = new Map<string, string>();
   for (const record of records) {
     const { name, verb } = record;
@@ -133,7 +135,7 @@ export function loadManifest(text: string, file: BindingFile, tables: ClassifyTa
     out.push({ application, name, root: verb, record, binding, query });
   }
   if (problems.length) throw new ManifestError(application, problems);
-  return { application, functions: out };
+  return { application, functions: out, rules: records.flatMap((r) => r.rules) };
 }
 
 /** The function's slots a command must fill: those of its parameters that are not optional. */

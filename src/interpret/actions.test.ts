@@ -217,6 +217,31 @@ describe("readActions on a method", () => {
   });
 });
 
+describe("readActions on a rule", () => {
+  const rule = (line: string, name = "place") => readActions(`@ ${name}.rule-one\n${line}\n`, tables)[0]!;
+
+  it("gives the result and each clause of the state behind it", () => {
+    const { rules, gaps } = rule("zwol al blwul thewom thohem blarl zwal dwor vohurol xam zwar al blwur.");
+    assert.deepEqual(gaps, []);
+    assert.deepEqual(rules[0]!.when.map((w) => [!!w.claim.verb, w.claim.details.length]), [[true, 0], [false, 1]]);
+    assert.equal(rules[0]!.result.claim.details.length, 1);
+    // A state that is denied is a state too.
+    assert.equal(rule("zwal dwol vayebel vul thewom thohem blarl zwor gowobam gul.").rules.length, 1);
+  });
+
+  it("refuses a line with no cause, and a cause that is no list of plain clauses", () => {
+    for (const line of ["zwal dwol velobal thebem blarl zwar dwor vayebel.", "zwol al blwul thewom thohem blarl zwal dwor vohurol xom zwar al blwur."]) {
+      const { rules, gaps } = rule(line);
+      assert.deepEqual([rules.length, gaps.map((g) => g.part)], [0, ["rule"]], line);
+    }
+  });
+
+  it("is no part of an act", () => {
+    const [record] = readActions("@ sit.call\ntheyul zwal vehohel.\n\n@ sit.rule\nzwal dwol vayebel vul thewom thohem blarl zwor gohovam.\n", tables);
+    assert.deepEqual(record!.gaps.map((g) => g.part), ["rule"]);
+  });
+});
+
 describe("action part rows", () => {
   it("cite grammar heading ids", () => {
     const broken: string[] = [];

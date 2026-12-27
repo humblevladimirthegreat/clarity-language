@@ -207,6 +207,12 @@ A **`how` line** says one way to do the task: a result, as on a gives line, whos
 - **Several `how` lines for one task** are other ways to do it. They keep the text's order, and none is ranked.
 - **A task needs no call line** when it has only `how` lines, since its result names it.
 
+A **`rule` line** says what follows from how things are, whatever act brought it about: a result whose cause is a state, or several joined by *and*, as in *if A holds O and A is in U, that makes O be in U*. So what covers several verbs is stated once, and not on each of them.
+
+- **It runs from its cause to its result**, and not back.
+- **Two tags of one rule stand for two things.**
+- **Its label's name is no verb's.** A record with rules has nothing else, and the record's `rules` holds each one's result and the clauses of its cause (`when`). An application's rules are in its manifest's `rules`, and need no binding.
+
 What a method may hold is on [its own page](ageben-plan.md#methods). A tag on any line is A, O, E or U.
 
 A part the grammar cannot say yet is left out of a description and not invented. A part the convention does not cover comes back in `gaps`, named and not guessed.
