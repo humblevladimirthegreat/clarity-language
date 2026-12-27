@@ -14,7 +14,7 @@ A string literal in a test does not say whether it is Ageben, English or code. T
 - `forms-trade-retie-gaps-2` C3 (`7f666bb6e`): a claim's `said`, by the quote it repeats (`claimCite`);
 - `forms-trade-retie-gaps-3` C1: a wrong form, by the row's witness it repeats, and a text between `« »` in an English one;
 - `forms-trade-retie-gaps-4` C1: a word that is English too in a template with a payload gap, and a literal whose words all stand between `« »`;
-- `forms-trade-retie-gaps-5` (not built yet): a word that is English too beside a label or a sign.
+- `forms-trade-retie-gaps-5` C1: a word that is English too, or a short one, beside a label or a sign (each stretch between two signs read by itself, and what stays beside Ageben listed).
 
 Each trial of a trade finds a few more. All four gaps of the sixth run (`forms-tree-trade-trial-4`, 2026-12-26) were in code written after the fifth run began that same day, three of them by stories that had nothing to do with a trade. The seventh run (`forms-tree-trade-trial-5`, 2026-12-27) had 2 more, both in literals that reached `main` after the sixth began, and it found 7 older ones that no test fails on. So fixing the cases one trial finds doesn't bring the next trial to zero while other stories write tests. The dry run of `concrete` and `named` on 2026-12-26 still ends with 2,817 lines to review, and a word that is English too, in a place no case names, is only listed there or not at all.
 

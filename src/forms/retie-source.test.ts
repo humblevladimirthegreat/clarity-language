@@ -38,7 +38,7 @@ const after = (text: string): string => spelled(text, TRADE);
 
 /** English words that are spelled like Ageben ones, and those Ageben words as the tree spells them. */
 const HOMOGRAPHS = ["on", "an", "al", "hal", "dal"];
-const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "dual", written("dual"), "barrel", "global", "never", "call", "ending", "takes"];
+const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "dual", written("dual"), "barrel", "global", "never", "call", "ending", "takes", "even", "or"];
 const ctx = formsRetieContext(MAP, new Set(ENGLISH));
 const NAMES = new Map([[before("«Azozon»"), after("«Azozol»")]]);
 
@@ -190,6 +190,33 @@ describe("respellSourceForms by the kind of literal", () => {
     moves("src/x.ts", pairs);
   });
 
+  it("respells a sentence after a label or `=`, and the words between signs, an English-spelled word of each too", () => {
+    moves("src/x.test.ts", [
+      ['const a = "give: «zezuyon dual vewal hwuvul.»";', 'const a = "give: «zezuyol duan vewan hwuvun.»";'],
+      ['const b = "«tholezem > hal», «tholezem» > joinSeries:not, joinSeries:not > «hal»";', 'const b = "«tholezem > han», «tholezem» > joinSeries:not, joinSeries:not > «han»";'],
+      ['const c = "=«yol velobal dual dual gebogal.»";', 'const c = "=«yon veloban duan duan gebogan.»";'],
+      ['const d = "@ go.gives\\n«zwal al blwel thewom thohem.»\\n";', 'const d = "@ go.gives\\n«zwan an blwen thewom thohem.»\\n";'],
+      ['const e = "never: even Azozon, or an ending on hold";', 'const e = "never: even Azozon, or an ending on hold";'],
+    ], new Map());
+  });
+
+  it("respells the hooks and sentences a row's text writes bare, and none that a `<code>` holds twice", () => {
+    moves("src/grammar/x.ts", [
+      ['const a = { message: "a two-vowel hook («oel uel ual uol aol») goes between two ends (`«oel» …`), the plain («al el ol ul») never" };', 'const a = { message: "a two-vowel hook («oen uen uan uon aon») goes between two ends (`«oen» …`), the plain («an en on un») never" };'],
+      ['const b = { message: "a landmark is a bl- word («al blohahal»); «wewel» has no reading" };', 'const b = { message: "a landmark is a bl- word («an blohahan»); «wewen» has no reading" };'],
+      ['const c = { why: "its example, «yol yel vabuvul dubogal zawan.», stands there" };', 'const c = { why: "its example, «yon yen vabuvun dubogan zawal.», stands there" };'],
+      ['const d = { says: "`«yel»`: <code>«zazozon vowurol. zalazun vowurol.»</code>" };', 'const d = { says: "`«yen»`: <code>«zazozol vowuron. zalazul vowuron.»</code>" };'],
+    ]);
+  });
+
+  it("lists an English-spelled or short word it leaves beside Ageben, and no word of a text that is English", () => {
+    const listed = (file: string, literal: string): string[] => respellSourceForms(`const a = ${JSON.stringify(before(literal))};`, file, ctx).lines.map((line) => line.text);
+    assert.deepEqual(listed("src/x.test.ts", "takes «dual godozel» there"), [before("«dual»")]);
+    assert.deepEqual(listed("src/x.test.ts", "«dual»: «zazozon»"), [before("«dual»:")]);
+    assert.deepEqual(listed("src/x.ts", "takes «yel» or «zazozon»"), [before("«yel»")]);
+    assert.deepEqual(listed("src/x.test.ts", "the dual, or an ending on hold: never"), []);
+  });
+
   it("lists a hook of two letters alone in engine code, a pattern's too, and leaves it", () => {
     const hook = before("«el»");
     const source = [`const a = / ${hook} /.test(says);`, `const b = says.includes(" ${hook} ");`, `const c = make("${hook}");`].join("\n");
@@ -243,6 +270,12 @@ describe("respellTextForms", () => {
   it("moves a pack's glosses by their names, and a TSV's Ageben cell by its words", () => {
     const { text } = respellTextForms(before("z-«Azozon» | v-walk\n= «Azozon» walks.\n«Azozon» walks.\t«zazozon vowurol.»\n"), ctx, NAMES);
     assert.equal(text, after("z-«Azozol» | v-walk\n= «Azozol» walks.\n«Azozol» walks.\t«zazozol vowuron.»\n"));
+  });
+
+  it("moves a hook in a code span of a TSV's English cell, and lists a short word no span marks", () => {
+    const { text, lines } = respellTextForms(before("where\t*where?* is `«el blar»`\n*at most* keeps five in with `«oel»`\t«yel» asks, as «zazozon» does\n"), ctx, NAMES);
+    assert.equal(text, after("where\t*where?* is `«en blar»`\n*at most* keeps five in with `«oen»`\t") + before("«yel»") + after(" asks, as «zazozol» does\n"));
+    assert.deepEqual(lines.map((line) => line.text), [before("«yel»")]);
   });
 
   it("moves a JSON form with the sentence of its object that uses it, and a hook alone in backticks", () => {

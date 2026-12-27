@@ -116,6 +116,14 @@ function unreadLine(word: string, ctx: FormsRetieContext): string | undefined {
   return `no word before the move or after it, and it holds a moved spelling (${shown}); left as written`;
 }
 
+/** Why an English-spelled word with a mark against it (`dual:`, where {@link quotedWord} reads English) is left for a person: the map would move it. */
+function markedEnglishLine(word: string, ctx: FormsRetieContext): string | undefined {
+  const inner = /^["'`[({]*([a-z]{2,})["'`\])}:,.;!?|]*$/.exec(word)?.[1];
+  if (inner === undefined || inner === word || !ctx.english.has(inner) || TOOL_WORDS.has(inner)) return undefined;
+  const moved = respellWords(inner, ctx);
+  return moved === inner ? undefined : `spelled like English, with a mark against it; left as written (${inner} → ${moved})`;
+}
+
 /** Whether the old grammar reads `word`, or it is a wrong form that a row's witness shows, or a dictionary compound's bare stem that the map moves (`erulalogoba`), which is no word alone. */
 export function readsBefore(word: string, ctx: FormsRetieContext): boolean {
   return ctx.witnesses?.has(word) === true || ctx.inventory.stems?.has(word) === true || tryParseWord(word, ctx.source) !== undefined;
@@ -132,7 +140,7 @@ function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext
  * Each word of `text` respelled under the context's inventory as the drill's text is (`respellTextWord`: a resume, a
  * holder compound and a lateral with the word they are built on). A word that parses as no word is kept as written, and
  * so is one whose parts cannot be placed; each gets a review line when `lines` is given, the first only when it holds a
- * moved spelling and the tree does not read it either ({@link unreadLine}). An elided word (`…thal`) is respelled as the
+ * moved spelling and the tree does not read it either ({@link unreadLine}), or is English in marks ({@link markedEnglishLine}). An elided word (`…thal`) is respelled as the
  * words it ends (`respellTail`), and a capital a word starts with (`Zazozon`) is kept. A wrong form of the context's
  * `witnesses` is spelled as the witness is, and listed when that one was left. `own` spells a word by a rule of the
  * caller's instead, or gives undefined for one these rules spell.
@@ -175,7 +183,7 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
         put(start + word.length - tail!.length, tail!, respelled);
         continue;
       }
-      const detail = lines && unreadLine(word, ctx);
+      const detail = lines && (unreadLine(word, ctx) ?? markedEnglishLine(word, ctx));
       if (detail) lines.push({ level: "review", index: at + start, text: word, detail });
       continue;
     }

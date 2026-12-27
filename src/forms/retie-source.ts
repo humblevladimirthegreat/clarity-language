@@ -17,6 +17,8 @@
  *   and in a test, any other literal's word that repeats one, as that witness moved.
  * - **A text between `« »`** in a text of another kind, which quotes Ageben: as a sentence, though a word of it is
  *   English too ({@link respellLoneWords}). A text whose only words stand there is one too.
+ * - **A sentence beside a label or a sign** (`give: zezuyon dual vowurol.`, `(al el ol ul)`) in a text of another kind: each
+ *   stretch between two signs by itself, and a word left beside other Ageben is listed (lone-words.ts).
  * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
  *   gives its word (`{P:v:thul}`).
  * - **Endings in a row's message** (`takes -l / -m / -r`), which carry no tag, by the word endings.
@@ -37,7 +39,8 @@ import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableC
 import { transformMarkdown } from "../retie/tokens.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
-import { nameMoves, readsBefore, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, uncapitalized, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
+import { nameMoves, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
+import { type Reading, readingOf, GAP_RE, respellLoneWords, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 
 /** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), the rows' messages, and the wrong forms of the rows' witnesses. */
 export type MovedQuotes = {
@@ -55,10 +58,6 @@ export type SourceFormsResult = FormsRetieResult & { messages: { before: string;
 const NO_QUOTES: MovedQuotes = { page: () => undefined, message: () => undefined };
 /** An overlay construction id (`overlay.soThat.adverb`): it names the row's job, which no trade moves. */
 const OVERLAY_ID_RE = /^overlay\.([A-Za-z]+)\.([a-z]+)$/;
-/** Names in code that read as an Ageben word but are none: a tool's words, a tone, the solver's say test, a manifest's function, a relation's field. */
-const CODE_WORDS: ReadonlySet<string> = new Set([...TOOL_WORDS, "warn", "ban", "burn", "bunx", "eval", "rel"]);
-/** The two hooks that are English function words as well: a file that holds Ageben may hold them as English. */
-const ENGLISH_HOOKS: ReadonlySet<string> = new Set(["on", "an"]); // form: the English words, whatever hook they spell
 /** The hooks of two letters are HTML tags and settings in code (`ul`, `ol`, `on`), so outside a test or a row one alone is only listed. */
 const SHORT_HOOK_RE = /^[aeou][ln]$/; // form: the shape of such a name in code, whatever hook it spells
 /** A payload with a role letter before it that a text leaves open at its end (`gwedovonal bl<`), up to the gap that fills it. */
@@ -73,9 +72,6 @@ const ENDING_SET = "parser.WORD_ENDING_CONSTRUCTIONS.";
 export const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
 const isGrammarFile = (file: string): boolean => /(?:^|\/)src\/grammar\//.test(file);
 
-/** A gap of a truth rule's pattern, with the role and the ending it gives its word (`{A}`, `{K:z:r}`, `{P:v:thul}`). */
-const GAP_RE = /\{[A-Z](?::[a-z]*)*\}/;
-
 /** The endings the gaps of a pattern give their words (`{P:v:thul}`), a plain ending or a scope word, as the map moves them. */
 function respellGapEndings(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
   return text.replace(/(?<=\{[A-Z]:[a-z]*:)[a-z]+(?=\})/g, (tail, index: number) => {
@@ -84,24 +80,6 @@ function respellGapEndings(text: string, ctx: FormsRetieContext, changes: FormsR
     changes.push({ from: tail, to: ending, index });
     return ending;
   });
-}
-
-/** What a text's words say of it: `ageben` when the old grammar reads each and one is no English word, `spelledSo` when it reads each and all are English too. */
-type Reading = { kind: "ageben" | "spelledSo"; words: string[] } | undefined;
-
-function readingOf(value: string, ctx: FormsRetieContext): Reading {
-  const wordsOf = (text: string): string[] => (text.replace(/\{[^{}]*\}/g, " ").match(/(?<![A-Za-z])[a-z][a-z']+(?![A-Za-z])/g) ?? []).filter((word) => word !== "th");
-  const whole = fillSelf(uncapitalized(value, ctx));
-  let own = PAYLOAD_RES.reduce((rest, payload) => rest.replace(payload, " "), whole);
-  // A pattern with gaps may say its one word inside an aside or a quote (`{A} {P} th(yel {B} {Q}).`).
-  if (GAP_RE.test(own) && wordsOf(own).length === 0) own = whole.replace(/<[^<>]*>/g, " ");
-  if (/[A-Z][a-z]/.test(own.replace(/\{[^{}]*\}/g, " "))) return undefined;
-  const words = wordsOf(own);
-  if (words.length === 0 || words.some((word) => CODE_WORDS.has(word) || !readsBefore(word, ctx))) return undefined;
-  // The body test, made for words with a role letter and roots, does not know a number word (`gragel`).
-  const holdsNumber = words.some((word) => !ctx.english.has(word) && tryParseWord(word, ctx.source)?.family.kind === "number");
-  if (!holdsNumber && !REWRITE_CLASSES.has(classifyAgebenSpan(whole))) return undefined;
-  return { kind: words.some((word) => !ctx.english.has(word)) ? "ageben" : "spelledSo", words };
 }
 
 /** What stands in for the text a template's gaps cut off: before its text, ending in a `0`, and after it, starting with one; each empty where nothing is cut. */
@@ -348,27 +326,6 @@ function respellBareEndings(text: string, ctx: FormsRetieContext, changes: Forms
   });
 }
 
-/** A word of one letter with no payload after it (*a*, not `d<a file>`), which is English. */
-const LONE_LETTER_RE = /(?<![A-Za-z<])[a-z](?![A-Za-z<[(~@^])/;
-
-/**
- * The Ageben words of a text that is not Ageben (a gloss, a table row a test expects, `zwuzer→zazozon`), each read alone:
- * a word of `least` letters or more that the old grammar reads and that is no English word. A foreign payload stays, and so does a heading id (`only-when-never-hal`),
- * which moves with its heading. The marks `« »` quote Ageben, so a text between them whose every word the old grammar
- * reads is respelled whole, an English-spelled word of it too (`«dual godozel»`).
- */
-function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[], lines: FormsRetieLine[], at = 0): string {
-  return text.replace(/«([^«»\n]*)»|<[^<>\n]*>|(?<![A-Za-z'#/-])[a-z]+(?![A-Za-z'-])/g, (word, quoted: string | undefined, index: number) => {
-    if (quoted !== undefined) {
-      const inner = at + index + 1;
-      const whole = !LONE_LETTER_RE.test(quoted) && readingOf(quoted, ctx) !== undefined;
-      return `«${whole ? respellWords(quoted, ctx, inner, changes, lines) : respellLoneWords(quoted, ctx, least, changes, lines, inner)}»`;
-    }
-    if (word.startsWith("<") || word.length < least || CODE_WORDS.has(word) || ctx.english.has(word) || !readsBefore(word, ctx)) return word;
-    return respellWords(word, ctx, at + index, changes, ctx.witnesses?.has(word) ? lines : undefined);
-  });
-}
-
 /** A text that is Ageben, respelled: what stands between `« »` apart from the words around it, whose marks no word holds. */
 function respellQuotedWords(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
   return text.replace(/[^«»]+/g, (part, index: number) => respellWords(part, ctx, index, changes, lines));
@@ -434,6 +391,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       continue;
     }
     const field = isGrammar ? reader.field(literal) : undefined;
+    const isMessage = field !== undefined && MESSAGE_FIELDS.has(field.name);
     const quoted = quotedIn(literal, value, field);
     if (quoted !== undefined) {
       place.value = quoted;
@@ -460,11 +418,11 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       // The words a test's message or table quotes in its prose, and its untagged endings, are its subject's; in any other
       // file only the prose between `« »` is Ageben.
       const kept: FormsRetieLine[] = [];
-      respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest ? 3 : Infinity, moved, kept, at));
+      respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest || isMessage ? 3 : Infinity, moved, kept, at, text), { htmlCode: true });
       listed(kept);
       if (isTest) respelled = respellBareEndings(respelled, ctx, moved);
       // A message's untagged endings are respelled below.
-      listed(isTest || (field && MESSAGE_FIELDS.has(field.name)) ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
+      listed(isTest || isMessage ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
     } else {
       const reading = reader.reading(literal, value);
       if (reading?.words.length === 1 && ENGLISH_HOOKS.has(reading.words[0]!) && reader.namesJob(literal)) continue;
@@ -475,7 +433,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
         respelled = respellQuotedWords(text, ctx, moved, kept);
         listed(kept);
       } else {
-        if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : 4, moved, kept);
+        if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : isMessage ? 3 : 4, moved, kept);
         listed(kept);
         const probe: FormsRetieChange[] = [];
         respellWords(respelled === text ? text : "", ctx, 0, probe);
@@ -489,7 +447,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     place.value = respelled.slice(lead ? respelled.indexOf("0") + 1 : 0, tail ? respelled.lastIndexOf("0") : undefined);
     place.local.push(...own(moved));
     if (isGrammar && GAP_RE.test(value)) place.value = respellGapEndings(place.value, ctx, place.local);
-    if (field && MESSAGE_FIELDS.has(field.name)) {
+    if (isMessage) {
       place.value = respellBareEndings(place.value, ctx, place.local);
       if (place.value !== value) messages.push({ before: value, after: place.value });
     }
