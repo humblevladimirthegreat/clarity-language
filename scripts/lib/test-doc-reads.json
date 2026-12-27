@@ -10552,7 +10552,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "54cc5319ebd9",
+    "hash": "182b9a36074d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

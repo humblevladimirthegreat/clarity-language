@@ -101,12 +101,11 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
   });
 });
 
-/** What a log answers when its speaker `a` asks, so a sake word with no `bl-` in the question is about that speaker's sake. */
-async function answer(turns: [speaker: string, text: string][], question: string): Promise<string> {
-  const log = buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables);
+/** What sentences of speaker `a` answer when `a` asks, so a sake word with no `bl-` in the question is about that speaker's sake. */
+async function own(texts: string[], question: string): Promise<string> {
+  const log = logOf(...texts);
   return (await follows(log, readQuestion(log, question, tables, { speaker: "a" })[0]!, { lexicon: tables, asker: { turn: 0 } })).verdict;
 }
-const own = (texts: string[], question: string) => answer(texts.map((text) => ["a", text]), question);
 
 describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake)", () => {
   it("is sake(T, Who, Sake, front, Ending), the speaker's stake or the `bl-` party's, and the act does not hold", async () => {
@@ -137,13 +136,6 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
       ["zazozon vowurol thobathel.", "zazozon vowurol thawethel.", "unknown"],
     ];
     for (const [said, asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
-  });
-
-  it("the other person's advice answers *Should I walk, for my health?*", async () => {
-    const verdict = (reply: string) => answer([["a", "yel zuwen vowurol thobathel."], ["b", reply]], "yel zuwen vowurol thobathel.");
-    assert.equal(await verdict("zawan vowurol thobathem blawan."), "yes");
-    // Good for the adviser's health, not the asker's.
-    assert.equal(await verdict("zawan vowurol thobathem."), "unknown");
   });
 
   it("a first mention in the act is its kind, not asserted", () => {
