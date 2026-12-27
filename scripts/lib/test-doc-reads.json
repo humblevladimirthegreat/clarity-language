@@ -971,7 +971,7 @@
     "tracked": true
   },
   "scripts/hooks/nudge-scratch-wait.test.ts": {
-    "hash": "fa56bc1f453f",
+    "hash": "1319ce3e038f",
     "reads": [
       "package.json",
       "tsconfig.json"

@@ -57,7 +57,7 @@ const cli = defineCli({
     "scripts/lib/test-doc-reads.json: each test file alone, in a process of its own. Alone it lists the test files with no\n" +
     "current entry (none, one made before the file last changed, or one that records the docs alone).",
   flags: {
-    write: { type: "boolean", help: "record the test files named, or every test file when none is named (about 4 minutes at 3 jobs); every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted" },
+    write: { type: "boolean", help: "record the test files named, or every test file when none is named (for 882 files about 8 minutes at 8 jobs and 11 at 4, longer beside other work); every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted" },
     since: { type: "string", value: "REF", help: "with --write: record only the test files changed since the fork from REF (`git merge-base REF HEAD`) that have no current entry; with none, nothing is written" },
     jobs: { type: "string", value: "N", default: "3", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many test files to record at once; 1 on a machine short of memory" },
   },
