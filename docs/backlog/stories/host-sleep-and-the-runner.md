@@ -3,7 +3,7 @@
   "epic": "agent-ideas.md",
   "after": [],
   "related": [],
-  "effort": "high",
+  "effort": "xhigh",
   "size": 1,
   "defer_until": null,
   "cloud": false,
@@ -50,11 +50,14 @@ Settles what is done about the machine under the runner going to sleep with stor
 
 Under (a), a sentence or two in *Starting, stopping, resuming* of `queues.md`: the host must not sleep while the runner runs, the command that sets it on Windows, and what a sleep looks like afterwards (no line in `tmp/state/machine-load.jsonl` for the time). Under (b), the script and the same place in the page, which says how to start it. Under (c), a check of the samples in the runner's log and in the retro pack, which is runner machinery and needs `xhigh`. Under (d), the story lands with its record alone.
 
+Its effort is `xhigh` for (c), a change to runner machinery.
+
 **Files:** `docs/meta/procedures/queues.md`; under (c) also `scripts/run-queue.ts` and `scripts/lib/machine-load.ts`
 
 ## Definition of Done
 
 - The idea is built as decided, or listed under `## Dropped` with its reason
 - Under (a) or (b), *Starting, stopping, resuming* of `queues.md` says that the host must stay awake and how
-- Under (c), a test shows that a gap in the samples is named with its length, and `npm test` passes
+- Under (c), a test shows that a gap in the samples with a story under way is named with its start and length in the runner's log, `--status`, the runner UI and the retro pack, and `npm test` passes
+- *Starting, stopping, resuming* of `queues.md` says that the host must stay awake, how to set it, and where a gap shows
 - `npm run verify -- --changed`
