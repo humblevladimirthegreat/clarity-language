@@ -26,15 +26,15 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 <a id="sake-force"></a>
 <!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a standing invitation, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a soft open offer, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a tryout held for now. In a question the *should* is what you ask about: `yel zuwen vowurol thobathel.` = Should I walk, for my health? (it asks whether the walking ought to happen, not whether it is happening). The ending stays your own remark, so an answer can have another one: asked with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, a *should* said with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} says *yes*, and a tryout with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, which is less than a *should*, does not. None of the three applies → drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}; telling someone to act outright, with no sake and no reason named → the command `yol vozuyel.`. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #prescription-the-ought-this-act-for-this-sake | rows ecafee845584 | prose 8b5a2a3543de | confirmed by agent 2026-12-23, prose unchanged
+stamp: #prescription-the-ought-this-act-for-this-sake | rows 3e3b15abe47a | prose 7f5b1f78c49f | confirmed by agent 2026-12-27, prose changed
 rows: 5 (src/grammar/sakes/stances.ts)
 form stance.front / ending.front.concrete / ending.front.abstract / ending.front.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.front | word | allowed
   slot: root stance.front {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn prescriptionRow
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake, clause.md#which-covers-which, word-reach.md#layer
   accept: zahelan vozuyel thobathel blwuzor.
-  teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon.
+  teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon. ; yel zuwen vowurol thobathel. ; yel zazozon vowurol thobathem.
 row sake.ending.front.concrete | word | allowed
   slot: root ending.front.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table
@@ -42,12 +42,12 @@ row sake.ending.front.concrete | word | allowed
   teach: zahelan vozuyel thobathel blwuzor. ; thawethel
 row sake.ending.front.abstract | word | allowed
   slot: root ending.front.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table
+  also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zahelan vozuyel thobathem blwuzor.
   teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem. ; zalazun vazuvol thobathem blwuzor.
 row sake.ending.front.resume | word | allowed
   slot: root ending.front.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zalazun vabuyol thawether blwuzor.
   teach: zalazun vabuyol thawether blwuzor.
 row reserved.prescriptionSlot | word | open | rejects prescriptionSlot
@@ -57,6 +57,9 @@ row reserved.prescriptionSlot | word | open | rejects prescriptionSlot
   accept: zewal gawethom.
   reject: zewal gawethel.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 When English puts *should* / *ought to* on doing something for a named sake (*Ahelan ought to sing; it's good for their health*), put a `/th/` word on the clause: sake root, mid-word `th`{data-form=form.wordMark.reachSeam}, **`e`{data-form=form.vowelSeries.front}**, then an ending. It is built like the [sake words](sakes.md#word-shape) for an event that serves a sake (`a`{data-form=form.vowelSeries.open}) or detracts from one (`u`{data-form=form.vowelSeries.close}), with a third stance vowel. With `e`{data-form=form.vowelSeries.front} you have only the advice (a **prescription**) and not the act yet. The clause's verb names the act that ought to count toward the sake:
 
