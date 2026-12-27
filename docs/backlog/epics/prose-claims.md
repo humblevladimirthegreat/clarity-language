@@ -1,6 +1,6 @@
 # Claims for the rule sentences
 
-**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27. Story `claims-intermediate-rest.md` landed 2026-12-27.
+**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27.
 
 **Related:** [claims](../../meta/grammar-tables.md#claims), [cites and verdicts](../../meta/grammar-tables.md#verdicts), `src/grammar/claims.ts`, `src/lint/claim-sentences.ts`, `src/lint/grammar-absolutes.ts`, `npm run grammar-rows -- --claims`, `npm run claims`.
 
@@ -290,16 +290,16 @@ What the solver can't answer yet, and what the parser takes or refuses beside th
 
 ### By `claims-intermediate-rest`
 
-The 30 pages from *Quoting and mentioning* to the review have @CLAIMS@ new claims for 149 sentences, about 9 for each. No sentence got a `noise` verdict. A reader that wrote none of the claims compared each sentence with its own, in two rounds at most. A sentence with several kinds counts in each:
+The 30 pages from *Quoting and mentioning* to the review have 1,402 new claims for 149 sentences, about 9 for each. No sentence got a `noise` verdict. A reader that wrote none of the claims compared each sentence with its own, in two rounds at most. A sentence with several kinds counts in each:
 
 | Kind | Sentences | Claims |
 |---|---|---|
-| `works`: the parser takes every word | @works@ |
-| `refused`: the parser refuses every word | @refused@ |
-| `given`: the solver says it follows | @follows@ |
-| `notFollows`: the solver says it is open, or ruled out | @notFollows@ |
-| `worksIn`: what one frame takes, the other takes | @worksIn@ |
-| `untestable`: a part no tool can check | @untestable@ |
+| `works`: the parser takes every word | 137 | 441 |
+| `refused`: the parser refuses every word | 90 | 543 |
+| `given`: the solver says it follows | 82 | 181 |
+| `notFollows`: the solver says it is open, or ruled out | 79 | 154 |
+| `worksIn`: what one frame takes, the other takes | 6 | 9 |
+| `untestable`: a part no tool can check | 73 | 74 |
 
 The wording was false in these places, and all are fixed:
 
