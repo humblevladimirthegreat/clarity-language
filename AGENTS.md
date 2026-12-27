@@ -123,6 +123,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `full-check.md` | Checks too slow for a build (the whole truth check, the laws, a build with no cache): `npm run full-check`, which nothing runs on its own, what belongs there, the passes, finding the merge that broke one, adding or moving a check. |
 | `testing.md` | Writing tests: test hooks and shard balance, lean tests, the test cost budget and its warnings. |
 | `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, the runner's model words and `modelOverrides`, prices, adding a provider, `npm run models`. |
+| `run-recordings.md` | Recorded runs of the queue runner (`scripts/lib/run-recordings/`): the file format and its schema, events and acts, how a replay goes, marking a known fault, the scenes and what none covers, real runs from the store, `npm run record-runs`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
 | `TODO.md` (root) | The user's planned revisions. Agents read it and never edit it unasked. |
 
