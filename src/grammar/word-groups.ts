@@ -45,6 +45,19 @@ export const WORD_GROUPS = {
 
   // ---- closed function words ----
   hook: { phrases: ["hook", "hooks", "extra-noun hook", "extra-noun hooks"], places: ["bare"], pick: { kind: "hook" } },
+  // A hook after B in a chain `A HOOK B HOOK C`. A plain `-r` hook takes no noun, the `ae` hooks stand between no two phrases of one role, and `-n` makes B and C one name.
+  laterHook: {
+    phrases: ["later hook"],
+    places: ["bare"],
+    pick: { kind: "hook", endings: ["concrete", "abstract", "resume"] },
+    except: [{ vowels: ["openFront"] }, { vowels: ["open", "front", "back", "close"], endings: ["resume"] }],
+  },
+  // The four relation words with no role letter, each on `-m` and `-l` (`abam`, `ewel`), between two phrases of one role.
+  sameRoleWord: {
+    phrases: ["same-role word", "same-role words", "later word"],
+    places: ["bare"],
+    pick: { family: ["content"], roots: ["aba", "ala", "ero", "ewe"], endings: ["concrete", "abstract"], plural: false },
+  },
   rangeHook: { phrases: ["range hook", "range hooks"], places: ["bare"], pick: { kind: "hook", vowels: ["backFront", "closeFront", "closeBack", "closeOpen", "openBack"] } },
   stackedHook: { phrases: ["two-vowel hook", "two-vowel hooks", "stacked hook", "stacked hooks"], places: ["bare"], pick: { kind: "hook", vowels: ["openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   discourseHook: { phrases: ["discourse hook", "discourse hooks"], places: ["bare"], pick: { set: "closed.discourseHook" } },
