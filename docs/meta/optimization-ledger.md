@@ -20406,3 +20406,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grep[^;&|]*id="[\w-]+"[^;&|]*docs\/meta/`
 - **Status:** deferred: a later retro finds another agent that searched a page two or more times for a section it had the link to
 - **Runs:**
+
+### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `907a43ae9`, `tips-from_claims-not-follow.md` #1
+- **Cause:** in `claims-not-follow` P1 the owner looked for three sections of grammar pages by `id="…"` (calls 33 and 37 to 39), but their headings carry `{#id}`; the searches came back empty, two of the sections went unread, and the third took five calls at 225k to 243k of context (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `grammar-anchor` warning, once per context, on a `grep`, `awk` or `sed` for a named `id="…"` in a command that names `docs/grammar/`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 75k weighted tokens per run whose agent searches a grammar page for a section by the wrong form of anchor
+- **Watch:** agents the `grammar-anchor` warning reached: whether they print the section with `outline -- --prose` in the next call, or search the page again
+- **Harm:** the warning on a search that wanted only the `<a id>` lines, or a section printed whole where a few of its lines would do
+- **Probe:** `phase-owner: bash /(?:grep|awk|sed)[^\n]*id="[\w-]+"[^\n]*docs\/grammar/` or `phase-owner: bash /outline -- --prose/`
+- **Status:** trial
+- **Runs:**
