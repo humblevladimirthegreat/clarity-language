@@ -13,7 +13,7 @@ import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 import { importChain, readImportGraph } from "../lib/test-imports.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, decide, missingScriptNotes, runNames, sectionsFor, stateFile, summaryNotes, warningsFor, WARNINGS } from "./procedure-at-edit.mjs";
+import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, decide, missingScriptNotes, runNames, sectionsFor, stateFile, summaryNotes, warningsFor, WARNINGS, writtenText } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -517,6 +517,39 @@ describe("procedure-at-edit", () => {
     assert.ok(!due(`npm run -s record-git -- optimize && ${added}`).includes(key), "recorded in the same command");
     assert.deepEqual(due("git add scripts/optimize.ts scripts/lib/git-answers/optimize.json"), [], "no scene file");
     assert.deepEqual(due("git diff scripts/lib/git-scenes/optimize.ts"), [], "only read");
+  });
+
+  it("warns once a call that writes a git commit or add into a script, not one that commits in the shell", () => {
+    const key = "warning:git-commit";
+    const warned = (tool_name: string, tool_input: { command?: string; file_path?: string; content?: string; old_string?: string; new_string?: string; edits?: object[] }, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name, tool_input, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call !== null && warningsFor(call, delivered, tool_input.command, false, writtenText(tool_input)).keys.includes(key);
+    };
+    const moved = [
+      "python3 - <<'EOF'",
+      "p='scripts/lib/git-scene.ts'; s=open(p).read()",
+      "s=s.replace(anchor,'''export function leaveConflict({ git, write }: SceneSetup, path: string): void {",
+      '  git("switch", "-q", "-c", "theirs");',
+      '  write({ [path]: "theirs\\\\n" });',
+      '  git("commit", "-q", "-am", "theirs");',
+      "}",
+      "",
+      "'''+anchor)",
+      "open(p,'w').write(s)",
+      "EOF",
+      "npm run -s record-git -- git-files && npm test -- scripts/lib/git-files.test.ts scripts/lib/git-answers.test.ts 2>&1 | tail -30",
+    ].join("\n");
+    assert.ok(warned("Bash", { command: moved }));
+    assert.ok(!warned("Bash", { command: moved }, new Set([key])), "once");
+    assert.ok(!warned("Bash", { command: moved.replace("git-scene.ts", "git-scenes/land.ts") }), "a scene file may");
+    assert.ok(!warned("Bash", { command: 'git add scripts/lib/git-scene.ts && git commit -m "add a helper" -- scripts/lib/git-scene.ts' }), "the shell's own commit");
+    const file = (path: string): { file_path: string } => ({ file_path: join(repoRoot, path) });
+    const add = 'run("git", ["add", file]);\n';
+    assert.ok(warned("Edit", { ...file("scripts/lib/git-scene.ts"), old_string: "", new_string: add }));
+    assert.ok(warned("Write", { ...file("scripts/hooks/staged.mjs"), content: add }));
+    assert.ok(warned("MultiEdit", { ...file("scripts/land.ts"), edits: [{ old_string: "a", new_string: add }] }));
+    assert.ok(!warned("Edit", { ...file("scripts/land.test.ts"), old_string: "", new_string: add }), "a test file may");
+    assert.ok(!warned("Edit", { ...file("scripts/land.ts"), old_string: "", new_string: 'git(root, "worktree", "add", "-b", branch);' }), "a worktree is no write");
   });
 
   it("warns once a call that pipes a grep of a saved tool output into `head`", () => {

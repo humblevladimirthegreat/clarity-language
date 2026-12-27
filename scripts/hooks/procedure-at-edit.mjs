@@ -139,9 +139,16 @@ const engineDiffText = (timeout, wait) =>
   "When you also want `npm run sweep -- --diff`, start it first, in its own call with " +
   "`run_in_background`, since it takes about 4 minutes and no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground.";
 
+/** A line of code that hands a git call the verb `commit` or `add`, by the rule of scripts/lib/main-commit-scan.test.ts: `worktree add` is no write. */
+const GIT_WRITE = /\bgit[^\n]*(?:[[(]|(?<!["']worktree["']\s*),)\s*(["'])(?:commit|add)\1/;
+
+/** Whether that test scans repo path `path`: code under scripts/, outside test files and git scenes. */
+const committerScanned = (path) => /^scripts\/(?!lib\/git-scenes\/).+\.(?:ts|mjs)$/.test(path) && !/\.test\.(?:ts|mjs)$/.test(path);
+
 /**
  * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
- * an `npm run` script the call runs, or `command`, a Bash call's whole command; any may be absent), and its text
+ * an `npm run` script the call runs, or `command`, a Bash call's whole command, or `writes`, the text a call writes
+ * (`writtenText`) and the repo paths it edits; any may be absent), and its text
  * (`leafText`, when it has one, for a subagent other than a phase owner).
  */
 export const WARNINGS = [
@@ -231,6 +238,14 @@ export const WARNINGS = [
     text:
       "git-scene: a changed scene file makes its recording stale: run `npm run record-git -- NAME` and `npm test -- scripts/lib/git-answers.test.ts` " +
       "before the commit; `verify -- --changed --lints` does not run that test.",
+  },
+  {
+    id: "git-commit",
+    writes: (text, edits) => GIT_WRITE.test(text) && edits.some(committerScanned),
+    text:
+      "git-commit: under `scripts/`, outside test files and `scripts/lib/git-scenes/`, only the files in `COMMITTERS` " +
+      "(`scripts/lib/main-commit-scan.test.ts`) may run git's `commit` or `add`; a scene helper uses its setup's own `commit`. " +
+      "Run `npm test -- scripts/lib/main-commit-scan.test.ts` (about 1 s) before the commit.",
   },
   {
     id: "realize",
@@ -795,15 +810,20 @@ export function sectionsFor(lib, call, delivered, budget = Infinity) {
   return { lines, keys };
 }
 
+/** The text a call with tool input `args` writes: a Bash call's whole command, or an edit tool's new text. */
+export function writtenText(args) {
+  return [args.command, args.content, args.new_string, ...(args.edits ?? []).map((e) => e.new_string)].filter((t) => typeof t === "string").join("\n");
+}
+
 /**
  * The warnings due for `call`, whose Bash command is `command` (none for an edit), that `delivered` does not hold, with
- * their keys; `leaf` when a subagent other than a phase owner makes the call.
+ * their keys; `leaf` when a subagent other than a phase owner makes the call, and `written` the text it writes.
  */
-export function warningsFor(call, delivered, command, leaf = false) {
+export function warningsFor(call, delivered, command, leaf = false, written = command ?? "") {
   const due = WARNINGS.filter(
     (w) =>
       !delivered.has(`warning:${w.id}`) &&
-      ((w.applies && call.edits.some(w.applies)) || (w.runs && call.runs.some(w.runs)) || (typeof command === "string" && w.command?.(command))),
+      ((w.applies && call.edits.some(w.applies)) || (w.runs && call.runs.some(w.runs)) || (typeof command === "string" && w.command?.(command)) || w.writes?.(written, call.edits)),
   );
   return { lines: due.map((w) => (leaf && w.leafText) || w.text), keys: due.map((w) => `warning:${w.id}`) };
 }
@@ -927,7 +947,7 @@ export async function decide(input, dir, mode, lib = loadLib, run = git, cap = C
   const file = stateFile(dir, input);
   const delivered = given(file);
   const leaf = Boolean(input.agent_id) && input.agent_type !== "phase-owner";
-  const warnings = warningsFor(call, delivered, input.tool_input?.command, leaf);
+  const warnings = warningsFor(call, delivered, input.tool_input?.command, leaf, writtenText(input.tool_input ?? {}));
   // Not once per session: each call to a missing script fails, each hand edit of a summary is undone, and neither holds a call in block mode.
   const notes = [...missingScriptNotes(call.runs, packageScripts(call.root)), ...summaryNotes(call, input)];
   // The cap less what goes beside the sections: the notes, the warnings and the sections' header.
