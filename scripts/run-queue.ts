@@ -118,7 +118,7 @@ import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { askAtReload, beforeReload } from "./lib/reload-commands.ts";
-import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
+import { runnerLine, runnerStatus, stopLine } from "./lib/runner-status.ts";
 import { countMerge, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { endOwedNow } from "./lib/run-queue-stop-now.ts";
 import { readAbort } from "./lib/story-abort.ts";
@@ -1367,7 +1367,7 @@ async function main(): Promise<void> {
   // agent launch (`QueueRun.driverFor`, driver-session.md#the-driver-session).
   let asked = false;
   // Set once the sampler starts, just before the run.
-  let stopSampler = (): void => {};
+  let stopSampler: ReturnType<typeof startSampler> = () => {};
   const onSignal = (signal: NodeJS.Signals) => {
     if (asked) {
       console.log(`run-queue: second ${signal}, ending every running process now`);
@@ -1385,8 +1385,15 @@ async function main(): Promise<void> {
   const cloud: CloudFillDeps = { launch: (id, ceiling, log) => runnerLaunch(checkout, id, ceiling, { ...launchDeps(REPO_ROOT), log }), launched: held.cloudLaunched, stop: held.cloudStop, carried: held.lock.cloudStop ?? null };
   const deps: Deps = { ...queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, idle: held.idle, wait: held.wait, stopRequested: () => asked, unitCap: cap }), changedSinceLaunch: changed, cloud };
   let code = 1;
+  // True until the run returns: a throw leaves the samples with no asked end, so the next runner names the gap.
+  let failed = true;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
-  stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });
+  stopSampler = startSampler({
+    mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT,
+    stories: () => readLock(REPO_ROOT)?.stories ?? [],
+    slotsHeld: () => heldHeavySlots(REPO_ROOT),
+    onStop: (stop) => deps.log(`run-queue: ${stopLine(stop, new Date())}`),
+  });
   try {
     launchTracking(deps, { env: process.env, resume: args.resume });
     const run = new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling, fired: held.lock.stopAfter ?? null });
@@ -1405,8 +1412,9 @@ async function main(): Promise<void> {
       code = ended.code;
       if (ended.why !== null) console.error(`run-queue: ${ended.why}; the run ends here, so launch it again once npm ci passes`);
     }
+    failed = false;
   } finally {
-    stopSampler();
+    stopSampler(failed);
     if (code === RELOAD_EXIT) {
       // The launcher holds the lock until the next child takes it, keeping the run's start and the stories merged so far.
       held.handOver(process.ppid);

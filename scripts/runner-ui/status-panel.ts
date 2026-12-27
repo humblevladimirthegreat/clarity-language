@@ -3,6 +3,7 @@
  * from each `/api/status` poll, which holds the last status (`lastStatus`) the other parts read.
  */
 import type { DoctorLine, StatusBody, StatusSlot } from "../lib/runner-api.ts";
+import { stopText } from "../lib/machine-stops.ts";
 import { type StopKeys, stopNotes, stopAtLabel } from "../lib/runner-stops.ts";
 import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
 import { editingIn } from "./parks.ts";
@@ -24,7 +25,7 @@ const statusBox = byId<HTMLDivElement>("status");
 export let lastStatus: RunnerStatus | null = null;
 
 /**
- * The **Runner** panel: the runner's own rows, `usage` first, then `status` (running or not), an `idle` row naming why
+ * The **Runner** panel: the runner's own rows, `usage` first, then `status` (running or not), a `machine` row in orange for each stop of the machine or the runner with a story under way (`load.machineStops`), an `idle` row naming why
  * the runner idles with no story in its slots while it does (`idleReason`), the `load` and `units` rows from the
  * last load sample, the `parallel`, `measured` (with its table and the line of the samples with no story under way) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
  * `cloud` rows of the cloud's head (`cloudHead`: its count against `cloudCap`, and in orange why the runner's cloud launches stopped) while `cloudCap` is above 0, a story in the cloud is the runner's launch or the launches stopped, the
@@ -39,6 +40,7 @@ export function renderStatus(status: RunnerStatus): void {
   const rows: [string | null, Child | Child[]][] = [
     ["usage", usageEntry(status.usage, status.settings)],
     ["status", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
+    ...(status.load?.machineStops ?? []).map((stop): [string, Child] => ["machine", el("span", "warn", stopText(stop, when(stop.from), elapsed(stop.from, stop.to === null ? new Date() : new Date(stop.to)) ?? "?"))]),
     ...(status.idleReason === null ? [] : [["idle", status.idleReason] as [string, Child]]),
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],

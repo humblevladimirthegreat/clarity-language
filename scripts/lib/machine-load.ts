@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { parseJsonl, readJsonl } from "./jsonl.ts";
 import { checkoutMemory } from "./machine-load-checkouts.ts";
 import type { HeavyRunRecord } from "./machine-load-report.ts";
+import { stopBefore, stopView, type StopView } from "./machine-stops.ts";
 
 // ── Thresholds ──
 
@@ -43,9 +44,6 @@ export const SAMPLE_KEEP_DAYS = 7;
  * available memory swings by several GB within one 30-second interval, so a line's own reading misses a build's peak.
  */
 export const MEMORY_POLL_MS = 2000;
-
-/** Seconds between two samples of one sampler above which the machine probably stopped (the host slept), some ten missed samples. */
-export const STOP_INTERVAL_S = 300;
 
 /** How often the sampler trims the log, after the trim at start. */
 const TRIM_EVERY_MS = 60 * 60 * 1000;
@@ -83,6 +81,8 @@ export type LoadSample = {
   /** Memory in kB of the processes working in each checkout of the clone (`main`, `run/<name>`, `unit/<key>`). */
   checkoutKb?: Record<string, number>;
   overload: OverloadSignal[];
+  /** Set on the last line of a run that ended as asked, so the gap after it is no stop (scripts/lib/machine-stops.ts). */
+  ended?: true;
 };
 
 /** The fields `/proc/meminfo` gives a sample. */
@@ -249,23 +249,6 @@ export function readSamples(file: string, since?: Date | string): LoadSample[] {
     .filter((sample) => Date.parse(sample.t) >= from);
 }
 
-/** A stretch in which a running sampler took no sample: its start and end, in epoch milliseconds. */
-export type MachineStop = { from: number; to: number };
-
-/**
- * The machine's probable stops that overlap `from` to `to` (epoch milliseconds): each sample whose `intervalS` is over
- * `STOP_INTERVAL_S`. It reads no distance between lines: a restarted sampler's first line has no `intervalS`, so a time
- * with no runner is not taken for a stop.
- */
-export function machineStops(samples: LoadSample[], from: number, to: number): MachineStop[] {
-  return samples.flatMap((s) => {
-    if (s.intervalS === undefined || s.intervalS <= STOP_INTERVAL_S) return [];
-    const end = Date.parse(s.t);
-    const start = end - s.intervalS * 1000;
-    return start < to && end > from ? [{ from: start, to: end }] : [];
-  });
-}
-
 /** The log's last sample, read from the file's tail; null when there is none. */
 export function latestSample(file: string): LoadSample | null {
   if (!existsSync(file)) return null;
@@ -324,8 +307,9 @@ export function loadStatusLine(sample: LoadSample): string {
  * once and then every `intervalMs` (on an `unref`'d timer, so it never keeps the process alive),
  * appends each as a line, and trims again once an hour. Between lines it reads `/proc/meminfo` every `pollMs`
  * (`MEMORY_POLL_MS`), and each line holds the lowest available memory read since the last (`memAvailableMinKb`). A failed sample or trim is skipped, never
- * thrown. With `mainRoot`, each sample also holds the clone's memory by checkout. Returns a function
- * that stops the sampler.
+ * thrown. With `mainRoot`, each sample also holds the clone's memory by checkout. `onStop` hears of each stop with a
+ * story under way as the sample after it is taken (`stopBefore`), one before this sampler started included. Returns a
+ * function that takes one last sample, `ended` unless its caller failed, and stops the sampler.
  */
 export function startSampler(opts: {
   intervalMs?: number;
@@ -333,7 +317,8 @@ export function startSampler(opts: {
   procDir?: string | undefined;
   stories: () => string[];
   slotsHeld: () => number | null;
-} & ({ file: string; mainRoot?: string | undefined } | { file?: undefined; mainRoot: string })): () => void {
+  onStop?: (stop: StopView) => void;
+} & ({ file: string; mainRoot?: string | undefined } | { file?: undefined; mainRoot: string })): (failed?: boolean) => void {
   const { procDir, mainRoot } = opts;
   const file = opts.file ?? machineLoadLog(opts.mainRoot!);
   const intervalMs = opts.intervalMs ?? 30_000;
@@ -342,6 +327,12 @@ export function startSampler(opts: {
   /** The lowest available memory the poll read since the last line; undefined before the first poll after a line. */
   let lowest: number | undefined;
   let lastTrim = 0;
+  /** The line before the next one: at first the log's last, read before the first trim can drop it. */
+  let before: LoadSample | null = null;
+  try {
+    before = latestSample(file);
+  } catch { // fallback: optional data, the sampler never stops its caller; a stop before this start then goes unsaid
+  }
 
   const trim = () => {
     try {
@@ -351,13 +342,17 @@ export function startSampler(opts: {
     lastTrim = Date.now();
   };
 
-  const tick = () => {
+  const tick = (ended = false) => {
     try {
       if (Date.now() - lastTrim >= TRIM_EVERY_MS) trim();
       const taken = takeSample({ procDir, mainRoot, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld(), minAvailableKb: lowest });
       prev = taken.state;
       lowest = undefined;
-      appendFileSync(file, `${JSON.stringify(taken.sample)}\n`);
+      const sample: LoadSample = ended ? { ...taken.sample, ended } : taken.sample;
+      const stop = stopBefore(before, sample);
+      before = sample;
+      appendFileSync(file, `${JSON.stringify(sample)}\n`);
+      if (stop?.stories.length) opts.onStop?.(stopView(stop));
     } catch { // fallback: optional data, the sampler never stops its caller; a missed sample leaves a gap that the next interval's `intervalS` spans
     }
   };
@@ -376,13 +371,14 @@ export function startSampler(opts: {
   };
 
   tick();
-  const timer = setInterval(tick, intervalMs);
+  const timer = setInterval(() => tick(), intervalMs);
   const poller = setInterval(poll, pollMs);
   timer.unref();
   poller.unref();
-  return () => {
+  return (failed = false) => {
     clearInterval(timer);
     clearInterval(poller);
+    tick(!failed);
   };
 }
 

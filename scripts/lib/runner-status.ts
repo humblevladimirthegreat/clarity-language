@@ -28,6 +28,8 @@ import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
 import { guardLogBeside, heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.mjs";
 import { guardWindow, readGuardRecords, recentGuardStops, stopsText } from "./mem-guard-log.ts";
 import { latestSample, loadStatusLine, machineLoadLog, readHeavyRuns, readSamples } from "./machine-load.ts";
+import { duration } from "./machine-load-report.ts";
+import { recentStops, stopText, type StopView } from "./machine-stops.ts";
 import { parallelAdvice, type ParallelAdvice, type StoriesRow } from "./parallel-advice.ts";
 import { readAdviceMark } from "./advice-mark.ts";
 import { staleLine } from "./run-queue-reload.ts";
@@ -168,7 +170,8 @@ export type StaleCode = { by: string; files: string[]; line: string };
  * `units`, the unit worktrees with a process running in them and those processes' memory in kB, null on a sample
  * taken before the sampler scanned the checkouts (scripts/lib/machine-load-checkouts.ts); `advice`, whether to raise,
  * hold or lower `parallel`, from the last day of both logs or from the mark (`AdviceView`, scripts/lib/parallel-advice.ts);
- * `guard`, the memory guard's stops in the last 24 hours, or from the mark when one is set (scripts/lib/mem-guard-log.ts), null with none.
+ * `guard`, the memory guard's stops in the last 24 hours, or from the mark when one is set (scripts/lib/mem-guard-log.ts), null with none;
+ * `machineStops`, the machine's or the runner's own stops with a story under way (`recentStops`, scripts/lib/machine-stops.ts).
  */
 export type RunnerLoad = {
   at: string;
@@ -177,6 +180,7 @@ export type RunnerLoad = {
   units: { running: number; kb: number } | null;
   advice: AdviceView;
   guard: { stops: number; reasons: string; last: string } | null;
+  machineStops: StopView[];
 };
 
 /** What the runner card shows of one number of stories under way (`StoriesRow`): its time, overload, heavy slots' busy share and waits. */
@@ -202,11 +206,12 @@ function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEn
   const runsFile = heavyRunLogPath(main, env, run);
   const records = runsFile === null ? [] : cachedRead(guardLogBeside(runsFile, env), readGuardRecords);
   const mark = readAdviceMark(main);
-  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, mark, records);
+  const samples = cachedRead(file, readSamples);
+  const advice = parallelAdvice(samples, runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, mark, records);
   const { since, verdict, line, idleLine, heavyLine, failures } = advice;
   const guard = runsFile === null ? null : recentGuardStops(records, now, mark);
   const rows = advice.rows.map(({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }) => ({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }));
-  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, idleLine, heavyLine, failures }, guard };
+  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, idleLine, heavyLine, failures }, guard, machineStops: recentStops(samples, now) };
 }
 
 /** Each log's last read, kept while its size and modification time stand, so a poll of the status parses an unchanged log once. */
@@ -531,7 +536,8 @@ function cap(env: NodeJS.ProcessEnv): number {
  * on a held one and `, waiting for the driver session` on one that waits in its slot), `, idle with no slot: <id>
  * (<stage>)` for the idle stories (`goes on at retro`), `, parked: <id> (<by>)` for the parked stories and epics
  * (`RunnerStatus.parked`), the stories merged in this run, and, when `parallel` is above 1, the workers
- * line. No line shows the file's status beside the stage. While the runner idles, `idle: <reason>` follows on its own
+ * line. No line shows the file's status beside the stage. Each stop of the machine or the runner with a story under way
+ * (`RunnerLoad.machineStops`) follows on a line of its own (`stopLine`). While the runner idles, `idle: <reason>` follows on its own
  * line (`idle: parallel 0 starts no story`); the blocks of the stories it cannot start are in the backlog's lines
  * (`statusLines`). When the lock is not usable, `runner lock: unusable: <why>`
  * follows on its own line. One line per `stopNotes` follows (`stop at <time>`,
@@ -556,6 +562,7 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
   const backup = backupBehindText(status.backupBehind);
   const guard = status.load?.guard ? `\nmemory guard: ${stopsText(status.load.guard)} ${guardWindow(status.load.advice.since, clock)}, the last at ${clock(status.load.guard.last)}` : "";
+  const stopped = (status.load?.machineStops ?? []).map((stop) => `\n${stopLine(stop, now)}`).join("");
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}\n${status.load.advice.idleLine}${guard}` : "";
   const head = cloudHead(status);
   const headLines = head ? [head.count, ...(head.stop ? [head.stop] : [])] : [];
@@ -563,7 +570,16 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
   const waiting = status.waitingCommands.map((c) => `\n${waitingLine(c)}`).join("");
-  return `${lockLine(status)}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${waiting}${cloud}${builds}`;
+  return `${lockLine(status)}${stopped}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${waiting}${cloud}${builds}`;
+}
+
+/**
+ * A machine's or runner's stop as the runner's log and `--status` say it: `the machine or the runner stopped for 1h 59m
+ * from 2026-12-23 05:25 ET, with a, b under way`, or `has been stopped for …, since …` while it is open at `now`.
+ */
+export function stopLine(stop: StopView, now: Date): string {
+  const end = stop.to === null ? now : new Date(stop.to);
+  return stopText(stop, logStamp(new Date(stop.from)), duration(end.getTime() - Date.parse(stop.from)));
 }
 
 /** `lag` when it is past the backup's limits at `now`, else null. */

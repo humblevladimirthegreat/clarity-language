@@ -64,7 +64,7 @@ describe("runner-status", () => {
     it("names the memory guard's stops of the last 24 hours after the load and the advice, and nothing with none", () => {
       const { result: s } = cases().base;
       const advice = { since: null, verdict: "hold" as const, line: "hold: calm", rows: [], idleLine: "no story under way: calm", heavyLine: "", failures: false };
-      const load = { at: "2026-12-06T10:00:00.000Z", line: "memory 20.0 GB available of 31 GB", overloaded: [], units: null, advice, guard: null };
+      const load = { at: "2026-12-06T10:00:00.000Z", line: "memory 20.0 GB available of 31 GB", overloaded: [], units: null, advice, guard: null, machineStops: [] };
       const lines = (guard: typeof load.guard | { stops: number; reasons: string; last: string }) => runnerLine({ ...s, cloud: [], load: { ...load, guard } }).split("\n").filter((l) => /^(load at|parallel|no story|memory guard)/.test(l));
       assert.deepEqual(lines(null).map((l) => l.split(" ")[0]), ["load", "parallel:", "no"]);
       const [, , , guardLine] = lines({ stops: 2, reasons: "floor 2", last: "2026-12-06T09:30:00.000Z" });
@@ -174,14 +174,24 @@ describe("runner-status", () => {
       const s = cases().load.result;
       const idleLine = "no story under way: no time measured in 24h";
       const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", rows: [{ stories: 1, seconds: 0, overShare: 0, memorySamples: 0, guardStops: 0, slotBusy: 0, waitP90Ms: 0, waitRuns: 0 }], idleLine, heavyLine: "no heavy runs in 24h", failures: false };
-      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice, guard: null });
+      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice, guard: null, machineStops: [] });
       assert.match(runnerLine(s), new RegExp(`^running, pid [^\\n]+\\nload at \\d\\d:\\d\\d: memory 12\\.5 GB available of 32 GB, no swap, load 3\\.4 on 12 cores\\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m\\n${idleLine}$`));
     });
 
     it("names the signal an overloaded sample tripped, and the units running and their memory from a sample that scanned the checkouts", () => {
       const s = cases().overloaded.result;
       assert.deepEqual([s.load?.overloaded, s.load?.units, s.load?.advice.line], [["swap-in"], { running: 2, kb: 3 * GB }, "hold: no time measured at 1 story in 24h, needs 2h 00m"]);
-      assert.match(runnerLine(s).split("\n")[1]!, /^load at \d\d:\d\d: .+; overloaded: swap-in$/);
+      assert.match(runnerLine(s).split("\n")[2]!, /^load at \d\d:\d\d: .+; overloaded: swap-in$/);
+    });
+
+    it("names a stop of the machine or the runner, with its start and length, right after the lock line, and one still open", () => {
+      const s = cases().overloaded.result;
+      const from = "2026-12-06T08:05:00.000Z";
+      assert.deepEqual(s.load?.machineStops, [{ from, to: "2026-12-06T10:05:00.000Z", stories: ["s-run"] }]);
+      const stamp = logStamp(new Date(from));
+      assert.equal(runnerLine(s).split("\n")[1], `the machine or the runner stopped for 2h 00m from ${stamp}, with s-run under way`);
+      const open = { ...s, load: { ...s.load!, machineStops: [{ from, to: null, stories: ["s-run"] }] } };
+      assert.equal(runnerLine(open, new Date("2026-12-06T11:10:00.000Z")).split("\n")[1], `the machine or the runner has been stopped for 3h 05m, since ${stamp}, with s-run under way`);
     });
 
     it("shows the lock's stale-code note on its own line after the lock line, before the load line", () => {

@@ -8,7 +8,6 @@ import {
   latestSample,
   loadStatusLine,
   machineLoadLog,
-  machineStops,
   overloadSignals,
   parseLoadavg,
   parseMeminfo,
@@ -20,6 +19,8 @@ import {
   trimSamples,
   type LoadSample,
 } from "./machine-load.ts";
+import { logStamp } from "./run-queue-args.ts";
+import { stopLine } from "./runner-status.ts";
 
 const MEMINFO = "MemTotal:       32000000 kB\nMemFree:        10000000 kB\nMemAvailable:   20000000 kB\nSwapTotal:       8000000 kB\nSwapFree:        7000000 kB\n";
 const VMSTAT = (pswpin: number, pswpout: number, oom: number) => `nr_free_pages 100\npswpin ${pswpin}\npswpout ${pswpout}\noom_kill ${oom}\n`;
@@ -160,17 +161,6 @@ describe("the log", () => {
     assert.throws(() => readHeavyRuns(file), /heavy-runs\.jsonl:1: not a heavy run/);
   });
 
-  it("takes a late sample for a machine stop, and a restarted sampler's first sample for none", () => {
-    const from = Date.parse("2026-12-23T10:06:00Z");
-    const to = Date.parse("2026-12-23T12:26:00Z");
-    const late = { ...calm, t: "2026-12-23T12:25:34.335Z", intervalS: 7189.3 };
-    const stop = { from: Date.parse("2026-12-23T10:25:45.035Z"), to: Date.parse(late.t) };
-    assert.deepEqual(machineStops([{ ...calm, t: "2026-12-23T10:25:45.035Z", intervalS: 31 }, late], from, to), [stop]);
-    assert.deepEqual(machineStops([{ ...late, intervalS: undefined }], from, to), []);
-    assert.deepEqual(machineStops([late], Date.parse(late.t), to + 1), []);
-    assert.deepEqual(machineStops([late], from - 1, stop.from), []);
-  });
-
   it("the status line names memory, swap and load, and any tripped signal", () => {
     const sample = { ...calm, memTotalKb: 32_505_856, memAvailableKb: 12_897_485, swapTotalKb: 4_194_304, swapFreeKb: 2_936_013 };
     assert.equal(loadStatusLine(sample), "memory 12.3 GB available of 31 GB, swap 1.2 GB in use, load 3.4 on 12 cores");
@@ -182,7 +172,7 @@ describe("startSampler", () => {
   beforeEach(makeDir);
   afterEach(removeDir);
 
-  it("writes lines on a short interval and stops", async () => {
+  it("writes lines on a short interval and stops, its last line marked as an asked end", async () => {
     const procDir = procFixture({ meminfo: MEMINFO, vmstat: VMSTAT(1, 1, 0), loadavg: LOADAVG });
     const file = join(dir, "state", "machine-load.jsonl");
     const stop = startSampler({ file, intervalMs: 20, procDir, stories: () => ["a"], slotsHeld: () => 2 });
@@ -192,6 +182,7 @@ describe("startSampler", () => {
     const count = samples.length;
     assert.ok(count >= 2, `expected at least two lines, got ${count}`);
     assert.deepEqual([samples[0]!.intervalS, samples[1]!.pswpin, samples[1]!.stories, samples[1]!.slotsHeld], [undefined, 0, ["a"], 2]);
+    assert.deepEqual(samples.map((s) => s.ended), [...Array<undefined>(count - 1).fill(undefined), true]);
     await new Promise((resolve) => setTimeout(resolve, 80));
     assert.equal(readFileSync(file, "utf8").trim().split("\n").length, count);
   });
@@ -209,7 +200,42 @@ describe("startSampler", () => {
       mock.timers.tick(30_000);
       stop();
       const lines = readSamples(file).map((x) => [x.memAvailableKb, x.memAvailableMinKb, x.overload]);
-      assert.deepEqual(lines, [[20_000_000, undefined, []], [20_000_000, 1_000_000, ["memory"]], [20_000_000, 20_000_000, []]]);
+      assert.deepEqual(lines, [[20_000_000, undefined, []], [20_000_000, 1_000_000, ["memory"]], [20_000_000, 20_000_000, []], [20_000_000, 20_000_000, []]]);
+    } finally {
+      mock.timers.reset();
+    }
+  });
+
+  it("names each stop with a story under way in the runner's log, with its start and length, and no asked end", () => {
+    const start = Date.parse("2026-12-23T10:00:00Z");
+    const after = (min: number) => new Date(start + min * 60_000);
+    mock.timers.enable({ apis: ["setInterval", "Date"], now: start });
+    try {
+      const file = join(dir, "machine-load.jsonl");
+      const log: string[] = [];
+      let stories = ["a", "b"];
+      const run = () => startSampler({ file, procDir: procFixture({ meminfo: MEMINFO }), stories: () => stories, slotsHeld: () => null, onStop: (stop) => log.push(stopLine(stop, new Date())) });
+      /** The clock at `min`, as a machine that slept finds it: no timer has fired meanwhile. */
+      const wake = (min: number) => mock.timers.setTime(after(min).getTime());
+      const died = run();
+      wake(120); // the machine sleeps for two hours
+      mock.timers.tick(30_000);
+      died(true); // the runner fails, and the next starts an hour later
+      wake(180);
+      const reloaded = run();
+      wake(190);
+      stories = [];
+      reloaded(); // it wakes from ten more minutes into a reload, its slots already empty
+      wake(400);
+      const idle = run();
+      wake(500);
+      idle();
+      const at = (min: number) => logStamp(after(min));
+      assert.deepEqual(log, [
+        `the machine or the runner stopped for 2h 01m from ${at(0)}, with a, b under way`,
+        `the machine or the runner stopped for 59m 30s from ${at(120)}, with a, b under way`,
+        `the machine or the runner stopped for 10m 00s from ${at(180)}, with a, b under way`,
+      ]);
     } finally {
       mock.timers.reset();
     }

@@ -3168,11 +3168,20 @@
     "tracked": true
   },
   "scripts/lib/machine-load.test.ts": {
-    "hash": "88b7a2ac9716",
+    "hash": "227f12d5425f",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 707bae21 dbd4db3e 6a522cb3 032c050d 2b61ce94 0bf786f4 e14ab6f8 34bdf9d9 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+  },
+  "scripts/lib/machine-stops.test.ts": {
+    "hash": "ba3f2a02f128",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "470acb9f d35677e8 0bf786f4",
     "tracked": true
   },
   "scripts/lib/main-commit-scan.test.ts": {
@@ -4064,7 +4073,7 @@
     "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "894c10d0af4a",
+    "hash": "c917d373287e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4352,15 +4361,15 @@
     "tracked": true
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "fb9e63d9efd0",
+    "hash": "09b27925f1fb",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/token-report-retro.json",
       "tsconfig.json"
     ],
-    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef e6e690cb 5a9c6317 a49a31eb 90736d0b e6639a13 87d0b10e 50bb4dc3 0f47cfe6 dbd4db3e 6a522cb3 032c050d d35677e8 b7b0ba0d 30802b3c 570d4788 0bf786f4 34bdf9d9 0cafe1bb d06acafd 6ee7a999",
-    "tracked": true
+    "tracked": true,
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef e6e690cb 5a9c6317 a49a31eb 90736d0b e6639a13 87d0b10e 50bb4dc3 0f47cfe6 dbd4db3e 6a522cb3 032c050d 693383e4 b7b0ba0d 30802b3c 570d4788 0bf786f4 34bdf9d9 0cafe1bb d06acafd 6ee7a999"
   },
   "scripts/lib/token-report-script.test.ts": {
     "hash": "59f10fd2ba72",
@@ -5663,12 +5672,13 @@
     "tracked": true
   },
   "scripts/runner-ui-marks.test.ts": {
-    "hash": "3783405879f6",
+    "hash": "e57613582157",
     "reads": [
       "scripts/lib/agent-words.ts",
       "scripts/lib/block-kinds.ts",
       "scripts/lib/calculated-points.ts",
       "scripts/lib/check-passes.ts",
+      "scripts/lib/machine-stops.ts",
       "scripts/lib/models/models.json",
       "scripts/lib/models/names.ts",
       "scripts/lib/runner-stops.ts",
@@ -5700,11 +5710,10 @@
       "scripts/runner-ui/story-menu-view.ts",
       "scripts/runner-ui/story-menu.ts",
       "scripts/runner-ui/story-viewer.ts",
-      "scripts/runner-ui/times.ts",
       "tsconfig.json"
     ],
-    "unread": "e678db04 d627b0ce 9a0531de",
-    "tracked": true
+    "tracked": true,
+    "unread": "e678db04 d627b0ce 9a0531de"
   },
   "scripts/runner-ui-page.test.ts": {
     "hash": "88556b2fded9",
@@ -5794,12 +5803,13 @@
     "tracked": true
   },
   "scripts/runner-ui-read-only-page.test.ts": {
-    "hash": "2aa141b14ebe",
+    "hash": "74a8b4d02e84",
     "reads": [
       "scripts/lib/agent-words.ts",
       "scripts/lib/block-kinds.ts",
       "scripts/lib/calculated-points.ts",
       "scripts/lib/check-passes.ts",
+      "scripts/lib/machine-stops.ts",
       "scripts/lib/models/models.json",
       "scripts/lib/models/names.ts",
       "scripts/lib/runner-stops.ts",
@@ -5834,8 +5844,8 @@
       "scripts/runner-ui/times.ts",
       "tsconfig.json"
     ],
-    "unread": "d627b0ce 9a0531de",
-    "tracked": true
+    "tracked": true,
+    "unread": "d627b0ce 9a0531de"
   },
   "scripts/runner-ui-read-only.test.ts": {
     "hash": "d2bd0f7adf54",
