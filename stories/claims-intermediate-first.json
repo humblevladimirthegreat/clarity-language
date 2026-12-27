@@ -15,12 +15,18 @@
       "by": "phase",
       "decisions": [
         {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-27T15:38:28.967Z",
+            "text": "(a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`."
+          },
           "confidence": "medium",
           "n": 1,
           "recommendation": "(a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`.",
           "text": "**How a claim may name `…thom`.** The one sentence left without a claim (`for-a-sake.md#motive-tho-time-horizon`) names the motive ending as `…thom`. The check that a claim holds each form its sentence names (`holds` in `src/grammar/claim-checks.ts`) knows `-thom` but not `…thom`, so it refuses claims that a reader found right. A worker's edit of `holds` was refused by the permission check as weakening oversight; the phase owner did not make it in its place, nor reword the page to get past the check.\n   - (a) `holds` reads a form that starts with `…` as it reads one that starts with `-`: a word tried must end in it.\n   - (b) The page names a whole word, `thawethom`, in place of `…thom`.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`."
         }
       ],
+      "lifted": "2026-12-27T15:38:28.967Z",
       "phase": "1"
     },
     "phase": "1",
