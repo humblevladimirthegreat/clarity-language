@@ -20986,3 +20986,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims[^\n]*--brief/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-271 Warn a full run with fewer test shards
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `31701e380`, `tips-from_forms-trade-retie-gaps-4.md` #2
+- **Cause:** in `forms-trade-retie-gaps-4` P1 the owner set `TEST_SHARDS=2` on a full `verify` to save memory (call 46); each shared shard's heap is capped at 2 GB, so fewer shards put more files under the same cap, and shard 1 ran out of heap after 400 s with no failed assertion; the same tree passed with the default shards (call 49) (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `fewer-shards` command warning, once per context, on a full `verify`, `npm run build` or full `npm test` with `TEST_SHARDS` set to 1, 2 or 3), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9.8 critical-path minutes and 50k weighted tokens per run whose owner lowers the shard count for a full run
+- **Watch:** phase owners that set `TEST_SHARDS` to 1, 2 or 3 for a full run: whether they go back to the default after the warning, and whether a shard runs out of heap
+- **Harm:** a fire on a run of named files or a scoped `verify`, or an owner that waits for memory when the run with fewer shards would have passed
+- **Probe:** `phase-owner: bash /TEST_SHARDS=[1-3]\b/`
+- **Status:** trial
+- **Runs:**
