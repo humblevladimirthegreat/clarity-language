@@ -163,6 +163,14 @@ A need can hold, not hold, or be untold. *Refused* and *beyond* from the solver 
 - **Every *no plan* is checked another way.** In the tests only, on small worlds, a plain walk over all sequences of calls up to N finds none either. That is the one place where every combination is tried, and it shows that leaving tools out lost nothing. The same walk finds no shorter plan than the one given, unless a more specific tool explains it.
 - **Untold is tested both ways.** For each unknown, the plan is run in a world where it is so and in one where it isn't.
 
+## Every one of a set
+<a id="sets"></a>
+
+**Built by `planner-files`** (2026-12-27), as [Plan planner](../../meta/plan-planner.md#sets) says, with [a folder of files](../../meta/plan-planner.md#files) as the second application. One thing stands for any of the set, so a plan doesn't rest on how many there are; it is played with none and with two.
+
+- **What the application had to say:** that a read needs a file is a need of its description, and what a path is comes from the `lines` of its list's binding. The planner names neither.
+- **Left out:** several steps with each member, a goal about two sets, and what isn't known of one member and not of another.
+
 ## Stories
 <a id="stories"></a>
 

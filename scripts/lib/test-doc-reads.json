@@ -12988,6 +12988,18 @@
     "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd",
     "tracked": true
   },
+  "src/plan/each.test.ts": {
+    "hash": "4b2ad81dde1c",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
+  },
   "src/plan/first-copy.test.ts": {
     "hash": "b9190c3f3c6a",
     "reads": [
