@@ -5,7 +5,12 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { nudgeDue, recordNudgeDue, recordsEveryTest, runsScratchScript } from "./nudge-scratch-wait.mjs";
+import { detachedNudgeDue, detachesScratchScript, nudgeDue, recordNudgeDue, recordsEveryTest, runsScratchScript } from "./nudge-scratch-wait.mjs";
+
+/** The sweep of `planner-search` P2 call 43, whose logs were read while it still ran. */
+const SWEEP =
+  "for r in 40-51 52-63 64-75; do (PAIRS=60 MOST=4 timeout 3000 npx --no-install tsx tmp/scratch/sweep.ts seed$r > tmp/scratch/pairs-seed$r.log 2>&1 &) ; done; " +
+  'sleep 50; grep -h "BAD\\|differ\\|rror" tmp/scratch/pairs-seed*.log | cut -c1-400 | head -40';
 
 describe("nudge-scratch-wait", () => {
   it("finds a run of a script under tmp/scratch/, by its path or through a runner", () => {
@@ -76,6 +81,34 @@ describe("nudge-scratch-wait", () => {
       assert.equal(recordNudgeDue({ ...input, agent_id: "a1" }, dir), false, "a subagent");
       assert.equal(recordNudgeDue(input, dir), true, "after the other nudge");
       assert.equal(recordNudgeDue(input, dir), false, "once a session");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("finds a scratch script started behind &, not one the call waits for", () => {
+    for (const command of [SWEEP, "npm run -s typecheck | head -5\n" + SWEEP, "node tmp/scratch/a.mjs > tmp/scratch/a.log 2>&1 &"]) {
+      assert.equal(detachesScratchScript(command), true, command);
+    }
+    for (const command of [
+      "for r in 1 2; do npx tsx tmp/scratch/sweep.ts seed$r > tmp/scratch/$r.log 2>&1 & done; wait; cat tmp/scratch/*.log",
+      "npx tsx tmp/scratch/sweep.ts > tmp/scratch/out.txt 2>&1 && tail -5 tmp/scratch/out.txt",
+      "npm run round-trip > tmp/scratch/out.txt 2>&1 & node tmp/scratch/a.mjs",
+      "echo 'node tmp/scratch/a.mjs &'",
+    ]) {
+      assert.equal(detachesScratchScript(command), false, command);
+    }
+  });
+
+  it("nudges a detached script once a session, whatever its timeout, beside the other nudges", () => {
+    const dir = mkdtempSync(join(tmpdir(), "scratch-wait-"));
+    try {
+      const input = { session_id: "s1", tool_input: { command: SWEEP } };
+      assert.equal(nudgeDue({ ...input, tool_input: { command: "npx tsx tmp/scratch/probe3.ts", timeout: 600_000 } }, dir), true);
+      assert.equal(detachedNudgeDue({ ...input, tool_input: { command: SWEEP, run_in_background: true } }, dir), false, "in the background");
+      assert.equal(detachedNudgeDue({ ...input, agent_id: "a1" }, dir), false, "a subagent");
+      assert.equal(detachedNudgeDue(input, dir), true, "after the other nudge");
+      assert.equal(detachedNudgeDue(input, dir), false, "once a session");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
