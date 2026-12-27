@@ -203,17 +203,15 @@ const TABLE: readonly BuildJob[] = [
   { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"], shared: CLAIMS_SHARED, pages: "none" }) },
   // The claims the solver answers, which take minutes when the solver changed: only a full build and verify --since run it.
   // `test` waits for it, so it tries its claims in parts beside each other, more parts for more claims (SPLIT,
-  // scripts/lib/claims-shard.ts, with their times). In a build with nothing cached and another checkout's tests beside it
-  // (2026-12-27), three parts ended 6 s after `docs:publish`.
+  // scripts/lib/claims-shard.ts, with their times), none longer than `docs:publish`.
   { label: "claims for the solver", ...tsx("scripts/claims.ts", "--solver"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims-solver.json"], shared: CLAIMS_SHARED, pages: "none" }) },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), seeds: true, cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
   // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
   // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to
-  // prose does not run it. Only a full build and verify --since run it. Four processes, each with a parser of its own,
-  // hold about 4.5 GB where one held 2, so the job waits for the example lint, when most of the short jobs have ended:
-  // the jobs before `test` then peak at 12.1 GB with nothing cached (the higher of two builds, 2026-12-26, the solver's
-  // claims in two processes), and at 14.6 GB beside another checkout's tests (2026-12-27, the claims in three parts). It
-  // ends before the site build and the solver's claims do.
+  // prose does not run it. Only a full build and verify --since run it. Its processes, each with a parser of its own, hold
+  // over 1 GB each, so the job waits for the example lint, when most of the short jobs have ended, and takes three: a build
+  // with nothing kept holds the most while it runs, 17.4 to 17.7 GB (2026-12-27) of the 18.7 at which the memory guard
+  // stops it, and it ends long before the site build and the claims do (73 against 167 s).
   { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "3"), after: "lint ageben", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack

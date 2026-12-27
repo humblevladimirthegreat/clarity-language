@@ -2,7 +2,7 @@
  * The split of a run of the claims (scripts/claims.ts) into parts that run beside each other, and the child entry that
  * tries one. How many parts there are follows from how many claims are left to try, so nobody keeps a list of them. The
  * parent alone works out each claim's key, passes over the kept ones, finds the words of those left and deals them into
- * the parts. It tries the first itself, and sends each other one to a fork of this file with its words. The parent puts
+ * parts that ask about as much. It tries the first itself, and sends each other one to a fork of this file with its words. The parent puts
  * the results back in the claims' order, and alone writes the passes.
  */
 import { setImmediate } from "node:timers/promises";
@@ -26,12 +26,11 @@ export const FEWEST_TO_FORK = 12;
 
 /**
  * How each answerer's claims are split: into one part for each `perPart` claims, so that no part takes longer than the
- * build's longest other job, `docs:publish`, and at least `fewest` once a fork pays. In a build with nothing cached and
- * another checkout's tests beside it (2026-12-27), the solver's 124 claims in 3 parts took 136 to 144 s each, the parser's
- * 360 in one part 75 s, and `docs:publish` 157 s. With the solver at its most parts and 1,200 claims, with other tests
- * beside it, a part took 134 to 145 s (2026-12-27). There are never more than `most` parts, and past that each takes more
- * claims: a fork holds about 0.7 GB (its parent finds its words, so it builds no word pool), and with both at their most,
- * that build, which peaked at 14.6 GB, stays at the 16 GB that a heavy run starts with (scripts/lib/heavy-lock.mjs).
+ * build's longest other job, `docs:publish`, and at least `fewest` once a fork pays. In two builds with no pass kept and
+ * other sessions' builds beside them (2026-12-27), the parser's 3,403 claims in 2 parts took 137 to 149 s each, the
+ * solver's 1,535 in 5 parts 145 to 161 s, and `docs:publish` 166 and 167 s. There are never more than `most` parts, and
+ * past that each takes more claims: a process holds 1.1 to 1.4 GB, and with both at their most such a build held 17.4 to
+ * 17.7 GB of the 18.7 at which the memory guard stops it (scripts/lib/mem-guard.mjs).
  */
 export const SPLIT: Readonly<Record<Answerer["who"], { perPart: number; fewest: number; most: number }>> = {
   parser: { perPart: 400, fewest: 1, most: 2 },

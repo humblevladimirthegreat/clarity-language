@@ -1,6 +1,6 @@
 # Claims for the rule sentences
 
-**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27.
+**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27. Story `claims-intermediate-rest.md` landed 2026-12-27.
 
 **Related:** [claims](../../meta/grammar-tables.md#claims), [cites and verdicts](../../meta/grammar-tables.md#verdicts), `src/grammar/claims.ts`, `src/lint/claim-sentences.ts`, `src/lint/grammar-absolutes.ts`, `npm run grammar-rows -- --claims`, `npm run claims`.
 
@@ -81,9 +81,9 @@ A row's quote is one or more whole sentences of its section, as a claim's is (`q
 The claims are two build jobs: the parser's (`npm run claims`) and the solver's (`npm run claims -- --solver`). With every pass kept each takes seconds.
 
 - **An edit that changes no claim runs none,** the solver's included, and a changed claim runs alone ([when claims run](../../meta/grammar-tables.md#claims-words)).
-- **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, one part for each 400 claims of the parser or 50 of the solver, so that no part takes longer than the build's slowest other job. Memory allows 2 parts for the parser and 4 for the solver, and past that each part takes more claims.
+- **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, one part for each 400 claims of the parser or 50 of the solver, so that no part takes longer than the build's slowest other job. Memory allows 2 parts for the parser and 5 for the solver, and past that each part takes more claims.
 
-With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, and the four after them from after `claims-intermediate-first`:
+With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, the four after them from after `claims-intermediate-first`, and the last six from builds of `claims-intermediate-rest`, with other sessions' builds beside them:
 
 | Job | Claims | Parts | Time |
 |---|---|---|---|
@@ -97,6 +97,12 @@ With nothing kept, on 2026-12-27. The first two rows are from a build with anoth
 | the solver's, once a question cost less, with another story's full tests beside it | 1,200 | 4 | 134, 144, 145 and 145 s |
 | the same, alone on the machine | 1,200 | 4 | 83, 92, 93 and 94 s |
 | `docs:publish`, the slowest other job | | | 157 s |
+| the parser's, before this story made it faster | 3,403 | 2 | 237 and 239 s |
+| the solver's, in the same build | 1,535 | 4 | 215, 215, 225 and 227 s |
+| `docs:publish`, in the same build | | | 177 s |
+| the parser's, at the story's end | 3,403 | 2 | 137 and 145 s |
+| the solver's, in the same build | 1,535 | 5 | 145, 149, 149, 153 and 161 s |
+| `docs:publish`, in the same build | | | 167 s |
 
 A claim costs by the words it tries, 3 to 5 ms each for the solver, and a claim about one form tries one. That is why `claims-beginner` brought four times the claims in no more time.
 
@@ -107,9 +113,17 @@ A claim costs by the words it tries, 3 to 5 ms each for the solver, and a claim 
 - **A text that one person says is parsed once,** where the claims, the log and the question parsed it three times (`saidBy`, `src/interpret/log.ts`).
 - **The next question is read while Clingo works on the last** (`trySolved`, `src/grammar/claims.ts`).
 
-The two stories left have 220 sentences. At 13 claims a sentence, the solver's parts would pass that job again, at about twice as long. A second Clingo worker in each process is one way left to try.
+`claims-intermediate-rest` found both jobs over that one. On a machine that other sessions share, the processors are full, so more parts alone changed nothing, and each part had to cost less:
 
-The parser's claims stay under that job. Their second part had started only once the first was done, since the parent gave its message no time to go out (94 and 199 s). It now starts at once.
+- **A parse costs half.** A word is classified and checked once, not in every sentence (`classifyOnce`, `src/parse/classify.ts`; `enforceWord`, `src/parse/enforce-word.ts`), and the walks over a parse that only look for words build no lists. Every tool that parses gains.
+- **A fork gets its claims at once.** The parent waits until they have gone out before it starts its own part. They had gone out bit by bit between its claims, a minute late.
+- **A process tries the next claim while Clingo answers the last one's questions.** That took a quarter off the solver's parts.
+- **The solver's claims that ask of the same texts stay in one process,** which reads each text once. That took off another quarter.
+- **The parts are dealt by how much their claims ask,** not in turn (`dealByWeight`, `scripts/lib/claims-shard.ts`).
+
+It also found that such a build held 18.3 GB, just under the 18.7 GB at which the memory guard stops it. A word that is no word kept its whole parse alive, 70 KB each (`src/forms/word.ts`), and a fork was sent every word with its reading. The build now holds 17.4 to 17.7 GB, with one process more for the solver and one less for the word test.
+
+The one story left has 71 sentences. This story's 335 new claims for the solver brought only about 1,200 words more, so the last ones should fit, but the parts have 6 s to spare and the memory has room for no more of them. So measure them in one build with no pass kept: give both claims jobs `--no-cache` in `scripts/lib/build-jobs.ts` for that build only, since `BUILD_NO_CACHE=1` still uses the claims' own passes.
 
 ## Once a page has all its claims
 <a id="gate"></a>
