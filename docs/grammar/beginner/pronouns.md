@@ -640,9 +640,9 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 **Compare with:** *I and my people* / *you all* / *Azozon and associates* use `-x`{data-form=form.pluralMark.plural}. Inclusive *you and I* is `aya`.
 
 ### Generic pronoun {#generic-pronoun}
-<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
+<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number except a kin number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #generic-pronoun | rows 4a2062418359 | prose 0f1451362348 | confirmed by agent 2026-12-24, prose changed
+stamp: #generic-pronoun | rows 70e64c7587c2 | prose ef7717cbc4c4 | confirmed by agent 2026-12-27, prose changed
 rows: 2 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural

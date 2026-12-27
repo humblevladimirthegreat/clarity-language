@@ -435,7 +435,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 82a452f430c9 | prose 32f85c1c4145 | confirmed by agent 2026-12-26, prose unchanged
+stamp: #extra-nouns | rows b49368cedfd1 | prose 32f85c1c4145 | confirmed by agent 2026-12-27, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.extraNounCoord | placement | allowed
@@ -499,7 +499,7 @@ row blListItem | word | open | rejects blListItem
   reject: hewem blodozel bogozel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows f97b3db4de8c | prose 32f85c1c4145 | confirmed by agent 2026-12-26, prose unchanged
+stamp: #extra-nouns | rows f97b3db4de8c | prose 32f85c1c4145 | confirmed by agent 2026-12-27, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.adjectivePackage.B | placement | allowed
   template: [clause] host:g label:b
@@ -510,7 +510,7 @@ row sentence.adjectivePackage.B | placement | allowed
   teach: zanal gewuhol bledalol. ; zebezel vehohel gabuhol blodozel. ; zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows aeec17a97b19 | prose 32f85c1c4145 | confirmed by agent 2026-12-26, prose unchanged
+stamp: #extra-nouns | rows aeec17a97b19 | prose 32f85c1c4145 | confirmed by agent 2026-12-27, prose unchanged
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
   template: [word] host:h|th hosted:b amount:(g family number body(markers ra|ru))
@@ -520,7 +520,7 @@ row sentence.hUnitRule.G | placement | allowed
   teach: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 25207026b001 | prose 32f85c1c4145 | confirmed by agent 2026-12-26, prose unchanged
+stamp: #extra-nouns | rows 25207026b001 | prose 32f85c1c4145 | confirmed by agent 2026-12-27, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.likeClosed.adverb | word | allowed
@@ -582,7 +582,7 @@ A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word needs its
 **Compare with:** in <!-- lint: moved -->`zazozon hadurom balazun varal.` (*Azozon hastily pays Alazun*), `balazun` sits right after an `/h/` word and is still the one paid. `hewem blalazun` is *like Alazun*.
 
 ### Role letters {#role-letters}
-<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} with no host). The `l`{data-form=form.wordMark.hosted} in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). A root's spelling does not say whether it names a relation, so `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after an ordinary `/ɡ/`, `/h/` or `/th/` word is a sentence with another meaning: `zalazun hadurom blazozon varal.` ties Azozon to the haste and names nobody who is paid. -->
+<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} with no host). The `l`{data-form=form.wordMark.hosted} in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = bound by position; `/z/` `/d/` `/v/` `/h/` `/th/` `/w/` never take it. Hosting rule: a word hosts `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a plain verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`). A root's spelling does not say whether it names a relation, so `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after an ordinary `/ɡ/`, `/h/` or `/th/` word is a sentence with another meaning: `zalazun hadurom blazozon varal.` ties Azozon to the haste and names nobody who is paid. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #role-letters | rows dee28d30f0c6 | prose 9f8aebfd6aca | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/clause/core.ts)
