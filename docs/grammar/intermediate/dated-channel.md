@@ -22,8 +22,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
-- #counting-from-now: 4 rejections, 1 discourse slot cell, 58 grammar row cites (src/grammar/)
-- #now: 12 grammar row cites (src/grammar/)
+- #counting-from-now: 4 rejections, 1 discourse slot cell, 108 grammar row cites (src/grammar/)
+- #now: 19 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->
 
@@ -162,7 +162,7 @@ Each word has a time of its own: MEMORY is the past, LIVE is now, PLAN is later,
 | `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION | free | `-` or `+` | the channel does not fix the time |
 | [PLAN](/intention#plan-predict) `thagom` | later | `+` only | the intended act is later |
 
-The table's first and last rows are the one-way words. `thevum` takes only a minus offset, and `thagom` takes only a plus offset:
+The table's first and last rows are the one-way words. Of the two signs, `thevum` takes only minus, and `thagom` takes only plus:
 
 > `zuwen thagom blazurom grabal vudurul.`
 >
@@ -226,7 +226,7 @@ A [date](/digit-strings#time) can also go right after the channel word, in the o
 >
 > "I hear Azozon walks on 22 July."
 
-A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.* After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel: `zazozon thomam bl_#22,7 vowurol.` is *Azozon may walk on 22 July.* Nothing else goes in that `/b/`: a noun or a name right after MAY or NOTIONAL, such as *five dogs* or *Alazun*, isn't a sentence. RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead, as in `zazozon vowurol harum bl_#22,7.` *Azozon walks until 22 July.* After LIVE `thugem` the date is today's, since the scene is in view now: `zazozon thugem bl_#22,7 vowurol.` is *I see Azozon walk, today, 22 July.*
+A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.* After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel: `zazozon thomam bl_#22,7 vowurol.` is *Azozon may walk on 22 July.* Nothing else goes in that `/b/`: a noun or a name right after MAY or NOTIONAL, such as *five dogs* or *Alazun*, isn't a sentence. RESIDUE, FORMER and the other stance words take no date, apart from WANT and a stance as-of; date the event with a time hinge or `h_#22,7` instead, as in `zazozon vowurol harum bl_#22,7.` *Azozon walks until 22 July.* After LIVE `thugem` the date is today's, since the scene is in view now: `zazozon thugem bl_#22,7 vowurol.` is *I see Azozon walk, today, 22 July.*
 
 After `uom` and a channel or PLAN ([contrary to a channel](/contrary-to#channel-zone)), an offset or a date still dates the event, and the channel's own sign rule still holds:
 

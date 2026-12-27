@@ -60,6 +60,8 @@ export function unknownWordsWith(result: unknown, tables: ClassifyTables): Unkno
         ...(shape && { shape }),
       });
     }
+    // A word holds no other word.
+    if (typeof word.raw === "string" && typeof word.reading === "string") return;
     for (const value of Object.values(node)) visit(value);
   };
   visit(result);

@@ -25,9 +25,9 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #discourse: 1 rejection, 8 closed words, 26 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
-- #stacked-discourse: 1 rejection, 4 closed words, 12 grammar row cites (src/grammar/)
-- #discourse-placements: 1 rejection, 23 grammar row cites (src/grammar/)
+- #discourse: 1 rejection, 8 closed words, 30 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
+- #stacked-discourse: 1 rejection, 4 closed words, 18 grammar row cites (src/grammar/)
+- #discourse-placements: 1 rejection, 31 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- discourse-hooks.md
 -->
@@ -49,7 +49,7 @@ row discourseHookCall | placement | open | rejects discourseHookCall
   reject: an zalazun vezuvel.
 -->
 
-Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading in that place.
+Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, a hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading in that place.
 
 <!-- table-source: closed@hooks.md#discourse-hooks column=2 complete -->
 <!-- cheat-sheet: joins-hooks -->

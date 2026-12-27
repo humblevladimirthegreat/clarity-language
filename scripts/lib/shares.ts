@@ -56,8 +56,11 @@ const running = new Set<ChildProcess>();
  * Does `job` in a fork of `entry`, whose first message back is the answer, and ends the fork. A fork that ends before it
  * answers rejects, `what` naming the run in the error, and stops every other fork this process started here: the run has
  * failed, and nobody would read their answers. `entry` listens with `process.on("message")`, so it lives until it is ended.
+ *
+ * `sent` is called once the whole job has gone out. A caller that then works without a rest waits for it first: a job too
+ * long for one write goes out only while this process rests, so the fork would sit without it.
  */
-export function forkJob<T>(entry: string, job: unknown, what: string): Promise<T> {
+export function forkJob<T>(entry: string, job: unknown, what: string, sent?: () => void): Promise<T> {
   return new Promise((resolve, reject) => {
     const child = fork(entry, [], { execArgv: childExecArgv(), serialization: "advanced" });
     running.add(child);
@@ -75,6 +78,6 @@ export function forkJob<T>(entry: string, job: unknown, what: string): Promise<T
       resolve(answer as T);
       child.kill();
     });
-    child.send(job as object);
+    child.send(job as object, (error) => (error ? failed(error) : sent?.()));
   });
 }

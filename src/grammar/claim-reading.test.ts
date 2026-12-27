@@ -38,5 +38,14 @@ test("a claim of each kind reads as plain English, with the words left out by ru
     read({ cite, given: "zeyen vowurol.", notFollows: "… vowurol.", answer: "no", yesFrom: "… vowurol.", fill: [{ group: "name", as: "subject" }] }),
     "Whoever says `zeyen vowurol.` rules out that `… vowurol.`, which does follow from `… vowurol.`, with every name under `/z/`. N tried.",
   );
+  // A word at fault is named as the frame writes it, once a run finds it.
+  const none: Claim = { cite, refused: "zazozon g~+m ….", by: "noWord", fill: [{ group: "verb" }] };
+  assert.equal(read(none), "The parser refuses `zazozon g~+m ….` with every verb, since `g~+m` is no word. N tried.");
+  assert.equal(claimReading(none), "The parser refuses `zazozon g~+m ….` with every verb, since one word of it is no word.");
+  assert.equal(
+    read({ cite, refused: "zl… vowurol.", by: "noWord", fill: [{ group: "contentWord", as: "bare" }] }),
+    "The parser refuses `zl… vowurol.` with every content word, since `zl…` is no word, whichever of these stands in the gap. N tried.",
+  );
+  assert.equal(read({ cite, refused: "zovemem ….", by: "notInDictionary", fill: [{ group: "verb" }] }), "The parser refuses `zovemem ….` with every verb, since the dictionary lacks `zovemem`. N tried.");
   assert.equal(read({ cite, untestable: "It is advice." }), "Not tried: It is advice.");
 });

@@ -21,14 +21,14 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #full-comparative-arity: 17 grammar row cites (src/grammar/)
-- #place-on-a-scale: 1 rejection, 13 grammar row cites (src/grammar/)
+- #place-on-a-scale: 1 rejection, 26 grammar row cites (src/grammar/)
 - #manner-scale: 1 rejection, 9 grammar row cites (src/grammar/)
-- #amount-scale: 1 construction home, 13 grammar row cites (src/grammar/)
-- #frequency-scale: 1 construction home, 1 interpreter class, 6 grammar row cites (src/grammar/)
+- #amount-scale: 1 construction home, 19 grammar row cites (src/grammar/)
+- #frequency-scale: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #time-scale: 1 construction home, 4 grammar row cites (src/grammar/)
 - #covarying: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
-- #factor: 1 construction home, 9 grammar row cites (src/grammar/)
-- #sizing: 5 grammar row cites (src/grammar/)
+- #factor: 1 construction home, 13 grammar row cites (src/grammar/)
+- #sizing: 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- comparative-arity.md
@@ -260,9 +260,9 @@ Another digitless number after a rank join names the scale of its own kind: `gro
 For a named quantity such as weight or time, the scale is that quantity's own word (`garolem`, `godurom`): `zodozel zogozel zol garolem` is *the dog is heavier than the cat*.
 
 ### Frequency scale (`hral`) {#frequency-scale}
-<!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale; other number words do not rank how often. -->
+<!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale, whatever its ending; other number words do not rank how often. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #frequency-scale | rows f0302c14da25 | prose afaf764b6e4d | confirmed by agent 2026-12-22, prose unchanged
+stamp: #frequency-scale | rows aa0307e975b9 | prose 02e6a79d0dde | confirmed by agent 2026-12-27, prose changed
 rows: 2 (src/grammar/comparatives/arity.ts)
 row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   slot: h
@@ -283,7 +283,7 @@ row reading.frequencyScale | partner | allowed
   reject: zazozon zalazun zol hradol vowurol. (rankJoinNumberManner)
 -->
 
-English *walks more often than* ranks how many times something happens. Write digitless **`hral`** (*multiple times*) in the manner role, right after the rank join. Only digitless `hral` sets this scale; other number words do not rank how often.
+English *walks more often than* ranks how many times something happens. Write digitless **`hral`** (*multiple times*) in the manner role, right after the rank join. Only digitless `hral` sets this scale, whatever its ending; other number words do not rank how often.
 
 > `zazozon zalazun zol hral vowurol.`
 >

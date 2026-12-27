@@ -5,7 +5,9 @@
 // claim otherwise; a rule that leaves no word out fails, so the list can't go stale (`runProblem`). What keeps a claim
 // as wide as its sentence is claim-checks.ts's to check, and that it quotes whole sentences `quoteProblem`'s
 // (src/lint/claim-sentences.ts).
-import { assertNever } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
+import { scanWordTokens } from "../forms/span-scan.js";
+import { WordParseError } from "../forms/word.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { plainParse } from "../parse/corpus-parse.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -13,7 +15,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { frameWord, kindOf, kindsFor, matchesSlot, pickRoots, type KindOptions, type PoolOptions, type PoolWord } from "./claim-words.js";
-import type { Claim, Fill, GrammarFile, WordPick } from "./types.js";
+import type { Claim, Fill, GrammarFile, WordFault, WordPick } from "./types.js";
 
 /** A claim and the grammar file that holds it. */
 export type FiledClaim = { file: string; claim: Claim };
@@ -32,24 +34,29 @@ export const isTried = (claim: Claim): claim is TriedClaim => !("untestable" in 
 /** Whether the solver answers the claim; `npm run claims -- --solver` tries these, and `npm run claims` the rest. */
 export const isSolved = (claim: Claim): claim is SolvedClaim => "given" in claim;
 
-/** What an engine says of a text: it holds, or why not (`by`, the rejection id the parser gives). */
-export type Outcome = { ok: true } | { ok: false; by?: string; why: string };
+/** What an engine says of a text: it holds, or why not (`by`, the rejection id the parser gives; `fault`, the word it refuses with none, and why). */
+export type Outcome = { ok: true } | { ok: false; by?: string; fault?: { by: WordFault; word: string }; why: string };
 
 /** Whether the parser accepts a text, every word of it in the dictionary; a crash is thrown on. `parse` is how the text is parsed, for a caller that reads the parse too. */
 export function parserOutcome(tables: ClassifyTables, parse: (text: string, tables: ClassifyTables) => ParseResult = plainParse): (text: string) => Outcome {
   return (text) => {
     try {
       const unknown = unknownWordsWith(parse(text, tables), tables);
-      return unknown.length ? { ok: false, why: "a word the dictionary lacks" } : { ok: true };
+      if (unknown.length === 0) return { ok: true };
+      return { ok: false, why: "a word the dictionary lacks", ...(unknown.length === 1 ? { fault: { by: "notInDictionary", word: unknown[0]!.raw } } : {}) };
     } catch (error) {
       if (!isParseRejection(error)) throw error;
-      return error instanceof ConstructionError ? { ok: false, by: error.rejection, why: error.rejection } : { ok: false, why: "no rejection id" };
+      if (error instanceof ConstructionError) return { ok: false, by: error.rejection, why: error.rejection };
+      return { ok: false, why: "no rejection id", ...(error instanceof WordParseError && error.word !== undefined ? { fault: { by: "noWord", word: error.word } } : {}) };
     }
   };
 }
 
 /** One fill as tried: the words in the gap, their kinds, and how the words read alone. */
 export type FillTry = { text: string; kind: string; words: LexWord[] };
+
+/** What trying a claim reads of one fill: the words in the gap, and how they read alone where the claim has an `unanswered`. */
+export type TriedText = { text: string; words?: LexWord[] };
 
 /** The picks of a fill, one for each word of its row. */
 export const picksOf = (fill: Fill): readonly WordPick[] => (Array.isArray(fill) ? fill : [fill]) as readonly WordPick[];
@@ -107,6 +114,15 @@ export function triesOf(claim: TriedClaim, options: PoolOptions): FillTry[][] {
   return claim.fill.map((fill) => fillTries(fill, own));
 }
 
+/**
+ * {@link triesOf}, cut down to what trying the claim reads ({@link TriedText}), for a message to another process: a word's
+ * reading and its kind take some fifty times the room of its text.
+ */
+export function textsOf(claim: TriedClaim, options: PoolOptions): TriedText[][] {
+  const readsWords = "given" in claim && claim.unanswered !== undefined;
+  return triesOf(claim, options).map((row) => row.map(({ text, words }) => (readsWords ? { text, words } : { text })));
+}
+
 /** What a claim's answer depends on beside the parser: the claim, the kinds it tries, and how its frames' words read. */
 export function claimInputs(claim: TriedClaim, options: PoolOptions): string {
   const own = claimOptions(claim, options);
@@ -124,9 +140,9 @@ export type LeftOut = { count: number; words: string[] };
 /**
  * What trying a claim gave: how many fills it was tried on, with the first few, those that break it, each fill that
  * found no word, and the words left out by rule (`leftOut`), by rule in the first of two frames (`first`) and by the
- * reason the solver can't answer them (`unanswered`).
+ * reason the solver can't answer them (`unanswered`). `fault` is the word of the frame a claim by a `WordFault` found at fault.
  */
-export type ClaimRun = { tried: number; words: string[]; broken: Break[]; empty: string[]; leftOut: Record<string, LeftOut>; first: Record<string, LeftOut>; unanswered: Record<string, LeftOut> };
+export type ClaimRun = { tried: number; words: string[]; broken: Break[]; empty: string[]; leftOut: Record<string, LeftOut>; first: Record<string, LeftOut>; unanswered: Record<string, LeftOut>; fault?: string };
 
 /** How many words a run keeps to show. */
 const SHOWN_WORDS = 6;
@@ -144,12 +160,43 @@ export type Engine = { parse: (text: string) => Outcome; solve?: (given: string,
 /** A frame with its gap filled; a gap that stands twice takes the same words. */
 export const filled = (frame: string, words: string): string => frame.replaceAll("…", words);
 
-/** What a fill comes to: it holds, it breaks the claim, or a rule or a reason the claim lists leaves it out. */
-type Result = { holds: true } | { breaks: Break } | { leaves: "leftOut" | "first" | "unanswered"; by: string };
+/** A word of a frame: which it is, and how the frame writes it. */
+type FramePlace = { at: string; word: string };
+
+/** What a fill comes to: it holds (`fault`, by the fault of that word), it breaks the claim, or a rule or a reason the claim lists leaves it out. */
+type Result = { holds: true; fault?: FramePlace } | { breaks: Break } | { leaves: "leftOut" | "first" | "unanswered"; by: string };
 
 /** What the parser's refusal of a text comes to: a word left out when the claim lists the rule. */
 function refusal(at: "leftOut" | "first", rules: readonly string[] | undefined, outcome: Outcome & { ok: false }, broken: Break): Result {
   return outcome.by !== undefined && rules?.includes(outcome.by) ? { leaves: at, by: outcome.by } : { breaks: broken };
+}
+
+/** The word of a frame that a word of the text, by its number, comes from. A gap may hold several words, so it says which of them too. */
+function framePlace(frame: string, fill: string, nth: number, { tables }: PoolOptions): FramePlace {
+  let from = 0;
+  for (const [i, word] of scanWordTokens(frame, tables.inventory).entries()) {
+    const count = scanWordTokens(filled(word, fill), tables.inventory).length;
+    if (nth < from + count) return { at: `${i} ${nth - from}`, word };
+    from += count;
+  }
+  throw new Error(`${frame} with ${fill} has no word ${nth}`);
+}
+
+/**
+ * What the parser's refusal of a text comes to in a claim by a {@link WordFault}: it holds when that is the fault of one
+ * word and every other is a word on its own, so that a slip elsewhere in the frame breaks it. A text the dictionary
+ * lacks one word of has parsed, so its other words need no look.
+ */
+function faultResult(claim: Extract<TriedClaim, { refused: string }>, fill: string, outcome: Outcome & { ok: false }, engine: Engine, options: PoolOptions): Result {
+  const text = filled(claim.refused, fill);
+  const { fault } = outcome;
+  if (fault?.by !== claim.by) return refusal("leftOut", claim.leftOut, outcome, { fill, text, why: fault?.by === "noWord" ? `${fault.word}, which is no word` : outcome.why });
+  const words = scanWordTokens(text, options.tables.inventory);
+  // A written span is no word of the lists, so the parser says whether one is a word.
+  const isWord = (word: string) => frameWord(word, options.tables) !== undefined || engine.parse(word).ok;
+  const faulty = [...words.keys()].filter((nth) => words[nth] === fault.word || (fault.by === "noWord" && !isWord(words[nth]!)));
+  if (faulty.length !== 1 || words[faulty[0]!] !== fault.word) return { breaks: { fill, text, why: `the fault of ${faulty.length ? faulty.map((nth) => words[nth]).join(" and ") : `${fault.word}, inside another word`}, not of one word` } };
+  return { holds: true, fault: framePlace(claim.refused, fill, faulty[0]!, options) };
 }
 
 /** What a claim asks the solver with one fill: each text and sentence, the claim's own first. */
@@ -171,19 +218,22 @@ const isAgainst = (said: Answered, claim: SolvedClaim): boolean =>
   "notFollows" in claim && "verdict" in said && (said.verdict === "yes" || said.verdict === "both" || (said.verdict === "no" && claim.answer === "unknown"));
 
 /** What the solver's answers to one fill of a claim come to. */
-function solvedResult(claim: SolvedClaim, { text: fill, words }: FillTry, solve: NonNullable<Engine["solve"]>, options: PoolOptions): Result {
+function solvedResult(claim: SolvedClaim, { text: fill, words }: TriedText, solve: NonNullable<Engine["solve"]>, options: PoolOptions): Result {
   const [[given, sentence], guard] = questionsOf(claim, fill) as [[string, string], [string, string]?];
   const said = solve(given, sentence);
   const wrong = wrongAnswer(said, "follows" in claim ? "yes" : claim.answer);
   const unread = guard && wrongAnswer(solve(...guard), "yes");
   const why = wrong ?? (unread && `${unread} where \`yesFrom\` must give yes`);
   if (why === undefined) return { holds: true };
-  const reason = isAgainst(said, claim) ? undefined : claim.unanswered?.find((slot) => words.some((word) => matchesSlot(slot, word, options.tables)));
+  const reason = isAgainst(said, claim) ? undefined : claim.unanswered?.find((slot) => {
+    invariant(words, () => `${given}: the words of a claim with an \`unanswered\` came without their readings`);
+    return words.some((word) => matchesSlot(slot, word, options.tables));
+  });
   return reason ? { leaves: "unanswered", by: reason.why } : { breaks: { fill, text: wrong === undefined ? guard![0] : given, why } };
 }
 
 /** What trying one fill of a claim comes to. */
-function resultOf(claim: TriedClaim, row: FillTry, engine: Engine, options: PoolOptions): Result {
+function resultOf(claim: TriedClaim, row: TriedText, engine: Engine, options: PoolOptions): Result {
   const fill = row.text;
   const parsed = (text: string): Result => {
     const outcome = engine.parse(text);
@@ -194,6 +244,7 @@ function resultOf(claim: TriedClaim, row: FillTry, engine: Engine, options: Pool
     const text = filled(claim.refused, fill);
     const outcome = engine.parse(text);
     if (outcome.ok) return { breaks: { fill, text, why: "accepted" } };
+    if (claim.by === "noWord" || claim.by === "notInDictionary") return faultResult(claim, fill, outcome, engine, options);
     return outcome.by === claim.by ? { holds: true } : refusal("leftOut", claim.leftOut, outcome, { fill, text, why: outcome.why });
   }
   if ("worksIn" in claim) {
@@ -214,10 +265,11 @@ function resultOf(claim: TriedClaim, row: FillTry, engine: Engine, options: Pool
  * claim the solver answers is read by the parser alone, which finds the words its rules leave out. `tries` holds the
  * claim's words when they are found already ({@link triesOf}).
  */
-export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine, tries: readonly FillTry[][] = triesOf(claim, options)): ClaimRun {
+export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine, tries: readonly TriedText[][] = triesOf(claim, options)): ClaimRun {
   const own = claimOptions(claim, options);
   const run: ClaimRun = { tried: 0, words: [], broken: [], empty: [], leftOut: {}, first: {}, unanswered: {} };
   if (claim.fill.length === 0) run.empty.push("the claim has no fill");
+  let fault: FramePlace | undefined;
   for (const [at, fill] of claim.fill.entries()) {
     let tried = 0;
     for (const row of tries[at]!) {
@@ -231,18 +283,21 @@ export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine
       tried++;
       keep(run.words, row.text);
       if ("breaks" in result) run.broken.push(result.breaks);
+      if (!("holds" in result) || !result.fault) continue;
+      fault ??= result.fault;
+      if (result.fault.at !== fault.at) run.broken.push({ fill: row.text, text: filled(framesOf(claim)[0]!, row.text), why: `the fault of ${result.fault.word}, and of ${fault.word} with other words` });
     }
     run.tried += tried;
     if (tried === 0) run.empty.push(`${JSON.stringify(fill)} finds no word to try`);
   }
-  return run;
+  return fault ? { ...run, fault: fault.word } : run;
 }
 
 /** How many questions of a claim are asked at once: Clingo runs in a worker, so one question's texts are read while it solves another's. */
 const ASKED_AT_ONCE = 8;
 
 /** Tries a claim the solver answers: the solver is asynchronous, so each answer is awaited first, then read as a parser's. */
-export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], solve: (given: string, sentence: string) => Promise<Answered>, tries: readonly FillTry[][] = triesOf(claim, options)): Promise<ClaimRun> {
+export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], solve: (given: string, sentence: string) => Promise<Answered>, tries: readonly TriedText[][] = triesOf(claim, options)): Promise<ClaimRun> {
   const answers = new Map<string, Answered>();
   const asked = new Set<string>();
   const open = new Set<Promise<void>>();

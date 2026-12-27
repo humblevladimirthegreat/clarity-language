@@ -263,6 +263,7 @@ function keyFile(): BriefFile {
       "*limited to \"WORDS\" (SLOT)*: only the words the slot fits, because the sentence says WORDS.",
       "*the one word SLOT*: a single word, which the slot picks out.",
       "*refuses … by `ID`* and *Left out: words that `ID` refuses*: the rule of that name refuses them.",
+      "*refuses … since `WORD` is no word*: no word has such a shape, so the parser refuses it wherever it stands. *since the dictionary lacks `WORD`*: the shape is a word's, and the dictionary has no such word. Every other word there is a word, and a `…` in WORD is the gap.",
       "*N tried, such as …*: how many words were tried, with examples. Words that differ only in an ordinary root count once.",
       "*Not tried: …*: a part of the sentence that no tool can check, and why. That part counts as said.",
       "*False today, and waits for the user: …*: the claim is right about the sentence, and the tool does not agree yet.",

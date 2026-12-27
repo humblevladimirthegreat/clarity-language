@@ -224,8 +224,16 @@ function isLabelMarker(marker: NumberMarker): boolean {
  * A stance word that is a rank fence's bar becomes {@link Bar}, or {@link FenceBar} as the first bar after a closed `ua` fence.
  */
 export function markContext(tokens: IToken[], inventory: FormInventory): IToken[] {
-  return CONTEXT_PASSES.reduce((current, pass) => pass.run(current, inventory), tokens);
+  const kept = marks.get(tokens);
+  if (kept?.inventory === inventory) return kept.marked;
+  const marked = CONTEXT_PASSES.reduce((current, pass) => pass.run(current, inventory), tokens);
+  marks.set(tokens, { inventory, marked });
+  return marked;
 }
+
+// The marks of a text's tokens, which the word checks, the sentence parser and the diagnosis of a failure each ask for:
+// a caller must not change a token list, or its marks, once it has asked.
+const marks = new WeakMap<IToken[], { inventory: FormInventory; marked: IToken[] }>();
 
 /** One step of {@link markContext}: a name for reports (`npm run context-report`) and the retyping it does. */
 export type ContextPass = { name: string; run: (tokens: IToken[], inventory: FormInventory) => IToken[] };

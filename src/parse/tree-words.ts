@@ -44,13 +44,23 @@ export function wordsInTree(utterances: readonly Utterance[]): TreeWord[] {
   return [...seen.values()].sort((a, b) => (a.word.at ?? 0) - (b.word.at ?? 0));
 }
 
+/** Adds the place (`at`) of each word under `value` to `held`: {@link wordsInTree} with no slot, for a check that runs on every parse. */
+function addPlaces(value: unknown, held: Set<number | undefined>): void {
+  if (value === null || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    for (const item of value) addPlaces(item, held);
+  } else if (isWord(value)) held.add(value.at);
+  else for (const child of Object.values(value)) addPlaces(child, held);
+}
+
 /**
  * Throws when the tree lacks a word the sentence grammar accepted: a builder that lost a word would hand every engine a
  * different sentence from the one written, with nothing to show it. A lost word is a bug in the builder
  * (`sentence-build.ts`), never a rejection of the text (code-layout.md#fail-loudly).
  */
 export function accountTokens(tokens: readonly IToken[], utterances: readonly Utterance[]): void {
-  const held = new Set(wordsInTree(utterances).map(({ word }) => word.at));
+  const held = new Set<number | undefined>();
+  addPlaces(utterances, held);
   const words = tokens.flatMap(({ payload }) => (isLexWordPayload(payload as TokenPayload) ? [payload as LexWord] : []));
   const [lost, ...more] = words.filter((word) => !held.has(word.at));
   invariant(!lost, () => `the tree builder dropped "${lost!.raw}"${more.length ? ` and ${more.length} more` : ""} of "${tokens.map((token) => token.image).join(" ")}" (tree-words.ts)`);

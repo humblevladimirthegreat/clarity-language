@@ -18,9 +18,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #families-by-shape: 18 grammar row cites (src/grammar/)
-- #ordinary-compound-order: 9 grammar row cites (src/grammar/)
-- #which-family-is-this: 20 grammar row cites (src/grammar/)
+- #families-by-shape: 48 grammar row cites (src/grammar/)
+- #ordinary-compound-order: 18 grammar row cites (src/grammar/)
+- #which-family-is-this: 42 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- compound-families.md
 -->
 
@@ -98,7 +98,7 @@ A [role compound](/roles#role-compounds) can take such a stack as its stem (`zwu
 
 ### Which family is this?
 <a id="decision-order"></a>
-<!-- Agent summary: two seams, one meaning each; what follows the seam picks the variant. `x`{data-form=form.wordMark.compoundSeam} = combine, head on the right (the piece after `x`{data-form=form.wordMark.compoundSeam} is what the word is): a full root → ordinary compound, the kind in a sense compound (`zuwedaxubudal`), labels in order in a name (`zogudaxedudaxowulan`); a single vowel + ending → a grade of the piece before it: on a name with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as a conversation-length bid = how long you can talk (`yalazuxon.`), on a verb, an adjective or `oda` = ability (`vozuyexol`). `th`{data-form=form.wordMark.reachSeam} = frame the root on its left: after a sake root a vowel → sake word (stance toward the sake); after any other root a vowel or stacked pair → label reach (`gonumuthul`), a root → viewpoint lateral, whose facing it is measured from (`gewuhothazozon`). Exception: after a sake root, letters that look like a root are always the feeling tail (urge vowel + last ending), never a lateral (`guwathamel` = `guwatham` + tail). Exception: a direction root takes only `e`{data-form=form.vowelSeries.front} reach after `th`{data-form=form.wordMark.reachSeam}, and DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} needs a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark (viewpoint.md#landmark-facing). Exception: a role compound can take a compound as its stem but is never a piece of one. -->
+<!-- Agent summary: two seams, one meaning each; what follows the seam picks the variant. `x`{data-form=form.wordMark.compoundSeam} = combine, head on the right (the piece after `x`{data-form=form.wordMark.compoundSeam} is what the word is): a full root → ordinary compound, the kind in a sense compound (`zuwedaxubudal`), labels in order in a name (`zogudaxedudaxowulan`); a single vowel + ending → a grade of the piece before it: on a name with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as a conversation-length bid = how long you can talk (`yalazuxon.`), on a verb, an adjective or `oda` = ability (`vozuyexol`). `th`{data-form=form.wordMark.reachSeam} = frame the root on its left: after a sake root a vowel → sake word (stance toward the sake); after any other root a vowel or stacked pair → label reach (`gonumuthul`), a root → viewpoint lateral, whose facing it is measured from (`gewuhothazozon`). Exception: after a sake root, letters that look like a root are always the feeling tail (urge vowel + last ending), never a lateral (`guwathamel` = `guwatham` + tail). Exception: an arrow root (a compass heading) takes only `e`{data-form=form.vowelSeries.front} reach after `th`{data-form=form.wordMark.reachSeam}, and DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} needs a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark (viewpoint.md#landmark-facing). Exception: a role compound can take a compound as its stem but is never a piece of one. -->
 
 The families on this page come from two seams, and each seam has one meaning. What follows the seam picks the variant.
 
@@ -113,7 +113,7 @@ The families on this page come from two seams, and each seam has one meaning. Wh
 Three cases differ from these meanings, and each is fixed by its own root or shape:
 
 - A sake word may also carry a [feeling tail](how-you-feel.md#feeling-word), the urge vowel and last ending that make a sake word a feeling word. After a sake root, letters that look like a root are always that tail. In `guwathamel`, the letters after `th`{data-form=form.wordMark.reachSeam} have the shape of a root with its ending, but `uwa` is a sake root, so the word is the sake word `guwatham` with a feeling tail, never a lateral.
-- A direction root takes only `e`{data-form=form.vowelSeries.front} after `th`{data-form=form.wordMark.reachSeam} as a reach vowel, and a direction with `th`{data-form=form.wordMark.reachSeam} and `e`{data-form=form.vowelSeries.front} needs its landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word ([the landmark's own front](viewpoint.md#landmark-facing)).
+- An [arrow root](viewpoint.md#the-eight-arrow-roots), the root of a compass heading, takes only `e`{data-form=form.vowelSeries.front} after `th`{data-form=form.wordMark.reachSeam} as a reach vowel, and with `th`{data-form=form.wordMark.reachSeam} and `e`{data-form=form.vowelSeries.front} it needs its landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word ([the landmark's own front](viewpoint.md#landmark-facing)).
 - A [role compound](/roles#role-compounds) can take a compound as its stem, but it is never one piece of another compound.
 
 ### Practice {#intermediate-practice}

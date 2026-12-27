@@ -206,7 +206,7 @@ A row's witness proves one example. A **claim** proves the sentence around it: `
 | Kind | Holds when |
 |------|------------|
 | `works` | the parser accepts the frame with every fill |
-| `refused` | the parser refuses the frame with every fill, each time with the rejection `by` names |
+| `refused` | the parser refuses the frame with every fill, each time with the rejection `by` names, or for [a word that is none](#claims-no-word) |
 | `worksIn`, `soWorksIn` | every fill the first frame accepts, the second accepts; a fill the first refuses is left out, since the sentence says nothing of it |
 | `given`, `follows` | the solver says `follows` follows from `given` with every fill |
 | `given`, `notFollows`, `answer`, `yesFrom` | with every fill, the solver gives `answer` to `notFollows` after `given`, and *yes* to it after `yesFrom` ([what does not follow](#claims-not-follow)) |
@@ -218,7 +218,7 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 
 - its quote is not one or more whole sentences of the section, so an exception added to the sentence breaks it (a claim quotes no table row)
 - a fill finds no word to try
-- its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence; a written number (`+25%`) is named by a spoken word that holds it, where `±` stands for either sign and a capital letter for any digits
+- its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence; a written number (`+25%`), with its role letter or without, is named by a spoken word that holds it, where `±` stands for either sign and a capital letter for any digits (`w#N` by `wrodol`)
 - its sentence says *any*, *every*, *all*, *each*, *no* or *other* of a [group](#claims-groups), and no claim of the sentence has a fill of that group
 - something narrows its fill that neither the sentence nor a rule says ([words left out](#claims-left-out))
 - nobody has [compared](#claims-stamps) it with its sentence as the two stand
@@ -226,6 +226,18 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 When a draft fails, first ask whether a reader of the sentence would try the words that break it. If they would, the claim is false, and [the sentence or the parser](#settling) is what changes, whatever rule refuses them.
 
 **`pending`.** A false claim whose fix is wording changes the sentence, and any row message that says the same. One whose fix would change what the parser accepts or how a form reads keeps its claim, with `pending` and the reason, until the user rules which side changes ([settling a difference](#settling)). When only some words of a group break a claim, a second claim beside the pending one guards those that hold. A pending claim that comes true fails until its mark is taken off.
+
+### A word that is none
+<a id="claims-no-word"></a>
+
+Some refusals are of one word and have no rejection id. A `refused` claim then names what is wrong with the word:
+
+| `by` | The word |
+|------|----------|
+| `"noWord"` | the word grammar has no such shape: `zlazozon`, `zwuz` |
+| `"notInDictionary"` | the shape is a word's, and the dictionary lacks the word: `zovemem` |
+
+The word at fault is the same one of the frame with every fill, and may hold the gap (`zl… vowurol.`). A typing error is refused the same way, so a claim fails when any other word of the text is none, when the text parses, and when a rejection id refuses it, which the claim must then name. A refusal of a sentence whose words are all words is no such case, even when it has no id. To claim that the dictionary lacks one word of a root, claim beside it that it has another (`works`), since a root it lacks is refused too.
 
 ### What does not follow
 <a id="claims-not-follow"></a>
@@ -302,6 +314,8 @@ Claim every part of a sentence that a tool can check, and give `untestable` only
 - how a word is said or printed, or who a sentence is said to
 - advice: a default order, a memory aid, what is odd to say though it is a sentence
 
+A word the parser refuses is never left over, though no rejection id names the refusal: [claim that the word is none](#claims-no-word).
+
 Before you write that the solver cannot answer, ask it (`npm run -s reading -- probe`). Where it does not yet answer a question it should, claim what the parser answers (`works`, `worksIn`), name the gap in the reason, and log it as a [follow-up](procedures/backlog.md#follow-ups).
 
 ### The words a claim tries
@@ -312,7 +326,7 @@ The words come from the word lists and the form tables, never from a page (`src/
 - **`npm run claims`**, the build's `claims` job, tries every claim the parser answers. It reads no page. It keeps each claim's last pass in `tmp/cache/claims.json`, keyed by the claim, the kinds it tried and what the parser is built from, so a changed claim runs alone and a change to the parser runs every claim. When the dictionary, the roots the rows name and the word groups are also unchanged, a claim is passed over before its words are found.
 - **`npm run claims -- --solver`**, the build's `claims for the solver` job, tries every claim the solver answers: what `given` says is one turn, asked back in the same turn, so that a *you* or *we* is the same people, and the claim holds when the solver answers *yes* to `follows`, or as [`notFollows`](#claims-not-follow) says. It keeps its passes the same way, in `tmp/cache/claims-solver.json`, and a changed dictionary row of a word a claim says runs that claim too. With no pass kept it takes 1 to 3 minutes, so `npm run verify -- --changed` leaves it out, and `--since`, which `npm run land` runs, takes it in. A sentence that says two orders or two words mean the same takes two claims, one each way.
 - **Both share their passes** with every other checkout of the clone (`claims-passes/` in the common git directory, `scripts/lib/claims-store.ts`), so a worktree doesn't try again what another tried on the same parser or solver.
-- **Both split the claims they have to try** into parts that run beside each other, each in a process of its own: one part for each 400 claims of the parser or 50 of the solver, up to the most the machine's memory allows (`SPLIT`, `scripts/lib/claims-shard.ts`). So more claims make more parts, and nobody keeps a list. The last line says how long each part took, and `--jobs N` sets their number for one run, with the same output.
+- **Both split the claims they have to try** into parts that run beside each other, each in a process of its own: one part for each 400 claims of the parser or 50 of the solver, up to the most the machine's memory allows (`SPLIT`, `scripts/lib/claims-shard.ts`). So more claims make more parts, and nobody keeps a list. The claims are dealt by how much they ask, and those that ask the solver of the same texts stay in one part, which reads each text once. The last line says how long each part took, and `--jobs N` sets their number for one run, with the same output.
 - **`npm run claims -- --every-word`** tries every word of a sample of the claims and fails when two words of one kind get different answers. Run it after a change to the kinds; otherwise only [`npm run full-check`](full-check.md) does.
 
 ## Tools

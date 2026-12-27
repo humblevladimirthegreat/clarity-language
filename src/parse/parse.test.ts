@@ -1007,6 +1007,14 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5b)", () 
     assert.equal(rejectionOf("azozon. azozon. yaol.", { afterSentence: true }), "linkerNoSentence");
   });
 
+  it("checks a word again where its place changes what it may be, and rejects a wrong word every time", () => {
+    // A `bl-` hooked join is a hook's landmark, and has no slot after a verb, whichever place the parser meets first.
+    for (let pass = 0; pass < 2; pass++) {
+      assert.doesNotThrow(() => parseText("zodozel vezuvel al blaexar bledohel."));
+      assert.throws(() => parseText("zodozel vezuvel blaexar bledohel."), /hookedJoinSlot|hooked join/);
+    }
+  });
+
   it("still takes a clearing linker alone", () => {
     assert.equal(parseText("zalazun veruvol. xevewom.").utterances.at(-1)!.bodies.at(-1)!.linker?.raw, "xevewom");
   });

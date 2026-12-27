@@ -16,10 +16,10 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #exclusive-and-ranked-times: 2 grammar row cites (src/grammar/)
-- #occasions-vs-a-dependent-when: 11 grammar row cites (src/grammar/)
-- #more-occasions: 1 construction home, 1 rejection, 24 grammar row cites (src/grammar/)
-- #ranked-with-listed-occasions: 1 construction home, 16 grammar row cites (src/grammar/)
-- #unspecified-member-r: 12 grammar row cites (src/grammar/)
+- #occasions-vs-a-dependent-when: 19 grammar row cites (src/grammar/)
+- #more-occasions: 1 construction home, 1 rejection, 74 grammar row cites (src/grammar/)
+- #ranked-with-listed-occasions: 1 construction home, 35 grammar row cites (src/grammar/)
+- #unspecified-member-r: 19 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- more-occasions.md

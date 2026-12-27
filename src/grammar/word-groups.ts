@@ -35,11 +35,29 @@ export const WORD_GROUPS = {
   hWord: { phrases: ["`/h/` word", "`/h/` words", "`/h/`"], places: ["adverb"], pick: {} },
   thWord: { phrases: ["`/th/` word", "`/th/` words", "word about the whole claim"], places: ["stance"], pick: {} },
   wWord: { phrases: ["`/w/` word", "`/w/` words", "`/w/`"], places: ["nextDescriber"], pick: {} },
-  yWord: { phrases: ["`/y/` word", "`/y/` words", "turn word", "turn words"], places: ["act"], pick: {} },
+  yWord: {
+    phrases: ["`/y/` word", "`/y/` words", "turn word", "turn words",
+      "opening `/y/` words"],
+    places: ["act"],
+    pick: {},
+  },
   landmark: { phrases: ["landmark", "landmarks", "hosted `bl-` word", "`bl-` word", "`bl-` words"], places: ["hosted"], pick: {} },
 
   // ---- closed function words ----
   hook: { phrases: ["hook", "hooks", "extra-noun hook", "extra-noun hooks"], places: ["bare"], pick: { kind: "hook" } },
+  // A hook after B in a chain `A HOOK B HOOK C`. A plain `-r` hook takes no noun, the `ae` hooks stand between no two phrases of one role, and `-n` makes B and C one name.
+  laterHook: {
+    phrases: ["later hook"],
+    places: ["bare"],
+    pick: { kind: "hook", endings: ["concrete", "abstract", "resume"] },
+    except: [{ vowels: ["openFront"] }, { vowels: ["open", "front", "back", "close"], endings: ["resume"] }],
+  },
+  // The four relation words with no role letter, each on `-m` and `-l` (`abam`, `ewel`), between two phrases of one role.
+  sameRoleWord: {
+    phrases: ["same-role word", "same-role words", "later word"],
+    places: ["bare"],
+    pick: { family: ["content"], roots: ["aba", "ala", "ero", "ewe"], endings: ["concrete", "abstract"], plural: false },
+  },
   rangeHook: { phrases: ["range hook", "range hooks"], places: ["bare"], pick: { kind: "hook", vowels: ["backFront", "closeFront", "closeBack", "closeOpen", "openBack"] } },
   stackedHook: { phrases: ["two-vowel hook", "two-vowel hooks", "stacked hook", "stacked hooks"], places: ["bare"], pick: { kind: "hook", vowels: ["openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   discourseHook: { phrases: ["discourse hook", "discourse hooks"], places: ["bare"], pick: { set: "closed.discourseHook" } },
@@ -124,6 +142,11 @@ export const WORD_GROUPS = {
   roleCompound: { phrases: ["role compound", "role compounds"], places: ["subject", "object", "extraNoun", "hosted", "adjective", "adverb", "act", "joiner"], pick: { family: ["x"], reading: ["ordinary"], part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] } },
   labelReachWord: { phrases: ["label reach word", "label reach words", "root, a vowel"], places: ["adjective", "subject", "object", "extraNoun", "hosted", "verb", "adverb"], pick: { reading: ["ordinary"], stanceVowel: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   lateral: { phrases: ["viewpoint lateral", "viewpoint laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted"], pick: { seam: "th", leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho", "abuho", "oduho"] }, except: [{ landmark: true }] },
+  // An arrow word that `th` and `e` measure from the front of the landmark after it (`gazuhothel blohahal`).
+  landmarkLateral: { phrases: ["landmark lateral", "landmark laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted", "verb", "beforeNoun"], pick: { landmark: true, leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho"] } },
+  // The letters of a content root and its ending, after a letter or a seam (`odozel` in `hewuhothodozel`). It leaves out *star*, whose
+  // `alel` is a feeling tail too: after a sake root and `th` it makes a feeling word (`guwathalel`).
+  rootShaped: { phrases: ["root-shaped piece", "root-shaped pieces"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ root: "ale" }] },
   compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   // A two-part name (`zazozoxalazuln`) is one too, but the word lists spell none on `-ln` yet (`rootSpellings`, claim-words.ts), so a
   // claim writes one in its frame.
@@ -160,6 +183,10 @@ export const NO_GROUP_NOUNS = [
   "reading", "time reading", "departure reading", "say", "claim", "name joined on", "root", "part", "host", "relation", "gap", "sequence", "clause", "second clause", "subject", "blank",
   "body", "event", "job", "anchor", "associate", "doer", "kind to copy", "quality", "sake", "sense", "urge", "span", "slot", "call", "bid", "topic", "resume", "assignment",
   "published abstract", "fault", "room", "order", "group", "route", "separate word", "earlier word", "earlier match", "earlier sentence", "prior telling",
+  "list", "earlier number", "likelihood", "mantissa", "frame", "source", "level", "date", "range", "ranking", "end", "side", "row", "further purpose", "model", "dependent clause", "evidence clause",
+  "label reach vowel",
+  // what a written number has
+  "sign",
   // things in an example, not words
   "thing", "building", "earlier building", "cat", "farmer", "book", "box", "drink", "loyalty mentioned",
 ] as const satisfies readonly string[];
@@ -171,4 +198,9 @@ export const NO_GROUP = [
   "other", "no leaves", "any of these four words", "no noun", "no single verb", "no word for", "no other word has an `r`", "no more a word", "no pointer", "all right after",
   "all be watched", "any displaced `-r`", "each plain word", "no / false", "no `yel`", "no `xarl`", "no `-rl`", "no `/x/` word", "no `-r`", "every one of them",
   "every other one", "each belongs", "all of a noun's", "all the rest", "each only stands", "each of these", "each as a move", "all it takes", "each", "each other / one another", "each other only", "other forbids",
+  "no `ya`", "no manner word", "no more than", "each closes", "each follows", "each keeping", "each opens", "each need", "each has its own", "other to differ from", "any, then",
+  "no landmark",
+  "each of the eight ranks",
+  // a part consonant that builds no role compound, and a clause with none of the words the sentence before lists (role-parts.md)
+  "no compound", "no such word",
 ] as const satisfies readonly string[];

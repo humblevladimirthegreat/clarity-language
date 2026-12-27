@@ -38,12 +38,19 @@ const list = (items: readonly string[]): string => (items.length < 2 ? items.joi
 /** The comma that closes a limit before the verb. */
 const limited = (claim: TriedClaim): string => ((claim.fill.flatMap(picksOf).at(-1) as GroupPick).only?.length ? "," : "");
 
+/** Why the parser refuses a claim's texts: by a rule, or for the fault of one word of the frame, which a run finds. */
+function refusedText({ by }: Extract<TriedClaim, { refused: string }>, fault: string | undefined): string {
+  if (by !== "noWord" && by !== "notInDictionary") return `by \`${by}\``;
+  const word = fault === undefined ? "one word of it" : `\`${fault}\``;
+  return `since ${by === "noWord" ? `${word} is no word` : `the dictionary lacks ${word}`}${fault?.includes("…") ? ", whichever of these stands in the gap" : ""}`;
+}
+
 /** What a claim says of the words it tries. */
-function saysText(claim: TriedClaim): string {
+function saysText(claim: TriedClaim, run?: ClaimRun): string {
   const words = list(claim.fill.map(fillText));
   const verb = claim.fill.length > 1 ? "work" : "works";
   if ("works" in claim) return `${capital(words)}${limited(claim)} ${verb} in \`${claim.works}\``;
-  if ("refused" in claim) return `The parser refuses \`${claim.refused}\` with ${words}, by \`${claim.by}\``;
+  if ("refused" in claim) return `The parser refuses \`${claim.refused}\` with ${words}, ${refusedText(claim, run?.fault)}`;
   if ("worksIn" in claim) return `What works in \`${claim.worksIn}\` works in \`${claim.soWorksIn}\` too, for ${words}`;
   if ("follows" in claim) return `Whoever says \`${claim.given}\` says that \`${claim.follows}\`, with ${words}`;
   if ("notFollows" in claim) return `Whoever says \`${claim.given}\` ${claim.answer === "no" ? "rules out that" : "leaves open whether"} \`${claim.notFollows}\`, which does follow from \`${claim.yesFrom}\`, with ${words}`;
@@ -73,7 +80,7 @@ export function claimReading(claim: Claim, run?: ClaimRun): string {
     ...leftText(claim, "given" in claim ? claim.unanswered?.map(({ why }) => why) : [], run?.unanswered, (why) => `the solver can't answer for (${why})`),
   ];
   return [
-    `${saysText(claim)}.`,
+    `${saysText(claim, run)}.`,
     ...(left.length ? [`Left out: ${left.join("; ")}.`] : []),
     ...(run ? [`${run.tried} tried, such as ${run.words.slice(0, 3).map((words) => shownWord(claim, words)).join(", ")}.`] : []),
     ...(claim.pending === undefined ? [] : [`False today, and waits for the user: ${claim.pending}`]),

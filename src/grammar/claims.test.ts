@@ -4,7 +4,7 @@ import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
-import { filled, parserOutcome, runProblem, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
+import { filled, parserOutcome, runProblem, textsOf, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
 import { WORD_GROUPS } from "./word-groups.js";
@@ -19,6 +19,8 @@ test("the claim types refuse what no claim can mean", () => {
   const good: Claim[] = [
     { cite: cite("A."), works: "zazozon … vowurol.", fill: [{ roles: ["adjective"], endings: ["concrete"] }, [{ kind: "hook" }, { roles: ["extraNoun"], bl: true }]] },
     { cite: cite("A."), refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyOne"], roles: ["joiner"] }] },
+    { cite: cite("A."), refused: "zazozon g~+m ….", by: "noWord", fill: [{ group: "verb" }] },
+    { cite: cite("A."), refused: "zovemem ….", by: "notInDictionary", fill: [{ group: "verb" }] },
     { cite: cite("A."), given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ roles: ["adjective"] }] },
     { cite: cite("A."), untestable: "The sentence is about what a listener feels." },
     { cite: cite("A."), given: "zazozon valom dorl ….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },
@@ -51,8 +53,10 @@ test("the claim types refuse what no claim can mean", () => {
     { cite: cite("A."), given: "zeyen vowurol.", notFollows: "zazozon vowurol.", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },
     // @ts-expect-error a rule left out is a rejection id
     { cite: cite("A."), works: "… vowurol.", fill: [{ group: "noun", as: "subject" }], leftOut: ["noSuchRule"] },
+    // @ts-expect-error and never the fault of a word
+    { cite: cite("A."), works: "… vowurol.", fill: [{ group: "noun", as: "subject" }], leftOut: ["noWord"] },
   ];
-  assert.equal(good.length + bad.length, 19);
+  assert.equal(good.length + bad.length, 22);
 });
 
 /** Nouns on `-l` and `-n`, the sentence quoted for the limit. */
@@ -81,6 +85,50 @@ test("a rule the claim lists leaves its words out, another breaks the claim, and
   assert.match(runProblem(claim(["linkerNoSentence", "labelReachSlot"]), run(claim(["linkerNoSentence", "labelReachSlot"])))!, /by topicOfTopic, as `xaler zalazun vezuyol\.`/);
   const idle = claim(["linkerNoSentence", "topicOfTopic", "labelReachSlot", "predicateBeforeNoun"]);
   assert.match(runProblem(idle, run(idle))!, /`leftOut` lists predicateBeforeNoun, which leaves no word out/);
+});
+
+/** What is wrong with a claim that one word of `refused` is at fault. */
+const faultProblem = (refused: `${string}…${string}`, rest: Partial<Extract<TriedClaim, { refused: string }>> = {}): string => {
+  const claim: TriedClaim = { cite: cite("A."), refused, by: "noWord", fill: [{ group: "verb" }], ...rest };
+  return runProblem(claim, run(claim)) ?? "";
+};
+
+test("a claim that a word is none holds on the fault of one word of the frame, the same with every fill", () => {
+  assert.equal(faultProblem("zazozon g~+m …."), "");
+  // The gap may stand in that word, and a written span beside it is a word.
+  assert.equal(faultProblem("zl… d@[onuren] vowurol.", { fill: [{ group: "contentWord", as: "bare" }] }), "");
+  // Any other word that is none breaks it, in the frame or in a cite of it.
+  assert.match(faultProblem("zlodozel g~+m …."), /by the fault of zlodozel and g~\+m, not of one word/);
+  assert.match(faultProblem("zazozon g~+m dovomel …."), /by the fault of g~\+m and dovomel, not of one word/);
+  assert.match(faultProblem("zahelan d[onuren zlodo] …."), /by citeNotAgeben/);
+  // Two fills with the fault in different words of the gap.
+  const [end, front]: [WordSlot, WordSlot] = [{ roles: ["subject"], root: "azozo", endings: ["named"], plural: false }, { roles: ["verb"], root: "owuro", endings: ["concrete"], plural: false }];
+  assert.match(faultProblem("…b.", { fill: [[end, front], front] }), /by the fault of …b, and of …b with other words/);
+});
+
+test("a claim that a word is none fails on a text that parses, and on one refused by a rejection id or with no word at fault", () => {
+  assert.match(faultProblem("zazozon …."), /by accepted/);
+  const joins = { fill: [{ group: "joinWord", as: "joiner", only: [{ root: "orExactlyOne", endings: ["concrete"], plural: false }] }] } satisfies Partial<TriedClaim>;
+  assert.match(faultProblem("zazozon vowurol. … zalazun vezuyol.", joins), /1 of 1 tried break it: 1 by choiceJoinOpens/);
+  assert.match(faultProblem("yel y<wow> …."), /by no rejection id/);
+  // A rejection id is no name for a word that is none.
+  assert.match(faultProblem("zazozon g~+m ….", { by: "choiceJoinOpens" }), /by no rejection id/);
+});
+
+test("a claim that a word is none leaves out what a rule it lists refuses", () => {
+  // `-rl` on a channel is refused by its id, and an `l` after any other ending gives no word.
+  const fill: TriedClaim["fill"] = [{ group: "heldChannel", as: "stance" }];
+  assert.match(faultProblem("zahelan …l vowurol.", { fill }), /by pinnedEnding/);
+  assert.equal(faultProblem("zahelan …l vowurol.", { fill, leftOut: ["pinnedEnding"] }), "");
+  assert.match(faultProblem("zahelan g~+m ….", { leftOut: ["pinnedEnding"] }), /`leftOut` lists pinnedEnding, which leaves no word out/);
+});
+
+test("a claim that the dictionary lacks a word is told apart from one that the word is none", () => {
+  assert.equal(faultProblem("zovemem ….", { by: "notInDictionary" }), "");
+  assert.match(faultProblem("zovemem …."), /by a word the dictionary lacks/);
+  assert.match(faultProblem("zazozon g~+m ….", { by: "notInDictionary" }), /by g~\+m, which is no word/);
+  assert.match(faultProblem("zovemem dovomel ….", { by: "notInDictionary" }), /by a word the dictionary lacks/);
+  assert.match(faultProblem("zovemel ….", { by: "notInDictionary" }), /by accepted/);
 });
 
 test("the first of two frames leaves a word out by a rule listed for it alone", () => {
@@ -189,6 +237,17 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
   const zero: TriedClaim["fill"] = [{ roles: ["adverb"], family: ["number"], body: { markers: ["ru"], digits: { min: 0 } } }];
   assert.deepEqual(one("`-0e` and `±0eK` go there.", zero).filter((problem) => problem.startsWith("names")), []);
   assert.match(one("`+0e` goes there.", zero)[0]!, /names `\+0e`/);
+  // A number named with its role letter is held by a number in that role alone, spoken or written.
+  const framed = (quote: string, works: `${string}…${string}`): string[] => sentenceProblems([{ cite: cite(quote), works, fill: [{ group: "name", as: "subject" }] }], options);
+  for (const [form, held, other] of [["w#N", "… zol wrodol gelazem.", "… zol gelazem g#2."], ["th_N", "… vowurol th_3.", "… vowurol v_3."], ["th#N", "… throdol vowurol.", "… vrodol vowurol."]] as const) {
+    assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);
+    assert.match(framed(`\`${form}\` goes there.`, other)[0]!, new RegExp(`names \`${form}\``));
+  }
+  // `bl` and `gl` are parts of a word, as `th` is.
+  for (const [form, held] of [["bl", "… hewem bl@<Ann> vezuvel."], ["gl", "… glodozel vowurol."]] as const) {
+    assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);
+    assert.match(framed(`\`${form}\` goes there.`, "… vowurol.")[0]!, new RegExp(`names \`${form}\``));
+  }
 });
 
 test("the phrases of a sentence that speak of a group are read with their groups", () => {
@@ -258,4 +317,15 @@ test("the group of country roots holds each root of the dictionary that a flag s
   const flagged = [...tables.published.values()].filter(({ emoji, kind }) => kind === "named" && flag.test(emoji)).map(({ root }) => root);
   const unions = ["uyuwene", "uyurabeyanyunyana"];
   assert.deepEqual([...WORD_GROUPS.countryRoot.pick.roots, ...unions].sort(), flagged.sort());
+});
+
+test("a claim is sent with its texts alone, and with how its words read only where an `unanswered` slot asks", () => {
+  const options = { tables: loadDefaultTables(), roots: namedRoots(GRAMMAR_FILES) };
+  const own = { cite: { anchor: "topic.md#topic", quote: "A." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "occasion", as: "adverb" }] } as unknown as SolvedClaim;
+  const bare = textsOf(own, options).flat();
+  assert.ok(bare.length > 0);
+  for (const tried of bare) assert.deepEqual(Object.keys(tried), ["text"]);
+  const asks = textsOf({ ...own, unanswered: [{ root: "elaze", why: "no row" }] }, options).flat();
+  assert.deepEqual(asks.map(({ text }) => text), bare.map(({ text }) => text));
+  for (const { text, words } of asks) assert.equal(words?.map(({ raw }) => raw).join(" "), text);
 });

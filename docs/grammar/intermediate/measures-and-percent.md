@@ -22,9 +22,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #measure-phrases: 1 construction home, 1 rejection, 19 grammar row cites (src/grammar/)
+- #measure-phrases: 1 construction home, 1 rejection, 29 grammar row cites (src/grammar/)
 - #stock-units: 1 grammar row cite (src/grammar/)
-- #percent-and-percentage-points: 1 construction home, 4 rejections, 26 grammar row cites (src/grammar/)
+- #percent-and-percentage-points: 1 construction home, 4 rejections, 98 grammar row cites (src/grammar/)
 - #fractions: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- measures-and-percent.md
 -->
@@ -220,7 +220,7 @@ With **`yu`{data-form=form.numberWord.percentagePoints}** in the same place, the
 
 The digits before `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints} follow the [normal digit rules](digitless-exponents.md#exponents), so `ye`{data-form=form.numberWord.decimalPoint}, the decimal point, can stand among them: `g+2.5%` is spoken `gradoyezayol`. Say the digits you mean. For *100%* that is all three, `g+100%`, spoken `grabamomoyol`.
 
-Inside the number word the order is fixed: the integer digits, then `ye`{data-form=form.numberWord.decimalPoint} and the fractional digits if there are any, then `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints}, then the ending. Only a `ra`{data-form=form.numberMarker.plus} or `ru`{data-form=form.numberMarker.minus} number takes `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints}. The word has at most one `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints} group, and you leave the exponent syllables `wa`{data-form=form.numberWord.exponentUp} and `wu`{data-form=form.numberWord.exponentDown} off it. The endings still apply: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`gradozayom` *about 25%*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a named label, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a resume.
+Inside the number word the order is fixed: the integer digits, then `ye`{data-form=form.numberWord.decimalPoint} and the fractional digits if there are any, then `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints}, then the ending. At this stage, only a `ra`{data-form=form.numberMarker.plus} or `ru`{data-form=form.numberMarker.minus} number takes `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints}. The word has at most one `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints} group, and you leave the exponent syllables `wa`{data-form=form.numberWord.exponentUp} and `wu`{data-form=form.numberWord.exponentDown} off it. The endings still apply: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`gradozayom` *about 25%*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a named label, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a resume.
 
 In [preferred writing](number-markers.md#writing-preferred-shorthand), the shorthand with Arabic digits, `%` after the digits stands for spoken `yo`{data-form=form.numberWord.percent} and `%*` for spoken `yu`{data-form=form.numberWord.percentagePoints}. The sign is still the marker `ra`{data-form=form.numberMarker.plus} or `ru`{data-form=form.numberMarker.minus}, written `+` or `-`.
 

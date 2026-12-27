@@ -30,10 +30,10 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #in-clause: 1 interpreter class, 7 grammar row cites (src/grammar/)
-- #parallel-chains: 6 grammar row cites (src/grammar/)
-- #hook-w: 2 construction homes, 22 grammar row cites (src/grammar/)
-- #hook-resume: 10 construction homes, 2 rejections, 10 closed words, 1 interpreter class, 8 discourse slot cells, 60 grammar row cites (src/grammar/)
+- #in-clause: 1 interpreter class, 26 grammar row cites (src/grammar/)
+- #parallel-chains: 15 grammar row cites (src/grammar/)
+- #hook-w: 2 construction homes, 31 grammar row cites (src/grammar/)
+- #hook-resume: 10 construction homes, 2 rejections, 10 closed words, 1 interpreter class, 8 discourse slot cells, 96 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- in-clause-hooks.md
 -->
 
@@ -284,7 +284,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   reject: zazozon aer grazal vayebel.
 -->
 
-English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and leave out the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: after the verb, the hook points back to a landmark already named. A hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again.
+English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and leave out the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: after the verb, the hook points back to a landmark already named. A hook that points back with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again.
 
 `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a hook follows one rule. A hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands for a member that isn't spelled out in the hook, as `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does on [any word that refers](/knowing#ending-traits). When there's a set to pick a member from, it's one member you aren't naming, as on a join (`zar`, [*something*](/joins#unspecified-member-r-phrase)) or a restrictor (`har`, [*sometimes*](/restrictors#sometimes-anytime-some-other-time)). When there's nothing listed to pick a member from, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes what is in play, the way [resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}](/pronouns#resume-r) on a noun means the same one as before. After the verb, nothing is listed for a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} to pick from, so it resumes the landmark in play.
 
@@ -317,7 +317,7 @@ The hook may also come right before the verb or that piece, with the same meanin
 
 A sentence with no verb that has a subject, a predicate and a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after them is a claim of its own, not a [short reply](/fill-ask-jobs#short-replies): it borrows no verb from the sentence before, so it can start a conversation too. A verb after a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
 
-Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. A landmark is the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an extra-noun hook, or any other `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that [completes the word before it](/clause#extra-nouns). For the hooks on this page, every landmark is of their kind, whatever named it and whoever said it. So the vowel of the hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
+Which landmark is in play follows one rule: it's the latest landmark of the hook's kind. A landmark is the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an extra-noun hook, or any other `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that [completes the word before it](/clause#extra-nouns). For the four hooks above, every landmark is of their kind, whatever named it and whoever said it. So the vowel of the hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
 
 > `zodozel vezuvel al blohahal. zodozer veruvol ur.`
 >
@@ -365,7 +365,7 @@ With no landmark in play, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUC
 >
 > "Alazun sits there." (the place you both know)
 
-In short, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks for a landmark, whatever named it, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know.
+In short, a one-vowel hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks for a landmark, whatever named it, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know.
 
 A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} you leave the landmark out. With the four one-vowel hooks above, that makes ten: every extra-noun hook points back. A stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, such as `aer`, looks first for the latest landmark that a hook with its own vowels named. A stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} may come before the verb too, except `aer`: put that one after the verb. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
 

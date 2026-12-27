@@ -2,7 +2,7 @@
  * The split of a run of the claims (scripts/claims.ts) into parts that run beside each other, and the child entry that
  * tries one. How many parts there are follows from how many claims are left to try, so nobody keeps a list of them. The
  * parent alone works out each claim's key, passes over the kept ones, finds the words of those left and deals them into
- * the parts. It tries the first itself, and sends each other one to a fork of this file with its words. The parent puts
+ * parts that ask about as much. It tries the first itself, and sends each other one to a fork of this file with its words. The parent puts
  * the results back in the claims' order, and alone writes the passes.
  */
 import { setImmediate } from "node:timers/promises";
@@ -10,12 +10,12 @@ import { pathToFileURL } from "node:url";
 
 import { invariant } from "../../src/assert.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
-import { claimsOf, isTried, parserOutcome, type ClaimRun, type FiledClaim, type FillTry } from "../../src/grammar/claims.js";
+import { claimsOf, framesOf, isTried, parserOutcome, type ClaimRun, type FiledClaim, type TriedText } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { byParser, type Answerer, type LeftClaim, type TryClaims } from "./claims-run.ts";
 import { bySolver } from "./claims-solver.ts";
-import { dealShares, forkJob, mergeShares } from "./shares.ts";
+import { forkJob } from "./shares.ts";
 
 /**
  * From how many claims of the solver a fork pays, since it loads the tables and learns to parse of its own first. Two
@@ -26,16 +26,15 @@ export const FEWEST_TO_FORK = 12;
 
 /**
  * How each answerer's claims are split: into one part for each `perPart` claims, so that no part takes longer than the
- * build's longest other job, `docs:publish`, and at least `fewest` once a fork pays. In a build with nothing cached and
- * another checkout's tests beside it (2026-12-27), the solver's 124 claims in 3 parts took 136 to 144 s each, the parser's
- * 360 in one part 75 s, and `docs:publish` 157 s. With the solver at its most parts and 1,200 claims, with other tests
- * beside it, a part took 134 to 145 s (2026-12-27). There are never more than `most` parts, and past that each takes more
- * claims: a fork holds about 0.7 GB (its parent finds its words, so it builds no word pool), and with both at their most,
- * that build, which peaked at 14.6 GB, stays at the 16 GB that a heavy run starts with (scripts/lib/heavy-lock.mjs).
+ * build's longest other job, `docs:publish`, and at least `fewest` once a fork pays. In two builds with no pass kept and
+ * other sessions' builds beside them (2026-12-27), the parser's 3,403 claims in 2 parts took 137 to 149 s each, the
+ * solver's 1,535 in 5 parts 145 to 161 s, and `docs:publish` 166 and 167 s. There are never more than `most` parts, and
+ * past that each takes more claims: a process holds 1.1 to 1.4 GB, and with both at their most such a build held 16.8 to
+ * 17.0 GB of the 18.7 at which the memory guard stops it (scripts/lib/mem-guard.mjs).
  */
 export const SPLIT: Readonly<Record<Answerer["who"], { perPart: number; fewest: number; most: number }>> = {
   parser: { perPart: 400, fewest: 1, most: 2 },
-  solver: { perPart: 50, fewest: 2, most: 4 },
+  solver: { perPart: 50, fewest: 2, most: 5 },
 };
 
 /** Into how many parts `left` claims of an answerer go. */
@@ -46,20 +45,70 @@ export function partsFor(who: Answerer["who"], left: number): number {
 }
 
 /** A claim as a fork is given it: its place in the grammar files' claims, and the words it tries. */
-export type SentClaim = { place: number; words: FillTry[][] };
+export type SentClaim = { place: number; words: TriedText[][] };
 type Sent = { who: Answerer["who"]; part: SentClaim[] };
 /** A result for each claim of a part in order, and how long the part took, a fork's start included. */
 export type PartRun = { runs: ClaimRun[]; seconds: number };
 
-/** Tries a part's claims in a fork of this file. */
-const forkPart = (who: Answerer["who"]) => (part: SentClaim[]): Promise<PartRun> =>
-  forkJob<PartRun>(import.meta.filename, { who, part } satisfies Sent, who === "solver" ? "claims --solver" : "claims");
+/** How many claims a process has under way at once: while the last answers of one come back from Clingo, the next one's texts are read. */
+const CLAIMS_AT_ONCE = 2;
 
-/** How a run is split when not by {@link partsFor} and {@link forkPart}, and who is told how long each part took, in order. */
-export type SplitOptions = { jobs?: number | undefined; tryPart?: (part: SentClaim[]) => Promise<PartRun>; took?: (seconds: number[]) => void };
+/** A part's claims tried in order by `run`, {@link CLAIMS_AT_ONCE} under way at once, each result in its claim's place. */
+async function runEach<T>(part: readonly T[], run: (item: T) => ClaimRun | Promise<ClaimRun>): Promise<ClaimRun[]> {
+  const runs: ClaimRun[] = [];
+  const left = part.entries();
+  const worker = async (): Promise<void> => {
+    for (const [at, item] of left) {
+      runs[at] = await run(item);
+      // A turn of the event loop: a part of the parser never rests, and only here sees that a fork has failed or its parent has gone.
+      await setImmediate();
+    }
+  };
+  await Promise.all(Array.from({ length: CLAIMS_AT_ONCE }, worker));
+  return runs;
+}
 
 /**
- * Tries the claims a run has left in parts: the first here by `by`, and each other one by `tryPart`.
+ * Deals items of the given weights into `n` parts that weigh about the same, the heaviest first, each to the lightest
+ * part so far; gives each part's items by their number, in order. Dealt in turn, a part could hold the few claims that
+ * try thousands of words, and the slowest part is the time of the run.
+ */
+export function dealByWeight(weights: readonly number[], n: number): number[][] {
+  const parts = Array.from({ length: n }, () => ({ weight: 0, items: [] as number[] }));
+  for (const at of [...weights.keys()].sort((a, b) => weights[b]! - weights[a]!)) {
+    const lightest = parts.reduce((least, part) => (part.weight < least.weight ? part : least));
+    lightest.weight += weights[at]!;
+    lightest.items.push(at);
+  }
+  return parts.map(({ items }) => items.sort((a, b) => a - b));
+}
+
+/** The claims to deal as one, by their number: those of one sentence that ask the solver of the same texts, which it then reads once ({@link bySolver}). */
+function askedTogether(left: readonly LeftClaim[]): number[][] {
+  const groups = new Map<string, number[]>();
+  for (const [at, { claim }] of left.entries()) {
+    const key = "given" in claim ? JSON.stringify([claim.cite, claim.given, claim.fill]) : `${at}`;
+    const group = groups.get(key);
+    if (group) group.push(at);
+    else groups.set(key, [at]);
+  }
+  return [...groups.values()];
+}
+
+/** Tries a part's claims in another process, and calls `sent` once they have all gone out to it. */
+export type TryPart = (part: SentClaim[], sent: () => void) => Promise<PartRun>;
+
+/** Tries a part's claims in a fork of this file. */
+const forkPart = (who: Answerer["who"]): TryPart => (part, sent) =>
+  forkJob<PartRun>(import.meta.filename, { who, part } satisfies Sent, who === "solver" ? "claims --solver" : "claims", sent);
+
+/** How a run is split when not by {@link partsFor} and {@link forkPart}, and who is told how long each part took, in order. */
+export type SplitOptions = { jobs?: number | undefined; tryPart?: TryPart; took?: (seconds: number[]) => void };
+
+/**
+ * Tries the claims a run has left in parts: the first here by `by`, and each other one by `tryPart`. The first starts once
+ * the others have gone out. The parser never rests, so a fork whose claims were still going out got them only bit by bit
+ * between this process's own, a minute late (115 and 205 s, 2026-12-27).
  */
 export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { jobs, tryPart = forkPart(by.who), took }: SplitOptions = {}): TryClaims {
   const places = new Map(claims.map((filed, place) => [filed, place]));
@@ -69,24 +118,29 @@ export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { job
     return { place, words: by.words(filed.claim) };
   };
   return async (left) => {
-    const tryHere = async (part: LeftClaim[]): Promise<PartRun> => {
+    // The parent finds every claim's words, its own too, before the parts start: what a claim asks is known only then.
+    const found = left.map(sent);
+    const tryHere = async (part: number[]): Promise<PartRun> => {
       const started = performance.now();
-      const runs: ClaimRun[] = [];
-      for (const { claim } of part) {
-        // A turn of the event loop first: a fork's words are too many for one write, and the rest go out only when this process
-        // rests. The parser never waits, so without it a fork got its claims once this part was done (94 and 199 s, 2026-12-27).
-        await setImmediate();
-        runs.push(await by.run(claim));
-      }
+      const runs = await runEach(part, (at) => by.run(left[at]!.claim, found[at]!.words));
       return { runs, seconds: (performance.now() - started) / 1000 };
     };
     const parts = Math.max(1, Math.min(jobs ?? partsFor(by.who, left.length), left.length));
-    const [own, ...others] = dealShares(left, parts);
-    // The forks first, so that they start while this process tries its own part.
-    const forked = others.map((part) => tryPart(part.map(sent)));
-    const done = await Promise.all([tryHere(own!), ...forked]);
+    const together = askedTogether(left);
+    const weight = (at: number): number => found[at]!.words.flat().length * framesOf(left[at]!.claim).length;
+    const dealt = dealByWeight(together.map((group) => group.reduce((sum, at) => sum + weight(at), 0)), parts).map((part) => part.flatMap((nth) => together[nth]!).sort((a, b) => a - b));
+    const [own, ...others] = dealt;
+    const gone: Promise<void>[] = [];
+    const forked = others.map((part) => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      gone.push(promise);
+      return tryPart(part.map((at) => found[at]!), resolve);
+    });
+    const done = await Promise.all([Promise.all(gone).then(() => tryHere(own!)), ...forked]);
     took?.(done.map(({ seconds }) => seconds));
-    return mergeShares(done.map(({ runs }) => runs));
+    const runs: ClaimRun[] = [];
+    for (const [nth, part] of dealt.entries()) for (const [i, at] of part.entries()) runs[at] = done[nth]!.runs[i]!;
+    return runs;
   };
 }
 
@@ -97,14 +151,11 @@ if (process.send && import.meta.url === pathToFileURL(process.argv[1] ?? "").hre
   const tryPart = async ({ who, part }: Sent): Promise<PartRun> => {
     // The key is for the passes, which only the parent reads.
     const by = who === "solver" ? bySolver(options, "") : byParser(options, { parse: parserOutcome(tables) }, "");
-    const runs: ClaimRun[] = [];
-    for (const { place, words } of part) {
+    const runs = await runEach(part, ({ place, words }) => {
       const claim = claims[place]?.claim;
       invariant(claim && isTried(claim) && by.takes(claim), () => `claim ${place} is not one the ${who} answers`);
-      runs.push(await by.run(claim, words));
-      // A turn of the event loop, so a parent that has gone is noticed here and not at the part's end.
-      await setImmediate();
-    }
+      return by.run(claim, words);
+    });
     return { runs, seconds: performance.now() / 1000 };
   };
   // `on`, not `once`: the listener keeps this process alive until its parent has the answer.
