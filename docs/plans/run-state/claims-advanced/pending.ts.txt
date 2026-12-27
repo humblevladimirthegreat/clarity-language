@@ -1,0 +1,13 @@
+import { GRAMMAR_SOURCES } from "../../src/grammar/index.js";
+import { claimsOf } from "../../src/grammar/claims.js";
+const seen = new Map<string, string[]>();
+let n = 0;
+for (const { file, claim } of claimsOf(GRAMMAR_SOURCES) as any[]) {
+  if (!claim.pending) continue;
+  n++;
+  const text = claim.works ? `works ${claim.works}` : claim.refused ? `refused ${claim.refused} by ${claim.by}` : claim.worksIn ? `worksIn ${claim.worksIn} -> ${claim.soWorksIn}` : claim.follows ? `given ${claim.given} follows ${claim.follows}` : `given ${claim.given} NOT ${claim.notFollows} (${claim.answer})`;
+  const key = claim.cite.anchor;
+  seen.set(key, [...(seen.get(key) ?? []), `  ${text}\n    ${JSON.stringify(claim.fill).slice(0, 110)}\n    ! ${claim.pending}`]);
+}
+console.log(n, "pending");
+for (const [k, v] of seen) console.log(k + "\n" + v.join("\n"));
