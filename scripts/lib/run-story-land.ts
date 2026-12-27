@@ -22,6 +22,7 @@ import { storeFor, versionFor } from "./backlog-store-for.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
 import { runBranch, runLogFile, runRecordFile, runStateDir, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
+import { readTracked } from "./git-files.ts";
 import type { GitResult } from "./git-run.ts";
 import { reportIncidents, reportOutcome } from "./run-queue-state.ts";
 import { runOf } from "./run-queue-store.ts";
@@ -150,9 +151,9 @@ function failed(root: Checkout, id: string, deps: WatchDeps, reason: string, par
 export function removeRunState(cwd: RunCheckout, id: string, git: WatchDeps["git"]): GitResult {
   const branch = runBranch(id);
   const dir = relative(cwd, runStateDir(cwd, id));
-  const tracked = git(cwd, "ls-files", "--", dir);
+  const tracked = readTracked(cwd, git, dir);
   if (!tracked.ok) return { ok: false, out: `git ls-files of ${dir} on ${branch} failed: ${tracked.out}`, reason: tracked.reason };
-  if (!tracked.out.trim()) return { ok: true, out: `${branch} holds no run-state folder` };
+  if (!tracked.paths.length) return { ok: true, out: `${branch} holds no run-state folder` };
   const removed = git(cwd, "rm", "-r", "-q", "--", dir);
   if (!removed.ok) return { ok: false, out: `git rm of ${dir} on ${branch} refused: ${removed.out}`, reason: removed.reason };
   const commit = git(cwd, "commit", "-q", "-m", `${id}: the run's record and log removed before the merge`, "--", dir);

@@ -51,10 +51,10 @@ describe("hygiene", () => {
   it("finds a command three files take apart, naming each place, and passes one with an owner, one used whole and one that prints a file", () => {
     const place = (file: string, line: number, command: string | null, apart = true) => ({ file, line, command, text: "", apart });
     const three = (command: string, apart = true) => ["a.ts", "b.ts", "c.ts"].map((file) => place(file, 9, command, apart));
-    const places = [place("a.ts", 1, "git ls-files"), place("a.ts", 2, "git ls-files"), place("b.ts", 3, "git ls-files …"), place("c.ts", 4, "git ls-files")];
+    const places = [place("a.ts", 1, "git branch"), place("a.ts", 2, "git branch"), place("b.ts", 3, "git branch …"), place("c.ts", 4, "git branch")];
     const passed = [...three("git status --short"), ...three("git show"), ...three("git rev-parse", false), place("a.ts", 5, "git tag"), place("b.ts", 6, "git tag"), place("c.ts", 7, null)];
     assert.deepEqual(manyReaders([...places, ...passed]), [
-      { check: "many-readers", file: "a.ts", line: 1, message: "`git ls-files` is taken apart in 3 files (a.ts:2, b.ts:3, c.ts:4): give it one reader" },
+      { check: "many-readers", file: "a.ts", line: 1, message: "`git branch` is taken apart in 3 files (a.ts:2, b.ts:3, c.ts:4): give it one reader" },
     ]);
   });
 

@@ -9,6 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { readUntracked } from "./lib/git-files.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 
 import { claritishLessons, lessonPages, levelReviewPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
@@ -52,9 +53,9 @@ export function changedFiles(run: GitRun = git): string[] | undefined {
   };
   const base = out("merge-base", "HEAD", "origin/main") || "HEAD";
   const diff = out("diff", "--name-only", base);
-  const untracked = out("ls-files", "--others", "--exclude-standard");
-  if (diff === undefined || untracked === undefined) return undefined;
-  return `${diff}\n${untracked}`.split("\n").filter(Boolean);
+  const untracked = readUntracked(REPO_ROOT, run);
+  if (diff === undefined || !untracked.ok) return undefined;
+  return [...diff.split("\n").filter(Boolean), ...untracked.paths];
 }
 
 /**

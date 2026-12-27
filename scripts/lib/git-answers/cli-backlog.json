@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "c0568f7d73de2470",
+  "sceneHash": "24ce626c4939432b",
   "scenes": {
     "doctor": {
       "tree": {
@@ -2119,6 +2119,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/a"
           ],
@@ -2247,6 +2248,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/b"
           ],
@@ -2359,6 +2361,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/e1"
           ],
@@ -2401,11 +2404,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/a"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/a/state.json",
+          "out": "docs/plans/run-state/a/state.json\u0000",
           "tree": "9affc084ab47f00c"
         },
         {
@@ -2567,6 +2571,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/a"
           ],
@@ -2720,6 +2725,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/a"
           ],
@@ -3130,11 +3136,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/a"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/a/state.json",
+          "out": "docs/plans/run-state/a/state.json\u0000",
           "tree": "49ae8a617a98253a"
         },
         {
@@ -3206,6 +3213,56 @@
           "ok": true,
           "out": "21441a7a7d6d5a1726b3b3bf845d497d5ea69e7b",
           "tree": "131f950a3618f55b"
+        }
+      ]
+    },
+    "noIndex": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "docs/plans/run-state/a"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "7d7720f8c93e3cab"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/heads/run/b"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "7d7720f8c93e3cab"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--",
+            "docs/plans/run-state/b"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "7d7720f8c93e3cab"
         }
       ]
     },
@@ -3291,6 +3348,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/a"
           ],

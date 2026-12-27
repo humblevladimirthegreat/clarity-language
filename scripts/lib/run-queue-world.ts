@@ -544,8 +544,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     if (args[0] === "diff" && args.includes("--cached") && args.includes("-z")) return { ok: true, out: after(args).filter((p) => text(cwd, p) !== headText(cwd, p)).join("\0") };
     writes(cwd, args, false);
     if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
-    // Every path asked about is tracked, as a local story's files are.
-    if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
+    // Every path asked about is tracked, as a local story's files are; the fake keeps no index entry of them (`-s`).
+    if (args[0] === "ls-files") return { ok: true, out: args.includes("-s") ? "" : after(args).map((p) => `${p}\0`).join("") };
     // Main holds the store version this runner loaded.
     if (args[0] === "show" && args[1] === `HEAD:${STORE_VERSION_FILE}`) return { ok: true, out: `{ "version": ${OWN_STORE_VERSION} }\n` };
     return { ok: true, out: "" };

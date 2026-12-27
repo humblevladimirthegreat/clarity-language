@@ -23,15 +23,17 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--cached",
             "--others",
             "--exclude-standard",
+            "--",
             "src",
             "scripts",
             "docs"
           ],
           "ok": true,
-          "out": "docs/backlog/stories/new-story.md\nscripts/new.ts\ndocs/backlog/done/only-a-story.md\ndocs/backlog/x.md\ndocs/guide/backlog.md\ndocs/meta/meta-docs.md\ndocs/meta/procedures/backlog.md\nscripts/gone.ts\nscripts/lib/meta-docs-sizes.json\nscripts/lint-meta-docs.ts\n",
+          "out": "docs/backlog/stories/new-story.md\u0000scripts/new.ts\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000docs/meta/procedures/backlog.md\u0000scripts/gone.ts\u0000scripts/lib/meta-docs-sizes.json\u0000scripts/lint-meta-docs.ts\u0000",
           "tree": "8cd04bf34fc88fb8"
         },
         {
@@ -39,6 +41,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--cached",
             "--others",
             "--exclude-standard",
@@ -46,7 +49,7 @@
             "*.md"
           ],
           "ok": true,
-          "out": "docs/backlog/stories/new-story.md\ndocs/backlog/done/only-a-story.md\ndocs/backlog/x.md\ndocs/guide/backlog.md\ndocs/meta/meta-docs.md\ndocs/meta/procedures/backlog.md\n",
+          "out": "docs/backlog/stories/new-story.md\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000docs/meta/procedures/backlog.md\u0000",
           "tree": "8cd04bf34fc88fb8"
         }
       ]

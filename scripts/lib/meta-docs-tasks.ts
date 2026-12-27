@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
+import { checkoutFiles } from "./git-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { commandRefs } from "./meta-docs-commands.ts";
 import { recordFor } from "./meta-docs-shape.ts";
@@ -35,9 +36,7 @@ export function loadTaskSizeRecords(root: string): TaskSizeRecords {
  * `edits` glob must match.
  */
 export function loadCheckoutFiles(root: string, run: GitRun = gitRaw): string[] {
-  const listed = run(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard");
-  if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
-  return listed.out.split("\0").filter(Boolean);
+  return checkoutFiles(root, run);
 }
 
 /** The tagged pages among `pages`, parsed: those with a task table or a `when:` comment. */

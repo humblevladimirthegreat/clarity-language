@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "e287b4003104dbcf",
+  "sceneHash": "a8e95e28012e8577",
   "scenes": {
     "onlyItsPaths": {
       "tree": {
@@ -325,6 +325,53 @@
           "ok": true,
           "out": "382a788ec1fad0655267504287c72e488d6c1992",
           "tree": "10be6baed41df3c6"
+        }
+      ]
+    },
+    "conflict": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "ours\n",
+          "gone.md": "gone.md old\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 1\ta.md\n100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\n100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\n100644 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md",
+          "tree": "a37f8cfe059b03fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 1\ta.md\u0000100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\u0000100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\u0000",
+          "tree": "a37f8cfe059b03fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s"
+          ],
+          "ok": true,
+          "out": "100644 90a6e30167da2b08a04c698bf76501d2a37099b9 1\ta.md\n100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\n100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\n100644 507adf34ff6b7d662f95d10809aab5b8a780dedf 0\tgone.md",
+          "tree": "a37f8cfe059b03fc"
         }
       ]
     },

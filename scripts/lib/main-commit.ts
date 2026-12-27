@@ -6,6 +6,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { MainCheckout } from "./checkouts.ts";
 import { pause as sleepSync } from "./run-queue-procs.ts";
+import { conflictAmong, readIndex } from "./git-files.ts";
 import { type GitResult, type GitRun } from "./git-run.ts";
 import { writeAtomic } from "./write-atomic.ts";
 
@@ -36,15 +37,12 @@ function gitRetry(git: GitRun, root: MainCheckout, pause: (ms: number) => void, 
   }
 }
 
-/** The path's stage-0 index entry from `git ls-files -s`, null when it has none; a git failure as a string. */
+/** The path's index entry, null when it has none; as a string, git's failure, or that the path is in conflict ({@link conflictAmong}). */
 function indexEntry(git: GitRun, root: MainCheckout, path: string): Before["entry"] | string {
-  const r = git(root, "ls-files", "-s", "-z", "--", path);
-  if (!r.ok) return `git ls-files ${path} failed (${r.reason}): ${r.out}`;
-  for (const line of r.out.split("\0")) {
-    const m = /^(\d+) ([0-9a-f]+) (\d)\t(.*)$/s.exec(line);
-    if (m && m[3] === "0" && m[4] === path) return { mode: m[1]!, hash: m[2]! };
-  }
-  return null;
+  const index = readIndex(root, git, path);
+  if (!index.ok) return `git ls-files ${path} failed (${index.reason}): ${index.out}`;
+  const own = index.entries.find((e) => e.path === path);
+  return conflictAmong(index.entries, [path]) ?? (own ? { mode: own.mode, hash: own.hash } : null);
 }
 
 /** Puts each path back as it was: its file's text, or no file, and its index entry, or none. Gives the failures. */
@@ -70,7 +68,8 @@ function restore(git: GitRun, root: MainCheckout, pause: (ms: number) => void, b
  * Writes `writes` (with `writeAtomic`) and deletes `deletes` in the main checkout `root`, then stages and commits only
  * those paths with `message`, leaving every other change, staged or not, where it was. A git command that finds the
  * index busy is retried. When the staging or the commit is refused, every given path is put back as it was: its old
- * text, a new file deleted, its index entry reset. The real `git` of run-queue-procs.ts is the `git` to pass.
+ * text, a new file deleted, its index entry reset. A given path in a merge conflict refuses the commit before anything
+ * is written. The real `git` of run-queue-procs.ts is the `git` to pass.
  */
 export function commitFiles(git: GitRun, root: MainCheckout, opts: CommitFilesOptions): CommitResult {
   const pause = opts.pause ?? sleepSync;

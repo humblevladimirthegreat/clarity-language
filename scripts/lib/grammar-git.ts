@@ -6,6 +6,7 @@ import { relative, resolve } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { headingSlug, headingText } from "../../src/lint/grammar-anchors.js";
+import { untrackedFiles } from "./git-files.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
 
 const GRAMMAR = "docs/grammar/";
@@ -28,7 +29,7 @@ export function changedPages(rev: string, opts: { includeDeleted?: boolean } = {
     return r.out.split("\n");
   };
   const changed = lines("diff", "--name-only", rev, "--", GRAMMAR);
-  const untracked = lines("ls-files", "--others", "--exclude-standard", "--", GRAMMAR);
+  const untracked = untrackedFiles(REPO_ROOT, run, GRAMMAR);
   return [...new Set([...changed, ...untracked])]
     .filter(Boolean)
     .filter(isPage)

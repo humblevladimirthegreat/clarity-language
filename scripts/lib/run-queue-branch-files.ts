@@ -4,6 +4,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { conflictAmong, readIndex, readTracked } from "./git-files.ts";
 import type { GitRun } from "./git-run.ts";
 
 /** One file change, each path relative to the repo: a file written whole, one deleted, or one moved. */
@@ -18,20 +19,15 @@ function pathsOf(changes: readonly BranchChange[]): string[] {
 }
 
 /** What a path was before the changes: its bytes on disk (null when absent) and its index entry (null when unstaged and untracked). */
-type Before = { path: string; disk: Buffer | null; index: { mode: string; sha: string } | null };
+type Before = { path: string; disk: Buffer | null; index: { mode: string; hash: string } | null };
 
-/** The paths' state on disk and in the index, or git's message when the index cannot be read. */
+/** The paths' state on disk and in the index; or git's message when the index cannot be read, or which path is in conflict ({@link conflictAmong}). */
 function snapshot(git: GitRun, worktree: string, paths: readonly string[]): Before[] | string {
-  const listed = git(worktree, "ls-files", "-s", "-z", "--", ...paths);
+  const listed = readIndex(worktree, git, ...paths);
   if (!listed.ok) return listed.out.trim();
-  const index = new Map<string, { mode: string; sha: string }>();
-  for (const entry of listed.out.split("\0")) {
-    const tab = entry.indexOf("\t");
-    if (tab < 0) continue;
-    const [mode, sha] = entry.slice(0, tab).trim().split(" ");
-    if (mode === undefined || sha === undefined) continue;
-    index.set(entry.slice(tab + 1), { mode, sha });
-  }
+  const torn = conflictAmong(listed.entries, paths);
+  if (torn !== null) return torn;
+  const index = new Map(listed.entries.map(({ path, mode, hash }) => [path, { mode, hash }]));
   return paths.map((path) => {
     const file = join(worktree, path);
     return { path, disk: existsSync(file) ? readFileSync(file) : null, index: index.get(path) ?? null };
@@ -43,7 +39,7 @@ function restore(git: GitRun, worktree: string, before: readonly Before[]): stri
   const failed: string[] = [];
   for (const b of before) {
     const put = b.index
-      ? git(worktree, "update-index", "--add", "--cacheinfo", `${b.index.mode},${b.index.sha},${b.path}`)
+      ? git(worktree, "update-index", "--add", "--cacheinfo", `${b.index.mode},${b.index.hash},${b.path}`)
       : git(worktree, "update-index", "--force-remove", "--", b.path);
     if (!put.ok) failed.push(put.out.trim());
     const file = join(worktree, b.path);
@@ -56,11 +52,6 @@ function restore(git: GitRun, worktree: string, before: readonly Before[]): stri
   return failed;
 }
 
-/** Whether the index holds `path`. */
-function tracked(git: GitRun, worktree: string, path: string): boolean {
-  return git(worktree, "ls-files", "--error-unmatch", "--", path).ok;
-}
-
 /** Applies one change on disk and in the index. Null when done, or already there; else the message of the step that failed. */
 function apply(git: GitRun, worktree: string, change: BranchChange): string | null {
   if (change.kind === "write") {
@@ -71,7 +62,9 @@ function apply(git: GitRun, worktree: string, change: BranchChange): string | nu
     return add.ok ? null : add.out.trim();
   }
   if (change.kind === "delete") {
-    if (tracked(git, worktree, change.path)) {
+    const held = readTracked(worktree, git, change.path);
+    if (!held.ok) return held.out.trim();
+    if (held.paths.length) {
       const rm = git(worktree, "rm", "-q", "-f", "--", change.path);
       if (!rm.ok) return rm.out.trim();
     }
@@ -90,7 +83,9 @@ function apply(git: GitRun, worktree: string, change: BranchChange): string | nu
   // Moved before: stage both ends, in case the earlier call stopped before its commit.
   const add = git(worktree, "add", "--", change.to);
   if (!add.ok) return add.out.trim();
-  if (tracked(git, worktree, change.from)) {
+  const held = readTracked(worktree, git, change.from);
+  if (!held.ok) return held.out.trim();
+  if (held.paths.length) {
     const rm = git(worktree, "rm", "-q", "--cached", "--", change.from);
     if (!rm.ok) return rm.out.trim();
   }
@@ -100,8 +95,8 @@ function apply(git: GitRun, worktree: string, change: BranchChange): string | nu
 /**
  * Applies `changes` in the run worktree, in order, stages exactly their paths and commits those paths with `message`.
  * Null when it committed, or when there was nothing to commit: the changes were already there, so a resumed step can
- * call it again. When a step fails, the paths go back to what they were, on disk and in the index, and git's message
- * is returned.
+ * call it again. A path in a merge conflict is refused before anything changes. When a step fails, the paths go back to
+ * what they were, on disk and in the index, and git's message is returned.
  */
 export function commitChanges(git: GitRun, worktree: string, changes: readonly BranchChange[], message: string): string | null {
   const paths = pathsOf(changes);

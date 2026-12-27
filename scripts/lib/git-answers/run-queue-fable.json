@@ -461,12 +461,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "ceba63a4ac0164e5"
         },
         {
@@ -1328,12 +1328,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "ceba63a4ac0164e5"
         },
         {

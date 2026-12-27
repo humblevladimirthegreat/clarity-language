@@ -4499,11 +4499,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "88b96b4922f6afe4"
         },
         {
@@ -4523,11 +4524,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "88b96b4922f6afe4"
         },
         {
@@ -4547,11 +4549,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "88b96b4922f6afe4"
         },
         {
@@ -4584,11 +4587,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "10278b13d9e22a67"
         },
         {
@@ -4634,11 +4638,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "10278b13d9e22a67"
         },
         {
@@ -4658,11 +4663,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "10278b13d9e22a67"
         },
         {
@@ -4682,11 +4688,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "10278b13d9e22a67"
         },
         {
@@ -4706,11 +4713,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "10278b13d9e22a67"
         },
         {
@@ -4730,11 +4738,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\n",
+          "out": "stray.txt\u0000",
           "tree": "10278b13d9e22a67"
         },
         {
@@ -4754,11 +4763,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "docs/new.md\nstray.txt\ntmp/logs/x.log\n",
+          "out": "docs/new.md\u0000stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -4816,11 +4826,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -4840,11 +4851,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -4864,11 +4876,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -4888,11 +4901,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -4928,11 +4942,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -4952,11 +4967,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -4976,11 +4992,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e4d84af3af7356a0"
         },
         {
@@ -5000,11 +5017,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "src/generated/word-parser.js\nstray.txt\ntmp/logs/x.log\n",
+          "out": "src/generated/word-parser.js\u0000stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "b97eabfc9c04867b"
         },
         {
@@ -5062,11 +5080,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "b97eabfc9c04867b"
         },
         {
@@ -5086,11 +5105,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "b97eabfc9c04867b"
         },
         {
@@ -5110,11 +5130,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "b97eabfc9c04867b"
         },
         {
@@ -5134,11 +5155,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "b97eabfc9c04867b"
         },
         {
@@ -5158,11 +5180,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "b97eabfc9c04867b"
         },
         {
@@ -5186,11 +5209,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "b97eabfc9c04867b"
         },
         {
@@ -5223,11 +5247,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e65cfcb473671d8c"
         },
         {
@@ -5273,11 +5298,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e65cfcb473671d8c"
         },
         {
@@ -5310,11 +5336,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5360,11 +5387,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5384,11 +5412,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5408,11 +5437,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5432,11 +5462,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5456,11 +5487,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5480,11 +5512,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5504,11 +5537,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5528,11 +5562,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5552,11 +5587,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5576,11 +5612,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5600,11 +5637,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {
@@ -5624,11 +5662,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--others",
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "stray.txt\ntmp/logs/x.log\n",
+          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
           "tree": "e979a32caf7384b2"
         },
         {

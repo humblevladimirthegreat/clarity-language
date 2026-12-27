@@ -1814,12 +1814,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -1991,13 +1991,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/stories/alpha.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'docs/backlog/stories/alpha.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -2811,12 +2810,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -3063,13 +3062,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/stories/alpha.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'docs/backlog/stories/alpha.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "2e47110d56e8aa83"
         },
         {
@@ -3857,12 +3855,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -4071,13 +4069,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/stories/alpha.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'docs/backlog/stories/alpha.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -4827,12 +4824,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -5052,13 +5049,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/stories/alpha.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'docs/backlog/stories/alpha.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -5808,12 +5804,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -6658,12 +6654,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {
@@ -7170,12 +7166,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "9b66080fc91b6e01"
         },
         {

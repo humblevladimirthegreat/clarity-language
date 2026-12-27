@@ -12,12 +12,12 @@ describe("run-queue-branch-files: commitChanges", () => {
     assert.deepEqual(r.first, [
       "ls-files -s -z -- new/deep/n.md b.md loose.md dir/c.md done/c.md a.md moved.md",
       "add -- new/deep/n.md",
-      "ls-files --error-unmatch -- b.md",
+      "ls-files -z -- b.md",
       "rm -q -f -- b.md",
-      "ls-files --error-unmatch -- loose.md",
+      "ls-files -z -- loose.md",
       "mv -- dir/c.md done/c.md",
       "add -- moved.md",
-      "ls-files --error-unmatch -- a.md",
+      "ls-files -z -- a.md",
       "rm -q --cached -- a.md",
       "diff --cached --name-only --no-renames -z HEAD -- new/deep/n.md b.md loose.md dir/c.md done/c.md a.md moved.md",
       "commit -m all five -- a.md b.md dir/c.md done/c.md moved.md new/deep/n.md",
@@ -57,6 +57,13 @@ describe("run-queue-branch-files: commitChanges", () => {
   it("commits nothing for an empty list", () => {
     const run: GitRun = (_cwd, ...args) => assert.fail(`git ${args.join(" ")}`);
     assert.equal(commitChanges(run, "/r", [], "none"), null);
+  });
+
+  it("refuses a path in a merge conflict, naming it, with the conflict and the other paths left as they were", () => {
+    const r = replay(SCENES, "conflict").result;
+    assert.equal(r.result, "a.md is in a merge conflict: resolve it first");
+    assert.deepEqual(r.after, r.before);
+    assert.equal(r.before.index.split("\n").length, 4, "a side each of a.md, and b.md");
   });
 
   it("returns git's message when it cannot read the index, and changes nothing", () => {

@@ -27,7 +27,7 @@ const fakeGit: GitRun = (cwd, ...args) => {
     }
   };
   walk(cwd);
-  return { ok: true, out: lines.join("\0") };
+  return { ok: true, out: lines.map((line) => `${line}\0`).join("") };
 };
 
 const LINT: BuildJob = { label: "lint words", command: "tsx", args: ["scripts/lint-words.ts"], cache: { entry: "scripts/lint-words.ts" } };
