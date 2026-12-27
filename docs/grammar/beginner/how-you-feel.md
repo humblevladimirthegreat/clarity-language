@@ -25,9 +25,9 @@ Sections named by data:
 - #feeling-label: 8 grammar row cites (src/grammar/)
 - #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 14 grammar row cites (src/grammar/)
 - #urges: 12 grammar row cites (src/grammar/)
-- #urge-landmark: 1 construction home, 10 grammar row cites (src/grammar/)
+- #urge-landmark: 1 construction home, 15 grammar row cites (src/grammar/)
 - #feeling-about-a-thing: 12 grammar row cites (src/grammar/)
-- #feeling-no-object: 6 grammar row cites (src/grammar/)
+- #feeling-no-object: 7 grammar row cites (src/grammar/)
 - #predicted-feeling: 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- how-you-feel.md
 -->

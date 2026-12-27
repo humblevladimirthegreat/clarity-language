@@ -10,8 +10,8 @@ Page shape read by code:
 Sections named by data:
 - #beginner-review: 4 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 4 grammar row cites (src/grammar/)
-- #beginner-pick-one: 7 grammar row cites (src/grammar/)
-- #beginner-what-changes: 1 grammar row cite (src/grammar/)
+- #beginner-pick-one: 17 grammar row cites (src/grammar/)
+- #beginner-what-changes: 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- review.md
 -->
 

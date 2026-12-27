@@ -23,13 +23,13 @@ Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 18 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 8 grammar row cites (src/grammar/)
 - #adjectives-ɡ: 2 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 16 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #stance-th: 10 grammar row cites (src/grammar/)
-- #which-covers-which: 103 pair-table rules, 27 grammar row cites (src/grammar/)
-- #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 27 grammar row cites (src/grammar/)
-- #role-letters: 19 grammar row cites (src/grammar/)
-- #beginner-fix-it: 1 grammar row cite (src/grammar/)
+- #which-covers-which: 103 pair-table rules, 30 grammar row cites (src/grammar/)
+- #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 52 grammar row cites (src/grammar/)
+- #role-letters: 36 grammar row cites (src/grammar/)
+- #beginner-fix-it: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
 -->
 

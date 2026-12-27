@@ -23,12 +23,12 @@ Page shape read by code:
 Sections named by data:
 - #which-person-or-thing-who-that-which: 5 grammar row cites (src/grammar/)
 - #which-noun: 3 grammar row cites (src/grammar/)
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 39 grammar row cites (src/grammar/)
-- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 46 grammar row cites (src/grammar/)
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 69 grammar row cites (src/grammar/)
+- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 55 grammar row cites (src/grammar/)
 - #time-hinges: 16 grammar row cites (src/grammar/)
 - #so-that: 1 rejection, 12 grammar row cites (src/grammar/)
-- #beginner-pick-one: 1 grammar row cite (src/grammar/)
-- #beginner-fix-it: 1 grammar row cite (src/grammar/)
+- #beginner-pick-one: 3 grammar row cites (src/grammar/)
+- #beginner-fix-it: 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dependents.md
 -->
 

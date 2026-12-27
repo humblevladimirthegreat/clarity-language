@@ -24,17 +24,17 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #hooks: 2 grammar row cites (src/grammar/)
+- #hooks: 14 grammar row cites (src/grammar/)
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 12 grammar row cites (src/grammar/)
 - #including: 1 grammar row cite (src/grammar/)
 - #rather-ol: 1 construction home, 5 grammar row cites (src/grammar/)
 - #rather: 1 word test quote (word-test-lists.ts)
-- #instead-el: 1 construction home, 12 grammar row cites (src/grammar/)
+- #instead-el: 1 construction home, 16 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 29 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
-- #extra-noun: 1 rejection, 26 grammar row cites (src/grammar/)
-- #since: 1 rejection, 13 grammar row cites (src/grammar/)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 33 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
+- #extra-noun: 1 rejection, 63 grammar row cites (src/grammar/)
+- #since: 1 rejection, 21 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->

@@ -22,7 +22,7 @@ Page shape read by code:
 Sections named by data:
 - #word-endings: 3 grammar row cites (src/grammar/)
 - #concrete-l: 4 grammar row cites (src/grammar/)
-- #abstract-m: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #abstract-m: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #named-n: 6 grammar row cites (src/grammar/)
 - #named-n-beginner: 3 grammar row cites (src/grammar/)
 - #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 24 grammar row cites (src/grammar/)
