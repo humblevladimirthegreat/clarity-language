@@ -284,6 +284,14 @@ export const WARNINGS = [
       "cases in the test file as string literals, which it does respell; a fixture with no Ageben may stay.",
   },
   {
+    id: "action-rules",
+    applies: (path) => /^src\/interpret\/fixtures\/actions-[^/]*\.txt$/.test(path),
+    text:
+      "action-rules: rules work group by group, in the order in which the first part of their label (`place`, `gone`) first comes up in the file, " +
+      "and by line only within a group. So moving a rule's line past another group's rules changes nothing: to run it later, give it a first part of " +
+      "its own (`lying.rule-at-room`) and put it where it should run.",
+  },
+  {
     id: "grammar-markdown",
     applies: grammarMarkdown,
     text:

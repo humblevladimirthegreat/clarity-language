@@ -243,6 +243,17 @@ describe("procedure-at-edit", () => {
     }
   });
 
+  it("warns once an edit of an action description file in which order its rules work", () => {
+    const key = "warning:action-rules";
+    const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;
+    const wizard = "src/interpret/fixtures/actions-wizard.txt";
+    assert.ok(due(wizard).includes(key));
+    assert.ok(!due(wizard, new Set([key])).includes(key));
+    for (const path of ["src/interpret/fixtures/paid.txt", "src/interpret/actions.ts"]) assert.ok(!due(path).includes(key), path);
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "action-rules");
+    assert.match(warning.text, /moving a rule's line past another group's rules changes nothing/);
+  });
+
   it("warns a grammar page edit to check its agent summaries before the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-markdown");
     assert.match(warning.text, /`npm run -s lint:agent-summaries`/);
