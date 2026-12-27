@@ -172,6 +172,7 @@ export const WORD_GROUPS = {
   shoutedNumber: { phrases: ["`/y/` number", "`/y/` numbers"], places: ["act"], pick: { family: ["number"] } },
   count: { phrases: ["count", "counts"], places: ["adjective", "adverb", "subject", "object", "extraNoun", "hosted", "bare"], pick: { family: ["number"], body: { plain: true, markers: ["ra"], digits: { min: 1 } } } },
   ordinal: { phrases: ["ordinal", "ordinals"], places: ["adjective", "verb", "adverb", "act", "nextDescriber", "joiner", "stance", "subject", "object", "extraNoun", "hosted", "bare"], pick: { family: ["number"], body: { plain: true, markers: ["ro", "ruo"], digits: { min: 1 } } } },
+  numberLabel: { phrases: ["number label", "number labels"], places: ["subject", "object", "extraNoun", "hosted", "bare"], pick: { family: ["number"], body: { markers: ["re"], digits: { min: 1 } } }, except: [{ body: { markers: ["roe"] } }] },
   signedNumber: { phrases: ["signed number"], places: ["adjective", "adverb", "bare"], pick: { family: ["number"], body: { plain: true, sign: ["+", "-"] } } },
   errorBound: { phrases: ["error bound", "error bounds"], places: ["nextDescriber"], pick: { family: ["number"], body: { markers: ["rua"], digits: { min: 1 }, tails: [] } } },
   emptyNumber: { phrases: ["number with no digits"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "adverb", "stance", "nextDescriber", "joiner", "act"], pick: { family: ["number"], body: { digits: { min: 0, max: 0 }, tails: [], groupCount: { max: 0 } } } },
@@ -199,6 +200,7 @@ export const NO_GROUP_NOUNS = [
   "exponent digit", "digitless exponent",
   // what a number under `/x/` numbers
   "point",
+  "earlier pair", "snapshot",
   // things in an example, not words
   "thing", "building", "earlier building", "cat", "farmer", "book", "box", "drink", "loyalty mentioned",
 ] as const satisfies readonly string[];
