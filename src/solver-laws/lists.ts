@@ -1,5 +1,5 @@
 /**
- * The two lists of the laws (docs/meta/solver.md#laws): the rules of the grammar that break one, each with the page
+ * The two lists of the laws (docs/meta/truth-check.md#laws): the rules of the grammar that break one, each with the page
  * sentences that say so, and the wrong answers not yet fixed. An entry that covers nothing fails the full run.
  */
 import type { KnownBreak, LawException } from "./exceptions.js";

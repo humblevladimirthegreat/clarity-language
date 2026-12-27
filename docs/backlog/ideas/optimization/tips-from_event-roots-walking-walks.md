@@ -1,7 +1,7 @@
 # Tips from event-roots-walking-walks
 
 **Status:** IDEA, 2026-12-25 (retro of `event-roots-walking-walks.md`).
-**Related:** [the truth check](../../../meta/solver.md#truth-check), [the laws](../../../meta/solver.md#laws)
+**Related:** [the truth check](../../../meta/truth-check.md#truth-check), [the laws](../../../meta/truth-check.md#laws)
 
 One phase, no subagents: 2.5M weighted tokens, $7.05, 84 minutes. All calls below are the phase owner's. Savings are estimates.
 

@@ -1,4 +1,4 @@
-// What the truth check asks without `--full` (docs/meta/solver.md#truth-run): about 20,000 questions of 586,000, those that
+// What the truth check asks without `--full` (docs/meta/truth-check.md#truth-run): about 20,000 questions of 586,000, those that
 // showed most faults of older solvers. It says nothing of an answer: the full run asks the rest.
 import type { Case, Verdict } from "./compare.js";
 import { DOES, pairQuestions, type PairQuestion } from "./pair-check.js";

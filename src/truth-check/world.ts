@@ -1,4 +1,4 @@
-// The small worlds of the truth check (docs/meta/solver.md#truth-check): their members, what a truth says of them, and the
+// The small worlds of the truth check (docs/meta/truth-check.md#truth-check): their members, what a truth says of them, and the
 // right answer to a question, by counting. No parser, reader or solver has a part in it.
 import { assertNever, invariant } from "../assert.js";
 import { FACTS } from "./facts.js";

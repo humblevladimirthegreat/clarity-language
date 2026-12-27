@@ -433,7 +433,7 @@ function runCheck(names: string[]): boolean {
   const truths = truthRules(own);
   const truthsWrong = [...truthFindings(truths, parserOutcome(tables), readPage), ...lineFindings(own)];
   console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s)`);
-  printList("truth rules that do not hold together, and solver lines with no rule and no reason (docs/meta/solver.md#truth-rules):", truthsWrong);
+  printList("truth rules that do not hold together, and solver lines with no rule and no reason (docs/meta/truth-check.md#truth-rules):", truthsWrong);
   return findings.length === 0 && ofClaims.every(({ lines }) => lines.length === 0) && unstamped.length === 0 && truthsWrong.length === 0;
 }
 

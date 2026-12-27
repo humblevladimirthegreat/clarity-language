@@ -1,5 +1,5 @@
 /**
- * The run of the truth check (`npm run truth-check`, docs/meta/solver.md#truth-check) and the solver's answers it keeps.
+ * The run of the truth check (`npm run truth-check`, docs/meta/truth-check.md#truth-check) and the solver's answers it keeps.
  * The answers to the questions after a rule's statement are kept for that rule, under a key of the statement and what
  * the solver is built from (`solverKey`). So a changed rule runs alone, said and asked; a changed `truth` asks nothing,
  * since the counting is done again in every run; and a change to the solver runs every rule. The answers after a pair's

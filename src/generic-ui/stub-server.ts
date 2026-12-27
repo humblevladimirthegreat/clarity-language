@@ -1,5 +1,5 @@
 /**
- * A stub MCP server for the tests (docs/meta/generic-ui.md#mcp): it answers the protocol's messages in this process,
+ * A stub MCP server for the tests (docs/meta/generic-ui-adapters.md#mcp): it answers the protocol's messages in this process,
  * and tells the adapter that its resources changed after each call. It writes the protocol by hand, since only the
  * adapter imports the MCP SDK; the SDK's client checks each answer against its schemas.
  */

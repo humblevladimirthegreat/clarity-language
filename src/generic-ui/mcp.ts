@@ -1,5 +1,5 @@
 /**
- * The MCP adapter (docs/meta/generic-ui.md#mcp): the way to an application behind a Model Context Protocol server. The
+ * The MCP adapter (docs/meta/generic-ui-adapters.md#mcp): the way to an application behind a Model Context Protocol server. The
  * only code that imports the MCP SDK, and Node only: no browser entry and not the agent bundle reaches it
  * (`src/browser-entries.test.ts`).
  */

@@ -1,5 +1,5 @@
 /**
- * The laws of the solver (docs/meta/solver.md#laws): what holds of any answer, whatever the words mean. A case is two
+ * The laws of the solver (docs/meta/truth-check.md#laws): what holds of any answer, whatever the words mean. A case is two
  * statements that a law says answer alike, or, for `differ`, that some question tells apart, with the questions asked of
  * both. The solver is given as a function (`Ask`), so a test can hand a law a wrong answer.
  */

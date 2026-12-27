@@ -1,4 +1,4 @@
-// The truth check (docs/meta/solver.md#truth-check): every statement and question the truth rules give, the right answer to
+// The truth check (docs/meta/truth-check.md#truth-check): every statement and question the truth rules give, the right answer to
 // each by counting, and where the solver's answer differs. It is given the solver as a function (`Ask`, ask.ts) and
 // imports nothing of it.
 import { FIRST_SEATS, TIME_WORD, actWord, fillPattern, isAsked, kindWord, personWord, questionSeats, type FiledRule } from "./rules.js";

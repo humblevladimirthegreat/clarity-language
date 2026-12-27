@@ -1,5 +1,5 @@
 /**
- * Holds the solver's answers to the `truth` rules of the grammar rows (docs/meta/solver.md#truth-check): the statements and
+ * Holds the solver's answers to the `truth` rules of the grammar rows (docs/meta/truth-check.md#truth-check): the statements and
  * questions the rules give, over every small world. No build job runs it: a story that changes the solver or a `truth` does.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -42,7 +42,7 @@ const cli = defineCli({
     `${tmpRel("logs", ...LOG)} has the known differences and the gaps too. Asks the solver only what\n` +
     `${ANSWERS_FILE} does not hold. Exits 1 on a new difference or a mark to change.`,
   flags: {
-    full: { type: "boolean", help: "every question and every pair, and the marks of known.ts: only for work whose job is to run it (docs/meta/solver.md#truth-run)" },
+    full: { type: "boolean", help: "every question and every pair, and the marks of known.ts: only for work whose job is to run it (docs/meta/truth-check.md#truth-run)" },
     "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
     rows: { type: "string", value: "ID", gathers: true, help: "only the questions that say or ask a rule of these grammar rows, and no pairs; the marks of known.ts are not checked" },
     sentences: { type: "string", value: "FILE", path: true, help: "only the pairs whose sentence FILE lists, one a line, and no rule alone; the marks of known.ts are not checked" },
@@ -112,7 +112,7 @@ async function main(): Promise<number> {
   for (const found of paired.differences.slice(0, MAX_PRINTED)) console.error(pairText(found));
   if (paired.differences.length > MAX_PRINTED) console.error(`… and ${paired.differences.length - MAX_PRINTED} more`);
   const refused = [...paired.refused].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${n}`).join(", ");
-  if (everyday) console.log(`the everyday run: ${asked + kept + paired.asked + paired.kept} question(s), after ${pairs.sentences.length} of ${allPairs.sentences.length} pairs (docs/meta/solver.md#truth-run)`);
+  if (everyday) console.log(`the everyday run: ${asked + kept + paired.asked + paired.kept} question(s), after ${pairs.sentences.length} of ${allPairs.sentences.length} pairs (docs/meta/truth-check.md#truth-run)`);
   const sentences = (found: readonly PairFound[]) => `${found.length} (${new Set(found.map(({ said }) => said)).size} sentences)`;
   console.log(
     `pairs: ${pairs.tried} tried, ${pairs.regrouped} whose words would not keep together and ${pairs.noTruth} with no truth left out; ${pairs.sentences.length} sentences, ` +

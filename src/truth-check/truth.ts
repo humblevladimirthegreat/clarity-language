@@ -1,4 +1,4 @@
-// When a sentence is true in a small world (docs/meta/solver.md#truth-check): the type a grammar row writes as `truth`.
+// When a sentence is true in a small world (docs/meta/truth-check.md#truth-check): the type a grammar row writes as `truth`.
 // A small world has a few people, a few acts, three times and two kinds of person, and says who does which act when, who
 // is of a kind, and the named facts of facts.ts. The solver has no part in it: a rule comes from the page sentence it quotes.
 import type { Cite } from "../grammar/types.js";

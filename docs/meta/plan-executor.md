@@ -222,7 +222,7 @@ A later program has the record and what the application kept, and nothing else. 
 ## A folder of files
 <a id="files"></a>
 
-`--app files --folder DIR` runs a plan on the [filesystem server](generic-ui.md#filesystem), the first real application. The server gets that one folder and is started without its writing tools, and the policy that bans writing, sending and running holds before any rule of the person's. A path in a plan is absolute or relative to the folder.
+`--app files --folder DIR` runs a plan on the [filesystem server](generic-ui-adapters.md#filesystem), the first real application. The server gets that one folder and is started without its writing tools, and the policy that bans writing, sending and running holds before any rule of the person's. A path in a plan is absolute or relative to the folder.
 
 | The plan says | Ageben |
 |---------------|--------|

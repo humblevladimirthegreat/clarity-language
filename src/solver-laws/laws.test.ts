@@ -1,4 +1,4 @@
-/** The laws of the solver (docs/meta/solver.md#laws): a wrong answer to each fails, which statements each speaks of, the two lists, and a few cases of each law from the grammar rows (`npm run solver-laws` asks them all). */
+/** The laws of the solver (docs/meta/truth-check.md#laws): a wrong answer to each fails, which statements each speaks of, the two lists, and a few cases of each law from the grammar rows (`npm run solver-laws` asks them all). */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { before, describe, it } from "node:test";

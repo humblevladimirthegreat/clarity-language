@@ -1,5 +1,5 @@
 /**
- * The cases of the laws (laws.ts, docs/meta/solver.md#laws): from each statement, the second one its law speaks of. The
+ * The cases of the laws (laws.ts, docs/meta/truth-check.md#laws): from each statement, the second one its law speaks of. The
  * rule that picks a partner is beside the function that makes each law's cases.
  */
 import { invariant } from "../assert.js";

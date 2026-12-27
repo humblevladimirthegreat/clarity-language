@@ -1,5 +1,5 @@
 // How the solver's answers after a sentence built from two truth rules compare with the right ones
-// (docs/meta/solver.md#truth-pairs). A sentence may have two readings no page chooses between: an answer that none of them
+// (docs/meta/truth-check.md#truth-pairs). A sentence may have two readings no page chooses between: an answer that none of them
 // gives is a difference, and one that only some of them give is a question for the user.
 import { compare, worldText, type Ask, type Reply, type Verdict } from "./compare.js";
 import type { Build, PairSentence } from "./pairs.js";

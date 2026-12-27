@@ -1,4 +1,4 @@
-// What the truth check asks without `--full` (docs/meta/solver.md#truth-run): one definite question of each rule after each
+// What the truth check asks without `--full` (docs/meta/truth-check.md#truth-run): one definite question of each rule after each
 // other, and after a pair only what neither of its rules shows alone.
 import assert from "node:assert/strict";
 import { test } from "node:test";

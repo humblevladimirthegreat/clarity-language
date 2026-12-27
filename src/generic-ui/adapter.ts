@@ -1,5 +1,5 @@
 /**
- * How the generic UI host reaches an application (docs/meta/generic-ui.md#adapters): one adapter per protocol. The
+ * How the generic UI host reaches an application (docs/meta/generic-ui-adapters.md#adapters): one adapter per protocol. The
  * in-process adapter calls plain functions: it is the stub the tests use, and the home of a tool with no effect on the
  * world, which a binding gives the protocol `pure`.
  */

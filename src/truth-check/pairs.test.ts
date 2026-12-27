@@ -1,4 +1,4 @@
-// Pairs of truth rules (docs/meta/solver.md#truth-pairs): the sentences they build, the readings a page settles, what the
+// Pairs of truth rules (docs/meta/truth-check.md#truth-pairs): the sentences they build, the readings a page settles, what the
 // parser refuses, and how an answer is sorted. The solver has no part here: a stand-in answers.
 import assert from "node:assert/strict";
 import { test } from "node:test";
