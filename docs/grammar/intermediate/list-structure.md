@@ -365,7 +365,7 @@ Two conditions hold wherever you use it:
 
 So both lists are *and*-lists, closed or open. Before a choice join such as `del`, `wubam` is an error.
 
-The spot right before a join word is that join's one **`/w/` slot**. A `/w/` word there sets how the join pairs or resolves its items, and each `/w/` word has its own joins that it can go before. For `wubam`, which pairs two lists, that is an `a`{data-form=parser.JOIN_SERIES.and} join on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
+The spot right before a join word is that join's one **`/w/` slot**. A `/w/` word there sets how the join pairs or resolves its items, and each `/w/` word has its own joins that it can go before. For `wubam`, which pairs two lists, that is `zal`, `dal`, `bal`, `val`, `gal`, or one of these on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` (`doem`, `boem`, `voem`, `goem`) or a hooked join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 > `zazozon zalazun wohevem zoem gamahum.`
 >

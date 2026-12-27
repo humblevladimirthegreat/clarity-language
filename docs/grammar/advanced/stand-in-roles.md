@@ -107,7 +107,7 @@ On `/v/`, that ending makes a verb that takes the following sentence as its cont
 
 With `u`{data-form=parser.JOIN_SERIES.not}, the same sentence is a prohibition: `zazozon vurn zalazun vehohel.` is *Azozon prohibits Alazun from sitting.* `vern` takes question-like content in the same way.
 
-A stand-in comes in two forms, locked `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} when the next sentence is the whole content and open `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} when it gives only the gist or is not the only thing. These words have no such pair: each content type has one fixed form.
+A stand-in comes in two forms, locked `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} when the next sentence is the whole content and open `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} when it may be only the gist, or not the only thing. These words have no such pair: each content type has one fixed form.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Dependent content | English |
