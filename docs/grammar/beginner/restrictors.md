@@ -23,7 +23,7 @@ Page shape read by code:
 Sections named by data:
 - #restrictors: 2 grammar row cites (src/grammar/)
 - #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 15 grammar row cites (src/grammar/)
-- #always-hual: 1 construction home, 28 grammar row cites (src/grammar/)
+- #always-hual: 1 construction home, 30 grammar row cites (src/grammar/)
 - #sometimes-anytime-some-other-time: 1 construction home, 13 grammar row cites (src/grammar/)
 - #time-after-restrictor: 1 construction home, 15 grammar row cites (src/grammar/)
 - #again: 9 grammar row cites (src/grammar/)

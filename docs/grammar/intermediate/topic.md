@@ -22,7 +22,7 @@ Sections named by data:
 - #topic: 1 rejection, 7 discourse slot cells, 33 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 22 grammar row cites (src/grammar/)
 - #topic-resets: 5 grammar row cites (src/grammar/)
-- #topic-return: 13 grammar row cites (src/grammar/)
+- #topic-return: 14 grammar row cites (src/grammar/)
 - #topic-groups: 1 construction home, 5 grammar row cites (src/grammar/)
 - #topic-dependents: 1 overlay row, 1 discourse slot cell, 13 grammar row cites (src/grammar/)
 - #topic-question: 7 grammar row cites (src/grammar/)

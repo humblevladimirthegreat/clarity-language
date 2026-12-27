@@ -31,7 +31,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (7): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-number-with-no-digits: 25 grammar row cites (src/grammar/)
+- #a-number-with-no-digits: 27 grammar row cites (src/grammar/)
 - #how-many: 20 grammar row cites (src/grammar/)
 - #how-big: 19 grammar row cites (src/grammar/)
 - #exponents: 2 construction homes, 14 grammar row cites (src/grammar/)
