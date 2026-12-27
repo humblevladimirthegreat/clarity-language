@@ -214,7 +214,7 @@ const TABLE: readonly BuildJob[] = [
   // the jobs before `test` then peak at 12.1 GB with nothing cached (the higher of two builds, 2026-12-26, the solver's
   // claims in two processes), and at 14.6 GB beside another checkout's tests (2026-12-27, the claims in three parts). It
   // ends before the site build and the solver's claims do.
-  { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "4"), after: "lint ageben", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
+  { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "3"), after: "lint ageben", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
   // JSON Node has just written, so it reads only its script and the genanki pin besides.

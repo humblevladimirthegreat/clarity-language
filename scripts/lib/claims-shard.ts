@@ -35,7 +35,7 @@ export const FEWEST_TO_FORK = 12;
  */
 export const SPLIT: Readonly<Record<Answerer["who"], { perPart: number; fewest: number; most: number }>> = {
   parser: { perPart: 400, fewest: 1, most: 2 },
-  solver: { perPart: 50, fewest: 2, most: 4 },
+  solver: { perPart: 50, fewest: 2, most: 5 },
 };
 
 /** Into how many parts `left` claims of an answerer go. */
