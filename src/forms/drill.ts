@@ -381,8 +381,8 @@ export function verdictOf(r: SetResult): "row-driven" | "differs" | "no-trade" |
 
 /**
  * The report's one line for a set: its verdict (`row-driven`, or how many of the texts that use it differ, with the
- * first three by the engine that differs and their source), the members held back with the row that says why, the
- * compound stems the trade makes split two ways, and what its members are made of.
+ * first three by the engine that differs and their source), the compound stems the trade makes split two ways, the
+ * members held back with the row that says why, and what its members are made of.
  */
 export function resultLine(r: SetResult): string {
   const verdict = verdictOf(r);
@@ -390,7 +390,7 @@ export function resultLine(r: SetResult): string {
   const head = verdict === "differs" ? `${r.differ} of ${r.texts} differ (${first})` : verdict === "row-driven" ? `row-driven (${r.texts} texts)` : verdict;
   const held = r.held.length ? `; held back ${r.held.map((h) => h.member).join(", ")} (${[...new Set(r.held.map((h) => h.row))].join(", ")})` : "";
   const splits = r.splits.length ? `; ${splitsText(r.splits)}` : "";
-  return `${r.set}: ${head}${held}${splits}; made of ${madeOfText(r.madeOf)}`;
+  return `${r.set}: ${head}${splits}${held}; made of ${madeOfText(r.madeOf)}`;
 }
 
 /**

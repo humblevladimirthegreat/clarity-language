@@ -352,10 +352,11 @@ describe("forms drill", () => {
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
-  it("moves a dictionary compound's stem with its join under an ending trade, in the text and in the tables", async () => {
+  it("moves a dictionary compound's stem with its join under an ending trade, in the text and in the tables, and names the stems that then split two ways", async () => {
     const ctx = contextOf([{ kind: "doc", text: "zazozon vanalayebel.", page: "p.md", line: 1 }]);
     const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx, true);
     assert.deepEqual([result.texts, result.first], [1, []]);
+    assert.match(resultLine(result), /: row-driven \(1 texts\); 2 stems split two ways \(ahuloraho as ahunoraho, urolonona as urononona\); held back/);
   });
 
   it("drills the number markers: a label spelled as the start of another marker, a numeric prefix, and the glossers' spoken numbers", async () => {
