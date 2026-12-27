@@ -10,6 +10,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { methodsFor } from "./methods.js";
 import type { Wanted } from "./relevance.js";
 import { search, stepText, type SearchAsking, type Searched, type Unmet } from "./search.js";
+import { searchForked, type Found, type Part, type Tells } from "./unknowns.js";
 import { clausesOf, emptyCopy, revise, rulesOf, type Fact } from "./trial-copy.js";
 
 export const tables = loadDefaultTables();
@@ -28,6 +29,8 @@ export const OPEN = "z-tag.O | g-openness";
 export const ASLEEP = "z-tag.A | g-sleep";
 export const BIG = "z-tag.O | g-big";
 export const PERSON = "z-tag.E | g-person";
+export const KNOWS = "z-tag.E | d-tag.O | v-knowledge";
+export const RED = "z-tag.O | g-red";
 
 /** Tools, methods and rules from `label: gloss` lines. */
 export function told(lines: readonly string[], kinds?: Parameters<typeof rulesOf>[2]): Pick<SearchAsking, "tools" | "rules" | "methods"> {
@@ -52,11 +55,31 @@ export const opener = (name: string): string[] => [`${name}.call: th-NOTIONAL-re
 
 export const wanted = (gloss: string, of: readonly Value[], so = true): Wanted => ({ says: clausesOf(readText(spelled(gloss), tables)[0]!)![0]!.says, of, so });
 export const fact = (gloss: string, ...of: Value[]): Fact => ({ ...wanted(gloss, of), so: "yes" });
+/** Something that may be so or not. */
+export const open = (gloss: string, ...of: Value[]): Fact => ({ ...wanted(gloss, of), so: "unknown" });
 
 export const find = (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], more: Partial<SearchAsking> & { closed?: boolean; kinds?: Parameters<typeof rulesOf>[2] } = {}): Promise<Searched> => {
   const { closed = true, kinds, ...rest } = more;
   const at = told(lines, kinds);
   return search({ ...at, copy: revise(emptyCopy(closed), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, ...rest });
+};
+/** {@link find}, with what to do about what isn't known. `tries`: the tools whose refusal does no harm; `tells`: when a query can tell each of these, by its gloss. */
+export const findForked = (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], { tries = [], tells = {}, limit }: { tries?: readonly string[]; tells?: Readonly<Record<string, ReturnType<Tells>>>; limit?: number } = {}): Promise<Found> => {
+  const at = told(lines);
+  const tools = at.tools.map((t) => (tries.includes(t.name) ? { ...t, binding: { ...t.binding, try: true as const } } : t));
+  const by = new Map(Object.entries(tells).map(([gloss, when]) => [wanted(gloss, []).says.key, when]));
+  return searchForked({ ...at, tools, copy: revise(emptyCopy(true), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, tells: ({ says }) => by.get(says.key), ...(limit === undefined ? {} : { limit }) });
+};
+const NAMED = Object.entries({ HOLDS, OPEN, BIG, PERSON, KNOWS, RED });
+const idOf = (v: Value): string => (v.type === "handle" ? v.id : String(v.value));
+/** A condition as one line: `big bell`, or `not big bell`. */
+export const wantedText = ({ says, of, so }: Wanted): string => `${so ? "" : "not "}${NAMED.find(([, gloss]) => wanted(gloss, []).says.key === says.key)?.[0].toLowerCase() ?? says.key} ${of.map(idOf).join(" ")}`;
+/** Each part of a plan as one line. */
+export const partText = (part: Part): string => {
+  if (part.kind === "asks") return `who? ${wantedText({ ...part.asks, of: part.asks.of.map((v, i) => (i === part.at ? part.answer : v)) })} of ${part.could.map(idOf).join(", ")}`;
+  const { tried, steps } = part;
+  const all = [...(tried ? [`try ${tried.steps.map(stepText).join(", ")} or else ${tried.backup.map(stepText).join(", ")}`] : []), ...steps.map(stepText)].join(", ");
+  return part.if.length ? `${part.if.map(wantedText).join(" and ")}: ${all}` : all;
 };
 export const plansOf = (found: Searched): string[] => {
   assert.equal(found.kind, "plans");

@@ -115,7 +115,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 | The answer (`kind`) | Means |
 |---------------------|-------|
 | `plans` | every way that [the choice](#which-way) leaves, each once whatever its order; one with no steps where the goal is so already |
-| `untold` | there would be a way if the needs it names were known to hold |
+| `untold` | there would be a way if the needs it names were known to hold. `ways` has the shortest of those, which [what isn't known](#unknown) starts from |
 | `banned` | there would be a way without the bans it names |
 | `none` | no way of any length, or with `within` none of so many calls or fewer; `unmet` names the needs in the way, and with `within`, what the last steps to the goal lack in the state nearest to it |
 
@@ -152,6 +152,30 @@ A [method](ageben-plan.md#methods) is one more thing that brings a result about.
 **A method that can't be used** is in `leftOut`, with the reason: the step that no tool does, the step that somebody else does, a step under a condition, or the need that ends a step.
 
 **Which way.** A method is compared with a single call, and with another method, by [the same rule](#which-way). What it takes is the kinds of its things and what its steps need, less what its own steps before them bring about. So a method for boxes comes before one for things, though it has more steps. A tool that does in one call what a method does in three wins, unless the method is the more specific.
+
+## What isn't known
+<a id="unknown"></a>
+
+`searchForked` (`src/plan/unknowns.ts`) runs the search, and where every way it finds rests on something that can't be told, looks for a plan that deals with that. It takes the first of these that can be:
+
+| The plan | Where |
+|----------|-------|
+| works either way (`anyway`) | the same steps reach the goal whether it is so or not |
+| finds out first (`looks`) | a query can tell. Each way then stands under its condition: *carry the bell if it isn't big* |
+| tries (`tries`) | nothing can tell, the step's binding says that [a refusal does no harm](generic-ui.md#manifests), and there is a way that works where it is refused. That way is its backup |
+| asks (`asks`) | only the person can say, and the plan works with every thing that the answer may name: *who knows of the bell?*, then the step that uses the answer |
+
+Where none can be, the answer stays `untold` and names what isn't known. It is never *no plan*, which says that no way there is would do.
+
+- **A plan that reaches the goal either way comes before one that may not.** A look may show that there is no way. Then no step that rests on it is taken, and `full` is false.
+- **Every plan is played in every world** that its unknown facts leave open (`endsOf`), by the rules of [looking ahead](#looking-ahead). In each one, every step's needs are known to hold at its turn, unless the step is on trial. A condition is known at its turn, and only one of two opposite ways is taken. A world that the rules deny is left out.
+- **A doubt that a rule spread stays one.** *Somebody holds the bell* can't be told while the guard may hold it, and still can't once it is known that the guard doesn't. A plan that needs nobody to hold it is then not found.
+- **A query that was asked and could not tell** is asked `later`, after at least one step. It may tell more from another room.
+- **What a tool does may turn on something unknown too.** Then no way is known to reach the goal at all, and the same is tried with each case of a result or a rule that can't be told.
+- **A plan holds only what one sentence each can say** (`isSayable`). Several conditions go with one step, so each step of such a way asks them again. A backup under a condition is one step.
+- **The search is kept small:** a plan turns on at most two unknown facts, one inside the other, at each point three ways and five facts are gone into, and in no world does the plan take more than two calls more than the shortest way that rests on what isn't known. A plan that deals with what isn't known is looked for before a sure one that is longer than that, since trying every way of eight calls takes minutes in a world of many things. So `untold` doesn't say that no longer plan would do.
+
+A fact that only may be so and one that was only heard are both unknown, [in the first copy](#first-copy).
 
 ## The order of the steps
 <a id="order"></a>
