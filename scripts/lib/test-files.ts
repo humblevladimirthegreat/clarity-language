@@ -5,6 +5,12 @@ import { basename, relative, resolve, sep } from "node:path";
 // Recursive, so a test file in a new subfolder runs; test-files.test.ts fails on a test file in a root none names.
 export const TEST_PATTERNS = ["src/**/*.test.ts", "scripts/**/*.test.ts", "docs/grammar/.vitepress/**/*.test.ts"];
 
+// What a session's environment holds that a test must not see, in a run of the tests and in the recorder's alike.
+// A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.
+// So is a reloaded runner's RUN_QUEUE_RELOADED, which its phases inherit: with it, `isRunning` reads a lock held
+// by the test's parent as a reload's launcher, not as a live runner.
+export const DROPPED_ENV = { CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined };
+
 // The files `npm test -- ARG…` runs: a named file passes through as given; a named directory
 // becomes the test files under it that match TEST_PATTERNS, sorted, as paths from `root`.
 // A named directory with no test files under it throws an error naming it, and paths not on disk one that lists each

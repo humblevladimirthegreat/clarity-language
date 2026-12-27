@@ -155,20 +155,21 @@ export function importChain(graph: ReadonlyMap<string, readonly string[]>, from:
   return undefined;
 }
 
+/** Whether a repo path names a file under `root` on disk. */
+export function fileUnder(root: string): (path: string) => boolean {
+  return (path) => {
+    try {
+      return statSync(join(root, path), { throwIfNoEntry: false })?.isFile() === true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOTDIR") throw error;
+      return false; // fallback: optional data: a path under a file (`x.json/index.ts`) names nothing
+    }
+  };
+}
+
 /** The import graph of `files` (repo paths of test files under `root`), read from disk. */
 export function readImportGraph(files: readonly string[], root: string): Map<string, string[]> {
-  return importGraph(
-    files,
-    (path) => readFileSync(join(root, path), "utf8"),
-    (path) => {
-      try {
-        return statSync(join(root, path), { throwIfNoEntry: false })?.isFile() === true;
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOTDIR") throw error;
-        return false; // fallback: optional data: a path under a file (`x.json/index.ts`) names nothing
-      }
-    },
-  );
+  return importGraph(files, (path) => readFileSync(join(root, path), "utf8"), fileUnder(root));
 }
 
 /** Those of `files` whose imports reach the sentence parser, from a {@link scanGraph} that holds them. */

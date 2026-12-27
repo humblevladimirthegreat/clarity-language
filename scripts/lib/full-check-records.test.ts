@@ -30,11 +30,14 @@ function checkout(was: DocReads, now: DocReads, out = "test-doc-reads: recorded 
   return { tree: { root, npm }, asked };
 }
 
+/** The check over the fixture, whose one file a name can stand for is a data file. */
+const read = (tree: Tree, cases?: Parameters<typeof readRecords>[1]) => readRecords(tree, cases, () => ["data/new.csv"]);
+
 describe("full-check read-records", () => {
   it("fails on a file a test reads and its record lacks, passes one only the record names or every key holds, and puts the record back", async () => {
     const was = { ...entry("a.test.ts", "docs/", "gone.md"), ...entry("b.test.ts", "x.md") };
     const { tree } = checkout(was, { ...entry("a.test.ts", "docs/meta/new.md"), ...entry("b.test.ts", "x.md", "data/y.csv", "package.json") });
-    assert.deepEqual(await readRecords(tree), {
+    assert.deepEqual(await read(tree), {
       failures: [
         {
           case: "b.test.ts reads data/y.csv",
@@ -47,20 +50,29 @@ describe("full-check read-records", () => {
     assert.equal(readFileSync(join(root, TESTS), "utf8"), JSON.stringify(was));
   });
 
+  it("passes a file the record's modules have come to import or to name, and leaves out a test whose script imports a computed path", async () => {
+    write("hook.mjs", 'import "./new.mjs";');
+    write("new.mjs", 'read("new.csv");');
+    write("launch.mjs", "await import(name);");
+    const was = { ...entry("a.test.ts", "hook.mjs"), "b.test.ts": { ...entry("b.test.ts", "./")["b.test.ts"]!, scripts: ["launch.mjs"] } };
+    const { tree } = checkout(was, { ...entry("a.test.ts", "hook.mjs", "new.mjs", "data/new.csv"), ...entry("b.test.ts", "x.md") });
+    assert.deepEqual(await read(tree), { failures: [], note: "1 test(s) with no key, which always run, not compared" });
+  });
+
   it("leaves out a test whose record is older than its source, which no cache skips, and fails on one that failed while recorded", async () => {
     const was = { ...entry("a.test.ts"), "b.test.ts": { hash: "old", reads: [], tracked: true as const } };
     const { tree, asked } = checkout(was, { ...entry("a.test.ts"), ...entry("b.test.ts", "x.md") }, "test-doc-reads: recorded 2 test file(s)\n  failed while recording (entry kept): a.test.ts\n  failed while recording (entry kept): b.test.ts\n");
     const named = { by: "test", values: ["a.test.ts"] };
     const failure = { case: "a.test.ts failed while recorded", text: "a.test.ts failed while it was recorded, so what it reads is not known", named };
-    assert.deepEqual(await readRecords(tree), { failures: [failure], note: "1 test(s) with no current record, which always run, not compared" });
-    assert.deepEqual(await readRecords(tree, [failure, { case: "c", text: "", named: { by: "test", values: ["c.test.ts"] } }]), { failures: [failure], note: undefined });
+    assert.deepEqual(await read(tree), { failures: [failure], note: "1 test(s) with no key, which always run, not compared" });
+    assert.deepEqual(await read(tree, [failure, { case: "c", text: "", named: { by: "test", values: ["c.test.ts"] } }]), { failures: [failure], note: undefined });
     assert.deepEqual(asked, ["test-doc-reads -- --write --jobs 4", "test-doc-reads -- --write --jobs 4 a.test.ts"]);
   });
 
   it("does not count a recorder that stopped short, and still puts the record back", async () => {
     const was = entry("a.test.ts");
     const { tree } = checkout(was, {}, "Error: out of memory\n");
-    await assert.rejects(readRecords(tree), NotRun);
+    await assert.rejects(read(tree), NotRun);
     assert.equal(readFileSync(join(root, TESTS), "utf8"), JSON.stringify(was));
   });
 });

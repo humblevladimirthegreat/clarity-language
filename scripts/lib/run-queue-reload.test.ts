@@ -15,6 +15,9 @@ import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/run-queue-reload.ts";
 import { OWN_STORE_VERSION, STORE_VERSION_FILE, changedSinceLaunch, reloadCheck, reloadDecision, runnerCode, skipLine, staleLine, storeRaised, storeVersionOf } from "./run-queue-reload.ts";
 
+// The runner's code, by its imports.
+// reads: docs/grammar/.vitepress/lib/ scripts/ src/
+
 describe("run-queue reload", () => {
   it("lists the runner's code as the closure of its relative imports", () => {
     const code = runnerCode(REPO_ROOT);

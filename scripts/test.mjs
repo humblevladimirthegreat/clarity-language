@@ -35,7 +35,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock, holdTestSlot } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
-import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
+import { DROPPED_ENV, TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
 import { crashFilesLine, namesReporter, shardLine } from "./lib/test-shard-line.ts";
 import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
@@ -295,11 +295,8 @@ function runShard(index) {
     const child = spawn(tsx, shardArgs, {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
-      // A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.
-      // So is a reloaded runner's RUN_QUEUE_RELOADED, which its phases inherit: with it, `isRunning` reads a lock held
-      // by the test's parent as a reload's launcher, not as a live runner.
       // TEST_SLOT_HELD: a test's own `npm test -- FILE` or scoped check runs under this run's slot, a test or a heavy one.
-      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, TEST_SLOT_HELD: "1", FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index), ...(reading.length ? { TEST_MEMORY_LOG: memoryLog(index) } : {}) },
+      env: { ...process.env, ...DROPPED_ENV, TEST_SLOT_HELD: "1", FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index), ...(reading.length ? { TEST_MEMORY_LOG: memoryLog(index) } : {}) },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));

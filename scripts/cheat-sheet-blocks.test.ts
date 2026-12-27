@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+// The pages the rows and data/closed-words.csv cite.
+// reads: docs/grammar/
+
 /** One source's table, as `--print SOURCE` writes it. */
 function print(source: string, ...params: string[]): string {
   const run = spawnSync(process.execPath, ["--import", "tsx", join(repo, "scripts/cheat-sheet-blocks.ts"), "--print", source, ...params], { cwd: repo, encoding: "utf8" });

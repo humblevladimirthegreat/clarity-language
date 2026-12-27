@@ -1,8 +1,9 @@
 /**
  * The `read-records` check of `npm run full-check` (docs/meta/full-check.md): makes the record of what each test reads
- * again (`test-doc-reads`) and compares it with the one in git. The result cache skips a test by the files its record
- * leads to (docs/meta/test-caches.md#result-cache), so a file it reads and its record lacks is a change it would miss. A
- * file only the old record names costs a run too many, and is no failure, nor is a file every key holds. A build job
+ * again (`test-doc-reads`) and compares it with what the test's key holds by the one in git: the files its record names,
+ * the import closure of each module among them, and the files that code has come to name since (docs/meta/test-caches.md#result-cache). A file a test reads and its
+ * key lacks is a change the result cache would miss. A file only the old record names costs a run too many, and is no
+ * failure, nor is a file every key holds. A test with no key always runs, so it is left out. A build job
  * has no record in git to compare: each run of it records itself.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,16 +12,36 @@ import { join } from "node:path";
 import { type DocReads, recorded, readsCover, sourceHash } from "./doc-reads.ts";
 import { allNamed, valuesBy } from "./full-check-output.ts";
 import { endedText, type Failure, type Found, NotRun, type Tree } from "./full-check-run.ts";
-import { SHARED_INPUTS } from "./test-cache.ts";
+import { type ModuleScan, namedSince, readTree, scanModule, SHARED_INPUTS, testCovers } from "./test-cache.ts";
+import { fileUnder } from "./test-imports.ts";
 import { stripAnsi } from "./verify.ts";
 
 const TEST_READS = "scripts/lib/test-doc-reads.json";
 
-/** One failure per test and file: what the test read when it was recorded again and its record in git does not cover. */
-export function testGaps(was: DocReads, now: DocReads, tests: readonly string[]): Failure[] {
+/** Each test's files that its key holds beside its record's reads, in the checkout at `root`, whose files are `paths`; a test the scan is blind to, which has no key, is left out. */
+function followed(root: string, paths: readonly string[], was: DocReads, tests: readonly string[]): Map<string, ReadonlySet<string>> {
+  const scans = new Map<string, ModuleScan>();
+  const scan = (path: string): ModuleScan => {
+    let found = scans.get(path);
+    if (!found) scans.set(path, (found = scanModule(readFileSync(join(root, path), "utf8"))));
+    return found;
+  };
+  const covers = testCovers(new Map(tests.map((test) => [test, was[test]!])), { paths, scan, exists: fileUnder(root) });
+  return new Map([...covers].filter(([, cover]) => cover.blind === undefined).map(([test, cover]) => [test, new Set([...cover.files, ...namedSince(cover, was[test]!)])]));
+}
+
+/** Every tracked and untracked file of the checkout at `root`. */
+function filesOf(root: string): string[] {
+  const read = readTree(root);
+  if ("error" in read) throw new NotRun(read.error);
+  return [...read.tree.keys()];
+}
+
+/** One failure per test and file: what the test read when it was recorded again and its key by the record in git does not hold. */
+function testGaps(was: DocReads, now: DocReads, held: ReadonlyMap<string, ReadonlySet<string>>): Failure[] {
   const shared = new Set<string>(SHARED_INPUTS);
-  return tests.flatMap((test) =>
-    now[test]!.reads.filter((path) => !shared.has(path) && !readsCover(was[test]!.reads, path)).map((path) => gap(test, path)),
+  return [...held].flatMap(([test, own]) =>
+    [...now[test]!.reads, ...(now[test]!.scripts ?? [])].filter((path) => !shared.has(path) && !own.has(path) && !readsCover(was[test]!.reads, path)).map((path) => gap(test, path)),
   );
 }
 
@@ -40,21 +61,22 @@ async function record(tree: Tree, names: readonly string[]): Promise<string[]> {
 
 const failedRecording = (test: string): Failure => ({ case: `${test} failed while recorded`, text: `${test} failed while it was recorded, so what it reads is not known`, named: { by: "test", values: [test] } });
 
-export async function readRecords(tree: Tree, cases?: readonly Failure[]): Promise<Found> {
+export async function readRecords(tree: Tree, cases?: readonly Failure[], list = filesOf): Promise<Found> {
   const file = join(tree.root, TEST_READS);
   const text = readFileSync(file, "utf8");
   const was = JSON.parse(text) as DocReads;
   const some = allNamed(cases) ? valuesBy(cases, "test") : undefined;
-  // Only a current record lets the cache skip: a test without one always runs.
+  // Only a current record and a scan that sees every import let the cache skip: a test without them always runs.
   const tests = Object.keys(was).filter((test) => (!some || some.includes(test)) && existsSync(join(tree.root, test)));
-  const current = tests.filter((test) => recorded(was, test, sourceHash(readFileSync(join(tree.root, test), "utf8"))));
-  const stale = tests.length - current.length;
-  const note = stale && !some ? `${stale} test(s) with no current record, which always run, not compared` : undefined;
+  const held = followed(tree.root, list(tree.root), was, tests.filter((test) => recorded(was, test, sourceHash(readFileSync(join(tree.root, test), "utf8")))));
+  const current = [...held.keys()];
+  const left = tests.length - current.length;
+  const note = left && !some ? `${left} test(s) with no key, which always run, not compared` : undefined;
   if (!current.length) return { failures: [], note };
   try {
     const failed = (await record(tree, some ? current : [])).filter((test) => current.includes(test));
     const now = JSON.parse(readFileSync(file, "utf8")) as DocReads;
-    return { failures: [...failed.map(failedRecording), ...testGaps(was, now, current)], note };
+    return { failures: [...failed.map(failedRecording), ...testGaps(was, now, held)], note };
   } finally {
     writeFileSync(file, text);
   }

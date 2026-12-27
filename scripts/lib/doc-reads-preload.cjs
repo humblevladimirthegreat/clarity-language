@@ -4,6 +4,8 @@
 // of the root logs `./`. Loaded with `--require` through NODE_OPTIONS, so the scripts a test spawns
 // are logged too, the modules tsx loads for them included. The recorder keeps the tracked and
 // untracked files among them (scripts/test-doc-reads.ts), and a build job every line.
+// With DOC_READS_SCRIPTS set, the script each process and worker runs is logged there too: a script
+// under a folder the test also lists would be lost among the folder's files.
 const fs = require("node:fs");
 const path = require("node:path");
 const { syncBuiltinESMExports } = require("node:module");
@@ -54,6 +56,16 @@ if (out && root && !globalThis.__docReadsPatched) {
       return original.call(this, target, ...rest);
     };
   };
+  const scripts = process.env.DOC_READS_SCRIPTS;
+  if (scripts) {
+    const noteScript = () => {
+      const r = process.argv[1] ? rel(process.argv[1]) : null;
+      if (r) append(scripts, `${r}\n`);
+    };
+    // A worker gets its script's path in argv only after its preloads have run.
+    if (require("node:worker_threads").isMainThread) noteScript();
+    else queueMicrotask(noteScript);
+  }
   // A file read, or a stat a cache may key on.
   for (const name of ["readFileSync", "readFile", "openSync", "open", "createReadStream", "statSync", "lstatSync", "existsSync", "accessSync"]) wrap(fs, name, false);
   for (const name of ["readdirSync", "readdir", "opendirSync", "opendir"]) wrap(fs, name, true);

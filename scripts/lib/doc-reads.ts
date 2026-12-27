@@ -7,6 +7,11 @@
  * recorded and the paths it read, repo-relative: every tracked or untracked file of the checkout
  * (`tracked: true`; an older entry has only the docs), less the modules its own imports reach. A path
  * ending in `/` is a directory the test listed, and stands for every file under it; `./` is the root.
+ * `scripts` names each script a process of the test ran that `reads` holds only through its directory.
+ * `unread` marks the files its code named and it did not read ({@link pathMark} of each), so that a name the code gains
+ * later is seen.
+ * A test whose reads follow from data (the pages a table names) states them on a `// reads:` line of its
+ * own ({@link statedReads}), and its record holds them whatever the recorded run read.
  * A test with no entry, or whose source has changed since, counts as reading every doc: it runs for
  * any doc change until it is recorded again. For a changed file that is not a doc, a test runs when its
  * entry, current or not, covers the file: a stale entry's reads are still the best guess, and running
@@ -15,7 +20,12 @@
 import { createHash } from "node:crypto";
 
 /** Each test file's record: `tracked` when its reads cover every file of the checkout, not the docs alone. */
-export type DocReads = Record<string, { hash: string; reads: string[]; tracked?: true }>;
+export type DocReads = Record<string, { hash: string; reads: string[]; scripts?: string[]; unread?: string; tracked?: true }>;
+
+/** The mark a record's `unread` holds for a path: the start of its hash, since a test's code names a score of files. */
+export function pathMark(path: string): string {
+  return createHash("sha1").update(path).digest("hex").slice(0, 8);
+}
 
 /** The hash the map stores for a test file's source. */
 export function sourceHash(text: string): string {
@@ -37,6 +47,11 @@ export function normalizeReads(lines: readonly string[]): string[] {
   const dirs = all.filter((p) => p.endsWith("/"));
   if (dirs.includes("./")) return ["./"];
   return all.filter((p) => !dirs.some((dir) => dir !== p && p.startsWith(dir))).sort();
+}
+
+/** The paths a test file states it reads, on lines of its own: `// reads: docs/grammar/ data/x.csv`. */
+export function statedReads(source: string): string[] {
+  return [...source.matchAll(/^\/\/ reads: (.+)$/gm)].flatMap((line) => line[1]!.trim().split(/\s+/));
 }
 
 /** Whether a recorded read list covers the path: the file itself, or a listed directory above it. */

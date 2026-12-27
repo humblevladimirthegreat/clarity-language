@@ -5,8 +5,9 @@
  * Each test file runs alone, in a process of its own, under scripts/lib/doc-reads-preload.cjs, which logs the files of
  * the checkout it reads, in the test's own process and in the scripts it spawns. Of those, the record keeps the tracked
  * and untracked files and the directories that hold any, less the modules the test's own imports reach, which the
- * cache's key hashes already. The result goes to scripts/lib/test-doc-reads.json (scripts/lib/doc-reads.ts). A read
- * made through `git` is not seen. A test that fails is still recorded, and named.
+ * cache's key hashes already, with the scripts it starts and the paths its `// reads:` lines state. The result goes to
+ * scripts/lib/test-doc-reads.json (scripts/lib/doc-reads.ts). A read made through `git` is not seen. A test that fails
+ * is still recorded, and named.
  */
 import { spawn } from "node:child_process";
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -15,28 +16,28 @@ import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { normalizeReads, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { normalizeReads, pathMark, recorded, sourceHash, statedReads, type DocReads } from "./lib/doc-reads.ts";
 import { git } from "./lib/git-run.ts";
-import { readTree } from "./lib/test-cache.ts";
-import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { readImportGraph } from "./lib/test-imports.ts";
+import { readTree, scanModule, testCovers, type ModuleScan } from "./lib/test-cache.ts";
+import { DROPPED_ENV, TEST_PATTERNS } from "./lib/test-files.ts";
+import { fileUnder, readImportGraph } from "./lib/test-imports.ts";
 
 export const DOC_READS_FILE = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const PRELOAD = join(REPO_ROOT, "scripts", "lib", "doc-reads-preload.cjs");
 
-function recordOne(test: string, dir: string): Promise<{ test: string; reads: string[]; ok: boolean }> {
+/** Runs one test file alone: each path it read and each script a process of it ran, as logged, and whether it passed. */
+function recordOne(test: string, dir: string): Promise<{ reads: string[]; scripts: string[]; ok: boolean }> {
   const out = join(dir, `${test.replaceAll("/", "__")}.txt`);
-  rmSync(out, { force: true });
+  const ran = join(dir, `${test.replaceAll("/", "__")}.scripts.txt`);
+  for (const file of [out, ran]) rmSync(file, { force: true });
+  const lines = (file: string): string[] => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : []);
   return new Promise((resolve) => {
     const child = spawn(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", test], {
       cwd: REPO_ROOT,
       stdio: "ignore",
-      env: { ...process.env, DOC_READS_OUT: out, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim() },
+      env: { ...process.env, ...DROPPED_ENV, DOC_READS_OUT: out, DOC_READS_SCRIPTS: ran, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim() },
     });
-    child.on("close", (code) => {
-      const lines = existsSync(out) ? readFileSync(out, "utf8").split("\n") : [];
-      resolve({ test, reads: normalizeReads(lines), ok: code === 0 });
-    });
+    child.on("close", (code) => resolve({ reads: lines(out), scripts: [...new Set(lines(ran))].sort(), ok: code === 0 }));
   });
 }
 
@@ -105,6 +106,8 @@ async function main(): Promise<void> {
   if ("error" in tree) throw new Error(`test-doc-reads: ${tree.error}`);
   const paths = [...tree.tree.keys()];
   const inCheckout = (read: string) => (read.endsWith("/") ? read === "./" || paths.some((path) => path.startsWith(read)) : tree.tree.has(read));
+  const stated = new Map(todo.map((test) => [test, statedReads(readFileSync(join(REPO_ROOT, test), "utf8"))]));
+  for (const [test, reads] of stated) for (const read of reads) if (!inCheckout(read)) throw new Error(`test-doc-reads: ${test} states a read of ${read}, which names no file or folder of the checkout (a folder ends in /)`);
   const graph = readImportGraph(todo, REPO_ROOT);
   const closureOf = (test: string): Set<string> => {
     const seen = new Set<string>();
@@ -125,11 +128,23 @@ async function main(): Promise<void> {
       const test = todo[next++]!;
       const result = await recordOne(test, dir);
       const own = closureOf(test);
-      map[test] = { hash: hashOf(test), reads: result.reads.filter((read) => inCheckout(read) && !own.has(read)), tracked: true };
+      const kept = (read: string): boolean => inCheckout(read) && !own.has(read);
+      const reads = normalizeReads([...result.reads, ...stated.get(test)!]).filter(kept);
+      const scripts = result.scripts.filter((script) => kept(script) && !reads.includes(script));
+      map[test] = { hash: hashOf(test), reads, ...(scripts.length ? { scripts } : {}), tracked: true };
       if (!result.ok) failed.push(test);
     }
   };
   await Promise.all(Array.from({ length: Number(flags.jobs) }, worker));
+  const scans = new Map<string, ModuleScan>();
+  const scan = (path: string): ModuleScan => {
+    let found = scans.get(path);
+    if (!found) scans.set(path, (found = scanModule(readFileSync(join(REPO_ROOT, path), "utf8"))));
+    return found;
+  };
+  for (const [test, { named }] of testCovers(new Map(todo.map((test) => [test, map[test]!])), { paths, scan, exists: fileUnder(REPO_ROOT) })) {
+    if (named.length) map[test] = { ...map[test]!, unread: named.map(pathMark).join(" ") };
+  }
   // Drop tests that no longer exist, and keep the file's order stable.
   const sorted: DocReads = {};
   for (const t of all) if (map[t]) sorted[t] = map[t]!;
