@@ -987,7 +987,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "0c12354edf1a",
+    "hash": "d0b5e37488fa",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -1077,8 +1077,8 @@
       "scripts/lib/git-answers/procedure-at-edit.json",
       "tsconfig.json"
     ],
-    "unread": "470acb9f a63c0d0c b62f3d6f 732d329f 81ff8d92 4bfe0a4f 927b0aa5 1d8ad333 9b909f63 6773569e e484ce58 cb1941a1 4f279689 a4340697 6f9519b2 a93df16a b7b0ba0d 6d73b2e6 b0346b44 7f3d62f8 626417d3 570d4788 4f3b0b4f 34bdf9d9 08e19fbc f4feeb38 573fc902 6b4c03ab 5e51c026 58f998da a7c62a25 bf003a06 7f958cbf 89f697ba 0b7a9114 40d226ca 2b708f35 710cea4d cfd20af1 13e9a257 5085efdc 208566dc 398b44c0 e0d33a9c 53b6788a 607d1f2d",
-    "tracked": true
+    "tracked": true,
+    "unread": "470acb9f a63c0d0c b62f3d6f 732d329f 81ff8d92 4bfe0a4f 927b0aa5 1d8ad333 9b909f63 6773569e e484ce58 cb1941a1 4f279689 a4340697 6f9519b2 a93df16a b7b0ba0d 6d73b2e6 b0346b44 7f3d62f8 626417d3 570d4788 4f3b0b4f 34bdf9d9 08e19fbc f4feeb38 573fc902 6b4c03ab 5e51c026 58f998da a7c62a25 bf003a06 7f958cbf 89f697ba 0b7a9114 40d226ca 2b708f35 710cea4d cfd20af1 13e9a257 5085efdc 208566dc 398b44c0 e0d33a9c 53b6788a 607d1f2d"
   },
   "scripts/hooks/shell-read.test.ts": {
     "hash": "72d5c5198945",

@@ -409,7 +409,9 @@ export const WARNINGS = [
       "own (`npm run word-test > tmp/scratch/word-test.txt 2>&1`) goes after the claims in their call. When the story runs the full laws or the " +
       "full truth check, start both once the tests pass, in one background call " +
       "(`npm run solver-laws -- --jobs 9 > tmp/scratch/laws.txt 2>&1; npm run truth-check > tmp/scratch/truth.txt 2>&1`), and write the records " +
-      "meanwhile. Read the claims, the word test, the laws and the truth check before the full `verify`, and collect the sweep with `npm run sweep -- --wait` before " +
+      "meanwhile. Read the claims, the word test, the laws and the truth check before the full `verify`, each by the summary line in its own log, since a " +
+      "completion notice gives the exit code of the call's last command alone, and an `echo` or `tail` after a failed check makes that 0. " +
+      "Collect the sweep with `npm run sweep -- --wait` before " +
       "the phase ends. In a phase after the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit: the diff " +
       "against the fork from main is the landing's.",
   },
