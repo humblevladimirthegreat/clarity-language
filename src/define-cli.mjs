@@ -262,6 +262,15 @@ function parseLeaf(spec, argv, base) {
   return { flags, args, given };
 }
 
+/**
+ * Makes stdout and stderr write in full before the next line runs. Into a pipe, node only queues a write, and
+ * `process.exit` drops what the reader has not taken yet: a failing test run lost most of its report to the build that
+ * way. A file or a terminal is written in full already.
+ */
+function writeInFull() {
+  for (const stream of [process.stdout, process.stderr]) stream._handle?.setBlocking?.(true);
+}
+
 /** What a run reads from and writes to: `io`'s replacements, else the process's own. */
 function runContext(io) {
   const env = io.env ?? process.env;
@@ -276,6 +285,7 @@ function runContext(io) {
 
 /** `argv` read through `spec`: help printed and the run ended, a result returned, or a `CliRefusal` thrown. */
 function readLine(spec, argv, context) {
+  writeInFull();
   let usage = context.run.usage;
   let at = spec;
   let command;
@@ -310,7 +320,8 @@ function readLine(spec, argv, context) {
  * a spec with `commands`: undefined for its default reading). On `--help` / `-h` it prints the help, on
  * `--help=json` the spec as JSON, and exits 0; on a bad argument it prints one line on stderr and exits 2. Either
  * way the caller's next line never runs. `read` is `parse` with a bad argument thrown as a `CliRefusal` instead,
- * and `refuse` ends the run as a bad argument does, for a refusal the script finds after `parse`.
+ * and `refuse` ends the run as a bad argument does, for a refusal the script finds after `parse`. From `parse` or
+ * `read` on, all the script prints reaches a pipe's reader, even right before a `process.exit` (`writeInFull`).
  */
 export function defineCli(spec) {
   checkSpec(spec, "spec", false);

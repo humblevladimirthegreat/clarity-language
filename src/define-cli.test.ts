@@ -396,6 +396,14 @@ describe("defineCli in a real process", () => {
     assert.equal(node("--n", "3").stdout, "ran 3\n");
   });
 
+  it("a script that prints much and then calls process.exit loses none of it into a pipe", () => {
+    const loud = join(dir, "loud.mjs");
+    const body = `process.stdout.write("o".repeat(1_000_000)); process.stderr.write("e".repeat(1_000_000)); process.exit(3);`;
+    writeFileSync(loud, `import { defineCli } from ${JSON.stringify(helper)};\ndefineCli({ summary: "Loud." }).parse([]);\n${body}\n`);
+    const run = spawnSync(process.execPath, [loud], { encoding: "utf8", maxBuffer: 4_000_000 });
+    assert.deepEqual([run.status, run.stdout.length, run.stderr.length], [3, 1_000_000, 1_000_000]);
+  });
+
   it("a refusal exits 2 with one line on stderr before the script's next line runs", () => {
     const bad = node("--n", "x");
     assert.equal(bad.status, 2);

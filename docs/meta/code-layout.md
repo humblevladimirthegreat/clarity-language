@@ -83,6 +83,7 @@ Every script reads its arguments with `defineCli` from `src/define-cli.mjs`. One
 
 - **Help.** `--help` or `-h` prints the help and exits 0 before any work. `--help=json` prints the spec as JSON, and `<command> --help` prints a command's own help.
 - **Refusal.** A bad flag, command, argument or value is refused in one line on stderr that names it and what it wanted, with exit 2. A refusal found after parsing, such as two flags that do not combine, goes through `cli.refuse(message)`; `cli.refuse(message, io, command)` prefixes the subcommand, as `reading ask: …`.
+- **Output.** After the parse, all that a script prints reaches its reader, even through a pipe and right before a `process.exit`.
 - **Bundled CLIs.** A CLI that `scripts/lib/run-bundled.mjs` runs keeps its spec in `src/<name>/cli-args.ts`, exported as `cli`, importing only `src/define-cli.mjs` and leaf modules by their `.ts` name, so its help never builds the bundle.
 - **Paths.** A flag or argument marked `path` resolves against `INIT_CWD`, the folder npm was run from, or else the working directory.
 - **The header comment** says what the script is for, not its flags, which the spec holds.
