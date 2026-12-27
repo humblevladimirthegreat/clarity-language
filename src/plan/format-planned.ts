@@ -6,7 +6,7 @@ import type { Ordered } from "./order.js";
 import type { Planned, Unwritten, Way } from "./planner.js";
 import type { Reason } from "./reasons.js";
 import { wantedKey, type Wanted } from "./relevance.js";
-import type { Unmet } from "./search.js";
+import type { Held, Unmet } from "./search.js";
 import { doerName, isTrack } from "./specific.js";
 import type { Telling } from "./telling.js";
 import type { Asked, How, Open } from "./unknowns.js";
@@ -32,8 +32,23 @@ function orderText(ordered: Ordered): string {
   return text(ordered, false);
 }
 
-const reasonText = (reason: Reason, { plan }: Way, { fact, line }: Telling): string =>
-  "method" in reason ? `for the method ${reason.method.method.entry.label}.` : "goal" in reason ? `for the goal: ${fact(reason.goal)}.` : `for step ${reason.step + 1}: ${line(reason.need, plan.steps[reason.step]!.step.step.things)}`;
+/** Why a step is there for an instruction. */
+function instructionText({ instruction, step, does }: Extract<Reason, { instruction: number }>, { instructions }: Found): string {
+  const text = quoted(instructions[instruction]!.text);
+  switch (does) {
+    case "asks":
+      return `for ${text}, which comes true at step ${step + 1}.`;
+    case "maybe":
+      return `for ${text}, which may come true at step ${step + 1}: only the run can tell, so it counts as if it does.`;
+    case "forbids":
+      return `for step ${step + 1}, which ${text} forbids until this is done.`;
+    default:
+      return assertNever(does, "part of an instruction");
+  }
+}
+
+const reasonText = (reason: Reason, { plan }: Way, planned: Found, { fact, line }: Telling = planned.telling): string =>
+  "instruction" in reason ? instructionText(reason, planned) : "method" in reason ? `for the method ${reason.method.method.entry.label}.` : "goal" in reason ? `for the goal: ${fact(reason.goal)}.` : `for step ${reason.step + 1}: ${line(reason.need, plan.steps[reason.step]!.step.step.things)}`;
 
 /** The ways that are level, a line each: the calls of each in the order they were found to work in. */
 function levelLines({ found, telling, way }: Found): string[] {
@@ -75,13 +90,14 @@ const methodLines = ({ plan: { followed } }: Way, { line }: Telling): string[] =
 const leftOutLines = ({ found: { leftOut }, telling }: Found): string[] =>
   leftOut.length ? ["Methods that can't be used:", ...shortened(leftOut.map((one) => `  ${one.method.label}: ${"why" in one ? `${one.why}.` : telling.line(one.ended.need, one.ended.step.step.things)}`))] : [];
 
-function wayLines(way: Way, { telling }: Found): string[] {
+function wayLines(way: Way, planned: Found): string[] {
+  const { telling } = planned;
   const { plan, reasons, plan: { rehearsal } } = way;
   return [
     plan.text,
     "",
     ...(plan.asked ? [`     ${askedLine(plan.asked, telling)}`] : []),
-    ...plan.steps.flatMap((one, i) => [`${String(i + 1).padStart(3)}  ${stepLine(one, telling)}`, ...reasons[i]!.map((r) => `       ${reasonText(r, way, telling)}`)]),
+    ...plan.steps.flatMap((one, i) => [`${String(i + 1).padStart(3)}  ${stepLine(one, telling)}`, ...reasons[i]!.map((r) => `       ${reasonText(r, way, planned)}`)]),
     ...(plan.steps.length > 1 ? [`Order: ${orderText(plan.ordered)}.`] : []),
     ...methodLines(way, telling),
     `At most ${count(rehearsal.machine.meta.most.calls, "call")}.`,
@@ -97,8 +113,28 @@ function unwrittenText({ number, why }: Unwritten, telling: Telling): string {
 const unmetLines = (unmet: readonly Unmet[], { fact, line }: Telling): string[] =>
   shortened([...new Set(unmet.map(({ wanted, for: by }) => `  ${by ? line(by.need, by.step.step.things) : fact(wanted!)}`))]);
 
-/** The planner's answer: the plan with why each step is there, or what stands in the way, the methods that can't be used too. */
-export const formatPlanned = (planned: Found): string[] => [...answerLines(planned), ...(planned.way ? [] : leftOutLines(planned))];
+/** What an instruction asks for at a step of a way that would break it, and what is against that. */
+function heldLines({ of, step, bars, or, ends }: Held, { telling, instructions }: Found): string[] {
+  const text = quoted(instructions[of]!.text);
+  if (bars) return [`  ${telling.step(step)} Forbidden there by ${text}`];
+  if (or) return [`  ${telling.step(step)} Or else: ${telling.step(or)} ${text} comes true at one of them alone, and nothing tells which it was`];
+  const why = !ends ? "which can't be done along with it" : ends.bans.length ? "which a rule bans:" : ends.unmet.length ? "which has a need that stays unmet:" : "which no tool here does";
+  return [`  ${telling.step(step)} ${text} asks for an act with it, ${why}`, ...[...new Set(ends?.bans.map(({ step: act, ban }) => `    ${telling.step(act)} Banned by ${quoted(ban)}`))], ...unmetLines(ends?.unmet ?? [], telling).map((l) => `  ${l}`)];
+}
+
+/** What is said of the standing instructions beside the steps: none is passed over in silence. */
+function standingLines({ others: { unread, logged, idle }, way, instructions }: Found): string[] {
+  const all = (head: string, lines: readonly string[]): string[] => (lines.length ? [head, ...[...new Set(lines)].map((l) => `  ${l}`)] : []);
+  return [
+    ...all("Standing instructions that can't be read, so a plan may break them:", unread.map(({ text, why }) => `${quoted(text)}: ${why}`)),
+    ...all("Standing instructions that nothing here can make come true:", idle.map(({ text }) => quoted(text))),
+    ...all("Not set off by a step that is only there for another instruction:", (way?.spared ?? []).map(({ of, act }) => `${quoted(instructions[of]!.text)}, by step ${act + 1}`)),
+    ...all("The record of a run does already what these ask for:", logged.map(quoted)),
+  ];
+}
+
+/** The planner's answer: the plan with why each step is there, or what stands in the way, the methods that can't be used too, and what is to be said of the standing instructions. */
+export const formatPlanned = (planned: Found): string[] => [...answerLines(planned), ...(planned.way ? [] : leftOutLines(planned)), ...standingLines(planned)];
 
 function answerLines(planned: Found): string[] {
   const { found, telling, way, unwritten, limit } = planned;
@@ -125,6 +161,14 @@ function answerLines(planned: Found): string[] {
     }
     case "banned":
       return [`No plan: every way to the goal takes a step that a rule bans. ${goalText(planned)}.`, ...shortened([...new Set(found.bans.map(({ step, ban }) => `  ${telling.step(step)} Banned by ${quoted(ban)}`))])];
+    case "held":
+      return [
+        `No plan: every way to the goal would break a standing instruction. ${goalText(planned)}.`,
+        ...shortened(found.by.flatMap((held) => heldLines(held, planned))),
+        ...(found.bans.length ? ["It would also take a step that a rule bans:", ...shortened([...new Set(found.bans.map(({ step, ban }) => `  ${telling.step(step)} Banned by ${quoted(ban)}`))])] : []),
+        ...(found.unmet.length ? ["These would have to be known to hold too:", ...unmetLines(found.unmet, telling)] : []),
+        ...(found.within === undefined ? [] : [`A longer plan may keep it: --limit takes more calls than ${limit}.`]),
+      ];
     case "untold":
       return [`No plan: nobody can tell whether the goal can be reached. ${goalText(planned)}.`, "It could be, if these were known to hold:", ...unmetLines(found.unmet, telling), ...(found.behind.length ? ["What isn't known, and nothing here finds out:", ...shortened([...new Set(found.behind.map((w) => `  ${doubtText(w, planned)}`))])] : [])];
     default:
@@ -139,7 +183,7 @@ export function formatWhy(planned: Found): string[] {
   const turned = new Map(found.turned.map((e) => [`${e.step.tool.name} ${e.need.label}`, e]));
   return [
     `Looked at ${found.looked.size} of ${count(tools.length, "tool")}${found.looked.size ? ", each for what it can bring about:" : "."}`,
-    ...[...found.looked].flatMap(([tool, wanted]) => [`  ${tool.name}`, ...facts(wanted)]),
+    ...[...found.looked].flatMap(([tool, wanted]) => [`  ${tool.name}`, ...(wanted.length ? facts(wanted) : ["    what a standing instruction asks for"])]),
     ...(turned.size ? ["Turned away, each for a need that nothing meets:", ...shortened([...turned.values()].map(({ step, need }) => `  ${step.tool.name}: ${telling.line(need, step.step.things)}`))] : []),
     ...(found.outdone.length ? ["Left to a more specific tool or method:", ...shortened(found.outdone.map(({ step, by }) => `  ${isTrack(step) ? telling.line(step.method.entry, step.things) : telling.step(step)} ${list([...new Set(by.map(doerName))], "or")} does the same, and takes less`))] : []),
     ...(way ? leftOutLines(planned) : []),

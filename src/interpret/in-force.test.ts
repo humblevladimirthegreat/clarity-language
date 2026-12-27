@@ -58,6 +58,15 @@ describe("in force", () => {
       [["yol vohel dubogal.", "yol huvum vohel dubogal."], ["a: yol huvum vohel dubogal."]],
       [["yol vohel dubogal.", "yul vohel dugedel."], ["a: yol vohel dubogal.", "a: yul vohel dugedel."]],
       [["yol vohel dubogal.", "yul vohel."], ["a: yol vohel dubogal.", "a: yul vohel."]],
+      // A say before an *if* or a *before* is about the whole thought: only a say with the same condition withdraws it.
+      [["hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal.", "huvum hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal."], ["a: huvum hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal."]],
+      [["hwuvol zazozon vowurol thohem blarl zohel gowobam.", "hwuvul zazozon vowurol thohem blarl zohel gowobam."], ["a: hwuvul zazozon vowurol thohem blarl zohel gowobam."]],
+      [["hwuvol zazozon vowurol thohem blarl zohel gowobam.", "huvum hwuvol zazozon vowurol thohem blarl zohel gowobam gul."], ["a: hwuvol zazozon vowurol thohem blarl zohel gowobam.", "a: huvum hwuvol zazozon vowurol thohem blarl zohel gowobam gul."]],
+      [["hwuvol zazozon vowurol thohem blarl zohel gowobam.", "hwuvul zazozon vowurol."], ["a: hwuvol zazozon vowurol thohem blarl zohel gowobam.", "a: hwuvul zazozon vowurol."]],
+      [["hwuvol zazozon dumewel velobal thohem blarl zohel gowobam.", "huvum hwuvol zazozon danal velobal thohem blarl zohel gowobam."], ["a: hwuvol zazozon dumewel velobal thohem blarl zohel gowobam.", "a: huvum hwuvol zazozon danal velobal thohem blarl zohel gowobam."]],
+      [["hwuvol zazozon dumewel velobal habam blarl zohel gowobam.", "huvum hwuvol zazozon dumewel velobal habam blarl zohel gowobam."], ["a: huvum hwuvol zazozon dumewel velobal habam blarl zohel gowobam."]],
+      // A noun under a say word is part of the act, as in a command.
+      [["zazozon dumewel vewal hwuvum.", "zazozon dumewel vewal hwuvam."], ["a: zazozon dumewel vewal hwuvam."]],
       // A command is withdrawn by a later don't of the same act, not of another act.
       [["yol vowurol.", "yul vowurol."], ["a: yul vowurol."]],
       [["yol vowurol.", "yul vezuvel."], ["a: yol vowurol.", "a: yul vezuvel."]],

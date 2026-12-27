@@ -4,23 +4,25 @@ import assert from "node:assert/strict";
 import type { UiFunction } from "../generic-ui/manifest.js";
 import type { Value } from "../generic-ui/values.js";
 import { isRules, readActions } from "../interpret/actions.js";
+import { buildLog } from "../interpret/log.js";
 import { readText } from "../interpret/read.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { methodsFor } from "./methods.js";
 import type { Wanted } from "./relevance.js";
 import { search, stepText, type SearchAsking, type Searched, type Unmet } from "./search.js";
+import { standingIn, withThings } from "./standing.js";
 import { searchForked, type Found, type Part, type Tells } from "./unknowns.js";
-import { clausesOf, emptyCopy, revise, rulesOf, type Fact } from "./trial-copy.js";
+import { clausesOf, emptyCopy, revise, rulesOf, type Fact, type Rules } from "./trial-copy.js";
 
 export const tables = loadDefaultTables();
-const spelled = (gloss: string): string => {
+export const spelled = (gloss: string): string => {
   const line = spellGloss(gloss, tables);
   assert.ok("text" in line, gloss);
   return line.text;
 };
 export const thing = (id: string): Value => ({ type: "handle", application: "app", id });
-export const [me, ben, bell, table, door] = ["me", "ben", "bell", "table", "door"].map(thing) as [Value, Value, Value, Value, Value];
+export const [me, ben, ann, bell, table, door] = ["me", "ben", "ann", "bell", "table", "door"].map(thing) as [Value, Value, Value, Value, Value, Value];
 
 export const IF = "th-CAUSE | [th-if | bl-that-clause]";
 export const ONLY = "[th-only-if | bl-that-clause]";
@@ -55,6 +57,18 @@ export const HANDS = [
 export const ONE_HOLDER = `held.rule-one: z-tag.E | d-tag.O | [v-hold | v-not] | ${IF} | z-tag.A | d-←tag.O | v-hold`;
 export const opener = (name: string): string[] => [`${name}.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open`, `${name}.gives: ${OPEN} | ${IF} | z-tag.A | d-←tag.O | v-open`];
 
+/** A tells E, who then has heard it. */
+export const TELLING = ["tell.call: th-NOTIONAL-rehearse | z-tag.A | v-tell | b-tag.E", `tell.gives: z-tag.E | v-hear | ${IF} | z-tag.A | v-tell | b-←tag.E`];
+export const SLEEPING = ["sleep.call: th-NOTIONAL-rehearse | z-tag.A | v-sleep", `sleep.gives: ${ASLEEP} | ${IF} | z-←tag.A | v-sleep`];
+const PEOPLE: Record<string, Value> = { ezuyo: me, alazu: ben, ahela: ann };
+/** Rules with standing instructions, each a sentence of Ageben, in which *Ezuyon* is me, *Alazun* ben and *Ahelan* ann. */
+export async function heldTo(texts: readonly string[], rules: Rules): Promise<Rules> {
+  const { instructions, unread } = standingIn(buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables));
+  assert.deepEqual([instructions.length, unread], [texts.length, []]);
+  const bound = await Promise.all(instructions.map((i) => withThings(i, ({ term }) => Promise.resolve(term.kind === "thing" ? PEOPLE[term.root] : undefined))));
+  return { ...rules, instructions: bound.map((b) => (assert.ok("deed" in b), b)) };
+}
+
 export const wanted = (gloss: string, of: readonly Value[], so = true): Wanted => ({ says: clausesOf(readText(spelled(gloss), tables)[0]!)![0]!.says, of, so });
 export const fact = (gloss: string, ...of: Value[]): Fact => ({ ...wanted(gloss, of), so: "yes" });
 /** Something that may be so or not. */
@@ -65,9 +79,10 @@ export const find = (lines: readonly string[], facts: readonly Fact[], goal: rea
   const at = told(lines, kinds);
   return search({ ...at, copy: revise(emptyCopy(closed), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, ...rest });
 };
-/** {@link find}, with what to do about what isn't known. `tries`: the tools whose refusal does no harm; `tells`: when a query can tell each of these, by its gloss. */
-export const findForked = (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], { tries = [], tells = {}, limit }: { tries?: readonly string[]; tells?: Readonly<Record<string, ReturnType<Tells>>>; limit?: number } = {}): Promise<Found> => {
-  const at = told(lines);
+/** {@link find}, with what to do about what isn't known. `tries`: the tools whose refusal does no harm; `tells`: when a query can tell each of these, by its gloss; `keeps`: the standing instructions, as {@link heldTo} has them. */
+export const findForked = async (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], { tries = [], tells = {}, keeps = [], limit }: { tries?: readonly string[]; tells?: Readonly<Record<string, ReturnType<Tells>>>; keeps?: readonly string[]; limit?: number } = {}): Promise<Found> => {
+  const own = told(lines);
+  const at = { ...own, rules: await heldTo(keeps, own.rules) };
   const tools = at.tools.map((t) => (tries.includes(t.name) ? { ...t, binding: { ...t.binding, try: true as const } } : t));
   const by = new Map(Object.entries(tells).map(([gloss, when]) => [wanted(gloss, []).says.key, when]));
   return searchForked({ ...at, tools, copy: revise(emptyCopy(true), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, tells: ({ says }) => by.get(says.key), ...(limit === undefined ? {} : { limit }) });

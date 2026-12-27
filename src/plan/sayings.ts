@@ -40,6 +40,12 @@ function wordKey(term: Term): unknown[] | undefined {
   return able.every((f) => f.family === "ability") ? [term.root, term.values, able.map((f) => f.values["stanceVowel"])] : undefined;
 }
 
+/** An act by its verb's root and form (*gives*, *can give*), for two verbs to be compared by; undefined when the verb is described or is no word of its own. */
+export function verbKey(verb: Term): string | undefined {
+  const word = wordKey(verb);
+  return word && JSON.stringify(word);
+}
+
 /** The key of a kind: what an adjective of this root says of a thing, as the noun of that root says it of what it names. */
 const qualityKey = (word: unknown[]): string => JSON.stringify([[ROLE.subject], "is", ...word, []]);
 

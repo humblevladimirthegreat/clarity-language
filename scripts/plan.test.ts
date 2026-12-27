@@ -318,6 +318,17 @@ describe("a plan made for a goal", () => {
     }
   });
 
+  it("has what the policy asks for, and names an instruction there that it can't be held to", async () => {
+    const out = join(dir, "told.plan");
+    const TOLD = "hwuvol vezuyol balazun thohem blarl zezuyon dar vewal";
+    const SHE = "hwuvol zahelan vezuyol balazun thohem blarl zezuyon dar vewal";
+    const policy = [TOLD, SHE].map((text, at) => ({ speaker: "policy", at, text: `${text}.` }));
+    const { exit, lines } = await make("zalazun dumewel vohurol.", { app: "wizard", out, policy });
+    const file = readFileSync(out, "utf8").split("\n");
+    assert.deepEqual([exit, file.filter((l) => l.startsWith("yol")), file.filter((l) => /made from tool/.test(l)).length], [0, ["yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun."], 3]);
+    assert.ok(lines.includes(`  «${SHE}»: it asks somebody else for the act`), lines.join("\n"));
+  });
+
   it("is not written while several ways are level and none is picked, nor where there is nothing to do or no plan", async () => {
     const out = join(dir, "away.plan");
     const exits = async (goal: string, more: { way?: number } = {}): Promise<unknown[]> => {

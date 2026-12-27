@@ -15,8 +15,10 @@ import type { Log } from "../interpret/log.js";
 import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { firstCopy, type Known, type Unsure } from "./first-copy.js";
+import { idleAmong, instructedBy, wordsOf, type Instructed } from "./instructed.js";
 import type { Methods } from "./methods.js";
-import { reasonsForked, reasonsOf, type Reason } from "./reasons.js";
+import type { Instruction } from "./standing.js";
+import { reasonsForked, reasonsOf, type Because } from "./reasons.js";
 import { madeBy, type Wanted } from "./relevance.js";
 import { MOST_CALLS, type SearchAsking } from "./search.js";
 import { kindOf, saidIn, wordingOf, type Saying } from "./sayings.js";
@@ -51,7 +53,7 @@ export type PlannerAsking = {
 
 type Written = Extract<WrittenPlan, { kind: "written" }>;
 /** One of the ways written out. `number` is its place among them, from 1; `reasons` has those of each step, as the text has them: none for a backup or a step not to take. */
-export type Way = { number: number; plan: Written; reasons: Reason[][] };
+export type Way = { number: number; plan: Written } & Because;
 /** A way that no text can say, and why. */
 export type Unwritten = { number: number; why: Exclude<WrittenPlan, Written> };
 
@@ -68,13 +70,17 @@ export type Planned =
       way?: Way;
       unwritten: Unwritten[];
       telling: Telling;
+      /** The standing instructions that the plan was held to. */
+      instructions: readonly Instruction<Value>[];
+      /** The other ones, and of those it was held to each whose condition nothing here can bring about. */
+      others: Pick<Instructed, "unread" | "logged"> & { idle: readonly Instruction<Value>[] };
       /** The tools that act, all of them. */
       tools: readonly UiFunction[];
       limit: number;
     };
 
 /** A plan for a goal, or what stands in the way. */
-export async function makePlan({ goal: text, session, agent, functions, rules, methods, store, limit = MOST_CALLS, way: picked, when }: PlannerAsking): Promise<Planned> {
+export async function makePlan({ goal: text, session, agent, functions, rules: lasting, methods, store, limit = MOST_CALLS, way: picked, when }: PlannerAsking): Promise<Planned> {
   const { tables, host } = session;
   const said = goalOf(text, tables);
   if ("why" in said) return { kind: "refused", why: [said.why] };
@@ -90,12 +96,14 @@ export async function makePlan({ goal: text, session, agent, functions, rules, m
     if (to.kind === "several") return { kind: "refused", why: [`«${wordsOf(term)}» may be any of these: ${to.entities.map((e) => (isValue(e) ? `${show(e)} (${valueKey(e)})` : e.type)).join(", ")}`] };
     terms.set(term, to.kind === "one" && isValue(to.entity) ? to.entity : undefined);
   }
+  const { held, things: named, ...others } = await instructedBy({ session, functions, doer: acting.doer, unseen });
+  const rules: Rules = { ...lasting, instructions: held };
   const first = await firstCopy({
     host: { look: host.look, refer: acting.refer },
     functions,
     session,
     rules,
-    things: [...terms].flatMap(([noun, thing]) => (thing ? [{ thing, noun }] : [])),
+    things: [...[...terms].flatMap(([noun, thing]) => (thing ? [{ thing, noun }] : [])), ...named],
     ...(store ? { log: store.log, closed: !!store.closed } : {}),
     ...(unseen ? { unseen } : {}),
   });
@@ -116,9 +124,9 @@ export async function makePlan({ goal: text, session, agent, functions, rules, m
   const tells = tellsOf({ functions, session, things: first.things, isUnseen });
   const found = await searchForked({ ...asking, banned: bansIn(asking), tells });
   const telling = tellingOf({ tools, rules, names: namesFor(asking), tables });
-  const out = { kind: "searched", goal, found, unsure: first.unsure, telling, tools, limit } as const;
+  const out = { kind: "searched", goal, found, unsure: first.unsure, telling, instructions: held, others: { ...others, idle: idleAmong(held, { tools, rules, copy }) }, tools, limit } as const;
 
-  type Writing = { write: () => Promise<WrittenPlan>; reasons: (plan: Written) => Promise<Reason[][]> };
+  type Writing = { write: () => Promise<WrittenPlan>; reasons: (plan: Written) => Promise<Because> };
   const waysOf = (): Writing[] => {
     if (found.kind === "forked") return [{ write: () => writeForked(found.forked.parts, asking), reasons: (plan) => reasonsForked(found.forked, plan, asking) }];
     return found.kind === "plans" ? found.plans.map((plan, i) => ({ write: () => writePlan(plan, asking, found.followed[i]), reasons: (written) => reasonsOf(written, asking) })) : [];
@@ -131,13 +139,11 @@ export async function makePlan({ goal: text, session, agent, functions, rules, m
     for (const number of picked === undefined ? ways.map((_, i) => i + 1) : [picked]) {
       const { write, reasons } = ways[number - 1]!;
       const plan = await write();
-      if (plan.kind === "written") return { ...out, unwritten, way: { number, plan, reasons: await reasons(plan) } };
+      if (plan.kind === "written") return { ...out, unwritten, way: { number, plan, ...(await reasons(plan)) } };
       unwritten.push({ number, why: plan });
     }
   return { ...out, unwritten };
 }
-
-const wordsOf = (term: Term): string => (term.kind === "thing" ? term.head.raw : term.kind);
 
 const UNSEEN = "unseen:";
 const isUnseen = (v: Value): boolean => v.type === "handle" && v.id.startsWith(UNSEEN);

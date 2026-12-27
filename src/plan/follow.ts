@@ -5,13 +5,14 @@
  */
 import { invariant } from "../assert.js";
 import { needsOf, played, type Asking } from "./look-ahead.js";
+import { isClear } from "./owed.js";
 import { isMet, type Ground, type Track, type Wanted } from "./relevance.js";
-import { revise, stateKey, type Rules, type TrialCopy } from "./trial-copy.js";
+import { stateKey, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
 
 /** A method that a plan follows; `at` has the place in the plan of each step of it. */
 export type Followed = { track: Track; at: readonly number[] };
 
-/** Where a plan is once some steps are taken: `copies`, one for each way that the calls with a backup may have gone. `next` has the steps after which the goal can still be reached; `ends`: it can from here. */
+/** Where a plan is once some steps are taken: `copies`, one for each way that the calls with a backup may have gone. `next` has the steps after which the goal can still be reached with nothing left to do for an instruction; `ends`: it can from here. */
 export type State = { done: ReadonlySet<number>; copies: readonly TrialCopy[]; next: Map<number, State>; ends: boolean };
 
 export type OrdersAsking = { copy: TrialCopy; goal: readonly Wanted[]; rules: Rules; asking: Asking };
@@ -32,7 +33,7 @@ export async function statesOf(plan: readonly Ground[], followed: readonly Follo
     const key = `${[...done].sort((a, b) => a - b).join()}\n${copies.map((c) => stateKey(c, first)).join("\n\n")}`;
     const had = known.get(key);
     if (had) return had;
-    const state: State = { done, copies, next: new Map(), ends: done.size === plan.length && copies.every((copy) => goal.every((w) => isMet(copy, w, false))) };
+    const state: State = { done, copies, next: new Map(), ends: done.size === plan.length && copies.every((copy) => isClear(copy) && goal.every((w) => isMet(copy, w, false))) };
     known.set(key, state);
     for (const i of all) {
       if (done.has(i) || !isTurn(i, done)) continue;
@@ -46,15 +47,14 @@ export async function statesOf(plan: readonly Ground[], followed: readonly Follo
     state.ends ||= state.next.size > 0;
     return state;
   };
-  /** The copies after a step, or none where one of its calls can't be made in one of them. */
-  const taken = async (some: readonly Ground[], copies: readonly TrialCopy[], news: Parameters<typeof revise>[1]): Promise<TrialCopy[] | undefined> => {
+  /** The copies after a step, or none where one of its calls can't be made in one of them, or an instruction is against it. */
+  const taken = async (some: readonly Ground[], copies: readonly TrialCopy[], news: readonly Fact[]): Promise<TrialCopy[] | undefined> => {
     const out = new Map<string, TrialCopy>();
     for (const copy of copies)
       for (const { step } of some) {
         if (!(await needsOf(copy, step, asking)).every(({ so }) => so === "yes")) return undefined;
-        const once = played(copy, step, rules);
-        const after = news.length && !once.clashes.length ? revise(once.copy, news, rules) : once;
-        if (after.clashes.length) return undefined;
+        const after = played(copy, step, rules, news);
+        if ([after.clashes, after.lacks, after.barred].some((all) => all.length)) return undefined;
         out.set(stateKey(after.copy, first), after.copy);
       }
     return [...out.values()];
