@@ -24,8 +24,10 @@ const world = (things: readonly ThingSpec[], ...policy: string[]): Promise<Plann
 const written = async (at: Planned, goal: readonly Wanted[]): Promise<WrittenPlan[]> => {
   const found = await at.find(goal);
   assert.equal(found.kind, "plans", JSON.stringify(found.kind === "plans" ? "" : found.kind));
+  const before = JSON.stringify(found.kind === "plans" && found.plans);
   const out = await Promise.all((found.kind === "plans" ? found.plans : []).map((plan) => at.write(plan, goal)));
   assert.deepEqual(at.calls, [], "no tool is called, and no query without leave");
+  assert.equal(JSON.stringify(found.kind === "plans" && found.plans), before, "the host puts no name into the things of the plan");
   return out;
 };
 const textsOf = (plans: readonly WrittenPlan[]): string[] => plans.map((p) => (p.kind === "written" ? p.text : JSON.stringify(p))).sort();

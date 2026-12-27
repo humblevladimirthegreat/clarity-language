@@ -22,6 +22,7 @@ import type { Session } from "../src/interpret/host.js";
 import type { Turn } from "../src/interpret/log.js";
 import { spell } from "../src/interpret/reply.js";
 import { createSession } from "../src/interpret/run.js";
+import { methodRecords } from "../src/knowledge/methods.js";
 import { readPack } from "../src/knowledge/read-pack.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
@@ -30,6 +31,7 @@ import { drive, runPlan, uiThings, type Clock, type RunBy } from "../src/plan/dr
 import { formatPlanned, formatWhy } from "../src/plan/format-planned.js";
 import { formatRehearsal } from "../src/plan/format-rehearsal.js";
 import { formatAnswer, formatEnd, formatPut, formatRest, formatRunLine } from "../src/plan/format-run.js";
+import { methodsFor } from "../src/plan/methods.js";
 import { makePlan } from "../src/plan/planner.js";
 import { planText, readPlanText } from "../src/plan/read-gloss.js";
 import { refusalText, type PlanSentence } from "../src/plan/read-plan.js";
@@ -227,6 +229,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
       agent: HOST,
       functions: manifest.functions,
       rules: rulesOf([manifest], tables, readPack("taxonomy", tables).entries),
+      methods: methodsFor(methodRecords(readPack("methods", tables).entries, tables), { tools: manifest.functions, tables }),
       store: { log, application: manifest.application, closed: declaration.closed },
       ...(limit === undefined ? {} : { limit }),
       ...(way === undefined ? {} : { way }),

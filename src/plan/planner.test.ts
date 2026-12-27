@@ -11,11 +11,15 @@ import { before, describe, it } from "node:test";
 import { readRequired } from "../fs-required.js";
 import { manifest } from "../game/test-goals.js";
 import { gameOf, hosted, LEAVE, ranIn } from "../game/test-planned.js";
+import { readActions } from "../interpret/actions.js";
 import { warmSolver } from "../interpret/solve-warm.js";
+import { methodRecords } from "../knowledge/methods.js";
 import { readPack } from "../knowledge/read-pack.js";
+import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { formatPlanned, formatWhy } from "./format-planned.js";
+import { methodsFor, type Methods } from "./methods.js";
 import { makePlan, type Planned, type PlannerAsking } from "./planner.js";
 import { truthOf, rulesOf } from "./trial-copy.js";
 
@@ -24,6 +28,8 @@ before(warmSolver);
 const tables = loadDefaultTables();
 const PACK = readPack("wizard", tables);
 const rules = rulesOf([manifest], tables, readPack("taxonomy", tables).entries);
+const methodsOf = (records: Parameters<typeof methodsFor>[0]): Methods => methodsFor(records, { tools: manifest.functions, tables });
+const METHODS = methodsOf(methodRecords(readPack("methods", tables).entries, tables));
 
 type Searched = Extract<Planned, { kind: "searched" }>;
 /** A plan for a goal on a new game; `calls` has each tool that was called. */
@@ -88,6 +94,42 @@ describe("a plan for a goal", () => {
       "  3  Ezuyon opens the door; Ezuyon runs to the room",
     ]);
     assert.deepEqual((await made(AWAY, { way: 4 })).planned, { kind: "refused", why: ["there is no way 4: they are 1 to 3"] });
+  });
+});
+
+describe("a plan by a method", () => {
+  it("says which steps follow it, what they are there for, the backup and the step not to take", async () => {
+    const go = (verb: string): string => `z-←tag.A | v-${verb} | [toward | bl-←tag.E]`;
+    const line = spellGloss(`z-tag.A | [in | bl-tag.E] | v-exist | th-CAUSE | [th-if | bl-that-clause] | [[z-←tag.A | d-tag.O | v-open | x-and-then | SCOPE[${go("go")} | x-or-else | ${go("walk")}]] | x-and-then-not | z-←tag.A | d-←tag.O | v-burn]`, tables);
+    assert.ok("text" in line);
+    const methods = methodsOf(readActions(`@ enter.how\n${line.text}\n= If A opens O, and then goes to E or failing that walks to E, and then does not burn O, that makes A be in E.\n`, tables));
+    assert.deepEqual((await linesOf(AWAY, { methods })), [
+      "yol dohel vohel. yol xan vavobol oel blurahal xen vowurol oel blurahal xun dohel vavulul.",
+      "",
+      "  1  Ezuyon opens the door.",
+      "       for step 2: If Ezuyon is in O and U is a door in both O and the room, Ezuyon goes to the room only if U is open.",
+      "  2  Ezuyon goes to the room.",
+      "       for the goal: Ezuyon is in the room.",
+      "  3  If that can't be done: Ezuyon walks to the room.",
+      "  4  Not after that: Ezuyon burns the door.",
+      "Order: 1, then (2, or else 3), then not 4.",
+      "Steps 1 and 2 follow enter.how: If Ezuyon opens the door, and then goes to the room or failing that walks to the room, and then does not burn the door, that makes Ezuyon be in the room.",
+      "At most 4 calls.",
+    ]);
+  });
+
+  it("names the methods that can't be used where there is no plan", async () => {
+    const lines = [
+      "Methods that can't be used:",
+      "  get-file.how: no tool does its step 2, «zwar dwor vobohal bwer».",
+      "  relay.how: somebody else does its step 2, and a plan has only what its own doer does.",
+      "  hand-over.how: no tool does its step 3, «zwar dwor vobohal bwer».",
+    ];
+    const cant = "Ezuyon carries Ahelan only if Ahelan is not an animal.";
+    assert.deepEqual((await linesOf("zalazun dahelan vohurol.", { methods: METHODS })).slice(3), [...lines, `  bring.how: ${cant}`, `  look-over.how: ${cant}`]);
+    // Where there is a plan, they are part of why it is this one.
+    const planned = await searched(GIFT, { methods: METHODS });
+    assert.deepEqual([formatPlanned(planned).some((l) => lines.includes(l)), formatWhy(planned).slice(5)], [false, lines]);
   });
 });
 

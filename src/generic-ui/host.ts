@@ -170,14 +170,15 @@ export function createUiHost(options: UiHostOptions): UiHost {
   const names: Names = { applications: new Set(byName.keys()), tables };
   const hostTerm = nameTerm(name, tables)!;
 
-  // One object per value, since the walk compares referents by identity.
+  // One object per value, since the walk compares referents by identity. It is the host's own: a name found later is put into it.
   const known = new Map<string, Value>();
   const intern = (v: Value): Value => {
     const key = valueKey(v);
     const same = known.get(key);
     if (same) return Object.assign(same, { ...v, ...same });
-    known.set(key, v);
-    return v;
+    const own = { ...v };
+    known.set(key, own);
+    return own;
   };
   const self: Value = intern({ type: "string", value: name, name });
 

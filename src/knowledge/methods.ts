@@ -2,7 +2,7 @@
  * Which method uses which (docs/meta/ageben-plan.md#methods), and what is wrong with a method that the reader of its
  * steps can't say. Browser-safe: no Node APIs.
  */
-import { readActions, stepsOf, type ActionHow } from "../interpret/actions.js";
+import { readActions, stepsOf, type ActionHow, type ActionRecord } from "../interpret/actions.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { commandFrames } from "../interpret/run.js";
 import { compoundHeads } from "../interpret/steps.js";
@@ -13,6 +13,13 @@ import { filled, meets, shapesOf } from "./rule-map.js";
 
 /** A line of a task's description: its label, `<task>.how` or `<task>.call`, and its Ageben. */
 export type TaskLine = { id: string; text: string };
+
+/** The descriptions that the methods of a pack or a store are in, with the call lines of their tasks and their English. */
+export function methodRecords(entries: readonly (TaskLine & { english?: string })[], tables: ClassifyTables): ActionRecord[] {
+  const known = new Set(entries.filter((e) => isHow(e.id)).map((e) => taskOf(e.id)));
+  const lines = entries.filter((e) => known.has(taskOf(e.id)) && (isHow(e.id) || isCall(e.id)));
+  return readActions(lines.map(({ id, text, english }) => `@ ${id}\n${text}\n${english === undefined ? "" : `= ${english}\n`}`).join("\n"), tables);
+}
 
 /** One way to do a task, and what says that the task is done: its call lines, or this method's result when it has none. */
 type Method = { id: string; how: ActionHow; tasks: readonly Reading[] };
@@ -58,10 +65,7 @@ export function does(task: Reading, step: Reading, kinds: ReadonlyMap<string, Re
  * one. The lines of a task with no method, and those that describe no task, take no part.
  */
 export function methodCycles(entries: readonly TaskLine[], tables: ClassifyTables): string[][] {
-  const known = new Set(entries.filter((e) => isHow(e.id)).map((e) => taskOf(e.id)));
-  if (!known.size) return [];
-  const lines = entries.filter((e) => known.has(taskOf(e.id)) && (isHow(e.id) || isCall(e.id)));
-  const records = readActions(lines.map(({ id, text }) => `@ ${id}\n${text}\n`).join("\n"), tables);
+  const records = methodRecords(entries, tables);
   const methods = records.flatMap((r) => r.hows.map((how): Method => ({ id: how.entry.label, how, tasks: r.calls.length ? r.calls.map((c) => c.reading) : [how.result] })));
   const uses = new Map(
     methods.map((m) => {

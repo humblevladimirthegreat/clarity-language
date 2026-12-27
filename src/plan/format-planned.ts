@@ -15,20 +15,21 @@ const MOST_LINES = 12;
 const shortened = (lines: readonly string[], most = MOST_LINES): string[] => (lines.length > most ? [...lines.slice(0, most), `  and ${lines.length - most} more`] : [...lines]);
 const goalText = ({ goal, telling }: Found): string => list(goal.map(telling.fact));
 
-/** The order of the steps by their numbers: *1, then 2 and 3 in either order, then 4*. */
+const BETWEEN = { order: ", then ", backup: ", or else ", thenNot: ", then not " } as const;
+/** The order of the steps by their numbers: *1, then 2 and 3 in either order, then (4, or else 5), then not 6*. */
 function orderText(ordered: Ordered): string {
   let n = 0;
   const text = (one: Ordered, inner: boolean): string => {
     if (one.kind === "step") return String(++n);
     const parts = one.members.map((m) => text(m, true));
-    const row = one.kind === "order" ? parts.join(", then ") : `${list(parts)} in either order`;
-    return inner && one.kind === "order" ? `(${row})` : row;
+    const row = one.kind === "anyOrder" ? `${list(parts)} in either order` : parts.join(BETWEEN[one.kind]);
+    return inner && (one.kind === "order" || one.kind === "backup") ? `(${row})` : row;
   };
   return text(ordered, false);
 }
 
 const reasonText = (reason: Reason, { plan }: Way, { fact, line }: Telling): string =>
-  "goal" in reason ? `for the goal: ${fact(reason.goal)}.` : `for step ${reason.step + 1}: ${line(reason.need, plan.steps[reason.step]!.step.step.things)}`;
+  "method" in reason ? `for the method ${reason.method.method.entry.label}.` : "goal" in reason ? `for the goal: ${fact(reason.goal)}.` : `for step ${reason.step + 1}: ${line(reason.need, plan.steps[reason.step]!.step.step.things)}`;
 
 /** The ways that are level, a line each: the calls of each in the order they were found to work in. */
 function levelLines({ found, telling, way }: Found): string[] {
@@ -37,13 +38,25 @@ function levelLines({ found, telling, way }: Found): string[] {
   return [`${found.plans.length} ways are level, and nothing says which is best. ${way ? `Above is way ${way.number}; ` : ""}--way N gives another:`, ...shortened(found.plans.map((plan, i) => `  ${i + 1}  ${calls(plan)}`), 2 * MOST_LINES)];
 }
 
+/** What a line of the plan is, before what it says. */
+const headOf = ({ at }: Way["plan"]["steps"][number]): string => (at === "backup" ? "If that can't be done: " : at === "not" ? "Not after that: " : "");
+
+/** The methods that a plan follows, each with its steps. */
+const methodLines = ({ plan: { followed } }: Way, { line }: Telling): string[] =>
+  followed.map(({ track, at }) => `${at.length > 1 ? "Steps" : "Step"} ${list(at.map((i) => String(i + 1)))} ${at.length > 1 ? "follow" : "follows"} ${track.method.entry.label}: ${line(track.method.entry, track.things)}`);
+
+/** Each method that would bring something wanted about and can't be used. */
+const leftOutLines = ({ found: { leftOut }, telling }: Found): string[] =>
+  leftOut.length ? ["Methods that can't be used:", ...shortened(leftOut.map((one) => `  ${one.method.label}: ${"why" in one ? `${one.why}.` : telling.line(one.ended.need, one.ended.step.step.things)}`))] : [];
+
 function wayLines(way: Way, { telling }: Found): string[] {
   const { plan, reasons, plan: { rehearsal } } = way;
   return [
     plan.text,
     "",
-    ...plan.steps.flatMap(({ step }, i) => [`${String(i + 1).padStart(3)}  ${telling.step(step)}`, ...reasons[i]!.map((r) => `       ${reasonText(r, way, telling)}`)]),
+    ...plan.steps.flatMap((one, i) => [`${String(i + 1).padStart(3)}  ${headOf(one)}${telling.step(one.step)}`, ...reasons[i]!.map((r) => `       ${reasonText(r, way, telling)}`)]),
     ...(plan.steps.length > 1 ? [`Order: ${orderText(plan.ordered)}.`] : []),
+    ...methodLines(way, telling),
     `At most ${count(rehearsal.machine.meta.most.calls, "call")}.`,
   ];
 }
@@ -57,8 +70,10 @@ function unwrittenText({ number, why }: Unwritten, telling: Telling): string {
 const unmetLines = (unmet: readonly Unmet[], { fact, line }: Telling): string[] =>
   shortened([...new Set(unmet.map(({ wanted, for: by }) => `  ${by ? line(by.need, by.step.step.things) : fact(wanted!)}`))]);
 
-/** The planner's answer: the plan with why each step is there, or what stands in the way. */
-export function formatPlanned(planned: Found): string[] {
+/** The planner's answer: the plan with why each step is there, or what stands in the way, the methods that can't be used too. */
+export const formatPlanned = (planned: Found): string[] => [...answerLines(planned), ...(planned.way ? [] : leftOutLines(planned))];
+
+function answerLines(planned: Found): string[] {
   const { found, telling, way, unwritten, limit } = planned;
   const failed = unwritten.map((u) => unwrittenText(u, telling));
   switch (found.kind) {
@@ -86,7 +101,8 @@ export function formatPlanned(planned: Found): string[] {
 }
 
 /** Which tools were looked at, what each was for, and what turned the others away. */
-export function formatWhy({ found, telling, tools }: Found): string[] {
+export function formatWhy(planned: Found): string[] {
+  const { found, telling, tools, way } = planned;
   const facts = (wanted: readonly Parameters<Telling["fact"]>[0][]): string[] => shortened([...new Set(wanted.map((w) => `    ${telling.fact(w)}`))], 6);
   const turned = new Map(found.turned.map((e) => [`${e.step.tool.name} ${e.need.label}`, e]));
   return [
@@ -94,5 +110,6 @@ export function formatWhy({ found, telling, tools }: Found): string[] {
     ...[...found.looked].flatMap(([tool, wanted]) => [`  ${tool.name}`, ...facts(wanted)]),
     ...(turned.size ? ["Turned away, each for a need that nothing meets:", ...shortened([...turned.values()].map(({ step, need }) => `  ${step.tool.name}: ${telling.line(need, step.step.things)}`))] : []),
     ...(found.outdone.length ? ["Left to a more specific tool or method:", ...shortened(found.outdone.map(({ step, by }) => `  ${isTrack(step) ? telling.line(step.method.entry, step.things) : telling.step(step)} ${list([...new Set(by.map(doerName))], "or")} does the same, and takes less`))] : []),
+    ...(way ? leftOutLines(planned) : []),
   ];
 }

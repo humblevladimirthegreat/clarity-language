@@ -7,14 +7,21 @@ import { invariant } from "../assert.js";
 import { statesOf, type Followed, type OrdersAsking, type State } from "./follow.js";
 import type { Ground } from "./relevance.js";
 
-/** The steps of a plan by the order they have: one after the other, or in either order. */
-export type Ordered = { kind: "step"; step: Ground } | { kind: "order" | "anyOrder"; members: readonly Ordered[] };
+/**
+ * A step in its place in the text. `at` is its place in the plan that was ordered, or what it is instead: a `backup`,
+ * taken when the one before it can't be, or a step that is `not` to be taken after what is before it.
+ */
+export type Placed = { step: Ground; at: number | "backup" | "not" };
+
+/** The steps of a plan by the order they have: one after the other, in either order, a step with its backups, or steps and then what is not to be done after them. */
+export type Ordered = ({ kind: "step" } & Placed) | { kind: "order" | "anyOrder" | "backup" | "thenNot"; members: readonly Ordered[] };
 
 /** `before[i]` has each step that comes before step i. */
 type Before = readonly Set<number>[];
 
 /**
- * `plan` is in an order that works; `followed`: the methods that it follows, whose own order is kept too.
+ * `plan` is in an order that works; `followed`: the methods that it follows, whose own order is kept too, with their
+ * backups and their steps not to take.
  */
 export async function orderOf(plan: readonly Ground[], asking: OrdersAsking, followed: readonly Followed[] = []): Promise<Ordered> {
   const all = plan.map((_, i) => i);
@@ -25,7 +32,29 @@ export async function orderOf(plan: readonly Ground[], asking: OrdersAsking, fol
   for (const { done, next } of states) for (const i of next.keys()) for (const j of all) if (!done.has(j)) before[i]!.delete(j);
   // Two steps may each go first, though something between them doesn't bear it: then the order they were found in counts.
   while (holdOrder(start, before)) for (const i of all) for (const from of before) if (from.has(i)) before[i]!.forEach((j) => from.add(j));
-  return joined(all, before, plan);
+  const leaves = plan.map((step, i): Ordered => {
+    const own: Ordered = { kind: "step", step, at: i };
+    const backups = followed.flatMap(({ track, at }) => track.steps[at.indexOf(i)]?.backups ?? []);
+    return backups.length ? { kind: "backup", members: [own, ...backups.map((b): Ordered => ({ kind: "step", step: b, at: "backup" }))] } : own;
+  });
+  return withNots(joined(all, before, leaves), followed);
+}
+
+/** A plan with each step that is not to be taken, said where all that it comes after is done: at the end of a sentence, and once. */
+function withNots(ordered: Ordered, followed: readonly Followed[]): Ordered {
+  const rows = ordered.kind === "order" ? ordered.members : [ordered];
+  const rowOf = new Map(rows.flatMap((row, r) => stepsOf(row).map(({ at }) => [at, r] as const)));
+  const first = new Map<string, { step: Ground; row: number }>();
+  for (const { track, at } of followed)
+    for (const { step, after } of track.nots) {
+      const row = Math.max(0, ...after.map((j) => rowOf.get(at[j]!)!));
+      if (row < (first.get(step.id)?.row ?? rows.length)) first.set(step.id, { step, row });
+    }
+  const members = rows.map((row, r): Ordered => {
+    const nots = [...first.values()].filter((n) => n.row === r);
+    return nots.length ? { kind: "thenNot", members: [row, ...nots.map(({ step }): Ordered => ({ kind: "step", step, at: "not" }))] } : row;
+  });
+  return ordered.kind === "order" ? { kind: "order", members } : members[0]!;
 }
 
 /** Go through every order that is left. At the first one that doesn't work, hold the step that is in the way to the order it was found in, and say so. */
@@ -66,15 +95,16 @@ const isSayable = (one: Ordered): boolean => one.kind === "step" || (isSayable(o
 
 /**
  * Steps with nothing between them side by side, and the rest one after the other. An order that no text has is made
- * stricter: first all that waits for nothing, and then the others.
+ * stricter: first all that waits for nothing, and then the others; where all of it waits for nothing, each step with a
+ * backup but the first is on its own. `leaves` has each step, with its backups.
  */
-function joined(among: readonly number[], before: Before, plan: readonly Ground[]): Ordered {
-  if (among.length === 1) return { kind: "step", step: plan[among[0]!]! };
-  const inOrder = (rows: readonly (readonly number[])[]): Ordered => ({ kind: "order", members: rows.map((row) => joined(row, before, plan)).flatMap((m) => (m.kind === "order" ? m.members : [m])) });
+function joined(among: readonly number[], before: Before, leaves: readonly Ordered[]): Ordered {
+  if (among.length === 1) return leaves[among[0]!]!;
+  const inOrder = (rows: readonly (readonly number[])[]): Ordered => ({ kind: "order", members: rows.map((row) => joined(row, before, leaves)).flatMap((m) => (m.kind === "order" ? m.members : [m])) });
   const isOrdered = (a: number, b: number): boolean => before[a]!.has(b) || before[b]!.has(a);
   const side = parts(among, isOrdered);
   if (side.length > 1) {
-    const members = side.map((part) => joined(part, before, plan)).sort((a, b) => Number(a.kind === "step") - Number(b.kind === "step"));
+    const members = side.map((part) => joined(part, before, leaves)).sort((a, b) => Number(a.kind === "step") - Number(b.kind === "step"));
     const all: Ordered = { kind: "anyOrder", members };
     if (isSayable(all)) return all;
   } else {
@@ -82,8 +112,10 @@ function joined(among: readonly number[], before: Before, plan: readonly Ground[
     if (row.length > 1) return inOrder(row);
   }
   const ready = among.filter((i) => !among.some((j) => before[i]!.has(j)));
-  return inOrder([ready, among.filter((i) => !ready.includes(i))]);
+  if (ready.length < among.length) return inOrder([ready, among.filter((i) => !ready.includes(i))]);
+  const alone = among.filter((i) => leaves[i]!.kind !== "step").slice(1);
+  return inOrder([among.filter((i) => !alone.includes(i)), ...alone.map((i) => [i])]);
 }
 
-/** The steps in the order that the text has them. */
-export const stepsOf = (ordered: Ordered): Ground[] => (ordered.kind === "step" ? [ordered.step] : ordered.members.flatMap(stepsOf));
+/** The steps in the order that the text has them, with the backups and the steps not to take. */
+export const stepsOf = (ordered: Ordered): Placed[] => (ordered.kind === "step" ? [ordered] : ordered.members.flatMap(stepsOf));

@@ -12,6 +12,7 @@ import { approvalCode } from "../plan/approval.js";
 import { runPlan, uiThings } from "../plan/driver.js";
 import { firstCopy, type Known } from "../plan/first-copy.js";
 import { endOf, type RunEnd } from "../plan/record.js";
+import type { Followed } from "../plan/follow.js";
 import type { TrialCopy } from "../plan/trial-copy.js";
 import { search, type Searched, type SearchAsking } from "../plan/search.js";
 import { bansIn, writePlan, type WriteAsking, type WrittenPlan } from "../plan/write-plan.js";
@@ -46,7 +47,7 @@ export type Planned = {
   /** What is wanted, by the gloss of a kind of fact (`z-tag.A | d-tag.O | v-hold`) and the ids of its things. */
   wanted: (gloss: string, ids: readonly string[], so?: boolean) => Wanted;
   find: (goal: readonly Wanted[], more?: Partial<SearchAsking>) => Promise<Searched>;
-  write: (plan: readonly Ground[], goal: readonly Wanted[]) => Promise<WrittenPlan>;
+  write: (plan: readonly Ground[], goal: readonly Wanted[], followed?: readonly Followed[]) => Promise<WrittenPlan>;
 };
 
 /** A host over a game; `calls` gets each tool that is called. */
@@ -90,6 +91,6 @@ export async function planned(things: readonly ThingSpec[], rulesOf: (records: r
       return { says: kind.says, of: ids.map(thingOf), so };
     },
     find: (goal, more = {}) => search({ ...asking, goal, banned: bansIn(asking), ...more }),
-    write: (plan, goal) => writePlan(plan, { ...asking, goal }),
+    write: (plan, goal, followed) => writePlan(plan, { ...asking, goal }, followed),
   };
 }

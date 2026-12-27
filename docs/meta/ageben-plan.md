@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; the [plan executor](plan-executor.md) says what a plan would do and runs it; nothing makes one from a method yet  
+**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; the [plan executor](plan-executor.md) says what a plan would do and runs it, and the [plan planner](plan-planner.md#methods) makes one from methods  
 **Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan, why others are refused, what state machine a plan makes, and what a method may hold; it teaches no form and decides no reading.
 
 **Ageben Plan** writes what an agent is about to do in Ageben, so that a person can read a plan, say one, correct it and compare two. It is no separate language. A plan is ordinary Ageben kept to a subset, as [Ageben Spec](ageben-spec.md) is a mapping onto existing forms.
@@ -60,7 +60,7 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
 = If A finds O, and then sees O, that makes A know O.
 ```
 
-A method is never run as it stands. A planner makes a plan from it, and the plan then has to pass the plan reader, which checks its waits and retries.
+A method is never run as it stands. The planner makes a plan from it ([how it uses methods](plan-planner.md#methods)), and the plan then has to pass the plan reader, which checks its waits and retries.
 
 | Job | Ageben | Owning section |
 |-----|--------|----------------|

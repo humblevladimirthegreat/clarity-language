@@ -6,12 +6,13 @@ import { thirdPerson } from "../english-verb.js";
 import { memberText } from "../forms/set-jobs.js";
 import { slotOf, type UiFunction } from "../generic-ui/manifest.js";
 import { valueKey, type Value } from "../generic-ui/values.js";
+import { VOWEL } from "../grammar/jobs.generated.js";
 import type { ActionEntry, ActionTag, Tagged } from "../interpret/actions.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { project } from "../realize/meaning.js";
 import { realize } from "../realize/realize.js";
-import type { Ground, Wanted } from "./relevance.js";
+import type { Ground, Track, Wanted } from "./relevance.js";
 import { wordingOf } from "./sayings.js";
 import { clausesOf, type Clause, type Rules } from "./trial-copy.js";
 import type { Names } from "./write-plan.js";
@@ -20,13 +21,14 @@ export type Telling = {
   /** A thing. */
   thing: (thing: Value) => string;
   /** A line of a description about the things of a step. */
-  line: (entry: ActionEntry, things: Tagged<Value>) => string;
+  line: (entry: ActionEntry, things: Tagged<Value> | Track["things"]) => string;
   /** The call a step makes. */
   step: (step: Ground) => string;
   /** That something is so, or isn't. */
   fact: (wanted: Wanted) => string;
 };
 
+const TAGS: readonly ActionTag[] = [VOWEL.open, VOWEL.back, VOWEL.front, VOWEL.close];
 const letterOf = (tag: ActionTag): string => memberText("form.vowelSeries", tag).toUpperCase();
 /** *An animal, A,* says what A is as it names it. */
 const NAMED_FIRST = /\b(?:an?|some|the) [\w-]+, ([A-Z])(?:,(?= )|(?=\.))/gi;
@@ -81,9 +83,9 @@ export function tellingOf({ tools, rules, names, tables }: { tools: readonly UiF
   const phrases = phrasesOf(tools, rules);
   const thing = names.english;
   /** `said`: the tags whose thing the act only says the word of. */
-  const line = ({ english, text }: ActionEntry, things: Tagged<Value>, said: ReadonlySet<ActionTag> = new Set()): string => {
+  const line = ({ english, text }: ActionEntry, things: Tagged<Value> | Track["things"], said: ReadonlySet<ActionTag> = new Set()): string => {
     if (english === undefined) return `«${text}»`;
-    const by = new Map((Object.entries(things) as [ActionTag, Value][]).map(([tag, v]) => [letterOf(tag), said.has(tag) ? `«${names.word(v)}»` : thing(v)]));
+    const by = new Map(TAGS.flatMap((tag): [string, string][] => { const v = (things as Tagged<Value>)[tag]; return v ? [[letterOf(tag), said.has(tag) ? `«${names.word(v)}»` : thing(v)]] : []; }));
     return sentence(filled(english.replace(/^Suppose (?:that )?/, "").replace(NAMED_FIRST, "$1"), by));
   };
   /** The claim's morph gloss, for what no line says by itself. */

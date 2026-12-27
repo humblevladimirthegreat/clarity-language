@@ -23,7 +23,8 @@ import { project } from "../realize/meaning.js";
 import { realize } from "../realize/realize.js";
 import { leaf, nameLeaf, type Ending } from "../realize/words.js";
 import type { Known } from "./first-copy.js";
-import { orderOf, stepsOf, type Ordered } from "./order.js";
+import type { Followed } from "./follow.js";
+import { orderOf, stepsOf, type Ordered, type Placed } from "./order.js";
 import { readPlanText } from "./read-gloss.js";
 import { refusalText, type PlanSentence } from "./read-plan.js";
 import { rehearse, type Rehearsal, type StepRow } from "./rehearse.js";
@@ -44,11 +45,12 @@ export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking
   when: { now: number; zone: string };
 };
 
-/** One step of a plan as it was written, with its row of the rehearsal. */
-export type WrittenStep = { step: Ground; row: StepRow };
+/** One step of a plan as it was written, a backup or a step not to take too, with its row of the rehearsal. */
+export type WrittenStep = Placed & { row: StepRow };
 
 export type WrittenPlan =
-  | { kind: "written"; text: string; sentences: PlanSentence[]; ordered: Ordered; steps: WrittenStep[]; rehearsal: Rehearsal }
+  /** `followed`: the methods that the plan follows, each with the places of its steps among `steps`. */
+  | { kind: "written"; text: string; sentences: PlanSentence[]; ordered: Ordered; steps: WrittenStep[]; followed: Followed[]; rehearsal: Rehearsal }
   /** Nothing said of a thing tells it from the others. */
   | { kind: "alike"; thing: Value; others: Value[] }
   /** The text doesn't come back as the plan: the first step that is another one, and what it came to. */
@@ -208,7 +210,7 @@ function hookOf(reading: Reading, tables: ClassifyTables): string {
 }
 
 const COMMAND = frontLeaf(ROLE.act, "command");
-const JOINS = { order: frontLeaf(ROLE.joiner, "and-then"), anyOrder: frontLeaf(ROLE.joiner, "and.open") } as const;
+const JOINS = { order: frontLeaf(ROLE.joiner, "and-then"), anyOrder: frontLeaf(ROLE.joiner, "and.open"), backup: frontLeaf(ROLE.joiner, "or-else"), thenNot: frontLeaf(ROLE.joiner, "and-then-not") } as const;
 
 /** The gloss of a plan: what comes after all before it is a sentence of its own. */
 function glossOf(ordered: Ordered, clause: (step: Ground) => string): string {
@@ -231,7 +233,9 @@ function shapeOf(ordered: Ordered): string {
 }
 
 /** Why a step of the rehearsal is not the call that the planner meant, if it isn't. A thing that is found only once an earlier step is done can't be looked up yet. */
-function wrongIn({ ahead }: StepRow, step: Ground, names: Names): string | undefined {
+function wrongIn({ step, at, row: { ahead } }: WrittenStep, names: Names): string | undefined {
+  if ((at === "not") !== (ahead.kind === "keeps")) return at === "not" ? "it would be taken, and it is a step not to take" : "it would not be taken";
+  if (ahead.kind === "keeps") return undefined;
   if (ahead.kind === "later") return undefined;
   if (ahead.kind !== "call") return "why" in ahead ? [ahead.why].flat().join("; ") : "nothing is found for it now";
   const { tool } = step;
@@ -257,11 +261,14 @@ export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "t
   };
 }
 
-/** A way to the goal, given in an order that works, as a plan that was read back and rehearsed. Nothing that acts is called. */
-export async function writePlan(plan: readonly Ground[], asking: WriteAsking): Promise<WrittenPlan> {
+/** A way to the goal, given in an order that works with the methods it follows, as a plan that was read back and rehearsed. Nothing that acts is called. */
+export async function writePlan(plan: readonly Ground[], asking: WriteAsking, followed: readonly Followed[] = []): Promise<WrittenPlan> {
   const { session, when, asking: { tables } } = asking;
-  const names = namesFor(asking, plan);
-  for (const { thing } of plan.flatMap((step) => rolesOf(step).filter(({ role }) => !takesWord(step, role)))) {
+  const ordered = await orderOf(plan, asking, followed);
+  const placed = stepsOf(ordered);
+  const all = placed.map(({ step }) => step);
+  const names = namesFor(asking, all);
+  for (const { thing } of all.flatMap((step) => rolesOf(step).filter(({ role }) => !takesWord(step, role)))) {
     const called = names.of(thing);
     if ("others" in called) return { kind: "alike", thing, others: called.others };
   }
@@ -270,7 +277,6 @@ export async function writePlan(plan: readonly Ground[], asking: WriteAsking): P
     invariant("words" in called, "each thing of the plan has words of its own");
     return called.words;
   };
-  const ordered = await orderOf(plan, asking);
   const gloss = glossOf(ordered, (step) => clauseOf(step, names, words, tables));
   const spelled = spellGloss(gloss, tables);
   if (!("text" in spelled)) return { kind: "misread", why: `${gloss} does not spell: ${spelled.why}` };
@@ -280,10 +286,11 @@ export async function writePlan(plan: readonly Ground[], asking: WriteAsking): P
   const { sentences } = read;
   if (shapeRead(sentences) !== shapeOf(ordered)) return { kind: "misread", why: `the steps read back as ${shapeRead(sentences)}, not as ${shapeOf(ordered)}` };
   const rehearsal = await rehearse(sentences, session, when);
-  const steps = stepsOf(ordered).map((step, i): WrittenStep => ({ step, row: rehearsal.steps[i]! }));
-  for (const { step, row } of steps) {
-    const why = wrongIn(row, step, names);
-    if (why !== undefined) return { kind: "misread", step, why };
+  const steps = placed.map(({ step, at }, i): WrittenStep => ({ step, at, row: rehearsal.steps[i]! }));
+  for (const one of steps) {
+    const why = wrongIn(one, names);
+    if (why !== undefined) return { kind: "misread", step: one.step, why };
   }
-  return { kind: "written", text, sentences, ordered, steps, rehearsal };
+  const placeOf = new Map(steps.map(({ at }, i) => [at, i]));
+  return { kind: "written", text, sentences, ordered, steps, followed: followed.map(({ track, at }) => ({ track, at: at.map((i) => placeOf.get(i)!) })), rehearsal };
 }

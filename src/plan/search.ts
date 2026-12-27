@@ -586,6 +586,8 @@ const idOfWay = (plan: readonly Ground[]): string => plan.map((s) => s.id).sort(
  * way rests on it, the answer is the needs that nobody can tell, and where a ban alone is in the way, the ban.
  */
 export async function search(asking: SearchAsking): Promise<Searched> {
+  const strange = asking.methods?.fitted.find((m) => m.steps.some(({ use }) => !asking.tools.includes(use.tool)));
+  invariant(!strange, () => `${strange!.entry.label} was made ready for other tools than the search has`);
   const { ways, ran, outdone } = await chosen(asking);
   const [first] = ran;
   const looked = new Map<UiFunction, Wanted[]>();
