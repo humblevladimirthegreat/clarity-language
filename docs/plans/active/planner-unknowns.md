@@ -1,31 +1,32 @@
 # Handoff: planner-unknowns
 
-**Status:** IN PROGRESS, 2026-12-27, phase 1 done (C1).
-**Landable cut:** C1: D5's reading, D4's reading and D7 hold through it; of the story's items, D7 alone holds whole.
+**Status:** IN PROGRESS, 2026-12-27, phase 2 done (C1, C2, C3).
+**Landable cut:** C3: D7 holds whole through it; the search has what D1, D2, D3, D4 and D5 need, and nothing calls it yet.
 
 ## Work map
 
-- D1: a need that can't be told gets a step that finds out, and what follows stands under that condition (D1a, C3 the search, C4 the text); when only the person can say, the plan asks and later steps use the answer (D1b, C3 and C4). Open.
-- D2: a step that may be refused is taken without knowing only when its binding says that a refusal does no harm and another way is its backup. The binding key is C2's, the search C3's. Open.
-- D3: where none of these works there is no plan, and the answer names what isn't known, apart from *no plan of N calls or fewer*. `untold` says so today; C3 keeps it and C4 words it. Open.
-- D4: a fact that only may be so is used only when the plan works in every world the facts leave open. C1 reads such a fact (done), C3 tries the worlds. Open.
-- D5: what was only heard is looked at before an act rests on it. C1 has the first copy ask each allowed query about it (done), C3 puts it under a condition where the query needs leave or can only answer later. Open.
+- D1: a need that can't be told gets a step that finds out, and what follows stands under that condition; when only the person can say, the plan asks and later steps use the answer. The search finds both (C3, done). C3b the doubts that rules spread, C4 the text and the command. Open.
+- D2: a step that may be refused is taken without knowing only when its binding says that a refusal does no harm and another way is its backup. The key `try` (C2, done), the search (C3, done). C4 the text. Open.
+- D3: where none of these works there is no plan, and the answer names what isn't known, apart from *no plan of N calls or fewer*. `searchForked` keeps `untold` (done), C4 words it. Open.
+- D4: a fact that only may be so is used only when the plan works in every world the facts leave open. The search and its test, one plan that works either way and one that looks first (C3, done). C4 has the planner call it. Open.
+- D5: what was only heard is looked at before an act rests on it. C4 builds `tells` from the applications' queries, C3b makes *nobody holds it* follow from what is found out. Open.
 - D6: every plan of the tests is run in a world where the unknown thing is so and in one where it isn't. C5 how a run ends, C6 the runs. Open.
 - D7: a test asks for the solver's `refused` and `beyond` on a need. Holds.
-- D8: `docs/meta/plan-planner.md` says what each kind of unknown does to a plan. C6, with each cluster's own section. Open.
+- D8: `docs/meta/plan-planner.md` says what each kind of unknown does to a plan. The section *What isn't known* is there (C3); C4 and C6 finish it. Open.
 - D9: `npm test`. Each cluster, and the full verify at the end. Open.
 - D10: `npm run verify -- --changed`. Each cluster. Open.
 
 Clusters:
 
 - C1 (D4, D5, D7): landable. Done.
-- C2 (D2): landable. The binding key for a refusal that does no harm.
-- C3 (D1, D2, D3, D4, D5): landable. The search for a plan with branches, over `search`, not yet called by `planner.ts`.
-- C4 (D1, D3): landable. Such a plan as text, read back, and in the command's answer.
+- C2 (D2): landable. Done.
+- C3 (D1, D2, D3, D4, D5): landable. Done; not yet called by `planner.ts`.
+- C3b (D1, D5): landable. A doubt that a rule spread is settled again in each world.
+- C4 (D1, D2, D3, D4, D5): landable. Such a plan as text, read back, and in the command's answer.
 - C5 (D6): landable. A run that is told its goal ends *not done* when the goal isn't reached.
 - C6 (D6, D8, D9, D10): landable. The runs in both worlds, the page, the epic's paragraph, the landing.
 
-Forecast from here: phase 2 C2 and C3, phase 3 C4 and C5, phase 4 C6. The planner's modules are about 60k to read whole, so read `search.ts`, `relevance.ts` and `trial-copy.ts` by `outline` and slices.
+Forecast from here: phase 3 C3b and C4, phase 4 C5 and C6. C4 is the largest: `write-plan.ts` and `planner.ts` are about 9k tokens to read.
 
 ## Done items that hold
 
@@ -33,35 +34,72 @@ Forecast from here: phase 2 C2 and C3, phase 3 C4 and C5, phase 4 C6. The planne
 
 ## Closed files
 
-- `src/plan/first-copy.ts`
 - `src/plan/first-copy.test.ts`
 - `src/plan/look-ahead.test.ts`
+- `src/plan/search.ts`
+- `src/generic-ui/manifest.ts`
+- `src/generic-ui/manifest.test.ts`
+- `src/game/application.json`
+- `src/game/application.test.ts`
+- `docs/meta/generic-ui.md`
 
 ## Clusters left
 
-1. C2 (D2): `src/generic-ui/manifest.ts` (`FunctionBinding`, line 36, and `shapeProblems` beside `repeat`), `src/generic-ui/manifest.test.ts` (beside the test of `repeat`, line 76), `src/game/application.json`, `data/packs/wizard/tools.binding.json` (written from it by `src/game/pack.ts`), `docs/meta/generic-ui.md` (the row after `repeat`), and a test in `src/game/` that a refused act changes nothing but the turn.
-2. C3 (D1, D2, D3, D4, D5): a new `src/plan/unknowns.ts` and `src/plan/unknowns.test.ts`; `src/plan/search.ts` (`Searched`, `search`, `unconfirmed`), `src/plan/test-tools.ts` (small tools for the tests: `told`, `find`, `HANDS`).
-3. C4 (D1, D3): `src/plan/write-plan.ts` (`glossOf`, `shapeRead`, `shapeOf`, `wrongIn`, `writePlan`), `src/plan/planner.ts` (`makePlan`, `reasonsOf`), `src/plan/format-planned.ts`, `src/plan/telling.ts`, `src/plan/write-plan.test.ts`, `src/plan/planner.test.ts`.
-4. C5 (D6): `src/plan/driver.ts`, `src/plan/record.ts` (`StartLine`, `RunEnd`, `endOf`), `src/plan/made-from.ts`, `src/plan/format-run.ts`, `scripts/plan.ts`, their tests, `docs/meta/plan-executor.md`.
-5. C6 (D6, D8, D9, D10): `src/game/test-planned.ts` (`planned`, `ranIn`), a new `src/game/planner-unknowns.test.ts`, `docs/meta/plan-planner.md`, `docs/backlog/epics/plan-planner.md` (a *Built by* paragraph under *What isn't known*).
+1. C3b (D1, D5): `src/plan/trial-copy.ts` (`Fact`, line 20, and `weaken` in `revise`, line 320), `src/plan/unknowns.ts` (`worldOf`), `src/plan/unknowns.test.ts`, and in `docs/meta/plan-planner.md` the bullet *A doubt that a rule spread stays one*.
+2. C4 (D1, D2, D3, D4, D5): `src/plan/write-plan.ts` (`glossOf`, `shapeRead`, `shapeOf`, `wrongIn`, `writePlan`), `src/plan/planner.ts` (`makePlan`, `reasonsOf`), `src/plan/first-copy.ts` (export `linesOf`, line 190), `src/plan/format-planned.ts` (line 96), `src/plan/telling.ts`, `src/plan/write-plan.test.ts`, `src/plan/planner.test.ts`.
+3. C5 (D6): `src/plan/driver.ts`, `src/plan/record.ts` (`StartLine`, `RunEnd`, `endOf`), `src/plan/made-from.ts`, `src/plan/format-run.ts`, `scripts/plan.ts`, their tests, `docs/meta/plan-executor.md`.
+4. C6 (D6, D8, D9, D10): `src/game/test-planned.ts` (`planned`, `ranIn`), a new `src/game/planner-unknowns.test.ts`, `docs/meta/plan-planner.md`, `docs/backlog/epics/plan-planner.md` (a *Built by* paragraph under *What isn't known*).
 
 ## Open files
 
-- `docs/meta/plan-planner.md`: C1 wrote its part of *The first copy* and *Looking ahead*. Left: a section on what isn't known, after *Methods*, with the rows of *No plan* and *The search* brought in line (C3, C4, C6).
+- `src/plan/unknowns.ts` and `src/plan/unknowns.test.ts`: `worldOf` for C3b, with its test. All else is done.
+- `src/plan/trial-copy.ts`: C3b's edit alone.
+- `src/plan/test-tools.ts`: closed but for what C3b's test needs.
+- `docs/meta/plan-planner.md`: *What isn't known* is written, after *Methods*. Left: the bullet on spread doubts (C3b), the row *nobody can tell* of *No plan* and what the text of such a plan is (C4), the runs in both worlds under *The wizard's world* (C6).
 
 ## Facts
+
+**C3b, found by a probe in the sandbox.** With *the guard holds the bell* unknown, the rule for *nobody holds O* makes *the bell is held* unknown too. In the world where the guard doesn't hold it, `revise` leaves that second fact unknown, so `carry` still can't be told and the search finds no way. No unsound plan comes of it. Proposed: `weaken` keeps in the fact what it was before the doubt, and `worldOf` puts each such fact back to that and revises again with the unknown facts that are left as news. A fact that the news itself says is unknown has nothing kept and stays unknown: dropping every derived doubt instead would take *somebody may hold it* for *nobody does*. The probe is not kept: `planned(SANDBOX.things, …)` of `src/game/test-planned.ts`, its copy revised with that fact as `"unknown"`, then `searchForked` with a `tells` of its own.
+
+**A slow search.** In the sandbox a search with no sure way takes 0.7 s at 4 calls, 1 to 2 s at 5, and 16 to 26 s at 6. `searchForked` therefore looks for a short plan first, and runs the full length only where that finds none. Give a test a small world or a `limit`.
+
+**From C2:** `FunctionBinding` has `try?: true`, on an act only: a call that the application refuses does no harm. All 21 acts of the wizard have it. A binding without it counts as one where a refusal may do harm.
+
+**From C3** (`src/plan/unknowns.ts`), for C4:
+
+```ts
+export type Tried = { steps: readonly Ground[]; backup: readonly Ground[] };
+export type Asked = { asks: Wanted; at: number; answer: Value; could: readonly Value[] };
+export type Part = { kind: "steps"; if: readonly Wanted[]; tried?: Tried; steps: readonly Ground[] } | ({ kind: "asks" } & Asked);
+export type How = "anyway" | "looks" | "tries" | "asks";
+export type Forked = { parts: readonly Part[]; open: readonly Wanted[]; how: readonly How[]; full: boolean };
+export type Found = Searched | (… & { kind: "forked"; forked: Forked; unmet: Unmet[] });
+export type Tells = (fact: Wanted) => "now" | "later" | undefined;
+export type UnknownAsking = SearchAsking & { tells: Tells };
+export async function searchForked(asking: UnknownAsking): Promise<Found>;
+export async function endsOf(world: TrialCopy, parts: readonly Part[], playing: Pick<SearchAsking, "rules" | "asking">): Promise<TrialCopy[] | undefined>;
+export const isSayable = (part: Part): boolean;
+```
+
+- Each `Part` is a sentence or more of the plan, in order. `if` is all of its conditions, asked at its turn. `steps` come after what is `tried`, whichever way that went. An `asks` part is the first; in the later steps `answer` (a handle with the id `answer`) stands for the thing, and `could` is everything the person may name. `at` is its place in `asks.of`.
+- `full` is false where some world has no way, and always for `asks`, since the person may say *nobody*.
+- `Searched`'s `untold` now has `ways: Ground[][]`. `stepText` (`search.ts`) and `partText` (`test-tools.ts`) print a step and a part.
+- `tells` is the planner's to build, and nothing builds it yet: for each query with a line whose saying is the fact's (`linesOf` in `first-copy.ts`), ask `session.host.rulingOn(fn, claim, slots, session)`, whose answer is `{ kind: "allowed" } | { kind: "silent" } | { kind: "banned" }`. Banned is `undefined`; allowed was asked in the first copy already, so `"later"`; silent is `"now"`, since an approved run may look.
+
+**What a text can say,** tried with `readPlanGloss`:
+
+- `[[A | x-and-then | B] | x-or-else | C]` reads, and so does a backup of several steps as `x-or-else | SCOPE[C | x-and-then | D]`. With a condition after it, the `SCOPE` form does not spell; the form without it was not tried under a condition.
+- One step under two conditions reads: `y-command | A | [th-if | bl-that-clause] | [N1 | x-and.open | N2]`. Whether the run asks both was not tried. Several steps under two conditions do not spell, which is why `isSayable` allows one.
 
 **From C1** (`src/plan/first-copy.ts`):
 
 - `FirstCopy` has `unsure: Unsure[]`, with `export type Unsure = { fact: Fact; how: "may" | "channel" }`, the fact's `so` being `"unknown"`. A plain word of the log or an application's answer settles one, in any order. C4 can use it to say *only heard* beside a need.
 - `Fact = { says: Saying; of: readonly Value[]; so: "yes" | "no" | "unknown" }`, `Wanted = { says: Saying; of: readonly Value[]; so: boolean }`.
 
-**The search** (`src/plan/search.ts`, `follow.ts`, `order.ts`):
+**The search** (`src/plan/search.ts`, `order.ts`):
 
-- `search(asking: SearchAsking): Promise<Searched>`. `untold` has `unmet: Unmet[]`, `Unmet = { wanted?: Wanted; for?: { step: Ground; need: ActionEntry } }`, the needs that the lenient way rests on. The way itself is not returned: C3 has to add it to the answer.
-- `unconfirmed(first: TrialCopy, plan: readonly Ground[], { rules, asking }): Promise<Unmet[]>` plays a plan and gives each need the solver doesn't say yes to. It gives `need`, not the fact: the fact is the need's condition with the step's things put in, through `clausesOf` (`trial-copy.ts`).
-- `revise(copy, news, rules)` with a fact as `yes` and as `no` makes the two worlds of one unknown.
-- `orderOf(plan, { copy, goal, rules, asking }, followed)` orders one branch from the copy at its start.
+- `unconfirmed(first: TrialCopy, plan: readonly Ground[], { rules, asking }): Promise<Unmet[]>` plays a plan and gives each need the solver doesn't say yes to.
+- `orderOf(plan, { copy, goal, rules, asking }, followed)` orders one branch from the copy at its start. It insists that the plan reaches `goal` from that copy, so give it a world of the branch.
 
 **A plan's text and its run** (`src/plan/machine.ts`, `driver.ts`):
 
@@ -86,3 +124,6 @@ Forecast from here: phase 2 C2 and C3, phase 3 C4 and C5, phase 4 C6. The planne
 - **May and heard are never facts (autonomous, following the grammar).** Neither says that the thing is so. The copy can't tell it, also where a closed log would make silence a *no*. All that is said with how one knows it counts alike, *I see* too.
 - **How a run ends when a condition is *no* and the plan has no other way (autonomous, code shape).** The plan's file says its goal, in a line beside those of what it was made from, and the run holds its end to it: *not done* when the applications say that the goal isn't so, or when they can't tell and a condition was *no* with no sentence for the opposite one. The text alone can't say it: a command under an unmet *if* leaves nothing undone, and *only if* does just what *if* does there (`causation.md#only-if`).
 - **Methods with a step under a condition stay left out (autonomous, code shape).** No Done item asks for them.
+- **A plan that reaches the goal in every world comes first (autonomous, code shape).** So a trial with a backup comes before a look that may find no way. Between two that are alike in that, the order above holds.
+- **A question only where every answer helps (autonomous, code shape).** With an answer that a later step can't use, the run would take a step whose need is known not to hold.
+- **What the search leaves out (autonomous, code shape).** A plan turns on two unknown facts at most, and takes at most two calls more than the shortest way that rests on them. `untold` never says that no plan exists.
