@@ -1,6 +1,7 @@
 /** The split of a run of the claims into parts (scripts/lib/claims-shard.ts); a fork that throws is tested in shares.test.ts. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setImmediate } from "node:timers/promises";
 
 import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/claims.js";
 import type { Claim } from "../../src/grammar/types.js";
@@ -43,6 +44,19 @@ test("failures, passes and counts come in the claims' order from any number of p
     // A fork finds no word itself: each claim comes to it with its own.
     for (const { place, words } of parts.flat()) assert.deepEqual(words, wordsOf(CLAIMS[place]!.claim));
   }
+});
+
+test("the other parts get their claims while the first is tried, and not after it", async () => {
+  // As the parser does, it answers with no wait, so only the split itself can give the forks a turn.
+  const asked: Claim[] = [];
+  const by = answerer(asked);
+  let before = -1;
+  await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, tryPart: async (part) => {
+    await setImmediate();
+    before = asked.length;
+    return answers(CLAIMS, part);
+  } }));
+  assert.ok(before < asked.length, `the fork had its claims after ${before} of ${asked.length} were tried`);
 });
 
 test("a claim whose pass stands goes to no part", async () => {

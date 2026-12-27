@@ -13,7 +13,7 @@ import { namedRoots } from "../../src/grammar/claim-words.js";
 import { claimsOf, isTried, parserOutcome, type ClaimRun, type FiledClaim, type FillTry } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { byParser, inTurn, type Answerer, type LeftClaim, type TryClaims } from "./claims-run.ts";
+import { byParser, type Answerer, type LeftClaim, type TryClaims } from "./claims-run.ts";
 import { bySolver } from "./claims-solver.ts";
 import { dealShares, forkJob, mergeShares } from "./shares.ts";
 
@@ -70,12 +70,18 @@ export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { job
   return async (left) => {
     const tryHere = async (part: LeftClaim[]): Promise<PartRun> => {
       const started = performance.now();
-      const runs = await inTurn(by)(part);
+      const runs: ClaimRun[] = [];
+      for (const { claim } of part) {
+        // A turn of the event loop first: a fork's words are too many for one write, and the rest go out only when this process
+        // rests. The parser never waits, so without it a fork got its claims once this part was done (94 and 199 s, 2026-12-27).
+        await setImmediate();
+        runs.push(await by.run(claim));
+      }
       return { runs, seconds: (performance.now() - started) / 1000 };
     };
     const parts = Math.max(1, Math.min(jobs ?? partsFor(by.who, left.length), left.length));
     const [own, ...others] = dealShares(left, parts);
-    // The forks first: a part tried here holds this process between its questions.
+    // The forks first, so that they start while this process tries its own part.
     const forked = others.map((part) => tryPart(part.map(sent)));
     const done = await Promise.all([tryHere(own!), ...forked]);
     took?.(done.map(({ seconds }) => seconds));
