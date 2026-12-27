@@ -21545,3 +21545,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /unit-worktree -- add [^\n;&]*\| *tail/`
 - **Status:** deferred: a later retro finds another leaf started on a worktree that add had refused to make
 - **Runs:**
+
+### OPT-275 List the old words a forms retie leaves behind
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `2cf76703b`, `tips-from_forms-tree-trade-trial-6.md` #1
+- **Cause:** no check fails on an Ageben word that a closed-form retie leaves with no `review` line, so each trial's owner wrote its own scan: in `forms-tree-trade-trial-6` P1 (calls 23 to 32, 35, 52, 58, 59) about 310k weighted tokens, and in `forms-tree-trade-trial-5` P1 (calls 30 to 32) about 90k (high confidence in the cause, medium in the saving)
+- **Change:** `scripts/lib/retie-forms.ts` (`formsLeftovers`: old words still standing, by their place in the line, in three groups: on changed lines, on lines left whole, spelled as English), `scripts/retie-docs.ts` (`--leftovers`, with `--forms`), `scripts/lib/retie-forms.test.ts`, `docs/meta/procedures/retie.md` (*Closed forms*: run it before `--write`). On a made-up trade of the `concrete` and `named` endings it took 58 s and listed 298 changed lines and 556 left whole
+- **Expected:** about 200k weighted tokens per run that applies a forms map
+- **Watch:** phase owners that apply a forms map: whether they run `--leftovers` before `--write` or write a scan of their own, what reading its list costs, and what share of the listed lines are real leftovers
+- **Harm:** a real leftover the list missed and a later check or reader found, or an owner that spends more on reading the list than its own scan would have cost
+- **Probe:** `phase-owner: bash /retie-docs\b[^\n]*--leftovers/` or `phase-owner: bash /retie-docs\b[^\n]*--forms[^\n]*--write/`
+- **Status:** trial
+- **Runs:**
