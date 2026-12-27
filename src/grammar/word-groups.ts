@@ -152,6 +152,11 @@ export const WORD_GROUPS = {
   // `alel` is a feeling tail too: after a sake root and `th` it makes a feeling word (`guwathalel`).
   rootShaped: { phrases: ["root-shaped piece", "root-shaped pieces"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ root: "ale" }] },
   compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
+  // What may follow a number body and its `x`, such as `ezuyol` in `zragexezuyol`: a content root and one ending. It leaves out a
+  // pinned resume (`-rl`, `-rm`), an ending that no numeric prefix takes (`numeric.ending`).
+  numericStem: { phrases: ["stem of a numeric prefix", "stems of a numeric prefix"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"], pinned: false } },
+  // The same words as `compound`, where a page names the seam: roots joined by `x`, and no number body, part consonant or `th`.
+  xCompound: { phrases: ["`x` compound", "`x` compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { body: {} }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   // A two-part name (`zazozoxalazuln`) is one too, but the word lists spell none on `-ln` yet (`rootSpellings`, claim-words.ts), so a
   // claim writes one in its frame.
   nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], endings: ["nameInstance"] } },
@@ -209,4 +214,6 @@ export const NO_GROUP = [
   "no `x` in the middle", "every one takes",
   // a part consonant that builds no role compound, and a clause with none of the words the sentence before lists (role-parts.md)
   "no compound", "no such word",
+  // what the body of a numeric prefix lacks (numeric-derivation.md)
+  "no `wa`", "no ones band", "no exponent digits",
 ] as const satisfies readonly string[];

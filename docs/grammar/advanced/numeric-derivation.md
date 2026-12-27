@@ -60,7 +60,7 @@ Inbound links: npm run page-refs -- numeric-derivation.md
 
 # Numeric prefixes {#numeric-derivation-page}
 
-To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`{data-form=form.wordMark.compoundSeam}, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The body is the number word without its role letter and its ending. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x`{data-form=form.wordMark.compoundSeam} compound, so the word is a kind of the root. (cue: number, then `x`{data-form=form.wordMark.compoundSeam}, then the root)
+To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`{data-form=form.wordMark.compoundSeam}, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The body is the number word without its role letter and its ending. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x`{data-form=form.wordMark.compoundSeam} compound, and it names the kind. (cue: number, then `x`{data-form=form.wordMark.compoundSeam}, then the root)
 
 The first section gives the rule and the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A count body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
@@ -935,7 +935,7 @@ The mantissa of a hyperbole body may have several digits or a decimal point, on 
 
 A way to remember them: each is a [limit body](#limit-polarity-stage) with the mantissa added. `+1e` sits beside `+e`, `+1e-` beside `+e-`, and `#1e` beside `#e`.
 
-**Compare with:** a [part count with an exponent](#part-count-with-exponent), such as `+3e3`, has exponent digits after its `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}. A digit before a bare `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}, with no exponent digits, is the comic body of hyperbole: `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, [measures the kind as zero](#zero-exponent-derivation) to the tenths: `zrawubayamoxobevam` is *a problem measured as zero to the tenths*.
+**Compare with:** a [part count with an exponent](#part-count-with-exponent), such as `+3e3`, has exponent digits after its `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}. A nonzero digit before a bare `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}, with no exponent digits, is the comic body of hyperbole: `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, [measures the kind as zero](#zero-exponent-derivation) to the tenths: `zrawubayamoxobevam` is *a problem measured as zero to the tenths*.
 
 With no root, the same bodies are free numbers: `hrobawal` is the clause adverb *for the gazillionth time*. As a prefix, `zrobawaxayam` is a noun kind, *an umpteenth co-participation*.
 
