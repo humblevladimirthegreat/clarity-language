@@ -72,3 +72,12 @@ test("a claim's inputs to the solver follow the dictionary rows of its words", (
   assert.notEqual(inputs(withRow("odoze")), inputs(tables));
   assert.equal(inputs(withRow("elaze")), inputs(tables));
 });
+
+test("claims that ask of one text give the same results from one log as each does from its own", async () => {
+  const claims = ["zazozon vowurol.", "zazozon vehohel.", "zazozon …."].map((follows): SolvedClaim => ({ cite: { anchor: "clause.md#who-acts-and-the-action", quote: "A." }, given: "zazozon … vowurol.", follows, fill: [{ group: "adjective", as: "adjective", only: [{ said: "A.", roots: ["azozo", "odoze"], endings: ["concrete"], plural: false }] }] }));
+  const alone = await Promise.all(claims.map((claim) => bySolver(options, "s").run(claim)));
+  assert.deepEqual(alone.map(({ broken }) => broken.length), [0, 2, 0]);
+  const one = bySolver(options, "s");
+  assert.deepEqual(await Promise.all(claims.map((claim) => one.run(claim))), alone);
+  for (const [nth, claim] of claims.entries()) assert.deepEqual(await one.run(claim), alone[nth]);
+});

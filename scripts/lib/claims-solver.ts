@@ -6,7 +6,7 @@
 import { invariant } from "../../src/assert.js";
 import { frameWord, type PoolOptions } from "../../src/grammar/claim-words.js";
 import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome, rootsOf, textsOf, trySolved, wordsIn, type Answered, type Outcome, type TriedClaim } from "../../src/grammar/claims.js";
-import { buildLog, readQuestion, type LogParse } from "../../src/interpret/log.js";
+import { buildLog, readQuestion, type Log, type LogParse } from "../../src/interpret/log.js";
 import { follows } from "../../src/interpret/solve-questions.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { parseWithTables } from "../../src/parse/parse-core.js";
@@ -54,6 +54,9 @@ export function lastParses(tables: ClassifyTables): LogParse {
   };
 }
 
+/** How many logs a process keeps: the texts of about one claim, since the claims of a sentence often ask of the same texts, one claim after another. */
+const LOGS_KEPT = 500;
+
 /** The solver as the claims' answerer; `key` is what it is built from. */
 export function bySolver(options: PoolOptions, key: string): Answerer {
   const { tables } = options;
@@ -68,11 +71,23 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
       return kept;
     };
   };
+  const logs = new Map<string, Log>();
+  /** The log of a text said in one turn, kept for the next claim that asks of it: a question changes no log. */
+  const logOf = (given: string): Log => {
+    let log = logs.get(given);
+    if (!log) {
+      log = buildLog([{ speaker: "speaker", at: 0, text: given }], tables, { parse: parseOnce });
+      if (logs.size >= LOGS_KEPT) logs.delete(logs.keys().next().value!);
+      logs.set(given, log);
+    }
+    return log;
+  };
   /** What the solver says of a sentence after a text said in one turn. The sentence is read after the text, so a pointer in it finds its noun there, and in the same turn, so its *you* and *we* are the text's. */
   const solver = (parse: (text: string) => Outcome) => async (given: string, sentence: string): Promise<Answered> => {
-    const refused = [given, `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
+    // A text with a log is one the parser takes.
+    const refused = [...(logs.has(given) ? [] : [given]), `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
     if (refused && !refused.ok) return refused;
-    const log = buildLog([{ speaker: "speaker", at: 0, text: given }], tables, { parse: parseOnce });
+    const log = logOf(given);
     const { verdict, left } = await follows(log, readQuestion(log, sentence, tables, { speaker: "speaker" })[0]!, { lexicon: tables, asker: { turn: 0 } });
     return { verdict, left: [...new Set(left.map(({ construction }) => construction))] };
   };

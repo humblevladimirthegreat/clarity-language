@@ -84,6 +84,18 @@ export function dealByWeight(weights: readonly number[], n: number): number[][] 
   return parts.map(({ items }) => items.sort((a, b) => a - b));
 }
 
+/** The claims to deal as one, by their number: those of one sentence that ask the solver of the same texts, which it then reads once ({@link bySolver}). */
+function askedTogether(left: readonly LeftClaim[]): number[][] {
+  const groups = new Map<string, number[]>();
+  for (const [at, { claim }] of left.entries()) {
+    const key = "given" in claim ? JSON.stringify([claim.cite, claim.given, claim.fill]) : `${at}`;
+    const group = groups.get(key);
+    if (group) group.push(at);
+    else groups.set(key, [at]);
+  }
+  return [...groups.values()];
+}
+
 /** Tries a part's claims in another process, and calls `sent` once they have all gone out to it. */
 export type TryPart = (part: SentClaim[], sent: () => void) => Promise<PartRun>;
 
@@ -115,7 +127,9 @@ export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { job
       return { runs, seconds: (performance.now() - started) / 1000 };
     };
     const parts = Math.max(1, Math.min(jobs ?? partsFor(by.who, left.length), left.length));
-    const dealt = dealByWeight(found.map(({ words }, at) => words.flat().length * framesOf(left[at]!.claim).length), parts);
+    const together = askedTogether(left);
+    const weight = (at: number): number => found[at]!.words.flat().length * framesOf(left[at]!.claim).length;
+    const dealt = dealByWeight(together.map((group) => group.reduce((sum, at) => sum + weight(at), 0)), parts).map((part) => part.flatMap((nth) => together[nth]!).sort((a, b) => a - b));
     const [own, ...others] = dealt;
     const gone: Promise<void>[] = [];
     const forked = others.map((part) => {
