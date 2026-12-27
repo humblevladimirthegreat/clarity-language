@@ -11,13 +11,16 @@ import { type Value, valueKey } from "../generic-ui/values.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { Session, ReferCtx, Referent } from "../interpret/host.js";
 import { readText } from "../interpret/read.js";
-import type { Reading, Term } from "../interpret/types.js";
+import type { Frame, Reading, Term } from "../interpret/types.js";
 import { spellGloss } from "../knowledge/spell.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { unlessRejected } from "../parse/try-parse.js";
 import { firstCopy, isPlain } from "./first-copy.js";
 import { saidIn } from "./sayings.js";
 import { both, truthOf, type Rules, type Truth } from "./trial-copy.js";
+
+/** *Already*, which a tool's result says of an act that has been done (*you have read it*). */
+export const saysDone = ({ key, values }: Frame): boolean => key === "overlay:phasal:adverb" && values["gloss"] === "already";
 
 /** What a goal says, each a saying of its own; or why it is no goal. */
 export function goalOf(text: string, tables: ClassifyTables): { reading: Reading; of: NonNullable<ReturnType<typeof saidIn>> } | { why: string } {
@@ -29,7 +32,8 @@ export function goalOf(text: string, tables: ClassifyTables): { reading: Reading
   if (readings.length > 1) return { why: `the goal is one sentence, and this is ${readings.length}` };
   const strange = reading.frames.find((f) => f.key === "lexReading:unknown");
   if (strange) return { why: `«${strange.words.map((w) => w.raw).join(" ") || text}» has a word with no reading` };
-  const of = isPlain(reading) ? saidIn(reading.claim, []) : undefined;
+  const done = reading.frames.filter(saysDone);
+  const of = isPlain({ ...reading, frames: reading.frames.filter((f) => !saysDone(f)) }) ? saidIn(reading.claim, done) : undefined;
   return of ? { reading, of } : { why: `«${sentenceWords(reading)}» is no plain statement that something is so of some things, such as that somebody holds a thing or that a door is open` };
 }
 

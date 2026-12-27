@@ -121,7 +121,8 @@ const cli = defineCli({
       summary: `Works out a plan that reaches a goal (docs/meta/plan-planner.md#command), and prints it with its English, why each step
 is there, and the most calls. It runs nothing and approves nothing. When no plan reaches the goal, it says what stands in the way.`,
       flags: {
-        app: { ...APP, choices: Object.keys(APPS).filter((app) => APPS[app]!.pack) },
+        app: APP,
+        folder: FOLDER,
         policy: POLICY,
         limit: { type: "string", value: "N", check: POSITIVE, help: `the most calls that the plan may take (default: ${MOST_CALLS})` },
         way: { type: "string", value: "N", check: POSITIVE, help: "of several ways that are level, the one to give, by its number in the list" },
@@ -249,15 +250,17 @@ export async function check(file: string, app: string, policy: readonly Turn[] =
 }
 
 /** A plan for a goal, as lines. With `out` it is written there too, where one way is best or `way` picks one. `tell` gets what the search took. */
-export async function make(goal: string, { app, policy = [], limit, way, why = false, out, now = Date.now(), zone = here(), tell }: { app: string; policy?: readonly Turn[]; limit?: number; way?: number; why?: boolean; out?: string; now?: number; zone?: string; tell?: ((tried: Tried) => void) | undefined }): Promise<Left> {
+export async function make(goal: string, { app, folder, policy = [], limit, way, why = false, out, now = Date.now(), zone = here(), tell }: { app: string; folder?: string; policy?: readonly Turn[]; limit?: number; way?: number; why?: boolean; out?: string; now?: number; zone?: string; tell?: ((tried: Tried) => void) | undefined }): Promise<Left> {
   const tables = loadDefaultTables();
   const said = planText(goal, tables);
   if ("why" in said) return refusal(NO_PLAN, [said.why]);
+  const on = { app, ...(folder === undefined ? {} : { folder }) };
+  const refused = folderRefused(on);
+  if (refused.length) return refusal(NO_PLAN, refused);
   const { pack, manifest: manifestOf, open } = APPS[app]!;
-  if (pack === undefined) return refusal(NO_PLAN, [`nothing says what there is in --app ${app}`]);
   const manifest = manifestOf(tables);
-  const { log, declaration } = readPack(pack, tables);
-  const opened = await open(tables, {});
+  const told = pack === undefined ? undefined : readPack(pack, tables);
+  const opened = await open(tables, on);
   try {
     const began = performance.now();
     const planned = await makePlan({
@@ -267,7 +270,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
       functions: manifest.functions,
       rules: rulesIn(manifest, tables),
       methods: methodsFor(methodsIn(tables), { tools: manifest.functions, tables }),
-      store: { log, application: manifest.application, closed: declaration.closed },
+      ...(told ? { store: { log: told.log, application: manifest.application, closed: told.declaration.closed } } : {}),
       ...(limit === undefined ? {} : { limit }),
       ...(way === undefined ? {} : { way }),
       when: { now, zone },
@@ -282,7 +285,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
     if (found.kind === "plans" && found.plans.length > 1 && way === undefined) return { exit: 1, lines: [...lines, `Nothing was written to ${shown(out)}: pick a way with --way.`] };
     const from = madeFromLines(await madeFrom(given.plan, tables));
     writeWhole(out, `${madeForLine(said.text)}\n${from.map((l) => `${l}\n`).join("")}${given.plan.text}\n${given.plan.asked ? `= ${askedLine(given.plan.asked, planned.telling)}\n` : ""}${given.plan.steps.map((one) => `= ${stepLine(one, planned.telling)}\n`).join("")}`);
-    return { exit: 0, lines: [...lines, `Written to ${shown(out)}. What it would do, and the code to approve it by: npm run plan -- check ${shellWord(shown(out))} --app ${app}`] };
+    return { exit: 0, lines: [...lines, `Written to ${shown(out)}. What it would do, and the code to approve it by: npm run plan -- check ${shellWord(shown(out))} --app ${app}${folder === undefined ? "" : ` --folder ${shellWord(folder)}`}`] };
   } finally {
     await opened.close?.();
   }
@@ -561,12 +564,12 @@ async function main(argv: string[]): Promise<void> {
   const { app, policy } = parsed.flags;
   if (!app) cli.refuse(`${parsed.command} takes --app`);
   if (parsed.command === "make") {
-    const { limit, way, why, out, cases, seconds } = parsed.flags;
+    const { folder, limit, way, why, out, cases, seconds } = parsed.flags;
     const { goal } = parsed.args;
     if ((goal === undefined) === (cases === undefined)) cli.refuse("make takes a goal or --cases, one of them");
     if (cases === undefined ? seconds !== undefined : (out ?? way) !== undefined) cli.refuse("--seconds goes with --cases, and --out and --way with a goal");
-    if (cases !== undefined) return makeCases(cases, Number(seconds ?? 30), policy, ["--app", app!, ...(limit === undefined ? [] : ["--limit", limit]), ...(why ? ["--why"] : [])]);
-    return leave(await make(goal!, { tell: process.send?.bind(process),  app: app!, ...(policy === undefined ? {} : { policy: turnsOf(readRequired(policy)) }), ...(limit === undefined ? {} : { limit: Number(limit) }), ...(way === undefined ? {} : { way: Number(way) }), why: !!why, ...(out === undefined ? {} : { out }) }));
+    if (cases !== undefined) return makeCases(cases, Number(seconds ?? 30), policy, ["--app", app!, ...(folder === undefined ? [] : ["--folder", folder]), ...(limit === undefined ? [] : ["--limit", limit]), ...(why ? ["--why"] : [])]);
+    return leave(await make(goal!, { tell: process.send?.bind(process),  app: app!, ...(folder === undefined ? {} : { folder }), ...(policy === undefined ? {} : { policy: turnsOf(readRequired(policy)) }), ...(limit === undefined ? {} : { limit: Number(limit) }), ...(way === undefined ? {} : { way: Number(way) }), why: !!why, ...(out === undefined ? {} : { out }) }));
   }
   const { folder } = parsed.flags;
   const file = readRequired(parsed.args.file);

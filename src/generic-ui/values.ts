@@ -2,8 +2,9 @@
  * The values that pass between a sentence and an application (docs/meta/generic-ui.md#handles): portable ones (a string,
  * a number), and an application's own handles, which pass to that application alone.
  */
-import { ACTION_SENSES, senseLeaf, span, type ResourceKind } from "../agent/permissions/act.js";
+import { ACTION_SENSES, KIND_SENSES, senseLeaf, span, type ResourceKind } from "../agent/permissions/act.js";
 import type { RoleValue } from "../agent/permissions/command.js";
+import { invariant } from "../assert.js";
 import { readText } from "../interpret/read.js";
 import { spell } from "../interpret/reply.js";
 import { frontLeaf } from "../forms/leaf-front.js";
@@ -38,16 +39,35 @@ export function written(v: Value, as: WrittenAs, application: string): string | 
   return as === "number" && v.type === "number" ? v.value : undefined;
 }
 
+/** What a value of a query's `lines` starts with, by the folder it was asked about: nothing for the folder that every short path starts from. */
+const baseOf = (folder: string): string => (folder === "." ? "" : `${folder.replace(/\/+$/, "")}/`);
+
+/** The folder whose list would have a path as it is written, by a query's `lines`; undefined for a text that no list has, such as *notes/*. */
+export function underOf(path: string, { under }: LinesBinding): string | undefined {
+  if (under === undefined) return undefined;
+  const at = path.lastIndexOf("/");
+  const [folder, rest] = at < 0 ? [".", path] : [path.slice(0, at) === "." ? "./" : path.slice(0, at) || "/", path.slice(at + 1)];
+  return rest === "" || rest === "." || rest === ".." || `${baseOf(folder)}${rest}` !== path ? undefined : folder;
+}
+
 /** The values in a query's texts, one to a line, as its binding's `lines` reads them; a line it does not read refuses the call. */
 export function linesOf(texts: readonly RawValue[], { kinds, under }: LinesBinding, args: Args): CallResult {
   const values: RawValue[] = [];
-  const base = under === undefined ? "" : `${String(args[under]).replace(/\/+$/, "")}/`;
+  const base = under === undefined ? "" : baseOf(String(args[under]));
   for (const line of texts.flatMap(({ value }) => (value === "" ? [] : String(value).split("\n")))) {
     const start = Object.keys(kinds).find((s) => line.startsWith(s));
     if (start === undefined) return { ok: false, reason: `it gave the line ${JSON.stringify(line)}, which its binding does not read` };
     values.push({ value: `${base}${line.slice(start.length)}`, resource: kinds[start]! });
   }
   return { ok: true, values };
+}
+
+/** The noun for what a resource is, such as *file*, as a term. */
+export function kindNoun(kind: ResourceKind, tables: ClassifyTables): Term & { kind: "thing" } {
+  const text = spell({ gloss: `${senseLeaf(ROLE.subject, KIND_SENSES[kind], `the kind ${kind}`, tables)} | ${senseLeaf(ROLE.verb, ACTION_SENSES.write, "the line that holds a noun", tables)}`, english: "" }, tables);
+  const term = text ? readText(text, tables)[0]?.claim.roles.subject : undefined;
+  invariant(term?.kind === "thing", () => `the kind ${kind} has no noun`);
+  return term;
 }
 
 /** A value as the permissions check takes a role: by its name word, or by its exact text, with what `resource` its parameter says it is. */

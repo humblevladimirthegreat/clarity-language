@@ -123,8 +123,12 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
     invariant(noun, () => `the noun ${root} has no word under ${front}`);
     return traits.length ? `[${[noun, ...traits.map((t) => t.word)].join(" | ")}]` : noun;
   };
+  /** A text such as a path, which is said as it is written. */
+  const textOf = (thing: Value): string | undefined => (thing.type === "string" && !doers.has(valueKey(thing)) && !names.has(valueKey(thing)) ? thing.value : undefined);
   const kind: Names["kind"] = (thing) => {
     if (doers.has(valueKey(thing))) return (front) => frontLeaf(front, LISTENER);
+    const text = textOf(thing);
+    if (text !== undefined) return (front) => span(front as Pos, text);
     const name = names.get(valueKey(thing));
     if (name === undefined) return wordsOf(nounOf(thing), []);
     return (front) => {
@@ -154,6 +158,8 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
     of: (thing) => {
       if (isAnswer(thing)) return { words: (front) => frontLeaf(front, ANSWER.recalled), english: NAMED };
       const own = valueKey(thing);
+      const text = textOf(thing);
+      if (text !== undefined) return { words: kind(thing), english: text };
       const name = names.get(own);
       if (doers.has(own)) return { words: kind(thing), english: name === undefined ? "you" : capitalized(name) };
       /** A thing with a name may have no noun; then what is said of it tells whether it is one. */
@@ -162,7 +168,7 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
         return said ? truthOf(copy, said, [v]) === "yes" : nouns.get(valueKey(v))?.root === noun.root;
       };
       const isLike = (v: Value): boolean => valueKey(v) !== own && (name === undefined ? isOne(v, termOf(thing)) : v.name === name);
-      const like = things.map((k) => k.thing).filter(isLike);
+      const like = things.map((k) => k.thing).filter((v) => textOf(v) === undefined && isLike(v));
       /** The others that may be all of this too: what can't be told of one doesn't rule it out. */
       const fitting = (some: readonly Trait[]): Value[] => like.filter((v) => some.every(({ says }) => truthOf(copy, says, [v]) !== "no"));
       if (!like.length || name !== undefined) return like.length ? { others: like } : { words: kind(thing), english: name === undefined ? the(thing, []) : capitalized(name) };

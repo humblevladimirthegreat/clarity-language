@@ -1,5 +1,6 @@
 /** What the planner found as the lines a person reads (docs/meta/plan-planner.md#command). Browser-safe: no Node APIs. */
 import { assertNever } from "../assert.js";
+import { FORBIDDEN, NOT_ALLOWED } from "../generic-ui/verdicts.js";
 import { show, valueKey } from "../generic-ui/values.js";
 import { count, list, quoted } from "./format-rehearsal.js";
 import type { Ordered } from "./order.js";
@@ -170,10 +171,19 @@ function answerLines(planned: Found): string[] {
         ...(found.within === undefined ? [] : [`A longer plan may keep it: --limit takes more calls than ${limit}.`]),
       ];
     case "untold":
-      return [`No plan: nobody can tell whether the goal can be reached. ${goalText(planned)}.`, "It could be, if these were known to hold:", ...unmetLines(found.unmet, telling), ...(found.behind.length ? ["What isn't known, and nothing here finds out:", ...shortened([...new Set(found.behind.map((w) => `  ${doubtText(w, planned)}`))])] : [])];
+      return [`No plan: nobody can tell whether the goal can be reached. ${goalText(planned)}.`, "It could be, if these were known to hold:", ...unmetLines(found.unmet, telling), ...(found.behind.length ? ["What isn't known, and nothing here finds out:", ...shortened([...new Set(found.behind.map((w) => `  ${doubtText(w, planned)}`))])] : []), ...untoldLines(planned)];
     default:
       return assertNever(found, "answer of a search");
   }
+}
+
+/** Each query that might have told what isn't known, and why it gave no answer; one that a rule bans is not the person's to be asked about. */
+function untoldLines({ untold }: Found): string[] {
+  const open = untold.filter(({ why }) => !why.startsWith(FORBIDDEN));
+  if (!open.length) return [];
+  const lines = open.map(({ application, name, inputs, why }) => `  ${application} ${name} (${inputs.map(show).join(", ")}): ${why}`);
+  const hint = open.some(({ why }) => why.startsWith(NOT_ALLOWED)) ? ["A rule that allows one, in the file of --policy, lets it be asked."] : [];
+  return ["These queries gave no answer:", ...shortened([...new Set(lines)]), ...hint];
 }
 
 /** Which tools were looked at, what each was for, and what turned the others away. */

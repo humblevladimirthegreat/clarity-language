@@ -19,3 +19,9 @@ export function deciding(results: readonly PermissionResult[]): PermissionResult
   const left = results.filter((r) => r.basis !== "forbidden");
   return left.find((r) => r.verdict === "allow") ?? left.find((r) => r.verdict === "ask") ?? left[0]!;
 }
+
+/** How the gate's reason begins for a call that no rule allows, though none bans it. */
+export const NOT_ALLOWED = "not allowed";
+
+/** How it begins for a call that a rule bans. */
+export const FORBIDDEN = "forbidden";
