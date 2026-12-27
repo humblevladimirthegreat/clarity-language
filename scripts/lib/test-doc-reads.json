@@ -5984,13 +5984,13 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "63b710af384c",
+    "hash": "fb46da8983a2",
     "reads": [
       "package.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 89aa4470 b5b096f9 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 25caaebd bab09b81 ae207c82 29bdeb4e e77056a6 1012bfd1 71ed1e84 927b0aa5 10a69ea8 2a43d676 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef 5a9c6317 a49a31eb 90736d0b 45a565e2 0f47cfe6 dbd4db3e 6a522cb3 032c050d 6a6aa520 30802b3c ce6c93c6 626417d3 3fbc8933 de5a7a98 570d4788 fa1bf855 5c61572c 20e3c9f5 8c12c709 69c62917 f66b9c1f 0cad8e29 42ee2230 21e35edf c738bc23 026bb890 ba5fa2d3 c188ddcf 9a7fdacc becbe17d b2cb3dc3 74aa432a 53e53cb8 fb4c68c1 ba39d2af 093e742b 34bdf9d9 e54b7f08 31c6c956 7465d13e 6fbda0eb abea1974 d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 208566dc 6ee7a999 dde81aa0"
+    "unread": "32bd95e6 89aa4470 b5b096f9 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 25caaebd bab09b81 ae207c82 29bdeb4e e77056a6 1012bfd1 71ed1e84 927b0aa5 10a69ea8 2a43d676 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 45a565e2 0f47cfe6 dbd4db3e 6a522cb3 032c050d 6a6aa520 30802b3c ce6c93c6 626417d3 3fbc8933 de5a7a98 570d4788 fa1bf855 5c61572c 20e3c9f5 8c12c709 69c62917 f66b9c1f 0cad8e29 42ee2230 21e35edf c738bc23 026bb890 ba5fa2d3 c188ddcf 9a7fdacc becbe17d b2cb3dc3 74aa432a 53e53cb8 fb4c68c1 ba39d2af 093e742b 34bdf9d9 e54b7f08 31c6c956 7465d13e 6fbda0eb abea1974 d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 208566dc 6ee7a999 dde81aa0"
   },
   "src/agent/permissions/canonical.test.ts": {
     "hash": "d73d290a92ac",

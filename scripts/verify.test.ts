@@ -11,6 +11,7 @@ import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
 import { UNRECORDED_MARK, verifyIssues } from "./lib/phase-gate.ts";
+import { jobKeys } from "./lib/verify.ts";
 import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -200,6 +201,21 @@ describe("verify's new keys", () => {
     const refusal = (map: DocReads) => unrecordedRefusal(changed, tests, map, (test) => `h${test[0]}`);
     assert.equal(refusal({ ...current, "b.test.ts": { hash: "old", reads: [], tracked: true } }), "1 changed test file(s) with no current doc-reads record");
     assert.equal(refusal(current), null);
+  });
+
+  it("counts the claims nobody has compared on one line after the other keys, and keeps each in the closing list", () => {
+    const title = "claims and word groups to compare with what the pages say, by a reader that did not write them, then `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`:";
+    const uncompared = Array.from({ length: 25 }, (_, i) => `  a.md#s${i}: "Every ${"long ".repeat(50)}…" is not compared as it stands`);
+    const stale = '  a.md#gone: the stamp of "No hook…" is of what is no longer there';
+    const keys = [...jobKeys({ label: "grammar rows", ok: false, lines: [title, ...uncompared, stale] }), lint];
+    assert.equal(keys.length, 28);
+    const { printed, closing } = reusedFailure("main", "a run", keys, [], [])!;
+    assert.match(printed[0]!, /FAIL, 28 new/);
+    assert.equal(printed.length, 5);
+    assert.match(printed[1]!, /is of what is no longer there$/);
+    assert.equal(printed[2], `  ${lint}`);
+    assert.match(printed[3]!, /^ {2}25 claimed sentence\(s\) or group\(s\) not compared yet: a reader compares them \(tmp\/logs\/verify-last\.log\)$/);
+    assert.equal(closing.match(/a\.md#s\d+: /g)?.length, 25);
   });
 
   it("--since --reuse: fails on a full run known to fail, closing the log with its keys for the runner's gate, which leaves test keys to npm test", () => {

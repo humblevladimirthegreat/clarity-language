@@ -804,12 +804,11 @@ async function reuseSince(since: string, allowGenerate: boolean): Promise<"pass"
 export function reusedFailure(since: string, run: string, fresh: readonly ErrorKey[], missed: readonly string[], notes: readonly string[]): { printed: string[]; closing: string } | null {
   if (!fresh.length && !missed.length) return null;
   const ordered = byJobOrder(fresh);
-  const { lines, shown } = keyLines(ordered, new Map(), new Map(), SHOW);
+  const { lines } = cappedKeyLines(ordered, new Map(), new Map());
   const all = keyLines(ordered, new Map(), new Map(), Infinity).lines;
   const after = [...(missed.length ? [`did not run: ${missed.join(", ")}`] : []), ...notes, `${run} failed: fix what it found, or run npm run verify again if the machine was at fault, not the code`];
-  const more = fresh.length > shown ? [`... ${fresh.length - shown} more new; all of them: npm run verify -- --last`] : [];
   return {
-    printed: [`verify --since ${since}: FAIL, ${fresh.length} new, from ${run}`, ...[...lines, ...more, ...after].map((line) => `  ${line}`)],
+    printed: [`verify --since ${since}: FAIL, ${fresh.length} new, from ${run}`, ...[...lines, ...after].map((line) => `  ${line}`)],
     closing: `\n${NEW_KEYS_MARK} (${fresh.length})\n${[...all, ...after].map((line) => `  ${line}`).join("\n")}\n`,
   };
 }
@@ -869,6 +868,30 @@ function keyLines(keys: readonly ErrorKey[], assertions: Map<string, string>, lo
     shown += 1;
   }
   return { lines, shown };
+}
+
+/** The key of a claimed sentence or group nobody has compared yet, and of the title it stands under in `grammar-rows -- --check`. */
+const UNCOMPARED_KEY = /^grammar rows \| claims and word groups to compare with .* is not compared as it stands$/;
+const UNCOMPARED_TITLE = /^grammar rows \| claims and word groups to compare with [^|]*\.\.\.$/;
+
+/**
+ * The lines a check prints for its new keys: {@link keyLines} of up to SHOW lines, how many keys that leaves out, and one
+ * line that counts the claims not compared yet, which a reader settles after the leaf that wrote them. `listed`: the keys
+ * the capped lines are of, of which `shown` fit.
+ */
+function cappedKeyLines(ordered: readonly ErrorKey[], assertions: Map<string, string>, locations: Map<ErrorKey, string[]>): { lines: string[]; listed: ErrorKey[]; shown: number } {
+  const uncompared = ordered.filter((key) => UNCOMPARED_KEY.test(key)).length;
+  const listed = uncompared ? ordered.filter((key) => !UNCOMPARED_KEY.test(key) && !UNCOMPARED_TITLE.test(key)) : [...ordered];
+  const { lines, shown } = keyLines(listed, assertions, locations, SHOW);
+  return {
+    lines: [
+      ...lines,
+      ...(listed.length > shown ? [`... ${listed.length - shown} more new; all of them: npm run verify -- --last`] : []),
+      ...(uncompared ? [`${uncompared} claimed sentence(s) or group(s) not compared yet: a reader compares them (${LAST_LOG_REL})`] : []),
+    ],
+    listed,
+    shown,
+  };
 }
 
 /** A line for each job whose new keys `unbaselined` the baseline could not hold, since it did not run the job. */
@@ -986,10 +1009,9 @@ async function main(options: VerifyOptions): Promise<void> {
   // After the key lines, so a `| tail` keeps them, and in the log's closing list, so a grep finds them.
   const unbaselinedNotes = unbaselinedLines(result.unbaselined);
   const ordered = byJobOrder(fresh);
-  const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
+  const { lines, listed, shown } = cappedKeyLines(ordered, assertions, locations);
   for (const line of lines) console.log(`  ${line}`);
-  if (fresh.length > shown) console.log(`  ... ${fresh.length - shown} more new; all of them: npm run verify -- --last`);
-  for (const line of firstFailureLines(ordered, shown, assertions)) console.log(`  ${line}`);
+  for (const line of firstFailureLines(listed, shown, assertions)) console.log(`  ${line}`);
   const reruns = [rerunLine(ordered, testFiles), metaDocsRerunLine(ordered, locations)].filter((line): line is string => line !== null);
   for (const line of reruns) console.log(`  ${line}`);
   const fixes = changed && !unit ? staleBlockFixes(fresh) : [];
