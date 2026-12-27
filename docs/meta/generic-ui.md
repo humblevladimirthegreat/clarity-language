@@ -42,7 +42,7 @@ A question goes to a query by the yields line, whose verb need not be the call's
 | `tool` | the tool's own name |
 | `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); `optional`; `word`, that the string is a word for a kind of thing (*book*), which [the planner](plan-planner.md#search) needs to know; `resource`, what the value is to [the gate](#the-gate) (`file`, `folder` or `command`); and on a query's input `act`, a second act that the gate asks about, as its `class` (one of [the check's](agent-permissions.md#the-act)) and the `role` the value has in it (`d` or `b`) |
 | `returns` | on a query only, what its values are: `handle`, `string` or `number` |
-| `lines` | on a query whose tool lists its values in one text, a line each: `kinds`, what a line starts with and the kind of resource that says the rest of it is; and `under`, the parameter that gave the folder each line's path is relative to. A line that starts with none of them refuses the call |
+| `lines` | on a query whose tool lists its values in one text, a line each: `kinds`, what a line starts with and the kind of resource that says the rest of it is; and `under`, the parameter that gave the folder each line's path is relative to. A line that starts with none of them refuses the call. [The planner](plan-planner.md#files) learns from such a list what a path is |
 | `repeat` | `true` when making a call twice does no more than making it once; otherwise left out |
 | `try` | on an act only, `true` when a call that the application refuses does no harm; otherwise left out, which counts as one that may do harm |
 

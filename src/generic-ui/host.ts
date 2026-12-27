@@ -31,7 +31,7 @@ import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, wi
 import { claimAsCall, kindFits, queryCall, queryFit, type QueryFit } from "./query.js";
 import { sameValues, sitesOf, termAt, type Site } from "./sites.js";
 import { soughtBy, unreadIn } from "./terms.js";
-import { deciding, forbidding } from "./verdicts.js";
+import { FORBIDDEN, NOT_ALLOWED, deciding, forbidding } from "./verdicts.js";
 import { answerLeaf, isNameWord, linesOf, nameTerm, nothingLeaf, roleValue, show, valueKey, valueOf, written, type Value } from "./values.js";
 
 /**
@@ -507,12 +507,12 @@ export function createUiHost(options: UiHostOptions): UiHost {
   async function gate(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<Pick<CallMade, "basis" | "unreadRules"> | Refusal | Asking<Entity>> {
     const { ban, settling, unreadRules } = await judge(fn, claim, slots, session);
     const named = ({ act }: PermissionResult): string => (act === undefined ? "" : `: ${act}`);
-    if (ban) return { ok: false, reason: `forbidden${named(ban)}` };
+    if (ban) return { ok: false, reason: `${FORBIDDEN}${named(ban)}` };
     const { verdict, basis, question } = settling;
     if (asker === "host" && verdict !== "allow") {
-      if (verdict === "deny") return { ok: false, reason: `not allowed${named(settling)}` };
+      if (verdict === "deny") return { ok: false, reason: `${NOT_ALLOWED}${named(settling)}` };
       const gloss = question && "gloss" in question ? { gloss: question.gloss } : {};
-      return { ok: false, ask: { kind: "may", about: `not allowed yet${named(settling)}`, ...gloss, english: `May I use ${fn.name} of ${fn.application}?` } };
+      return { ok: false, ask: { kind: "may", about: `${NOT_ALLOWED} yet${named(settling)}`, ...gloss, english: `May I use ${fn.name} of ${fn.application}?` } };
     }
     return { basis: asker === "agreed" && verdict !== "allow" ? "agreed" : basis, ...(unreadRules.length ? { unreadRules } : {}) };
   }

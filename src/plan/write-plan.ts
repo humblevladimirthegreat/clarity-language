@@ -28,6 +28,7 @@ import type { Followed } from "./follow.js";
 import { orderOf, stepsOf, type Ordered, type Placed } from "./order.js";
 import { readPlanText } from "./read-gloss.js";
 import { refusalText, type PlanSentence } from "./read-plan.js";
+import { isAbout, withOne, wrongSet, type Each } from "./each.js";
 import { answeredSites, rehearse, type Rehearsal, type StepRow } from "./rehearse.js";
 import { takesWord, type Ground, type Wanted } from "./relevance.js";
 import type { SearchAsking } from "./search.js";
@@ -42,6 +43,8 @@ export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking
   things: readonly Known[];
   /** Things that a tool could make, each with its noun: a name has to tell a thing from one of these only where the plan makes it. */
   made?: readonly Known[];
+  /** The set that the goal is about every one of. */
+  each?: Each;
   session: Session<Entity> & { host: UiHost };
   /** When the rehearsal starts, and the person's time zone. */
   when: { now: number; zone: string };
@@ -92,7 +95,7 @@ export const NAMED = "the one you name";
 const capitalized = (name: string): string => `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 
 /** `plan`: the steps that the names are for. */
-export function namesFor({ copy, rules, tools, things: there, made = [], asking: { tables } }: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "made" | "asking">, plan: readonly Ground[] = []): Names {
+export function namesFor({ copy, rules, tools, things: there, made = [], each, asking: { tables } }: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "made" | "asking" | "each">, plan: readonly Ground[] = []): Names {
   const used = new Set(plan.flatMap(({ step }) => Object.values(step.things).map(valueKey)));
   const things = [...there, ...made.filter(({ thing }) => used.has(valueKey(thing)))];
   const doers = new Set(things.flatMap(({ thing, noun }) => (noun?.kind === LISTENER ? [valueKey(thing)] : [])));
@@ -123,8 +126,14 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
     invariant(noun, () => `the noun ${root} has no word under ${front}`);
     return traits.length ? `[${[noun, ...traits.map((t) => t.word)].join(" | ")}]` : noun;
   };
+  /** A text such as a path, which is said as it is written. */
+  const textOf = (thing: Value): string | undefined => (thing.type === "string" && !doers.has(valueKey(thing)) && !names.has(valueKey(thing)) ? thing.value : undefined);
+  const isEach = (thing: Value): boolean => !!each && valueKey(each.thing) === valueKey(thing);
   const kind: Names["kind"] = (thing) => {
+    if (isEach(thing)) return each!.words;
     if (doers.has(valueKey(thing))) return (front) => frontLeaf(front, LISTENER);
+    const text = textOf(thing);
+    if (text !== undefined) return (front) => span(front as Pos, text);
     const name = names.get(valueKey(thing));
     if (name === undefined) return wordsOf(nounOf(thing), []);
     return (front) => {
@@ -154,6 +163,9 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
     of: (thing) => {
       if (isAnswer(thing)) return { words: (front) => frontLeaf(front, ANSWER.recalled), english: NAMED };
       const own = valueKey(thing);
+      if (isEach(thing)) return { words: kind(thing), english: each!.english };
+      const text = textOf(thing);
+      if (text !== undefined) return { words: kind(thing), english: text };
       const name = names.get(own);
       if (doers.has(own)) return { words: kind(thing), english: name === undefined ? "you" : capitalized(name) };
       /** A thing with a name may have no noun; then what is said of it tells whether it is one. */
@@ -162,7 +174,7 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
         return said ? truthOf(copy, said, [v]) === "yes" : nouns.get(valueKey(v))?.root === noun.root;
       };
       const isLike = (v: Value): boolean => valueKey(v) !== own && (name === undefined ? isOne(v, termOf(thing)) : v.name === name);
-      const like = things.map((k) => k.thing).filter(isLike);
+      const like = things.map((k) => k.thing).filter((v) => textOf(v) === undefined && isLike(v));
       /** The others that may be all of this too: what can't be told of one doesn't rule it out. */
       const fitting = (some: readonly Trait[]): Value[] => like.filter((v) => some.every(({ says }) => truthOf(copy, says, [v]) !== "no"));
       if (!like.length || name !== undefined) return like.length ? { others: like } : { words: kind(thing), english: name === undefined ? the(thing, []) : capitalized(name) };
@@ -270,16 +282,17 @@ function shapeRead(sentences: readonly PlanSentence[]): string {
   const shape = (tree: PlanTree): string => {
     if (tree.kind === "step") return String(n++);
     if (tree.kind === "condition") return `${tree.sense} ${shape(tree.yes)}`;
-    return tree.kind === "join" ? `${tree.run}(${tree.members.map(shape).join(" ")})` : tree.kind;
+    if (tree.kind === "each") return `each ${shape(tree.body)}`;
+    return `${tree.run}(${tree.members.map(shape).join(" ")})`;
   };
   const [first, ...more] = sentences;
   const steps = first?.asks ? more : sentences;
   const rows = steps.map((s, i) => `${i && !s.after ? "loose " : ""}${s.tree ? shape(s.tree) : "asks"}`);
   return `${first?.asks ? "asks " : ""}${rows.length === 1 ? rows[0]! : `order(${rows.join(" ")})`}`;
 }
-function shapeOf({ ordered, asked }: Rows): string {
+function shapeOf({ ordered, asked }: Rows, each: Each | undefined): string {
   let n = 0;
-  const shape = (one: Ordered): string => (one.kind === "step" ? `${"if ".repeat(one.if?.length ?? 0)}${n++}` : `${one.kind === "order" ? "sequence" : one.kind}(${one.members.map(shape).join(" ")})`);
+  const shape = (one: Ordered): string => (one.kind === "step" ? `${"if ".repeat(one.if?.length ?? 0)}${each && isAbout(one.step, each.thing) ? "each " : ""}${n++}` : `${one.kind === "order" ? "sequence" : one.kind}(${one.members.map(shape).join(" ")})`);
   return `${asked ? "asks " : ""}${ordered.kind === "order" ? `order(${ordered.members.map(shape).join(" ")})` : shape(ordered)}`;
 }
 
@@ -317,7 +330,7 @@ function wrongIn({ step, at, row: { ahead } }: WrittenStep, names: Names, answer
 }
 
 /** The gate's word on the steps of a search, as {@link SearchAsking.banned} asks for it: the rules that ban a step. */
-export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "made" | "asking" | "session">): (step: Ground) => Promise<string | undefined> {
+export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "made" | "asking" | "session" | "each">): (step: Ground) => Promise<string | undefined> {
   const { tables } = asking.asking;
   const { session } = asking;
   const names = namesFor(asking);
@@ -325,7 +338,7 @@ export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "t
   return async (step) => {
     if (known.has(step.id)) return known.get(step.id);
     const spelled = spellGloss([COMMAND, clauseOf(step, names, names.kind, tables)].join(BETWEEN), tables);
-    invariant("text" in spelled, () => `the step ${step.id} does not spell`);
+    invariant("text" in spelled, () => `the step ${step.id} does not spell: ${clauseOf(step, names, names.kind, tables)}: ${"why" in spelled ? spelled.why : ""}`);
     const ruling: Ruling = await session.host.rulingOn(step.tool, readText(spelled.text, tables)[0]!.claim, slotsOf(step, names), session);
     known.set(step.id, ruling.kind === "banned" ? ruling.rules.join(" ") : undefined);
     return known.get(step.id);
@@ -341,8 +354,21 @@ export const writePlan = async (plan: readonly Ground[], asking: WriteAsking, fo
  */
 export const writeForked = (parts: readonly Part[], asking: WriteAsking): Promise<WrittenPlan> => asWritten(rowsOf(parts), asking, []);
 
+/** Why a step for a set is not what the planner meant, if it isn't: its words say the set, and what they come to now is one call for each member. */
+function wrongFor(each: Each, applications: ReadonlySet<string>, tables: ClassifyTables) {
+  return (one: WrittenStep, rows: readonly StepRow[], names: Names, reading: Reading): string | undefined => {
+    const why = wrongSet(reading, each, { applications, tables });
+    if (why !== undefined) return why;
+    const members = "members" in each.now ? each.now.members : [];
+    if (!members.length) return undefined;
+    if (rows.length !== members.length) return `it comes to ${rows.length} calls, and there are ${members.length} of them`;
+    return members.map((v, i) => wrongIn({ ...one, step: withOne(one.step, each, v), row: rows[i]! }, names, new Set())).find((w) => w !== undefined);
+  };
+}
+
 async function asWritten(rows: Rows, asking: WriteAsking, followed: readonly Followed[]): Promise<WrittenPlan> {
-  const { session, when, asking: { tables } } = asking;
+  const { session, when, each, asking: { tables } } = asking;
+  const wrongInSet = each && wrongFor(each, new Set(asking.tools.map((t) => t.application)), tables);
   const { ordered, asked } = rows;
   const placed = stepsOf(ordered);
   const all = placed.map(({ step }) => step);
@@ -364,16 +390,18 @@ async function asWritten(rows: Rows, asking: WriteAsking, followed: readonly Fol
   const read = readPlanText(text, tables);
   if (!("sentences" in read)) return { kind: "misread", why: "why" in read ? read.why : read.refusals.map(refusalText).join("; ") };
   const { sentences } = read;
-  if (shapeRead(sentences) !== shapeOf(rows)) return { kind: "misread", why: `the steps read back as ${shapeRead(sentences)}, not as ${shapeOf(rows)}` };
+  if (shapeRead(sentences) !== shapeOf(rows, each)) return { kind: "misread", why: `the steps read back as ${shapeRead(sentences)}, not as ${shapeOf(rows, each)}` };
   const asks = asked && (await wrongSaid(sentences[0]!.reading, askedOf(asked), names, session));
   if (asks !== undefined) return { kind: "misread", why: asks };
   const rehearsal = await rehearse(sentences, session, when);
-  const steps = placed.map((one, i): WrittenStep => ({ ...one, row: rehearsal.steps[i]! }));
+  // A step for a set has a row for each member that is there now, or one for all when nobody can say.
+  const rowsAt = placed.map((_, i) => rehearsal.steps.filter(({ number }) => number === i + 1));
+  const steps = placed.map((one, i): WrittenStep => ({ ...one, row: rowsAt[i]![0]! }));
   const readSteps = sentences.flatMap((sentence) => sentence.steps.map((step) => ({ step, sentence })));
   for (const [i, one] of steps.entries()) {
     const { step, sentence } = readSteps[i]!;
     const conditions = await Promise.all((one.if ?? []).map((wanted, j) => wrongSaid(step.conditions[j]!, wanted, names, session)));
-    const why = wrongIn(one, names, new Set(answeredSites(step.reading, sentence).keys())) ?? conditions.find((c) => c !== undefined);
+    const why = wrongInSet && isAbout(one.step, each.thing) ? wrongInSet(one, rowsAt[i]!, names, step.reading) : wrongIn(one, names, new Set(answeredSites(step.reading, sentence).keys())) ?? conditions.find((c) => c !== undefined);
     if (why !== undefined) return { kind: "misread", step: one.step, why };
   }
   const placeOf = new Map(steps.map(({ at }, i) => [at, i]));

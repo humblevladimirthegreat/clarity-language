@@ -3,6 +3,7 @@
  * queries that the gate allows, and what a log says. Where the two differ, the application is right.
  * Browser-safe: no Node APIs.
  */
+import type { ResourceKind } from "../agent/permissions/act.js";
 import { invariant } from "../assert.js";
 import { isValue, type Entity } from "../generic-ui/described.js";
 import type { CallMade, Slots, UiHost } from "../generic-ui/host.js";
@@ -10,7 +11,7 @@ import type { Slot, UiFunction } from "../generic-ui/manifest.js";
 import { about } from "../generic-ui/narrow.js";
 import { queryCall, queryFit, tagOf, type QueryFit } from "../generic-ui/query.js";
 import { askedSite, termAt } from "../generic-ui/sites.js";
-import { valueKey, written, type Value } from "../generic-ui/values.js";
+import { kindNoun, underOf, valueKey, written, type Value } from "../generic-ui/values.js";
 import type { Session } from "../interpret/host.js";
 import { inForce } from "../interpret/in-force.js";
 import { statementKind } from "../interpret/kinds.js";
@@ -106,6 +107,13 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
     kinds.push({ says, of: [thing], so: "yes" });
   };
   for (const { thing, noun } of things) know(thing, noun);
+  /** What a path of the caller's is, by the list of the folder it is in: `none` for one that is not there. A path is in here, with nothing, until that list is known. */
+  const resources = new Map<string, ResourceKind | "none" | undefined>();
+  const folders = functions.flatMap((fn) => (fn.query && fn.binding.lines ? things.flatMap(({ thing }) => folderOf(thing, fn) ?? []) : []));
+  for (const { of, folder } of folders) {
+    know(folder);
+    resources.set(keyOf(of), undefined);
+  }
 
   const standIn = (term: Term): Value | undefined => {
     const thing = unseen?.(term);
@@ -115,8 +123,11 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
   const seen = () => [...known.values()].filter(({ thing }) => !hidden.has(keyOf(thing)));
   const said = log ? await saidInLog(log, { host, session, know, beyond: out.beyond, unsure: out.unsure, unseen: standIn }) : [];
   const told: Fact[] = [...kinds];
-  for (const next = [...known.values()], asked = new Set<string>(); next.length; ) {
-    const of = next.splice(0);
+  // A list of the folder that a path is in says what the path is, so those come first.
+  const inside = new Set(folders.map(({ folder }) => keyOf(folder)));
+  const later = [...known.values()];
+  for (const next = later.filter(({ thing }) => inside.has(keyOf(thing))), asked = new Set<string>(); next.length || later.length; ) {
+    const of = (next.length ? next : later).splice(0);
     for (const fn of functions)
       if (fn.query)
         for (const { facts, places } of await answersOf(fn, of.filter(({ thing }) => !hidden.has(keyOf(thing))), asked)) {
@@ -136,9 +147,9 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
   /** What a query answers of some things, with every way to fill its inputs that nobody asked yet. */
   async function answersOf(fn: UiFunction, some: readonly { thing: Value }[], asked: Set<string>): Promise<Answered[]> {
     const params = Object.values(fn.binding.params);
-    const fits = (from: Slot, as: (typeof params)[number]["as"]) => seen().filter(({ thing }) => written(thing, as, fn.application) !== undefined).map((one) => [from, one] as const);
+    const fits = ({ from, as, resource }: (typeof params)[number]) => seen().filter(({ thing }) => written(thing, as, fn.application) !== undefined && maybeA(resource, thing)).map((one) => [from, one] as const);
     const answers: Answered[] = [];
-    for (const filled of oneOfEach(params.filter((p) => !p.optional).map((p) => fits(p.from, p.as)))) {
+    for (const filled of oneOfEach(params.filter((p) => !p.optional).map(fits))) {
       const slots: Slots = Object.fromEntries(filled.map(([slot, { thing }]) => [slot, thing]));
       const id = JSON.stringify([fn.application, fn.name, ...filled.map(([slot, { thing }]) => [slot, keyOf(thing)])]);
       if (asked.has(id) || !filled.some(([, { thing }]) => some.some((one) => one.thing === thing))) continue;
@@ -156,6 +167,27 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
     return answers;
   }
 
+  /** Whether a thing may be of the kind that a parameter takes. A path is asked about once the list of its folder says what it is. */
+  function maybeA(resource: ResourceKind | undefined, thing: Value): boolean {
+    const is = thing.resource ?? resources.get(keyOf(thing));
+    // A text with a name is somebody, such as the host.
+    return resource === undefined || (thing.name === undefined && (is === undefined ? !resources.has(keyOf(thing)) : is === resource));
+  }
+
+  /** What a list says each of its values is, by how its line starts, and that a path which it leaves out is none of that. */
+  function kindsOf({ binding: { lines } }: UiFunction, values: readonly Value[], left: readonly Value[]): Fact[] {
+    if (!lines) return [];
+    for (const v of values) if (resources.has(keyOf(v))) resources.set(keyOf(v), v.resource);
+    for (const v of left) resources.set(keyOf(v), "none");
+    return [...new Set(Object.values(lines.kinds))].flatMap((kind) => [...values, ...left].map((v): Fact => ({ says: saidOf(kind), of: [v], so: v.resource === kind && !left.includes(v) ? "yes" : "no" })));
+  }
+
+  function saidOf(kind: ResourceKind): Fact["says"] {
+    const says = wordingOf(tables).kind(kindNoun(kind, tables));
+    invariant(says, () => `the noun for ${kind} names a kind`);
+    return says;
+  }
+
   /** What the values of an answer say. A list that leaves a known thing out denies it, but where a thing is, is told by the nearest place alone. */
   function factsOf({ fit, question, says: { says, of } }: Line, slots: Slots, values: readonly Value[]): Answered {
     const blank = termAt(question.claim, fit.site);
@@ -165,9 +197,23 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
       so,
     });
     const listed = new Set(values.map(keyOf));
-    const left = fit.site === "place" ? [] : seen().map(({ thing }) => thing).filter((v) => mayGive(fit.fn, v) && !listed.has(keyOf(v)));
-    return { facts: [...values.map((v) => fact(v, "yes")), ...left.map((v) => fact(v, "no"))], places: fit.site === "place" ? [...values] : [] };
+    // A path that the list would write in another way may be in it all the same.
+    const wouldHave = (v: Value): boolean => {
+      if (!fit.fn.binding.lines?.under) return true;
+      const folder = folderOf(v, fit.fn)?.folder;
+      return folder !== undefined && Object.values(slots).some((asked) => keyOf(asked) === keyOf(folder));
+    };
+    const left = fit.site === "place" ? [] : seen().map(({ thing }) => thing).filter((v) => mayGive(fit.fn, v) && !listed.has(keyOf(v)) && wouldHave(v));
+    return { facts: [...values.map((v) => fact(v, "yes")), ...left.map((v) => fact(v, "no")), ...kindsOf(fit.fn, values, left)], places: fit.site === "place" ? [...values] : [] };
   }
+}
+
+/** The folder whose list says what a path is, for a query that lists what a folder has in it; undefined for what is no path that such a list would have. */
+function folderOf(of: Value, { binding: { lines, params } }: UiFunction): { of: Value; folder: Value } | undefined {
+  const folder = lines && of.type === "string" && of.name === undefined && of.resource === undefined ? underOf(of.value, lines) : undefined;
+  if (folder === undefined) return undefined;
+  const { resource } = params[lines!.under!]!;
+  return { of, folder: { type: "string", value: folder, ...(resource ? { resource } : {}) } };
 }
 
 /** A yields line whose answer facts can hold: what it says, and the query's fit to it. */

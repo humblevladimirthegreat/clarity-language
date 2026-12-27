@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** in `src/plan/` (`planner.ts` puts it together), with the command `npm run plan -- make` (`scripts/plan.ts`) for the wizard's world  
+**Status:** in `src/plan/` (`planner.ts` puts it together), with the command `npm run plan -- make` (`scripts/plan.ts`) for the wizard's world and for [a folder of files](#files)  
 **Design authority:** none. What an act needs, brings about and ends is said by its [description](interpreter.md#action-descriptions); this page teaches no form and decides no reading.
 
 The planner works out a [plan](ageben-plan.md#plans) from a goal in Ageben, for the [plan executor](plan-executor.md) to rehearse and run. It tries each step on a copy of the facts. While it plans, it calls no tool that acts, and only the queries that [the gate](generic-ui.md#the-gate) allows.
@@ -268,6 +268,56 @@ And there is no word on these:
 - **It is read back.** The text goes through the [plan reader](ageben-plan.md#plans) and the [rehearsal](plan-executor.md#rehearsal). Its steps must have the same order, each backup and each step not to take in its place, and each must come to the call that was meant, with the same things, under the conditions that were meant. Otherwise the answer is `misread`, with why. A thing that can be found only after an earlier step can't be looked up yet, so there the facts of the copy alone say that its words fit nothing else.
 
 **The gate** is asked about each step once, when the search first could take it (`bansIn`, over the host's [`rulingOn`](generic-ui.md#foresee)). The step is put as the command it would be in the plan, so a ban over one kind of thing holds too.
+
+## Every one of a set
+<a id="sets"></a>
+
+A goal may be about every one of a set, when it says [what holds them](generic-ui.md#held-sets): `zezuyon havem dual gavonal gwedovonal bl<drafts> vanalayebel.` (*Ezuyon has read every file that drafts holds*). The plan has one step for the set and not one for each member:
+
+```
+yol dual gavonal gwedovonal bl<drafts> vanalayebel.
+
+  1  Ezuyon reads every file that ovonan list (drafts) gives.
+       for the goal: Ezuyon has read every file that ovonan list (drafts) gives.
+At most 1 call for each of «dual gavonal gwedovonal bl<drafts>» (2 now).
+ovonan list (drafts) gives 2 now: drafts/one.txt and drafts/two.txt. The run looks again.
+If it gives none then, nothing is done for it, and the goal holds.
+```
+
+- **One thing stands for any of them** (`src/plan/each.ts`). Only what the goal's words say of it is known: it is a file, and drafts holds it. So what works for it works for each, and the plan doesn't rest on how many there are.
+- **It is played with none and with two of them.** With none, the other steps have to work. With two, neither one's step may undo what the other needs. Where that isn't known to hold, no text can say the plan.
+- **What is in the set now** is looked up when a rule allows it, to find a member that a rule bans: then there is no plan for every one. Without that rule the plan is given all the same, and says that the run needs it.
+- **A set that the run finds empty** is no failure: nothing is done for it.
+- **A [standing instruction](#standing) about one thing that may be in the set** can't be kept by a step for all of them, so the answer names it.
+- **Not planned for:** a goal about two sets, a set that doesn't say what holds its things, more than one step with each member, and one where what isn't known may differ from one member to the next.
+
+## A folder of files
+<a id="files"></a>
+
+`npm run plan -- make "GOAL" --app files --folder DIR` makes a plan for the [filesystem server](generic-ui.md#filesystem), started without its writing tools. For *Ezuyon has read a file that notes holds*, with a rule that lets it list (`zezuyon vovonal hwuval.`):
+
+```
+yol d<notes/today.txt> vanalayebel.
+
+  1  Ezuyon reads notes/today.txt.
+       for the goal: Ezuyon has read notes/today.txt.
+At most 1 call.
+```
+
+| The goal says | Ageben |
+|---------------|--------|
+| a file by its path | `zezuyon havem d<notes/today.txt> vanalayebel.` |
+| the one file that a folder holds | `zezuyon havem davonal gwedovonal bl<notes> vanalayebel.` |
+| [every file](#sets) that a folder holds | `zezuyon havem dual gavonal gwedovonal bl<drafts> vanalayebel.` |
+
+- **A goal may say *already*** (`havem`), since a tool's result does (*that makes A have read O*). An act of whoever acts that no log tells of is still to be done.
+- **What a path is** is told by the list of the folder that it is in, whose lines the [binding](generic-ui.md#manifests) reads. One that the list leaves out is not there, so there is no plan to read it. A path is said in the plan as the goal says it.
+- **What a folder holds** is looked up while planning. When it holds several files, the goal is refused and they are named, since the planner doesn't choose.
+- **A list needs a rule that allows it.** Without one, nobody can tell whether the path is a file, and the answer names the list that was not asked for.
+- **A ban** on a file or on a folder over it holds in [each spelling of its path](generic-ui.md#the-gate).
+- **Nothing here changes a file,** so a goal such as *Ezuyon has written on notes/today.txt* has no plan of any length.
+
+[`plan-make-files.test.ts`](../../scripts/plan-make-files.test.ts) makes a plan for each kind of goal and runs it.
 
 ## The wizard's world
 <a id="world"></a>

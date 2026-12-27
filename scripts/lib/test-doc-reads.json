@@ -5354,6 +5354,24 @@
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c bced124c 832b7319 142c4ed6 3d71c78e 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 33d9277b 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 0cafe1bb 17f7fff7 d06acafd d1265062 9eec98e3 9793cfb4 545bec45 7983128e 607b8707 6a584b97 ddc8cdcd fa9c7917 7ac0dc5f 7a81b62e 6ee7a999 cc2d46fe 68e14159",
     "tracked": true
   },
+  "scripts/plan-make-files.test.ts": {
+    "hash": "6404a4ede001",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/hashes.json",
+      "data/packs/methods/",
+      "data/packs/taxonomy/",
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "src/generic-ui/fixtures/filesystem.json",
+      "src/generic-ui/fixtures/filesystem.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c bced124c 832b7319 142c4ed6 3d71c78e 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 33d9277b 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 0cafe1bb 17f7fff7 d06acafd d1265062 9eec98e3 9793cfb4 545bec45 7983128e 607b8707 6a584b97 ddc8cdcd fa9c7917 7ac0dc5f 7a81b62e 6ee7a999 cc2d46fe 68e14159"
+  },
   "scripts/plan.test.ts": {
     "hash": "2fc705aa575c",
     "reads": [
@@ -12969,6 +12987,18 @@
     ],
     "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd",
     "tracked": true
+  },
+  "src/plan/each.test.ts": {
+    "hash": "4b2ad81dde1c",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/first-copy.test.ts": {
     "hash": "b9190c3f3c6a",
