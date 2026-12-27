@@ -9,7 +9,7 @@ import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { holderHostStems } from "./drill-sets.js";
 import { respellWordAlone, DEFAULT_INVENTORY, spellSlot, type TradeSlot } from "./respell.js";
-import { respellWords, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine } from "./retie.js";
+import { respellWords, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type WitnessMoves } from "./retie.js";
 import { memberSpelling } from "./set-jobs.js";
 import type { WordParser } from "./word.js";
 import { endsOn, SENSE_FORM_ENDINGS } from "./word-endings.js";
@@ -66,8 +66,25 @@ function byShape(word: string, old: MorphWord | undefined, row: WordShapeRow, ct
   return undefined;
 }
 
-/** A reject witness of the row `id` respelled: a wrong form by its shape, the row's own before another's, and any other word as `respellWords` does. Each line names the row. */
-export function respellWitness(text: string, id: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+/** What the wrong forms of some witnesses moved to, gathered as they are respelled; a form that two witnesses move apart is one to leave. */
+export class WitnessRecord {
+  private readonly forms = new Map<string, string | undefined>();
+
+  get moves(): WitnessMoves {
+    return this.forms;
+  }
+
+  add(word: string, next: string | undefined): void {
+    this.forms.set(word, this.forms.has(word) && this.forms.get(word) !== next ? undefined : next);
+  }
+
+  addAll(moves: WitnessMoves): void {
+    for (const [word, next] of moves) this.add(word, next);
+  }
+}
+
+/** A reject witness of the row `id` respelled: a wrong form by its shape, the row's own before another's, and any other word as `respellWords` does. Each line names the row; `record` takes each wrong form, moved or left. */
+export function respellWitness(text: string, id: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[], record = new WitnessRecord()): string {
   const rows = [...shapeRows()].sort((a, b) => Number(b.id === id) - Number(a.id === id));
   const own: FormsRetieLine[] = [];
   const respelled = respellWords(text, ctx, 0, changes, own, (word, index) => {
@@ -78,7 +95,9 @@ export function respellWitness(text: string, id: string, ctx: FormsRetieContext,
       for (const row of rows) {
         if ((old !== undefined) !== (row.wordShapeMiss === true)) continue;
         const next = byShape(word, old, row, ctx);
-        if (next !== undefined) return next;
+        if (next === undefined) continue;
+        record.add(word, next);
+        return next;
       }
     }
     const next = old ? respellWordAlone(word, DEFAULT_INVENTORY, ctx.inventory) : word;
@@ -86,6 +105,7 @@ export function respellWitness(text: string, id: string, ctx: FormsRetieContext,
     own.push({ level: "review", index, text: word, detail: `${next === word ? "as written" : `respelled ${next}`}, it would no longer show its fault; left as written, respell it by hand` });
     return word;
   });
+  for (const line of own) record.add(line.text, undefined);
   lines.push(...own.map((line) => ({ ...line, detail: `a reject witness of ${id}: ${line.detail}` })));
   return respelled;
 }

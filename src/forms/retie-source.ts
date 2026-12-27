@@ -11,7 +11,10 @@
  * - **Text that quotes another:** a row's `quote` of a page and a test's pattern on a row's message move as what they
  *   quote moved (moved-text.ts), the part of a claim's quote that a fill's `said` repeats as the quote did, and a heading
  *   id as its heading did.
- * - **A row's reject witness,** which shows a wrong form no word grammar reads, by the shape of that form (witness.ts).
+ * - **A row's reject witness,** which shows a wrong form no word grammar reads, by the shape of that form (witness.ts);
+ *   and in a test, any other literal's word that repeats one, as that witness moved.
+ * - **A text between `« »`** in a text of another kind, which quotes Ageben: as a sentence, though a word of it is
+ *   English too ({@link respellLoneWords}).
  * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
  *   gives its word (`{P:v:thul}`).
  * - **Endings in a row's message** (`takes -l / -m / -r`), which carry no tag, by the word endings.
@@ -31,19 +34,21 @@ import { followNames, followProse } from "../retie/follow.js";
 import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals, type SourceLiteral } from "../retie/source.js";
 import { transformMarkdown } from "../retie/tokens.js";
 import { quotesOf } from "./moved-text.js";
-import { respellWitness } from "./witness.js";
-import { nameMoves, readsBefore, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, uncapitalized, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
+import { respellWitness, WitnessRecord } from "./witness.js";
+import { nameMoves, readsBefore, PAYLOAD_RES, respellMarkdownForms, respellWords, REWRITE_CLASSES, TOOL_WORDS, uncapitalized, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
 
-/** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), and the rows' messages. */
+/** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), the rows' messages, and the wrong forms of the rows' witnesses. */
 export type MovedQuotes = {
   /** A quote of the page a cite's anchor names, moved with the page, or undefined when it stays. */
   page: (page: string, quote: string) => string | undefined;
   /** Text a row's message holds, moved with the message. */
   message: (text: string) => string | undefined;
+  /** The wrong forms of the row files' witnesses, as those moved. */
+  witnesses?: WitnessMoves;
 };
 
-/** A respelled source file, with each row message it changed, before and after. */
-export type SourceFormsResult = FormsRetieResult & { messages: { before: string; after: string }[] };
+/** A respelled source file, with each row message it changed, before and after, and the wrong forms of its rows' witnesses. */
+export type SourceFormsResult = FormsRetieResult & { messages: { before: string; after: string }[]; witnesses: WitnessMoves };
 
 const NO_QUOTES: MovedQuotes = { page: () => undefined, message: () => undefined };
 /** An overlay construction id (`overlay.soThat.adverb`): it names the row's job, which no trade moves. */
@@ -60,7 +65,7 @@ const JOB_FIELD_RE = /^(?:job|jobs|notJobs|kind|id)$/;
 const MESSAGE_FIELDS: ReadonlySet<string> = new Set(["message", "advice"]);
 const ENDING_SET = "parser.WORD_ENDING_CONSTRUCTIONS.";
 
-const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
+export const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
 const isGrammarFile = (file: string): boolean => /(?:^|\/)src\/grammar\//.test(file);
 
 /** A gap of a truth rule's pattern, with the role and the ending it gives its word (`{A}`, `{K:z:r}`, `{P:v:thul}`). */
@@ -296,15 +301,24 @@ function respellBareEndings(text: string, ctx: FormsRetieContext, changes: Forms
   });
 }
 
+/** A word of one letter with no payload after it (*a*, not `d<a file>`), which is English. */
+const LONE_LETTER_RE = /(?<![A-Za-z<])[a-z](?![A-Za-z<[(~@^])/;
+
 /**
  * The Ageben words of a text that is not Ageben (a gloss, a table row a test expects, `zwuzer→zazozon`), each read alone:
  * a word of `least` letters or more that the old grammar reads and that is no English word. A foreign payload stays, and so does a heading id (`only-when-never-hal`),
- * which moves with its heading.
+ * which moves with its heading. The marks `« »` quote Ageben, so a text between them whose every word the old grammar
+ * reads is respelled whole, an English-spelled word of it too (`«dual godozel»`).
  */
-function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[]): string {
-  return text.replace(/<[^<>\n]*>|(?<![A-Za-z'#/-])[a-z]+(?![A-Za-z'-])/g, (word, index: number) => {
+function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[], lines: FormsRetieLine[], at = 0): string {
+  return text.replace(/«([^«»\n]*)»|<[^<>\n]*>|(?<![A-Za-z'#/-])[a-z]+(?![A-Za-z'-])/g, (word, quoted: string | undefined, index: number) => {
+    if (quoted !== undefined) {
+      const inner = at + index + 1;
+      const whole = !LONE_LETTER_RE.test(quoted) && readingOf(quoted, ctx) !== undefined;
+      return `«${whole ? respellWords(quoted, ctx, inner, changes, lines) : respellLoneWords(quoted, ctx, least, changes, lines, inner)}»`;
+    }
     if (word.startsWith("<") || word.length < least || CODE_WORDS.has(word) || ctx.english.has(word) || !readsBefore(word, ctx)) return word;
-    return respellWords(word, ctx, index, changes);
+    return respellWords(word, ctx, at + index, changes, ctx.witnesses?.has(word) ? lines : undefined);
   });
 }
 
@@ -320,12 +334,15 @@ function respellCutSpan(value: string, ctx: FormsRetieContext): FormsRetieResult
  * A source or JSON file's literals respelled, as the module says. Row witnesses under `src/grammar/` are literals too.
  * `names` holds each name the walk moved on the pages; the file's own words add theirs.
  */
-export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string> = new Map(), quotes: MovedQuotes = NO_QUOTES): SourceFormsResult {
+export function respellSourceForms(source: string, fileName: string, moves: FormsRetieContext, names: ReadonlyMap<string, string> = new Map(), quotes: MovedQuotes = NO_QUOTES): SourceFormsResult {
   const isTest = isTestFile(fileName);
   const isGrammar = isGrammarFile(fileName);
+  // A test's text may repeat the wrong forms of the rows' witnesses, and of its own fixtures' rows, which are respelled below first.
+  let ctx: FormsRetieContext = isTest && quotes.witnesses ? { ...moves, witnesses: quotes.witnesses } : moves;
+  let reader = new LiteralReader(source, fileName, ctx);
+  const record = new WitnessRecord();
   const lines: FormsRetieLine[] = [];
   const messages: SourceFormsResult["messages"] = [];
-  const reader = new LiteralReader(source, fileName, ctx);
   const headingIds = new Map<string, string>();
 
   /** A text that quotes another, moved as that one moved: a row's `quote`, the part of a claim's quote its `said` repeats, a test's pattern on a message. */
@@ -340,14 +357,30 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
 
   type Place = { literal: SourceLiteral; decoded: NonNullable<ReturnType<typeof decodeLiteral>>; value: string; local: FormsRetieChange[]; settled: boolean };
   const places: Place[] = [];
+  const listAt = ({ literal, decoded }: Place, own: readonly FormsRetieLine[]): void => void lines.push(...own.map((l) => ({ ...l, index: literal.index + (decoded.at[l.index] ?? l.index) })));
+  const rejects = new Set<Place>();
   for (const literal of fileName.endsWith(".vue") ? vueLiterals(source) : sourceLiterals(source, fileName)) {
     if (!/[a-z]/.test(literal.body)) continue;
     const decoded = literal.regex ? decodeRegexLiteral(literal.body) : decodeLiteral(literal.body);
     if (!decoded || OVERLAY_ID_RE.test(decoded.value)) continue;
     const place: Place = { literal, decoded, value: decoded.value, local: [], settled: false };
     places.push(place);
-    const { value } = place;
-    const listed = (own: readonly FormsRetieLine[]): void => void lines.push(...own.map((l) => ({ ...l, index: literal.index + (decoded.at[l.index] ?? l.index) })));
+    const row = isGrammar && !GAP_RE.test(place.value) && !/\{[a-z]/.test(place.value) ? reader.rejectRow(literal) : undefined;
+    if (row === undefined) continue;
+    const unspelled: FormsRetieLine[] = [];
+    place.value = respellWitness(place.value, row, moves, place.local, unspelled, record);
+    listAt(place, unspelled);
+    rejects.add(place);
+  }
+  if (isTest && record.moves.size > 0) {
+    ctx = { ...moves, witnesses: new Map([...(quotes.witnesses ?? []), ...record.moves]) };
+    reader = new LiteralReader(source, fileName, ctx);
+  }
+
+  for (const place of places) {
+    if (rejects.has(place)) continue;
+    const { literal, value } = place;
+    const listed = (own: readonly FormsRetieLine[]): void => listAt(place, own);
 
     const ending = endingMoves(ctx).get(value);
     if (ending !== undefined && value.length === 1) {
@@ -365,12 +398,7 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
       place.settled = true;
       continue;
     }
-    const rejects = isGrammar && !GAP_RE.test(value) && !/\{[a-z]/.test(value) ? reader.rejectRow(literal) : undefined;
-    if (rejects !== undefined) {
-      const unspelled: FormsRetieLine[] = [];
-      place.value = respellWitness(value, rejects, ctx, place.local, unspelled);
-      listed(unspelled);
-    } else if (isMarkdown(value)) {
+    if (isMarkdown(value)) {
       const inSpan = reader.startsInSpan(literal);
       const md = inSpan ? respellCutSpan(value, ctx) : respellMarkdownForms(value, ctx);
       // In a tool's own text `on` is a setting's value, not the hook.
@@ -381,11 +409,12 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
       place.value = md.text;
       place.local.push(...md.changes);
       for (const [from, to] of headingIdRenames(value, md.text)) headingIds.set(from, to);
-      // The words a test's message or table quotes in its prose, and its untagged endings, are its subject's.
-      if (isTest) {
-        place.value = transformMarkdown(place.value, 0, (code) => code, (prose) => respellLoneWords(prose, ctx, 3, place.local));
-        place.value = respellBareEndings(place.value, ctx, place.local);
-      }
+      // The words a test's message or table quotes in its prose, and its untagged endings, are its subject's; in any other
+      // file only the prose between `« »` is Ageben.
+      const kept: FormsRetieLine[] = [];
+      place.value = transformMarkdown(place.value, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest ? 3 : Infinity, place.local, kept, at));
+      listed(kept);
+      if (isTest) place.value = respellBareEndings(place.value, ctx, place.local);
       // A message's untagged endings are respelled below.
       listed(isTest || (field && MESSAGE_FIELDS.has(field.name)) ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
     } else {
@@ -398,7 +427,9 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
         place.value = respellWords(value, ctx, 0, place.local, unspelled);
         listed(unspelled);
       } else {
-        if (!reading) place.value = respellLoneWords(value, ctx, isTest ? 2 : 4, place.local);
+        const kept: FormsRetieLine[] = [];
+        if (!reading || value.includes("«")) place.value = respellLoneWords(value, ctx, isTest ? 2 : 4, place.local, kept);
+        listed(kept);
         const probe: FormsRetieChange[] = [];
         respellWords(place.value === value ? value : "", ctx, 0, probe);
         // In a text no grammar reads whole, an English word is English.
@@ -451,7 +482,7 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
   // From the last edit back, so each one's offset still holds.
   let out = source;
   for (const { at, end, body } of edits.sort((a, b) => b.at - a.at)) out = out.slice(0, at) + body + out.slice(end);
-  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index), messages };
+  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index), messages, witnesses: record.moves };
 }
 
 /**
@@ -460,16 +491,19 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
  */
 export function respellTextForms(text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>): FormsRetieResult {
   const changes: FormsRetieChange[] = [];
+  const lines: FormsRetieLine[] = [];
   let index = 0;
   const cells = text.split(/([\t\n])/).map((cell) => {
     const at = index;
     index += cell.length;
     if (readingOf(cell, ctx)?.kind === "ageben") return respellWords(cell, ctx, at, changes);
     const own: FormsRetieChange[] = [];
-    const followed = followNames(respellLoneWords(cell, ctx, 4, own), names);
+    const kept: FormsRetieLine[] = [];
+    const followed = followNames(respellLoneWords(cell, ctx, 4, own, kept), names);
     changes.push(...own.map((change) => ({ ...change, index: at + change.index })));
+    lines.push(...kept.map((line) => ({ ...line, index: at + line.index })));
     changes.push(...followed.changes.map((change) => ({ ...change, index: at + change.index })));
     return followed.text;
   });
-  return { text: cells.join(""), changes, lines: [] };
+  return { text: cells.join(""), changes, lines };
 }
