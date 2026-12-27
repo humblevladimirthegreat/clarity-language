@@ -115,6 +115,8 @@ export function foreseer(host: HostParts): {
 
   /** The queries that could say whether a result of this step holds, each with its inputs. A result that says more than its claim, such as *already*, has none. */
   function checksOf(give: ActionGive, claim: Claim, slots: Slots): { fit: QueryFit; asked: Claim; inputs: Slots; value: Value; negated: boolean }[] {
+    // Nobody can tell afterwards whether the case it comes about in was so.
+    if (give.when) return [];
     const { claim: plain, negated } = positive(give.result.claim);
     const frames = commandFrames(give.result).filter((f) => !isCause(f) && !(negated && f.key === "joinSeries:not"));
     const asked = about({ ...give.result, claim: plain }, termsOfTags(give.act, claim, hostTerm), true)?.claim;

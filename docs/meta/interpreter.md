@@ -200,6 +200,8 @@ A verb handler's behaviour is described in Ageben, so a tool can read what an ac
 
 A record goes by the one verb of its calls, so a call with no verb is a gap. A yields line may have another verb, or none, with its blank in a role or in the place: *where is O?* (`yel zwol el blar.`) is what pointing at O tells. A tag on that line stands for the call's role with the same tag.
 
+A **case** narrows a need or a result: an *if* on a need (*if O is hidden, A finds O only if A knows O*), or a further *if* on a result's act (*if A makes O, that makes O be in E, if A is in E*). It is one clause, or several joined by *and*, and the need or result holds it as `when`. A tag there that the act does not have stands for each thing that the case fits, which `waysOf` finds. A result's case is about how things are before the act.
+
 A **`how` line** says one way to do the task: a result, as on a gives line, whose cause is the steps that bring it about. The record's `hows` holds each one's result and steps.
 
 - **The steps** are one act, or acts joined as the [evaluator](interpreter-hosts.md#the-host) runs them (`shape`), a group in braces included. Each step has its verb and its roles, as a call has. `stepsOf` lists them in text order.
@@ -209,6 +211,7 @@ A **`how` line** says one way to do the task: a result, as on a gives line, whos
 
 A **`rule` line** says what follows from how things are, whatever act brought it about: a result whose cause is a state, or several joined by *and*, as in *if A holds O and A is in U, that makes O be in U*. So what covers several verbs is stated once, and not on each of them.
 
+- **A description says what its act ends,** as well as what it brings about, and mostly by a rule. *If A holds O, that makes E not hold O* ends the old holding after any act that hands a thing on. A result may say it too (*if A sleeps, that makes A not sit*).
 - **It runs from its cause to its result**, and not back.
 - **Two tags of one rule stand for two things.**
 - **Its label's name is no verb's.** A record with rules has nothing else, and the record's `rules` holds each one's result and the clauses of its cause (`when`). An application's rules are in its manifest's `rules`, and need no binding.

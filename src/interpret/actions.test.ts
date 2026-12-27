@@ -6,8 +6,9 @@ import { grammarHeadings } from "../lint/grammar-anchors.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
-import { ACTION_PARTS, readActions, stepsOf, type ActionRecord, type ActionRole, type HowSteps } from "./actions.js";
+import { ACTION_PARTS, isRules, readActions, stepsOf, tagsIn, waysOf, type ActionRecord, type ActionRole, type HowSteps, type Tagged } from "./actions.js";
 import type { Reading } from "./types.js";
+import { VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { rootOf } from "../realize/words.js";
 
@@ -25,45 +26,60 @@ const roleText = (role: ActionRole): string =>
 describe("readActions on the wizard's verbs", () => {
   // The verb root, the role each call gives, and the labels of its needs, gives and yields.
   const table: [string, string, string[], string[], string[], number][] = [
-    ["see", "ayebe", ["z=a:anoza", "d=o"], [], ["see.gives"], 2],
-    ["find", "umewe", ["z=a:anoza", "d=o"], ["find.needs-known", "find.needs-magnifier"], ["find.gives-known", "find.gives-seen"], 1],
-    ["tell", "ezuyo", ["z=a", "b=e:anoza", "d", "d=o"], ["tell.needs-awake", "tell.needs-talk", "tell.needs-known"], ["tell.gives", "tell.gives-known"], 1],
-    ["pay", "ara", ["z=a", "d:ara", "b=e:anoza"], ["pay.needs-money", "pay.needs-animate"], ["pay.gives"], 1],
-    ["carry", "eloba", ["z=a", "d=o"], ["carry.needs-inanimate", "carry.needs-size", "carry.needs-able", "carry.needs-free"], ["carry.gives"], 0],
-    ["go", "avobo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["go.needs", "go.needs-elsewhere"], ["go.gives"], 1],
-    ["open", "ohe", ["z=a", "d=o"], ["open.needs-able", "open.needs-shut"], ["open.gives"], 1],
-    ["eat", "ozeda", ["z=a:anoza", "d=o"], ["eat.needs", "eat.needs-spare"], ["eat.gives"], 0],
-    ["burn", "avulu", ["z=a", "d=o"], ["burn.needs-able", "burn.needs-inanimate", "burn.needs-unburnt"], ["burn.gives"], 0],
-    ["give", "ewa", ["z=a", "d=o", "b=e:eye"], ["give.needs", "give.needs-talk", "give.needs-other"], ["give.gives"], 1],
+    ["see", "ayebe", ["z=a:anoza", "d=o"], ["see.needs-sight"], ["see.gives"], 2],
+    ["find", "umewe", ["z=a:anoza", "d=o"], ["find.needs-room", "find.needs-open", "find.needs-known", "find.needs-magnifier"], ["find.gives-known", "find.gives-seen"], 1],
+    ["tell", "ezuyo", ["z=a", "b=e:anoza", "d", "d=o"], ["tell.needs-sight", "tell.needs-awake", "tell.needs-talk", "tell.needs-known"], ["tell.gives", "tell.gives-known"], 1],
+    ["pay", "ara", ["z=a", "d:ara", "b=e:anoza"], ["pay.needs-sight", "pay.needs-money", "pay.needs-animate"], ["pay.gives"], 1],
+    ["carry", "eloba", ["z=a", "d=o"], ["carry.needs-sight", "carry.needs-inanimate", "carry.needs-size", "carry.needs-able", "carry.needs-free"], ["carry.gives"], 0],
+    ["go", "avobo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["go.needs-way", "go.needs-open", "go.needs-elsewhere"], ["go.gives"], 1],
+    ["open", "ohe", ["z=a", "d=o"], ["open.needs-sight", "open.needs-able", "open.needs-shut"], ["open.gives"], 1],
+    ["eat", "ozeda", ["z=a:anoza", "d=o"], ["eat.needs-sight", "eat.needs", "eat.needs-spare"], ["eat.gives"], 0],
+    ["burn", "avulu", ["z=a", "d=o"], ["burn.needs-sight", "burn.needs-able", "burn.needs-inanimate", "burn.needs-unburnt"], ["burn.gives"], 0],
+    ["give", "ewa", ["z=a", "d=o", "b=e:eye"], ["give.needs", "give.needs-sight", "give.needs-talk", "give.needs-other"], ["give.gives"], 1],
     ["sit", "ehohe", ["z=a:anoza"], [], ["sit.gives"], 0],
-    ["walk", "owuro", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["walk.needs", "walk.needs-elsewhere"], ["walk.gives"], 1],
-    ["run", "eruvo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["run.needs", "run.needs-elsewhere"], ["run.gives"], 1],
-    ["write", "aruyo", ["z=a", "d=o"], [], ["write.gives"], 0],
-    ["peek", "ebumo", ["z=a:anoza", "d=o"], [], ["peek.gives"], 1],
+    ["walk", "owuro", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["walk.needs-way", "walk.needs-open", "walk.needs-elsewhere"], ["walk.gives"], 1],
+    ["run", "eruvo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["run.needs-way", "run.needs-open", "run.needs-elsewhere"], ["run.gives"], 1],
+    ["write", "aruyo", ["z=a", "d=o"], ["write.needs-sight"], ["write.gives"], 0],
+    ["peek", "ebumo", ["z=a:anoza", "d=o"], ["peek.needs-sight"], ["peek.gives"], 1],
     ["sleep", "ezuve", ["z=a:anoza"], [], ["sleep.gives-asleep", "sleep.gives-lying"], 0],
-    ["drink", "ududa", ["z=a:anoza", "d=o"], ["drink.needs"], ["drink.gives"], 0],
-    ["pour", "obuvu", ["z=a", "d=o", "b=e"], ["pour.needs"], ["pour.gives-gone", "pour.gives-out"], 0],
-    ["grow", "elo", ["z=a", "d=o"], ["grow.needs"], ["grow.gives"], 0],
-    ["make", "oguyo", ["z=a", "d=o"], ["make.needs"], ["make.gives"], 0],
-    ["unmake", "erewu", ["z=a", "d=o"], ["unmake.needs-mute", "unmake.needs-spare"], ["unmake.gives"], 0],
+    ["drink", "ududa", ["z=a:anoza", "d=o"], ["drink.needs-sight", "drink.needs"], ["drink.gives"], 0],
+    ["pour", "obuvu", ["z=a", "d=o", "b=e"], ["pour.needs-sight", "pour.needs-sight-e", "pour.needs"], ["pour.gives-gone", "pour.gives-out"], 0],
+    ["grow", "elo", ["z=a", "d=o"], ["grow.needs-sight", "grow.needs"], ["grow.gives"], 0],
+    ["make", "oguyo", ["z=a", "d=o"], ["make.needs"], ["make.gives", "make.gives-here"], 0],
+    ["unmake", "erewu", ["z=a", "d=o"], ["unmake.needs-sight", "unmake.needs-mute", "unmake.needs-spare"], ["unmake.gives"], 0],
     ["hold", "ohuro", ["z=a", "d=o"], [], [], 1],
     ["point", "oyo", ["z=a", "d=o"], [], [], 1],
   ];
 
   it("gives one record per described verb, in text order, with its verb, roles, needs, gives, yields and no gaps", () => {
     assert.deepEqual(
-      wizard.map((r) => [r.name, r.verb, r.roles.map(roleText), labels(r.needs), labels(r.gives), r.yields.length, r.gaps]),
+      wizard.filter((r) => !isRules(r)).map((r) => [r.name, r.verb, r.roles.map(roleText), labels(r.needs), labels(r.gives), r.yields.length, r.gaps]),
       table.map((row) => [...row, []]),
     );
   });
 
   it("reads a need's condition, and the case it holds in", () => {
-    const [known] = record("find").needs;
+    const known = record("find").needs.find((n) => n.entry.what === "known");
     assert.equal(root(known!.condition), "ana");
-    assert.equal(known!.when?.claim.predicate[0]?.kind, "thing");
-    const [money] = record("pay").needs;
+    assert.equal(known!.when?.[0]?.claim.predicate[0]?.kind, "thing");
+    const money = record("pay").needs.find((n) => n.entry.what === "money");
     assert.equal(root(money!.condition), "ohuro");
     assert.equal(money!.when, undefined);
+    const shut = record("find").needs.find((n) => n.entry.what === "open");
+    assert.deepEqual(shut!.when?.map((w) => [tagsIn(w), w.claim.details.length]), [[[VOWEL.back, VOWEL.front], 1], [[VOWEL.front], 0]]);
+  });
+
+  it("reads the case a result comes about in", () => {
+    const [made, here] = record("make").gives;
+    assert.equal(made!.when, undefined);
+    assert.deepEqual(here!.when?.map(tagsIn), [[VOWEL.open, VOWEL.front]]);
+  });
+
+  it("fills the tags a case leaves open with each thing that it fits", () => {
+    const when = record("find").needs.find((n) => n.entry.what === "open")!.when;
+    const holds = (clause: Reading, tags: Tagged<string>): boolean => (clause.claim.details.length ? tags[VOWEL.front] !== "bell" : tags[VOWEL.front] === "box");
+    assert.deepEqual(waysOf(when, { [VOWEL.back]: "book" }, ["bell", "box", "hall"], holds), [{ [VOWEL.back]: "book", [VOWEL.front]: "box" }]);
+    assert.deepEqual(waysOf(undefined, { [VOWEL.back]: "book" }, ["bell"], () => false), [{ [VOWEL.back]: "book" }]);
   });
 
   it("reads a result's act, the verb itself", () => {

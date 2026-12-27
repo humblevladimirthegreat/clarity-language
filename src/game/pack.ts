@@ -18,7 +18,7 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { worldManifest, type ApplicationData } from "./application.js";
 import { createGenerator, placeHook } from "./generate.js";
 import { gameLexicon, type GameLexicon } from "./lexicon.js";
-import { ABSTRACT_STATES, CAN_BE, KNOWS, NEEDED, SIZES, STATE_ADJECTIVES, WIDE_KINDS } from "./live.js";
+import { ABSTRACT_STATES, CAN_BE, KNOWS, NEEDED, ROOM, SIZES, STATE_ADJECTIVES, WIDE_KINDS } from "./live.js";
 import { buildWorld, PLAYER_KIND, SANDBOX } from "./scene.js";
 import type { Entity, EntityId, EntityState, World } from "./types.js";
 import { HANDLERS } from "./verbs.js";
@@ -105,6 +105,9 @@ function factLines(world: World, lex: GameLexicon): Line[] {
       const [hook, of] = where.rel === "room" ? (["in", where.room] as const) : [where.rel, where.of];
       lines.push({ id: `${id}.${hook}`, gloss: `${at(id, ROLE.subject)} | [${gen.hookLeaf(placeHook(hook))} | ${landmark(of)}]`, english: `${isWord(id)} ${hook} ${english(of)}.` });
     }
+    // A door is in each room that it leads out of.
+    for (const room of joins ?? [])
+      if (where.rel !== "room" || where.room !== room) lines.push({ id: `${id}.in-${room}`, gloss: `${at(id, ROLE.subject)} | [${gen.hookLeaf(placeHook("in"))} | ${landmark(room)}]`, english: `${isWord(id)} in ${english(room)}.` });
     if (joins) lines.push({ id: `${id}.joins`, gloss: `${at(id, ROLE.subject)} | [g-between | [${joins.map(landmark).join(" | ")} | b-and]]`, english: `${isWord(id)} between ${joins.map(english).join(" and ")}.` });
     return lines;
   }
@@ -119,7 +122,7 @@ function factLines(world: World, lex: GameLexicon): Line[] {
       ...(e.name && id !== world.player ? [is("kind", adjective(concrete), article(gen.nounEnglish(e.root)))] : []),
       ...Object.keys(WIDE_KINDS).filter((kind) => WIDE_KINDS[kind]!(of)).map((kind) => is(kind, adjective(kind), article(kind))),
       ...Object.keys(SIZES).filter((c) => SIZES[c] === of.size).map((c) => is(of.size, adjective(c, ENDING.abstract), of.size)),
-      ...(isRoom(e) ? [] : place(e)),
+      ...(!isRoom(e) ? place(e) : concrete === ROOM ? [] : [is(ROOM, adjective(ROOM), article(ROOM))]),
       ...e.props.map((root) => is(lex.concrete(root), adjective(lex.concrete(root)), lex.concrete(root))),
       ...e.state.map((state): Line => {
         const { concrete: names, ending } = stateWord(state === "closed" ? "open" : state);

@@ -1,18 +1,20 @@
 # Action descriptions of the wizard's verbs, one record per handler (HANDLERS, src/game/verbs.ts), and last its queries, which have no handler.
 # src/game/descriptions.test.ts plays each handler against its record.
 # Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
-# Labels are "<verb>.<part>[-<what>]". Parts: call (the call shape, and the kind each role takes), needs, gives, yields.
+# Labels are "<verb>.<part>[-<what>]". Parts: call (the call shape, and the kind each role takes), needs, gives, yields; a rule's label starts with a name of its own.
 # The parts use the statement kinds where they fit and the convention otherwise:
 #   call   a rehearsed scenario, `theyul` (the scenario kind); placeholder tags stand for the roles: A the doer (`zwal`), O the thing acted on (`dwol`), E the one it goes to (`bwel`), and a kind noun before a tag is the kind that role takes (`zanozal zwal`).
-#   needs  an only-if condition hinge, `thebem blarl` + the condition; a need that holds only in some cases adds an if hinge, `thohem blarl`.
-#   gives  CAUSE right before an if hinge, `thewom thohem blarl` + the act: the act is what makes the result hold.
+#   needs  an only-if condition hinge, `thebem blarl` + the condition; a need that holds only in some cases adds an if hinge, `thohem blarl`,
+#          and a tag there that the act does not have stands for each thing the case fits (O, the room A is in).
+#   gives  CAUSE right before an if hinge, `thewom thohem blarl` + the act: the act is what makes the result hold; a further if hinge is the case it does so in.
+#   rule   CAUSE right before an if hinge on how things are: what follows whatever was done. The rules are last, and say once what every act ends.
 #   yields a fill question, `yel` + a blank (the question kind): what the act tells the doer.
 # Each entry assigns its own tags, so an entry reads alone. A part with no entry has nothing to say (see has no needs).
 # Ageben's tell is the talk root (speech), so the talk handler is described as tell.
 # A verb is named here by its English, and its root is the handler's: sit is chair, grow is seedling, make is construct, unmake is eraser.
 # What the grammar cannot say of an effect yet is a comment under the verb's name.
 
-# see: the eye root. With no object, the doer looks around.
+# see: the eye root. With no object, the doer looks around. What A looks at must be in sight already, which the same verb says.
 @ see.call
 theyul zanozal zwal dwol vayebel.
 = Suppose an animal, A, sees O.
@@ -20,6 +22,10 @@ theyul zanozal zwal dwol vayebel.
 @ see.call-bare
 theyul zanozal zwal vayebel.
 = Suppose an animal, A, looks around.
+
+@ see.needs-sight
+zwal dwol vayebel thebem blarl zwar dwor vayebel.
+= A looks at O only if A sees O.
 
 @ see.yields
 yel dar zwal vayebel.
@@ -38,13 +44,21 @@ zwal havem dwol vayebel thewom thohem blarl zwar dwor vayebel.
 theyul zanozal zwal dwol vumewel.
 = Suppose an animal, A, finds O.
 
+@ find.needs-room
+zwal dwol vumewel thebem blarl zwor al blwel thohem blarl zwar al blwer.
+= If A is in E, A finds O only if O is in E.
+
+@ find.needs-open
+zwal dwol vumewel thebem blarl zwel gowobam thohem blarl zwor al blwer xam zwer gurahal gul.
+= If O is in E and E is not a room, A finds O only if E is open.
+
 @ find.needs-known
 zwal dwol vumewel thebem blarl zwar dwor vanam thohem blarl zwor gohovam.
 = If O is hidden, A finds O only if A knows O.
 
 @ find.needs-magnifier
-zwal dwol vumewel thebem blarl zwar dumewel velobal thohem blarl zwor gohovam gamezem gal.
-= If O is hidden and small, A finds O only if A carries a magnifier.
+zwal dwol vumewel thebem blarl zwar dumewel vohurol thohem blarl zwor gohovam gamezem gal.
+= If O is hidden and small, A finds O only if A holds a magnifier.
 
 @ find.gives-known
 zwal dwol vanam thewom thohem blarl zwar dwor vumewel.
@@ -76,6 +90,10 @@ theyul zwal vezuyol bwel dorl vehohel.
 theyul zwal dwol vezuyol bwel.
 = Suppose A says O to E.
 
+@ tell.needs-sight
+zwal vezuyol bwel thebem blarl zwar dwer vayebel.
+= A talks to E only if A sees E.
+
 @ tell.needs-awake
 zwal vezuyol bwel thebem blarl zwer gezuvel gul.
 = A talks to E only if E is not asleep.
@@ -105,6 +123,10 @@ yel dar zwel vezuyol bwal.
 theyul zwal daral varal banozal bwel.
 = Suppose A pays an animal, E, money.
 
+@ pay.needs-sight
+zwal varal bwel thebem blarl zwar dwer vayebel.
+= A pays E only if A sees E.
+
 @ pay.needs-money
 zwal daral varal bwel thebem blarl zwar daral vohurol.
 = A pays E money only if A holds money.
@@ -125,6 +147,10 @@ yel dar zwel vezuyol bwal.
 @ carry.call
 theyul zwal dwol velobal.
 = Suppose A carries O.
+
+@ carry.needs-sight
+zwal dwol velobal thebem blarl zwar dwor vayebel.
+= A carries O only if A sees O.
 
 @ carry.needs-inanimate
 zwal dwol velobal thebem blarl zwor ganozal gul.
@@ -151,9 +177,13 @@ zwal dwol vohurol thewom thohem blarl zwar dwor velobal.
 theyul zanozal zwal vavobol oel blurahal bwel.
 = Suppose an animal, A, goes to a room, E.
 
-@ go.needs
-zwal vavobol oel blwel thebem blarl zohel gowobam.
-= A goes to E only if the door is open.
+@ go.needs-way
+zwal vavobol oel blwel thebem blarl zohel al blwer al blwol thohem blarl zwar al blwor.
+= If A is in O, A goes to E only if a door is in both E and O.
+
+@ go.needs-open
+zwal vavobol oel blwel thebem blarl zwul gowobam thohem blarl zwar al blwol xam zwur gohel xam zwur al blwor xam zwur al blwer.
+= If A is in O and U is a door in both O and E, A goes to E only if U is open.
 
 @ go.needs-elsewhere
 zwal vavobol oel blwel thebem blarl zwar vuzuvem vul al blwer.
@@ -176,6 +206,10 @@ theyul zwal dwol vohel.
 theyul dwol vohel.
 = Suppose O opens.
 
+@ open.needs-sight
+zwal dwol vohel thebem blarl zwar dwor vayebel.
+= A opens O only if A sees O.
+
 @ open.needs-able
 zwal dwol vohel thebem blarl dwor vohexal.
 = A opens O only if O can open.
@@ -197,6 +231,10 @@ yel dar zwal vayebel al blwol.
 theyul zanozal zwal dwol vozedal.
 = Suppose an animal, A, eats O.
 
+@ eat.needs-sight
+zwal dwol vozedal thebem blarl zwar dwor vayebel.
+= A eats O only if A sees O.
+
 @ eat.needs
 zwal dwol vozedal thebem blarl dwor vozedaxal.
 = A eats O only if O can be eaten.
@@ -217,6 +255,10 @@ theyul zwal dwol vavulul.
 @ burn.call-self
 theyul dwol vavulul.
 = Suppose O burns.
+
+@ burn.needs-sight
+zwal dwol vavulul thebem blarl zwar dwor vayebel.
+= A burns O only if A sees O.
 
 @ burn.needs-able
 zwal dwol vavulul thebem blarl dwor vavuluxal.
@@ -242,6 +284,10 @@ theyul zwal dwol vewal beyel bwel.
 @ give.needs
 zwal dwol vewal bwel thebem blarl zwar dwor vohurol.
 = A gives O to E only if A holds O.
+
+@ give.needs-sight
+zwal dwol vewal bwel thebem blarl zwar dwer vayebel.
+= A gives O to E only if A sees E.
 
 @ give.needs-talk
 zwal dwol vewal bwel thebem blarl zwer vezuyoxal.
@@ -273,9 +319,13 @@ zwal vehohel thewom thohem blarl zwar vehohel.
 theyul zanozal zwal vowurol oel blurahal bwel.
 = Suppose an animal, A, walks to a room, E.
 
-@ walk.needs
-zwal vowurol oel blwel thebem blarl zohel gowobam.
-= A walks to E only if the door is open.
+@ walk.needs-way
+zwal vowurol oel blwel thebem blarl zohel al blwer al blwol thohem blarl zwar al blwor.
+= If A is in O, A walks to E only if a door is in both E and O.
+
+@ walk.needs-open
+zwal vowurol oel blwel thebem blarl zwul gowobam thohem blarl zwar al blwol xam zwur gohel xam zwur al blwor xam zwur al blwer.
+= If A is in O and U is a door in both O and E, A walks to E only if U is open.
 
 @ walk.needs-elsewhere
 zwal vowurol oel blwel thebem blarl zwar vuzuvem vul al blwer.
@@ -294,9 +344,13 @@ yel dar zwal vayebel.
 theyul zanozal zwal veruvol oel blurahal bwel.
 = Suppose an animal, A, runs to a room, E.
 
-@ run.needs
-zwal veruvol oel blwel thebem blarl zohel gowobam.
-= A runs to E only if the door is open.
+@ run.needs-way
+zwal veruvol oel blwel thebem blarl zohel al blwer al blwol thohem blarl zwar al blwor.
+= If A is in O, A runs to E only if a door is in both E and O.
+
+@ run.needs-open
+zwal veruvol oel blwel thebem blarl zwul gowobam thohem blarl zwar al blwol xam zwur gohel xam zwur al blwor xam zwur al blwer.
+= If A is in O and U is a door in both O and E, A runs to E only if U is open.
 
 @ run.needs-elsewhere
 zwal veruvol oel blwel thebem blarl zwar vuzuvem vul al blwer.
@@ -319,6 +373,10 @@ theyul zwal dwol varuyol.
 theyul zwal varuyol.
 = Suppose A writes.
 
+@ write.needs-sight
+zwal dwol varuyol thebem blarl zwar dwor vayebel.
+= A writes on O only if A sees O.
+
 @ write.gives
 dwol varuyol thewom thohem blarl zwal dwor varuyol.
 = If A writes on O, that makes O written on.
@@ -332,6 +390,10 @@ theyul zanozal zwal dwol vebumol.
 theyul zanozal zwal vebumol.
 = Suppose an animal, A, peeks around.
 
+@ peek.needs-sight
+zwal dwol vebumol thebem blarl zwar dwor vayebel.
+= A peeks at O only if A sees O.
+
 @ peek.gives
 zwal havem dwol vayebel thewom thohem blarl zwar dwor vebumol.
 = If A peeks at O, that makes A have seen O.
@@ -340,23 +402,27 @@ zwal havem dwol vayebel thewom thohem blarl zwar dwor vebumol.
 yel dar zwal vayebel al blwol.
 = What does A see in O?
 
-# sleep: the sleep root. The player only dozes, and is awake again when the act is over.
+# sleep: the sleep root. A wizard only dozes, and is awake again when the act is over.
 @ sleep.call
 theyul zanozal zwal vezuvel.
 = Suppose an animal, A, sleeps.
 
 @ sleep.gives-asleep
-zwal gezuvel thewom thohem blarl zwar vezuvel.
-= If A sleeps, that makes A asleep.
+zwal gezuvel thewom thohem blarl zwar vezuvel thohem blarl zwar geguyel gul.
+= If A sleeps, that makes A asleep, if A is not a wizard.
 
 @ sleep.gives-lying
-zwal vehohel vul thewom thohem blarl zwar vezuvel.
-= If A sleeps, that makes A not sit.
+zwal vehohel vul thewom thohem blarl zwar vezuvel thohem blarl zwar geguyel gul.
+= If A sleeps, that makes A not sit, if A is not a wizard.
 
 # drink: the drink root.
 @ drink.call
 theyul zanozal zwal dwol vududal.
 = Suppose an animal, A, drinks O.
+
+@ drink.needs-sight
+zwal dwol vududal thebem blarl zwar dwor vayebel.
+= A drinks O only if A sees O.
 
 @ drink.needs
 zwal dwol vududal thebem blarl dwor vududaxal.
@@ -374,6 +440,14 @@ theyul zwal dwol vobuvul bwel.
 @ pour.call-out
 theyul zwal dwol vobuvul.
 = Suppose A pours O out.
+
+@ pour.needs-sight
+zwal dwol vobuvul thebem blarl zwar dwor vayebel.
+= A pours O only if A sees O.
+
+@ pour.needs-sight-e
+zwal dwol vobuvul bwel thebem blarl zwar dwer vayebel.
+= A pours O on E only if A sees E.
 
 @ pour.needs
 zwal dwol vobuvul thebem blarl dwor vobuvuxal.
@@ -396,6 +470,10 @@ theyul zwal dwol velol.
 theyul dwol velol.
 = Suppose O grows.
 
+@ grow.needs-sight
+zwal dwol velol thebem blarl zwar dwor vayebel.
+= A makes O grow only if A sees O.
+
 @ grow.needs
 zwal dwol velol thebem blarl dwor veloxal.
 = A makes O grow only if O can grow.
@@ -417,7 +495,11 @@ zwal dwol voguyol thebem blarl dwor voguyoxal.
 zwol vuzuvem thewom thohem blarl zwal dwor voguyol.
 = If A makes O, that makes O exist.
 
-# unmake: the eraser root. With no doer, the thing fades by itself. That what O held drops into the room is left out.
+@ make.gives-here
+zwol al blwel thewom thohem blarl zwal dwor voguyol thohem blarl zwar al blwer.
+= If A makes O, that makes O be in E, if A is in E.
+
+# unmake: the eraser root. With no doer, the thing fades by itself. What was in O or at O stays in the room, as the rules on what is gone say.
 @ unmake.call
 theyul zwal dwol verewul.
 = Suppose A unmakes O.
@@ -425,6 +507,10 @@ theyul zwal dwol verewul.
 @ unmake.call-self
 theyul dwol verewul.
 = Suppose O unmakes itself.
+
+@ unmake.needs-sight
+zwal dwol verewul thebem blarl zwar dwor vayebel.
+= A unmakes O only if A sees O.
 
 @ unmake.needs-mute
 zwal dwol verewul thebem blarl zwor vezuyoxal vul.
@@ -455,3 +541,171 @@ theyul zwal dwol voyol.
 @ point.yields
 yel zwol el blar.
 = Where is O?
+
+# Rules: what follows from how things are, whatever was done (docs/meta/interpreter.md#action-descriptions). Each goes from its cause to its
+# result, so when an act changes the cause, the old fact that the result denies has ended: who holds a thing keeps it on the way, and it leaves
+# the room with them. They are worked in this order: where things are, then what someone sees.
+@ place.rule-held
+zwol al blwel thewom thohem blarl zwal dwor vohurol xam zwar al blwer.
+= If A holds O and A is in E, that makes O be in E.
+
+@ place.rule-at
+zwol al blwal thewom thohem blarl zwor el blwel xam zwer al blwar.
+= If O is at E and E is in A, that makes O be in A.
+
+@ place.rule-in
+zwol al blwal thewom thohem blarl zwor al blwel xam zwer al blwar.
+= If O is in E and E is in A, that makes O be in A.
+
+@ place.rule-not-at
+zwol vuzuvem vul el blwel thewom thohem blarl zwal dwor vohurol.
+= If A holds O, that makes O not be at E.
+
+@ place.rule-not-in
+zwol vuzuvem vul al blwel thewom thohem blarl zwal dwor vohurol xam zwel gurahal gul.
+= If A holds O and E is not a room, that makes O not be in E.
+
+# A thing is in one room at a time, but a door is in both of the rooms it joins.
+@ place.rule-one
+zwal vuzuvem vul al blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor gurahal xam zwar gohel gul.
+= If A is in E, and E and O are rooms, and A is not a door, that makes A not be in O.
+
+@ place.rule-left-at
+zwal vuzuvem vul el blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor vuzuvem vul al blwer.
+= If A is in E, a room, and O is not in E, that makes A not be at O.
+
+@ place.rule-left-in
+zwal vuzuvem vul al blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor gurahal gul xam zwor vuzuvem vul al blwer.
+= If A is in E, a room, and O is not a room and is not in E, that makes A not be in O.
+
+# One holder at a time, and the ways to say it.
+@ held.rule-one
+zwel dwol vohurol vul thewom thohem blarl zwal dwor vohurol.
+= If A holds O, that makes E not hold O.
+
+@ held.rule-someone
+dwol vohurol thewom thohem blarl zwal dwor vohurol.
+= If A holds O, that makes someone hold O.
+
+@ held.rule-no-one
+zwal dwol vohurol vul thewom thohem blarl dwor vohurol vul.
+= If no one holds O, that makes A not hold O.
+
+@ held.rule-carried
+zwal dwol velobal thewom thohem blarl zwar dwor vohurol.
+= If A holds O, that makes A carry O.
+
+@ held.rule-not-carried
+zwal dwol velobal vul thewom thohem blarl zwar dwor vohurol vul.
+= If A does not hold O, that makes A not carry O.
+
+# What does not exist is held by no one and is nowhere, and nothing is in it or at it.
+@ gone.rule-held
+dwol vohurol vul thewom thohem blarl zwor vuzuvem vul.
+= If O does not exist, that makes no one hold O.
+
+@ gone.rule-in
+zwol vuzuvem vul al blwel thewom thohem blarl zwor vuzuvem vul.
+= If O does not exist, that makes O not be in E.
+
+@ gone.rule-at
+zwol vuzuvem vul el blwel thewom thohem blarl zwor vuzuvem vul.
+= If O does not exist, that makes O not be at E.
+
+@ gone.rule-inside
+zwol vuzuvem vul al blwel thewom thohem blarl zwer vuzuvem vul.
+= If E does not exist, that makes O not be in E.
+
+@ gone.rule-beside
+zwol vuzuvem vul el blwel thewom thohem blarl zwer vuzuvem vul.
+= If E does not exist, that makes O not be at E.
+
+# A state said by its verb and by its adjective is one state.
+@ state.rule-burning
+zwol gavulul thewom thohem blarl dwor vavulul.
+= If O burns, that makes O burning.
+
+@ state.rule-not-burning
+zwol gavulul gul thewom thohem blarl dwor vavulul vul.
+= If O does not burn, that makes O not burning.
+
+@ state.rule-burns
+dwol vavulul thewom thohem blarl zwor gavulul.
+= If O is burning, that makes O burn.
+
+@ state.rule-does-not-burn
+dwol vavulul vul thewom thohem blarl zwor gavulul gul.
+= If O is not burning, that makes O not burn.
+
+@ state.rule-sleeps
+zwal vezuvel thewom thohem blarl zwar gezuvel.
+= If A is asleep, that makes A sleep.
+
+@ state.rule-does-not-sleep
+zwal vezuvel vul thewom thohem blarl zwar gezuvel gul.
+= If A is not asleep, that makes A not sleep.
+
+@ state.rule-opens
+dwol vohel thewom thohem blarl zwor gowobam.
+= If O is open, that makes O open.
+
+@ state.rule-does-not-open
+dwol vohel vul thewom thohem blarl zwor gowobam gul.
+= If O is not open, that makes O not open.
+
+# Sight: what is out in the room, what one holds, and what is at, in or held by what one sees. An animal is who sees.
+@ sight.rule-found
+zwol gohovam gul thewom thohem blarl zwal dwor vayebel.
+= If A sees O, that makes O not hidden.
+
+@ sight.rule-hidden
+zwal dwol vayebel vul thewom thohem blarl zwor gohovam.
+= If O is hidden, that makes A not see O.
+
+@ sight.rule-gone
+zwal dwol vayebel vul thewom thohem blarl zwor vuzuvem vul.
+= If O does not exist, that makes A not see O.
+
+@ sight.rule-elsewhere
+zwal dwol vayebel vul thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor vuzuvem vul al blwer.
+= If A is in E, a room, and O is not in E, that makes A not see O.
+
+@ sight.rule-shut
+zwal dwol vayebel vul thewom thohem blarl zwor al blwel xam zwer gurahal gul xam zwer gowobam gul.
+= If O is in E, and E is not a room and not open, that makes A not see O.
+
+@ sight.rule-unseen-in
+zwal dwol vayebel vul thewom thohem blarl zwar dwel vayebel vul xam zwor al blwer xam zwer gurahal gul.
+= If A does not see E, and O is in E, and E is not a room, that makes A not see O.
+
+@ sight.rule-unseen-at
+zwal dwol vayebel vul thewom thohem blarl zwar dwel vayebel vul xam zwor el blwer.
+= If A does not see E and O is at E, that makes A not see O.
+
+@ sight.rule-unseen-held
+zwal dwol vayebel vul thewom thohem blarl zwar dwel vayebel vul xam zwer dwor vohurol.
+= If A does not see E and E holds O, that makes A not see O.
+
+@ sight.rule-room
+zwal dwol vayebel thewom thohem blarl zwar ganozal xam zwar al blwel xam zwer gurahal xam zwor al blwer xam zwor gohovam gul xam dwor vohurol vul xam zwor vuzuvem vul el bledohel xam zwor vuzuvem vul al blubogal.
+= If A, an animal, and O are in E, a room, and O is not hidden, no one holds O, and O is not at a table nor in a box, that makes A see O.
+
+@ sight.rule-self
+zwal dwar vayebel thewom thohem blarl zwar ganozal.
+= If A is an animal, that makes A see A.
+
+@ sight.rule-own
+zwal dwol vayebel thewom thohem blarl zwar dwor vohurol xam zwor gohovam gul.
+= If A holds O and O is not hidden, that makes A see O.
+
+@ sight.rule-held
+zwal dwol vayebel thewom thohem blarl zwar dwel vayebel xam zwer dwor vohurol xam zwor gohovam gul.
+= If A sees E, E holds O, and O is not hidden, that makes A see O.
+
+@ sight.rule-at
+zwal dwol vayebel thewom thohem blarl zwar dwel vayebel xam zwor el blwer xam zwor gohovam gul.
+= If A sees E, O is at E, and O is not hidden, that makes A see O.
+
+@ sight.rule-in
+zwal dwol vayebel thewom thohem blarl zwar dwel vayebel xam zwor al blwer xam zwer gowobam xam zwor gohovam gul.
+= If A sees E, O is in E, E is open, and O is not hidden, that makes A see O.

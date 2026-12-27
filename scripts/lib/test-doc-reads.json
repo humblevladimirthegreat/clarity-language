@@ -7880,7 +7880,7 @@
     "tracked": true
   },
   "src/game/descriptions.test.ts": {
-    "hash": "c7e3408c750c",
+    "hash": "1000b9ddffc0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8012,8 +8012,8 @@
       "src/interpret/fixtures/actions-wizard.txt",
       "tsconfig.json"
     ],
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 7983128e d3b48cfc e0c954e5 ddc8cdcd 8f2c0091",
-    "tracked": true
+    "tracked": true,
+    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 7983128e d3b48cfc e0c954e5 ddc8cdcd 8f2c0091"
   },
   "src/game/engine.test.ts": {
     "hash": "fc5ac2b84aea",
@@ -8577,7 +8577,7 @@
     "tracked": true
   },
   "src/game/pack.test.ts": {
-    "hash": "00d837237b83",
+    "hash": "2425d2a6f155",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8588,8 +8588,8 @@
       "src/interpret/fixtures/actions-wizard.txt",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091"
   },
   "src/game/quest-model.test.ts": {
     "hash": "c1c6fba4c118",
@@ -9522,7 +9522,7 @@
     "tracked": true
   },
   "src/interpret/actions.test.ts": {
-    "hash": "318f8452ba77",
+    "hash": "612fd9b2e101",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10915,7 +10915,7 @@
     "tracked": true
   },
   "src/knowledge/slice.test.ts": {
-    "hash": "c6587c009456",
+    "hash": "cff73a5dff2d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10927,8 +10927,8 @@
       "src/knowledge/fixtures/wizard-goals.txt",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/knowledge/stored-hashes.test.ts": {
     "hash": "1cd0b7ba4b87",

@@ -13,7 +13,7 @@ import { readPlanGloss } from "../plan/read-gloss.js";
 import { refusalText } from "../plan/read-plan.js";
 import { rootOf } from "../realize/words.js";
 import { parseEntries, type EntryText } from "./entries.js";
-import { callFault, clauseStandings, entryStanding, isCall, isHow, isPlan, readMethod, taskOf, type EntryStanding, type EntryType } from "./entry-type.js";
+import { callFault, clauseStandings, entryStanding, isCall, isHow, isPlan, isRule, readMethod, taskOf, type EntryStanding, type EntryType } from "./entry-type.js";
 import { askingStep, cycleFault, methodCycles } from "./methods.js";
 import { spellGloss } from "./spell.js";
 
@@ -149,7 +149,8 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
       if (own.rejected.length || !readings.length) bad(own.rejected[0]?.error.split("\n")[0] ?? "it holds no sentence");
       else if (unread.length) bad(`the reader could not place ${unread.join(", ")}`);
       else {
-        const what = binding ? { ...entryStanding(readings.flatMap(clauseStandings)), type: "tool" as const, tool: entry.id.split(".")[0]! } : typed(entry.id, text, readings, tasks, tables);
+        // A binding file's rules are about how things are and no act of a tool, so each is what it says it is.
+        const what = binding && !isRule(entry.id) ? { ...entryStanding(readings.flatMap(clauseStandings)), type: "tool" as const, tool: entry.id.split(".")[0]! } : typed(entry.id, text, readings, tasks, tables);
         if ("why" in what) bad(what.why);
         else {
           const row = Object.hasOwn(sidecar, entry.id) ? (sidecar[entry.id] as SidecarRow) : {};

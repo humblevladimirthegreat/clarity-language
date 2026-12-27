@@ -3,8 +3,11 @@
  * The host (host.ts) answers questions with these, the verb descriptions are tested by them (descriptions.test.ts), and a
  * quest's model reads its needs by them (quest-model.ts).
  */
+import { invariant } from "../assert.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
-import type { Bound } from "../interpret/host.js";
+import type { Bound, Referent } from "../interpret/host.js";
+import { tagAt, type Tagged } from "../interpret/actions.js";
+import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import type { Claim, Detail, Term } from "../interpret/types.js";
 import type { Ctx } from "./context.js";
 import { placeHook } from "./generate.js";
@@ -12,7 +15,7 @@ import type { GameLexicon } from "./lexicon.js";
 import { whereIs } from "./memory.js";
 import type { SizeClass, Traits } from "./objects.js";
 import type { EntityId, EntityState, World } from "./types.js";
-import { absent, entity, has, heldBy, roomOf, sees, traits, visibleTo } from "./world.js";
+import { absent, entity, has, heldBy, isRoom, roomsOf, sees, traits } from "./world.js";
 
 export type Truth = "yes" | "no" | "unknown";
 
@@ -37,6 +40,8 @@ export const HOLDING = new Set(["luggage", "hold"]);
 export const KNOWS = "book";
 /** The verb that, in its abstract sense, is *exist*. */
 export const EXISTS = "stand";
+/** The kind that each place one goes to is, whatever its own noun is. */
+export const ROOM = "room";
 /** Kinds wider than one root. */
 export const WIDE_KINDS: Record<string, (of: Traits) => boolean> = { animal: (t) => t.animate, person: (t) => t.person };
 
@@ -81,7 +86,7 @@ export function isSo(ctx: Live, id: EntityId, quality: Term): Truth {
   const state = stateNamed(ctx.lex, quality);
   const size = abstract ? SIZES[concrete] : undefined;
   return yesNo(
-    e.props.includes(quality.root) || e.root === quality.root || (!!state && has(ctx.world, id, state)) || (!!size && traits(ctx.world, id, ctx.lex).size === size) || !!WIDE_KINDS[concrete]?.(traits(ctx.world, id, ctx.lex)),
+    e.props.includes(quality.root) || e.root === quality.root || (concrete === ROOM && isRoom(e)) || (!!state && has(ctx.world, id, state)) || (!!size && traits(ctx.world, id, ctx.lex).size === size) || !!WIDE_KINDS[concrete]?.(traits(ctx.world, id, ctx.lex)),
   );
 }
 
@@ -104,11 +109,35 @@ export function canBe(ctx: Live, verb: Thing, doer: EntityId | undefined, thing:
 export const placeDetails = (claim: Claim): Detail[] => claim.details.filter((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);
 
 function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId): boolean {
+  if (absent(world, id)) return false;
   const where = whereIs(world, id);
-  if (!where) return false;
-  if (where.landmark === landmark) return true;
-  // *In the room* also holds of what sits at a table in that room.
-  return hook === placeHook("in") && roomOf(world, id) === landmark;
+  const inside = placeHook("in");
+  // *In the room* also holds of what sits at a table in that room, and of a door that leads out of it.
+  if (isRoom(entity(world, landmark))) return where.landmark === landmark || (hook === inside && roomsOf(world, id).includes(landmark));
+  // What is at a table is not in it, nor is what is in a box at it.
+  return where.landmark === landmark && (where.hook === hook || (hook !== inside && hook !== placeHook("at")));
+}
+
+/** Who and what a word of a verb's description may stand for: what fills its tag, or each thing of its noun; `nouns` says which one a noun means. */
+export function meant({ world }: Live, term: Term, tags: Tagged<EntityId>, nouns: ReadonlyMap<string, EntityId> = new Map()): EntityId[] {
+  const tag = tagAt(term);
+  if (tag) return tags[tag] === undefined ? [] : [tags[tag]];
+  invariant(term.kind === "thing", () => `a verb description names someone or something by a ${term.kind}, which the game cannot read`);
+  const noun = nouns.get(term.root);
+  return noun === undefined ? Object.values(world.entities).flatMap((e) => (e.root === term.root && !absent(world, e.id) ? [e.id] : [])) : [noun];
+}
+
+/** Whether a clause of a verb's description holds now with its tags filled; one that names a kind (*a magnifier*) holds when it does of any such thing. */
+export function clauseTruth(c: Live, claim: Claim, tags: Tagged<EntityId>, nouns?: ReadonlyMap<string, EntityId>): Truth {
+  const bounds = CLAIM_ROLES.reduce<Bound<EntityId>[]>((some, role) => {
+    const term = claim.roles[role];
+    if (!term) return some;
+    const ids = meant(c, term, tags, nouns);
+    const to: Referent<EntityId>[] = ids.length ? ids.map((id) => ({ kind: "one", entity: id })) : [{ kind: "none" }];
+    return some.flatMap((bound) => to.map((referent) => ({ ...bound, [role]: referent })));
+  }, [{}]);
+  const said = bounds.map((bound) => truthNow(c, claim, bound, (term) => meant(c, term, tags, nouns)[0]));
+  return said.find((s) => s === "yes") ?? said.find((s) => s === "unknown") ?? "no";
 }
 
 /** Whether a claim about how things are now holds of the entities its roles are bound to. `landmarkOf` finds the place it names. */
@@ -142,8 +171,8 @@ export function truthNow(c: Live, claim: Claim, bound: Bound<EntityId>, landmark
   if (doerState && id) return has(world, id, doerState) ? "yes" : "no";
   const thingState = THING_STATES[concrete];
   if (thingState && thing) return has(world, thing, thingState) ? "yes" : "no";
-  if (concrete === "eye" && id && thing) return visibleTo(world, id).some((e) => e.id === thing) ? "yes" : "no";
-  if (HOLDING.has(concrete) && thing) return (id ? heldBy(world, id).some((e) => e.id === thing) : entity(world, thing).place.rel === "held") ? "yes" : "no";
+  if (concrete === "eye" && id && thing) return yesNo(!isRoom(entity(world, thing)) && sees(world, id, thing));
+  if (HOLDING.has(concrete) && thing) return (id ? heldBy(world, id).some((e) => e.id === thing) : entity(world, thing).place.rel === "held" && !absent(world, thing)) ? "yes" : "no";
   if (gameView && concrete === KNOWS && verb.head.ending === ENDING.abstract && id && thing) return yesNo(sees(world, id, thing) || !!entity(world, id).knows?.includes(thing));
   return "unknown";
 }

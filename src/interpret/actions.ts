@@ -6,7 +6,8 @@
  *   doer, `dwol` O the thing acted on, `bwel` E the one it goes to); a kind noun a tag names is the kind that role takes.
  * - needs: the act, then an only-if hinge (`thebem blarl` + the condition); a need that holds only in some cases has an
  *   if hinge (`thohem blarl`) on the condition.
- * - gives: the result, then CAUSE right before an if hinge (`thewom thohem blarl` + the act).
+ * - gives: the result, then CAUSE right before an if hinge (`thewom thohem blarl` + the act); a result that comes about
+ *   only in some cases has one more if hinge on the act.
  * - yields: a fill question (`yel` + a blank), the question kind: what the act tells the doer. Its verb need not be the
  *   call's, and *where is O?* (`yel zwol el blar`) has none.
  * - how: a result as in gives, whose cause is the steps that bring it about: one act, or acts joined as the evaluator
@@ -24,6 +25,7 @@ import { reached, shape, stepVerb, type JoinRun, type Shape } from "./evaluate.j
 import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import { ANY_HOST, commandBeyond } from "./run.js";
+import { throughAntecedent } from "./steps.js";
 import { isExistenceVerb } from "./translate-helpers.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { hedgedFrames } from "./value.js";
@@ -63,13 +65,17 @@ export type ActionRole = { place: RolePlace; tag?: ActionTag; kind?: string; ter
 export type ActionCall = { entry: ActionEntry; reading: Reading; roles: ActionRole[] };
 
 /**
- * A need: the condition the act cannot happen without (the only-if hinge's clause). `when` is the case it holds in,
- * where an if hinge sits on the condition or on the act (`find.needs-known`: A knows O, when O is hidden).
+ * A need: the condition the act cannot happen without (the only-if hinge's clause). `when` is the case it holds in, its
+ * clauses all together, where an if hinge sits on the condition or on the act (`find.needs-known`: A knows O, when O is
+ * hidden). A tag of the case that the act does not have stands for each thing the case fits.
  */
-export type ActionNeed = { entry: ActionEntry; reading: Reading; condition: Reading; when?: Reading };
+export type ActionNeed = { entry: ActionEntry; reading: Reading; condition: Reading; when?: Reading[] };
 
-/** A result: `result` is the description's own reading, whose claim the act makes hold; `act` the if hinge's clause. */
-export type ActionGive = { entry: ActionEntry; result: Reading; act: Reading };
+/**
+ * A result: `result` is the description's own reading, whose claim the act makes hold; `act` the if hinge's clause. `when`
+ * is the case it comes about in, as things are before the act, where a further if hinge sits on the act.
+ */
+export type ActionGive = { entry: ActionEntry; result: Reading; act: Reading; when?: Reading[] };
 
 /** A fill question the act answers for the doer, with its blanks. */
 export type ActionYield = { entry: ActionEntry; question: Reading; blanks: Term[] };
@@ -165,8 +171,36 @@ function clauseOf(frame: Frame): Reading | undefined {
   return frame.content?.length === 1 ? frame.content[0] : undefined;
 }
 
+/** A clause alone, or each of an *and* list of them; undefined when they are joined another way. */
+function together(clause: Reading | undefined): Reading[] | undefined {
+  const clauses = clause?.claim.clauses;
+  if (!clauses) return clause && [clause];
+  const all = clauses.kind === "list" && clauses.values["series"] === SERIES.and ? clauses.members.flatMap((m) => (m.kind === "clause" ? [m.reading] : [])) : [];
+  return all.length ? all : undefined;
+}
+
 const hinge = (reading: Reading, gloss: string): Frame | undefined =>
   reading.frames.find((frame) => frame.key === HINGE && frame.values["gloss"] === gloss);
+
+/** The placeholder tag a term is, or resumes. */
+export function tagAt(term: Term): ActionTag | undefined {
+  const own = (t: Term): string | undefined => (t.kind === "pronoun" ? t.values?.["tag"] : undefined);
+  return (own(term) ?? own(throughAntecedent(term))) as ActionTag | undefined;
+}
+
+/** The tags a clause names, each once. */
+export const tagsIn = ({ claim }: Reading): ActionTag[] => [...new Set([...CLAIM_ROLES.flatMap((role) => claim.roles[role] ?? []), ...claim.details.flatMap((d) => d.hosted ?? [])].flatMap((t) => tagAt(t) ?? []))];
+
+/** What stands for each tag. */
+export type Tagged<T> = Partial<Record<ActionTag, T>>;
+
+/** Each way a case comes about: `tags`, with each tag that they leave open filled from `all`, where every clause holds. Without a case there is one way. */
+export function waysOf<T>(when: readonly Reading[] = [], tags: Tagged<T>, all: readonly T[], holds: (clause: Reading, tags: Tagged<T>) => boolean): Tagged<T>[] {
+  return when.reduce<Tagged<T>[]>((ways, clause) => {
+    const filled = tagsIn(clause).reduce((some, tag) => some.flatMap((way) => (way[tag] === undefined ? all.map((one) => ({ ...way, [tag]: one })) : [way])), ways);
+    return filled.filter((way) => holds(clause, way));
+  }, [tags]);
+}
 
 const verbRoot = (reading: Reading): string | undefined =>
   reading.claim.verb?.kind === "thing" ? reading.claim.verb.root : undefined;
@@ -242,9 +276,9 @@ function readNeed(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
   const ifFrame = hinge(condition, IF) ?? hinge(reading, IF);
   const need: ActionNeed = { entry, reading, condition };
   if (ifFrame) {
-    const when = clauseOf(ifFrame);
+    const when = together(clauseOf(ifFrame));
     if (when) need.when = when;
-    else gaps.push({ part: "needs", why: "the if hinge on the need hosts no clause", entry });
+    else gaps.push({ part: "needs", why: "the if hinge on the need hosts no clause, nor clauses joined by *and*", entry });
   }
   return need;
 }
@@ -263,7 +297,12 @@ function readGive(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
     gaps.push({ part: "gives", why: "a result is CAUSE right before an if hinge on the act (`thewom thohem blarl`)", entry });
     return undefined;
   }
-  return { entry, result: reading, act };
+  const ifFrame = hinge(act, IF);
+  if (!ifFrame) return { entry, result: reading, act };
+  const when = together(clauseOf(ifFrame));
+  if (when) return { entry, result: reading, act, when };
+  gaps.push({ part: "gives", why: "the case a result comes about in is one clause, or clauses joined by *and*", entry });
+  return undefined;
 }
 
 function readYield(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionYield | undefined {
@@ -323,10 +362,8 @@ function readRule(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
     gaps.push({ part: "rule", why: "a rule is CAUSE right before an if hinge on how things are (`thewom thohem blarl`)", entry });
     return undefined;
   }
-  const { clauses } = cause.claim;
-  const joined = clauses?.kind === "list" && clauses.values["series"] === SERIES.and ? clauses.members.flatMap((m) => (m.kind === "clause" ? [m.reading] : [])) : [];
-  const when = clauses ? joined : [cause];
-  if (!when.length || !when.every(plainClause)) {
+  const when = together(cause);
+  if (!when?.every(plainClause)) {
     gaps.push({ part: "rule", why: "a rule's cause is one plain clause, or plain clauses joined by *and*", entry });
     return undefined;
   }
