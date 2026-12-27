@@ -57,6 +57,25 @@ describe("respellDerived", () => {
   });
 });
 
+describe("respellDerived on a word in a sentence", () => {
+  it("moves a short word of a hint only beside the rest of the hint", () => {
+    const pairs = new Map([["ol", "on"], ["zuvayal", "zuvayan"], ["al", "an"]]);
+    const { text } = respellDerived("`zuvayan an` can sound like *zu-va-ya-lal*. A *pro-policy* hook is `on`.", pairs);
+    assert.equal(text, "`zuvayan an` can sound like *zu-va-ya-nan*. A *pro-policy* hook is `on`.");
+  });
+
+  it("keeps the cuts of a hint that splits in its own way, and moves the IPA of one word", () => {
+    const { text } = respellDerived("`blragen` /bl̩.ɹä.ɡe̞l/ is *bl-ra-gel*, not /blä.zo̞/.", new Map([["blragel", "blragen"]]));
+    assert.equal(text, "`blragen` /bl̩.ɹä.ɡe̞n/ is *bl-ra-gen*, not /blä.zo̞/.");
+  });
+
+  it("reports a syllable named alone beside its word, and no other word in italics", () => {
+    const { text, reviews } = respellDerived("Hear `azozol` stop at the *zon*.\nThe *zon* here is English.", new Map([["azozon", "azozol"]]));
+    assert.equal(text, "Hear `azozol` stop at the *zon*.\nThe *zon* here is English.");
+    assert.deepEqual(reviews.map(({ index, text: syllable }) => [index, syllable]), [[26, "*zon*"]]);
+  });
+});
+
 describe("ipaPairs", () => {
   it("skips a pair with a spelling that is not native", () => {
     assert.deepEqual(ipaPairs(new Map([["zazawan", "zuzazon"], ["cat", "zazawan"]])), [["zä.zä.wän", "zʉ.zä.zo̞n"]]);

@@ -65,6 +65,16 @@ function stretchesOf(text: string): Stretch[] {
 /** Whether a word is Ageben by its letters alone: the old grammar reads it, and it is no English word nor one of code. */
 const isCertain = (word: string, ctx: FormsRetieContext): boolean => word.length > 2 && !CODE_WORDS.has(word) && !ctx.english.has(word) && readsBefore(word, ctx);
 
+/** The words of the closed grammar that English prose uses as its own words. */
+const ENGLISH_FORMS: ReadonlySet<string> = new Set(["on", "an", "or", "am", "um", "er", "hen", "her", "then", "than", "when", "van", "den", "dan", "gun", "won", "wan", "yen", "yam", "bar", "bun", "ban", "dual", "war", "ham", "hum", "dam", "gum", "dim", "wham", "them", "ben", "yarn", "don", "val"]); // form: the English words, whatever form they spell
+
+/** Whether a word spelled like English, or a hook of two letters, names a form for certain (`hal`, `ul`): the closed grammar has it, and English prose does not use it. */
+export const namesForm = (word: string, ctx: FormsRetieContext): boolean => {
+  if (!ctx.english.has(word) && word.length > 2) return false;
+  const kind = ENGLISH_FORMS.has(word) || CODE_WORDS.has(word) ? undefined : tryParseWord(word, ctx.source)?.family.kind;
+  return kind !== undefined && kind !== "content" && kind !== "number";
+};
+
 /** The hooks that English writes side by side (*or an*, *am on*). */
 const ENGLISH_PAIRED: ReadonlySet<string> = new Set([...ENGLISH_HOOKS, "or", "am", "um", "er"]); // form: the English words, whatever hook they spell
 
@@ -87,15 +97,15 @@ const isHookList = (words: readonly string[], ctx: FormsRetieContext): boolean =
  *
  * What stays though the map would move it is a `review` line, when `whole`, the text that `text` is a part of, holds
  * other Ageben: a stretch of English-spelled words only, a short word, and an English-spelled word right beside an
- * Ageben one.
+ * Ageben one. With `namesForms`, for a test or a row, so is a form that only English stands beside (*clashes with hal*).
  */
-export function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[], lines: FormsRetieLine[], at = 0, whole = text): string {
+export function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[], lines: FormsRetieLine[], at = 0, whole = text, namesForms = false): string {
   const besideAgeben = (whole.match(WORD_RE) ?? []).some((word) => isCertain(word, ctx));
 
   /** Lists each word at its place that the map would move. */
-  const list = (words: readonly { word: string; at: number }[]): void => {
+  const list = (words: readonly { word: string; at: number; isForm?: boolean }[]): void => {
     const probe: FormsRetieChange[] = [];
-    for (const one of besideAgeben ? words : []) respellWords(one.word, ctx, one.at, probe);
+    for (const one of words) if (besideAgeben || one.isForm) respellWords(one.word, ctx, one.at, probe);
     if (probe.length === 0) return;
     const moves = [...new Set(probe.map(({ from, to }) => `${from} → ${to}`))].join(", ");
     lines.push({ level: "review", index: probe[0]!.index, text: probe[0]!.from, detail: `spelled like English, or too short to tell, beside Ageben in a text that is not read whole; not respelled (${moves})` });
@@ -104,7 +114,7 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
   /** A stretch that is not read whole, word by word. */
   const byWord = (stretch: string, start: number, shortest: number): string => {
     const found = [...stretch.matchAll(WORD_RE)].map((match) => ({ word: match[0], at: match.index, reads: !match[0].startsWith("<") && !CODE_WORDS.has(match[0]) && readsBefore(match[0], ctx) }));
-    const kept: { word: string; at: number }[] = [];
+    const kept: { word: string; at: number; isForm?: boolean }[] = [];
     let out = "";
     let from = 0;
     for (const [i, one] of found.entries()) {
@@ -119,7 +129,10 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
       let [first, last] = [i, i];
       while (joined(first - 1, first)) first -= 1;
       while (joined(last, last + 1)) last += 1;
-      if (!ctx.english.has(one.word) || found.slice(first, last + 1).some(({ word }) => isCertain(word, ctx))) kept.push({ word: one.word, at: start + one.at });
+      // A form that a test's title or a row's text names, and one a rewrite's gap stands before (`{pos}ol`).
+      const isForm = namesForms && (namesForm(one.word, ctx) || /\{[a-z]+\}$/.test(stretch.slice(0, one.at)));
+      if (isForm) kept.push({ word: one.word, at: start + one.at, isForm });
+      else if (!ctx.english.has(one.word) || found.slice(first, last + 1).some(({ word }) => isCertain(word, ctx))) kept.push({ word: one.word, at: start + one.at });
     }
     list(kept);
     return out + stretch.slice(from);
@@ -136,7 +149,7 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
     const reading = NOT_WHOLE_RE.test(stretch) ? undefined : readingOf(stretch, ctx);
     if (reading && (isSentence(stretch, reading, shortest) || linked.has(stretch.trim()))) return respellWords(stretch, ctx, start, changes, lines);
     if (reading?.kind === "spelledSo") {
-      list([{ word: stretch, at: start }]);
+      list([{ word: stretch, at: start, isForm: namesForms && reading.words.some((word) => namesForm(word, ctx)) }]);
       return stretch;
     }
     const parts = stretch.split(PAUSE_RE);
@@ -155,7 +168,7 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
     if (quoted !== undefined) {
       const inner = at + index + 1;
       const isAgeben = !LONE_LETTER_RE.test(quoted) && readingOf(quoted, ctx) !== undefined;
-      return `«${isAgeben ? respellWords(quoted, ctx, inner, changes, lines) : respellLoneWords(quoted, ctx, least, changes, lines, inner, whole)}»`;
+      return `«${isAgeben ? respellWords(quoted, ctx, inner, changes, lines) : respellLoneWords(quoted, ctx, least, changes, lines, inner, whole, namesForms)}»`;
     }
     const stretches = stretchesOf(part);
     const linked = linkedWords(stretches, ctx);
