@@ -158,6 +158,7 @@ export function openRecording(root: string): Recording {
       DOC_READS_EVENTS: file(job, "events"),
       DOC_READS_ROOT: root,
       NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim(),
+      ...sharedStoreEnv(root, job),
     }),
     record: (job) => recordOf(job, lines(file(job, "reads")), lines(file(job, "events"))),
     close: () => rmSync(dir, { recursive: true, force: true }),
@@ -165,7 +166,7 @@ export function openRecording(root: string): Recording {
 }
 
 /** The variable that names a job's shared store to it (the table's `shared`); none for a job with no store, or outside git. */
-export function sharedStoreEnv(root: string, job: BuildJob): Record<string, string> {
+function sharedStoreEnv(root: string, job: BuildJob): Record<string, string> {
   const shared = "entry" in job.cache ? job.cache.shared : undefined;
   const dir = shared && sharedStoreDir(root, shared.store);
   return shared && dir ? { [shared.env]: dir } : {};
