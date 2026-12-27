@@ -52,7 +52,7 @@ export const WORD_GROUPS = {
   restrictor: { phrases: ["restrictor", "restrictors"], places: ["adverb", "nextDescriber"], pick: { reading: ["restrictor"] } },
   standIn: { phrases: ["stand-in", "stand-ins"], places: ["subject", "object", "extraNoun", "hosted"], pick: { kind: "standIn" } },
   linker: { phrases: ["linker", "linkers", "sentence linker", "sentence linkers"], places: ["joiner"], pick: { kind: "linker", roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["concrete", "abstract", "resume"] }, except: [{ roots: ["ugoro", "evewo", "aveda"], endings: ["concrete"] }, { plural: true }] },
-  firmAct: { phrases: ["firm act word", "firm act words", "act word", "act words"], places: ["act"], pick: { set: "closed.turn" } },
+  firmAct: { phrases: ["firm act word", "firm act words", "act word on this page"], places: ["act"], pick: { set: "closed.turn" } },
   polarWord: { phrases: ["polar word", "polar words"], places: ["act"], pick: { set: "closed.polar" }, except: [{ set: "closed.polar", root: "wonder" }] },
   personPronoun: { phrases: ["person pronoun"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "bare"], pick: { set: "closed.pronoun" }, except: [{ set: "closed.pronoun", root: "topic" }] },
   sayWord: { phrases: ["say word", "say words", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
