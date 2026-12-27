@@ -139,6 +139,19 @@ describe("grammar-rows arguments", () => {
   });
 });
 
+describe("grammar-rows --claims --brief", () => {
+  it("takes its targets as the names of --claims, on either side of the folder", () => {
+    const read = { claims: ["topic.md#topic", "group:noun"], brief: "out" };
+    assert.deepEqual(parseArgs(["--claims", "--brief", "out", "topic.md#topic", "group:noun"]), read);
+    assert.deepEqual(parseArgs(["--claims", "topic.md#topic", "group:noun", "--brief", "out"]), read);
+  });
+
+  it("is refused without --claims, and for a target nothing is of", () => {
+    assert.throws(() => parseArgs(["--brief", "out"]), new ArgError("--brief goes with --claims"));
+    assert.throws(() => run(["--claims", "--brief", "out", "group:noun", "group:none", "topic.md#none"]), new ArgError("--brief: no claimed sentence and no word group is of group:none, topic.md#none; name PAGE#ID or group:ID"));
+  });
+});
+
 describe("grammar-rows summary flags", () => {
   it("reads --summaries and --form-triggers with or without names, and runs no --check beside them", () => {
     assert.deepEqual(parseArgs(["--summaries"]), { summaries: [] });

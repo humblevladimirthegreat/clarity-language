@@ -19,7 +19,7 @@ import { REPO_ROOT } from "../../src/repo-paths.js";
 /** Where the stamps are kept. */
 export const STAMPS_FILE = "data/claim-stamps.csv";
 
-const readStamps = (): ClaimStamp[] => parseStamps(readFileSync(join(REPO_ROOT, STAMPS_FILE), "utf8"), STAMPS_FILE);
+export const readStamps = (): ClaimStamp[] => parseStamps(readFileSync(join(REPO_ROOT, STAMPS_FILE), "utf8"), STAMPS_FILE);
 
 /** Reads a claim in plain English after trying its words on the parser, a solver's claim by the parser alone. */
 export function readingsWith(files: readonly GrammarFile[], tables: ClassifyTables): (claim: FiledClaim) => string {
@@ -32,7 +32,7 @@ export function readingsWith(files: readonly GrammarFile[], tables: ClassifyTabl
 export type ListedSentence = PageSentence & { claims: readonly FiledClaim[] };
 
 /** Whether a sentence needs a claim: it has none, and no `noise` verdict says that it states no rule. */
-export const needsClaim = ({ claims, noise }: ListedSentence): boolean => claims.length === 0 && noise === undefined;
+export const needsClaim = ({ claims, noise }: Pick<ListedSentence, "claims" | "noise">): boolean => claims.length === 0 && noise === undefined;
 
 /** The sentences of a page that a claim is for, each with its claims, by what the files' rows quote. The rows are read once, for every page asked for. */
 export function sentencesOf(files: readonly GrammarFile[], claims: readonly FiledClaim[]): (page: string, markdown: string) => ListedSentence[] {
@@ -63,7 +63,7 @@ function rowLine({ row, source }: RowCite): string {
 }
 
 /** One sentence of the list, with the reading of each of its claims, or with none, why it needs none or the rows that quote it. */
-export function sentenceLines(sentence: ListedSentence, read: (claim: FiledClaim) => string): string {
+export function sentenceLines(sentence: Omit<ListedSentence, "likeness" | "rule">, read: (claim: FiledClaim) => string): string {
   const { anchor, text, claims, noise, rows } = sentence;
   const first = new Map(rows.map((cite) => [cite.row, cite]));
   return [

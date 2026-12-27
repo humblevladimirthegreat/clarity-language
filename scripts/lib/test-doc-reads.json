@@ -434,16 +434,17 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "c0d41093275a",
+    "hash": "80d04b555cb7",
     "reads": [
+      "data/claim-stamps.csv",
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
       "docs/grammar/",
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "92f30f40 1a51fa62 ad6fd6e1 470acb9f 35ec0517 3d71c78e 066b2668 68eef4a9 33d9277b 2f64fe8a 7ba5fd2b 4f279689 b7b0ba0d 34bdf9d9 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff d3b48cfc 2cd864e8 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91 6ee7a999",
-    "tracked": true
+    "tracked": true,
+    "unread": "1a51fa62 ad6fd6e1 470acb9f 35ec0517 a63c0d0c 3d71c78e 066b2668 68eef4a9 33d9277b 7b1af464 2f64fe8a 7ba5fd2b 4f279689 b7b0ba0d 34bdf9d9 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff d3b48cfc 2cd864e8 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91 6ee7a999"
   },
   "scripts/grammar-sets.test.ts": {
     "hash": "a6cee0483e83",
@@ -1911,6 +1912,19 @@
       "tsconfig.json"
     ],
     "tracked": true
+  },
+  "scripts/lib/claims-brief.test.ts": {
+    "hash": "2279a1f1d346",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "92f30f40 a63c0d0c bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "scripts/lib/claims-run.test.ts": {
     "hash": "82376e312c34",
