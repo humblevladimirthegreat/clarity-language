@@ -121,6 +121,8 @@ export const WORD_GROUPS = {
   nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], endings: ["nameInstance"] } },
   // Any that is well formed on its own; most need someone an earlier sentence names, so a claim's frame names one first.
   rolePointer: { phrases: ["role pointer", "role pointers"], places: ["subject", "object", "extraNoun"], pick: { pointerVowel: ["open", "front", "back", "close"] } },
+  // Any that is well formed on its own: a recall (`zwar`, `zwan`, `zwam`) needs an earlier sentence that assigns its tag, so a claim's frame assigns one first.
+  tag: { phrases: ["tag", "tags"], places: ["subject", "object", "extraNoun", "hosted"], pick: { family: ["tag"] } },
   abilityWord: { phrases: ["ability word", "ability words", "word about the whole claim"], places: ["verb", "adjective", "adverb", "nextDescriber", "bare"], pick: { reading: ["ability"] } },
   prefixedWord: { phrases: ["numeric prefix", "numeric prefixes"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "adverb", "nextDescriber", "stance", "act", "joiner"], pick: { family: ["x"], body: {} } },
 
