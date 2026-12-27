@@ -25,6 +25,8 @@ export const [me, ben, bell, table, door] = ["me", "ben", "bell", "table", "door
 export const IF = "th-CAUSE | [th-if | bl-that-clause]";
 export const ONLY = "[th-only-if | bl-that-clause]";
 export const HOLDS = "z-tag.A | d-tag.O | v-hold";
+/** That somebody holds it. */
+export const HELD = "d-tag.O | v-hold";
 export const OPEN = "z-tag.O | g-openness";
 export const ASLEEP = "z-tag.A | g-sleep";
 export const BIG = "z-tag.O | g-big";
@@ -70,7 +72,7 @@ export const findForked = (lines: readonly string[], facts: readonly Fact[], goa
   const by = new Map(Object.entries(tells).map(([gloss, when]) => [wanted(gloss, []).says.key, when]));
   return searchForked({ ...at, tools, copy: revise(emptyCopy(true), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, tells: ({ says }) => by.get(says.key), ...(limit === undefined ? {} : { limit }) });
 };
-const NAMED = Object.entries({ HOLDS, OPEN, BIG, PERSON, KNOWS, RED });
+const NAMED = Object.entries({ HOLDS, HELD, OPEN, BIG, PERSON, KNOWS, RED });
 const idOf = (v: Value): string => (v.type === "handle" ? v.id : String(v.value));
 /** A condition as one line: `big bell`, or `not big bell`. */
 export const wantedText = ({ says, of, so }: Wanted): string => `${so ? "" : "not "}${NAMED.find(([, gloss]) => wanted(gloss, []).says.key === says.key)?.[0].toLowerCase() ?? says.key} ${of.map(idOf).join(" ")}`;

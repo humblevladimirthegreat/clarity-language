@@ -161,7 +161,7 @@ A [method](ageben-plan.md#methods) is one more thing that brings a result about.
 | The plan | Where |
 |----------|-------|
 | works either way (`anyway`) | the same steps reach the goal whether it is so or not |
-| finds out first (`looks`) | a query can tell. Each way then stands under its condition: *carry the bell if it isn't big* |
+| finds out first (`looks`) | a query can tell. Each way then stands under its condition: *carry the bell if it isn't big*. What both ways begin with or end in is said once, with no condition |
 | tries (`tries`) | nothing can tell, the step's binding says that [a refusal does no harm](generic-ui.md#manifests), and there is a way that works where it is refused. That way is its backup |
 | asks (`asks`) | only the person can say, and the plan works with every thing that the answer may name: *who knows of the bell?*, then the step that uses the answer |
 
@@ -172,7 +172,8 @@ Where none can be, the answer stays `untold` and names what isn't known. It is n
 - **A doubt that a rule spread goes with its cause.** *Somebody holds the bell* can't be told while the guard may hold it. In the world where he doesn't, nobody does. When it is said of its own that somebody may hold it, that stays open.
 - **A query that was asked and could not tell** is asked `later`, after at least one step. It may tell more from another room.
 - **What a tool does may turn on something unknown too.** Then no way is known to reach the goal at all, and the same is tried with each case of a result or a rule that can't be told.
-- **A plan holds only what one sentence each can say** (`isSayable`). Several conditions go with one step, so each step of such a way asks them again. A backup under a condition is one step.
+- **A condition is said of one step** ([clause joins](/verb-and-stance-joins)), so each step of a way asks it again. Once a step has ended it, the next ones get a need of their own that a query can tell: *carry the bell if nobody holds it*, and then *give it to Alazun if you hold it*. A way for which there is none is left out, and so is a step under a condition that has a backup (`isSayable`).
+- **A query may tell only the one or the other:** where a thing is gets a *yes* and never a *no*. Then only the way for that one is taken.
 - **The search is kept small:** a plan turns on at most two unknown facts, one inside the other, at each point three ways and five facts are gone into, and in no world does the plan take more than two calls more than the shortest way that rests on what isn't known. A plan that deals with what isn't known is looked for before a sure one that is longer than that, since trying every way of eight calls takes minutes in a world of many things. So `untold` doesn't say that no longer plan would do.
 
 A fact that only may be so and one that was only heard are both unknown, [in the first copy](#first-copy).

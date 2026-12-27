@@ -7,7 +7,7 @@
 import { valueKey, type Value } from "../generic-ui/values.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
 import { needsOf, played } from "./look-ahead.js";
-import { isMet, opposed, wantedKey, type Ground, type Wanted } from "./relevance.js";
+import { isMet, opposed, takesWord, wantedKey, type Ground, type Wanted } from "./relevance.js";
 import { MOST_CALLS, search, type Searched, type SearchAsking, type Unmet } from "./search.js";
 import { clausesOf, learned, stateKey, truthOf, waysIn, type Clause, type Fact, type TrialCopy } from "./trial-copy.js";
 
@@ -18,8 +18,9 @@ export type Tried = { steps: readonly Ground[]; backup: readonly Ground[] };
 export type Asked = { asks: Wanted; at: number; answer: Value; could: readonly Value[] };
 
 /**
- * One part of a plan, taken where every one of `if` is so at its turn; what comes after goes on either way. `steps` come
- * after what is `tried`, whichever way that went.
+ * One part of a plan, taken where every one of `if` is so at its turn; what comes after goes on either way. In the text a
+ * condition is said of one step, so each step asks all of `if` again. `steps` come after what is `tried`, whichever way
+ * that went.
  */
 export type Part = { kind: "steps"; if: readonly Wanted[]; tried?: Tried; steps: readonly Ground[] } | ({ kind: "asks" } & Asked);
 
@@ -27,14 +28,19 @@ export type Part = { kind: "steps"; if: readonly Wanted[]; tried?: Tried; steps:
 export const HOWS = ["anyway", "looks", "tries", "asks"] as const;
 export type How = (typeof HOWS)[number];
 
+/** Something that isn't known, and how a plan deals with it. */
+export type Open = { fact: Wanted; how: How };
+
 /** `full`: the goal is reached in every world that `open` leaves; otherwise some have no way, and there no step is taken that rests on it. */
-export type Forked = { parts: readonly Part[]; open: readonly Wanted[]; how: readonly How[]; full: boolean };
+export type Forked = { parts: readonly Part[]; open: readonly Open[]; full: boolean };
 
 type About = Omit<Searched, "kind">;
-export type Found = Searched | (Pick<About, "looked" | "turned" | "states" | "outdone" | "leftOut"> & { kind: "forked"; forked: Forked; unmet: Unmet[] });
+/** `behind`: what isn't known and leaves the needs of `unmet` open. */
+export type Found = Exclude<Searched, { kind: "untold" }> | (Extract<Searched, { kind: "untold" }> & { behind: Wanted[] }) | (Pick<About, "looked" | "turned" | "states" | "outdone" | "leftOut"> & { kind: "forked"; forked: Forked; unmet: Unmet[] });
 
-/** When a query can tell whether something is so: `now`, or only `later`, since it was asked and could not. */
-export type Tells = (fact: Wanted) => "now" | "later" | undefined;
+/** When a query can tell that something is so, or for a denied one that it isn't: `now`, or only `later`, since it was asked and could not. */
+export type When = "now" | "later" | undefined;
+export type Tells = (fact: Wanted) => When | Promise<When>;
 export type UnknownAsking = SearchAsking & { tells: Tells };
 
 /** How many unknown facts one plan may turn on, one inside the other. */
@@ -47,12 +53,16 @@ const MOST_MORE = 2;
 /** How often ways are looked for that do without what nobody can tell. */
 const MOST_ROUNDS = 3;
 
+/** What stands for the thing that the person names, in the steps after the question. */
+const ANSWER = "answer";
+export const isAnswer = (v: Value): boolean => v.type === "handle" && v.id === ANSWER;
+
 const asFact = ({ says, of, so }: Wanted, is = true): Fact => ({ says, of, so: so === is ? "yes" : "no" });
 const factKey = (w: Wanted): string => wantedKey({ ...w, so: true });
 const isSame = (a: Ground | undefined, b: Ground | undefined): boolean => a !== undefined && a.id === b?.id;
 const plain = (steps: readonly Ground[]): Part[] => (steps.length ? [{ kind: "steps", if: [], steps }] : []);
 /** The steps of a plan that has no fork. */
-const plainOf = ({ parts }: Forked): readonly Ground[] | undefined => {
+const plainOf = ({ parts }: Pick<Forked, "parts">): readonly Ground[] | undefined => {
   if (!parts.length) return [];
   const [only, more] = parts;
   return !more && only!.kind === "steps" && !only!.if.length && !only!.tried ? only!.steps : undefined;
@@ -91,10 +101,11 @@ async function taken(copy: TrialCopy, step: Ground, { rules, asking }: Playing):
   return { ...(clashes.length ? {} : { done: after }), refused: so.includes("unknown") };
 }
 
-/** Where the steps lead from a copy; undefined when one of them is not known to be taken. */
-async function through(copy: TrialCopy, steps: readonly Ground[], playing: Playing): Promise<TrialCopy | undefined> {
+/** Where the steps lead from a copy; undefined when one of them is not known to be taken, or `given` no longer holds at its turn. */
+async function through(copy: TrialCopy, steps: readonly Ground[], playing: Playing, given: readonly Wanted[] = []): Promise<TrialCopy | undefined> {
   let at: TrialCopy | undefined = copy;
   for (const step of steps) {
+    if (!given.every((w) => isMet(at!, w, false))) return undefined;
     const { done, refused }: Awaited<ReturnType<typeof taken>> = await taken(at, step, playing);
     if (!done || refused) return undefined;
     at = done;
@@ -102,50 +113,59 @@ async function through(copy: TrialCopy, steps: readonly Ground[], playing: Playi
   return at;
 }
 
+/** One way that a plan can go: the copy it starts from, with the person's answer in it, the one it ends in, and the steps it takes, each by its place in the text. */
+export type End = { from: TrialCopy; copy: TrialCopy; taken: readonly { at: number; step: Ground }[] };
+/** Where a way is before a part: the place in the text of the part's first step, and `met`, the conditions of the parts taken so far. */
+type Way = End & { next: number; met: ReadonlySet<string> };
+const stepsOf = (part: Part): readonly Ground[] => (part.kind === "asks" ? [] : [...(part.tried ? [...part.tried.steps, ...part.tried.backup] : []), ...part.steps]);
+/** Every step of a plan in the order of its text. */
+export const allSteps = (parts: readonly Part[]): Ground[] => parts.flatMap(stepsOf);
+
 /**
- * Every copy that a plan can end in from one world; undefined where it isn't sound there: a condition that can't be told
- * at its turn, a step whose needs are not all known to hold and that isn't on trial, or the way for the opposite of a
- * condition whose own way was taken. `met`: the conditions of the parts taken so far.
+ * Every way that a plan can go from one world; undefined where it isn't sound there: a condition that can't be told at its
+ * turn, or that a step of its own way ends before the last of them, a step whose needs are not all known to hold and that
+ * isn't on trial, or the way for the opposite of a condition whose own way was taken.
  */
-export async function endsOf(world: TrialCopy, parts: readonly Part[], playing: Playing, met: ReadonlySet<string> = new Set()): Promise<TrialCopy[] | undefined> {
+export const endsOf = (world: TrialCopy, parts: readonly Part[], playing: Playing): Promise<End[] | undefined> => endsFrom({ from: world, copy: world, taken: [], next: 0, met: new Set() }, parts, playing);
+
+async function endsFrom(way: Way, parts: readonly Part[], playing: Playing): Promise<End[] | undefined> {
   const [part, ...rest] = parts;
-  if (!part) return [world];
+  const { copy: world, met, next } = way;
+  if (!part) return [{ from: way.from, copy: world, taken: way.taken }];
   if (part.kind === "asks") {
     const { asks, at, answer, could } = part;
-    const out: TrialCopy[] = [];
+    const out: End[] = [];
     for (const one of could) {
       const said = worldOf(world, [asFact({ ...asks, of: asks.of.map((v, i) => (i === at ? one : v)) })], playing);
-      const ends = said && (await endsOf(said, rest.map((p) => partWith(p, answer, one)), playing));
+      const ends = said && (await endsFrom({ ...way, from: said, copy: said }, rest.map((p) => partWith(p, answer, one)), playing));
       if (!ends) return undefined;
       out.push(...ends);
     }
     return out;
   }
-  const told = part.if.map((w) => truthOf(world, w.says, w.of));
-  if (told.includes("unknown")) return undefined;
-  if (!part.if.every((w) => isMet(world, w, false))) return endsOf(world, rest, playing, met);
+  const past = next + stepsOf(part).length;
+  // The first condition that is not so ends it, and nothing is asked after that.
+  const failing = part.if.findIndex((w) => !isMet(world, w, false));
+  if (failing >= 0) return truthOf(world, part.if[failing]!.says, part.if[failing]!.of) === "unknown" ? undefined : endsFrom({ ...way, next: past }, rest, playing);
   if (part.if.some((w) => met.has(wantedKey(opposed(w))))) return undefined;
-  const now = new Set([...met, ...part.if.map(wantedKey)]);
-  const starts: TrialCopy[] = [];
-  if (!part.tried) starts.push(world);
+  const placed = (steps: readonly Ground[], first: number): End["taken"] => steps.map((step, i) => ({ at: first + i, step }));
+  const starts: Pick<End, "copy" | "taken">[] = [];
+  let first = next;
+  if (!part.tried) starts.push({ copy: world, taken: [] });
   else {
-    const [first, ...more] = part.tried.steps;
-    const { done, refused } = await taken(world, first!, playing);
-    if (done) {
-      const after = await through(done, more, playing);
+    const { steps, backup } = part.tried;
+    const { done, refused } = await taken(world, steps[0]!, playing);
+    for (const [from, then, all, at] of [...(done ? [[done, steps.slice(1), steps, next] as const] : []), ...(refused ? [[world, backup, backup, next + steps.length] as const] : [])]) {
+      const after = await through(from, then, playing);
       if (!after) return undefined;
-      starts.push(after);
+      starts.push({ copy: after, taken: placed(all, at) });
     }
-    if (refused) {
-      const after = await through(world, part.tried.backup, playing);
-      if (!after) return undefined;
-      starts.push(after);
-    }
+    first += steps.length + backup.length;
   }
-  const out: TrialCopy[] = [];
+  const out: End[] = [];
   for (const start of starts) {
-    const after = await through(start, part.steps, playing);
-    const ends = after && (await endsOf(after, rest, playing, now));
+    const after = await through(start.copy, part.steps, playing, part.if);
+    const ends = after && (await endsFrom({ from: way.from, copy: after, taken: [...way.taken, ...start.taken, ...placed(part.steps, first)], next: past, met: new Set([...met, ...part.if.map(wantedKey)]) }, rest, playing));
     if (!ends) return undefined;
     out.push(...ends);
   }
@@ -153,34 +173,27 @@ export async function endsOf(world: TrialCopy, parts: readonly Part[], playing: 
 }
 
 /** A plan held to every world that its unknown facts leave open: undefined where it isn't sound in one, or reaches the goal in none. */
-async function heldTo(copy: TrialCopy, { parts, open, how }: Omit<Forked, "full">, { goal, ...asking }: SearchAsking): Promise<Forked | undefined> {
+async function heldTo(copy: TrialCopy, { parts, open }: Omit<Forked, "full">, { goal, ...asking }: SearchAsking): Promise<Forked | undefined> {
   if (!parts.every(isSayable) || parts.slice(1).some((p) => p.kind === "asks")) return undefined;
   let reached = 0;
   let missed = 0;
   // An answer of the person settles what is asked; that it is so of nothing at all is no answer, and the way ends there.
-  const worlds = parts[0]?.kind === "asks" ? [copy] : worldsOf(copy, open, asking);
+  const worlds = parts[0]?.kind === "asks" ? [copy] : worldsOf(copy, open.map((o) => o.fact), asking);
   for (const world of worlds) {
     const ends = await endsOf(world, parts, asking);
     if (!ends) return undefined;
-    for (const end of ends) goal.every((w) => isMet(end, w, false)) ? reached++ : missed++;
+    for (const end of ends) goal.every((w) => isMet(end.copy, w, false)) ? reached++ : missed++;
   }
   // Whatever the person may answer has to help.
   if (parts[0]?.kind === "asks" && missed) return undefined;
-  return reached ? { parts, open, how, full: !missed && parts[0]?.kind !== "asks" } : undefined;
+  return reached ? { parts, open, full: !missed && parts[0]?.kind !== "asks" } : undefined;
 }
 
-/**
- * Whether one sentence of a plan can say a part: several conditions go with one step alone, and a backup of several steps
- * with no condition.
- */
-export const isSayable = (part: Part): boolean => part.kind === "asks" || part.if.length < 1 || (part.if.length < 2 ? (part.tried?.backup.length ?? 0) < 2 : !part.tried && part.steps.length === 1);
+/** Whether the text of a plan can say a part: a condition on a joining is said of its last step alone, so a step with a backup has none. */
+export const isSayable = (part: Part): boolean => part.kind === "asks" || !part.tried || !part.if.length;
 
-/** A part under one more condition. One with several is a sentence for each of its steps. */
-const under = (w: Wanted, part: Part): Part[] => {
-  if (part.kind === "asks" || part.tried) return [part.kind === "asks" ? part : { ...part, if: [w, ...part.if] }];
-  const conditions = [w, ...part.if];
-  return conditions.length < 2 ? [{ ...part, if: conditions }] : part.steps.map((step): Part => ({ kind: "steps", if: conditions, steps: [step] }));
-};
+/** A part under one more condition. */
+const under = (w: Wanted, part: Part): Part => (part.kind === "asks" ? part : { ...part, if: [w, ...part.if] });
 
 /** What is unknown behind each need of a step that can't be told: the facts it asks about, and through the rules what those come from. */
 function openFacts(copy: TrialCopy, needs: Awaited<ReturnType<typeof needsOf>>, { step }: Ground, { rules }: Pick<SearchAsking, "rules">): Wanted[] {
@@ -220,7 +233,7 @@ async function gapsIn(copy: TrialCopy, way: readonly Ground[], asking: SearchAsk
 }
 
 /** How a plan ranks beside another: the goal in every world, then the way it deals with what is unknown, then its calls. */
-const rankOf = ({ full, how, parts }: Forked): number[] => [full ? 0 : 1, Math.max(0, ...how.map((h) => HOWS.indexOf(h))), how.length, callsOf(parts)];
+const rankOf = ({ full, open, parts }: Forked): number[] => [full ? 0 : 1, Math.max(0, ...open.map((o) => HOWS.indexOf(o.how))), open.length, callsOf(parts)];
 const byRank = (a: Forked, b: Forked): number => {
   const [x, y] = [rankOf(a), rankOf(b)];
   const i = x.findIndex((n, j) => n !== y[j]);
@@ -250,7 +263,7 @@ class Forks {
 
   private async found(copy: TrialCopy, limit: number, forks: number): Promise<Forked[]> {
     const found = await search({ ...this.asking, copy, limit });
-    if (found.kind === "plans") return found.plans.map((steps) => ({ parts: plain(steps), open: [], how: [], full: true }));
+    if (found.kind === "plans") return found.plans.map((steps) => ({ parts: plain(steps), open: [], full: true }));
     return found.kind === "untold" ? this.over(copy, found.ways, limit, forks) : found.kind === "none" && found.within === undefined ? (await this.byCase(copy, limit, forks)).plans : [];
   }
 
@@ -279,7 +292,7 @@ class Forks {
       for (const way of next.slice(0, MOST_WAYS)) {
         const gaps = await gapsIn(copy, way, this.asking);
         all.push(...(await this.overOne(copy, way, gaps, most, forks)));
-        lost.push(...(gaps[0]?.facts ?? []).filter((w) => !this.asking.tells(w)).map((w) => asFact(w, false)));
+        for (const w of gaps[0]?.facts ?? []) if (!(await this.told(w))) lost.push(asFact(w, false));
       }
       if (all.length || !lost.length) return all.sort(byRank);
       // As if that were not so: a way found then is still held to what is known.
@@ -301,13 +314,19 @@ class Forks {
     const before = way.slice(0, first.at);
     for (const fact of facts) {
       const { plans } = await this.overFact(copy, fact, limit, forks);
-      if (plans[0]?.how[0] === "anyway") return plans;
+      if (plans[0]?.open[0]?.how === "anyway") return plans;
       out.push(...plans);
       // What could not be told a moment ago may be once some steps are done.
-      if (this.asking.tells(fact) === "later" && before.length) await this.looking(fact, await this.either(first.copy, fact, limit - before.length, forks).then(([[a], [b]]) => [a, b] as const), before, add);
+      if (before.length && (await this.told(fact)) === "later") await this.looking(first.copy, fact, await this.either(first.copy, fact, limit - before.length, forks).then(([[a], [b]]) => [a, b] as const), before, add);
     }
     if (!out.length) await this.asked(copy, way, first, add);
     return out;
+  }
+
+  /** When a query can tell whether a fact is so, though perhaps only the one or the other. */
+  private async told(fact: Wanted): Promise<When> {
+    const [is, isnt] = [await this.asking.tells(fact), await this.asking.tells(opposed(fact))];
+    return is === "now" || isnt === "now" ? "now" : (is ?? isnt);
   }
 
   /** Takes a plan in, if it is sound in every world. */
@@ -324,11 +343,11 @@ class Forks {
     const [yes, no] = await this.either(copy, fact, limit, forks);
     const some = yes.length + no.length > 0;
     for (const one of [...yes, ...no]) {
-      const held = plainOf(one) && (await heldTo(copy, { parts: one.parts, open: merged([fact], one.open), how: ["anyway"] }, this.asking));
+      const held = plainOf(one) && (await heldTo(copy, { parts: one.parts, open: merged([{ fact, how: "anyway" }], one.open) }, this.asking));
       if (held && held.full) return { plans: [held], some };
     }
     const plans: Forked[] = [];
-    if (this.asking.tells(fact) === "now") await this.looking(fact, [yes[0], no[0]], [], this.adding(copy, plans));
+    if ((await this.told(fact)) === "now") await this.looking(copy, fact, [yes[0], no[0]], [], this.adding(copy, plans));
     if (!plans.some((p) => p.full)) await this.trying(fact, [yes, no], limit, this.adding(copy, plans));
     return { plans, some };
   }
@@ -342,21 +361,60 @@ class Forks {
     return [yes!, no!];
   }
 
-  /** Find out first: each of two ways under its condition, after the steps that both begin with. The way that leaves the other's condition as it was comes first. */
-  private async looking(fact: Wanted, [yes, no]: readonly [Forked | undefined, Forked | undefined], before: readonly Ground[], add: Add): Promise<void> {
-    const ways = [{ w: fact, one: yes }, { w: opposed(fact), one: no }].flatMap(({ w, one }) => (one ? [{ w, one }] : []));
-    const rest = { open: merged([fact], ...ways.map(({ one }) => one.open)), how: ["looks" as const, ...ways.flatMap(({ one }) => one.how)] };
+  /** Find out first: from `copy`, each of two ways under its condition, between the steps that both begin with and those that both end in. The way that leaves the other's condition as it was comes first. */
+  private async looking(copy: TrialCopy, fact: Wanted, [yes, no]: readonly [Forked | undefined, Forked | undefined], before: readonly Ground[], add: Add): Promise<void> {
+    const ways: { w: Wanted; one: Forked }[] = [];
+    for (const [w, one] of [[fact, yes], [opposed(fact), no]] as const) if (one && (await this.asking.tells(w))) ways.push({ w, one });
+    if (!ways.length) return;
+    const open = merged([{ fact, how: "looks" }], ...ways.map(({ one }) => one.open));
     const [a, b] = ways.map(({ one }) => (one.parts[0]?.kind === "steps" && !one.parts[0].if.length && !one.parts[0].tried ? one.parts[0].steps : []));
     const shared = a && b ? a.findIndex((s, i) => !isSame(s, b[i])) : 0;
     for (const same of new Set([shared < 0 ? a!.length : shared, 0])) {
-      const branches = ways.map(({ w, one: { parts } }) => {
-        const [head, ...tail] = parts;
-        const cut = same && head?.kind === "steps" ? [...(head.steps.length > same ? [{ ...head, steps: head.steps.slice(same) }] : []), ...tail] : parts;
-        return cut.flatMap((p) => under(w, p));
-      });
-      const start = plain([...before, ...(same ? a!.slice(0, same) : [])]);
-      for (const order of [branches, [...branches].reverse()]) if (await add({ parts: [...start, ...order.flat()], ...rest })) return;
+      const first = same ? a!.slice(0, same) : [];
+      const start = plain([...before, ...first]);
+      const cut = ways.map(({ one: { parts: [head, ...more] } }) => (head?.kind === "steps" ? [...(head.steps.length > same ? [{ ...head, steps: head.steps.slice(same) }] : []), ...more] : head ? [head, ...more] : []));
+      // What both end in needs no condition: *open the door if it isn't open, and then paint it*.
+      const [x, y] = cut.map((parts) => plainOf({ parts }));
+      let ending = 0;
+      while (x && y && ending < Math.min(x.length, y.length) && isSame(x.at(-1 - ending), y.at(-1 - ending))) ending++;
+      for (const last of new Set([ending, 0])) {
+        const branches = await Promise.all(ways.map(async ({ w }, i) => {
+          const steps = plainOf({ parts: cut[i]! });
+          return (steps && (await this.eachUnder(copy, w, first, steps.slice(0, steps.length - last)))) ?? (last ? undefined : cut[i]!.map((p) => under(w, p)));
+        }));
+        if (!branches.every((b) => b !== undefined)) continue;
+        const end = plain(last ? x!.slice(x!.length - last) : []);
+        for (const order of [branches, [...branches].reverse()]) if (await add({ parts: [...start, ...order.flat(), ...end], open })) return;
+      }
     }
+  }
+
+  /**
+   * The steps of a way each under a condition: that something is so, or once a step before has ended that, a need of the
+   * step itself which holds only where this way was taken and which a query can tell. Undefined where a step has none.
+   */
+  private async eachUnder(copy: TrialCopy, w: Wanted, shared: readonly Ground[], steps: readonly Ground[]): Promise<Part[] | undefined> {
+    const { rules, tells } = this.asking;
+    const after = (from: TrialCopy | undefined, all: readonly Ground[]): TrialCopy | undefined => from && all.reduce((at, s) => played(at, s.step, rules).copy, from);
+    let here = after(worldOf(copy, [asFact(w)], this.asking), shared);
+    const other = after(worldOf(copy, [asFact(w, false)], this.asking), shared);
+    if (!here) return undefined;
+    const out: { if: Wanted[]; steps: Ground[] }[] = [];
+    for (const step of steps) {
+      let given: Wanted | undefined = isMet(here, w, false) ? w : undefined;
+      for (const { condition } of given ? [] : step.tool.record.needs)
+        for (const { says, of, so } of clausesOf(condition) ?? []) {
+          const things = of.flatMap((slot) => ("tag" in slot && step.step.things[slot.tag] ? [step.step.things[slot.tag]!] : []));
+          const need: Wanted = { says, of: things, so };
+          if (!given && things.length === of.length && isMet(here, need, false) && !(other && isMet(other, need, false)) && (await tells(need))) given = need;
+        }
+      if (!given) return undefined;
+      const last = out.at(-1);
+      if (last && wantedKey(last.if[0]!) === wantedKey(given)) last.steps.push(step);
+      else out.push({ if: [given], steps: [step] });
+      here = played(here, step.step, rules).copy;
+    }
+    return out.map((p): Part => ({ kind: "steps", ...p }));
   }
 
   /** Try the step that sets the way of one world apart from the way of the other, which is its backup, in either order. */
@@ -366,7 +424,7 @@ class Forks {
       const [way, other] = [plainOf(a), plainOf(b)];
       if (!way || !other) return [];
       const at = way.findIndex((s, i) => !isSame(s, other[i]));
-      return at < 0 || other.length + 1 > limit ? [] : [{ parts: onTrial(way.slice(0, at), way[at]!, way.slice(at + 1), other.slice(at)), open: merged([fact], a.open, b.open), how: ["tries" as const] }];
+      return at < 0 || other.length + 1 > limit ? [] : [{ parts: onTrial(way.slice(0, at), way[at]!, way.slice(at + 1), other.slice(at)), open: merged([{ fact, how: "tries" }], a.open, b.open) }];
     })));
     await firstOf(pairs, add);
   }
@@ -377,11 +435,15 @@ class Forks {
     const [fact, ...more] = facts;
     if (!fact || more.length || !fact.so) return;
     const said = new Set(step.call.roles.flatMap((r) => (r.tag && r.tag !== VOWEL.open ? [valueKey(step.step.things[r.tag]!)] : [])));
+    // No tool takes the word of a thing that nobody has named yet.
+    const words = new Set(step.call.roles.flatMap((r) => (r.tag && takesWord(step.tool, r) ? [valueKey(step.step.things[r.tag]!)] : [])));
     for (const [i, thing] of fact.of.entries()) {
-      if (thing.type !== "handle" || !said.has(valueKey(thing))) continue;
-      const answer: Value = { type: "handle", application: thing.application, id: "answer" };
+      if (thing.type !== "handle" || !said.has(valueKey(thing)) || words.has(valueKey(thing))) continue;
+      const answer: Value = { type: "handle", application: thing.application, id: ANSWER };
       const could = [...copy.things.values()].filter((v) => v.type === "handle" && truthOf(copy, fact.says, fact.of.map((o, j) => (j === i ? v : o))) !== "no");
-      if (await add({ parts: [{ kind: "asks", asks: fact, at: i, answer, could }, ...plain(way.map((s) => withThing(s, thing, answer)))], open: [fact], how: ["asks"] })) return;
+      const bans = await Promise.all(could.map((one) => this.asking.banned?.(withThing(step, thing, one))));
+      if (bans.some((ban) => ban !== undefined)) continue;
+      if (await add({ parts: [{ kind: "asks", asks: fact, at: i, answer, could }, ...plain(way.map((s) => withThing(s, thing, answer)))], open: [{ fact, how: "asks" }] })) return;
     }
   }
 }
@@ -399,7 +461,15 @@ async function firstOf(plans: readonly Omit<Forked, "full">[], add: Add): Promis
   for (const one of plans.filter((p) => p.parts.length).sort((a, b) => callsOf(a.parts) - callsOf(b.parts))) if (await add(one)) return;
 }
 
-const merged = (...lists: readonly (readonly Wanted[])[]): Wanted[] => [...new Map(lists.flat().map((w) => [factKey(w), w])).values()];
+/** What several plans deal with, each once: where they do it in more than one way, by the last of {@link HOWS}. */
+function merged(...lists: readonly (readonly Open[])[]): Open[] {
+  const out = new Map<string, Open>();
+  for (const one of lists.flat()) {
+    const had = out.get(factKey(one.fact));
+    if (!had || HOWS.indexOf(one.how) > HOWS.indexOf(had.how)) out.set(factKey(one.fact), had ? { fact: had.fact, how: one.how } : one);
+  }
+  return [...out.values()];
+}
 
 /**
  * {@link search}, and where the ways it finds rest on what can't be told, a plan that finds out, tries or asks. Where
@@ -429,9 +499,12 @@ export async function searchForked(asking: UnknownAsking): Promise<Found> {
   else if (found.kind === "none" && found.within === undefined) {
     const { plans, turnsOn } = await forks.byCase(asking.copy, limit, MOST_FORKS);
     [[best], unmet] = [plans, turnsOn.map((wanted) => ({ wanted }))];
-    if (!best && unmet.length) return { kind: "untold", unmet, ways: [], looked, turned, states, outdone, leftOut };
+    if (!best && unmet.length) return { kind: "untold", unmet, ways: [], behind: turnsOn, looked, turned, states, outdone, leftOut };
   }
-  return best ? forkedAs(best, unmet, found) : found;
+  if (best) return forkedAs(best, unmet, found);
+  if (found.kind !== "untold") return found;
+  const gaps = (await Promise.all(found.ways.slice(0, MOST_WAYS).map((way) => gapsIn(asking.copy, way, asking)))).flatMap(([gap]) => gap?.facts ?? []);
+  return { ...found, behind: [...new Map(gaps.map((w) => [factKey(w), w])).values()] };
 }
 
 const forkedAs = (forked: Forked, unmet: Unmet[], { looked, turned, states, outdone, leftOut }: Searched): Found => ({ kind: "forked", forked, unmet, looked, turned, states, outdone, leftOut });

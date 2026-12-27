@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { warmSolver } from "../interpret/solve-warm.js";
-import { bell, ben, BIG, door, fact, findForked, HANDS, HERE, HOLDS, IF, KNOWS, me, namesOf, ONE_HOLDER, ONLY, OPEN, open, partText, PERSON, RED, table, told, wanted } from "./test-tools.js";
+import { bell, ben, BIG, door, fact, findForked, HANDS, HELD, HERE, HOLDS, IF, KNOWS, me, namesOf, ONE_HOLDER, ONLY, OPEN, open, partText, PERSON, RED, table, told, wanted, wantedText } from "./test-tools.js";
 import { emptyCopy, learned, revise, truthOf } from "./trial-copy.js";
 import type { Found } from "./unknowns.js";
 
@@ -15,7 +15,7 @@ before(warmSolver);
 /** Each part of the plan, how it deals with what isn't known, and whether it reaches the goal however that is. */
 const forkedOf = (found: Found): [string[], string, boolean] => {
   assert.ok(found.kind === "forked", found.kind);
-  return [found.forked.parts.map(partText), found.forked.how.join(" "), found.forked.full];
+  return [found.forked.parts.map(partText), found.forked.open.map((o) => o.how).join(" "), found.forked.full];
 };
 const BELL = fact("z-tag.A | g-red", bell);
 /** A picks up what is big, which *carry* can't. */
@@ -31,7 +31,6 @@ const PAINTS = ["paint.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-burn",
 const SAYS = ["say.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-tell | b-tag.E", `say.needs: z-tag.A | d-tag.O | v-tell | b-tag.E | ${ONLY} | z-←tag.E | d-←tag.O | v-knowledge`, `say.gives: z-tag.A | d-tag.O | v-knowledge | ${IF} | z-←tag.A | d-←tag.O | v-tell | b-tag.E`];
 /** A picks up only what nobody holds. */
 const FREE = ["carry.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-carry", `carry.needs-free: z-tag.A | d-tag.O | v-carry | ${ONLY} | d-←tag.O | [v-hold | v-not]`, `carry.gives: z-tag.A | d-tag.O | v-hold | ${IF} | z-←tag.A | d-←tag.O | v-carry`];
-const HELD = "d-tag.O | v-hold";
 const SOMEBODY = `held.rule-someone: ${HELD} | ${IF} | z-tag.A | d-←tag.O | v-hold`;
 const maybeBig = [...HERE, BELL, open(BIG, bell)];
 const mine = [wanted(HOLDS, [me, bell])];
@@ -39,7 +38,7 @@ const bens = [wanted(HOLDS, [ben, bell])];
 
 describe("a plan where something isn't known", () => {
   it("finds out first where a query can tell, and takes each way under its condition", async () => {
-    assert.deepEqual(forkedOf(await findForked([...HANDS, ...HAUL, ONE_HOLDER], maybeBig, bens, { tells: { [BIG]: "now" } })), [["not big bell: carry(me, bell), give(me, bell, ben)", "big bell: haul(me, bell), give(me, bell, ben)"], "looks", true]);
+    assert.deepEqual(forkedOf(await findForked([...HANDS, ...HAUL, ONE_HOLDER], maybeBig, bens, { tells: { [BIG]: "now" } })), [["not big bell: carry(me, bell)", "big bell: haul(me, bell)", "give(me, bell, ben)"], "looks", true]);
     // Where it is big there is no way, and then no step is taken.
     assert.deepEqual(forkedOf(await findForked([...HANDS, ONE_HOLDER], maybeBig, bens, { tells: { [BIG]: "now" } })), [["not big bell: carry(me, bell), give(me, bell, ben)"], "looks", false]);
   });
@@ -48,8 +47,8 @@ describe("a plan where something isn't known", () => {
     assert.deepEqual(forkedOf(await findForked(OPENS, [...HERE, open(OPEN, door)], [wanted(OPEN, [door])], { tells: { [OPEN]: "now" } })), [["not open door: open(me, door)"], "looks", true]);
   });
 
-  it("puts the way first that leaves the condition of the other as it was", async () => {
-    assert.deepEqual(forkedOf(await findForked([...OPENS, ...PAINTS], [...HERE, open(OPEN, door)], [wanted(RED, [door])], { tells: { [OPEN]: "now" } })), [["open door: paint(me, door)", "not open door: open(me, door), paint(me, door)"], "looks", true]);
+  it("says what both ways end in once, with no condition", async () => {
+    assert.deepEqual(forkedOf(await findForked([...OPENS, ...PAINTS], [...HERE, open(OPEN, door)], [wanted(RED, [door])], { tells: { [OPEN]: "now" } })), [["not open door: open(me, door)", "paint(me, door)"], "looks", true]);
   });
 
   it("looks later where the query could not tell yet, and never without a step before it", async () => {
@@ -61,9 +60,25 @@ describe("a plan where something isn't known", () => {
     assert.deepEqual(namesOf(found.unmet), ["carry.needs-size"]);
   });
 
+  it("gives a step a need of its own for a condition where a step before it has ended the first one", async () => {
+    // Whoever carries the bell holds it, and then it isn't so any more that nobody does.
+    const give = ["give.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-give | b-tag.E", `give.needs: z-tag.A | d-tag.O | v-give | b-tag.E | ${ONLY} | z-←tag.A | d-←tag.O | v-hold`, `give.gives: ${KNOWS} | ${IF} | z-tag.A | d-←tag.O | v-give | b-←tag.E`];
+    const tools = [...FREE, ...give, SOMEBODY];
+    const facts = [...HERE, BELL, open(HELD, bell)];
+    const goal = [wanted(KNOWS, [ben, bell])];
+    assert.deepEqual(forkedOf(await findForked(tools, facts, goal, { tells: { [HELD]: "now", [HOLDS]: "now" } })), [["not held bell: carry(me, bell)", "holds me bell: give(me, bell, ben)"], "looks", false]);
+    assert.equal((await findForked(tools, facts, goal, { tells: { [HELD]: "now" } })).kind, "untold", "no query tells who holds it");
+  });
+
+  it("names what isn't known behind the needs, where no plan deals with it", async () => {
+    const found = await findForked([...HANDS, ONE_HOLDER], maybeBig, bens);
+    assert.ok(found.kind === "untold");
+    assert.deepEqual(found.behind.map(wantedText), ["not big bell"]);
+  });
+
   it("asks for each of two conditions before each step", async () => {
     const both = [fact(PERSON, me), BELL, open(BIG, bell), open(PERSON, ben)];
-    assert.deepEqual(forkedOf(await findForked([...HANDS, ONE_HOLDER], both, bens, { tells: { [BIG]: "now", [PERSON]: "now" } })), [["not big bell and person ben: carry(me, bell)", "not big bell and person ben: give(me, bell, ben)"], "looks looks", false]);
+    assert.deepEqual(forkedOf(await findForked([...HANDS, ONE_HOLDER], both, bens, { tells: { [BIG]: "now", [PERSON]: "now" } })), [["not big bell and person ben: carry(me, bell), give(me, bell, ben)"], "looks looks", false]);
   });
 
   it("takes a plan that works either way with no condition, and looks first where it doesn't", async () => {
