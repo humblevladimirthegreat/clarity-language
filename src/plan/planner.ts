@@ -21,13 +21,15 @@ import { spellGloss } from "../knowledge/spell.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { unlessRejected } from "../parse/try-parse.js";
 import { firstCopy, isPlain, type Known } from "./first-copy.js";
+import type { Followed } from "./follow.js";
 import { needsOf, played } from "./look-ahead.js";
-import { isMet, madeBy, type Ground, type Wanted } from "./relevance.js";
+import type { Methods } from "./methods.js";
+import { isMet, madeBy, type Track, type Wanted } from "./relevance.js";
 import { MOST_CALLS, search, type Searched, type SearchAsking } from "./search.js";
 import { kindOf, saidIn, wordingOf, type Saying } from "./sayings.js";
 import { tellingOf, type Telling } from "./telling.js";
 import { clausesOf, revise, saidFrames, tagIn, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
-import { bansIn, changedBy, namesFor, writePlan, type WriteAsking, type WrittenPlan } from "./write-plan.js";
+import { bansIn, changedBy, namesFor, writePlan, type WriteAsking, type WrittenPlan, type WrittenStep } from "./write-plan.js";
 
 /** What is said of the things of one application; `closed`: all there is to say, as it is now. */
 export type Store = { log: Log; application: string; closed?: boolean };
@@ -40,6 +42,8 @@ export type PlannerAsking = {
   agent: string;
   functions: readonly UiFunction[];
   rules: Rules;
+  /** The stored methods, made ready for `functions`. */
+  methods?: Methods;
   store?: Store;
   /** The most calls that a plan may take. */
   limit?: number;
@@ -49,11 +53,11 @@ export type PlannerAsking = {
   when: WriteAsking["when"];
 };
 
-/** Why a step is there: without it, a later step's need would not hold, by its place in the plan, or something of the goal. */
-export type Reason = { step: number; need: ActionEntry } | { goal: Wanted };
+/** Why a step is there: without it, a later step's need would not hold, by its place in the text, or something of the goal; or only because a method has it. */
+export type Reason = { step: number; need: ActionEntry } | { goal: Wanted } | { method: Track };
 
 type Written = Extract<WrittenPlan, { kind: "written" }>;
-/** One of the ways written out. `number` is its place among them, from 1; `reasons` has those of each step, as the text has them. */
+/** One of the ways written out. `number` is its place among them, from 1; `reasons` has those of each step, as the text has them: none for a backup or a step not to take. */
 export type Way = { number: number; plan: Written; reasons: Reason[][] };
 /** A way that no text can say, and why. */
 export type Unwritten = { number: number; why: Exclude<WrittenPlan, Written> };
@@ -75,7 +79,7 @@ export type Planned =
     };
 
 /** A plan for a goal, or what stands in the way. */
-export async function makePlan({ goal: text, session, agent, functions, rules, store, limit = MOST_CALLS, way: picked, when }: PlannerAsking): Promise<Planned> {
+export async function makePlan({ goal: text, session, agent, functions, rules, methods, store, limit = MOST_CALLS, way: picked, when }: PlannerAsking): Promise<Planned> {
   const { tables, host } = session;
   const said = goalOf(text, tables);
   if ("why" in said) return { kind: "refused", why: [said.why] };
@@ -113,18 +117,18 @@ export async function makePlan({ goal: text, session, agent, functions, rules, s
   const things = knownIn(copy, first.things, { acting: acting.all, agent, changed: changedBy({ tools, rules }), tables });
   const nouns = new Set([...things, ...made].flatMap(({ thing, noun }) => (noun?.kind === "thing" ? [valueKey(thing)] : [])));
   const goal = said.of.map(({ says, of, so }): Wanted => ({ says, so, of: of.map((term) => terms.get(term)!) }));
-  const asking: WriteAsking & SearchAsking = { copy, goal, rules, tools, asking: { tables }, doer: acting.doer, hasWord: (v) => nouns.has(valueKey(v)), things, made, session, when, limit };
+  const asking: WriteAsking & SearchAsking = { copy, goal, rules, tools, asking: { tables }, doer: acting.doer, hasWord: (v) => nouns.has(valueKey(v)), things, made, session, when, limit, ...(methods ? { methods } : {}) };
   const found = await search({ ...asking, banned: bansIn(asking) });
   const telling = tellingOf({ tools, rules, names: namesFor(asking), tables });
   const out = { kind: "searched", goal, found, telling, tools, limit } as const;
 
-  const ways = found.kind === "plans" ? found.plans : [];
+  const [ways, followed] = found.kind === "plans" ? [found.plans, found.followed] : [[], []];
   if (picked !== undefined && !ways[picked - 1]) return { kind: "refused", why: [ways.length ? `there is no way ${picked}: ${ways.length === 1 ? "there is only one" : `they are 1 to ${ways.length}`}` : `there is no way ${picked}, since there is no plan`] };
   const unwritten: Unwritten[] = [];
   if (ways[0]?.length)
     for (const number of picked === undefined ? ways.map((_, i) => i + 1) : [picked]) {
-      const plan = await writePlan(ways[number - 1]!, asking);
-      if (plan.kind === "written") return { ...out, unwritten, way: { number, plan, reasons: await reasonsOf(plan.steps.map((s) => s.step), asking) } };
+      const plan = await writePlan(ways[number - 1]!, asking, followed[number - 1]);
+      if (plan.kind === "written") return { ...out, unwritten, way: { number, plan, reasons: await reasonsOf(plan, asking) } };
       unwritten.push({ number, why: plan });
     }
   return { ...out, unwritten };
@@ -234,16 +238,26 @@ function knownIn(copy: TrialCopy, things: readonly Known[], { acting, agent, cha
   });
 }
 
-/** Why each step is there: what would no longer hold if it alone were left out. */
-async function reasonsOf(steps: readonly Ground[], { copy: first, goal, rules, asking }: Pick<SearchAsking, "copy" | "goal" | "rules" | "asking">): Promise<Reason[][]> {
+/** Why each step is there: what would no longer hold if it alone were left out, and a method not done with it. */
+async function reasonsOf({ steps, followed }: Written, { copy: first, goal, rules, asking }: Pick<SearchAsking, "copy" | "goal" | "rules" | "asking">): Promise<Reason[][]> {
+  const isTaken = ({ at }: WrittenStep): boolean => typeof at === "number";
+  /** What the methods say comes about once `step` is done too. */
+  const newsOf = ({ track, at }: Followed, step: number, done: ReadonlySet<number>): Fact[] =>
+    track.gives.flatMap(({ facts, after }) => (after.some((j) => at[j] === step) && after.every((j) => done.has(at[j]!)) ? facts : []));
   return Promise.all(steps.map(async (left, i) => {
+    if (!isTaken(left)) return [];
     let copy = first;
     const out: Reason[] = [];
-    for (const [at, step] of steps.entries()) {
-      if (step === left) continue;
-      if (at > i) for (const { need, so } of await needsOf(copy, step.step, asking)) if (so !== "yes") out.push({ step: at, need: need.entry });
-      copy = played(copy, step.step, rules).copy;
+    const done = new Set<number>();
+    for (const [at, one] of steps.entries()) {
+      if (one === left || !isTaken(one)) continue;
+      if (at > i) for (const { need, so } of await needsOf(copy, one.step.step, asking)) if (so !== "yes") out.push({ step: at, need: need.entry });
+      done.add(at);
+      const news = followed.flatMap((f) => newsOf(f, at, done));
+      copy = played(copy, one.step.step, rules).copy;
+      if (news.length) copy = revise(copy, news, rules).copy;
     }
-    return [...out, ...goal.filter((w) => !isMet(copy, w, false)).map((w) => ({ goal: w }))];
+    out.push(...goal.filter((w) => !isMet(copy, w, false)).map((w) => ({ goal: w })));
+    return out.length ? out : followed.filter((f) => f.at.includes(i)).map(({ track }) => ({ method: track }));
   }));
 }

@@ -26,10 +26,11 @@ At most 2 calls.
 ```
 
 - **The goal** is one plain statement that is to be so (or not so), in Ageben or morph gloss. *I* and *you* both mean whoever acts, unless the application knows the person. A goal that may be about several things is refused, and so is one about something that nothing here is known as.
-- **Why a step is there:** what would no longer hold if that step alone were left out. The English is the descriptions' own, with the things in place of the tags (`src/plan/telling.ts`).
+- **It uses the methods** of the pack `data/packs/methods/` [beside the tools](#methods). A line names each method that the plan follows, with its steps. A backup is *If that can't be done*, and a step not to take is *Not after that*; both are numbered as `check` numbers them.
+- **Why a step is there:** what would no longer hold if that step alone were left out, or the method, when that is all that asks for it. The English is the descriptions' own, with the things in place of the tags (`src/plan/telling.ts`).
 - **When several ways are level,** one is written out and each has a line of its own. `--way N` gives another.
-- **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
-- **`--why`** adds the tools that were looked at, with what each was for, and the need that turned each other tool away.
+- **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
+- **`--why`** adds the tools that were looked at, with what each was for, the need that turned each other tool away, and each method that can't be used.
 - **`--limit N`** sets the most calls, and `--policy FILE` the rules in force.
 
 ### No plan
@@ -44,6 +45,8 @@ The exit code is 3, and the answer says what stands in the way:
 | every way takes a banned step | there would be a plan without the rules it names |
 | nobody can tell | there would be a plan if the needs it names were known to hold. It is never taken as *no plan* |
 | no text can say it | there is a way, but [its text](#written) would not come back as the same plan, as with two bells that nothing tells apart |
+
+Below that, *Methods that can't be used* names each method that would bring something wanted about and [was left out](#methods), with the reason.
 
 A goal that holds already is no failure: there are no steps, and the answer says so.
 
@@ -120,7 +123,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 
 Only ways that reach the goal are compared, in this order:
 
-1. **The most specific tool wins.** A way is out when one of its steps does something that a more specific tool can do instead, in a way of at most as many calls as a plan may have. That way may be longer: a tool for boxes that needs a key comes before a tool for anything that needs nothing.
+1. **The most specific tool or [method](#methods) wins.** A way is out when one of its steps does something that a more specific one can do instead, in a way of at most as many calls as a plan may have. That way may be longer: a tool for boxes that needs a key comes before a tool for anything that needs nothing.
 2. **Then the fewest calls.**
 3. **Every way that is still level is given,** and the person picks. Each choice of steps counts once, whatever its order.
 
@@ -132,6 +135,23 @@ Only ways that reach the goal are compared, in this order:
 
 **How the search does it.** When a plan takes a step that a more specific one could take the place of, `search` looks again without that step. If one of the more specific steps can be taken then, the first one is out, and `outdone` names it. Otherwise it stays, so the next most specific tool is used where the first can't be. Two such choices may exclude each other; then each is made without the other, and both ways are given. None of the wizard's tools is more specific than another that does the same.
 
+## Methods
+<a id="methods"></a>
+
+A [method](ageben-plan.md#methods) is one more thing that brings a result about. The search puts its steps in the place of the task, and goes on until every step is a call. `methodsFor` (`src/plan/methods.ts`) makes the methods ready for some tools, and `search` takes them as `methods`.
+
+- **A step is done by the call that says just the same act,** or by another method for that act. *Opens O with a key* is not *opens O*. A verb made from another one is another act, so nothing that sees does *reads a page*.
+- **What a method says comes about once its steps are done,** as with a tool's *gives* line. So a method can reach a goal that no tool speaks of, and it is only as right as whoever wrote it.
+- **Its steps are played like any others.** One whose need doesn't hold gets the calls that make it hold, at any place before it.
+- **Its order is kept,** and each plan says which methods it follows (`followed`, worked out in `src/plan/follow.ts`). One method may be followed twice, and two may share a thing, but no call is a step of two.
+- **A backup is one call for one call.** It has to do as well as the call it stands in for: its needs hold at the same turn, and the plan still works with it in that place.
+- **A step not to take** is taken nowhere in the plan after the steps that it comes after.
+- **The same calls are one way.** When the tools alone come to the calls of a method, the plan is given as the method has it.
+
+**A method that can't be used** is in `leftOut`, with the reason: the step that no tool does, the step that somebody else does, a step under a condition, or the need that ends a step.
+
+**Which way.** A method is compared with a single call, and with another method, by [the same rule](#which-way). What it takes is the kinds of its things and what its steps need, less what its own steps before them bring about. So a method for boxes comes before one for things, though it has more steps. A tool that does in one call what a method does in three wins, unless the method is the more specific.
+
 ## The order of the steps
 <a id="order"></a>
 
@@ -139,6 +159,9 @@ Only ways that reach the goal are compared, in this order:
 
 - **A step comes before another only when every order that works has it so:** the second needs what the first brings about, or the first would be undone by the second. All others are joined in either order, and each order that this leaves was played.
 - **Ageben joins clauses from the left** ([clause sequence](/clause-sequence#clause-sequence)), so one sentence can hold *A and then B, and C, in either order*, but not two such rows side by side. There the plan is a little stricter than it needs to be: first all that waits for nothing, and then the rest.
+
+- **A step with a backup is a joining of its own** (*A, or else B*), so the same rule holds for it. Of two such steps in either order, the plan does one first.
+- **A step not to take is said once,** at the end of the sentence in which the last step before it is done.
 
 ## The plan's text
 <a id="written"></a>
@@ -149,8 +172,9 @@ Only ways that reach the goal are compared, in this order:
 - **Whoever acts is *you*** where a step is about them.
 - **A thing with a name has a word for its kind** only where one thing said of it fits it alone. Without one, no tool that takes a word is given it.
 - **When nothing said of a thing tells it from another,** the answer is `alike`, with the others, and there is no plan. What can't be told of the other one doesn't tell them apart. Where a thing is, or who holds it, is not used.
+- **No thing gets a tag,** so a plan may have more things than there are tags, one method may be used twice, and two may share a thing. A plan has only the things of its steps, and nothing of a method's own tags.
 - **A tool that takes a word** gets the English word of the thing's kind, as a span: `yol d<book> vezuyol balazun.` (*say book to Alazun*).
-- **It is read back.** The text goes through the [plan reader](ageben-plan.md#plans) and the [rehearsal](plan-executor.md#rehearsal). Its steps must have the same order, and each must come to the call that was meant, with the same things. Otherwise the answer is `misread`, with why. A thing that can be found only after an earlier step can't be looked up yet, so there the facts of the copy alone say that its words fit nothing else.
+- **It is read back.** The text goes through the [plan reader](ageben-plan.md#plans) and the [rehearsal](plan-executor.md#rehearsal). Its steps must have the same order, each backup and each step not to take in its place, and each must come to the call that was meant, with the same things. Otherwise the answer is `misread`, with why. A thing that can be found only after an earlier step can't be looked up yet, so there the facts of the copy alone say that its words fit nothing else.
 
 **The gate** is asked about each step once, when the search first could take it (`bansIn`, over the host's [`rulingOn`](generic-ui.md#foresee)). The step is put as the command it would be in the plan, so a ban over one kind of thing holds too.
 
@@ -163,4 +187,5 @@ Only ways that reach the goal are compared, in this order:
 - **Sequences of acts,** written out and drawn, and copies with half of the facts left out, which may say less than the world but never deny it: [`trial-copy.test.ts`](../../src/game/trial-copy.test.ts). What an act changes that no line can say is in its `NO_LINE`, each with why.
 - **Plans,** in small worlds: `walk` (`src/game/test-walk.ts`) tries every sequence of the player's calls in the game itself, and [`planner-search.test.ts`](../../src/game/planner-search.test.ts) holds the search to it. It finds a plan exactly where the walk does, and none shorter. The same test holds the number of tools looked at to 4 for each kind of result that a tool states, and to 8 where the other room has to be reached, since *go*, *walk* and *run* are three tools there.
 - **Runs of plans:** [`planner-run.test.ts`](../../src/game/planner-run.test.ts) runs every plan found for the same goals in a new game through the executor. The goal holds then, by the game's own queries. The test lists each goal that they can't tell from where the player ends up, and the game itself is asked about those. What burns is ash by the next act, which is the game's clock and no line of a description.
+- **Methods:** [`planner-methods.test.ts`](../../src/game/planner-methods.test.ts) has a goal for each method of the pack that the world can do, and lists the others, each with the reason. Its plans run in the game too.
 - **The first copy,** at the start and after acts, with the pack's facts as the log: [`first-copy.test.ts`](../../src/plan/first-copy.test.ts).

@@ -11,13 +11,13 @@ import { emptyCopy, revise, type Fact } from "./trial-copy.js";
 
 before(warmSolver);
 
-const shape = (one: Ordered): string => (one.kind === "step" ? stepText(one.step) : `${one.kind}[${one.members.map(shape).join("; ")}]`);
+const shape = (one: Ordered): string => (one.kind === "step" ? `${one.at === "not" ? "not " : ""}${stepText(one.step)}` : `${one.kind}[${one.members.map(shape).join("; ")}]`);
 const ordersOf = async (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], more: Partial<SearchAsking> = {}): Promise<string[]> => {
   const found = await find(lines, facts, goal, more);
   assert.ok(found.kind === "plans");
   const { rules } = told(lines);
   const copy = revise(emptyCopy(true), facts, rules).copy;
-  return Promise.all(found.plans.map(async (plan) => shape(await orderOf(plan, { copy, goal, rules, asking: { tables } }))));
+  return Promise.all(found.plans.map(async (plan, i) => shape(await orderOf(plan, { copy, goal, rules, asking: { tables } }, found.followed[i]))));
 };
 const red = (thing: typeof bell): Fact => fact("z-tag.A | g-red", thing);
 
@@ -40,5 +40,15 @@ describe("the order of a plan's steps", () => {
     const facts = [...HERE.filter((f) => !(f.of[0] === table && f.says.key === fact(BIG, table).says.key)), red(bell), red(table)];
     const [order] = await ordersOf(LINES, facts, [wanted(HOLDS, [ben, bell]), wanted(HOLDS, [ben, table])]);
     assert.equal(order, "order[anyOrder[carry(me, bell); carry(me, table)]; anyOrder[give(me, bell, ben); give(me, table, ben)]]");
+  });
+
+  it("has a method's backups beside the step, one such step to a sentence, and what it says not to do where all before that is done", async () => {
+    const act = (verb: string, tag = "←tag.O"): string => `z-←tag.A | d-${tag} | v-${verb}`;
+    const tools = ["find", "see", "monkey", "point"].map((verb) => `${verb}.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-${verb}`);
+    const method = (steps: string): string => `know.how: z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [${steps}]`;
+    const knows = [wanted("z-tag.A | d-tag.O | v-knowledge", [me, bell])];
+    assert.deepEqual(await ordersOf([...tools, method(`[${act("find")} | x-or-else | ${act("see")}] | x-and.open | SCOPE[${act("monkey")} | x-or-else | ${act("point")}]`)], HERE, knows), ["order[backup[find(me, bell); see(me, bell)]; backup[monkey(me, bell); point(me, bell)]]"]);
+    assert.deepEqual(await ordersOf([...tools, method(`[${act("find")} | x-or-else | ${act("see")}] | x-and.open | ${act("monkey")}`)], HERE, knows), ["anyOrder[backup[find(me, bell); see(me, bell)]; monkey(me, bell)]"]);
+    assert.deepEqual(await ordersOf([...tools, method(`[${act("find")} | x-and-then | ${act("see")}] | x-and-then-not | ${act("point")}`)], HERE, knows), ["order[find(me, bell); thenNot[see(me, bell); not point(me, bell)]]"]);
   });
 });

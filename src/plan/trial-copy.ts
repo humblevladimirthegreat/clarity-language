@@ -375,3 +375,14 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
   }
   return { copy: { closed: copy.closed, things, facts }, clashes };
 }
+
+/** A state by what it holds otherwise than the first copy. */
+export function stateKey(copy: TrialCopy, first: TrialCopy): string {
+  const out: string[] = [];
+  for (const [key, of] of copy.facts) {
+    const was = first.facts.get(key);
+    if (of === was) continue;
+    for (const [id, { so }] of of) if (so !== (was?.get(id)?.so ?? (first.closed ? "no" : "unknown"))) out.push(`${key} ${id} ${so}`);
+  }
+  return out.sort().join("\n");
+}

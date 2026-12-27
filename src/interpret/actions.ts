@@ -254,6 +254,9 @@ function rolesOf(reading: Reading, part: ActionPart, entry: ActionEntry, gaps: A
   });
 }
 
+/** The roles of a line's own claim: of a method's result, say, which its record keeps as a reading alone. */
+export const rolesIn = (entry: ActionEntry, reading: Reading): ActionRole[] => rolesOf(reading, "how", entry, []);
+
 function readCall(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionCall | undefined {
   if (!statementKind(reading).includes("scenario")) {
     gaps.push({ part: "call", why: "a call is a rehearsed scenario (`theyul`)", entry });

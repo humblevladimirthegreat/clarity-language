@@ -281,12 +281,29 @@ describe("a plan made for a goal", () => {
     assert.equal(made.exit, 0, made.lines.join("\n"));
     assert.match(made.lines.at(-1)!, /^Written to .*gift\.plan\. .*npm run plan -- check .*gift\.plan --app wizard$/);
     const file = readFileSync(out, "utf8");
-    assert.deepEqual(file.split("\n"), ["# zalazun dumewel vohurol.", "yol dumewel velobal. yol xan dumewel vewal balazun.", "= Ezuyon carries the magnifier.", "= Ezuyon gives the magnifier to Alazun.", ""]);
+    const lines = file.split("\n");
+    assert.deepEqual(lines.slice(1, 3).map((l) => l.replace(/ \d+\.[0-9a-f]{64}$/, "")), ["# made from tool carry", "# made from tool give"]);
+    assert.deepEqual([lines[0], ...lines.slice(3)], ["# zalazun dumewel vohurol.", "yol dumewel velobal. yol xan dumewel vewal balazun.", "= Ezuyon carries the magnifier.", "= Ezuyon gives the magnifier to Alazun.", ""]);
     const checked = await check(file, "wizard");
     assert.ok("lines" in checked, JSON.stringify(checked));
     const code = checked.lines.at(-1)!.replace("Approval code: ", "");
     const run = await startRun(file, { app: "wizard", record: join(dir, "run.jsonl"), approve: code, ...quiet });
     assert.deepEqual([run.exit, run.lines[0]], [0, "Done, with 2 calls that act."]);
+
+    // What it was made from has changed since, or is gone, or can't be told.
+    const record = join(dir, "again.jsonl");
+    const anew = "make the plan anew, with `npm run plan -- make`";
+    const cases: [string, string[]][] = [
+      [file.replace(/(tool give) .*/, "$1 3.00"), ["the tool give has changed since the plan was made from it", anew]],
+      [file.replace("tool give", "tool hand"), ["there is no tool hand now, and the plan was made from it", anew]],
+      [`# made from method bring.how 3.00\n${PLAN}`, ["the method bring.how has changed since the plan was made from it", anew]],
+      [`# made from bring.how\n${PLAN}`, ["«# made from bring.how» does not say what the plan was made from"]],
+    ];
+    for (const [text, refused] of cases) {
+      assert.deepEqual(await check(text, "wizard"), { refused });
+      const none = await startRun(text, { app: "wizard", record, approve: code, ...quiet });
+      assert.deepEqual([none, existsSync(record)], [{ exit: 1, lines: ["Nothing was run:", ...refused.map((l) => `  ${l}`)] }, false]);
+    }
   });
 
   it("is not written while several ways are level and none is picked, nor where there is nothing to do or no plan", async () => {

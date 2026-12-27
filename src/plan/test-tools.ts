@@ -7,6 +7,7 @@ import { isRules, readActions } from "../interpret/actions.js";
 import { readText } from "../interpret/read.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { methodsFor } from "./methods.js";
 import type { Wanted } from "./relevance.js";
 import { search, stepText, type SearchAsking, type Searched, type Unmet } from "./search.js";
 import { clausesOf, emptyCopy, revise, rulesOf, type Fact } from "./trial-copy.js";
@@ -28,12 +29,12 @@ export const ASLEEP = "z-tag.A | g-sleep";
 export const BIG = "z-tag.O | g-big";
 export const PERSON = "z-tag.E | g-person";
 
-/** Tools and rules from `label: gloss` lines. */
-export function told(lines: readonly string[], kinds?: Parameters<typeof rulesOf>[2]): Pick<SearchAsking, "tools" | "rules"> {
+/** Tools, methods and rules from `label: gloss` lines. */
+export function told(lines: readonly string[], kinds?: Parameters<typeof rulesOf>[2]): Pick<SearchAsking, "tools" | "rules" | "methods"> {
   const records = readActions(lines.map((line) => `@ ${line.slice(0, line.indexOf(":"))}\n${spelled(line.slice(line.indexOf(":") + 2))}\n`).join("\n"), tables);
   assert.deepEqual(records.flatMap((r) => r.gaps), []);
-  const tools = records.filter((r) => !isRules(r)).map((record): UiFunction => ({ application: "app", name: record.name, root: record.verb!, record, binding: { protocol: "test", tool: record.name, params: {} }, query: false }));
-  return { tools, rules: rulesOf(records, tables, kinds) };
+  const tools = records.filter((r) => !isRules(r) && !r.hows.length).map((record): UiFunction => ({ application: "app", name: record.name, root: record.verb!, record, binding: { protocol: "test", tool: record.name, params: {} }, query: false }));
+  return { tools, methods: methodsFor(records, { tools, tables }), rules: rulesOf(records, tables, kinds) };
 }
 
 /** A gives O to E, who has to be a person; A picks O up when it is not big. */

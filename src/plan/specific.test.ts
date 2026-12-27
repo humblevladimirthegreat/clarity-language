@@ -8,6 +8,7 @@ import { before, describe, it } from "node:test";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { readPack } from "../knowledge/read-pack.js";
 import type { Searched } from "./search.js";
+import { doerName } from "./specific.js";
 import { ASLEEP, bell, ben, BIG, door, fact, find, HERE, HOLDS, IF, me, ONLY, OPEN, opener, plansOf, table, tables, wanted } from "./test-tools.js";
 
 before(warmSolver);
@@ -22,7 +23,7 @@ const HOLDS_ONE = "z-←tag.A | d-bell | v-hold";
 const CARRY = ["carry.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-carry", `carry.needs-size: z-tag.A | d-tag.O | v-carry | ${ONLY} | z-←tag.O | [g-big | g-not]`, `carry.gives: z-tag.A | d-tag.O | v-hold | ${IF} | z-←tag.A | d-←tag.O | v-carry`];
 const facts = [...HERE, fact("z-tag.A | g-box", door), fact("z-tag.A | g-bell", bell)];
 const goal = [wanted(OPEN, [door])];
-const outdone = (found: Searched): string[] => found.outdone.map(({ step, by }) => `${step.tool.name} by ${by.map((s) => s.tool.name).sort().join(", ")}`);
+const outdone = (found: Searched): string[] => found.outdone.map(({ step, by }) => `${doerName(step)} by ${by.map(doerName).sort().join(", ")}`);
 
 describe("the choice between ways that work", () => {
   it("takes the tool that takes less, though it needs more calls", async () => {

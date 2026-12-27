@@ -11,8 +11,9 @@ import { VOWEL } from "../grammar/jobs.generated.js";
 import { tagsIn, type ActionCall, type ActionEntry, type ActionGive, type ActionTag, type Tagged } from "../interpret/actions.js";
 import type { Reading, Term } from "../interpret/types.js";
 import type { Step } from "./look-ahead.js";
+import type { Fitted, Methods, Name, Use } from "./methods.js";
 import { kindOf, saidIn, type Saying } from "./sayings.js";
-import { saidFrames, tagIn, truthOf, type Clause, type Rules, type TrialCopy } from "./trial-copy.js";
+import { saidFrames, tagIn, truthOf, type Clause, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
 
 /** Something wanted: that it is so of these things, or that it isn't. */
 export type Wanted = { says: Saying; of: readonly Value[]; so: boolean };
@@ -23,6 +24,22 @@ export type Ground = { id: string; tool: UiFunction; call: ActionCall; kinds: Re
 /** A need that ends a way: no tool brings it about, or no fact can hold it, and then `wanted` is unset. */
 export type Ended = { step: Ground; need: ActionEntry; wanted?: Wanted };
 
+/**
+ * A method with its things filled in. `before` has the steps that come before each one, by their places; a `not` is a call
+ * that is not taken once every step of `after` is done, and what `gives` says comes about then. `wanted`: what it was found for.
+ */
+export type Track = {
+  id: string;
+  method: Fitted;
+  things: Readonly<Record<Name, Value>>;
+  steps: readonly { step: Ground; backups: readonly Ground[]; before: readonly number[] }[];
+  nots: readonly { step: Ground; after: readonly number[] }[];
+  gives: readonly { facts: readonly Fact[]; after: readonly number[] }[];
+  wanted: Wanted;
+};
+/** A method that says something wanted and is of no use here: what it lacks, or the need that ends a step of it. */
+export type LeftOut = { method: ActionEntry; why: string } | { method: ActionEntry; ended: Ended };
+
 export const wantedKey = ({ says, of, so }: Wanted): string => `${so ? "+" : "-"}${says.key} ${of.map(valueKey).join("\u0000")}`;
 export const opposed = (w: Wanted): Wanted => ({ ...w, so: !w.so });
 
@@ -32,8 +49,8 @@ export function isMet(copy: TrialCopy, { says, of, so }: Wanted, lenient: boolea
   return truth === "unknown" ? lenient : truth === (so ? "yes" : "no");
 }
 
-/** A node of the links: something wanted, or a point that several ways meet at. `by`: the links that lead to it. */
-export type Point = { at: number; wanted?: Wanted; by: Link[]; opened: boolean; ended: Ended[]; for?: ActionEntry };
+/** A node of the links: something wanted, or a point that several ways meet at. `by`: the links that lead to it. `part`: a step of a method is done as the method has it, or all of them are. */
+export type Point = { at: number; wanted?: Wanted; by: Link[]; opened: boolean; ended: Ended[]; for?: ActionEntry; part?: { track: Track; at: number | "all" } };
 /**
  * Once every one of `from` is so, `to` can be; `step` is the call that this takes, and without one it costs nothing. A
  * `guess` stands for what nobody looked for yet: some call at least, until the point is opened.
@@ -92,10 +109,10 @@ function shapeOfClauses(clauses: readonly Clause[]): Shape {
 /** A result of a tool, ready to be matched; `call` is a way to call it that names all its act does. */
 type Bringer = { tool: UiFunction; give: ActionGive; line: Line; when: Shape | undefined; calls: readonly CallShape[] };
 /** A way to call a tool. `kinds`: what each tag has to be, and `slots` where its thing goes. */
-type CallShape = { call: ActionCall; tags: ReadonlySet<ActionTag>; kinds: ReadonlyMap<ActionTag, string>; slots: ReadonlyMap<ActionTag, ReturnType<typeof slotOf>> };
+export type CallShape = { call: ActionCall; tags: ReadonlySet<ActionTag>; kinds: ReadonlyMap<ActionTag, string>; slots: ReadonlyMap<ActionTag, ReturnType<typeof slotOf>> };
 
 /** The ways to call a tool that say all of a result's act, with the tag that the result gives to a role the call has only a noun for (*pays money*, of *the money O*). */
-function callsFor(tool: UiFunction, { act }: ActionGive): CallShape[] {
+function callsFor(tool: UiFunction, { act }: Pick<ActionGive, "act">): CallShape[] {
   const wanted = tagsIn(act);
   const shapes = tool.record.calls.flatMap(({ entry, reading, roles }): CallShape[] => {
     const tags = new Set(roles.flatMap((r) => r.tag ?? []));
@@ -116,6 +133,12 @@ function callsFor(tool: UiFunction, { act }: ActionGive): CallShape[] {
   });
   // *Pours O on E* says more than the result of *pours O* asks for.
   return shapes.filter((s) => !shapes.some((other) => other !== s && other.tags.size < s.tags.size && [...other.tags].every((t) => s.tags.has(t))));
+}
+
+/** Every way to call a tool that names all that some result of it, or the call itself, is about. */
+export function shapesOf(tool: UiFunction): CallShape[] {
+  const acts = [...tool.record.gives, ...tool.record.calls.map(({ reading }) => ({ act: reading }))];
+  return [...new Map(acts.flatMap((one) => callsFor(tool, one)).map((s) => [`${s.call.entry.label} ${[...s.tags].sort().join()}`, s])).values()];
 }
 
 /** Whether a call of a tool can be given a thing: by its own value, or where the tool takes a word, by the word of its kind, if it `hasWord`. */
@@ -140,8 +163,10 @@ export type RelevanceAsking = {
   /** Whether the kind of a thing has a word, for a tool that takes one; without it, every thing's does. */
   hasWord?: (thing: Value) => boolean;
   lenient: boolean;
-  /** Steps by their ids, one of which has to be taken. */
-  through?: ReadonlySet<string>;
+  /** The ways that somebody has worked out, beside the tools. */
+  methods?: Methods;
+  /** Steps and methods by their ids: of each set, one has to be taken. */
+  through?: readonly ReadonlySet<string>[];
 };
 
 export type Relevance = {
@@ -149,8 +174,20 @@ export type Relevance = {
   links: readonly Link[];
   /** Each step that could help, in the order they were found. */
   steps: readonly { step: Ground; link: Link }[];
-  /** Is so once one of {@link RelevanceAsking.through} was taken. */
-  taken?: Point;
+  /** Each is so once one of its set of {@link RelevanceAsking.through} was taken. */
+  taken: readonly Point[];
+  /** The methods with their things filled in, in the order they were found. */
+  tracks: readonly Track[];
+  /** Those whose steps are counted, since what they bring about comes from the method alone, or since one of them has to be taken. */
+  live: ReadonlySet<Track>;
+  /** Find the methods that say what no step of theirs brings about, and count their steps from now on. Says whether there were any. */
+  enliven: () => boolean;
+  /** The methods that bring a point about, by themselves or as a cause of a rule. */
+  tracksTo: (point: Point) => Track[];
+  /** Each method that says something wanted and can't be used, with one reason. */
+  leftOut: () => LeftOut[];
+  /** What a step that was looked at needs. */
+  needsFor: (step: Ground) => readonly Point[];
   /** The steps that can bring a point about, by themselves or as a cause of a rule. */
   bringing: (point: Point) => Ground[];
   /** Each tool with a step among the links of some ways, and what they take it for. */
@@ -170,7 +207,7 @@ export type Relevance = {
 /** A step with the point where its needs are met, and each need's own; or the need that ended it. */
 type Grounded = { step: Ground; done?: Point; needs?: readonly { need: ActionEntry; point: Point }[]; ended?: Ended };
 
-export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, through, hasWord }: RelevanceAsking): Relevance {
+export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, through = [], hasWord, methods }: RelevanceAsking): Relevance {
   const points: Point[] = [];
   const links: Link[] = [];
   const steps: { step: Ground; link: Link }[] = [];
@@ -197,7 +234,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     return one;
   };
 
-  const taken = through && newPoint({ opened: true });
+  const taken = through.map(() => newPoint({ opened: true }));
 
   const bringers = new Map<string, Bringer[]>();
   const keyOf = (says: Saying, so: boolean): string => `${so ? "+" : "-"}${says.key}`;
@@ -290,14 +327,19 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
   /** Whether every part of a need is out of the tools' hands, so that it holds now or never. */
   const isSettled = (options: readonly Instance[] | undefined): boolean => !options || options.some((i) => !i.options.length);
 
-  /** A step with its needs, asked once: a need that no tool can meet ends it before any other is worked back from. */
-  function grounded(tool: UiFunction, shape: CallShape, filled: Bound): Grounded {
-    const { call, tags, kinds } = shape;
+  const groundFor = (tool: UiFunction, { call, tags, kinds }: CallShape, filled: Bound): Ground => {
     const own = Object.fromEntries([...tags].map((tag) => [tag, filled[tag]!])) as Tagged<Value>;
     const id = JSON.stringify([tool.application, tool.name, call.entry.label, [...tags].sort().map((tag) => [tag, valueKey(own[tag]!)])]);
+    return { id, tool, call, kinds, step: { act: tool.record, things: own } };
+  };
+
+  /** A step with its needs, asked once: a need that no tool can meet ends it before any other is worked back from. */
+  function grounded(tool: UiFunction, shape: CallShape, filled: Bound): Grounded {
+    const { call, kinds } = shape;
+    const step = groundFor(tool, shape, filled);
+    const { id, step: { things: own } } = step;
     const known = grounds.get(id);
     if (known) return known;
-    const step: Ground = { id, tool, call, kinds, step: { act: tool.record, things: own } };
     const out: Grounded = { step };
     grounds.set(id, out);
     for (const [tag, kind] of kinds) if (!ofKind(kind).some((v) => valueKey(v) === valueKey(own[tag]!))) {
@@ -325,7 +367,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     });
     out.done = done;
     steps.push({ step, link: link(out.needs.map((n) => n.point), done, step) });
-    if (taken && through.has(id)) link([done], taken);
+    taken.forEach((point, i) => through[i]!.has(id) && link([done], point));
     return out;
   }
 
@@ -344,36 +386,134 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     }
   }
 
+  /** Each way to give the open tags of a call the things that it takes and that meet the needs no tool can change. */
+  function* fillsOf(tool: UiFunction, shape: CallShape, tags: Bound): Generator<Bound> {
+    const made = madeBy(tool, rules);
+    const isOpen = [...shape.tags].some((tag) => !tags[tag]);
+    const fixed = tool.record.needs.flatMap(({ reading, condition, when }) => (when || tagsIn(reading).some((t) => !shape.tags.has(t)) ? [] : (shapeOf([condition])?.lines.filter((l) => l.so && !isBrought(l) && !l.of.some(isNoun)) ?? [])));
+    const fill: Shape = { lines: isOpen ? fixed : [], nouns: new Map() };
+    for (const some of ways(fill, tags, false))
+      for (const all of everyFill(some, [...shape.tags])) {
+        // A thing of another kind, or one that the call can't be given, is not looked at.
+        if (![...shape.kinds].every(([tag, kind]) => isKind(kind, all[tag]!))) continue;
+        if (![...shape.slots].every(([tag, slot]) => tag === DOER || takesThing(tool, slot, all[tag]!, hasWord))) continue;
+        if (made.some((tag) => all[tag] && truthOf(first, rules.exists, [all[tag]!]) === "yes")) continue;
+        yield all;
+      }
+  }
+
+  const isKind = (kind: string, thing: Value): boolean => ofKind(kind).some((v) => valueKey(v) === valueKey(thing));
+
+  const tracks = new Map<string, Track>();
+  /** By a method's label, why one of its forms came to nothing. */
+  const failed = new Map<string, LeftOut>();
+  /** The methods that say something wanted, each way to fill them in for which no need ends a step. */
+  function findTracks(wanted: Wanted): void {
+    const says = (said: Fitted["result"]): Fitted["result"] => said.filter((s) => keyOf(s.says, s.so) === keyOf(wanted.says, wanted.so));
+    for (const { entry, why, result } of methods?.unfit ?? []) if (says(result).length && !failed.has(entry.label)) failed.set(entry.label, { method: entry, why });
+    for (const method of methods?.fitted ?? [])
+      for (const line of says(method.result)) {
+        const self = doer(method.steps[0]!.use.tool.application);
+        const bound = self && line.of.reduce<Bound | undefined>((had, name, i) => had && named(had, name, wanted.of[i]!, method), { [method.doer]: self });
+        if (bound) for (const things of filledTracks(method, bound)) addTrack(method, things, wanted);
+      }
+  }
+  /** One more thing of a method, unless it is of another kind, or two names that are each another thing would be one. */
+  const named = (bound: Bound, name: Name, thing: Value, { apart, kinds }: Fitted): Bound | undefined => {
+    const now = bound[name];
+    if (now) return valueKey(now) === valueKey(thing) ? bound : undefined;
+    const kind = kinds.get(name);
+    if (kind !== undefined && !isKind(kind, thing)) return undefined;
+    return apart.some((names) => names.includes(name) && names.some((other) => bound[other] && valueKey(bound[other]) === valueKey(thing))) ? undefined : { ...bound, [name]: thing };
+  };
+  const tagsOf = ({ names }: Use, bound: Bound): Bound => Object.fromEntries([...names].flatMap(([tag, name]) => (bound[name] ? [[tag, bound[name]]] : [])));
+  function* filledTracks(method: Fitted, bound: Bound, at = 0): Generator<Bound> {
+    const uses = [...method.steps.flatMap(({ use, backups }) => [use, ...backups].map((u) => ({ use: u, isTaken: true }))), ...method.nots.map(({ use }) => ({ use, isTaken: false }))];
+    const one = uses[at];
+    if (!one) {
+      yield bound;
+      return;
+    }
+    const { use: { tool, shape, names }, isTaken } = one;
+    const fills = isTaken || [...names.values()].some((n) => !bound[n]) ? fillsOf(tool, shape, tagsOf(one.use, bound)) : [tagsOf(one.use, bound)];
+    for (const all of fills) {
+      const next = [...names].reduce<Bound | undefined>((had, [tag, name]) => had && named(had, name, all[tag]!, method), bound);
+      if (!next) continue;
+      const { ended } = isTaken ? grounded(tool, shape, all) : {};
+      if (ended) failed.set(method.entry.label, { method: method.entry, ended });
+      else yield* filledTracks(method, next, at + 1);
+    }
+  }
+  function addTrack(method: Fitted, things: Bound, wanted: Wanted): void {
+    const id = JSON.stringify([method.entry.label, method.steps.map(({ use }) => `${use.tool.name} ${use.shape.call.entry.label}`), Object.entries(things).sort().map(([name, v]) => [name, valueKey(v)])]);
+    if (tracks.has(id)) return;
+    const groundOf = (use: Use): Ground => groundFor(use.tool, use.shape, tagsOf(use, things));
+    const track: Track = {
+      id,
+      method,
+      things,
+      wanted,
+      steps: method.steps.map(({ use, backups, before }) => ({ step: groundOf(use), backups: backups.map(groundOf), before })),
+      nots: method.nots.map(({ use, after }) => ({ step: groundOf(use), after })),
+      gives: method.gives.map(({ said, after }) => ({ after, facts: said.map(({ says, of, so }): Fact => ({ says, so: so ? "yes" : "no", of: of.map((name) => things[name]!) })) })),
+    };
+    tracks.set(id, track);
+    if (through.some((set) => set.has(id))) count(track);
+  }
+
+  const live = new Set<Track>();
+  const needsFor = (step: Ground): Point[] => (grounds.get(step.id)?.needs ?? []).map((n) => n.point);
+  /** Count the steps of a method: its own points and links, so that what it says comes about once all of it is done. */
+  function count(track: Track): void {
+    live.add(track);
+    const done = track.steps.map((_, at) => newPoint({ opened: true, part: { track, at } }));
+    track.steps.forEach(({ step, backups, before }, i) => link([grounds.get(step.id)!.done!, ...before.map((j) => done[j]!), ...backups.flatMap(needsFor)], done[i]!));
+    const all = newPoint({ opened: true, part: { track, at: "all" } });
+    link(done, all);
+    for (const { facts, after } of track.gives) for (const { says, of, so } of facts) link(after.map((i) => done[i]!), pointOf({ says, of, so: so === "yes" }));
+    taken.forEach((point, i) => through[i]!.has(track.id) && link([all], point));
+  }
+  const enliven = (): boolean => {
+    const more = [...tracks.values()].filter((t) => !live.has(t) && !bringing(pointOf(t.wanted), true).some((s) => t.steps.some(({ step }) => step.id === s.id)));
+    more.forEach(count);
+    return more.length > 0;
+  };
+  const tracksTo = (point: Point): Track[] => {
+    const back = new Set([point]);
+    for (const p of back) for (const { from } of p.by) if (!from.some((at) => points[at]!.part || !points[at]!.wanted)) from.forEach((at) => back.add(points[at]!));
+    const wanted = new Set([...back].flatMap((p) => (p.wanted ? [wantedKey(p.wanted)] : [])));
+    return [...tracks.values()].filter((t) => t.gives.some(({ facts }) => facts.some(({ says, of, so }) => wanted.has(wantedKey({ says, of, so: so === "yes" })))));
+  };
+  const leftOut = (): LeftOut[] => {
+    const usable = new Set<string>();
+    for (const { method, steps: own } of tracks.values()) {
+      const ends = own.flatMap(({ step, backups }) => [step, ...backups]).flatMap((step) => (grounds.get(step.id)!.needs ?? []).flatMap(({ need, point }) => (never.has(point.at) ? [{ step, need, ...(point.wanted ? { wanted: point.wanted } : {}) }] : [])));
+      if (ends.length) failed.set(method.entry.label, { method: method.entry, ended: ends[0]! });
+      else usable.add(method.entry.label);
+    }
+    return [...failed.values()].filter(({ method }) => !usable.has(method.label));
+  };
+
   function openPoint(point: Point): void {
     point.opened = true;
     const { wanted } = point;
     if (!wanted) return;
     for (const { tool, line, calls } of bringers.get(keyOf(wanted.says, wanted.so)) ?? []) {
       const self = doer(tool.application);
-      const made = madeBy(tool, rules);
       const tags = self && matched(line, wanted.of, { [DOER]: self });
       if (!tags) continue;
-      for (const shape of calls) {
-        const isOpen = [...shape.tags].some((tag) => !tags[tag]);
-        // What the result leaves open is each thing that the call takes and that meets the needs no tool can change.
-        const fixed = tool.record.needs.flatMap(({ reading, condition, when }) => (when || tagsIn(reading).some((t) => !shape.tags.has(t)) ? [] : (shapeOf([condition])?.lines.filter((l) => l.so && !isBrought(l) && !l.of.some(isNoun)) ?? [])));
-        const fill: Shape = { lines: isOpen ? fixed : [], nouns: new Map() };
-        for (const some of ways(fill, tags, false))
-          for (const all of everyFill(some, [...shape.tags])) {
-            // A thing of another kind, or one that the call can't be given, is not looked at.
-            if (![...shape.kinds].every(([tag, kind]) => ofKind(kind).some((v) => valueKey(v) === valueKey(all[tag]!)))) continue;
-            if (![...shape.slots].every(([tag, slot]) => tag === DOER || takesThing(tool, slot, all[tag]!, hasWord))) continue;
-            if (made.some((tag) => all[tag] && truthOf(first, rules.exists, [all[tag]!]) === "yes")) continue;
-            const one = grounded(tool, shape, all);
-            if (one.ended) {
-              point.ended.push(one.ended);
-              if (!endedAt.has(tool)) endedAt.set(tool, one.ended);
-              continue;
-            }
-            helped(point, one);
+      for (const shape of calls)
+        for (const all of fillsOf(tool, shape, tags)) {
+          const one = grounded(tool, shape, all);
+          if (one.ended) {
+            point.ended.push(one.ended);
+            if (!endedAt.has(tool)) endedAt.set(tool, one.ended);
+            continue;
           }
-      }
+          helped(point, one);
+        }
     }
+    findTracks(wanted);
     // A step taken in for something else may bring this about too.
     for (const one of [...grounds.values()]) helped(point, one);
     for (const at of rules.results.get(wanted.says.key) ?? []) {
@@ -410,12 +550,14 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     });
   };
 
-  const bringing = (point: Point): Ground[] => {
+  const bringing = (point: Point, hopeful = false): Ground[] => {
     const stepTo = new Map(steps.map(({ step, link: { to } }) => [to, step]));
     const out = new Set<Ground>();
     const back = new Set([point]);
     for (const p of back)
       for (const { from } of p.by) {
+        // What a method says for itself is no step's doing.
+        if (from.some((at) => points[at]!.part || (hopeful && never.has(at)))) continue;
         const by = from.flatMap((at) => stepTo.get(at) ?? []);
         by.forEach((step) => out.add(step));
         // What a step needs to be so beside it is not what brings it about.
@@ -427,7 +569,11 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
   const lookedAt = (ways: ReadonlySet<Link>): Map<UiFunction, Wanted[]> => {
     const out = new Map<UiFunction, Wanted[]>();
     const used = new Map([...ways].flatMap((l) => (l.step ? [[l.to, l.step.tool] as const] : [])));
-    for (const l of ways) for (const at of l.from) if (used.has(at) && points[l.to] !== taken) add(out, used.get(at)!, points[l.to]!.wanted!);
+    for (const l of ways) for (const at of l.from) {
+      const { wanted, part } = points[l.to]!;
+      const to = wanted ?? part?.track.wanted;
+      if (used.has(at) && to) add(out, used.get(at)!, to);
+    }
     return new Map([...out].map(([tool, wanted]) => [tool, [...new Set(wanted)]]));
   };
   const turned = (looked: ReadonlyMap<UiFunction, unknown>): Ended[] => {
@@ -438,5 +584,5 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     return [...new Map([...later, ...endedAt])].flatMap(([tool, ended]) => (looked.has(tool) ? [] : [ended]));
   };
 
-  return { points, links, steps, ...(taken ? { taken } : {}), bringing, lookedAt, turned, pointOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
+  return { points, links, steps, taken, get tracks() { return [...tracks.values()]; }, live, enliven, tracksTo, leftOut, needsFor, bringing: (point) => bringing(point), lookedAt, turned, pointOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
 }

@@ -55,6 +55,25 @@ A person approves one exact text, by the code that the rehearsal ends with. `app
 - **It isn't the knowledge store's [hash](knowledge-store.md#hash),** which two texts that say the same share.
 - **It has 16 digits,** so that trying texts until one has the same code would take years.
 
+## What a plan was made from
+<a id="made-from"></a>
+
+A plan that [`make --out`](plan-planner.md#command) wrote was worked out from what its tools and methods said then. So its file names each of them, with its [hash](knowledge-store.md#hash), above the plan:
+
+```
+# made from tool give 3.<64 digits>
+# made from method bring.how 3.<64 digits>
+```
+
+`check` and `run` refuse the plan when one of them says something else now or is gone, and name which (`src/plan/made-from.ts`). The plan then has to be made anew.
+
+- **Only what a description says counts.** Its English, its order of lines and the tool's binding can change, and so can a root's spelling.
+- **A backup, a step not to take, and a method inside another** are named too.
+- **A plan written by hand names none,** and nothing is compared.
+- **The lines are no part of the approved text,** so the approval code is the same without them.
+- **`resume` compares nothing.** A run that has begun goes on with the text in its record.
+- **A hash of an earlier version** is [followed](knowledge-store.md#hash-version) to what it is now, so a new version refuses no plan.
+
 ## Wait times
 <a id="wait-times"></a>
 
@@ -263,9 +282,9 @@ A result that was not confirmed or was contradicted is not in the log. One that 
 ## The command
 <a id="command"></a>
 
-[`npm run plan -- make`](plan-planner.md#command) works out a plan for a goal, and `--out` writes it as a file for the two commands below.
+[`npm run plan -- make`](plan-planner.md#command) works out a plan for a goal, and `--out` writes it as a file for the two commands below, with [what it was made from](#made-from).
 
-`npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application), or with `--app files --folder DIR` on [a folder of files](#files). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error.
+`npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application), or with `--app files --folder DIR` on [a folder of files](#files). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error, and so does a plan that [a tool or a method has changed under](#made-from).
 
 `npm run plan -- run FILE --app wizard --approve CODE` runs the plan on a new game, by the code that `check` printed. For the plan above, with leave to look up who holds what:
 
