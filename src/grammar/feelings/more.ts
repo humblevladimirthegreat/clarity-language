@@ -190,6 +190,10 @@ export const grammar = {
     ],
   },
   claims: [
+    { cite: { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one." }, untestable: "That the word after an `a` feeling word is no landmark: the parser takes a `bl-` word there, as whose stake it is, and the solver has no reading of a feeling word yet." },
+    { cite: { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about." }, worksIn: "thawetham ….", soWorksIn: "thawethamam ….", fill: [{ group: "landmark" }], firstLeavesOut: ["hostedJob", "numberResumeUnbound", "tagUnbound", "blNoHost", "standInHost", "topicUnbound"] },
+    { cite: { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about." }, worksIn: "thunathum ….", soWorksIn: "thunathumam ….", fill: [{ group: "landmark" }], firstLeavesOut: ["hostedJob", "numberResumeUnbound", "tagUnbound", "blNoHost", "standInHost", "topicUnbound"] },
+    { cite: { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about." }, untestable: "That the `bl-` word names whose stake it is: the solver has no reading of a feeling word yet." },
     { cite: { anchor: "feelings.md#speaker-attitude", quote: "Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "feelingRoot", as: "stance" }] },
     { cite: { anchor: "feelings.md#speaker-attitude", quote: "Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*." }, works: "zazozon … vowurol.", fill: [{ group: "openFeeling" }] },
   ],

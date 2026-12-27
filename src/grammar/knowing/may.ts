@@ -9,6 +9,9 @@ export const grammar = {
   claims: [
     { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, worksIn: "zalazun thomam dahelan ….", soWorksIn: "zalazun dahelan ….", fill: [{ group: "verb" }] },
     { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, given: "zalazun thomam dahelan ….", notFollows: "zalazun dahelan ….", answer: "unknown", yesFrom: "zalazun dahelan ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "knowing.md#may", quote: "A noun or a name, such as *five dogs* or *Alazun*, has no job in `/b/` right after MAY, so it isn't a sentence there." }, refused: "zazozon … vowurol.", by: "hostedJob", fill: [[{ group: "fixedStance", only: [{ said: "MAY", overlayKind: ["may"] }] }, { group: "noun", as: "hosted" }]] },
+    { cite: { anchor: "knowing.md#may", quote: "A noun or a name, such as *five dogs* or *Alazun*, has no job in `/b/` right after MAY, so it isn't a sentence there." }, refused: "zazozon … blugorum grugel vowurol.", by: "hostedJob", fill: [{ group: "fixedStance", only: [{ said: "MAY", overlayKind: ["may"] }] }] },
+    { cite: { anchor: "knowing.md#follow-up-endings-may", quote: "MAY goes on a yes/no question too, a sentence that starts with `yel`." }, works: "yel zazozon ….", fill: [[{ group: "fixedStance", only: [{ said: "MAY", overlayKind: ["may"] }] }, { group: "verb" }]] },
   ],
   constructions: [
     // ---- MAY (knowing.md#may, #follow-up-endings-may) ----
