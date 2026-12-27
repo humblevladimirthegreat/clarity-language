@@ -9915,7 +9915,7 @@
     "tracked": true
   },
   "src/interpret/translate-marks.test.ts": {
-    "hash": "9470070ef302",
+    "hash": "3a95d347927a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

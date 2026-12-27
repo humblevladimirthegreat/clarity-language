@@ -761,7 +761,7 @@ export class Translator {
       const u = reading.unread[0]!;
       return { construction: u.construction, key: u.key, reason: u.reason };
     }
-    const held = heldBack(reading);
+    const held = heldBack(reading, own);
     if (held) return held;
     if (reading.claim.clauses) return { construction: "clauseJoin", reason: "noRow" };
     if (reading.stanceLists?.length && !mayDenied(reading) && !becauseDenied(reading) && !hingeDenied(reading)) return { construction: reading.stanceLists[0]!.construction, key: reading.stanceLists[0]!.key, reason: "noRow" };
@@ -846,7 +846,7 @@ export class Translator {
 
   /** The reading by the row that reads it: a noun hinge, a sake, a clause list, a reading of talk alone, or a claim. */
   rowed(reading: Reading): void {
-    const held = heldBack(reading);
+    const held = heldBack(reading, true);
     if (held) return this.leave(reading, held);
     const g = nounHinge(reading);
     if (g) return sayNounHinge(this, reading, g);

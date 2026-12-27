@@ -9,13 +9,15 @@
  * hedges the whole, as before *because*: one gate takes the event, the obstacle and the marker, and each is claimed as
  * `may(..)`. MAY after the hinge stays left, as does MAY with *even if* or, earlier in the clause, beside a holder. A `bl-` name as the obstacle (`thezem blalazun`, *despite Alazun*) is
  * the named one: the event and the marker are claimed, and nothing says the name is there, which no row claims of a name.
+ * A word that takes something back right before `thezem` (`waburom thezem`) holds back the marker alone, as it does the
+ * link of *because* (`holdLink`, translate-conditions.ts).
  * *Even if* (`thezem thohem`, because-and-iff.md#unless-and-even-if) claims the event and the marker, not the condition.
  * A say word before either is data over the whole (`sayDataOver`, translate-steps.ts), never these rules.
  */
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
-import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
-import { condition, heldOff, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
+import { claimTerms, heldBack, isOrList, linkHedge, termFrames } from "./translate-helpers.js";
+import { condition, heldOff, holdLink, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -62,12 +64,12 @@ export function expectationMay(frames: Frames): boolean {
 /** Row 59's rules into `ctx.out`; true, or why the reading is left out. */
 export function although(tr: Translator, reading: Reading, frames: Frames, heads: { text: string; claim: Claim; sign: 1 | -1; body?: Literal[] }[], body: Literal[], ctx: Ctx): true | Why {
   const frame = frames.although!;
-  const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
+  const bad = heldBack(reading) ?? { construction: frame.construction, key: frame.key, reason: "noRow" };
   // A carried holder, a say word in the view, a choice, a gate or a denial has no row yet.
   const wrap = ctx.wrap;
   // *Even if*: the outcome and the marker, the condition not claimed; under a holder it has no row yet.
   const even = evenIf(reading, frames);
-  if (frame.values["gloss"] !== "although" || !althoughAlone(reading, frames) || (even && (frames.holder || wrap)) || (wrap && (!frames.holder || wrap.kind !== "view" || wrap.say || wrap.may))) return bad;
+  if (frame.values["gloss"] !== "although" || !althoughAlone(reading, frames) || (even && (frames.holder || wrap)) || (linkHedge(frame) && (even || frames.may)) || (wrap && (!frames.holder || wrap.kind !== "view" || wrap.say || wrap.may))) return bad;
   if (heads.length !== 1 || heads[0]!.sign < 0 || heads[0]!.body?.length || body.length || ctx.deny || ctx.choice || ctx.gate || reading.stanceLists?.length) return bad;
   const noun = nounCondition(tr, frame);
   const named = noun ? undefined : namedObstacle(frame);
@@ -102,6 +104,6 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
     tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
     ctx.gate = `maybe(${ctx.id})`;
   }
-  tr.rule(ctx, w(marker), []);
+  tr.rule(holdLink(tr, frame, [marker], [], ctx), w(marker), []);
   return true;
 }

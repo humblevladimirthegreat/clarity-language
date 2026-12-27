@@ -596,6 +596,9 @@ const READING_DATA = ["via", "source", "at", "mark"];
 /** T of a term `may(T)`. */
 const mayOf = (term: string): string | undefined => (term.startsWith("may(") ? splitAtom(term).args[0] : undefined);
 
+/** T of a term `hedged(Name, T)`, the link a word such as `waburom` holds back (`holdLink`, translate-conditions.ts). */
+const hedgedLink = (term: string): string | undefined => (term.startsWith("hedged(") ? splitAtom(term).args[1] : undefined);
+
 /** What a rule of the goal is asked beside: the goal, the question's wrap, and the log's program lines. */
 type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link brought}). */ brought: ReadonlySet<string>; wrap: Wrap | undefined; lines: ReadonlySet<string>; /** The lines with a noun that covers a set, as they say it of its kind. */ kinds: ReadonlySet<string> };
 
@@ -607,8 +610,8 @@ function brought(goal: Goal): Set<string> {
   const out = new Set<string>();
   // A restrictor's marker (`always(..)`, row 15) is no atom, and brings the clashes that read it.
   // What a MAY of the goal leaves open is asked as its `may(T)`: the choice of T, or T behind the gate `maybe(Qid)`, asks
-  // nothing more.
-  const possible = new Set(goal.atoms.flatMap((a) => mayOf(a) ?? []));
+  // nothing more. So is a link a hedge holds back, asked as its `hedged(Name, T)`.
+  const possible = new Set(goal.atoms.flatMap((a) => mayOf(a) ?? hedgedLink(a) ?? []));
   const open = goal.rules.filter((r) => {
     const t = /^(?:\{ holds\((.*)\) \}|holds\((.*)\)) :- (.*)$/.exec(r);
     return !!t && possible.has(t[1] ?? t[2]!) && (t[1] !== undefined || t[3]!.startsWith("maybe("));

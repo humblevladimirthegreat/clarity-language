@@ -106,6 +106,39 @@ describe("a word that takes something back of the one it grades", () => {
     assert.deepEqual(left("zazozon vowurol wruwul hual."), []);
   });
 
+  it("a hedge right before *because* or *although* leaves the link open, and both facts stand (longer-chains.md#complex-chaining)", async () => {
+    await check("zahelan vudurul waburom thahum blerulal.", { "zahelan vudurul.": "yes", "zahelan vudurul thahum blerulal.": "unknown", "zahelan vudurul waburom thahum blerulal.": "yes" });
+    const said = (hinge: string) => `zahelan vudurul ${hinge} blarl zalazun vezuyol.`;
+    for (const hinge of ["thahum", "thezem"]) await check(said(`waburom ${hinge}`), { "zahelan vudurul.": "yes", "zalazun vezuyol.": "yes", [said(hinge)]: "unknown", [said(`waburom ${hinge}`)]: "yes", [said(`thomam ${hinge}`)]: "unknown", [said(`wruwul ${hinge}`)]: "unknown" });
+    // The link said in full is no answer to *sort of because*, as a full fit is none to *sort of a dog*.
+    await check(said("thahum"), { [said("waburom thahum")]: "unknown" });
+    await check(said("wruwul thahum"), { "zahelan vudurul.": "yes", [said("thahum")]: "unknown" });
+    // The fault the ending adds is held back with the link.
+    await check(said("waburom thahul"), { [said("thahul")]: "unknown", [said("waburom thahul")]: "yes", [said("waburom thahum")]: "yes" });
+    await check(said("waburom thahum"), { [said("waburom thahul")]: "unknown" });
+    assert.deepEqual([left(said("waburom thahum")), left(said("waburom thezem")), left(said("wruwul thahum"))], [[], [], []]);
+  });
+
+  it("a hedged link holds in a holder's view and for each member of a set", async () => {
+    await check("zahelan thevumalazun vudurul waburom thahum blerulal.", { "zahelan thevumalazun vudurul.": "yes", "zahelan thevumalazun vudurul thahum blerulal.": "unknown", "zahelan thevumalazun vudurul waburom thahum blerulal.": "yes", "zahelan vudurul.": "unknown" });
+    await check("zual godozel vehohel waburom thahum blerulal. zazozon godozel.", { "zazozon vehohel.": "yes", "zazozon vehohel thahum blerulal.": "unknown", "zazozon vehohel waburom thahum blerulal.": "yes" });
+  });
+
+  it("a hedged link beside a frame no row reads with it leaves the sentence out, and the reason names the word", () => {
+    const hedged = 'hedged by "waburom" overlay:clause_hinge:stance';
+    for (const said of [
+      "thomam zahelan vudurul waburom thahum blerulal.",
+      "zahelan vudurul thomam waburom thahum blerulal.",
+      "zahelan vudurul thebem waburom thahum blerulal.",
+      "zahelan huam vudurul waburom thahum blerulal.",
+      "zahelan vudurul waburom thahum thul blarl zalazun vezuyol.",
+      "zahelan vudurul hwovol waburom thahum blerulal.",
+      "zahelan vudurul waburom thezem thohem blerulal.",
+      "zahelan vudurul waburom thohem blerulal.",
+      "zahelan vudurul waburom wruwul thahum blerulal.",
+    ]) assert.deepEqual(left(said), [hedged], said);
+  });
+
   it("an error bound makes a count a range (stacked-markers.md#stacked-markers)", async () => {
     await check("zazozon dogozelx wruabal grazal vayebel.", { "zazozon dogozelx grazal vayebel.": "unknown", "zazozon dogozelx wruabal grazal vayebel.": "yes" });
     const count = (said: string) => /^count\(.*,(rng\(.*\))\) :-/m.exec(translate(read(said), { lexicon: tables }).program)?.[1];

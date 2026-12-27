@@ -79,6 +79,7 @@ export const FACTS = {
   atValue: { of: ["claim"], says: "the kind of the claim has the number of the word in its own structure" },
   barely: { of: ["claim"], says: "it clears the mark by a hair" },
   almost: { of: ["claim"], says: "it falls short of the mark by a hair" },
+  partly: { of: ["claim"], says: "it is so in part, whether or not it is so in full" },
   thisOnce: { of: ["claim"], says: "the claim is of this one stretch of doing" },
 } as const satisfies Record<string, { of: readonly FactPart[]; act?: true; says: string }>;
 

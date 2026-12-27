@@ -9,7 +9,7 @@ import { climateOf } from "./translate-climate.js";
 import { pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { frontNouns, contraryToSay } from "./translate-cover.js";
 import { readingFrames } from "./translate-frames.js";
-import { str, ownChannel, bareFrames, mayDenied, claimTerms, existenceClaim, valueTerm } from "./translate-helpers.js";
+import { accountReading, str, ownChannel, bareFrames, mayDenied, claimTerms, existenceClaim, valueTerm } from "./translate-helpers.js";
 import { only, noteFrames, zoneParts } from "./translate-holder.js";
 import { talkRules, duringOf, duringRules } from "./translate-links.js";
 import { exceptAnchor, markRows } from "./translate-marks.js";
@@ -30,11 +30,9 @@ import { wordStem, wordValue } from "./value.js";
 /** A reading of talk alone (a topic word, a bare polar word, a call): its talk rules and notes, and no claim. */
 export function talkReading(tr: Translator, reading: Reading, acts: Frame[], talk: Talk): void {
   const parts = readingParts(reading);
-  const unused = parts.filter((p) => !tr.used.has(p.of));
-  if (unused.length) return tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
+  if (!accountReading(tr, reading, parts)) return;
   const out: string[] = [];
   talkRules(tr, reading, talk, out);
-  tr.accounting.set(reading.id, { parts, used: tr.used });
   acts.forEach((frame) => tr.notes.push({ reading: reading.id, frame }));
   talk.used.forEach((l) => tr.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
   tr.readings.push(reading.id);
@@ -226,12 +224,7 @@ function closeReading(tr: Translator, r: Checked, bare: boolean): void {
   const replaced = r.hooked.length ? readingParts({ ...reading, claim: r.said }).filter(({ of }) => tr.wrote.has(of) && !parts.some((p) => p.of === of)) : [];
   replaced.forEach((p) => tr.used.add(p.of));
   parts.push(...replaced);
-  const unused = parts.filter((p) => !tr.used.has(p.of));
-  if (unused.length) {
-    const first = unused[0]!;
-    return tr.leave(reading, { construction: first.key, key: first.key, reason: "unused", unused: unused.map((p) => p.text) });
-  }
-  tr.accounting.set(reading.id, { parts, used: tr.used });
+  if (!accountReading(tr, reading, parts)) return;
   if (wrapped && !(wrapped.kind === "phase" && impliedStage(tr, reading, wrapped.name))) tr.wraps.set(reading.id, wrapped);
   if (wrapped?.kind === "ability") noteAbility(tr, reading.claim, wrapped, ctx);
   const may = frames.may ?? frames.mayHost;

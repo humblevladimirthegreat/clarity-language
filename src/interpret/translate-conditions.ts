@@ -4,7 +4,7 @@ import type { Claim, Frame, Reading, Term } from "./types.js";
 import { claimHolds, walkOwnText } from "./list-walk.js";
 import { listKey, wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
 import { readingFrames } from "./translate-frames.js";
-import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
+import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, heldBack, hingeDenied, isOrList, linkHedge, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
 import { noteKind, rootName, thingKind } from "./translate-numeric.js";
 import { conditionRule, pairFrame, sayOutcomeRules } from "./translate-pairs.js";
@@ -89,6 +89,8 @@ function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: O
   if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || frames.restrictor.hosted || denied)) return undefined;
   if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return undefined;
   if (mayOver && (denied || frames.hinge || body.length)) return undefined;
+  // A hedge on the link is read by itself: a second gate, a denial or a list beside it has no row.
+  if (linkHedge(frame) && (denied || mayOver || frames.hinge || frames.restrictor || orCond || orOut)) return undefined;
   return { gloss, denied, noun, named, orCond, orOut, cond, condFrames, always, often };
 }
 
@@ -210,6 +212,21 @@ function becausePossible(tr: Translator, parts: BecauseParts, condText: string, 
 }
 
 /**
+ * A word that takes something back right before *because* or *although* (`linkHedge`: `waburom thahum`, *sort of
+ * because*) holds back only the link, as MAY there does (longer-chains.md#complex-chaining): `links`, the link and what its
+ * ending adds, are claimed as `hedged(Name, L)`, and the context returned, which the caller writes them in, puts them behind
+ * the gate `maybe(Id)`. With no such word it is `ctx` itself.
+ */
+export function holdLink(tr: Translator, frame: Frame, links: readonly string[], body: Literal[], ctx: Ctx): Ctx {
+  const held = linkHedge(frame);
+  if (!held) return ctx;
+  for (const l of links) tr.rule(ctx, tr.w(ctx, `hedged(${held.name},${l})`), body);
+  tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
+  tr.write(held.hedge);
+  return { ...ctx, gate: `maybe(${ctx.id})` };
+}
+
+/**
  * R2-1 rows 5 to 8, R2-10 (because-and-iff.md#choosing-a-hinge, fault.md#fault, verb-and-stance-joins.md#stance-joins):
  * *because* claims its outcome, its condition, and the link `cause(C, O)`; `-l` adds `fault(C, O)` and `-r`
  * `share(C, O)`. *Not because* (`thul` on the hinge) claims the outcome and denies the link, leaving the condition
@@ -226,7 +243,7 @@ function becausePossible(tr: Translator, parts: BecauseParts, condText: string, 
  */
 export function because(tr: Translator, reading: Reading, frames: Frames, claim: Claim, heads: Outcome[], body: Literal[], ctx: Ctx, mayOver?: MayOver): true | Why {
   const frame = frames.because!;
-  const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
+  const bad = heldBack(reading) ?? { construction: frame.construction, key: frame.key, reason: "noRow" };
   const parts = becauseParts(tr, reading, frames, heads, body, ctx, mayOver);
   if (!parts) return bad;
   const { gloss, denied, noun, named, cond } = parts;
@@ -274,10 +291,11 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
     tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
     ctx.gate = `maybe(${ctx.id})`;
   }
-  tr.rule(ctx, w(denied ? `neg(${link})` : link), body);
-  if (!denied) atoms.push(link);
   const m = causeMarker(gloss, condText, out);
-  if (m) tr.rule(ctx, w(m), body);
+  const linked = holdLink(tr, frame, m ? [link, m] : [link], body, ctx);
+  tr.rule(linked, w(denied ? `neg(${link})` : link), body);
+  if (!denied) atoms.push(link);
+  if (m) tr.rule(linked, w(m), body);
   // R4b-7 (D12): under `hual` each atom also takes the marker `always(..)`.
   if (parts.always) for (const a of atoms) tr.rule(ctx, a, body, "always");
   return frames.hinge ? hinge(tr, reading, frames.hinge, heads, body, ctx, undefined, true) : true;
