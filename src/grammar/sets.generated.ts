@@ -476,6 +476,7 @@ export type ParserClearingLinkersJob = "byTheWay" | "next";
 /** The members of the `parser.CLOSED_ENTRIES` set. */
 export type ParserClosedEntriesMember =
   | "ballot"
+  | "camcorder"
   | "check"
   | "clock"
   | "compass"
@@ -520,6 +521,7 @@ export type ParserClosedEntriesMember =
   | "walk"
   | "wave"
   | "west"
+  | "write"
   | "zebra";
 
 /** The members of the `parser.DEGREE_WORDS` set. */
@@ -1669,11 +1671,11 @@ export const GRAMMAR_SETS = {
   },
   "parser.CLOSED_ENTRIES": {
     members: [
-      "ballot", "check", "clock", "compass", "construction", "crossedFingers", "east", "egg", "film", "fries", "gemini",
-      "glasses", "goal", "green", "handshake", "headphones", "hibiscus", "knot", "lightbulb", "lion", "lockAndKey",
-      "lungs", "map", "memo", "microphone", "neutral", "noEntry", "north", "northeast", "northwest", "person",
-      "present", "record", "scroll", "seedling", "south", "southeast", "southwest", "star", "strawberry", "swan",
-      "tool", "walk", "wave", "west", "zebra",
+      "ballot", "camcorder", "check", "clock", "compass", "construction", "crossedFingers", "east", "egg", "film",
+      "fries", "gemini", "glasses", "goal", "green", "handshake", "headphones", "hibiscus", "knot", "lightbulb", "lion",
+      "lockAndKey", "lungs", "map", "memo", "microphone", "neutral", "noEntry", "north", "northeast", "northwest",
+      "person", "present", "record", "scroll", "seedling", "south", "southeast", "southwest", "star", "strawberry",
+      "swan", "tool", "walk", "wave", "west", "write", "zebra",
     ],
   },
   "parser.DEGREE_WORDS": {
