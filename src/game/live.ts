@@ -109,13 +109,13 @@ export function canBe(ctx: Live, verb: Thing, doer: EntityId | undefined, thing:
 export const placeDetails = (claim: Claim): Detail[] => claim.details.filter((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);
 
 function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId): boolean {
-  if (absent(world, id)) return false;
+  if (absent(world, id) || id === landmark) return false;
   const where = whereIs(world, id);
   const inside = placeHook("in");
   // *In the room* also holds of what sits at a table in that room, and of a door that leads out of it.
-  if (isRoom(entity(world, landmark))) return where.landmark === landmark || (hook === inside && roomsOf(world, id).includes(landmark));
-  // What is at a table is not in it, nor is what is in a box at it.
-  return where.landmark === landmark && (where.hook === hook || (hook !== inside && hook !== placeHook("at")));
+  if (hook === inside && isRoom(entity(world, landmark))) return roomsOf(world, id).includes(landmark);
+  // A thing is at one place alone, the nearest: what it is in, at or held by, as the answer to *where is it?* says (application.ts).
+  return where.landmark === landmark && (where.hook === hook || hook !== inside);
 }
 
 /** Who and what a word of a verb's description may stand for: what fills its tag, or each thing of its noun; `nouns` says which one a noun means. */

@@ -55,7 +55,7 @@ describe("the wizard pack", () => {
     assert.ok("text" in spelled);
     const query = spelled.text;
     const found = (log: typeof pack.log) => search(query, [{ id: pack.declaration.name, log }], { tables }).headings.map((g) => [g.heading.title, g.matches.map((m) => pack.entries[m.turn]!.id)]);
-    assert.deepEqual(found(pack.log), [["Asserted", ["magnifier.at", "bell.at", "drink.at"]], ["Not settled", ["sight.rule-room"]]]);
+    assert.deepEqual(found(pack.log), [["Asserted", ["magnifier.at", "bell.at", "drink.at"]], ["Not settled", ["lying.rule-at-room", "sight.rule-room"]]]);
     const narrow = narrowLog(pack, rootIndex(pack, tables), query, { tables, widen: true });
     assert.ok(narrow.entries.length < 10, `the index leaves ${narrow.entries.length} entries to match`);
     assert.deepEqual(found(narrow), found(pack.log));

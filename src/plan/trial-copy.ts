@@ -43,8 +43,11 @@ type Feed = { rule: number; clause?: Clause };
  */
 export type Rules = { list: readonly Rule[]; causes: ReadonlyMap<string, readonly Feed[]>; results: ReadonlyMap<string, readonly number[]>; exists: Saying; beyond: readonly ActionEntry[] };
 
-/** Something the news makes so, or a rule does, that `rule` denies, or that the news also denies: what the descriptions say does not fit together there. */
-export type Clash = { fact: Fact; rule?: ActionEntry };
+/**
+ * Something the news makes so, or a rule does, that `rule` denies, or that the news also denies: what the descriptions say
+ * does not fit together there. `news`: each item of news that it comes from, on either side.
+ */
+export type Clash = { fact: Fact; rule?: ActionEntry; news: readonly Fact[] };
 
 export type Revised = { copy: TrialCopy; clashes: readonly Clash[] };
 
@@ -52,8 +55,11 @@ const MADE_BY = "overlay:cause:stance";
 const NEW_NOUN = "slot:newMember";
 const LIST_DENIAL = "joinSeries:not";
 
+/** Whether a frame only says that a noun is new, or holds a denial that the claim says too. */
+export const addsNothing = ({ key }: Frame): boolean => key === NEW_NOUN || key === LIST_DENIAL;
+
 /** The frames that are part of what a line of a description says, and not of how the line is built. */
-export const saidFrames = ({ frames }: Reading): Frame[] => frames.filter((f) => f.key !== MADE_BY && f.key !== NEW_NOUN && f.key !== LIST_DENIAL && !HINGE_KEYS.has(f.key));
+export const saidFrames = ({ frames }: Reading): Frame[] => frames.filter((f) => f.key !== MADE_BY && !addsNothing(f) && !HINGE_KEYS.has(f.key));
 
 /** The tag of a term of a description, its own or the one that names it (*the money O*). */
 export const tagIn = (term: Term, reading: Reading): ActionTag | undefined => tagAt(term) ?? (tagOf(term, reading) as ActionTag | undefined);
@@ -73,7 +79,7 @@ export function clausesOf(reading: Reading): Clause[] | undefined {
   return out?.every((c) => c !== undefined) ? out : undefined;
 }
 
-export function rulesOf(records: readonly ActionRecord[], tables: ClassifyTables): Rules {
+export function rulesOf(records: readonly Pick<ActionRecord, "rules">[], tables: ClassifyTables): Rules {
   const list: Rule[] = [];
   const beyond: ActionEntry[] = [];
   for (const { entry, result, when } of records.flatMap((r) => r.rules)) {
@@ -274,21 +280,40 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
     ...[...named(now, clause, tags)].map(({ things: of }) => idOf(clause.says, of)),
     ...clause.of.flatMap((slot) => ("kind" in slot ? [slot.kind] : [])),
   ];
-  /** The rule that makes something so of these things, as they are now. */
-  const makerOf = ({ says, of }: Fact, so: Truth): Rule | undefined => {
-    for (const rule of rules.results.get(says.key) ?? []) {
-      const { result, when } = rules.list[rule]!;
-      const tags = asSaid(result) === so ? match(result, of, {}) : undefined;
-      if (tags && !waysIn(now, when, tags).next().done) return rules.list[rule];
+  const groundsFor = ({ when }: Rule, tags: Tagged<Value>): string[] => when.flatMap((c) => groundsOf(c, tags));
+  /** The news that facts come from, by their ids. */
+  const newsBehind = (ids: readonly string[], seen = new Set<string>()): Fact[] =>
+    ids.flatMap((id) => {
+      const one = seen.has(id) ? undefined : settled.get(id);
+      seen.add(id);
+      return !one ? [] : one.from.length ? newsBehind(one.from, seen) : [one.fact];
+    });
+  /** Each rule that makes something so of these things, as they are now, and what fills it. */
+  const makersOf = function* ({ says, of }: Fact, so: Truth, as: Facts = now): Generator<{ rule: Rule; tags: Tagged<Value> }> {
+    for (const at of rules.results.get(says.key) ?? []) {
+      const rule = rules.list[at]!;
+      const tags = asSaid(rule.result) === so ? match(rule.result, of, {}) : undefined;
+      const way = tags && waysIn(as, rule.when, tags).next().value;
+      if (way) yield { rule, tags: way.tags };
     }
-    return undefined;
+  };
+  /** Whether a rule makes something so from causes that would stand without it: *in the hall* and *at the hall* each make the other so, and neither says that both still are. */
+  const isMade = (fact: Fact, so: Truth): boolean => {
+    const { says, of } = fact;
+    const without: Facts = { ...now, facts: new Map([...facts, [says.key, new Map(facts.get(says.key)).set(keyOf(of), { says, of, so: opposite(so) })]]) };
+    for (const { rule, tags } of makersOf(fact, so)) {
+      const causes = rule.when.filter((c) => c.of.every((slot) => "tag" in slot)).map((c) => factOf(c, tags));
+      if (causes.every((c) => settled.has(idOf(c.says, c.of)) || makersOf(c, opposite(c.so), without).next().done)) return true;
+    }
+    return false;
   };
   const weaken = (fact: Fact): void => {
     const so = truthOf(now, fact.says, fact.of);
-    if (so !== fact.so && so !== "unknown" && !settled.has(idOf(fact.says, fact.of)) && !makerOf(fact, so)) write({ ...fact, so: "unknown" });
+    if (so !== fact.so && so !== "unknown" && !settled.has(idOf(fact.says, fact.of)) && !isMade(fact, so)) write({ ...fact, so: "unknown" });
   };
 
-  const fire = ({ entry, result, when }: Rule, tags: Tagged<Value>): void => {
+  const fire = (rule: Rule, tags: Tagged<Value>): void => {
+    const { entry, result, when } = rule;
     const said = asSaid(result);
     /** The ways to begin that lead to a fact the copy has otherwise. */
     const against = (): Tagged<Value>[] => [...(facts.get(result.says.key)?.values() ?? [])].flatMap((f) => (f.so === said ? [] : (match(result, f.of, tags) ?? [])));
@@ -300,8 +325,9 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
         for (const fact of made(way.tags)) {
           const id = idOf(fact.says, fact.of);
           if (settled.has(id) || !when.every((c) => holdsIn(now, c, way.tags) === "yes")) continue;
-          if ((turns.get(id) ?? 0) > TURNS) clashes.push({ fact, rule: entry });
-          else settle(fact, when.flatMap((c) => groundsOf(c, way.tags)));
+          const grounds = groundsFor(rule, way.tags);
+          if ((turns.get(id) ?? 0) > TURNS) clashes.push({ fact, rule: entry, news: newsBehind([id, ...grounds]) });
+          else settle(fact, grounds);
         }
     if (now.closed && !untold) return;
     for (const start of unsaid(now) === opposite(said) ? [tags] : against())
@@ -309,7 +335,7 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
   };
 
   const told = new Map(news.filter((f) => f.so !== "unknown").map((f) => [idOf(f.says, f.of), f]));
-  for (const f of news) if (f.so !== "unknown" && told.get(idOf(f.says, f.of))!.so !== f.so) clashes.push({ fact: f });
+  for (const f of news) if (f.so !== "unknown" && told.get(idOf(f.says, f.of))!.so !== f.so) clashes.push({ fact: f, news: [f, told.get(idOf(f.says, f.of))!] });
   const added = new Map(news.flatMap((f) => f.of.map((v) => [valueKey(v), v] as const)).filter(([key]) => !things.has(key)));
   for (const [key, thing] of added) {
     things.set(key, thing);
@@ -333,9 +359,9 @@ export function revise(copy: TrialCopy, news: readonly Fact[], rules: Rules): Re
     fire(rules.list[rule]!, next[1]);
   }
 
-  for (const { fact } of settled.values()) {
-    const rule = makerOf(fact, opposite(fact.so));
-    if (rule) clashes.push({ fact, rule: rule.entry });
+  for (const [id, { fact }] of settled) {
+    const maker = makersOf(fact, opposite(fact.so)).next().value;
+    if (maker) clashes.push({ fact, rule: maker.rule.entry, news: newsBehind([id, ...groundsFor(maker.rule, maker.tags)]) });
   }
   return { copy: { closed: copy.closed, things, facts }, clashes };
 }

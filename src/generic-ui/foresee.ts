@@ -59,6 +59,12 @@ export type Foreseen =
 /** The gate's finding on a call before who asks for it counts: a ban, or the result that settles it. */
 export type Judged = { ban?: PermissionResult; settling: PermissionResult; unreadRules: UnreadRule[] };
 
+/**
+ * Call a query that nobody asked for: only on *allow*, and with no question to the person. `claims` is the call as the gate
+ * is asked about it, one for each noun its inputs are known by, and every one has to be allowed.
+ */
+export type Lookup = (fn: UiFunction, claims: readonly Claim[], slots: Slots, session: Session<Entity>) => Promise<{ made: CallMade; values: Value[] } | { why: string }>;
+
 /** What the host lends. */
 export type HostParts = {
   functions: readonly UiFunction[];
@@ -77,8 +83,7 @@ export type HostParts = {
   resolve: (d: Described, slot: Slot, action: Action<Entity>, act: UiFunction) => Promise<Value | Refusal | Asking<Entity>>;
   argsOf: (fn: UiFunction, slots: Slots) => { args: CallMade["args"] } | { why: string };
   judge: (fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>) => Promise<Judged>;
-  /** Call a query that nobody asked for: only on *allow*, and with no question to the person. */
-  look: (fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>) => Promise<{ values: Value[] } | { why: string }>;
+  look: Lookup;
   twoHave: (fns: readonly UiFunction[]) => string;
 };
 
@@ -156,7 +161,7 @@ export function foreseer(host: HostParts): {
     const result = give.entry.english ?? give.entry.text;
     let why = "no query looks it up";
     for (const { fit, asked, inputs, value, negated } of checksOf(give, claim, slots)) {
-      const looked = await host.look(fit.fn, queryCall(fit, asked), inputs, session);
+      const looked = await host.look(fit.fn, [queryCall(fit, asked)], inputs, session);
       const listed = "values" in looked && looked.values.includes(value);
       if ("why" in looked || (!listed && termAt(asked, "place"))) {
         why = "why" in looked ? looked.why : `${fit.fn.name} of ${fit.fn.application} does not name it`;

@@ -23,7 +23,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import { PURE, type Adapter, type CallResult, type Look, type WrittenAs } from "./adapter.js";
 import { describedBy, isValue, type Described, type Description, type Entity, type Open } from "./described.js";
-import { foreseer, type CallTaken, type Foreseen, type HostParts, type Judged, type ResultFound, type StepAhead } from "./foresee.js";
+import { foreseer, type CallTaken, type Foreseen, type HostParts, type Judged, type Lookup, type ResultFound, type StepAhead } from "./foresee.js";
 import { heldSet } from "./held.js";
 import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
 import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
@@ -76,6 +76,8 @@ export type UiHost = Host<Entity> & {
   foresee: (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen>;
   /** What of a step no application takes, `later` holding the sites whose thing the run found itself. The loop asks `accepts` this of a whole turn; a step of a plan is asked when it comes. */
   stepBeyond: (step: Pick<StepAhead, "reading" | "sentence" | "later">, session: Session<Entity>) => string[];
+  /** What a query answers that nobody asked for, such as one that a planner needs the facts of. */
+  look: Lookup;
   /** What each result that a call's tool claims comes to now, by the `data` of the call's effect. */
   resultsOf: (made: CallMade, session: Session<Entity>) => Promise<ResultFound[]>;
   /** Whether making a call a second time does no more than making it once: its tool is `pure`, or its binding says so with `repeat`. */
@@ -352,10 +354,10 @@ export function createUiHost(options: UiHostOptions): UiHost {
     const slots = fits.flatMap((f) => [...f.inputs].flatMap(([slot, site]) => (site === siteOf(ctx) ? [{ fn: f.fn, slot }] : [])));
     const byAct = (v: Value): boolean => acts.some((fn) => takes(fn, slotAt(siteOf(ctx)), v));
     const byQuery = (v: Value): boolean => slots.some(({ fn, slot }) => takes(fn, slot, v));
-    // *You*, and *I* when the host knows no person, may be what the host acts as, where no function takes the name.
+    // *You*, and *I* when the host knows no person, may be what the host acts as, where no function takes the name. In what a log says, no function is at hand.
     if ((sought.kind === "host" || (sought.kind === "person" && person === undefined)) && !found.some((v) => byAct(v) || byQuery(v))) {
       const listed = (v: Value): boolean => fits.some(({ fn, site }) => site === siteOf(ctx) && fn.binding.returns === "handle" && v.type === "handle" && v.application === fn.application);
-      const acting = selves().filter((v) => byAct(v) || byQuery(v) || listed(v));
+      const acting = selves().filter((v) => ctx.side === "target" || byAct(v) || byQuery(v) || listed(v));
       if (acting.length) found = acting;
     }
     if (acts.length) found = telling(found, byAct);
@@ -890,6 +892,15 @@ export function createUiHost(options: UiHostOptions): UiHost {
   // ── The host ──
 
   const stepBeyond: HostParts["stepBeyond"] = (clause, sentence, session, later) => [...callBeyond(sentence), ...clauseBeyond(clause, sentence, session, later), ...leftOut(clause, session), ...setsBeyond(clause, session)];
+  const look: Lookup = async (fn, [claim, ...others], slots, session) => {
+    invariant(claim, "a lookup is asked about by at least one claim");
+    for (const other of others) {
+      const gated = await gate(fn, other, slots, session, "host");
+      if ("ok" in gated) return { why: "ask" in gated ? gated.ask.about : gated.reason };
+    }
+    const done = await callTool(fn, claim, slots, session, "host");
+    return "values" in done ? done : { why: "ask" in done ? done.ask.about : done.reason };
+  };
   const { foresee, resultsOf } = foreseer({
     functions,
     tables,
@@ -905,10 +916,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
     resolve,
     argsOf,
     judge,
-    look: async (fn, claim, slots, session) => {
-      const done = await callTool(fn, claim, slots, session, "host");
-      return "values" in done ? done : { why: "ask" in done ? done.ask.about : done.reason };
-    },
+    look,
     twoHave: (fns) => twoHave("act", fns),
   });
 
@@ -966,6 +974,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
   return {
     ...host,
     foresee,
+    look,
     stepBeyond: ({ reading, sentence, later = new Set() }, session) => stepBeyond(reading, sentence, session, later),
     resultsOf: (made, session) => {
       const call = taken.get(made);

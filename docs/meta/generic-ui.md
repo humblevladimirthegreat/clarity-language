@@ -195,6 +195,8 @@ The only tool it calls is the query that finds [a described role](#described) or
 | doesn't give it | *contradicted*, or *seen* for such a line; for a place, *not confirmed*, since a thing on the table is in the room as well |
 | may not run unasked, fails, or isn't there | *not confirmed*, with why |
 
+`look` calls one query that nobody asked for, only on *allow*. [The planner's first copy](plan-planner.md#first-copy) learns the facts with it.
+
 `stepBeyond` says what of a step no application takes. [The loop](interpreter-hosts.md#the-host) asks this of a whole turn before it runs, and a plan's step is asked when it comes.
 
 ### The watch on a call

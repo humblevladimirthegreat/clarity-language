@@ -16,7 +16,7 @@ import { isExistenceVerb } from "../interpret/translate-helpers.js";
 import type { Claim, Detail, Frame, Reading, Term } from "../interpret/types.js";
 import { spellGloss } from "../knowledge/spell.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { nameLeaf } from "../realize/words.js";
+import { leaf, nameLeaf, type Ending } from "../realize/words.js";
 
 /** What is said, its things left out. `key` is the same for two claims that say the same of other things; `sites`: where the things sit; `claim`: one that says it, not denied. */
 export type Saying = { key: string; sites: readonly Site[]; claim: Claim; frames: readonly Frame[] };
@@ -85,6 +85,8 @@ export type Wording = {
   exists: Saying;
   /** The saying about these things, or its denial, as a claim; a place as *exists in*. */
   claim: (says: Saying, of: readonly Value[], so: boolean) => Claim;
+  /** *X is a door*, for the noun *door*; undefined for a term that names no kind ({@link kindOf}). */
+  kind: (noun: Term) => Saying | undefined;
   /** A claim about things in place of its terms: `at` gives the one for a term, or undefined to leave it. */
   about: (claim: Claim, at: (term: Term) => Value | undefined) => Claim;
 };
@@ -138,8 +140,20 @@ export function wordingOf(tables: ClassifyTables): Wording {
   };
   const denied = (claim: Claim): Claim =>
     claim.verb ? { ...claim, verb: not(absent, claim.verb) } : { ...claim, predicate: claim.predicate.map((q) => not(unlike, q)) };
+  const saying = (gloss: string): Saying => saidIn(read(gloss).claim, [])![0]!.says;
+  const kinds = new Map<string, Saying>();
   const wording: Wording = {
-    exists: saidIn(read("z-tag.A | v-exist").claim, [])![0]!.says,
+    exists: saying("z-tag.A | v-exist"),
+    kind: (noun) => {
+      const key = kindOf(noun);
+      if (key === undefined || noun.kind !== "thing") return undefined;
+      const word = leaf(ROLE.adjective, noun.root, noun.values!["ending"] as Ending, tables);
+      invariant(word, () => `the noun ${noun.root} has no adjective`);
+      const says = kinds.get(key) ?? saying(`z-tag.A | ${word}`);
+      invariant(says.key === key, () => `the adjective ${word} says something else than its noun`);
+      kinds.set(key, says);
+      return says;
+    },
     about,
     claim: (says, of, so) => {
       const things = new Map(says.sites.map((site, i) => [termAt(says.claim, site)!, of[i]!]));

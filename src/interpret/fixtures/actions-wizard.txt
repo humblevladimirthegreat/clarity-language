@@ -557,9 +557,21 @@ zwol al blwal thewom thohem blarl zwor el blwel xam zwer al blwar.
 zwol al blwal thewom thohem blarl zwor al blwel xam zwer al blwar.
 = If O is in E and E is in A, that makes O be in A.
 
-@ place.rule-not-at
-zwol vuzuvem vul el blwel thewom thohem blarl zwal dwor vohurol.
-= If A holds O, that makes O not be at E.
+@ place.rule-in-room
+zwol al blwel thewom thohem blarl zwor el blwer xam zwer gurahal.
+= If O is at E, a room, that makes O be in E.
+
+@ place.rule-at-holder
+zwol el blwal thewom thohem blarl zwar dwor vohurol.
+= If A holds O, that makes O be at A.
+
+@ place.rule-at-inside
+zwol el blwel thewom thohem blarl zwor al blwer xam zwer gurahal gul.
+= If O is in E, and E is not a room, that makes O be at E.
+
+@ place.rule-at-one
+zwol vuzuvem vul el blwal thewom thohem blarl zwor el blwel.
+= If O is at E, that makes O not be at A.
 
 @ place.rule-not-in
 zwol vuzuvem vul al blwel thewom thohem blarl zwal dwor vohurol xam zwel gurahal gul.
@@ -571,8 +583,12 @@ zwal vuzuvem vul al blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam
 = If A is in E, and E and O are rooms, and A is not a door, that makes A not be in O.
 
 @ place.rule-left-at
-zwal vuzuvem vul el blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor vuzuvem vul al blwer.
-= If A is in E, a room, and O is not in E, that makes A not be at O.
+zwal vuzuvem vul el blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor gurahal gul xam zwor vuzuvem vul al blwer.
+= If A is in E, a room, and O is not a room and is not in E, that makes A not be at O.
+
+@ place.rule-left-room
+zwol vuzuvem vul el blwel thewom thohem blarl zwor vuzuvem vul al blwer xam zwer gurahal.
+= If O is not in E, a room, that makes O not be at E.
 
 @ place.rule-left-in
 zwal vuzuvem vul al blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam zwor gurahal gul xam zwor vuzuvem vul al blwer.
@@ -582,6 +598,10 @@ zwal vuzuvem vul al blwol thewom thohem blarl zwar al blwel xam zwer gurahal xam
 @ held.rule-one
 zwel dwol vohurol vul thewom thohem blarl zwal dwor vohurol.
 = If A holds O, that makes E not hold O.
+
+@ held.rule-let-go
+zwol vuzuvem vul el blwal thewom thohem blarl zwar dwor vohurol vul xam zwar ganozal.
+= If A, an animal, does not hold O, that makes O not be at A.
 
 @ held.rule-someone
 dwol vohurol thewom thohem blarl zwal dwor vohurol.
@@ -631,6 +651,10 @@ zwol vuzuvem vul al blwel thewom thohem blarl zwer vuzuvem vul.
 @ gone.rule-beside
 zwol vuzuvem vul el blwel thewom thohem blarl zwer vuzuvem vul.
 = If E does not exist, that makes O not be at E.
+
+@ lying.rule-at-room
+zwol el blwel thewom thohem blarl zwor al blwer xam zwer gurahal xam zwor gohel gul xam dwor vohurol vul xam zwor vuzuvem vul el bledohel xam zwor vuzuvem vul al blubogal.
+= If O is in E, a room, and O is not a door, no one holds O, and O is not at a table nor in a box, that makes O be at E.
 
 # A state said by its verb and by its adjective is one state.
 @ state.rule-burning
@@ -695,12 +719,8 @@ zwal dwol vayebel vul thewom thohem blarl zwar dwel vayebel vul xam zwor al blwe
 = If A does not see E, and O is in E, and E is not a room, that makes A not see O.
 
 @ sight.rule-unseen-at
-zwal dwol vayebel vul thewom thohem blarl zwar dwel vayebel vul xam zwor el blwer.
-= If A does not see E and O is at E, that makes A not see O.
-
-@ sight.rule-unseen-held
-zwal dwol vayebel vul thewom thohem blarl zwar dwel vayebel vul xam zwer dwor vohurol.
-= If A does not see E and E holds O, that makes A not see O.
+zwal dwol vayebel vul thewom thohem blarl zwar dwel vayebel vul xam zwor el blwer xam zwer gurahal gul.
+= If A does not see E, and O is at E, and E is not a room, that makes A not see O.
 
 @ sight.rule-room
 zwal dwol vayebel thewom thohem blarl zwar ganozal xam zwar al blwel xam zwer gurahal xam zwor al blwer xam zwor gohovam gul xam dwor vohurol vul xam zwor vuzuvem vul el bledohel xam zwor vuzuvem vul al blubogal.
@@ -714,13 +734,9 @@ zwal dwar vayebel thewom thohem blarl zwar ganozal.
 zwal dwol vayebel thewom thohem blarl zwar dwor vohurol xam zwor gohovam gul.
 = If A holds O and O is not hidden, that makes A see O.
 
-@ sight.rule-held
-zwal dwol vayebel thewom thohem blarl zwar dwel vayebel xam zwer dwor vohurol xam zwor gohovam gul.
-= If A sees E, E holds O, and O is not hidden, that makes A see O.
-
 @ sight.rule-at
-zwal dwol vayebel thewom thohem blarl zwar dwel vayebel xam zwor el blwer xam zwor gohovam gul.
-= If A sees E, O is at E, and O is not hidden, that makes A see O.
+zwal dwol vayebel thewom thohem blarl zwar dwel vayebel xam zwor el blwer xam zwor vuzuvem vul al blwer xam zwor gohovam gul.
+= If A sees E, O is at E and not in E, and O is not hidden, that makes A see O.
 
 @ sight.rule-in
 zwal dwol vayebel thewom thohem blarl zwar dwel vayebel xam zwor al blwer xam zwer gowobam xam zwor gohovam gul.

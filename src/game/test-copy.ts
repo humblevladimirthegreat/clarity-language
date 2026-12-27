@@ -13,10 +13,12 @@ import type { Saying } from "../plan/sayings.js";
 import { clausesOf, emptyCopy, revise, truthOf, type Fact, type Rules, type TrialCopy } from "../plan/trial-copy.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { abilityWordOf, leaf, wordLeaf } from "../realize/words.js";
+import { handleOf } from "./application.js";
+import { buildApplicationData } from "./build.js";
 import type { GameLexicon } from "./lexicon.js";
 import { ABSTRACT_STATES, CAN_BE, clauseTruth, DOER_STATES, EXISTS, HOLDING, KNOWS, NEEDED, ROOM, SIZES, STATE_ADJECTIVES, THING_STATES, WIDE_KINDS } from "./live.js";
 import type { EntityId, World } from "./types.js";
-import { entity, isRoom, traits } from "./world.js";
+import { entity, traits } from "./world.js";
 
 /**
  * A kind of fact: how it is said of A and O, and whether it is asked of these things. `nature`: what a thing is like
@@ -60,15 +62,18 @@ export function kindsOf(lex: GameLexicon, roots: readonly string[], tables: Clas
   return [
     ...nature.map((gloss) => kind(gloss, { nature: true })),
     ...states.map((gloss) => kind(gloss)),
-    // What is not alive has nothing in sight, and one is in a room and not at it.
+    // What is not alive has nothing in sight.
     kind(`${a} ${o} ${word(ROLE.verb, "eye")}`, { asked: (world, [viewer]) => traits(world, viewer!, lex).animate }),
-    kind(`${a} [at | bl-tag.O]`, { asked: (world, [, place]) => !isRoom(entity(world, place!)) }),
+    kind(`${a} [at | bl-tag.O]`),
     kind(quality(NEEDED, true), { own: true }),
     kind(`${a} ${o} ${word(ROLE.verb, KNOWS, ENDING.abstract)}`, { own: true }),
   ];
 }
 
-export const thingOf = (id: EntityId): Value => ({ type: "handle", application: "wizard", id });
+const { application } = buildApplicationData().binding;
+
+/** An entity as the world's application names it. */
+export const thingOf = (id: EntityId): Value => ({ type: "handle", application, id: handleOf(id) });
 
 /** Every fact of a world of one of the kinds, with what the world says of it now; `named`: what a copy calls an entity that has another id there. */
 export function* factsOf(world: World, lex: GameLexicon, kinds: readonly Kind[], named: (id: EntityId) => EntityId = (id) => id): Generator<Fact & { at: string }> {

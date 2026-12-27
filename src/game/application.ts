@@ -35,7 +35,8 @@ export type WorldApplication = Application & {
   things: () => Thing[];
 };
 
-const handleOf = (id: EntityId): string => `wizard:${id}`;
+/** The handle that the application gives for an entity. */
+export const handleOf = (id: EntityId): string => `wizard:${id}`;
 
 /** The same words for a thing that is not there and for one the player does not know of. */
 const absent = (value: string | number): CallResult => ({ ok: false, reason: `There is no ${value} here.` });
