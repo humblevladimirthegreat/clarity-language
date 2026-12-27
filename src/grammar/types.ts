@@ -1433,6 +1433,12 @@ export type Fill = WordPick | readonly [WordPick, WordPick, ...WordPick[]];
 /** Words of a claim's fills that the parser takes and the solver can't answer for, with the reason. */
 export type Unanswered = WordSlot & { why: string };
 
+/**
+ * What a `refused` claim gives as `by` when no rejection id names the refusal, since one word of the text is at fault:
+ * `noWord` when the word grammar has no shape for it, `notInDictionary` when only the dictionary lacks it.
+ */
+export type WordFault = "noWord" | "notInDictionary";
+
 /** What a claim the build tries holds beside its frames: `leftOut` lists the rules whose refusals leave a word out. */
 type Tried = { fill: Fill[]; leftOut?: RejectionId[]; pending?: string };
 
@@ -1442,13 +1448,16 @@ type Tried = { fill: Fill[]; leftOut?: RejectionId[]; pending?: string };
  * by a rule `leftOut` lists, or for the first of two frames `firstLeavesOut`. `pending` keeps a claim that is false
  * until the user rules which side changes, with the reason; a pending claim that comes true fails.
  *
+ * A `refused` claim by a {@link WordFault} holds when that is the fault of the same one word of the frame with every
+ * fill (`g~+m`, `z…rl`), and every other word of the text is a word. A text refused by a rejection id breaks it.
+ *
  * With `notFollows` the claim says that a sentence does not follow from `given`: `answer` is `"unknown"` when `given`
  * leaves it open and `"no"` when `given` rules it out. `yesFrom` is a text that it does follow from, which shows that
  * the solver can read the question at all.
  */
 export type Claim = { cite: Cite } & (
   | ({ works: Frame } & Tried)
-  | ({ refused: Frame; by: RejectionId } & Tried)
+  | ({ refused: Frame; by: RejectionId | WordFault } & Tried)
   | ({ worksIn: Frame; soWorksIn: Frame; firstLeavesOut?: RejectionId[] } & Tried)
   | ({ given: Frame; follows: string; unanswered?: Unanswered[] } & Tried)
   | ({ given: string; notFollows: string; answer: "unknown" | "no"; yesFrom: string; unanswered?: Unanswered[] } & ({ given: Frame } | { notFollows: Frame }) & Tried)

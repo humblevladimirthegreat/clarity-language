@@ -10143,7 +10143,7 @@
     "tracked": true
   },
   "src/grammar/claim-reading.test.ts": {
-    "hash": "9b4b6bf80e29",
+    "hash": "e84bdae6eab3",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -10165,7 +10165,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "bd0df49044bb",
+    "hash": "bd92bdafed67",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

@@ -206,7 +206,7 @@ A row's witness proves one example. A **claim** proves the sentence around it: `
 | Kind | Holds when |
 |------|------------|
 | `works` | the parser accepts the frame with every fill |
-| `refused` | the parser refuses the frame with every fill, each time with the rejection `by` names |
+| `refused` | the parser refuses the frame with every fill, each time with the rejection `by` names, or for [a word that is none](#claims-no-word) |
 | `worksIn`, `soWorksIn` | every fill the first frame accepts, the second accepts; a fill the first refuses is left out, since the sentence says nothing of it |
 | `given`, `follows` | the solver says `follows` follows from `given` with every fill |
 | `given`, `notFollows`, `answer`, `yesFrom` | with every fill, the solver gives `answer` to `notFollows` after `given`, and *yes* to it after `yesFrom` ([what does not follow](#claims-not-follow)) |
@@ -226,6 +226,18 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 When a draft fails, first ask whether a reader of the sentence would try the words that break it. If they would, the claim is false, and [the sentence or the parser](#settling) is what changes, whatever rule refuses them.
 
 **`pending`.** A false claim whose fix is wording changes the sentence, and any row message that says the same. One whose fix would change what the parser accepts or how a form reads keeps its claim, with `pending` and the reason, until the user rules which side changes ([settling a difference](#settling)). When only some words of a group break a claim, a second claim beside the pending one guards those that hold. A pending claim that comes true fails until its mark is taken off.
+
+### A word that is none
+<a id="claims-no-word"></a>
+
+Some refusals are of one word and have no rejection id. A `refused` claim then names what is wrong with the word:
+
+| `by` | The word |
+|------|----------|
+| `"noWord"` | the word grammar has no such shape: `zlazozon`, `zwuz` |
+| `"notInDictionary"` | the shape is a word's, and the dictionary lacks the word: `zovemem` |
+
+The word at fault is the same one of the frame with every fill, and may hold the gap (`zl… vowurol.`). A typing error is refused the same way, so a claim fails when any other word of the text is none, when the text parses, and when a rejection id refuses it, which the claim must then name. A refusal of a sentence whose words are all words is no such case, even when it has no id. To claim that the dictionary lacks one word of a root, claim beside it that it has another (`works`), since a root it lacks is refused too.
 
 ### What does not follow
 <a id="claims-not-follow"></a>
@@ -301,6 +313,8 @@ Claim every part of a sentence that a tool can check, and give `untestable` only
 - whose a stance or a want is, or how settled it is, which no question of the solver asks
 - how a word is said or printed, or who a sentence is said to
 - advice: a default order, a memory aid, what is odd to say though it is a sentence
+
+A word the parser refuses is never left over, though no rejection id names the refusal: [claim that the word is none](#claims-no-word).
 
 Before you write that the solver cannot answer, ask it (`npm run -s reading -- probe`). Where it does not yet answer a question it should, claim what the parser answers (`works`, `worksIn`), name the gap in the reason, and log it as a [follow-up](procedures/backlog.md#follow-ups).
 
