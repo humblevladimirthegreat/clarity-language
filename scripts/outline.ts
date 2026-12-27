@@ -110,13 +110,13 @@ export const cli = defineCli({
     },
     cluster: {
       type: "boolean",
-      help: "a phase owner's cluster size: the tokens of each FILE or PATH:START-END range, their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split; then the open items of docs/backlog/follow-ups.md that name one of the files",
+      help: "a phase owner's cluster size: the tokens of each FILE or PATH:START-END range (new:PATH, a file not yet written, counts as NEW_FILE_TOKENS), their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split, and with no test file and no new file that the list is probably short; then the open items of docs/backlog/follow-ups.md that name one of the files",
     },
   },
-  args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "a Markdown or code file, or a directory (directory mode); with --cluster, PATH or PATH:START-END" }],
+  args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "a Markdown or code file, or a directory (directory mode); with --cluster, PATH, PATH:START-END or new:PATH" }],
   exits: {
     0: "the outline printed",
-    1: ["a FILE does not exist", "--through names a page off the reading path", "--cluster names something other than a file or range", "--prose names a section no stage page has"],
+    1: ["a FILE does not exist", "--through names a page off the reading path", "--cluster names something other than a file or range, or a new:PATH that exists", "--prose names a section no stage page has"],
   },
 });
 
