@@ -184,6 +184,8 @@ The host can say what one step of a command would do without doing it (`foresee`
 
 The only tool it calls is the query that finds [a described role](#described) or [a set's members](#held-sets), and only on *allow*. Where the gate would ask *may I?*, it asks nobody and the thing stays unknown.
 
+`rulingOn` gives the gate's ruling alone, on a call whose function and values the caller names. [The planner](plan-planner.md#written) asks it about a step before any plan holds that step.
+
 ### What a step brought about
 <a id="results"></a>
 

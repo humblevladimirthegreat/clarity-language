@@ -214,7 +214,7 @@ class Estimate {
 }
 
 /** A state by what it holds otherwise than the first copy. */
-function stateKey(copy: TrialCopy, first: TrialCopy): string {
+export function stateKey(copy: TrialCopy, first: TrialCopy): string {
   const out: string[] = [];
   for (const [key, of] of copy.facts) {
     const was = first.facts.get(key);

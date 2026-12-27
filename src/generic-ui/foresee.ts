@@ -92,7 +92,7 @@ const isCause = (f: Frame): boolean => f.key === "overlay:cause:stance" || (f.ke
 
 const NONE: ReadonlySet<Site> = new Set();
 
-function rulingOf({ ban, settling }: Judged): Ruling {
+export function rulingOf({ ban, settling }: Judged): Ruling {
   if (ban) return { kind: "banned", rules: ban.records.filter((d) => d.say).map((d) => d.text) };
   if (settling.verdict === "allow") return { kind: "allowed" };
   return { kind: "silent", ...(settling.reason === undefined ? {} : { unchecked: settling.reason }) };

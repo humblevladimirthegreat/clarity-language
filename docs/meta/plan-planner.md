@@ -91,6 +91,26 @@ Only ways that reach the goal are compared, in this order:
 
 **How the search does it.** When a plan takes a step that a more specific one could take the place of, `search` looks again without that step. If one of the more specific steps can be taken then, the first one is out, and `outdone` names it. Otherwise it stays, so the next most specific tool is used where the first can't be. Two such choices may exclude each other; then each is made without the other, and both ways are given. None of the wizard's tools is more specific than another that does the same.
 
+## The order of the steps
+<a id="order"></a>
+
+`orderOf` (`src/plan/order.ts`) takes a plan in one order that works, and says which of its steps have an order at all. It plays the others on trial copies, with the solver asked about each need.
+
+- **A step comes before another only when every order that works has it so:** the second needs what the first brings about, or the first would be undone by the second. All others are joined in either order, and each order that this leaves was played.
+- **Ageben joins clauses from the left** ([clause sequence](/clause-sequence#clause-sequence)), so one sentence can hold *A and then B, and C, in either order*, but not two such rows side by side. There the plan is a little stricter than it needs to be: first all that waits for nothing, and then the rest.
+
+## The plan's text
+<a id="written"></a>
+
+`writePlan` (`src/plan/write-plan.ts`) puts a way into Ageben, and gives it only once it has come back as the same plan.
+
+- **A thing is called by its name word,** or by its noun when no other thing has that noun. Otherwise its adjectives tell it apart, as few as will do. Only what no act changes counts, so a bell is called red and never hidden.
+- **When nothing said of a thing tells it from another,** the answer is `alike`, with the others, and there is no plan. What can't be told of the other one doesn't tell them apart. Where a thing is, or who holds it, is not used.
+- **A tool that takes a word** gets the English word of the thing's kind, as a span: `yol d<book> vezuyol balazun.` (*say book to Alazun*).
+- **It is read back.** The text goes through the [plan reader](ageben-plan.md#plans) and the [rehearsal](plan-executor.md#rehearsal). Its steps must have the same order, and each must come to the call that was meant, with the same things. Otherwise the answer is `misread`, with why. A thing that can be found only after an earlier step can't be looked up yet, so there the facts of the copy alone say that its words fit nothing else.
+
+**The gate** is asked about each step once, when the search first could take it (`bansIn`, over the host's [`rulingOn`](generic-ui.md#foresee)). The step is put as the command it would be in the plan, so a ban over one kind of thing holds too.
+
 ## The wizard's world
 <a id="world"></a>
 
