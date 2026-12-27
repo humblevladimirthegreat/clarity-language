@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 5
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "at": "2026-12-27T07:13:24.698Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "Same engine code and solver questions on the trial copy as planner-look-ahead (estimated 2, ran 4), with a first phase that settles wording, but it extends the planner that is there, so 3 and not the ratio's 4",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

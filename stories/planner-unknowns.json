@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 4
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "at": "2026-12-27T07:13:23.735Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "Same engine code and every plan run in two worlds, as planner-look-ahead held its copy to the world (estimated 2, ran 4), but it extends the search that is there, so 3 and not the ratio's 4",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

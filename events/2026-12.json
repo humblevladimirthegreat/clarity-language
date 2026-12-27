@@ -211516,5 +211516,441 @@
       "id": "hygiene-one-reader-ls-files",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T07:10:42.237Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-one-reader-ls-files",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10571,
+    "subject": {
+      "id": "hygiene-one-reader-ls-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:10:53.353Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "phase-started",
+      "session": "72e5c918-c016-4fc7-9819-322e3a4937ba"
+    },
+    "seq": 10572,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:10:54.849Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 6.62
+      },
+      "finished": "4",
+      "id": "planner-look-ahead",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "cells": {
+          "opus/process": 6.62
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 6.62
+      }
+    },
+    "seq": 10573,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:10:55.133Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "finishing"
+    },
+    "seq": 10574,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:10:55.178Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T07:10:55.161Z",
+      "id": "planner-look-ahead",
+      "kind": "step-begun",
+      "main": "21d9d1ec905975804bbda8302928e91f96626593",
+      "step": "retro",
+      "tip": "bd01022f7112b145ae9d187e906c16da7202f5e1"
+    },
+    "seq": 10575,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:13:21.844Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "from": 2,
+      "id": "planner-search",
+      "kind": "resize",
+      "phase": null,
+      "reason": "First of its kind after the trial copy: 14 Done items, a new command, an oracle walk over 30 goals and runs through the executor; planner-look-ahead, held to the world the same way, was estimated 2 and ran 4, each phase reading 75k to 110k of game, generic UI and solver code before its first edit",
+      "to": 4
+    },
+    "seq": 10576,
+    "subject": {
+      "id": "planner-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:13:22.784Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "from": 2,
+      "id": "planner-methods",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Same engine code and same proof by played worlds as planner-look-ahead (estimated 2, ran 4), but it builds on the search and writes no new copy or descriptions, so 3 and not the ratio's 4",
+      "to": 3
+    },
+    "seq": 10577,
+    "subject": {
+      "id": "planner-methods",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:13:23.735Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "from": 2,
+      "id": "planner-unknowns",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Same engine code and every plan run in two worlds, as planner-look-ahead held its copy to the world (estimated 2, ran 4), but it extends the search that is there, so 3 and not the ratio's 4",
+      "to": 3
+    },
+    "seq": 10578,
+    "subject": {
+      "id": "planner-unknowns",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:13:24.698Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "from": 2,
+      "id": "planner-standing",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Same engine code and solver questions on the trial copy as planner-look-ahead (estimated 2, ran 4), with a first phase that settles wording, but it extends the planner that is there, so 3 and not the ratio's 4",
+      "to": 3
+    },
+    "seq": 10579,
+    "subject": {
+      "id": "planner-standing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:13:25.690Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "from": 1,
+      "id": "planner-files",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Descriptions that say what each act ends for a second application, and plans over sets of unknown size, the work that made planner-look-ahead run 4 against 2, on a smaller set of tools",
+      "to": 2
+    },
+    "seq": 10580,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:14:30.939Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "cells": {
+          "opus/process": 1.99
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.99
+      }
+    },
+    "seq": 10581,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:14:30.978Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T07:14:30.962Z",
+      "id": "planner-look-ahead",
+      "kind": "step-begun",
+      "main": "477c580fe7c9b5f7c4557ec0e6d3bcec189caf4b",
+      "step": "rebase",
+      "tip": "5573fe078d89a4a19249f18d2087e450109fc69b"
+    },
+    "seq": 10582,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:14:31.106Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T07:14:31.085Z",
+      "id": "planner-look-ahead",
+      "kind": "step-begun",
+      "main": "477c580fe7c9b5f7c4557ec0e6d3bcec189caf4b",
+      "step": "rebase",
+      "tip": "a85f947142120db18adefde724391debb3b326b0"
+    },
+    "seq": 10583,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:14:33.047Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T07:14:33.026Z",
+      "id": "planner-look-ahead",
+      "kind": "step-begun",
+      "main": "477c580fe7c9b5f7c4557ec0e6d3bcec189caf4b",
+      "step": "verify",
+      "tip": "70b4c4863ec5620a8cbd3f19571745645295e8e7"
+    },
+    "seq": 10584,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:18:23.248Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10585,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:18:23.321Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T07:18:23.301Z",
+      "id": "planner-look-ahead",
+      "kind": "step-begun",
+      "main": "477c580fe7c9b5f7c4557ec0e6d3bcec189caf4b",
+      "step": "merge",
+      "tip": "70b4c4863ec5620a8cbd3f19571745645295e8e7"
+    },
+    "seq": 10586,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:18:23.540Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T07:18:23.520Z",
+      "id": "planner-look-ahead",
+      "kind": "step-begun",
+      "main": "a775f2c9d5f72b75249d8dfb98b66091d71e0ece",
+      "step": "fold",
+      "tip": "70b4c4863ec5620a8cbd3f19571745645295e8e7"
+    },
+    "seq": 10587,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:18:23.987Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T07:18:23.968Z",
+      "id": "planner-look-ahead",
+      "kind": "step-begun",
+      "main": "a775f2c9d5f72b75249d8dfb98b66091d71e0ece",
+      "step": "cleanup",
+      "tip": "70b4c4863ec5620a8cbd3f19571745645295e8e7"
+    },
+    "seq": 10588,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T07:18:24.411Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 15,
+        "files_changed": 43,
+        "lines": {
+          "backlog": {
+            "added": 213,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 1257,
+            "moved": 5,
+            "removed": 108
+          },
+          "data": {
+            "added": 399,
+            "moved": 0,
+            "removed": 42
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 82,
+            "moved": 0,
+            "removed": 8
+          },
+          "other": {
+            "added": 301,
+            "moved": 0,
+            "removed": 15
+          },
+          "test": {
+            "added": 962,
+            "moved": 2,
+            "removed": 101
+          }
+        },
+        "lines_added": 3214,
+        "lines_modified": 216,
+        "lines_removed": 275
+      },
+      "id": "planner-look-ahead",
+      "kind": "done"
+    },
+    "seq": 10589,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
   }
 ]

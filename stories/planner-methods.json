@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 3
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "at": "2026-12-27T07:13:22.784Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "Same engine code and same proof by played worlds as planner-look-ahead (estimated 2, ran 4), but it builds on the search and writes no new copy or descriptions, so 3 and not the ratio's 4",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

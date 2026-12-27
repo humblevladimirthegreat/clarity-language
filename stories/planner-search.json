@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 2
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "at": "2026-12-27T07:13:21.844Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "First of its kind after the trial copy: 14 Done items, a new command, an oracle walk over 30 goals and runs through the executor; planner-look-ahead, held to the world the same way, was estimated 2 and ran 4, each phase reading 75k to 110k of game, generic UI and solver code before its first edit",
+      "to": 4
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

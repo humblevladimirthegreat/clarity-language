@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 6
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "planner-look-ahead",
+        "phases": 4,
+        "size": 2
+      },
+      "at": "2026-12-27T07:13:25.690Z",
+      "by": "agent",
+      "from": 1,
+      "phase": null,
+      "reason": "Descriptions that say what each act ends for a second application, and plans over sets of unknown size, the work that made planner-look-ahead run 4 against 2, on a smaller set of tools",
+      "to": 2
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
