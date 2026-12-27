@@ -96,7 +96,8 @@ export async function ranIn(engine: Engine, plan: string, rules: SearchAsking["r
   return { end: ending?.end, ...(ending ? { ending } : {}), told: copy, calls, lines };
 }
 
-export const gameOf = (things?: readonly ThingSpec[]): Engine => createEngine(tables, data, things ? { scene: { ...SANDBOX, things: [...things] } } : {});
+/** A new game of the sandbox, with other things in it or with the player in another room. */
+export const gameOf = (things: readonly ThingSpec[] = SANDBOX.things, start: string = SANDBOX.start): Engine => createEngine(tables, data, things === SANDBOX.things && start === SANDBOX.start ? {} : { scene: { ...SANDBOX, start, things: [...things] } });
 
 /** `policy`: what the gate goes by, each a sentence of Ageben. */
 export async function planned(things: readonly ThingSpec[], rulesOf: (records: readonly (typeof manifest)[]) => SearchAsking["rules"], ...policy: string[]): Promise<Planned> {

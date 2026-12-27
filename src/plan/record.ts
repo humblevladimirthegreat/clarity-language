@@ -7,6 +7,8 @@ import { assertNever, invariant } from "../assert.js";
 import { sentenceWords } from "../generic-ui/described.js";
 import type { ResultFound } from "../generic-ui/foresee.js";
 import type { CallMade } from "../generic-ui/host.js";
+import { readText } from "../interpret/read.js";
+import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { planMachine, statesIn, type PlanMachine, type StateId, type StateIn, type Undone } from "./machine.js";
 import { noWayAt } from "./no-way.js";
@@ -94,6 +96,8 @@ export type RunState = {
   /** The conditions that were not so. */
   noes: ReadonlySet<StateId>;
   goal?: GoalSo;
+  /** What the goal of the first line says. */
+  aim?: Reading;
   ended?: { at: StateId; why: string };
 };
 
@@ -102,7 +106,7 @@ export function startOf(start: StartLine, tables: ClassifyTables): RunState {
   const read = readPlanText(start.plan, tables);
   invariant("sentences" in read, () => `the record's text is no plan: ${JSON.stringify(read)}`);
   const machine = planMachine(read.sentences, "plan");
-  return { start, sentences: read.sentences, machine, states: statesIn(machine.states), position: startPlan(machine), open: new Map(), found: new Map(), things: new Map(), acts: 0, notConfirmed: 0, contradicted: 0, members: new Map(), reasons: new Map(), noes: new Set() };
+  return { start, sentences: read.sentences, machine, states: statesIn(machine.states), position: startPlan(machine), open: new Map(), found: new Map(), things: new Map(), acts: 0, notConfirmed: 0, contradicted: 0, members: new Map(), reasons: new Map(), noes: new Set(), ...(start.goal === undefined ? {} : { aim: readText(start.goal, tables)[0]! }) };
 }
 
 /** Whether all that is left is to look for the goal. */
@@ -229,7 +233,7 @@ export function readRecord([start, ...lines]: readonly RecordLine[], tables: Cla
  */
 export type LeftUndone = { number: number; words: string; why: Undone["why"] | "ended"; part?: string; members?: string[]; reason?: string; after?: number };
 
-/** What became of the goal. `noWay`: each condition that was not so and that no other sentence has the opposite of, where the goal isn't known to be so. */
+/** What became of the goal. `noWay`: each condition that was not so and that the plan has no other way for, where the goal isn't known to be so. */
 export type GoalEnd = { text: string; so: GoalSo; noWay: { number: number; words: string }[] };
 
 export type RunEnd = { end: "done" | "not-done" | "ended"; undone: LeftUndone[]; acts: number; notConfirmed: number; contradicted: number; goal?: GoalEnd };

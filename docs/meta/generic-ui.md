@@ -73,7 +73,7 @@ A person often says which thing they mean in a sentence of its own: *Azozon gave
 
 - **What describes.** A sentence that states a fact and holds the first mention of an unnamed noun. A command, a question, a wish, a decision or a scenario describes nothing, so its noun is looked up by itself.
 - **It wins over the noun.** The host never falls back on a lookup by the noun, even when one thing would be found: that thing may not be the one described.
-- **One query finds it.** The description is held to the yields line of each query, by verb root, role letter and place, as a question is (`queryFit`, `src/generic-ui/query.ts`). A tag on that line takes the description's term as an input, the blank must sit in the unknown's role, and a noun must be of the kind that the query's call names, if it names one.
+- **One query finds it.** The description is held to the yields line of each query, by verb root, role letter and place, as a question is (`queryFit`, `src/generic-ui/query.ts`). *Exists at a place* counts as *is at a place*, which has no verb. A tag on that line takes the description's term as an input, the blank must sit in the unknown's role, and a noun must be of the kind that the query's call names, if it names one.
 - **Inputs are looked up, never queried.** An input that is itself described would need a second query, so the turn is `beyond`.
 
 The query runs once in a command, after [the gate](#the-gate), and its values are the candidates. A value that its binding's `lines` says is of another kind than the noun names is none: *the folder holds a file* passes over a folder in it.

@@ -167,7 +167,7 @@ A plan's text says what to do and not what for, so a run could do all of it and 
 | no | *not done* |
 | nothing, or no rule allows the lookup | as its steps left it, or *not done* when the plan had no way to go |
 
-- **A plan had no way to go** when one of its conditions was not so and no sentence of it has the opposite condition (`src/plan/no-way.ts`). *Open the box if Alazun holds the key* says nothing of what to do when he doesn't. The end names each such condition.
+- **A plan had no way to go** when one of its conditions was not so and no sentence of it has the opposite condition (`src/plan/no-way.ts`). *Open the box if Alazun holds the key* says nothing of what to do when he doesn't. The end names each such condition. One that denies the goal is no such condition: where it isn't so, the goal is so already.
 - **The goal never makes a run done** that left a sentence undone.
 - **It is asked about as a result is:** what was said never counts, only a query that a rule allows is called, and one with no answer tells nothing. An approval doesn't cover these lookups, since the approved text doesn't name them.
 - **It is no part of the approved text,** and changes no step.

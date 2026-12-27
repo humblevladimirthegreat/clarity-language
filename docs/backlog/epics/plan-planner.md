@@ -125,6 +125,12 @@ A need can hold, not hold, or be untold. *Refused* and *beyond* from the solver 
 - **Something that may be so** counts only when the plan works whether it is so or not. `follows` over all the worlds of a MAY says that.
 - **What was only heard** is looked at before an act rests on it, when a query can.
 
+**Built by `planner-unknowns`** (2026-12-27), as [Plan planner](../../meta/plan-planner.md#unknown) and [the executor](../../meta/plan-executor.md#goal) say. A plan's file names its goal, and the run looks for it at the end, since a step under an *if* that isn't so leaves nothing undone. `src/game/planner-unknowns.test.ts` runs a plan of each kind in every world it leaves open. For the stories after it:
+
+- **For `planner-standing`:** a plan that deals with what isn't known is a list of parts (`Part`, `src/plan/unknowns.ts`), each with its condition, its trial or its question, and `endsOf` plays it in each world. So whether an instruction comes true is asked in each of them.
+- **For `planner-files`:** a tool that doesn't say that its refusal does no harm is never tried without knowing, so its needs have to be ones that a query can tell.
+- **Left out:** a method whose step stands under a condition, and a plan that turns on more than two unknown facts.
+
 ## Standing instructions
 <a id="standing"></a>
 
