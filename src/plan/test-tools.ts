@@ -1,0 +1,66 @@
+/** Small descriptions of tools, and searches over them, for the tests of the planner. */
+import assert from "node:assert/strict";
+
+import type { UiFunction } from "../generic-ui/manifest.js";
+import type { Value } from "../generic-ui/values.js";
+import { isRules, readActions } from "../interpret/actions.js";
+import { readText } from "../interpret/read.js";
+import { spellGloss } from "../knowledge/spell.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import type { Wanted } from "./relevance.js";
+import { search, stepText, type SearchAsking, type Searched, type Unmet } from "./search.js";
+import { clausesOf, emptyCopy, revise, rulesOf, type Fact } from "./trial-copy.js";
+
+export const tables = loadDefaultTables();
+const spelled = (gloss: string): string => {
+  const line = spellGloss(gloss, tables);
+  assert.ok("text" in line, gloss);
+  return line.text;
+};
+export const thing = (id: string): Value => ({ type: "handle", application: "app", id });
+export const [me, ben, bell, table, door] = ["me", "ben", "bell", "table", "door"].map(thing) as [Value, Value, Value, Value, Value];
+
+export const IF = "th-CAUSE | [th-if | bl-that-clause]";
+export const ONLY = "[th-only-if | bl-that-clause]";
+export const HOLDS = "z-tag.A | d-tag.O | v-hold";
+export const OPEN = "z-tag.O | g-openness";
+export const ASLEEP = "z-tag.A | g-sleep";
+export const BIG = "z-tag.O | g-big";
+export const PERSON = "z-tag.E | g-person";
+
+/** Tools and rules from `label: gloss` lines. */
+export function told(lines: readonly string[], kinds?: Parameters<typeof rulesOf>[2]): Pick<SearchAsking, "tools" | "rules"> {
+  const records = readActions(lines.map((line) => `@ ${line.slice(0, line.indexOf(":"))}\n${spelled(line.slice(line.indexOf(":") + 2))}\n`).join("\n"), tables);
+  assert.deepEqual(records.flatMap((r) => r.gaps), []);
+  const tools = records.filter((r) => !isRules(r)).map((record): UiFunction => ({ application: "app", name: record.name, root: record.verb!, record, binding: { protocol: "test", tool: record.name, params: {} }, query: false }));
+  return { tools, rules: rulesOf(records, tables, kinds) };
+}
+
+/** A gives O to E, who has to be a person; A picks O up when it is not big. */
+export const HANDS = [
+  "give.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-give | b-tag.E",
+  `give.needs: z-tag.A | d-tag.O | v-give | b-tag.E | ${ONLY} | z-←tag.A | d-←tag.O | v-hold`,
+  `give.needs-person: z-tag.A | d-tag.O | v-give | b-tag.E | ${ONLY} | z-←tag.E | g-person`,
+  `give.gives: z-tag.E | d-tag.O | v-hold | ${IF} | z-tag.A | d-←tag.O | v-give | b-←tag.E`,
+  "carry.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-carry",
+  `carry.needs-size: z-tag.A | d-tag.O | v-carry | ${ONLY} | z-←tag.O | [g-big | g-not]`,
+  `carry.gives: z-tag.A | d-tag.O | v-hold | ${IF} | z-←tag.A | d-←tag.O | v-carry`,
+];
+export const ONE_HOLDER = `held.rule-one: z-tag.E | d-tag.O | [v-hold | v-not] | ${IF} | z-tag.A | d-←tag.O | v-hold`;
+export const opener = (name: string): string[] => [`${name}.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open`, `${name}.gives: ${OPEN} | ${IF} | z-tag.A | d-←tag.O | v-open`];
+
+export const wanted = (gloss: string, of: readonly Value[], so = true): Wanted => ({ says: clausesOf(readText(spelled(gloss), tables)[0]!)![0]!.says, of, so });
+export const fact = (gloss: string, ...of: Value[]): Fact => ({ ...wanted(gloss, of), so: "yes" });
+
+export const find = (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], more: Partial<SearchAsking> & { closed?: boolean; kinds?: Parameters<typeof rulesOf>[2] } = {}): Promise<Searched> => {
+  const { closed = true, kinds, ...rest } = more;
+  const at = told(lines, kinds);
+  return search({ ...at, copy: revise(emptyCopy(closed), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, ...rest });
+};
+export const plansOf = (found: Searched): string[] => {
+  assert.equal(found.kind, "plans");
+  return found.kind === "plans" ? found.plans.map((plan) => plan.map(stepText).join(", ")).sort() : [];
+};
+export const namesOf = (unmet: readonly Unmet[]): string[] => unmet.map((u) => u.for?.need.label ?? "the goal").sort();
+export const lookedAt = (found: Searched): string[] => [...found.looked.keys()].map((tool) => tool.name).sort();
+export const HERE = [fact(PERSON, ben), fact(PERSON, me), fact(BIG, table), fact(BIG, door)];

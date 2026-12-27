@@ -8,13 +8,14 @@ import { valueKey } from "../generic-ui/values.js";
 import type { ActionEntry } from "../interpret/actions.js";
 import { invariant } from "../assert.js";
 import { needsOf, played, type Asking } from "./look-ahead.js";
+import { comparing } from "./specific.js";
 import { isMet, relevanceOf, wantedKey, type Ended, type Ground, type Link, type Point, type Relevance, type RelevanceAsking, type Wanted } from "./relevance.js";
 import type { TrialCopy } from "./trial-copy.js";
 
 /** The most calls that a plan may take, unless the caller says otherwise. */
 export const MOST_CALLS = 8;
 
-export type SearchAsking = Omit<RelevanceAsking, "lenient"> & {
+export type SearchAsking = Omit<RelevanceAsking, "lenient" | "through"> & {
   copy: TrialCopy;
   /** What has to be so at the end, all of it. */
   goal: readonly Wanted[];
@@ -28,6 +29,8 @@ export type SearchAsking = Omit<RelevanceAsking, "lenient"> & {
 /** Something that stayed unmet, and the step that needs it; without `wanted`, no fact of a copy can hold what the need says. */
 export type Unmet = { wanted?: Wanted; for?: { step: Ground; need: ActionEntry } };
 export type Ban = { step: Ground; ban: string };
+/** A step that does something (`wanted`) which each of `by`, more specific than it, could do in its place. */
+export type Outdone = { step: Ground; wanted: Wanted; by: readonly Ground[] };
 
 export type Searched = {
   /** Each tool looked at, with what it was looked at for. */
@@ -36,8 +39,10 @@ export type Searched = {
   turned: Ended[];
   /** How many states were tried. */
   states: number;
+  /** Each step that the plans leave to a more specific one. */
+  outdone: Outdone[];
 } & (
-  /** Every shortest way, each in an order that works; one of no steps where the goal is so already. */
+  /** The shortest ways that take no step where a more specific one can be taken, each in an order that works; one of no steps where the goal is so already. */
   | { kind: "plans"; plans: Ground[][] }
   /** There would be a way if these needs were known to hold. */
   | { kind: "untold"; unmet: Unmet[] }
@@ -51,6 +56,8 @@ type Node = { copy: TrialCopy; calls: number; left: number; tried: number; from:
 
 /** Whether something wanted counts as so in a copy. */
 type Met = (copy: TrialCopy, wanted: Wanted) => boolean;
+/** Whether a point is so in a copy; one that several ways meet at never is. */
+type IsSo = (copy: TrialCopy, point: Point) => boolean;
 
 /**
  * How many calls a state is from the goal at least, if no step ended anything (the LM-cut bound of Helmert and Domshlak,
@@ -64,7 +71,7 @@ class Estimate {
   private sure: number[] = [];
   /** The links that could still be of use. */
   private live: number[] = [];
-  constructor(private readonly relevance: Relevance, private readonly off: ReadonlySet<Link>, private readonly met: Met) {}
+  constructor(private readonly relevance: Relevance, private readonly off: ReadonlySet<Link>, private readonly isSo: IsSo) {}
 
   private grow(): void {
     const { points, links } = this.relevance;
@@ -121,7 +128,7 @@ class Estimate {
   soIn = (copy: TrialCopy): ((p: Point) => boolean) => {
     const known = this.so.get(copy) ?? [];
     this.so.set(copy, known);
-    return ({ at, wanted }) => (known[at] ??= !!wanted && this.met(copy, wanted));
+    return (point) => (known[point.at] ??= this.isSo(copy, point));
   };
 
   /** The points that nothing can make so from this copy, whatever a step ends. */
@@ -217,23 +224,40 @@ function stateKey(copy: TrialCopy, first: TrialCopy): string {
   return out.sort().join("\n");
 }
 
-type Ran = Pick<Searched, "looked" | "turned" | "states"> & { plans: Ground[][]; within?: number; unmet: Unmet[]; bans: Ban[] };
+/** Which step could be done by a more specific one, and `over`: each step to leave out so that one of those does it. */
+type Rivalry = Outdone & { over: readonly Ground[] };
 
-/** One search: with `lenient`, what can't be told counts as it is wanted. */
-async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...asking }: SearchAsking, lenient: boolean): Promise<Ran> {
-  const relevance = relevanceOf(first, { ...asking, lenient });
-  const { points, steps, never } = relevance;
-  const goals = goal.map(relevance.pointOf);
+type Ran = Pick<Searched, "looked" | "turned" | "states"> & { plans: Ground[][]; within?: number; unmet: Unmet[]; bans: Ban[]; rivalries: Rivalry[] };
+
+type How = {
+  /** What can't be told counts as it is wanted. */
+  lenient?: boolean;
+  /** The ids of steps that are not taken. */
+  without?: ReadonlySet<string>;
+  /** One of `by` has to be taken. */
+  through?: Outdone;
+  narrower?: ReturnType<typeof comparing>;
+};
+
+/** One search. */
+async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...asking }: SearchAsking, { lenient = false, without, through, narrower }: How): Promise<Ran> {
+  const by = through && new Set(through.by.map((s) => s.id));
+  const relevance = relevanceOf(first, { ...asking, lenient, ...(by ? { through: by } : {}) });
+  const { points, steps, never, taken } = relevance;
+  const goals = [...goal.map(relevance.pointOf), ...(taken ? [taken] : [])];
+  if (through) relevance.open(relevance.pointOf(through.wanted));
+  /** The copies in which one of `through` was taken. */
+  const took = new WeakSet<TrialCopy>();
   const off = new Set<Link>();
   // The goal has to be known to hold, whatever else is taken for granted.
   const ends = new Set(goal.map(wantedKey));
   const met: Met = (copy, wanted) => isMet(copy, wanted, lenient && !ends.has(wantedKey(wanted)));
-  const estimate = new Estimate(relevance, off, met);
+  const estimate = new Estimate(relevance, off, (copy, p) => (p === taken ? took.has(copy) : !!p.wanted && met(copy, p.wanted)));
   const bans: Ban[] = [];
   const judged = new Set<string>();
   const root: Node = { copy: first, calls: 0, left: 0, tried: 0, from: [] };
   const nodes = new Map<string, Node>([["", root]]);
-  const isOver = ({ copy }: Node): boolean => goal.every((w) => met(copy, w));
+  const isOver = ({ copy }: Node): boolean => goal.every((w) => met(copy, w)) && (!through || took.has(copy));
 
   /** What would keep a step from ending something, and the state it would have to be so in. */
   const kept = new Map<string, { point: Point; node: Node }>();
@@ -293,6 +317,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     const { copy, calls } = next;
     for (; next.tried < steps.length; next.tried++) {
       const { step, link } = steps[next.tried]!;
+      if (without?.has(step.id)) off.add(link);
       if (off.has(link) || !isReady(link, copy)) continue;
       const ban = judged.has(step.id) ? undefined : await banned?.(step);
       judged.add(step.id);
@@ -303,8 +328,9 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       }
       const { copy: after, clashes } = played(copy, step.step, asking.rules);
       if (clashes.length) continue;
+      if (by && (took.has(copy) || by.has(step.id))) took.add(after);
       trials.push({ node: next, after });
-      const key = stateKey(after, first);
+      const key = `${stateKey(after, first)}${took.has(after) ? "\ntaken" : ""}`;
       const had = nodes.get(key);
       if (had && had.calls < calls + 1) continue;
       if (had && had.calls === calls + 1) had.from.push({ node: next, step });
@@ -324,7 +350,34 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
   const nearest = [...nodes.values()].reduce((a, b) => (b.left < a.left ? b : a));
   const ways = [...[...nodes.values()].map((n) => estimate.within(goals, estimate.soIn(n.copy), bound - n.calls)), ...[...kept.values()].map(({ point, node }) => estimate.within([point], estimate.soIn(node.copy), bound - node.calls - 1))];
   const looked = relevance.lookedAt(new Set(ways.flatMap((w) => w.links)));
-  return { looked, turned: relevance.turned(looked), states: nodes.size, plans, bans, ...(isCut ? { within: limit } : {}), unmet: plans.length ? [] : unmetIn(relevance, goals, nearest.copy, met) };
+
+  /** What each step of a plan does for the ones after it and for the goal. */
+  const doneBy = (plan: readonly Ground[]): { step: Ground; wanted: Wanted }[] => {
+    const copies = [first];
+    for (const { step } of plan) copies.push(played(copies.at(-1)!, step, asking.rules).copy);
+    const linkOf = new Map(steps.map(({ step, link }) => [step.id, link]));
+    // Of the ways to meet a need, those that were met.
+    const asks = (link: Link, copy: TrialCopy): Wanted[] => link.from.flatMap((at) => points[at]!.wanted ?? points[at]!.by.filter((l) => isReady(l, copy)).flatMap((l) => asks(l, copy)));
+    let after = [...goal];
+    return plan
+      .map((step, i) => ({ step, before: copies[i]! }))
+      .reverse()
+      .flatMap(({ step, before }) => {
+        const made = after.filter((w) => !met(before, w));
+        after = [...after.filter((w) => met(before, w)), ...asks(linkOf.get(step.id)!, before)];
+        return made.map((wanted) => ({ step, wanted }));
+      });
+  };
+  const open = narrower ? steps.filter(({ link }) => !off.has(link) && !link.from.some((at) => never.has(at))).map((s) => s.step) : [];
+  const rivalries = plans
+    .filter((plan) => plan.some((step) => open.some((other) => narrower!(other, step))))
+    .flatMap(doneBy)
+    .flatMap(({ step, wanted }): Rivalry[] => {
+      const able = relevance.bringing(relevance.pointOf(wanted)).filter((s) => open.includes(s));
+      const better = able.filter((s) => narrower!(s, step));
+      return better.length ? [{ step, wanted, by: better, over: [step, ...able.filter((s) => s.id !== step.id && !better.includes(s) && better.some((b) => narrower!(b, s)))] }] : [];
+    });
+  return { looked, turned: relevance.turned(looked), states: nodes.size, plans, rivalries, bans, ...(isCut ? { within: limit } : {}), unmet: plans.length ? [] : unmetIn(relevance, goals, nearest.copy, met) };
 }
 
 /** Every way to some states, one for each choice of steps: the same steps in another order are the same way. */
@@ -338,7 +391,7 @@ function waysTo(ends: readonly Node[]): Ground[][] {
     for (const { node: before, step } of node.from)
       for (const way of to(before).values()) {
         const all = [...way, step];
-        const id = all.map((s) => s.id).sort().join("\n");
+        const id = idOfWay(all);
         if (!ways.has(id)) ways.set(id, all);
       }
     return ways;
@@ -376,26 +429,79 @@ export async function unconfirmed(first: TrialCopy, plan: readonly Ground[], { r
 }
 
 /**
- * Every shortest way to the goal, or why there is none. What can't be told never counts as met: where a way rests on it,
- * the answer is the needs that nobody can tell, and where a ban alone is in the way, the ban.
+ * The shortest ways that take no step where a more specific one can be taken (`plan-planner.md#which-way`). `outdone`
+ * steps are left out one after the other, and one stays where no way does without it.
+ */
+async function chosen(asking: SearchAsking): Promise<{ ways: Sure[]; ran: Ran[]; outdone: Outdone[] }> {
+  const narrower = comparing(asking.rules);
+  const ran: Ran[] = [];
+  const run = async (how: How): Promise<Sure> => {
+    const found = await searched(asking, { ...how, narrower });
+    ran.push(found);
+    const doubts = await Promise.all(found.plans.map((plan) => unconfirmed(asking.copy, plan, asking)));
+    return { ...found, plans: found.plans.filter((_, i) => !doubts[i]!.length), doubts: doubts.flat() };
+  };
+  /** The ways left without what `one` outdoes, where one of the more specific steps can be taken instead. */
+  const leaving = async (one: Rivalry, without: ReadonlySet<string>): Promise<Sure | undefined> => {
+    const rest = await run({ without });
+    const isTaken = ({ plans }: Sure): boolean => plans.some((plan) => plan.some((s) => one.by.some((b) => b.id === s.id)));
+    return isTaken(rest) || (rest.plans.length && isTaken(await run({ without, through: one }))) ? rest : undefined;
+  };
+  const outdone = new Map<string, Outdone>();
+  const idOf = ({ step, wanted }: Outdone): string => `${step.id} ${wantedKey(wanted)}`;
+  const ways: Sure[] = [];
+  const begun = new Set<string>();
+  const from: { way: Sure; without: ReadonlySet<string> }[] = [{ way: await run({}), without: new Set() }];
+  for (let { way, without } of from) {
+    const stays = new Set<string>();
+    for (let one: Rivalry | undefined; (one = way.rivalries.find((r) => !stays.has(idOf(r)))); ) {
+      const over = one.over.map((s) => s.id);
+      const all = new Set([...without, ...over]);
+      begun.add([...all].sort().join("\n"));
+      const rest = await leaving(one, all);
+      if (rest) {
+        outdone.set(idOf(one), { step: one.step, wanted: one.wanted, by: one.by });
+        [way, without] = [rest, all];
+        continue;
+      }
+      stays.add(idOf(one));
+      // One choice may be in the way of another: then each of them is made without the other.
+      const alone = without.size && !begun.has(over.sort().join("\n")) ? await leaving(one, new Set(over)) : undefined;
+      begun.add(over.sort().join("\n"));
+      if (alone) from.push({ way: alone, without: new Set(over) });
+    }
+    ways.push(way);
+  }
+  return { ways, ran, outdone: [...outdone.values()] };
+}
+
+/** A search whose plans the solver says yes to, and what it doubts in the others. */
+type Sure = Ran & { doubts: Unmet[] };
+
+const idOfWay = (plan: readonly Ground[]): string => plan.map((s) => s.id).sort().join("\n");
+
+/**
+ * The ways to the goal that {@link chosen} leaves, or why there is none. What can't be told never counts as met: where a
+ * way rests on it, the answer is the needs that nobody can tell, and where a ban alone is in the way, the ban.
  */
 export async function search(asking: SearchAsking): Promise<Searched> {
-  const ran = await searched(asking, false);
-  const { looked, turned, states } = ran;
-  const about = { looked, turned, states };
-  if (ran.plans.length) {
-    const doubts = (await Promise.all(ran.plans.map((plan) => unconfirmed(asking.copy, plan, asking)))).map((unmet, i) => ({ unmet, plan: ran.plans[i]! }));
-    const sure = doubts.filter((d) => !d.unmet.length).map((d) => d.plan);
-    return sure.length ? { kind: "plans", plans: sure, ...about } : { kind: "untold", unmet: doubts.flatMap((d) => d.unmet), ...about };
-  }
+  const { ways, ran, outdone } = await chosen(asking);
+  const [first] = ran;
+  const looked = new Map<UiFunction, Wanted[]>();
+  for (const one of ran) for (const [tool, of] of one.looked) looked.set(tool, [...new Map([...(looked.get(tool) ?? []), ...of].map((w) => [wantedKey(w), w])).values()]);
+  const about = { looked, turned: first!.turned.filter((e) => !looked.has(e.step.tool)), states: ran.reduce((sum, r) => sum + r.states, 0), outdone };
+  const plans = ways.flatMap((w) => w.plans);
+  const least = Math.min(...plans.map((plan) => plan.length));
+  if (plans.length) return { kind: "plans", plans: [...new Map(plans.filter((plan) => plan.length === least).map((plan) => [idOfWay(plan), plan])).values()], ...about };
+  if (first!.plans.length) return { kind: "untold", unmet: ways.flatMap((w) => w.doubts), ...about };
   const { banned: _, ...free } = asking;
-  if (ran.bans.length) {
-    const [way] = (await searched(free, false)).plans;
-    const bans = ran.bans.filter(({ step }) => way?.some((s) => s.id === step.id));
+  if (first!.bans.length) {
+    const [way] = (await searched(free, {})).plans;
+    const bans = first!.bans.filter(({ step }) => way?.some((s) => s.id === step.id));
     if (bans.length) return { kind: "banned", bans, ...about };
   }
-  if (asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"))) return { kind: "none", ...(ran.within === undefined ? {} : { within: ran.within }), unmet: ran.unmet, ...about };
-  const hoped = await searched(asking, true);
+  if (asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"))) return { kind: "none", ...(first!.within === undefined ? {} : { within: first!.within }), unmet: first!.unmet, ...about };
+  const hoped = await searched(asking, { lenient: true });
   const [way] = hoped.plans;
   if (way) return { kind: "untold", unmet: await unconfirmed(asking.copy, way, asking), ...about };
   // Nothing brings the goal about, and it may be so already.

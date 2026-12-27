@@ -7,71 +7,10 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import type { UiFunction } from "../generic-ui/manifest.js";
-import type { Value } from "../generic-ui/values.js";
-import { isRules, readActions } from "../interpret/actions.js";
-import { readText } from "../interpret/read.js";
 import { warmSolver } from "../interpret/solve-warm.js";
-import { spellGloss } from "../knowledge/spell.js";
-import { loadDefaultTables } from "../parse/default-tables.js";
-import type { Wanted } from "./relevance.js";
-import { search, stepText, type SearchAsking, type Searched, type Unmet } from "./search.js";
-import { clausesOf, emptyCopy, revise, rulesOf, type Fact } from "./trial-copy.js";
+import { ASLEEP, bell, ben, BIG, door, fact, find, HANDS, HERE, HOLDS, IF, lookedAt, me, namesOf, ONE_HOLDER, OPEN, opener, PERSON, plansOf, table, wanted } from "./test-tools.js";
 
 before(warmSolver);
-
-const tables = loadDefaultTables();
-const spelled = (gloss: string): string => {
-  const line = spellGloss(gloss, tables);
-  assert.ok("text" in line, gloss);
-  return line.text;
-};
-const thing = (id: string): Value => ({ type: "handle", application: "app", id });
-const [me, ben, bell, table, door] = ["me", "ben", "bell", "table", "door"].map(thing) as [Value, Value, Value, Value, Value];
-
-const IF = "th-CAUSE | [th-if | bl-that-clause]";
-const ONLY = "[th-only-if | bl-that-clause]";
-const HOLDS = "z-tag.A | d-tag.O | v-hold";
-const OPEN = "z-tag.O | g-openness";
-const ASLEEP = "z-tag.A | g-sleep";
-const BIG = "z-tag.O | g-big";
-const PERSON = "z-tag.E | g-person";
-
-/** Tools and rules from `label: gloss` lines. */
-function told(lines: readonly string[]): Pick<SearchAsking, "tools" | "rules"> {
-  const records = readActions(lines.map((line) => `@ ${line.slice(0, line.indexOf(":"))}\n${spelled(line.slice(line.indexOf(":") + 2))}\n`).join("\n"), tables);
-  assert.deepEqual(records.flatMap((r) => r.gaps), []);
-  const tools = records.filter((r) => !isRules(r)).map((record): UiFunction => ({ application: "app", name: record.name, root: record.verb!, record, binding: { protocol: "test", tool: record.name, params: {} }, query: false }));
-  return { tools, rules: rulesOf(records, tables) };
-}
-
-/** A gives O to E, who has to be a person; A picks O up when it is not big. */
-const HANDS = [
-  "give.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-give | b-tag.E",
-  `give.needs: z-tag.A | d-tag.O | v-give | b-tag.E | ${ONLY} | z-←tag.A | d-←tag.O | v-hold`,
-  `give.needs-person: z-tag.A | d-tag.O | v-give | b-tag.E | ${ONLY} | z-←tag.E | g-person`,
-  `give.gives: z-tag.E | d-tag.O | v-hold | ${IF} | z-tag.A | d-←tag.O | v-give | b-←tag.E`,
-  "carry.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-carry",
-  `carry.needs-size: z-tag.A | d-tag.O | v-carry | ${ONLY} | z-←tag.O | [g-big | g-not]`,
-  `carry.gives: z-tag.A | d-tag.O | v-hold | ${IF} | z-←tag.A | d-←tag.O | v-carry`,
-];
-const ONE_HOLDER = `held.rule-one: z-tag.E | d-tag.O | [v-hold | v-not] | ${IF} | z-tag.A | d-←tag.O | v-hold`;
-const opener = (name: string): string[] => [`${name}.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open`, `${name}.gives: ${OPEN} | ${IF} | z-tag.A | d-←tag.O | v-open`];
-
-const wanted = (gloss: string, of: readonly Value[], so = true): Wanted => ({ says: clausesOf(readText(spelled(gloss), tables)[0]!)![0]!.says, of, so });
-const fact = (gloss: string, ...of: Value[]): Fact => ({ ...wanted(gloss, of), so: "yes" });
-
-const find = (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], more: Partial<SearchAsking> & { closed?: boolean } = {}): Promise<Searched> => {
-  const { closed = true, ...rest } = more;
-  const at = told(lines);
-  return search({ ...at, copy: revise(emptyCopy(closed), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, ...rest });
-};
-const plansOf = (found: Searched): string[] => {
-  assert.equal(found.kind, "plans");
-  return found.kind === "plans" ? found.plans.map((plan) => plan.map(stepText).join(", ")).sort() : [];
-};
-const namesOf = (unmet: readonly Unmet[]): string[] => unmet.map((u) => u.for?.need.label ?? "the goal").sort();
-const lookedAt = (found: Searched): string[] => [...found.looked.keys()].map((tool) => tool.name).sort();
-const HERE = [fact(PERSON, ben), fact(PERSON, me), fact(BIG, table), fact(BIG, door)];
 
 describe("the search for a plan", () => {
   it("works back from the goal, and takes no step where the goal is so already", async () => {

@@ -17,8 +17,8 @@ import { saidFrames, tagIn, truthOf, type Clause, type Rules, type TrialCopy } f
 /** Something wanted: that it is so of these things, or that it isn't. */
 export type Wanted = { says: Saying; of: readonly Value[]; so: boolean };
 
-/** One call of a tool with its things filled in. `id` is the same for the same call. */
-export type Ground = { id: string; tool: UiFunction; call: ActionCall; step: Step };
+/** One call of a tool with its things filled in. `id` is the same for the same call; `kinds`: what the call says that each tag has to be. */
+export type Ground = { id: string; tool: UiFunction; call: ActionCall; kinds: ReadonlyMap<ActionTag, string>; step: Step };
 
 /** A need that ends a way: no tool brings it about, or no fact can hold it, and then `wanted` is unset. */
 export type Ended = { step: Ground; need: ActionEntry; wanted?: Wanted };
@@ -137,6 +137,8 @@ export type RelevanceAsking = {
   /** Who acts when a tool of this application is called. */
   doer: (application: string) => Value | undefined;
   lenient: boolean;
+  /** Steps by their ids, one of which has to be taken. */
+  through?: ReadonlySet<string>;
 };
 
 export type Relevance = {
@@ -144,6 +146,10 @@ export type Relevance = {
   links: readonly Link[];
   /** Each step that could help, in the order they were found. */
   steps: readonly { step: Ground; link: Link }[];
+  /** Is so once one of {@link RelevanceAsking.through} was taken. */
+  taken?: Point;
+  /** The steps that can bring a point about, by themselves or as a cause of a rule. */
+  bringing: (point: Point) => Ground[];
   /** Each tool with a step among the links of some ways, and what they take it for. */
   lookedAt: (ways: ReadonlySet<Link>) => ReadonlyMap<UiFunction, readonly Wanted[]>;
   /** Each other tool with a result that says something wanted, and a need that ended a step of it. */
@@ -161,7 +167,7 @@ export type Relevance = {
 /** A step with the point where its needs are met, and each need's own; or the need that ended it. */
 type Grounded = { step: Ground; done?: Point; needs?: readonly { need: ActionEntry; point: Point }[]; ended?: Ended };
 
-export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient }: RelevanceAsking): Relevance {
+export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, through }: RelevanceAsking): Relevance {
   const points: Point[] = [];
   const links: Link[] = [];
   const steps: { step: Ground; link: Link }[] = [];
@@ -187,6 +193,8 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient }: R
     to.by.push(one);
     return one;
   };
+
+  const taken = through && newPoint({ opened: true });
 
   const bringers = new Map<string, Bringer[]>();
   const keyOf = (says: Saying, so: boolean): string => `${so ? "+" : "-"}${says.key}`;
@@ -286,7 +294,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient }: R
     const id = JSON.stringify([tool.application, tool.name, call.entry.label, [...tags].sort().map((tag) => [tag, valueKey(own[tag]!)])]);
     const known = grounds.get(id);
     if (known) return known;
-    const step: Ground = { id, tool, call, step: { act: tool.record, things: own } };
+    const step: Ground = { id, tool, call, kinds, step: { act: tool.record, things: own } };
     const out: Grounded = { step };
     grounds.set(id, out);
     for (const [tag, kind] of kinds) if (!ofKind(kind).some((v) => valueKey(v) === valueKey(own[tag]!))) {
@@ -314,6 +322,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient }: R
     });
     out.done = done;
     steps.push({ step, link: link(out.needs.map((n) => n.point), done, step) });
+    if (taken && through.has(id)) link([done], taken);
     return out;
   }
 
@@ -398,10 +407,24 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient }: R
     });
   };
 
+  const bringing = (point: Point): Ground[] => {
+    const stepTo = new Map(steps.map(({ step, link: { to } }) => [to, step]));
+    const out = new Set<Ground>();
+    const back = new Set([point]);
+    for (const p of back)
+      for (const { from } of p.by) {
+        const by = from.flatMap((at) => stepTo.get(at) ?? []);
+        by.forEach((step) => out.add(step));
+        // What a step needs to be so beside it is not what brings it about.
+        if (!by.length) from.forEach((at) => back.add(points[at]!));
+      }
+    return [...out];
+  };
+
   const lookedAt = (ways: ReadonlySet<Link>): Map<UiFunction, Wanted[]> => {
     const out = new Map<UiFunction, Wanted[]>();
     const used = new Map([...ways].flatMap((l) => (l.step ? [[l.to, l.step.tool] as const] : [])));
-    for (const l of ways) for (const at of l.from) if (used.has(at)) add(out, used.get(at)!, points[l.to]!.wanted!);
+    for (const l of ways) for (const at of l.from) if (used.has(at) && points[l.to] !== taken) add(out, used.get(at)!, points[l.to]!.wanted!);
     return new Map([...out].map(([tool, wanted]) => [tool, [...new Set(wanted)]]));
   };
   const turned = (looked: ReadonlyMap<UiFunction, unknown>): Ended[] => {
@@ -412,5 +435,5 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient }: R
     return [...new Map([...later, ...endedAt])].flatMap(([tool, ended]) => (looked.has(tool) ? [] : [ended]));
   };
 
-  return { points, links, steps, lookedAt, turned, pointOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
+  return { points, links, steps, ...(taken ? { taken } : {}), bringing, lookedAt, turned, pointOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
 }

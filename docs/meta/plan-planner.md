@@ -55,7 +55,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 ## The search
 <a id="search"></a>
 
-`search` (`src/plan/search.ts`) takes a first copy and a goal, and gives every shortest way to it, or why there is none.
+`search` (`src/plan/search.ts`) takes a first copy and a goal, and gives the ways to it, or why there is none. When several work, [it chooses](#which-way).
 
 - **It works back from the goal** (`src/plan/relevance.ts`). A tool is taken in only when one of its results says something that is wanted and not so, directly or through a rule. A need that isn't so and that no tool brings about ends the step at once, before anything else of it is worked back from.
 - **A need can be met from either side.** *If A is in O, A goes to E only if the door between them is open* is met by opening the door, and by not being in O.
@@ -69,10 +69,27 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 
 | The answer (`kind`) | Means |
 |---------------------|-------|
-| `plans` | every shortest way, each once whatever its order; one with no steps where the goal is so already |
+| `plans` | every way that [the choice](#which-way) leaves, each once whatever its order; one with no steps where the goal is so already |
 | `untold` | there would be a way if the needs it names were known to hold |
 | `banned` | there would be a way without the bans it names |
 | `none` | no way of any length, or with `within` none of so many calls or fewer; `unmet` names the needs in the way |
+
+## Which way when several work
+<a id="which-way"></a>
+
+Only ways that reach the goal are compared, in this order:
+
+1. **The most specific tool wins.** A way is out when one of its steps does something that a more specific tool can do instead, in a way of at most as many calls as a plan may have. That way may be longer: a tool for boxes that needs a key comes before a tool for anything that needs nothing.
+2. **Then the fewest calls.**
+3. **Every way that is still level is given,** and the person picks. Each choice of steps counts once, whatever its order.
+
+**More specific** (`comparing` in `src/plan/specific.ts`) means that whatever the tool takes, the other one takes too, but not the other way round. Kinds, needs and things all count:
+
+- **It is tried on a copy that holds nothing but the needs of the first tool.** The other tool takes as much when all of its needs hold there. So the rules count: whoever holds a thing sees it, and a tool that needs it held asks for more than one that needs it in sight.
+- **The kinds of a [taxonomy](knowledge-store.md#taxonomy) are rules like the others.** `rulesOf` takes its entries, and what is a penguin is then a bird.
+- **When each asks something that the other doesn't,** neither is more specific, and the fewest calls decide.
+
+**How the search does it.** When a plan takes a step that a more specific one could take the place of, `search` looks again without that step. If one of the more specific steps can be taken then, the first one is out, and `outdone` names it. Otherwise it stays, so the next most specific tool is used where the first can't be. Two such choices may exclude each other; then each is made without the other, and both ways are given. None of the wizard's tools is more specific than another that does the same.
 
 ## The wizard's world
 <a id="world"></a>

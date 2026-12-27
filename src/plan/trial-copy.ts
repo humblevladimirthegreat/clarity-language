@@ -3,7 +3,9 @@
  * rules of the descriptions say what follows from it and what it ends. A copy is a value: a change makes another one.
  * Browser-safe: no Node APIs.
  */
+import { invariant } from "../assert.js";
 import { valueKey, type Value } from "../generic-ui/values.js";
+import { VOWEL } from "../grammar/jobs.generated.js";
 import { HINGE_KEYS } from "../interpret/translate-helpers.js";
 import { tagAt, type ActionEntry, type ActionRecord, type ActionTag, type Tagged } from "../interpret/actions.js";
 import type { Frame, Reading, Term } from "../interpret/types.js";
@@ -79,8 +81,16 @@ export function clausesOf(reading: Reading): Clause[] | undefined {
   return out?.every((c) => c !== undefined) ? out : undefined;
 }
 
-export function rulesOf(records: readonly Pick<ActionRecord, "rules">[], tables: ClassifyTables): Rules {
-  const list: Rule[] = [];
+/** `kinds`: each says that one kind is inside another (*a penguin is a bird*), so that what is of the first is of the second. */
+export function rulesOf(records: readonly Pick<ActionRecord, "rules">[], tables: ClassifyTables, kinds: readonly { id: string; text: string; readings: readonly Reading[] }[] = []): Rules {
+  const list: Rule[] = kinds.flatMap(({ id, text, readings }) => {
+    const [reading] = readings;
+    const [said, ...more] = (reading && saidIn(reading.claim, saidFrames(reading))) ?? [];
+    const inner = said && wordingOf(tables).kind(said.of[0]!);
+    invariant(reading && said?.so && inner && !more.length && kindOf(said.of[0]!) !== said.says.key, () => `${id} does not say that a kind is inside another: ${text}`);
+    const thing: Pick<Clause, "of" | "so"> = { of: [{ tag: VOWEL.open }], so: true };
+    return [{ entry: { label: id, name: id, part: "rule", text, reading }, result: { says: said.says, ...thing }, when: [{ says: inner, ...thing }] }];
+  });
   const beyond: ActionEntry[] = [];
   for (const { entry, result, when } of records.flatMap((r) => r.rules)) {
     const [results, causes] = [clausesOf(result), when.map(clausesOf)];
