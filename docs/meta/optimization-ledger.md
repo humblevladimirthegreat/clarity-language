@@ -19512,14 +19512,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
 - **Tier:** unattended
-- **Applied:** 2026-12-26, `a8e9dbf0b`, `tips-from_rulings-lists-before-instead.md` #4
+- **Applied:** 2026-12-26, `6b3485424`, `tips-from_rulings-lists-before-instead.md` #4
 - **Cause:** in `rulings-lists-before-instead` P2 the owner ran the default truth check (call 67, 3.3 minutes in the foreground) only after its full `verify` had passed (call 66); it found one difference, whose fix took a second truth check and a scoped verify (calls 68 to 71). The `solver-long-checks` warning (OPT-236) had come at call 37 and says to run it before; P3 followed it (medium confidence)
-- **Change:** not applied: a nudge, once per session, when a phase owner starts a full `verify` while `tmp/logs/truth-check.txt` is older than the branch's last commit under `src/interpret/` or `src/truth-check/`
+- **Change:** `scripts/hooks/nudge-truth-check.mjs` (new, a rule of `bash.mjs`: at most once per phase owner, when it starts a full `verify` while `tmp/logs/truth-check.txt` is missing or older than a file under `src/interpret/` or `src/truth-check/` that the branch changed, tests aside; it goes by when the file was written, not by its commit, so a check run just before the commit counts), `scripts/hooks/nudge-truth-check.test.ts`, `scripts/hooks/bash.mjs`, `scripts/hooks/bash-denials.mjs`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 80k weighted tokens and 4.5 critical-path minutes per run whose truth check finds a fault after the full `verify`
 - **Watch:** phase owners that change the solver: whether the full `truth-check` runs only after their full `verify`, and whether they then had to fix what it found
 - **Harm:** a fire on a branch whose truth check did run on the present solver, or a truth check run for a change that cannot move its answers
-- **Probe:** `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/`
-- **Status:** deferred: a later retro finds another phase owner that ran the full `truth-check` only after its full `verify`, and had to fix what it found
+- **Probe:** `hook nudge-truth-check` or `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/`
+- **Status:** trial
 - **Runs:**
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, trigger not met: P2 ran the truth check only with `--rows` and before its full `verify` (call 44)
