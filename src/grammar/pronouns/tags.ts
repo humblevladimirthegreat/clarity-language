@@ -402,6 +402,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["tag-pronouns.md"],
   claims: [
     { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A role pointer has a consonant after `wu` (`zwuzer`), and a tag has only vowels between `w` and its ending (`zwur`)." }, works: "zazozon zwal zalazun zwol zahelan zwel zodozel zwul zal vowurol. … vehohel.", fill: [{ group: "tag", as: "subject" }] },
     { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A role pointer has a consonant after `wu` (`zwuzer`), and a tag has only vowels between `w` and its ending (`zwur`)." }, works: "zazozon zwal zalazun zwol zahelan zwel zodozel zwul zal vowurol. zahelan … vayebel.", fill: [{ group: "tag", as: "object" }] },

@@ -100,6 +100,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["list-verbs.md"],
   claims: [
     { cite: { anchor: "list-verbs.md#list-verbs", quote: "List verbs are ordinary content verbs, with one difference: they have no `-r` resume." }, works: "zazozon ….", fill: [{ group: "listVerb" }] },
     { cite: { anchor: "list-verbs.md#list-verbs", quote: "List verbs are ordinary content verbs, with one difference: they have no `-r` resume." }, works: "yol duwedal ….", fill: [{ group: "listVerb" }] },

@@ -554,7 +554,7 @@ export const grammar = {
     ],
     pending: [],
   },
-  claimedPages: ["plurality.md"],
+  claimedPages: ["collectives.md", "plurality.md"],
   claims: [
     { cite: { anchor: "plurality.md#associative", quote: "With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates." }, works: "… vehohel.", fill: [{ group: "noun", as: "subject", only: [{ said: "With `-x` added", plural: true }, { said: "they introduce", endings: ["concrete", "abstract"] }] }] },
     { cite: { anchor: "plurality.md#associative", quote: "With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates." }, given: "z…x vehohel.", follows: "z… vehohel.", fill: [{ group: "noun", as: "bare", only: [{ said: "they introduce", endings: ["concrete", "abstract"] }] }] },

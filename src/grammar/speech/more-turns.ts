@@ -347,6 +347,7 @@ export const grammar = {
       { anchor: "more-turn-words.md#command-property", quote: "Put the [command word](/speech-moves#speech-act-beginner) `yol` before a `/ɡ/` word with no verb.", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },
     ],
   },
+  claimedPages: ["more-turn-words.md"],
   claims: [
     { cite: { anchor: "more-turn-words.md#doubled-act", quote: "Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*." }, works: "yom … zawan vowurol.", fill: [{ set: "closed.stance", root: "please" }] },
     { cite: { anchor: "more-turn-words.md#doubled-act", quote: "Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*." }, works: "… vowurol zawan.", fill: [[{ set: "closed.stance", root: "please" }, { set: "closed.stance", root: "please" }], [{ set: "closed.stance", root: "holdOff" }, { set: "closed.stance", root: "holdOff" }]] },

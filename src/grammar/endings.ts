@@ -581,7 +581,7 @@ export const grammar = {
       { anchor: "place-name-roots.md#place-name-roots", quote: "A name with no cluster is at least seven letters and ends in `n` plus its last vowel, so `azabana`, from *Japan*, ends in `na`.", why: "a root-shape rule (`convert-word`); no field states a root's shape" },
     ],
   },
-  claimedPages: ["word-endings.md"],
+  claimedPages: ["letter-names.md", "phonotactics.md", "place-name-roots.md", "proper-names.md", "word-endings.md"],
   claims: [
     { cite: { anchor: "word-endings.md#abstract-m", quote: "A root with no published abstract has no `-m` word at all." }, untestable: "That such a root has no `-m` word: the dictionary refuses the word, as it does one on a root that it lacks, and gives no rejection id that a claim could name." },
     { cite: { anchor: "word-endings.md#abstract-m", quote: "`oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have." }, works: "… gelazem.", fill: [{ roles: ["subject"], root: "oveme", endings: ["concrete"], plural: false }] },

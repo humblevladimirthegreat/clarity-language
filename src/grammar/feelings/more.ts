@@ -189,6 +189,7 @@ export const grammar = {
       { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:", why: "the `attitude` family row's `remark` states it (`force × attitude`, derived); a family row's cite backs no sentence, though `PROFILE_TABLE` now reads the profile from that row" },
     ],
   },
+  claimedPages: ["feelings.md"],
   claims: [
     { cite: { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one." }, untestable: "That the word after an `a` feeling word is no landmark: the parser takes a `bl-` word there, as whose stake it is, and the solver has no reading of a feeling word yet." },
     { cite: { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one." }, untestable: "That staying in a feeling points at no one: it is the reason for the rule, and no rule a tool can try." },

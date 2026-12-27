@@ -637,6 +637,7 @@ export const grammar = {
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "A [goodbye](/word-endings#greeting) ends the conversation: `-rth` after one never points to the goodbye or to anything said before it.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
     ],
   },
+  claimedPages: ["stand-in-vowels.md"],
   claims: [
     { cite: { anchor: "stand-in-vowels.md#stand-in", quote: "Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading." }, refused: "… gohevem vowurol.", by: "unpickedStandIn", fill: [{ group: "word", as: "subject", only: [{ said: "any other word", notKind: ["standIn"] }] }] },
     { cite: { anchor: "stand-in-vowels.md#stand-in", quote: "Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading." }, refused: "zazozon … gohevem vayebel.", by: "unpickedStandIn", fill: [{ group: "word", as: "object", only: [{ said: "any other word", notKind: ["standIn"] }] }] },

@@ -229,6 +229,7 @@ export const grammar = {
       { anchor: "topic.md#topic-resets", quote: "A topic change sets only the topic.", why: "a summary of the table under it; each row's rule is its own section's (pronouns.md#role-pointers, pronouns.md#resume-r)" },
     ],
   },
+  claimedPages: ["topic.md"],
   claims: [
     { cite: { anchor: "topic.md#topic", quote: "Any [compound](/compounds) works the same way: a hyphenated name (`xazozoxalazun`), a noun pair (`xuwedaxubudal` *now, about peanut butter*), or a [role compound](/roles#role-compounds) (`xwuzeduyol` *now, about people who teach*; `xwuzeduyor` returns to it)." }, works: "… zazozon dalen vayebel.", fill: [{ group: "compound", as: "joiner" }, { group: "roleCompound", as: "joiner" }, { roles: ["joiner"], leftRoots: ["azozo"], rightRoots: ["alazu"], family: ["x"], endings: ["named"], plural: false }, { roles: ["joiner"], leftRoots: ["uweda"], rightRoots: ["ubuda"], family: ["x"], endings: ["concrete"], plural: false }] },
     { cite: { anchor: "topic.md#topic", quote: "Any [compound](/compounds) works the same way: a hyphenated name (`xazozoxalazun`), a noun pair (`xuwedaxubudal` *now, about peanut butter*), or a [role compound](/roles#role-compounds) (`xwuzeduyol` *now, about people who teach*; `xwuzeduyor` returns to it)." }, works: "xwuzeduyol zazozon vowurol. zalazun veruvol. xwuzeduyor zalen ….", fill: [{ group: "verb" }] },

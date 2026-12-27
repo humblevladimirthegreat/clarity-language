@@ -552,6 +552,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["more-hinges.md"],
   claims: [
     { cite: { anchor: "dependents.md#hinges", quote: "A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it." }, worksIn: "… zazozon vozuyel.", soWorksIn: "… zazozon vozuyel thahum blarl zalazun vowurol.", fill: [{ group: "thWord" }], firstLeavesOut: ["asOfIntroduceBound", "asOfResumeUnbound", "stackedJoinResume", "numberResumeUnbound"], leftOut: [] },
     { cite: { anchor: "dependents.md#hinges", quote: "A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it." }, worksIn: "zazozon vozuyel ….", soWorksIn: "zazozon vozuyel … thahum blarl zalazun vowurol.", fill: [{ group: "thWord" }], firstLeavesOut: ["asOfIntroduceBound", "asOfResumeUnbound", "stackedJoinResume", "numberResumeUnbound", "resumeSenseName"], leftOut: ["hingeStack"] },

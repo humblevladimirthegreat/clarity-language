@@ -209,6 +209,7 @@ export const grammar = {
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists; firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, a reading `reserved.firmLinker` reserves" },
     ],
   },
+  claimedPages: ["sentence-linkers.md"],
   claims: [
     { cite: { anchor: "sentence-linkers.md#continue-x-overview", quote: "Any other content word under `/x/` is a topic word: it names what you're about to talk about." }, works: "x… zalazun vezuyol.", fill: [{ group: "contentWord", as: "bare" }], leftOut: ["linkerNoSentence", "pluralOnPos", "topicOfTopic", "labelReachSlot"] },
     { cite: { anchor: "sentence-linkers.md#continue-x-overview", quote: "Any other content word under `/x/` is a topic word: it names what you're about to talk about." }, given: "x… zalen vezuvel.", follows: "z… vezuvel.", fill: [{ group: "contentWord", as: "bare" }], leftOut: ["pluralOnPos", "topicOfTopic", "topicUnbound", "labelReachSlot"] },

@@ -418,6 +418,7 @@ export const grammar = {
       { anchor: "pronouns.md#special-pronouns", quote: "`awa` is always the person actually listening, never *anyone at all*: English generic *you* has its own pronoun, taught in the next section.", why: "a closed word's reading, which no field states" },
     ],
   },
+  claimedPages: ["resume-sense.md"],
   claims: [
     { cite: { anchor: "pronouns.md#resume-r", quote: "`debaher` is *the bed* and never points at a bedroom, and here nobody has mentioned a bed:" }, given: "zazozon debahel vayebel. … debaher vayebel.", follows: "… debahel vayebel.", fill: [{ roles: ["subject"], root: "alazu", endings: ["named"], plural: false }] },
     { cite: { anchor: "pronouns.md#resume-r", quote: "`debaher` is *the bed* and never points at a bedroom, and here nobody has mentioned a bed:" }, given: "zazozon debahehal vayebel. … debaher vayebel.", notFollows: "… debahehar vayebel.", answer: "unknown", yesFrom: "zazozon debahehal vayebel. … debahehar vayebel.", fill: [{ roles: ["subject"], root: "alazu", endings: ["named"], plural: false }] },

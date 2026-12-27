@@ -565,6 +565,7 @@ export const grammar = {
       { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out.", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
     ],
   },
+  claimedPages: ["verb-and-stance-joins.md"],
   claims: [
     { cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out." }, works: "yel zazozon vehohel ul blohahal. … zazozon vowurol xan zalazun veruvol.", fill: [{ group: "yWord" }], leftOut: ["turnSeriesCall", "numberResumeUnbound", "resumeSenseName"] },
     { cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out." }, refused: "zazozon vowurol xan … zalazun veruvol.", by: "turnMidSentence", fill: [{ group: "yWord" }] },

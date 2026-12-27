@@ -620,7 +620,7 @@ export const grammar = {
     ],
     pending: [],
   },
-  claimedPages: ["left-bound-adjectives.md", "very-and-slightly.md"],
+  claimedPages: ["left-bound-adjectives.md", "longer-chains.md", "very-and-slightly.md"],
   claims: [
     { cite: { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "The extra `l` only moves the adjective, so the phrase below means the same as `zodozel gonumul`." }, given: "gl… zodozel vowurol.", follows: "zodozel g… vowurol.", fill: [{ group: "adjective", as: "bare" }] },
     { cite: { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "The extra `l` only moves the adjective, so the phrase below means the same as `zodozel gonumul`." }, given: "zodozel g… vowurol.", follows: "gl… zodozel vowurol.", fill: [{ group: "adjective", as: "bare" }] },

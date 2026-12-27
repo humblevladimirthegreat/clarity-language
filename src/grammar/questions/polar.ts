@@ -354,6 +354,7 @@ export const grammar = {
       { anchor: "polar-inventory.md#answer-command", quote: "A request that sounds like a question (`yol yel …`) takes `yael` / `yuel`, not a *yes* or *no* about whether you could.", why: "which polar series fits the act before it is the solver's (`talkOf`, translate-links.ts), and no row field holds a series value (run-state R5, Fields)" },
     ],
   },
+  claimedPages: ["polar-inventory.md"],
   claims: [
     { cite: { anchor: "polar-inventory.md#polar-endings", quote: "The `ua` words reject what the question assumes, and they take the same three endings." }, works: "yel zazozon vowurol ul blohahal. ….", fill: [{ group: "polarWord", only: [{ said: "The `ua` words", set: "closed.polar", roots: ["notApplicable", "complicated", "notApplicableForNow"] }] }] },
     { cite: { anchor: "polar-inventory.md#polar-endings", quote: "The `ua` words reject what the question assumes, and they take the same three endings." }, untestable: "What a question assumes, and that the word rejects it: no question of the solver asks it." },

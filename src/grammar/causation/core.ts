@@ -371,7 +371,7 @@ export const grammar = {
       { anchor: "causation.md#only-if", quote: "That rules out a walk on a dry day, and it rules out a rainy day with no walk.", why: "a reading the solver gives (row 7); no word row states a reading" },
     ],
   },
-  claimedPages: ["causation.md"],
+  claimedPages: ["causation.md", "cause.md"],
   claims: [
     { cite: { anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." }, works: "… gohem blugalal.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." }, refused: "… thohem blugalal.", by: "shortReplyNoSentence", fill: [{ group: "noun", as: "subject" }] },

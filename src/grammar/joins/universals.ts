@@ -467,6 +467,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["set-joins.md", "universals-domains.md"],
   claims: [
     { cite: { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick." }, worksIn: "zual … vezuvel.", soWorksIn: "zuel … vezuvel.", fill: [{ group: "adjective", as: "adjective" }], firstLeavesOut: ["pluralKindAfterUniversal"] },
     { cite: { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick." }, works: "zuel … vezuvel.", fill: [{ group: "adjective", as: "adjective" }], leftOut: ["pluralKindAfterUniversal"] },

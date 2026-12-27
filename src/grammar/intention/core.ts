@@ -287,7 +287,7 @@ export const grammar = {
     ],
     pending: [],
   },
-  claimedPages: ["intention.md"],
+  claimedPages: ["intention.md", "try.md"],
   claims: [
     { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, worksIn: "zuwen thagom ….", soWorksIn: "zuwen ….", fill: [{ group: "verb" }] },
     { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, given: "zuwen thagom ….", notFollows: "zuwen ….", answer: "unknown", yesFrom: "zuwen ….", fill: [{ group: "verb" }] },

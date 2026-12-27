@@ -342,6 +342,7 @@ export const grammar = {
       },
     ],
   },
+  claimedPages: ["permission-consent.md"],
   claims: [
     { cite: { anchor: "permission-consent.md#say-words", quote: "Under *ask*, a say word asks for a say and gives none: `yem zuwen vehohel hwuvam.` is *May I sit?* In the same way, a say word under a command or a prohibition states no say." }, works: "yem zuwen vehohel ….", fill: [{ group: "sayWord" }] },
     { cite: { anchor: "permission-consent.md#say-words", quote: "Under *ask*, a say word asks for a say and gives none: `yem zuwen vehohel hwuvam.` is *May I sit?* In the same way, a say word under a command or a prohibition states no say." }, works: "yul zahelan vehohel ….", fill: [{ group: "sayWord" }] },

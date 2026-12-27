@@ -295,6 +295,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["tone-marks.md"],
   claims: [
     { cite: { anchor: "tone-marks.md#showing-your-tone", quote: "Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same." }, works: "!?… vowurol. ?!… vowurol. !%… vowurol. %!… vowurol. !&… vowurol. &!… vowurol. !;… vowurol. ;!… vowurol. ?%… vowurol. %?… vowurol. ?&… vowurol. &?… vowurol. ?;… vowurol. ;?… vowurol. %&… vowurol. &%… vowurol. %;… vowurol. ;%… vowurol. &;… vowurol. ;&… vowurol.", fill: [{ group: "word", as: "subject" }], leftOut: ["numberResumeUnbound", "tagUnbound", "shortReplyNoSentence", "topicUnbound"] },
     { cite: { anchor: "tone-marks.md#showing-your-tone", quote: "Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same." }, works: "!? zazozon …. ?! zazozon …. !% zazozon …. %! zazozon …. !& zazozon …. &! zazozon …. !; zazozon …. ;! zazozon …. ?% zazozon …. %? zazozon …. ?& zazozon …. &? zazozon …. ?; zazozon …. ;? zazozon …. %& zazozon …. &% zazozon …. %; zazozon …. ;% zazozon …. &; zazozon …. ;& zazozon ….", fill: [{ group: "verb" }] },

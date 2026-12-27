@@ -6,7 +6,7 @@
 
 ## Problem
 
-The solver's claims are tried in up to 4 parts beside each other, and memory allows no more. There are 487, which ask about 27,300 words and take 94 s in the longest part, alone on the machine. The epic `prose-claims.md` may bring them to about 1,100, over 200 s a part. The job would then be the slowest of a build after a change to the solver, and `test` waits for it.
+The solver's claims are tried in up to 4 parts beside each other, and memory allows no more. Since `claims-intermediate-first` there are 1,197, which ask about 120,000 words. With nothing kept and nothing else on the machine, the parts take 468, 492, 515 and 516 s (2026-12-27), three times the build's slowest other job (`docs:publish`, 157 s), and `test` waits for them after a change to the solver. The two stories of the epic `prose-claims.md` that are left write claims for 221 more sentences. To fit under that job, a word has to cost about a third of what it does.
 
 What a claim costs, measured on 2026-12-27, at 124 claims, with other work on the machine:
 

@@ -326,6 +326,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["join-relations.md"],
   claims: [
     { cite: { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is *Azozon walks with someone or something left unstated*." }, works: "zazozon … vowurol.", fill: [{ group: "joinRelation", as: "adverb" }] },
     { cite: { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is *Azozon walks with someone or something left unstated*." }, given: "zazozon han … vowurol.", follows: "zazozon han vowurol.", fill: [{ group: "noun", as: "hosted" }] },

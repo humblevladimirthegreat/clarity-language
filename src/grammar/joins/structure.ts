@@ -637,6 +637,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["list-structure.md", "rank-joins.md"],
   claims: [
     { cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A hook and its `/b/` noun can belong to the last item alone in the same way." }, given: "zazozon zodozel om … zal vowurol.", follows: "zodozel vowurol.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A hook and its `/b/` noun can belong to the last item alone in the same way." }, given: "zazozon zodozel om … zal vowurol.", follows: "zazozon vowurol.", fill: [{ group: "noun", as: "hosted" }] },

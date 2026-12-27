@@ -7,6 +7,7 @@ import { groupPhrases, sentenceProblems } from "./claim-checks.js";
 import { filled, parserOutcome, runProblem, tryClaim, type Answered, type ClaimRun, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
+import { WORD_GROUPS } from "./word-groups.js";
 
 const tables = loadDefaultTables();
 const options = { tables, roots: namedRoots(GRAMMAR_FILES) };
@@ -223,4 +224,12 @@ test("the words tried are those the sentence speaks of", () => {
   assert.deepEqual(alone.filter(({ text }) => !/^zazozo[a-z]{1,3}$/.test(text)), []);
   // A field no site reads on a word is refused, not passed over.
   assert.throws(() => texts({ kind: "act" }), /reads only the hook, stand-in and linker kinds/);
+});
+
+test("the group of country roots holds each root of the dictionary that a flag seeds, but the two unions'", () => {
+  // Two letters of a country code, or the black flag with a tag for England, Scotland or Wales.
+  const flag = /^(?:\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0061}-\u{E007A}]+\u{E007F})$/u;
+  const flagged = [...tables.published.values()].filter(({ emoji, kind }) => kind === "named" && flag.test(emoji)).map(({ root }) => root);
+  const unions = ["uyuwene", "uyurabeyanyunyana"];
+  assert.deepEqual([...WORD_GROUPS.countryRoot.pick.roots, ...unions].sort(), flagged.sort());
 });

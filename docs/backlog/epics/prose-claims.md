@@ -36,12 +36,12 @@ Two gaps in the checks themselves came out of the trial:
 ## Which sentences
 <a id="sentences"></a>
 
-A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600, and once `claims-beginner` had written its own, 380:
+A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600. Once `claims-beginner` and `claims-intermediate-first` had written their own, 221 were left:
 
 | Pages | Sentences left |
 |---|---|
 | Beginner | none, from 220 |
-| Intermediate, *Names and spelling* to *Feelings and choices* | 160 |
+| Intermediate, *Names and spelling* to *Feelings and choices* | 1, from 160 |
 | Intermediate, *Quoting and mentioning* to the review | 149 |
 | Advanced | 71 |
 
@@ -83,7 +83,7 @@ The claims are two build jobs: the parser's (`npm run claims`) and the solver's 
 - **An edit that changes no claim runs none,** the solver's included, and a changed claim runs alone ([when claims run](../../meta/grammar-tables.md#claims-words)).
 - **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, one part for each 400 claims of the parser or 50 of the solver, so that no part takes longer than the build's slowest other job. Memory allows 2 parts for the parser and 4 for the solver, and past that each part takes more claims.
 
-With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, and the rest from after `claims-beginner`:
+With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, and the two after them from after `claims-intermediate-first`:
 
 | Job | Claims | Parts | Time |
 |---|---|---|---|
@@ -92,11 +92,15 @@ With nothing kept, on 2026-12-27. The first two rows are from a build with anoth
 | the parser's, alone on the machine | 1,026 | 2 | 25 and 52 s |
 | the solver's, alone on the machine | 487 | 4 | 75, 88, 92 and 94 s |
 | the solver's, with four other workers beside it | 466 | 4 | 104, 115, 119 and 132 s |
+| the parser's, alone on the machine | 2,300 | 2 | 85 and 128 s |
+| the solver's, alone on the machine | 1,197 | 4 | 468, 492, 515 and 516 s |
 | `docs:publish`, the slowest other job | | | 157 s |
 
-A claim costs by the words it tries, about 13 ms each for the solver, and a claim about one form tries one. That is why four times the claims take no longer.
+A claim costs by the words it tries, 13 to 17 ms each for the solver, and a claim about one form tries one. That is why `claims-beginner` brought four times the claims in no more time.
 
-`claims-beginner` wrote five claims a sentence, a third of them the solver's. At that rate the 380 sentences left add about 2,000 claims, and about 600 of the solver's. The parser's still fit in 2 parts. The solver's then take over 200 s, longer than `docs:publish`, and may pass it in `claims-intermediate-rest`. So each story reads the job's last line, which gives the time of each part, and the idea `solver-claims-cost.md` says what would make a question cheaper.
+`claims-intermediate-first` wrote 13 claims a sentence, where `claims-beginner` wrote five, and most ask about a whole group of words. The solver's went from 27,300 words to about 120,000, and no few claims hold them: 400 ask about 200 words each. So **the solver's claims now take three times as long as the build's slowest other job,** and neither more parts, which memory rules out, nor evener ones can bring them under it: a question has to cost less. The idea `solver-claims-cost.md` says how. The two stories left have 221 sentences, so it comes before them.
+
+The parser's claims stay under that job. Their second part had started only once the first was done, since the parent gave its message no time to go out (94 and 199 s). It now starts at once.
 
 ## Once a page has all its claims
 <a id="gate"></a>
@@ -217,6 +221,63 @@ Fifteen sentences wait for the user, with 17 `pending` claims. The parser differ
 | [Person-role `-x`](../../grammar/beginner/plurality.md#person-role-x) | `awanx` means only the people addressed | after a call to one person, the solver takes it for that one and their associates |
 | [Opaque and loan words](../../grammar/beginner/spans.md#loans), [a span's role](../../grammar/beginner/spans.md#pos) | `@` marks a name, and no mark is the foreign word | the solver reads `d<koala>` and `d@<koala>` as one thing |
 | [Endings of a plan](../../grammar/beginner/intention.md#endings-how-much-of-the-plan-is-worked-out), [what changes](../../grammar/beginner/review.md#beginner-what-changes) | `thagor` is only a direction, and `thagom` has its steps laid out | the solver says that `thagom` follows from `thagor` |
+
+What the solver can't answer yet, and what the parser takes or refuses beside these, is in `follow-ups.md`.
+
+### By `claims-intermediate-first`
+
+The 31 pages from *Names and spelling* to *Feelings and choices* have 2,103 new claims for 160 sentences, about 13 for each, where Beginner has five: a sentence on lists, resumes or say words names many forms, and each gets its frame. No sentence got a `noise` verdict. Readers that wrote none of the claims compared each sentence with its own, in up to five rounds, since a claim for an *only* or a *never* kept leaving out one more thing that it rules out. A sentence with several kinds counts in each:
+
+| Kind | Sentences | Claims |
+|---|---|---|
+| `works`: the parser takes every word | 116 | 498 |
+| `refused`: the parser refuses every word | 75 | 687 |
+| `given`: the solver says it follows | 95 | 474 |
+| `notFollows`: the solver says it is open, or ruled out | 81 | 236 |
+| `worksIn`: what one frame takes, the other takes | 11 | 89 |
+| `untestable`: a part no tool can check | 95 | 119 |
+
+One sentence has no claim yet, and its page, [Doing it for a sake](../../grammar/intermediate/for-a-sake.md#motive-tho-time-horizon), is not listed as claimed: the check of the forms a claim names does not read `…thom`, and whether it should waits for the user.
+
+The wording was false in these places, and all are fixed:
+
+| Page | The sentence said | What was wrong | Now |
+|---|---|---|---|
+| [Word shape](../../grammar/intermediate/phonotactics.md#phonotactics-word-shape) | every content word of Beginner had a role letter, a root and one of four endings | a citation (`azozol`) and the greeting have no role letter | *apart from a citation* |
+| [Place-name roots](../../grammar/intermediate/place-name-roots.md#place-name-roots) | a country root takes any of the endings | 23 of the 260 have no word for their people, so no `-m` word (`agango`) | `-m` is for a root with that sense, and [countries and traditions](../../grammar/intermediate/proper-names.md#countries-traditions) says *if it has one* |
+| [The same, or basically the same](../../grammar/intermediate/label-reach.md#identity-endings) | identity is `gorel` or `gorem` plus a `/b/` label | a plain `/b/` word is refused (`zalazun gorel bazozon.`) | *a following `bl-` label* |
+| [Showing your tone](../../grammar/intermediate/tone-marks.md#showing-your-tone) | each mark can appear at most twice | a sentence can have one on each word; the limit is of one stack | *in a stack* |
+| [Stand-in vowels](../../grammar/intermediate/stand-in-vowels.md#stand-in) | a stand-in takes no `-x` | `varnx`, which Advanced teaches, is a word | *a stand-in on `/z/`, `/d/` or `/b/`* |
+| [Stand-in vowels](../../grammar/intermediate/stand-in-vowels.md#stand-in) | the unpicked marker goes on a stand-in | only one in `-rm` takes it | *on an `-rm` stand-in* |
+| [Stand-in vowels](../../grammar/intermediate/stand-in-vowels.md#stand-in), two sentences | `-rm` says the next sentence is only the gist, or not the only thing | whoever says `-rl` says `-rm` too, and the page tells you to use it when you're not sure | *may be only the gist*; [stand-in roles](../../grammar/advanced/stand-in-roles.md#stand-in-roles) says the same |
+| [Pointing back](../../grammar/intermediate/stand-in-vowels.md#stand-in-back), three sentences | a stand-in takes only `/z/`, `/d/` and `/b/`, and `/v/`, `/y/` and `/x/` take none of its endings | `varn` is a stand-in, and `vowurorl` and `xahorl` are pinned resumes | each now speaks of a stand-in in `-rl`, `-rm` or `-rth` |
+| [The topic pronoun](../../grammar/intermediate/topic.md#topic-pronoun) | only an `/x/` word changes the topic | a goodbye clears it | *or a goodbye* |
+| [English words for *the same one again*](../../grammar/intermediate/resume-sense.md#how-english-approximates-r) | every resume takes the most recent word with its stem | a pinned one skips a word of the other sense | *every resume on plain `-r`* |
+| [One sense of a root](../../grammar/intermediate/resume-sense.md#resume-sense), two sentences | a pinned resume with no earlier word of its sense means the one you both know, and after a name it is no sentence | both hold only for a name with the same stem | *unless an earlier word with its stem is a name*, and *a pin on its stem* |
+| [A word for the whole list](../../grammar/intermediate/list-structure.md#a-word-for-the-whole-list) | an adjective right after the join word, with `om` after it, belongs to every item | with `-x` it is about the list as one unit, and after `zol` it is the scale | *an adjective without `-x`*, *right after `zal`* |
+| [Respectively](../../grammar/intermediate/list-structure.md#respectively) | `wubam` goes before an `a` join on `-l` or `-m` | the parser refuses it before `blal`, `thal` and `xal` | the joins are named; `blal` waits for the user (below) |
+| [Respectively](../../grammar/intermediate/list-structure.md#respectively) | `wohevem` goes only on the tie `zoem` or a hooked join on `-m` | it goes on `doem`, `boem`, `voem` and `goem` too | they are named |
+| [List verbs](../../grammar/intermediate/list-verbs.md#list-verbs) | a list verb's vowel with `-r` is a join word | six of the ten have two vowels, and `vaer` is no word | *two vowels take no `-r`* |
+| [Verb-phrase and clause forms](../../grammar/intermediate/verb-and-stance-joins.md#vp-clause-forms) | when the subject is a list, each of them does each act | with `zel` one acts, and with `zul` nobody does | *an* and *list* |
+| [Stance join before `blarl`](../../grammar/intermediate/verb-and-stance-joins.md#stance-join-before-barl) | only a hinge can stand before the join | `thubom`, which is no hinge, can too | *can take `blarl`, as a hinge can* |
+| [Closed hinges](../../grammar/intermediate/because-and-iff.md#closed-hinges) | a hinge with `-l` adds *and B is the only one* | `thahul` adds a fault | *a closed hinge* |
+
+These wait for the user, with 24 `pending` claims. The page says the sensible thing in each, but for `glohevem`:
+
+| Page | The page says | What differs |
+|---|---|---|
+| [Respectively](../../grammar/intermediate/list-structure.md#respectively) | `wubam` pairs two lists | the parser: it refuses `wubam blal`, *like Ahelan and the cat respectively* (`zazozon zalazun zal hehugom blahelan blogozel wubam blal vowurol.`). The page names only the joins it takes, so no claim is `pending` |
+| [Respectively](../../grammar/intermediate/list-structure.md#respectively) | no other `/w/` word goes before a join word, and `wohevem` goes before a hooked join on `-m` | the parser: on `/h/` it is the other way round: it takes `welazem hexam blohahal` and refuses `wohevem hexam blohahal`. It refuses `wubam glal` and names no rule |
+| [Sentence linkers](../../grammar/intermediate/sentence-linkers.md#sentence-linkers) | only turn words or a discourse hook come before a linker or a topic word | the parser: it takes a greeting with a time offer there (`azozoxan xezem …`). It refuses a second `/x/` word and names no rule |
+| [Stand-in vowels](../../grammar/intermediate/stand-in-vowels.md#stand-in) | `gohevem` goes right after an `-rm` stand-in, or `glohevem` right before it | the parser: it refuses both on a `bl-` stand-in (`hewem blarm gohevem …`). No `bl-` noun takes a `gl-` word before it, so for `glohevem` the page may be the side to change |
+| [The kind itself](../../grammar/intermediate/universals-domains.md#kind-reference) | adjectives said of the kind stay singular | the parser: it takes `-x` on a joined one (`zuan gogozel guzemel gerulolx gal.`) |
+| [Result](../../grammar/intermediate/more-hinges.md#result-hinge) | the first event led to the second, and a degree word says that it did *by being so much* | the solver: with a degree word on an `/h/` word it does not say that the walk led to the run, and with none it says that the amount did |
+| [The six polar words](../../grammar/intermediate/polar-inventory.md#the-six-polar-words) | `yual` and `yoel` leave the question open | the solver: it does, but counts the question as a part it left out, and a claim takes no *unknown* beside one |
+| [A return](../../grammar/intermediate/topic.md#topic-return) | a return sets the topic | the solver: after a return to a name (`xazozor`) it no longer knows who `zalen` is |
+| [Naming with a tag](../../grammar/intermediate/tag-pronouns.md#naming-with-a-tag) | `zwam` is what A did, not A | the solver: it takes A's share for A |
+| [Collective adjectives](../../grammar/intermediate/collectives.md#adjectives-g) | a pile can be heavy when no single box is | the solver: it takes the pile for one of the boxes, so the two clash |
+| [Closed hinges](../../grammar/intermediate/because-and-iff.md#closed-hinges), three sentences | *only while* still says *while*, on a noun too | the solver: it answers *unknown* to `herom` after `herol`, and to `gerom` after `gerol` |
+| [Whose stake](../../grammar/intermediate/for-a-sake.md#whose-stake) | a sake word with no `/b/` is about your sake | the solver: after `zewal gawethal.` it says *yes* to `zewal gawethal blazozon.` |
 
 What the solver can't answer yet, and what the parser takes or refuses beside these, is in `follow-ups.md`.
 
