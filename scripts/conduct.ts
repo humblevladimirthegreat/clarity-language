@@ -44,7 +44,7 @@ import { lineTransport, parseRunLine, phaseLabel, readRunLines } from "./lib/ful
 import { lineCells } from "./lib/calculated-points.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { git, type GitRun } from "./lib/git-run.js";
-import { readStatus } from "./lib/git-status.js";
+import { readStatus, type StatusEntry, statusEntries } from "./lib/git-status.js";
 import { handoffIssues } from "./lib/handoff-check.js";
 import { gateRel } from "./lib/phase-gate.js";
 import { parseStoryFile } from "./lib/backlog-files.ts";
@@ -84,9 +84,10 @@ export function versionAtLeast(text: string, min: string): boolean {
 /**
  * The launcher's arguments; `effort` is `--effort` and `model` is `--model`, each null when it is not given (the
  * story's own then, `launchEffort` and `launchModel`). `ended` is `--ended`, present only when given; `left` is the
- * unit worktrees the story's leaves left (`leftWorktrees`), which the launcher finds under `--ended`.
+ * unit worktrees the story's leaves left (`leftWorktrees`) and `changed` the files of the run worktree with uncommitted
+ * edits, both of which the launcher finds under `--ended`.
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; ended?: boolean; left?: LeftWorktree[]; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; modelOverrides: ModelOverrides; transport?: Transport; handoff?: boolean };
+export type ConductArgs = { name: string; phase: string; rest: boolean; ended?: boolean; left?: LeftWorktree[]; changed?: StatusEntry[]; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; modelOverrides: ModelOverrides; transport?: Transport; handoff?: boolean };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -305,9 +306,25 @@ export function leftWorktrees(root: string, name: string, run: GitRun = git): Le
     });
 }
 
-/** What a rest's prompt adds under `--ended`: the phase ended partway, and each unit worktree its leaves left. */
-function endedText(left: readonly LeftWorktree[]): string {
-  const kept = " The phase ended partway, with no report: the run worktree is as it was left, its uncommitted edits included, and those edits were never checked.";
+/** The most changed files a rest's prompt names one by one. */
+const CHANGED_NAMED = 30;
+
+/** One file of `git status` in a prompt: its path, and what happened to it when it is not an edit. */
+function changedFile({ code, path }: StatusEntry): string {
+  const what = code === "??" || code.includes("A") ? " (new)" : code.includes("D") ? " (deleted)" : "";
+  return `\`${path}\`${what}`;
+}
+
+/** What a rest's prompt says of the run worktree a phase left when it was cut off: its `changed` files, which nobody has checked. */
+function changedText(changed: readonly StatusEntry[]): string {
+  if (!changed.length) return "the run worktree holds no uncommitted edit";
+  const more = changed.length > CHANGED_NAMED ? `, and ${changed.length - CHANGED_NAMED} more (\`git status --short\`)` : "";
+  return `the run worktree is as it was left, with uncommitted edits in ${changed.length} file${changed.length === 1 ? "" : "s"} that were never checked: ${changed.slice(0, CHANGED_NAMED).map(changedFile).join(", ")}${more}`;
+}
+
+/** What a rest's prompt adds under `--ended`: the phase ended partway, the files it left changed, and each unit worktree its leaves left. */
+function endedText(left: readonly LeftWorktree[], changed: readonly StatusEntry[]): string {
+  const kept = ` The phase ended partway, with no report: ${changedText(changed)}.`;
   const rule = "`conducting.md#resuming` has the rule.";
   if (!left.length) return `${kept} Its leaves left no unit worktree. ${rule}`;
   const each = left.map((wt) => `\`${wt.path}\` on \`${wt.branch}\`, ${wt.changed ? "uncommitted changes" : "clean"}`).join("; ");
@@ -328,7 +345,7 @@ export function handoffRel(name: string): string {
  * The prompt the phase owner starts from: its story, its handoff (phase 1, fresh, maps the story and writes it before
  * its first edit; a later phase starts from it), a rest's note, a fix's issues, the last phase's note (`--final`, for a
  * fresh phase, a rest and either fix alike), its session id, and its report's path. A rest under `--ended` adds that
- * the phase ended partway and names each unit worktree in `args.left`.
+ * the phase ended partway and names each file in `args.changed` and each unit worktree in `args.left`.
  * `issues` are the handoff check's issues now (with `--fix-handoff`), or the runner's gate's (with `--fix-gate`).
  * `reportPath` is where the launcher looks for the report: a session launch passes its absolute path, since the driver
  * session's own checkout is not the run worktree the launcher checks.
@@ -358,7 +375,7 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
     ? "A decision the user settled is recorded under its **User decision** line, in the handoff's **Decisions for the user** or the story file's **Open decisions**."
     : "A decision the user settled is recorded in the story file under its **User decision** line.";
   const rest = args.rest
-    ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. ${settled}${args.ended ? endedText(args.left ?? []) : ""}`
+    ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. ${settled}${args.ended ? endedText(args.left ?? [], args.changed ?? []) : ""}`
     : "";
   return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${rest}${final} ${report}`;
 }
@@ -640,6 +657,7 @@ async function main(): Promise<void> {
     process.exit(2);
   }
   let left: LeftWorktree[] = [];
+  let changed: StatusEntry[] = [];
   if (given.ended) {
     try {
       left = leftWorktrees(REPO_ROOT, given.name);
@@ -647,10 +665,16 @@ async function main(): Promise<void> {
       console.error(`conduct: could not list the unit worktrees story ${given.name}'s leaves left: ${(e as Error).message}`);
       process.exit(2);
     }
+    try {
+      changed = statusEntries(REPO_ROOT, undefined, "--untracked-files=all");
+    } catch (e) {
+      console.error(`conduct: could not read which files phase ${given.phase} of story ${given.name} left changed: ${(e as Error).message}`);
+      process.exit(2);
+    }
   }
   // Whether the story's handoff is on the branch: a phase 1 with one (an earlier run's) starts from it.
   const handoff = planFile(root, given.name);
-  const args: LaunchArgs = { ...given, ...(given.ended ? { left } : {}), handoff: handoff !== null, effort, model };
+  const args: LaunchArgs = { ...given, ...(given.ended ? { left, changed } : {}), handoff: handoff !== null, effort, model };
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
   const issues = args.fixHandoff

@@ -91,7 +91,7 @@ const id = storyIdText;
 const next = phaseNameSchema.nullable();
 
 /** The events of a story's run that a `moved` carries. */
-export const MOVES = ["restart", "rebase-started", "rebased", "phase-launched", "gate-started", "fix-launched", "optimize-started", "optimize-over"] as const;
+export const MOVES = ["restart", "rebase-started", "rebased", "phase-launched", "gate-started", "fix-launched", "optimize-over"] as const;
 
 /**
  * Every change to the backlog's records, one variant per step. A time a step records is the time the command is
@@ -130,9 +130,10 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("merge-waited"), id, ms: z.number().nonnegative() }),
   /**
    * A finishing story merged, with what its merge changed on `main` when git said (`changes`). Each priority it staged
-   * becomes that story's own.
+   * becomes that story's own. With `optimize`, its slot goes on to the optimize its retro asks for, which one write
+   * then says with the end, so that no crash between the two loses it.
    */
-  z.strictObject({ kind: z.literal("done"), id, changes: mergeChangesSchema.optional() }),
+  z.strictObject({ kind: z.literal("done"), id, changes: mergeChangesSchema.optional(), optimize: z.literal(true).optional() }),
   /** A story finished outside the runner, from any open status, for `reason` (`backlog done`). Its staged priorities become their stories' own, as on `done`. */
   z.strictObject({ kind: z.literal("marked-done"), id, reason: z.string().trim().min(1) }),
   /** One step's whole usage entry, outside a phase: planning, a rebase, the retro. */
@@ -387,11 +388,12 @@ export function eventOf(life: Life, c: Command): StoryEvent | null {
     case "step-begun":
       return STEP_EVENTS[c.step];
     case "done":
-      return "merged";
+      return c.optimize ? "merged-to-optimize" : "merged";
     case "marked-done":
       return "done-by-hand";
     case "spend-recorded":
       if (cutShort(life, c.spent)) return "phase-cut-off";
+      if (life.status === "done" && life.place === "optimizing" && c.spent.step === "optimize") return "optimize-over";
       // The owner returned with no report: its cost is all that is written of the phase.
       return life.status === "running" && life.place === "phase-over" && c.spent.step === phaseStep(life.phase) ? "phase-left" : "noted";
     case "stop-cleared":

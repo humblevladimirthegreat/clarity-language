@@ -76,7 +76,7 @@ describe("the table of a story's places", () => {
       return "impossible" in follows || follows.next === "same" || follows.next === at ? [] : [{ at, next: follows.next }];
     }));
     assert.deepEqual(PLACES.filter((place) => !ways.some((way) => way.next === place)), []);
-    assert.deepEqual(PLACES.filter((place) => !ways.some((way) => way.at === place)), []);
+    assert.deepEqual(PLACES.filter((place) => !ways.some((way) => way.at === place)), ["done"]);
   });
 
   it("says what a restart does at each place, and never sends it to a step that was cut off", () => {

@@ -61,7 +61,7 @@ The recordings under `scripts/lib/run-recordings/scenes/` come from the runner's
 
 No scene marks a [fault](#faults) today.
 
-A place the runner writes down as it starts a step (the store's `moved` command) is no act, and no recording holds one: it follows from the acts around it by the table of places, `scripts/lib/story-states.json`.
+A place the runner writes down as it starts a step (the store's `moved` command, or `optimize` on a story's `done`) is no act, and no recording holds one: it follows from the acts around it by the table of places, `scripts/lib/story-states.json`.
 
 ### What no scene covers
 <a id="gaps"></a>

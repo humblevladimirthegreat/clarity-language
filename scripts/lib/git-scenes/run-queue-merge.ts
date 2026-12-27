@@ -222,7 +222,7 @@ export const SCENES = defineScenes("run-queue-merge", {
         finish(w, id, { spent });
         // The local runner's end (`LocalMode.finishEnd`): the merge, then the optimize after it.
         const tr = new QueueRun(w.deps, { resume: false });
-        await merge(tr, id);
+        await merge(tr, id, { optimize: true });
         await optimizeMerged(tr, id);
       }
       return w;
@@ -332,7 +332,7 @@ export const SCENES = defineScenes("run-queue-merge", {
         }
         finish(w, id, { spent: SPENT });
         const before = pushes().length;
-        await (id === "delta" ? merge(new QueueRun(w.deps, { resume: false }), id, false) : merging(w, id));
+        await (id === "delta" ? merge(new QueueRun(w.deps, { resume: false }), id, { push: false }) : merging(w, id));
         by[id] = pushes().slice(before);
       }
       return { w, pushes: by };

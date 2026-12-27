@@ -292,7 +292,7 @@ function watchDeps(root: MainCheckout, push = true): WatchDeps {
     merge: async (run, writer) => {
       const tr = queueRun(writer);
       try {
-        await merge(tr, run.id, push);
+        await merge(tr, run.id, { push });
         return null;
       } catch (e) {
         const stop = stopOf(tr.get(run.id).life);

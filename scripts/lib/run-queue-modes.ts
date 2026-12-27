@@ -138,7 +138,7 @@ export class LocalMode implements RunMode {
   }
   /** The merge, then the optimize on `main` (`optimizeMerged`); a cloud session's watcher runs its own after the landing. */
   async finishEnd(tr: QueueRun, id: string): Promise<void> {
-    await merge(tr, id);
+    await merge(tr, id, { optimize: true });
     await optimizeMerged(tr, id);
   }
 }

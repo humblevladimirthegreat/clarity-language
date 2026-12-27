@@ -65,7 +65,7 @@ const landableCommit = (w: World): void => {
 };
 
 /** The refill of a standing epic, whose one phase writes story opt-a and whose auditor gives it a priority. */
-const refill = (w: World): void => {
+export const refill = (w: World): void => {
   putStanding(w.root);
   const { id } = REFILL_STORY;
   const wt = join(w.root, "wt", id);

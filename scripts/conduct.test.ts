@@ -171,7 +171,7 @@ describe("conduct arguments", () => {
     assert.deepEqual(result, { fromWorktree: units, fromMain: units });
   });
 
-  it("under --ended, says a rest's phase ended partway and names each unit worktree the story's leaves left, with its branch and state", () => {
+  it("under --ended, says a rest's phase ended partway, names each file it left changed and unchecked, and each unit worktree the story's leaves left, with its branch and state", () => {
     const { result } = replay(SCENES, "left");
     assert.deepEqual(result, [
       { path: "tmp/worktrees/a.C1", branch: "unit/a.C1", changed: true },
@@ -180,13 +180,16 @@ describe("conduct arguments", () => {
     const started = new Date("2026-11-25T18:03:19.490Z");
     const ended = parseArgs(["a", "2", "--rest", "--ended"]);
     assert.equal(ended.ended, true);
-    const kept = "The phase ended partway, with no report: the run worktree is as it was left, its uncommitted edits included, and those edits were never checked.";
-    const with2 = buildPrompt({ ...ended, left: result }, UUID, started);
+    const kept = "The phase ended partway, with no report: the run worktree is as it was left, with uncommitted edits in 3 files that were never checked: `src/a.ts`, `src/b.ts` (new), `src/c.ts` (deleted).";
+    const changed = [{ code: " M", path: "src/a.ts" }, { code: "??", path: "src/b.ts" }, { code: " D", path: "src/c.ts" }];
+    const with2 = buildPrompt({ ...ended, left: result, changed }, UUID, started);
     const rest = "This is the rest of phase 2: it was started before, and what it committed is on the branch. A decision the user settled is recorded in the story file under its **User decision** line.";
     const units = "Its leaves left these unit worktrees: `tmp/worktrees/a.C1` on `unit/a.C1`, uncommitted changes; `tmp/worktrees/a.C2` on `unit/a.C2`, clean. Take up each as it stands, continuing or relaunching that leaf from it, and remove none; `conducting.md#resuming` has the rule.";
     assert.equal(with2.slice(with2.indexOf("This is the rest"), with2.indexOf(" Your session id")), `${rest} ${kept} ${units}`);
     const none = buildPrompt(ended, UUID, started);
-    assert.equal(none.slice(none.indexOf("The phase ended"), none.indexOf(" Your session id")), `${kept} Its leaves left no unit worktree. \`conducting.md#resuming\` has the rule.`);
+    assert.equal(none.slice(none.indexOf("The phase ended"), none.indexOf(" Your session id")), "The phase ended partway, with no report: the run worktree holds no uncommitted edit. Its leaves left no unit worktree. `conducting.md#resuming` has the rule.");
+    const many = buildPrompt({ ...ended, changed: Array.from({ length: 32 }, (_, i) => ({ code: " M", path: `f${i}` })) }, UUID, started);
+    assert.match(many, /in 32 files that were never checked: `f0`, .*`f29`, and 2 more \(`git status --short`\)\. Its leaves/);
     assert.equal("ended" in parseArgs(["a", "2", "--rest"]), false);
     assert.throws(() => parseArgs(["a", "2", "--ended"]), (e) => e instanceof CliRefusal && /goes with --rest/.test(e.message));
   });

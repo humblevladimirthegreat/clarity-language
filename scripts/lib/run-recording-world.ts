@@ -123,7 +123,11 @@ export function actKey(act: Act): Omit<Act, "call"> {
   return rest;
 }
 
-/** The act of a command the runner sends the store, with whose name it goes under when that is not the runner's own. A wait it measured itself is a mark, since no two runs take the same time. */
+/** The act of a command the runner sends the store, with whose name it goes under when that is not the runner's own. A wait it measured itself is a mark, since no two runs take the same time; that a merged story goes on to its optimize is no act, as a `moved` is none. */
 export function recordAct(command: Command, by: string): Act {
+  if (command.kind === "done" && command.optimize !== undefined) {
+    const { optimize: _next, ...done } = command;
+    return recordAct(done, by);
+  }
   return { act: "record", ...(by === "runner" ? {} : { by }), command: command.kind === "merge-waited" && command.ms > 0 ? { ...command, ms: "{measured}" } : command };
 }

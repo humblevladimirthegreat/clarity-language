@@ -673,10 +673,11 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 /**
  * The end of a run in a worktree (docs/meta/procedures/runs.md#merging-the-run-branch): `mergePrep`, then the
  * rebase, the merge and the fold, holding the merge lock (`withMergeLock`), so one merge runs at a time across the
- * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`). The story's
+ * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`). With `optimize`
+ * the caller goes on to `optimizeMerged`, and the story's end says so when one is due (`optimizeDue`). The story's
  * record keeps each pass's wait for the lock (`merge-waited`) and, once done, what the merge changed (`mergeRecord`).
  */
-export async function merge(tr: QueueRun, id: string, push = true): Promise<void> {
+export async function merge(tr: QueueRun, id: string, { push = true, optimize = false }: { push?: boolean; optimize?: boolean } = {}): Promise<void> {
   const { root } = tr.deps;
   const cwd = tr.deps.worktree(id);
   const branch = runBranch(id);
@@ -721,7 +722,7 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
         }
         tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
         // The story's end drops the phase, the merge step, the stop and the hold, and records what the merge changed.
-        tr.apply({ kind: "done", id, ...mergeRecord(tr, id) });
+        tr.apply({ kind: "done", id, ...mergeRecord(tr, id), ...(optimize && optimizeDue(tr, id) ? { optimize: true as const } : {}) });
         // A user's cut stays on the record until here, so the split's steps at the merge say who cut it (run-queue-split.ts).
         if (marks(() => readCut(root, id)) !== null) clearCut(root, id);
       });
@@ -807,7 +808,9 @@ function closeEpic(cwd: RunCheckout, main: MainCheckout, story: Story, now: Date
  */
 function past(tr: QueueRun, id: string, step: JournalStep): boolean {
   const { life } = narrow(tr.get(id), "finishing");
-  if (life.end !== undefined) return JOURNAL_STEPS.indexOf(life.end.step) > JOURNAL_STEPS.indexOf(step);
+  if (life.end !== undefined && life.end.step !== step) return JOURNAL_STEPS.indexOf(life.end.step) > JOURNAL_STEPS.indexOf(step);
+  // At the step itself: a retro whose exit or skip is recorded is over, though a crash kept the next step from beginning.
+  if (life.end !== undefined) return step === "retro" && (life.spent ?? []).some((e) => e.step === step && (e.exit !== undefined || e.skipped !== undefined));
   return (life.spent ?? []).some((e) => e.step === step);
 }
 
@@ -1206,25 +1209,28 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
 const STORY_SKIP = "skipRetro on the story";
 
 /**
+ * Whether story `id`, about to be done, goes on to an optimize: it follows only a retro recorded with exit 0
+ * (`noOptimize`, as the watcher's), and none while the settings' `skipRetro` is set, even after a retro that ran before
+ * it was set. A skipped or failed retro was logged at its own step.
+ */
+const optimizeDue = (tr: QueueRun, id: string): boolean => !tr.refreshLimits().skipRetro && noOptimize(tr.get(id).life.spent ?? []) === null;
+
+/**
  * After story `id`'s merge (`queues.md#retro-and-optimize`), its retro's tips applied by the plain launcher in the main
  * checkout, waited for: `npm run -s optimize -- --model <model> <id>`, which makes a worktree of its own from `main`
  * and lands there holding the merge lock (`withMergeLock`), so its ledger edits sit on `main` as it is and conflict
  * with no run branch, and it lands during no other slot's rebase or verify. It runs in every slot, other slots busy or
- * not: the launcher's own lock keeps two appliers from working at once. It follows only a retro recorded with exit 0
- * (`noOptimize`, as the watcher's), and none while the settings' `skipRetro` is set, even after a retro that ran
- * before it was set. Under the session transport it first waits for a driver session, and runs again when the
+ * not: the launcher's own lock keeps two appliers from working at once. The merge's last write says whether one is due
+ * (`optimizeDue`). Under the session transport it first waits for a driver session, and runs again when the
  * driver's side gave it up. The story is done by now, so a failure, a mark that ends it at once, or a crash before it
  * ends stops nothing: it is logged, and the tips file waits for `npm run optimize -- <id>`. Its spend goes to the
  * story's `spent`, as the watcher's does. A cloud session never gets here: its watcher runs the launcher.
  */
 export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
-  if (tr.refreshLimits().skipRetro) return;
-  // A skipped or failed retro was logged at its own step.
-  if (noOptimize(tr.get(id).life.spent ?? []) !== null) return;
+  if (placeOf(tr.get(id).life) !== "optimizing") return;
   const { root } = tr.deps;
   const logFile = optimizeLogPath(id, root);
   const log = relative(root, logFile);
-  tr.moved(id, "optimize-started");
   tr.deps.step(id, "optimize");
   tr.begin(id, root, "optimize");
   tr.deps.log(`run-queue: optimize for ${id} started in the main checkout, log ${log}`);
@@ -1246,6 +1252,5 @@ export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
   });
   if (ended !== null && exit !== 0) tr.deps.log(`run-queue: ${id}'s optimize ended partway; its tips file waits for \`npm run optimize -- ${id}\``);
   spend(tr, id);
-  tr.moved(id, "optimize-over");
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
 }

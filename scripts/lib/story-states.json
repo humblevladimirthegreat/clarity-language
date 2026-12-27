@@ -60,7 +60,7 @@
     "fold-begun": "The fold of the run's state is about to run.",
     "cleanup-begun": "The worktree and the branch are about to go.",
     "merged": "The end's last step is through.",
-    "optimize-started": "The optimize starts.",
+    "merged-to-optimize": "The end's last step is through, and an optimize is due.",
     "optimize-over": "The optimize has ended, well or not.",
     "usage-short": "The usage limit is reached, or its reading failed.",
     "driver-gone": "An agent is to start, and no driver session is there.",
@@ -117,8 +117,7 @@
     "events": {
       "take-up-steps": ["planned", "run-started"],
       "phase-steps": ["rebase-started", "rebased", "phase-launched", "owner-returned", "phase-cut-off", "gate-started", "fix-launched", "gate-put-off", "phase-finished", "last-phase-finished", "phase-left"],
-      "end-steps": ["audit-begun", "retro-begun", "rebase-begun", "verify-begun", "merge-begun", "fold-begun", "cleanup-begun", "merged"],
-      "optimize-steps": ["optimize-started", "optimize-over"],
+      "end-steps": ["audit-begun", "retro-begun", "rebase-begun", "verify-begun", "merge-begun", "fold-begun", "cleanup-begun", "merged", "merged-to-optimize"],
       "holds": ["held-back", "slot-given-up"]
     }
   },
@@ -170,7 +169,7 @@
     { "at": ["closing", "audit", "retro", "merge-rebase", "merge-verify", "merging", "folding"], "on": ["fold-begun"], "next": "folding", "acts": ["fold"] },
     { "at": ["ending"], "on": ["cleanup-begun"], "next": "cleaning-up", "acts": ["clean-up"] },
     { "at": ["cleaning-up"], "on": ["merged"], "next": "done", "acts": ["push-main"] },
-    { "at": ["done"], "on": ["optimize-started"], "next": "optimizing", "acts": ["optimize"] },
+    { "at": ["cleaning-up"], "on": ["merged-to-optimize"], "next": "optimizing", "acts": ["push-main", "optimize"] },
     { "at": ["optimizing"], "on": ["optimize-over"], "next": "done", "acts": [] },
 
     { "at": ["before-phase", "cut-off"], "on": ["usage-short"], "next": "waiting-for-usage", "acts": ["wait"] },
@@ -209,9 +208,9 @@
     { "at": ["early", "in-phases", "in-session", "ending", "over", "stops", "parks", "waits"], "on": ["mark-set", "mark-lifted", "noted"], "next": "same", "acts": [] }
   ],
   "impossible": [
-    { "at": ["stops"], "on": ["take-up-steps", "phase-steps", "phases-over", "end-steps", "optimize-steps", "usage-short", "holds"], "why": "a stopped story does nothing until it is resumed" },
-    { "at": ["parks"], "on": ["take-up-steps", "phase-steps", "phases-over", "end-steps", "optimize-steps", "usage-short", "holds"], "why": "a parked story does nothing until its park is taken off" },
-    { "at": ["waits"], "on": ["take-up-steps", "phase-steps", "phases-over", "end-steps", "optimize-steps"], "why": "the wait is over before the story's next step" },
+    { "at": ["stops"], "on": ["take-up-steps", "phase-steps", "phases-over", "end-steps", "optimize-over", "usage-short", "holds"], "why": "a stopped story does nothing until it is resumed" },
+    { "at": ["parks"], "on": ["take-up-steps", "phase-steps", "phases-over", "end-steps", "optimize-over", "usage-short", "holds"], "why": "a parked story does nothing until its park is taken off" },
+    { "at": ["waits"], "on": ["take-up-steps", "phase-steps", "phases-over", "end-steps", "optimize-over"], "why": "the wait is over before the story's next step" },
     { "at": ["waits"], "on": ["usage-short", "driver-gone", "holds"], "why": "one wait is over before the next begins" },
     { "at": ["waits"], "on": ["taken-up", "claimed", "released", "given-back", "copied"], "why": "the runner has the story under way" },
     { "at": ["over"], "on": ["taken-up", "take-up-steps", "phase-steps", "phases-over", "end-steps", "usage-short", "holds", "stopped", "parked", "aborted", "done-by-hand", "claimed", "given-back", "copied"], "why": "the story is done" },
@@ -258,9 +257,8 @@
     { "at": ["merging", "folding", "cleaning-up"], "on": ["verify-begun"], "why": "the end is past its verify, and one that is needed again runs under the merge's entry" },
     { "at": ["folding", "cleaning-up"], "on": ["merge-begun"], "why": "main holds the merge" },
     { "at": ["cleaning-up"], "on": ["fold-begun"], "why": "the run's state is folded" },
-    { "at": ["closing", "audit", "retro", "merge-rebase", "merge-verify", "merging", "folding"], "on": ["merged"], "why": "the end's last step has not begun" },
-    { "at": ["early", "in-phases", "in-session", "ending"], "on": ["optimize-steps"], "why": "the story is not merged" },
-    { "at": ["optimizing"], "on": ["optimize-started"], "why": "the optimize runs already" },
+    { "at": ["closing", "audit", "retro", "merge-rebase", "merge-verify", "merging", "folding"], "on": ["merged", "merged-to-optimize"], "why": "the end's last step has not begun" },
+    { "at": ["early", "in-phases", "in-session", "ending"], "on": ["optimize-over"], "why": "the story is not merged" },
     { "at": ["done"], "on": ["optimize-over"], "why": "no optimize runs" },
 
     { "at": ["early", "mid-phase", "gate-owed", "phases-done", "in-session", "ending"], "on": ["usage-short"], "why": "the window is read only before a phase" },
