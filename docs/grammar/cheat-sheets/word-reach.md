@@ -66,6 +66,7 @@ More rows of [earlier covers later](/word-reach#earlier-covers-later): the *rema
 | *Hopefully* or *I doubt* | Claims nothing: it takes no carried frame and ends none | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A sake word on the clause | A remark: stays yours and outside what is asked | [Whose stake](/for-a-sake#whose-stake) | I |
 | A feeling word | Stays yours, outside a carried frame, except a carried NOTIONAL, which covers it | [A feeling word](/how-you-feel#feeling-word) | B |
+| A *should* for a sake | Part of the claim: a question asks about it, and in a command it is only a remark | [Should do it for a sake (the)](/ought-for-a-sake#prescription-the-ought-this-act-for-this-sake) | B |
 | *Contrary to* with its stance | Against *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; or a restrictor: the earlier covers the later | [Which word covers which](/clause#which-covers-which) | B |
 | *Contrary to* with its stance | Its order with a stance word or a want, plan, decision, or try elsewhere in the clause changes nothing | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |
 | *Contrary to* with its stance | A remark: stays yours and outside what is asked | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |
