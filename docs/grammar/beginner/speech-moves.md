@@ -319,7 +319,7 @@ family force | seat edge | order text | forms edge:force/clause, ask:yesNo/claus
 *Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker can take it up](clause.md#which-covers-which) · Doubling: stronger*
 <!-- /trait-badge -->
 
-Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. Every act word is `y`{data-form=form.roleLetter.act}, a vowel, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and you put it immediately before the body:
+Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. Every act word on this page is `y`{data-form=form.roleLetter.act}, a vowel, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and you put it immediately before the body:
 
 > `yol vowurol.`
 >
