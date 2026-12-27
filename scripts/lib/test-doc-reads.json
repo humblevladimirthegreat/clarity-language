@@ -979,15 +979,6 @@
     ],
     "tracked": true
   },
-  "scripts/hooks/nudge-truth-check.test.ts": {
-    "hash": "f0bbe75c67d8",
-    "reads": [
-      "package.json",
-      "tsconfig.json"
-    ],
-    "tracked": true,
-    "unread": "470acb9f a63c0d0c bf39a9c2 1d8ad333 9b909f63 6f9519b2 a93df16a b7b0ba0d 626417d3 34bdf9d9 7f958cbf 2b708f35 710cea4d 53b6788a 607d1f2d"
-  },
   "scripts/hooks/parser-missing.test.ts": {
     "hash": "464f1aa1e768",
     "reads": [
