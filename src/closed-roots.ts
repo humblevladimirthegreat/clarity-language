@@ -35,6 +35,9 @@ const CLOSED_ROWS = {
   gemini: { emoji: "♊", root: "ero" },
   // *each other* (`hewum`, `hewul`) after a joined subject (collectives.md#reciprocal)
   lockAndKey: { emoji: "🔐", root: "ewu" },
+  // writing something down, with `record`: an instruction to do it for each step asks for no step of a plan
+  write: { emoji: "✍️", root: "aruyo" },
+  camcorder: { emoji: "📹", root: "ogewe" },
   // `/x/` linkers
   zebra: { emoji: "🦓", root: "eze" },
   clock: { emoji: "🕰️", root: "ugoro" },

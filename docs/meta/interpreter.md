@@ -194,6 +194,8 @@ Of two act words, the first is the move. The second only says how it sounds, so 
 
 The `riders` option names frames and claim details that ride on a move without changing the act: a restrictor, a condition hinge, a time hinge. They are left out when a move is placed and when two acts are compared, so that an order and a grant end by the act alone.
 
+A say word before an *if* is about the whole thought ([say words](../grammar/intermediate/permission-consent.md#say-words)), so there the condition counts as part of the act: only a later say with the same condition withdraws it.
+
 ## Action descriptions
 
 A verb handler's behaviour is described in Ageben, so a tool can read what an act needs and does from readings. `readActions` (`src/interpret/actions.ts`) reads a description file into one `ActionRecord` per verb, by the convention rows of `ACTION_PARTS`. The wizard's verbs are described in `src/interpret/fixtures/actions-wizard.txt`, and each handler is tested against its record ([verb descriptions](wizard-game.md#descriptions)).

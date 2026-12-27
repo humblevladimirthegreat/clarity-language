@@ -35,7 +35,7 @@ export type WithdrawalForm = "opposite" | "noLonger";
  * One frame that takes part in a withdrawal. A `move` row is a frame that can be withdrawn and can withdraw: `field` is
  * the value that says yes or no, and `opposite` its opposed pairs, either way round. A `noLonger` row is a phase frame
  * that, over a move frame, withdraws the same move said before. An `act` row is a frame that is part of the act under
- * the move frame `on`, not a move of its own: it does not count among the reading's frames, and the two readings must
+ * a move frame of `on`, not a move of its own: it does not count among the reading's frames, and the two readings must
  * carry the same such frames, with matching hosted terms. A `second` row is a frame that takes no part when it comes
  * after an act word that is a move with one of the `opposite` values (a command or a prohibition): neither it nor the
  * values it `leaves` on that first act word's frame count, in the move or in the comparison.
@@ -43,7 +43,7 @@ export type WithdrawalForm = "opposite" | "noLonger";
 export type WithdrawalRow =
   | { role: "move"; key: string; field: string; opposite: readonly (readonly [string, string])[]; anchors: string[]; why: string }
   | { role: "noLonger"; key: string; values: Readonly<Record<string, string>>; anchors: string[]; why: string }
-  | { role: "act"; key: string; on: string; anchors: string[]; why: string }
+  | { role: "act"; key: string; on: readonly string[]; anchors: string[]; why: string }
   | { role: "second"; key: string; leaves: readonly string[]; anchors: string[]; why: string };
 
 export const WITHDRAWALS: readonly WithdrawalRow[] = [
@@ -80,9 +80,16 @@ export const WITHDRAWALS: readonly WithdrawalRow[] = [
   {
     role: "act",
     key: "slot:newMember",
-    on: "edge:force",
-    anchors: ["joins.md#new-member-in-a-command"],
-    why: "In a command, a noun mentioned for the first time names what the act is done to, one such thing: it is part of the act, which a later `yul` of it withdraws.",
+    on: ["edge:force", "wordFamily:say"],
+    anchors: ["joins.md#new-member-in-a-command", "permission-consent.md#say-precedence"],
+    why: "In a command or under a say word, a noun mentioned for the first time names what the act is done to, one such thing: it is part of the act, which a later `yul` or say of it withdraws.",
+  },
+  {
+    role: "act",
+    key: "overlay:clause_hinge:stance",
+    on: ["wordFamily:say"],
+    anchors: ["permission-consent.md#say-words", "permission-consent.md#say-precedence"],
+    why: "A say word before an *if* is about the whole thought, so the condition is part of what the say is about, and only a later say with the same condition withdraws it.",
   },
   {
     role: "second",
@@ -123,7 +130,7 @@ function moveOf(reading: Reading, riders: Riders = {}): Move | undefined {
   const acts = kept.filter((f) => actRow(f));
   const seconds = secondsOf(reading);
   const move = moveAmong(reading, kept.filter((f) => !acts.includes(f) && !seconds.includes(f)));
-  if (!move || !acts.every((f) => actRow(f)!.on === move.row.key)) return undefined;
+  if (!move || !acts.every((f) => actRow(f)!.on.includes(move.row.key))) return undefined;
   const left = seconds.flatMap((f) => secondRow(f)!.leaves);
   const values = Object.fromEntries(Object.entries(move.frame.values).filter(([key]) => !left.includes(key)));
   return { ...move, frame: left.length ? { ...move.frame, values } : move.frame, acts };

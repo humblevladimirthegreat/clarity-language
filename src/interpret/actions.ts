@@ -172,7 +172,7 @@ function clauseOf(frame: Frame): Reading | undefined {
 }
 
 /** A clause alone, or each of an *and* list of them; undefined when they are joined another way. */
-function together(clause: Reading | undefined): Reading[] | undefined {
+export function together(clause: Reading | undefined): Reading[] | undefined {
   const clauses = clause?.claim.clauses;
   if (!clauses) return clause && [clause];
   const all = clauses.kind === "list" && clauses.values["series"] === SERIES.and ? clauses.members.flatMap((m) => (m.kind === "clause" ? [m.reading] : [])) : [];
@@ -206,7 +206,7 @@ const verbRoot = (reading: Reading): string | undefined =>
   reading.claim.verb?.kind === "thing" ? reading.claim.verb.root : undefined;
 
 /** The claim's places in text order of kind: the role letters, then each detail with a hosted word. */
-function places(reading: Reading): { place: RolePlace; term: Term }[] {
+export function places(reading: Reading): { place: RolePlace; term: Term }[] {
   const out: { place: RolePlace; term: Term }[] = [];
   for (const role of CLAIM_ROLES) {
     const term = reading.claim.roles[role];
