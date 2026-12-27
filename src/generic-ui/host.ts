@@ -14,6 +14,7 @@ import type { Turn } from "../interpret/log.js";
 import type { Match } from "../interpret/ask.js";
 import { whichOneDraft } from "../interpret/reply.js";
 import { commandBeyond, commandFrames, defaultVerdict, forceOf } from "../interpret/run.js";
+import { positive } from "../interpret/solve-questions.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { invariant } from "../assert.js";
 import { throughAntecedent } from "../interpret/steps.js";
@@ -352,8 +353,8 @@ export function createUiHost(options: UiHostOptions): UiHost {
       if (person !== undefined && !found.length) found = [intern({ type: "string", value: person, name: person })];
     }
     const acts = ctx.side || !ctx.reading || !ctx.session ? [] : actsFor(ctx.reading, {}, ctx.session, ctx.sentence);
-    // In a question, what its query can take comes before what it cannot, as in a command.
-    const fits = by ? [by] : ctx.side === "query" && ctx.reading && ctx.session && forceOf(ctx.reading) === "question" ? queriesOf(ctx.reading, ctx.session) : [];
+    // In a question or a condition, what its query can take comes before what it cannot, as in a command.
+    const fits = by ? [by] : ctx.side === "query" && ctx.reading && ctx.session ? queriesOf(ctx.reading, ctx.session) : [];
     const slots = fits.flatMap((f) => [...f.inputs].flatMap(([slot, site]) => (site === siteOf(ctx) ? [{ fn: f.fn, slot }] : [])));
     const byAct = (v: Value): boolean => acts.some((fn) => takes(fn, slotAt(siteOf(ctx)), v));
     const byQuery = (v: Value): boolean => slots.some(({ fn, slot }) => takes(fn, slot, v));
@@ -797,11 +798,14 @@ export function createUiHost(options: UiHostOptions): UiHost {
    * Two that nothing tells apart (generic-ui.md#two-applications) are both here, and neither is called.
    */
   function queriesOf(question: Reading, session: Session<Entity>): QueryFit[] {
-    const claim = withoutNamed(question.claim, names);
+    const { claim: plain, negated } = positive(question.claim);
+    // *Who does not hold it?* has every other person for an answer, and no query lists those.
+    if (negated && blankSites(plain).length) return [];
+    const claim = withoutNamed(plain, names);
     // A query would drop the description, as it would a frame.
     const sites = sitesOf(claim);
     if (sites.some((s) => describes(termAt(claim, s)!, session))) return [];
-    const frames = commandFrames(question);
+    const frames = commandFrames({ ...question, claim: plain });
     if (!frames.every((f) => passThrough(f, frames))) return [];
     const blanks = blankSites(claim);
     if (blanks.length > 1) return [];
@@ -839,8 +843,15 @@ export function createUiHost(options: UiHostOptions): UiHost {
    * A question, answered by a query's values: each fills the blank, or for yes / no the asked role's value is among them.
    * No values answer a role's blank with *nothing*, as a claim that does not hold ({@link verdict}). A place that is not
    * among them, or that nothing was found for, is left to the log: a thing on the table is in the room as well.
+   * *Does she not hold it?* is asked as *does she hold it?*, and the answer is the other one.
    */
-  async function holds(claim: Claim, bound: Bound<Entity>, question: Reading, session: Session<Entity>, answer?: Answer<Entity>): Promise<Held[] | HeldRefusal> {
+  async function holds(whole: Claim, bound: Bound<Entity>, question: Reading, session: Session<Entity>, answer?: Answer<Entity>): Promise<Held[] | HeldRefusal> {
+    const { claim, negated } = positive(whole);
+    const held = await plainlyHolds(claim, bound, question, session, answer);
+    return negated && Array.isArray(held) ? held.map((h) => ({ ...h, holds: !h.holds })) : held;
+  }
+
+  async function plainlyHolds(claim: Claim, bound: Bound<Entity>, question: Reading, session: Session<Entity>, answer?: Answer<Entity>): Promise<Held[] | HeldRefusal> {
     const [fit, ...others] = queriesOf(question, session);
     if (!fit) return [];
     if (others.length) {
