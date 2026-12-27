@@ -264,7 +264,8 @@ export const WARNINGS = [
       "60 s by default; `--test-timeout=0` turns that off); a hang in a file's top-level `await` can outlast " +
       "`--test-timeout`, so keep the `timeout 300`. A run that reaches the limit, or that Bash moves to the background, is hung, " +
       "most often on a loop in a fake you just wrote: kill it, rerun it with `--test-timeout=20000`, and " +
-      "never wait for it or poll its output file. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): " +
+      "never wait for it or poll its output file. Give a stress run (more seeds or longer sequences than the test keeps) a `timeout` of about three " +
+      "times what the last run's pace predicts, and have it print each seed as it starts. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): " +
       "read it instead of rerunning. Name an epic or story in a fixture with a made-up name (`my-epic.md`): the cite-backlog lint and " +
       "`epic-folders.test.ts` reject a real one. To rename across files, list the files with `git grep -l` and leave out tool-written JSON " +
       "(`scripts/lib/*.json`).",

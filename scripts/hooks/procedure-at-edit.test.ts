@@ -219,6 +219,7 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`timeout 300 npm test -- --test-timeout=20000 FILE…`/);
     assert.match(warning.text, /top-level `await` can outlast `--test-timeout`/);
     assert.match(warning.text, /stops a test at 60 s by default/);
+    assert.match(warning.text, /a stress run [^.]* a `timeout` of about three times what the last run's pace predicts, and have it print each seed/);
   });
 
   it("warns an edit of a test file under src/ or scripts/ to record its doc reads before the commit", () => {
