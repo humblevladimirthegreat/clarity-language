@@ -33,6 +33,7 @@ import ts from "typescript";
 import { fillSelf } from "../learner-name.js";
 import { classifyAgebenSpan } from "../lint/ageben-docs.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import { respellRoundGap, type GapHolds } from "./elided.js";
 import { headingIdRenames } from "../retie/anchors.js";
 import { followNames, followProse } from "../retie/follow.js";
 import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals, type SourceLiteral } from "../retie/source.js";
@@ -40,7 +41,7 @@ import { transformMarkdown } from "../retie/tokens.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
 import { nameMoves, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
-import { type Reading, readingOf, GAP_RE, respellLoneWords, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
+import { type Reading, readingOf, GAP_RE, respellLoneWords, namesForm, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 
 /** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), the rows' messages, and the wrong forms of the rows' witnesses. */
 export type MovedQuotes = {
@@ -79,6 +80,24 @@ function respellGapEndings(text: string, ctx: FormsRetieContext, changes: FormsR
     if (ending === undefined) return respellWords(tail, ctx, index, changes);
     changes.push({ from: tail, to: ending, index });
     return ending;
+  });
+}
+
+/** A role letter and an ending, or one of them, round the gap that a set row's member fills (`d{member}rl`, `z{other}l`). */
+const MEMBER_GAP_RE = /(?<![A-Za-z}])(th|[gb]l|[a-z])?\{(?:member|other)\}([^aeou\W\d_A-Z]*)(?![A-Za-z{])/g; // form: the letters of any role letter, ending and vowel
+
+/** The words of a set row's text that its member's gap stands in, respelled round it; one whose letters could be of two forms is listed. */
+function respellMemberGaps(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  return text.replace(MEMBER_GAP_RE, (whole, front: string | undefined, back: string, index: number) => {
+    if (back === "") return whole;
+    const next = respellRoundGap({ front: front ?? "", back }, "member", ctx.inventory); // fallback: a gap with no role letter before it
+    if (!next) lines.push({ level: "review", index, text: whole, detail: "its letters could be of two forms, or of none; left as written, respell it by hand" });
+    else if (next.back !== back || next.front !== (front ?? "")) {
+      const to = `${next.front}${whole.slice(front?.length ?? 0, whole.length - back.length)}${next.back}`;
+      changes.push({ from: whole, to, index });
+      return to;
+    }
+    return whole;
   });
 }
 
@@ -187,6 +206,17 @@ class LiteralReader {
       return anchor && quote && ts.isStringLiteralLike(anchor) && ts.isStringLiteralLike(quote) ? { anchor: anchor.text, quote: quote.text } : undefined;
     }
     return undefined;
+  }
+
+  /** What the gap of a claim's frame holds: a hook alone when every pick of the claim's fill is one (`{ kind: "hook" }`, `{ group: "hook" }`), else any word. */
+  gapHolds(literal: SourceLiteral): GapHolds {
+    const claim = this.nodes.get(literal.index)?.parent.parent;
+    const fill = claim && ts.isObjectLiteralExpression(claim) ? claim.properties.find((one): one is ts.PropertyAssignment => ts.isPropertyAssignment(one) && one.name.getText() === "fill")?.initializer : undefined;
+    if (!fill || !ts.isArrayLiteralExpression(fill)) return "word";
+    const isHook = (pick: ts.Node): boolean =>
+      ts.isObjectLiteralExpression(pick) &&
+      pick.properties.some((one) => ts.isPropertyAssignment(one) && /^(?:kind|group)$/.test(one.name.getText()) && ts.isStringLiteralLike(one.initializer) && one.initializer.text === "hook");
+    return fill.elements.every(isHook) ? "hook" : "word";
   }
 
   /** What a literal's words say of it: a template's part beside a payload's gap may be no phrase alone (`> dual vowurol.`), and is then what the whole template is. */
@@ -418,7 +448,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       // The words a test's message or table quotes in its prose, and its untagged endings, are its subject's; in any other
       // file only the prose between `« »` is Ageben.
       const kept: FormsRetieLine[] = [];
-      respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest || isMessage ? 3 : Infinity, moved, kept, at, text), { htmlCode: true });
+      respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest || isMessage ? 3 : Infinity, moved, kept, at, text, isTest || isGrammar), { htmlCode: true });
       listed(kept);
       if (isTest) respelled = respellBareEndings(respelled, ctx, moved);
       // A message's untagged endings are respelled below.
@@ -430,10 +460,10 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       const ageben = reading ? (reading.kind === "ageben" && isOwn) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) || reader.usedBeside(literal, value) : rewritableClass(text, isTest, ctx, ctx.source) !== undefined;
       const kept: FormsRetieLine[] = [];
       if (ageben) {
-        respelled = respellQuotedWords(text, ctx, moved, kept);
+        respelled = respellQuotedWords(text, text.includes("…") ? { ...ctx, gap: reader.gapHolds(literal) } : ctx, moved, kept);
         listed(kept);
       } else {
-        if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : isMessage ? 3 : 4, moved, kept);
+        if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : isMessage ? 3 : 4, moved, kept, 0, text, isTest || isGrammar);
         listed(kept);
         const probe: FormsRetieChange[] = [];
         respellWords(respelled === text ? text : "", ctx, 0, probe);
@@ -444,8 +474,23 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
         }
       }
     }
+    // A row's summary starts with the form it is of (`al including`, `yal yel rhetorical question`, `-rl stand-in`).
+    if (field?.name === "summary") {
+      const forms = value.split(" ").findIndex((word) => !namesForm(word, ctx) && !(word.length === 3 && readingOf(word, ctx)?.kind === "ageben"));
+      const head = forms > 0 ? value.split(" ").slice(0, forms).join(" ") : "";
+      if (head !== "" && respelled.startsWith(head)) {
+        respelled = respellWords(head, ctx, 0, moved) + respelled.slice(head.length);
+        for (let at = lines.length - 1; at >= 0 && lines[at]!.index >= literal.index; at -= 1) if (lines[at]!.index < literal.index + head.length) lines.splice(at, 1);
+      }
+      respelled = respellBareEndings(respelled, ctx, moved);
+    }
     place.value = respelled.slice(lead ? respelled.indexOf("0") + 1 : 0, tail ? respelled.lastIndexOf("0") : undefined);
     place.local.push(...own(moved));
+    if (isGrammar) {
+      const kept: FormsRetieLine[] = [];
+      place.value = respellMemberGaps(place.value, ctx, place.local, kept);
+      listAt(place, kept);
+    }
     if (isGrammar && GAP_RE.test(value)) place.value = respellGapEndings(place.value, ctx, place.local);
     if (isMessage) {
       place.value = respellBareEndings(place.value, ctx, place.local);

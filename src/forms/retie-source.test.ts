@@ -14,6 +14,12 @@ const TRADE: JobTrade = ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"
 /** The two endings as the tree spells them: after the trade, a word's concrete ending is `NAMED` and its named one `CONCRETE`. */
 const [CONCRETE, NAMED] = [memberText("parser.WORD_ENDING_CONSTRUCTIONS", "concrete"), memberText("parser.WORD_ENDING_CONSTRUCTIONS", "named")];
 
+/** An ending made of others, as a map moves it with its parts. */
+const composed = (job: "nameInstance" | "standInLocked" | "standInNamed"): { job: string; from: string; to: string } => {
+  const from = memberText("parser.WORD_ENDING_CONSTRUCTIONS", job);
+  return { job, from, to: [...from].map((letter) => (letter === CONCRETE ? NAMED : letter === NAMED ? CONCRETE : letter)).join("") };
+};
+
 const MAP: FormsMap = {
   rev: "HEAD",
   commit: "0".repeat(40),
@@ -24,6 +30,7 @@ const MAP: FormsMap = {
       moved: [
         { job: "concrete", from: CONCRETE, to: NAMED },
         { job: "named", from: NAMED, to: CONCRETE },
+        ...(["nameInstance", "standInLocked", "standInNamed"] as const).map(composed),
       ],
       added: [],
       removed: [],
@@ -263,6 +270,80 @@ describe("a word with more than its last ending to move", () => {
     assert.equal(respellWords(before(`«zSELFn vowurol.» SELFxa${NAMED}.`), ctx), after(`«zSELFl vowuron.» SELFxa${CONCRETE}.`));
     assert.equal(respellWords(before("«zahelan thebalazozon theyomazozon vudurul.»"), ctx), after("«zahelal thebanazozol theyomazozol vudurun.»"));
     moves("a.test.ts", [['const a = "«zazozon dual gwedovonal bl<src> varuyol.»";', 'const a = "«zazozol duan gwedovonan bl<src> varuyon.»";']]);
+  });
+});
+
+describe("respellSourceForms on a word written round a gap", () => {
+  /** A claim with the frame, before the retie or after it. */
+  const claim = (frame: string): string => `const claim = { refused: "${frame}", fill: [{ kind: "hook", endings: ["resume"] }] };`;
+  /** A set row whose witness has its member's gap in a word. */
+  const row = (witness: string): string => `const row = { id: "x", eachMember: true, accept: ["${witness}"] };`;
+
+  it("moves the letters before a claim's gap and after it with the words of its frame", () => {
+    moves("src/grammar/x.ts", [
+      [claim(`«zazozon vezuyol» d…${CONCRETE} «zalazun vehohel.»`), claim(`«zazozol vezuyon» d…${NAMED} «zalazul vehohen.»`)],
+      [claim(`z…${NAMED}x «gunugem.»`), claim(`z…${CONCRETE}x «gunugem.»`)],
+      [claim("x…th «zazozon vowurol.»"), claim("x…th «zazozol vowuron.»")],
+      [claim("«zazozon vezuyol thudathel»…."), claim("«zazozol vezuyon thudathen»….")],
+      [claim("«zazozon vowurol hewem» bl…."), claim("«zazozol vowuron hewem» bl….")],
+    ]);
+  });
+
+  it("moves the letters after a set row's gap", () => {
+    moves("src/grammar/x.ts", [
+      [row(`«zazozon vezuyol» d{member}r${CONCRETE} «zalazun vehohel.» «zalazun valom» d{member}rth.`), row(`«zazozol vezuyon» d{member}r${NAMED} «zalazul vehohen.» «zalazul valom» d{member}rth.`)],
+      [row(`«zazozon zalazun» z{other}${CONCRETE} «vowurol.»`), row(`«zazozol zalazul» z{other}${NAMED} «vowuron.»`)],
+    ]);
+  });
+
+  it("lists letters that could be of two forms: a feeling's ending before a hook, or the start of a root", () => {
+    const anyWord = (frame: string): string => claim(frame).replace('kind: "hook"', 'group: "word"');
+    const { text, lines } = respellSourceForms(anyWord(before("«zazozon vezuyol thudathel»….")), "src/grammar/x.ts", ctx);
+    assert.equal(text, anyWord(after("«zazozol vezuyon» ") + before("«thudathel»….")));
+    assert.deepEqual(lines.map((line) => line.text), [before("«thudathel»…")]);
+  });
+});
+
+describe("respellSourceForms on a form with only English or a term around it", () => {
+  /** The words of the lines a file gives, with its text unchanged. */
+  const listed = (file: string, source: string): string[] => {
+    const { text, lines } = respellSourceForms(before(source), file, ctx);
+    assert.equal(text, before(source));
+    return lines.map((line) => line.text);
+  };
+
+  it("moves the words of a solver term in a row's program, and lists one spelled like English", () => {
+    moves("src/grammar/x.ts", [
+      ['const a = { program: "On an adjective: `dt(\\"slot:adj\\",able(open,\\"«guzemel»\\"))`." };', 'const a = { program: "On an adjective: `dt(\\"slot:adj\\",able(open,\\"«guzemen»\\"))`." };'],
+      ['const b = { program: "The verb: `«varn»(z(azozo), d(cl(ehohe(z(alazu)))))`." };', 'const b = { program: "The verb: `«varl»(z(azozo), d(cl(ehohe(z(alazu)))))`." };'],
+    ]);
+    assert.deepEqual(listed("src/grammar/x.ts", 'const c = { program: "The hook: `dt(\\"hookJob:extraNoun\\",\\"«al»\\",ohaha,w)`." };'), [before("«al»")]);
+  });
+
+  it("moves the form a row's summary starts with, an ending too", () => {
+    moves("src/grammar/x.ts", [
+      ['const a = { summary: "«al» including" };', 'const a = { summary: "«an» including" };'],
+      ['const b = { summary: "«hal» only when / never" };', 'const b = { summary: "«han» only when / never" };'],
+      [`const c = { summary: "-r${CONCRETE} stand-in" };`, `const c = { summary: "-r${NAMED} stand-in" };`],
+      ['const d = { summary: "on the call" };', 'const d = { summary: "on the call" };'],
+    ]);
+  });
+
+  it("lists a form that a test's title names in English, and one after a rewrite's gap", () => {
+    assert.deepEqual(listed("src/x.test.ts", 'it("clashes with «hal» on the first call", () => {});'), [before("«hal»")]);
+    assert.deepEqual(listed("src/x.test.ts", 'const a = spec({ replace: "{pos}«al»" });'), [before("«al»")]);
+    assert.deepEqual(listed("src/x.ts", 'const a = "clashes with «hal» on the first call";'), []);
+  });
+
+  it("moves a witness's word under a mark no word takes, and lists the wrong forms a row's text names", () => {
+    moves("src/grammar/x.ts", [['const a = { id: "x", reject: ["~«zazozon vowurol.»"] };', 'const a = { id: "x", reject: ["~«zazozol vowuron.»"] };']]);
+    const forms = [`zragexu${"a"}${CONCRETE}`, `ar${CONCRETE}`];
+    assert.deepEqual(listed("src/grammar/x.ts", `const b = { pending: "the parser refuses \`${forms[0]}\` and \`${forms[1]}\`" };`), forms);
+  });
+
+  it("moves the syllable hint of a word in a row's example", () => {
+    const hint = (last: string): string => `const a = { examples: ["\`azozo${last}\` = *a-zo-zo${last}*"] };`;
+    moves("src/grammar/x.ts", [[hint(NAMED), hint(CONCRETE)]]);
   });
 });
 

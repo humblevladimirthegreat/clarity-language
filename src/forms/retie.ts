@@ -17,10 +17,11 @@ import { classifyAgebenSpan, LINT_MARKER_RE } from "../lint/ageben-docs.js";
 import { fillSelf, hasSelfSlot, unfillSelfChange } from "../learner-name.js";
 import { NOT_NAMES } from "../lint/stale-names.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import { respellDerived, wordPairsOf } from "../retie/derived.js";
 import { followProse } from "../retie/follow.js";
 import { decodeHtmlCode, encodeValue, SOURCE_IDENTIFIERS } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
-import { elidedTail, respellTail } from "./elided.js";
+import { elidedTail, gapSides, respellRoundGap, respellTail, type GapHolds } from "./elided.js";
 import { tagParts } from "./form-tag.js";
 import { fragmentLetters, hasNativeLetters, isBareRoot, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
 import { mapInventory, type FormsMap } from "./map.js";
@@ -58,6 +59,8 @@ export type FormsRetieContext = {
   english: ReadonlySet<string>;
   /** In a test's text, the wrong forms that a row's reject witnesses show, as those moved (witness.ts). */
   witnesses?: WitnessMoves;
+  /** What the gap of a claim's frame holds, by the claim's fill; any word when not given. */
+  gap?: GapHolds;
 };
 
 /** Each wrong form that a reject witness shows, to its new spelling, or to undefined for one left as written: its respelling would no longer show the fault, or two rows move it apart. */
@@ -129,10 +132,10 @@ export function readsBefore(word: string, ctx: FormsRetieContext): boolean {
   return ctx.witnesses?.has(word) === true || ctx.inventory.stems?.has(word) === true || tryParseWord(word, ctx.source) !== undefined;
 }
 
-/** A word that the grammar reads only without the marks a text writes against it (`"zazozon`, `[dabedal]`, `hanurul:`): that word, where it starts; any other word as it is. An English word in such marks is English (`then:`). */
+/** A word that the grammar reads only without the marks a text writes against it (`"zazozon`, `[dabedal]`, `hanurul:`, `~zazozon`, a tone mark no word takes): that word, where it starts; any other word as it is. An English word in such marks is English (`then:`). */
 function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext): { word: string; start: number } {
   if (tryParseWord(one.word, ctx.source)) return one;
-  const [, lead, word] = /^(["'`[({]*)([a-z]{2,})["'`\])}:,.;!?|]*$/.exec(one.word) ?? []; // fallback: other marks belong to the word
+  const [, lead, word] = /^(["'`[({~]*)([a-z]{2,})["'`\])}:,.;!?|]*$/.exec(one.word) ?? []; // fallback: other marks belong to the word
   return word && word !== one.word && !ctx.english.has(word) && tryParseWord(word, ctx.source) ? { word, start: one.start + lead!.length } : one;
 }
 
@@ -141,7 +144,7 @@ function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext
  * holder compound and a lateral with the word they are built on). A word that parses as no word is kept as written, and
  * so is one whose parts cannot be placed; each gets a review line when `lines` is given, the first only when it holds a
  * moved spelling and the tree does not read it either ({@link unreadLine}), or is English in marks ({@link markedEnglishLine}). An elided word (`…thal`) is respelled as the
- * words it ends (`respellTail`), and a capital a word starts with (`Zazozon`) is kept. A wrong form of the context's
+ * words it ends (`respellTail`), a word round a gap (`d…l`) as the words the gap makes (`respellRoundGap`), and a capital a word starts with (`Zazozon`) is kept. A wrong form of the context's
  * `witnesses` is spelled as the witness is, and listed when that one was left. `own` spells a word by a rule of the
  * caller's instead, or gives undefined for one these rules spell.
  */
@@ -181,6 +184,13 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
       const respelled = tail === undefined ? undefined : respellTail(tail, ctx.inventory);
       if (respelled !== undefined) {
         put(start + word.length - tail!.length, tail!, respelled);
+        continue;
+      }
+      const sides = gapSides(word);
+      const round = sides && respellRoundGap(sides, ctx.gap ?? "word", ctx.inventory);
+      if (round) {
+        // Capitals round a gap are English or a placeholder (`FILE…`).
+        if (slot === word) put(start, word, `${round.front}${word.slice(sides.front.length, word.length - sides.back.length)}${round.back}`);
         continue;
       }
       const detail = lines && (unreadLine(word, ctx) ?? markedEnglishLine(word, ctx));
@@ -302,6 +312,53 @@ export function uncapitalized(text: string, ctx: FormsRetieContext): string {
   return words.some((word) => !ctx.english.has(word)) ? lowered : text;
 }
 
+/** A term of the solver in a code span (`dt("slot:adj",able(open,"guzemel"))`, `varn(z(azozo), …)`): a term inside another, or the one that holds a word. */
+const TERM_RE = /(?<![a-z])(?:dt\("|[a-z]+\([a-z]+\()/;
+/** A word a solver term holds: an atom in quotes, or the name of an act before the term of who does it. */
+const TERM_WORD_RE = /(?<=")[a-z]{2,}(?=")|(?<![A-Za-z"])[a-z]{4,}(?=\([a-z]\()/g;
+
+/** The words of a solver term respelled; one spelled like English is listed. */
+function respellTerm(text: string, ctx: FormsRetieContext, at: number, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  return text.replace(TERM_WORD_RE, (word, offset: number) => {
+    if (TOOL_WORDS.has(word) || tryParseWord(word, ctx.source) === undefined) return word;
+    const next = respellWords(word, ctx);
+    if (next === word) return word;
+    if (ctx.english.has(word)) {
+      lines.push({ level: "review", index: at + offset, text: word, detail: `spelled like English, in a solver term; not respelled (${word} → ${next})` });
+      return word;
+    }
+    changes.push({ from: word, to: next, index: at + offset });
+    return next;
+  });
+}
+
+/** What a wrong form alone looks like, and a name in code does not: it starts with a role letter, or is a hook with an ending. */
+const WRONG_FORM_RE = /^(?:(?:th|[bdghvwxyz])[a-z]*[aeou][a-z]*|[aeou]{1,3}[^aeou\W\d_]{1,3})$/; // form: the letters of any role letter, vowel and ending
+
+/** Ageben that English quotes in “ ”, less the mark a sentence closes on inside them (*the name “onuren.”*). */
+const QUOTED_RE = /“([a-z][^“”`\n]*?)([.,!?]*)”/g;
+
+/** The Ageben that a page's English quotes in “ ” respelled, when the old grammar reads its every word and one of them is no English word. */
+function respellQuoted(prose: string, ctx: FormsRetieContext, at: number, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  return prose.replace(QUOTED_RE, (whole, said: string, end: string, offset: number) => {
+    const words = said.split(/\s+/).map((word) => word.replace(/[.,!?]+$/, ""));
+    const isAgeben = words.every((word) => /^[a-z]{2,}$/.test(word) && tryParseWord(word, ctx.source) !== undefined) && words.some((word) => word.length > 3 && !ctx.english.has(word) && !TOOL_WORDS.has(word));
+    return isAgeben ? `“${respellWords(said, ctx, at + offset + 1, changes, lines)}${end}”` : whole;
+  });
+}
+
+/** Lists each Ageben word that emphasised English names with no mark on it (*Denied, told by azozon*), as a tool prints it. */
+function listBareWords(prose: string, ctx: FormsRetieContext, at: number, lines: FormsRetieLine[]): void {
+  const blank = (text: string): string => text.replace(/[^\n]/g, " ");
+  // What stands outside `*…*`, and a quote in “ ”, which is read above.
+  const emphasised = prose.replace(QUOTED_RE, blank).replace(/(\*[^*\n]+\*)|[^*]+|\*/g, (part, own: string | undefined) => own ?? blank(part));
+  for (const { 0: word, index } of emphasised.matchAll(/(?<![A-Za-z0-9_'#/.{=-])[a-z]{5,}(?![A-Za-z0-9_'/(}=-]|\.[a-z])/g)) {
+    if (ctx.english.has(word) || TOOL_WORDS.has(word) || tryParseWord(word, ctx.source) === undefined) continue;
+    const next = respellWords(word, ctx);
+    if (next !== word) lines.push({ level: "review", index: at + index, text: word, detail: `in English, with no mark that says it is Ageben; not respelled (${word} → ${next})` });
+  }
+}
+
 /** Whether a line is a formula of a word's parts (`owurol + ul → owurolul`): words the old grammar reads, joined by `+`, with an arrow to the word they make. */
 function isFormula(text: string, ctx: FormsRetieContext): boolean {
   return /\s→\s/.test(text) && text.trim().split(/\s+[+→]\s+/).every((word) => /^[a-z]+$/.test(word) && tryParseWord(word, ctx.source) !== undefined);
@@ -343,6 +400,16 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
     return text;
   };
 
+  const wrongForms = new Set<string>();
+  /** Lists a wrong form alone in a span (`zragexual`, `arl`), which no grammar reads, when it holds a moved spelling; once a page. */
+  const listWrongForm = (text: string, index: number): void => {
+    const word = text.trim();
+    if (!WRONG_FORM_RE.test(word) || TOOL_WORDS.has(word) || wrongForms.has(word)) return;
+    wrongForms.add(word);
+    const detail = unreadLine(word, ctx);
+    if (detail) lines.push({ level: "review", index, text, detail });
+  };
+
   /** An HTML `<code>` body, read with its entities decoded and written back with them. */
   const htmlCode = (body: string, index: number): string => {
     const decoded = decodeHtmlCode(body);
@@ -361,8 +428,18 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
     if (meta.kind === "inline") {
       if (ctx.witnesses?.has(text.trim())) return asAgeben(text, index);
       const letters = fragmentLetters(text, ctx.source);
-      if (letters !== undefined) return respellFragment(input, text, letters, index, ctx, changes, lines);
+      const listed = lines.length;
+      if (letters !== undefined) {
+        const fragment = respellFragment(input, text, letters, index, ctx, changes, lines);
+        if (fragment === text && lines.length === listed && tagAfter(input, index + text.length) === undefined) listWrongForm(text, index);
+        return fragment;
+      }
+      if (TERM_RE.test(text)) {
+        const term = respellTerm(text, ctx, index, changes, lines);
+        if (term !== text) return term;
+      }
       const out = line(text, index);
+      if (out === text && lines.length === listed) listWrongForm(text, index);
       // A bare old spelling that reads as a root (`owal`, a sense form named alone) is no fragment and no word to move.
       const refs = out === text ? ctx.movedBySpelling.get(text.trim().replace(/^-/, "").replace(/-$/, "")) : undefined;
       if (refs) lines.push({ level: "review", index, text, detail: `spells the old form of ${refs.join(", ")} alone; left as written, respell it by hand` });
@@ -386,9 +463,25 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
       .join("\n");
   };
 
-  const text = transformMarkdown(input, 0, code, (prose) => prose, { summaries: true, htmlCode: true });
-  return { text, changes, lines };
+  const prose = (text: string, index: number): string => {
+    listBareWords(text, ctx, index, lines);
+    return respellQuoted(text, ctx, index, changes, lines);
+  };
+  const respelled = transformMarkdown(input, 0, code, prose, { summaries: true, htmlCode: true });
+  // A syllable hint and an IPA copy a word's letters, so they follow it. A respelling moves no line, so each is placed by its line.
+  const derived = respellDerived(respelled, wordPairsOf(changes));
+  const [oldStarts, newStarts] = [lineStarts(input), lineStarts(respelled)];
+  const placed = (index: number): number => {
+    const row = newStarts.findLastIndex((start) => start <= index);
+    return Math.min(oldStarts[row]! + index - newStarts[row]!, (oldStarts[row + 1] ?? input.length + 1) - 1); // fallback: the last line ends the text
+  };
+  changes.push(...derived.fixes.map((fix) => ({ ...fix, index: placed(fix.index) })));
+  lines.push(...derived.reviews.map(({ index, text, reason }): FormsRetieLine => ({ level: "review", index: placed(index), text, detail: reason })));
+  return { text: derived.text, changes, lines };
 }
+
+/** Where each line of a text starts. */
+const lineStarts = (text: string): number[] => [0, ...[...text.matchAll(/\n/g)].map(({ index }) => index + 1)];
 
 const capitalized = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 

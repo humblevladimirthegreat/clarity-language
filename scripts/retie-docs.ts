@@ -271,6 +271,7 @@ async function main(): Promise<void> {
   const letterNames = letterNameTable(readFileSync(grammarFile("phonology.md"), "utf8"));
   for (const [file, result] of results) {
     const derived = respellDerived(result.text, wordPairsOf(result.changes), letterNames);
+    for (const item of derived.reviews) review(`${relative(REPO_ROOT, file)}:${lineNumberAt(result.text, item.index)}  review  \`${item.text}\`  (${item.reason})`);
     if (derived.fixes.length === 0) continue;
     results.set(file, {
       ...result,

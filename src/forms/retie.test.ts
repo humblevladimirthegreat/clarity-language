@@ -198,6 +198,24 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [], messages: [], witnesses: new Map() });
   });
 
+  it("respells what a page quotes in “ ” and the hint and IPA of a word it moves, and leaves English", () => {
+    const [old, next] = [before("azozon"), afterEndings("azozol")];
+    const page = (word: string): string => [`*Azun dislikes the name “${word}.”* The word “then” stays, and so does *ice-cold*.`, "", `\`${word}\` = *a-zo-zo${word.at(-1)}*`, ""].join("\n");
+    const { text, lines } = respellMarkdownForms(page(old), ctx);
+    assert.equal(text, page(next));
+    assert.deepEqual(lines, []);
+  });
+
+  it("lists a syllable named alone, an Ageben word in emphasised English, and a wrong form once", () => {
+    const old = before("azozon");
+    const syllable = `*zo${old.at(-1)}*`;
+    const wrong = `zragexua${memberText("parser.WORD_ENDING_CONSTRUCTIONS", "concrete")}`;
+    const page = [`\`${old}\` ends in ${syllable}.`, "", `It prints *told by ${old}*. \`${wrong}\` has no reading, nor \`${wrong}\`.`, ""].join("\n");
+    const { text, lines } = respellMarkdownForms(page, ctx);
+    assert.equal(text, page.replace(`\`${old}\``, `\`${afterEndings("azozol")}\``));
+    assert.deepEqual(lines.map((line) => line.text).sort(), [old, syllable, wrong].sort());
+  });
+
   it("lists an Ageben word a command holds, and leaves it", () => {
     const page = `\`node scripts/reading.mjs solve FILE '${before("yel zuwen vowurol.")}'\``;
     const result = respellMarkdownForms(page, ctx);

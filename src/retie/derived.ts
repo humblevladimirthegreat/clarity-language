@@ -1,6 +1,6 @@
 /**
- * Text a page derives from a spelling without being one: whole-line IPA (`/ ˈzʉ.zä.zo̞n /`),
- * italic syllable hints (*o-wo-re-lul*), and a word spelled aloud inline (`` `egazo` is `e` `ga` … ``).
+ * Text a page derives from a spelling without being one: IPA, on a line of its own (`/ ˈzʉ.zä.zo̞n /`) or of one word in a
+ * sentence (`/bɹä.ɡe̞l/`), italic syllable hints (*o-wo-re-lul*), and a word spelled aloud inline (`` `egazo` is `e` `ga` … ``).
  * The retie moves the Ageben; this pass makes each copy follow its word, using the page's own
  * word changes, so text that never spelled a moved word is left alone.
  */
@@ -10,6 +10,9 @@ import { spellOut } from "./letter-names.js";
 import type { RetieChange } from "./tokens.js";
 
 export type DerivedFix = { index: number; from: string; to: string };
+
+/** A syllable of a moved word that a sentence names alone (*zon*), which a person has to respell with what is said of it. */
+export type DerivedReview = { index: number; text: string; reason: string };
 
 const WORD_RE = /(?<![A-Za-z])[a-z]+(?![A-Za-z])/g;
 
@@ -69,6 +72,18 @@ function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const longestFirst = (words: readonly string[]): string[] => [...words].sort((a, b) => b.length - a.length);
+
+/** `letters` cut into words of `words`, the longest first; undefined when they are not all words. */
+function tile(letters: string, words: ReadonlySet<string>): string[] | undefined {
+  if (letters === "") return [];
+  for (const word of longestFirst([...words].filter((one) => letters.startsWith(one)))) {
+    const rest = tile(letters.slice(word.length), words);
+    if (rest) return [word, ...rest];
+  }
+  return undefined;
+}
+
 /**
  * Old → new IPA, longest first, so a short word's IPA never matches inside a longer one. A pair with
  * a spelling that is not native has no IPA to follow; `phonemeOf` is a seam for tests.
@@ -88,6 +103,8 @@ export function ipaPairs(
 }
 
 const IPA_LINE_RE = /^([ \t]*(?:>[ \t]*)?)\/(.+)\/[ \t]*$/gm;
+const IPA_WORD_RE = /(?<=[\s(])\/([^\s/`]+)\/(?=$|[\s),.;:])/gmu;
+const SYLLABLE_RE = /(?<![*\w])\*([a-z]{2,5})\*(?![*\w])/g;
 const HINT_RE = /(?<![*\w])\*([a-z]+(?:-[a-z]+)+)\*(?![*\w])/g;
 const SPELLED_RE = /`([a-z]+)` (is|→|=) ((?:`[a-z]+`(?: |(?=[^`]|$)))+)/g;
 
@@ -99,9 +116,10 @@ export function respellDerived(
   text: string,
   pairs: ReadonlyMap<string, string>,
   names: ReadonlyMap<string, string> = new Map(),
-): { text: string; fixes: DerivedFix[] } {
+): { text: string; fixes: DerivedFix[]; reviews: DerivedReview[] } {
   const fixes: DerivedFix[] = [];
-  if (pairs.size === 0) return { text, fixes };
+  const reviews: DerivedReview[] = [];
+  if (pairs.size === 0) return { text, fixes, reviews };
 
   // Whole-line IPA. A word's IPA is bounded by a space, a bracket, the slash, a stress mark, or a
   // sentence period (a period followed by a space or the slash, not a syllable dot).
@@ -119,18 +137,44 @@ export function respellDerived(
     });
   }
 
+  // The IPA of one word in a sentence.
+  const wordIpa = new Map(ipa);
+  out = out.replace(IPA_WORD_RE, (whole: string, body: string, offset: number) => {
+    const next = wordIpa.get(body);
+    if (next === undefined) return whole;
+    fixes.push({ index: offset, from: whole, to: `/${next}/` });
+    return `/${next}/`;
+  });
+
   // Syllable hints: the letters of one or more moved words, split at syllables.
-  const olds = [...pairs.keys()].sort((a, b) => b.length - a.length);
-  const oldRe = new RegExp(olds.map(escape).join("|"), "g");
+  // A word in them is one the text spells in a code span, so a short one (`al`) moves only beside the rest of the hint.
+  const spelledWords = new Set([...pairs.keys(), ...[...text.matchAll(/`([^`\n]+)`/g)].flatMap(([, span]) => span!.match(WORD_RE) ?? [])]); // fallback: a span of signs holds no word
+  const longWords = longestFirst([...pairs.keys()].filter((word) => word.length > 3));
+  const longRe = longWords.length > 0 ? new RegExp(longWords.map(escape).join("|"), "g") : undefined;
   out = out.replace(HINT_RE, (hint: string, body: string, offset: number) => {
     const spelled = body.replace(/-/g, "");
-    if (syllableHint(spelled) !== body) return hint;
-    const moved = spelled.replace(oldRe, (word) => pairs.get(word) ?? word);
-    if (moved === spelled) return hint;
-    const fixed = `*${syllableHint(moved)}*`;
+    const isPlain = syllableHint(spelled) === body;
+    const words = tile(spelled, spelledWords);
+    if (!words && (!isPlain || !longRe)) return hint;
+    const moved = words ? words.map((word) => pairs.get(word) ?? word).join("") : spelled.replace(longRe!, (word) => pairs.get(word)!);
+    // A hint that splits otherwise than `syllableHint` does (*bl-ra-gel*) keeps its own cuts, where the new letters fit them.
+    if (moved === spelled || (!isPlain && moved.length !== spelled.length)) return hint;
+    let at = 0;
+    const fixed = `*${isPlain ? syllableHint(moved) : body.replace(/[a-z]/g, () => moved[at++]!)}*`;
     fixes.push({ index: offset, from: hint, to: fixed });
     return fixed;
   });
+
+  // A syllable named alone, on a line that spells the word it is of: what the sentence says of it may not hold any more.
+  for (const { 0: whole, 1: syllable, index } of out.matchAll(SYLLABLE_RE)) {
+    const line = out.slice(out.lastIndexOf("\n", index) + 1, out.indexOf("\n", index) === -1 ? undefined : out.indexOf("\n", index));
+    const of = [...pairs].find(([from, to]) => {
+      const syllables = syllableHint(from).split("-");
+      const at = syllables.indexOf(syllable!);
+      return syllables.length > 1 && at !== -1 && syllableHint(to).split("-")[at] !== syllable && new RegExp(`(?<![a-z])${escape(to)}(?![a-z])`).test(line);
+    });
+    if (of) reviews.push({ index, text: whole, reason: `a syllable of ${of[0]}, now ${of[1]}, named alone; respell it by hand with what the sentence says of it` });
+  }
 
   // A word spelled aloud inline: the names still spell the word's old letters.
   if (names.size > 0) {
@@ -147,5 +191,5 @@ export function respellDerived(
       return fixed;
     });
   }
-  return { text: out, fixes };
+  return { text: out, fixes, reviews };
 }
