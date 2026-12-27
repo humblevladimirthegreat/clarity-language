@@ -20258,3 +20258,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/interpret/fixtures/actions-*.txt` or `phase-owner: bash /fixtures\/actions-\w+\.txt/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-265 Bound a stress run by the last run's pace
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `63d9e2fc8`, `tips-from_planner-look-ahead.md` #5
+- **Cause:** in `planner-look-ahead` P3 a stress run of 600 drawn sequences (`timeout 500 npx tsx --test src/game/trial-copy.test.ts`, call 60) fell into a cycle at seed 298 and stood still until its 500 s limit, with nothing beside it; the fixed run took 47 s (call 62), so a limit of 100 to 150 s would have shown the hang (high confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a sentence in the `npm-test-file` warning), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 6 critical-path minutes per run whose stress run hangs
+- **Watch:** phase owners that run a test with more seeds or longer sequences than it keeps: whether the `timeout` is about three times what the last run's pace predicts, and whether the run prints each seed as it starts
+- **Harm:** a stress run cut off by a limit too short for it, and run again
+- **Probe:** `phase-owner: bash /timeout [3-9]\d\d [^;&|]*tsx --test/`
+- **Status:** trial
+- **Runs:**
