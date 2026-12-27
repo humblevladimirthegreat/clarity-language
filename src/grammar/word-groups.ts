@@ -143,7 +143,7 @@ export const NO_GROUP = [
   "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`", "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word",
   // *each* and *other* for what was just named, and a mention of the word itself
   "each is", "each with its own", "each takes", "each placement", "each root's place", "each other", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`", "no, like", "no), a call", "no, or with how often", "no takes that denial away", "no corrects the sentence", "no, not yet", "no, at night", "other", "no leaves",
-  "any of these four words", "no noun", "no single verb", "no word for", "any order", "no more a word", "no pointer", "all right after", "all be watched",
+  "any of these four words", "no noun", "no single verb", "no word for", "no act word", "any order", "no more a word", "no pointer", "all right after", "all be watched",
   // things, not words
   "any one of the options", "any other drink",
   // a comparison with no claim of its own
