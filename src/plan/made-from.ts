@@ -1,7 +1,7 @@
 /**
- * What a plan was made from (docs/meta/plan-executor.md#made-from): each tool and method it uses, with its hash, as
- * lines of the plan's file, and which of them has changed since. A plan written by hand names none. Browser-safe: no
- * Node APIs.
+ * What a plan was made for (docs/meta/plan-executor.md#goal) and made from (docs/meta/plan-executor.md#made-from): its
+ * goal, and each tool and method it uses, with its hash, as lines of the plan's file; and which of them has changed
+ * since. A plan written by hand may name none. Browser-safe: no Node APIs.
  */
 import type { UiFunction } from "../generic-ui/manifest.js";
 import type { ActionEntry, ActionRecord } from "../interpret/actions.js";
@@ -14,6 +14,7 @@ import type { WrittenPlan } from "./write-plan.js";
 
 export type MadeFrom = { kind: "tool" | "method"; name: string; hash: Hash };
 
+const GOAL_HEAD = "# made for ";
 const HEAD = "# made from ";
 const LINE = /^# made from (tool|method) (\S+) (\d+\.[0-9a-f]+)$/;
 
@@ -40,6 +41,13 @@ export async function madeFrom({ steps, followed }: Pick<Extract<WrittenPlan, { 
 
 /** The lines that say so in a plan's file, which are no part of the text that a person approves. */
 export const madeFromLines = (of: readonly MadeFrom[]): string[] => of.map(({ kind, name, hash }) => `${HEAD}${kind} ${name} ${hash}`);
+
+/** The line that says a plan's goal in its file, which is no part of the approved text either. */
+export const madeForLine = (goal: string): string => `${GOAL_HEAD}${goal}`;
+
+/** Each goal that a plan's file says it was made for, as it is written there. */
+export const readMadeFor = (file: string): string[] =>
+  file.split("\n").map((l) => l.trim()).filter((l) => `${l} `.startsWith(GOAL_HEAD)).map((l) => l.slice(GOAL_HEAD.length).trim());
 
 /** What a plan's file says that it was made from; `unread` has each such line that can't be read. */
 export function readMadeFrom(file: string): { of: MadeFrom[]; unread: string[] } {

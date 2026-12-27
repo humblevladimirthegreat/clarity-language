@@ -5348,7 +5348,7 @@
     "tracked": true
   },
   "scripts/plan.test.ts": {
-    "hash": "3f03991d23fa",
+    "hash": "0318edd17a10",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -12525,7 +12525,7 @@
     "tracked": true
   },
   "src/plan/driver-world.test.ts": {
-    "hash": "6dea9e5f5824",
+    "hash": "636156c0ce0e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -12658,8 +12658,8 @@
       "src/interpret/fixtures/actions-wizard.txt",
       "tsconfig.json"
     ],
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/plan/driver.test.ts": {
     "hash": "4237482426ea",
@@ -12814,12 +12814,12 @@
     "unread": "153cdc97 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/plan/format-run.test.ts": {
-    "hash": "7f491d6e01a6",
+    "hash": "9ea41d519433",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "1a51fa62 51a1911f ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "1a51fa62 51a1911f ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/look-ahead.test.ts": {
     "hash": "215fdf6ebaa3",
@@ -12848,7 +12848,7 @@
     "tracked": true
   },
   "src/plan/made-from.test.ts": {
-    "hash": "6a08b64e6721",
+    "hash": "f59d7e294cfd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -13309,7 +13309,7 @@
     "tracked": true
   },
   "src/plan/resume-world.test.ts": {
-    "hash": "b27d28c52270",
+    "hash": "cd471d74be52",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -13442,8 +13442,8 @@
       "src/interpret/fixtures/actions-wizard.txt",
       "tsconfig.json"
     ],
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/plan/run-log.test.ts": {
     "hash": "833bd4af442c",

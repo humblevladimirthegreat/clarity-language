@@ -20,7 +20,9 @@ import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { approvalCode } from "./approval.js";
 import { runPlan, uiThings, type Put } from "./driver.js";
+import { goalNow } from "./goal.js";
 import { endOf, openQuestion, readLines, readRecord, restOf, writeLine, type RecordLine, type RunEnd } from "./record.js";
+import { rulesOf } from "./trial-copy.js";
 
 const tables = loadDefaultTables();
 let data: EngineData;
@@ -46,6 +48,8 @@ type Options = {
   approve?: boolean | string;
   /** Answers for a tool, in place of the game. */
   fake?: Readonly<Record<string, CallResult>>;
+  /** What the plan was made for. */
+  goal?: string;
   /** The person's replies, in order; with none left, nobody is there. */
   replies?: readonly string[];
   /** What is said before the run. */
@@ -57,7 +61,7 @@ type Options = {
 type Ran = { calls: string[]; lines: RecordLine[]; asked: Put[]; end?: RunEnd; open?: string; session: Session<Entity> };
 
 /** Run a plan on a new game. `calls` has each call that a tool got. */
-async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake = {}, replies = [], earlier = [], meanwhile }: Options = {}): Promise<Ran> {
+async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake = {}, goal, replies = [], earlier = [], meanwhile }: Options = {}): Promise<Ran> {
   const app = worldApplication(createEngine(tables, data), manifest, tables);
   const calls: string[] = [];
   const lines: RecordLine[] = [];
@@ -76,7 +80,7 @@ async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake =
   for (const text of earlier) assert.equal((await run(text, session)).outcome, "ok", text);
   const left = [...replies];
   const approval = approve === true ? await approvalCode(plan) : approve;
-  const state = await runPlan({ plan, zone: "UTC", ...(approval === false ? {} : { approval }) }, {
+  const state = await runPlan({ plan, zone: "UTC", ...(goal === undefined ? {} : { goal }), ...(approval === false ? {} : { approval }) }, {
     session,
     write: (line) => {
       lines.push(line);
@@ -86,6 +90,7 @@ async function runIn(plan: string, { policy = [MAY_HOLD], approve = true, fake =
     clock: { now: () => 0, sleep: async () => assert.fail("nothing here waits") },
     things: uiThings(host),
     agent: "ezuyon",
+    goalNow: (text, on) => goalNow(text, { session: { ...on, host }, agent: "ezuyon", functions: manifest.functions, rules: rulesOf([manifest], tables) }),
   });
   assert.ok(!("refused" in state), JSON.stringify(state));
   // A record says the same as the run it is of, and nothing is called to find that out.
@@ -341,5 +346,42 @@ describe("the end", () => {
   it("a step that no application takes is refused with what the rehearsal says of it", async () => {
     const run = await runIn("yol dumewel velobal balazun. yol dubogal vohel.");
     assert.deepEqual([run.calls, run.end!.undone.map((u) => u.number)], [["open"], [1]]);
+  });
+});
+
+describe("the goal that a plan was made for", () => {
+  /** Alazun holds the magnifier; the box is open, which no query tells. */
+  const [HELD, OPEN] = ["zalazun dumewel vohurol.", "zubogal gowobam."];
+  /** Open the box if Alazun holds the magnifier, which he doesn't, and the same if he doesn't. */
+  const [IF_HE_DOES, IF_NOT] = ["yol dubogal vohel thohem blarl zalazun dumewel vohurol.", "yol dubogal vohel thohem blarl zalazun dumewel vohurol vul."];
+  const ending = async (plan: string, goal: string, more: Options = {}): Promise<unknown[]> => {
+    const { end } = await runIn(plan, { goal, ...more });
+    return [end!.end, end!.goal!.so, end!.goal!.noWay];
+  };
+
+  it("is looked for at the end, and a plan that was done and didn't reach it is not done", async () => {
+    const { lines, end } = await runIn(GIFT, { goal: HELD });
+    assert.deepEqual([end!.end, end!.goal], ["done", { text: HELD, so: "yes", noWay: [] }]);
+    // Its lookups are lines of the record, after the last step's.
+    assert.deepEqual([...new Set(lines.slice(lines.findLastIndex((l) => l.kind === "went") + 1).map((l) => `${l.kind} ${"at" in l ? l.at : ""}`))], ["call goal", "answer goal", "goal goal"]);
+    assert.deepEqual(await ending(BOX, HELD), ["not-done", "no", []]);
+    // The denial of what is so.
+    assert.deepEqual(await ending(GIFT, "zalazun dumewel vohurol vul."), ["not-done", "no", []]);
+  });
+
+  it("is told by nobody where no query tells it or no rule allows one, and the steps alone then say how the run ended", async () => {
+    assert.deepEqual(await ending(BOX, OPEN), ["done", "cannot-tell", []]);
+    const silent = await runIn(GIFT, { goal: HELD, policy: [] });
+    assert.deepEqual([silent.end!.end, silent.end!.goal!.so, silent.calls], ["done", "cannot-tell", ["take", "give"]]);
+    assert.deepEqual(await ending("yol dumewel vewal balazun.", HELD, { policy: [] }), ["not-done", "cannot-tell", []]);
+  });
+
+  it("wasn't reached where nobody can tell it and a condition was not so, unless the plan says what to do then", async () => {
+    const noWay = [{ number: 1, words: "zalazun dumewel vohurol" }];
+    assert.deepEqual(await ending(IF_HE_DOES, OPEN), ["not-done", "cannot-tell", noWay]);
+    assert.deepEqual(await ending(`${IF_HE_DOES} ${IF_NOT}`, OPEN), ["done", "cannot-tell", []]);
+    assert.deepEqual(await ending(IF_HE_DOES, HELD), ["not-done", "no", noWay]);
+    // What is so all the same was reached, whatever the plan did.
+    assert.deepEqual(await ending(IF_HE_DOES, "zalazun dumewel vohurol vul."), ["done", "yes", []]);
   });
 });

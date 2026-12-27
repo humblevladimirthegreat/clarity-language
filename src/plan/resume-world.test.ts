@@ -9,14 +9,18 @@ import { worldApplication, worldManifest, type WorldApplication } from "../game/
 import { buildApplicationData, buildGameData } from "../game/build.js";
 import { createEngine, type EngineData } from "../game/engine.js";
 import type { Args, CallResult } from "../generic-ui/adapter.js";
+import type { Entity } from "../generic-ui/described.js";
 import { createUiHost, type UiHost } from "../generic-ui/host.js";
 import type { Manifest } from "../generic-ui/manifest.js";
+import type { Session } from "../interpret/host.js";
 import { createSession } from "../interpret/run.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { approvalCode } from "./approval.js";
 import { drive, MINUTE_MS, runPlan, uiThings } from "./driver.js";
+import { goalNow } from "./goal.js";
 import { endOf, readLines, readRecord, restOf, writeLine, type RecordLine } from "./record.js";
+import { rulesOf } from "./trial-copy.js";
 
 const tables = loadDefaultTables();
 let data: EngineData;
@@ -40,7 +44,7 @@ type Tool = (args: Args, real: () => CallResult | Promise<CallResult>) => CallRe
 type Options = { approve?: boolean; policy?: readonly string[]; fake?: Readonly<Record<string, Tool>>; replies?: readonly string[]; repeat?: boolean; at?: number; answeredAt?: number; dieAfter?: number };
 
 /** One program after another over one world: the first starts the plan, and each later one goes on from the lines. */
-function world(plan: string) {
+function world(plan: string, goal?: string) {
   const app: WorldApplication = worldApplication(createEngine(tables, data), manifest, tables);
   const calls: string[] = [];
   const lines: RecordLine[] = [];
@@ -82,10 +86,11 @@ function world(plan: string) {
       },
       things: uiThings(host),
       agent: "ezuyon",
+      goalNow: (text: string, on: Session<Entity>) => goalNow(text, { session: { ...on, host }, agent: "ezuyon", functions: manifest.functions, rules: rulesOf([manifest], tables) }),
     };
-    const state = lines.length ? await drive(readRecord(readLines(lines.map(writeLine).join("\n")), tables), by) : await runPlan({ plan, zone: "UTC", ...(approve ? { approval: await approvalCode(plan) } : {}) }, by);
+    const state = lines.length ? await drive(readRecord(readLines(lines.map(writeLine).join("\n")), tables), by) : await runPlan({ plan, zone: "UTC", ...(goal === undefined ? {} : { goal }), ...(approve ? { approval: await approvalCode(plan) } : {}) }, by);
     assert.ok(!("refused" in state), JSON.stringify(state));
-    return { asked, polls, end: endOf(state)?.end, why: endOf(state)?.undone.map((u) => u.why), rest: restOf(state) };
+    return { asked, polls, end: endOf(state)?.end, goal: endOf(state)?.goal?.so, why: endOf(state)?.undone.map((u) => u.why), rest: restOf(state) };
   }
   return { program, lines, calls, acts: () => calls.filter((c) => c !== "held" && c !== "where") };
 }
@@ -106,6 +111,23 @@ describe("a program that dies", () => {
         assert.deepEqual([w.acts(), next.end], [whole.acts(), "done"], `after ${k} lines: ${JSON.stringify(last)}`);
       }
     });
+
+  it("in its look for the goal: a new one goes on with it, and calls no query again", async () => {
+    const HELD = "zalazun dumewel vohurol.";
+    const whole = world(GIFT, HELD);
+    assert.deepEqual(await whole.program().then(({ end, goal }) => [end, goal]), ["done", "yes"]);
+    const plan = whole.lines.findLastIndex((l) => l.kind === "went") + 1;
+    assert.ok(whole.lines.length > plan + 1, "the goal takes a query");
+    for (let k = plan; k < whole.lines.length; k++) {
+      const w = world(GIFT, HELD);
+      await assert.rejects(w.program({ dieAfter: k }), /killed/);
+      const { end, goal, asked } = await w.program();
+      const cut = whole.lines[k - 1]!.kind === "call";
+      // Nobody knows what a call that was cut off said, so it may be the one that told the goal.
+      assert.deepEqual([end, asked, w.calls], ["done", [], whole.calls], `after ${k} lines`);
+      assert.ok(goal === "yes" || (cut && goal === "cannot-tell"), `after ${k} lines: ${goal}`);
+    }
+  });
 });
 
 describe("a call with no answer", () => {

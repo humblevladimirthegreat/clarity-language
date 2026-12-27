@@ -30,7 +30,7 @@ At most 2 calls.
 - **Why a step is there:** what would no longer hold if that step alone were left out, or the method, when that is all that asks for it. The English is the descriptions' own, with the things in place of the tags (`src/plan/telling.ts`).
 - **What isn't known** is named below the steps, each with [what the plan does about it](#unknown): it looks, tries, asks, or works either way. A step under a condition is told as *If Alazun does not hold the magnifier: Ezuyon carries the magnifier*. A question comes before the steps. Where the goal may not be reached, the answer says so.
 - **When several ways are level,** one is written out and each has a line of its own. `--way N` gives another.
-- **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
+- **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [the goal](plan-executor.md#goal), which the run looks for at its end, and [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
 - **`--why`** adds the tools that were looked at, with what each was for, the need that turned each other tool away, and each method that can't be used.
 - **`--limit N`** sets the most calls, and `--policy FILE` the rules in force.
 

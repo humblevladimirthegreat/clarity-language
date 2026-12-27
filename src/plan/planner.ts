@@ -4,22 +4,17 @@
  * Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";
-import { frontLeaf } from "../forms/leaf-front.js";
-import { isValue, sentenceWords, type Entity } from "../generic-ui/described.js";
+import { isValue, type Entity } from "../generic-ui/described.js";
 import type { UiHost } from "../generic-ui/host.js";
 import type { UiFunction } from "../generic-ui/manifest.js";
 import type { Names } from "../generic-ui/narrow.js";
 import { soughtBy } from "../generic-ui/terms.js";
 import { show, valueKey, type Value } from "../generic-ui/values.js";
-import { ROLE } from "../grammar/jobs.generated.js";
-import type { Referent, ReferCtx, Session } from "../interpret/host.js";
+import type { Session } from "../interpret/host.js";
 import type { Log } from "../interpret/log.js";
-import { readText } from "../interpret/read.js";
-import type { Reading, Term } from "../interpret/types.js";
-import { spellGloss } from "../knowledge/spell.js";
+import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { unlessRejected } from "../parse/try-parse.js";
-import { firstCopy, isPlain, type Known, type Unsure } from "./first-copy.js";
+import { firstCopy, type Known, type Unsure } from "./first-copy.js";
 import type { Methods } from "./methods.js";
 import { reasonsForked, reasonsOf, type Reason } from "./reasons.js";
 import { madeBy, type Wanted } from "./relevance.js";
@@ -30,6 +25,7 @@ import { tellsOf } from "./tells.js";
 import { clausesOf, revise, saidFrames, tagIn, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
 import { searchForked, type Found } from "./unknowns.js";
 import { bansIn, changedBy, namesFor, writeForked, writePlan, type WriteAsking, type WrittenPlan } from "./write-plan.js";
+import { goalOf, actingIn, termFor } from "./goal.js";
 
 /** What is said of the things of one application; `closed`: all there is to say, as it is now. */
 export type Store = { log: Log; application: string; closed?: boolean };
@@ -142,51 +138,6 @@ export async function makePlan({ goal: text, session, agent, functions, rules, m
 }
 
 const wordsOf = (term: Term): string => (term.kind === "thing" ? term.head.raw : term.kind);
-
-/** What a goal says, each a saying of its own; or why it is no goal. */
-function goalOf(text: string, tables: ClassifyTables): { reading: Reading; of: NonNullable<ReturnType<typeof saidIn>> } | { why: string } {
-  // fallback: the goal is the person's own words, and the answer says what is wrong with them
-  const readings = unlessRejected(() => readText(text, tables));
-  if (!readings) return { why: `«${text}» is no Ageben` };
-  const [reading] = readings;
-  if (!reading) return { why: "the goal says nothing" };
-  if (readings.length > 1) return { why: `the goal is one sentence, and this is ${readings.length}` };
-  const strange = reading.frames.find((f) => f.key === "lexReading:unknown");
-  if (strange) return { why: `«${strange.words.map((w) => w.raw).join(" ") || text}» has a word with no reading` };
-  const of = isPlain(reading) ? saidIn(reading.claim, []) : undefined;
-  return of ? { reading, of } : { why: `«${sentenceWords(reading)}» is no plain statement that something is so of some things, such as that somebody holds a thing or that a door is open` };
-}
-
-/** Who acts: in each application, what the host acts as there. *I*, *you* and the host's name all mean that, unless an application knows the person. */
-async function actingIn({ host, tables, ...session }: Session<Entity> & { host: UiHost }, agent: string) {
-  const listener = termFor("listener", tables);
-  const self: Value = { type: "string", value: agent, name: agent };
-  const refer = async (term: Term, ctx: ReferCtx<Entity>): Promise<Referent<Entity>> => {
-    invariant(host.refer, "the generic host refers");
-    return host.refer(term, ctx);
-  };
-  const to = await refer(listener.term, { reading: listener.reading, session: { host, tables, ...session }, side: "target" });
-  const handles = (to.kind === "one" ? [to.entity] : to.kind === "several" ? to.entities : []).filter(isValue).filter((v) => v.type === "handle");
-  const doer = (application: string): Value => handles.find((v) => v.application === application) ?? self;
-  return {
-    all: handles.length ? handles : [self],
-    doer,
-    refer: async (term: Term, ctx: ReferCtx<Entity>): Promise<Referent<Entity>> => {
-      const found = await refer(term, ctx);
-      const isActor = term.kind === "speaker" || term.kind === "listener" || (found.kind === "one" && isValue(found.entity) && valueKey(found.entity) === valueKey(self));
-      return isActor && handles.length === 1 && !(found.kind === "one" && isValue(found.entity) && found.entity.type === "handle") ? { kind: "one", entity: handles[0]! } : found;
-    },
-  };
-}
-
-/** The word *you*, or a noun, as a term. */
-function termFor(label: string, tables: ClassifyTables): { term: Term; reading: Reading } {
-  const gloss = `${frontLeaf(ROLE.subject, label)} | v-exist`;
-  const spelled = spellGloss(gloss, tables);
-  invariant("text" in spelled, () => `${gloss} does not spell`);
-  const reading = readText(spelled.text, tables)[0]!;
-  return { reading, term: reading.claim.roles.subject! };
-}
 
 const UNSEEN = "unseen:";
 const isUnseen = (v: Value): boolean => v.type === "handle" && v.id.startsWith(UNSEEN);

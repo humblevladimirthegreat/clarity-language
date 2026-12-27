@@ -7,7 +7,7 @@ import { readActions, type ActionRecord } from "../interpret/actions.js";
 import { methodRecords } from "../knowledge/methods.js";
 import { readHashes, readPack } from "../knowledge/read-pack.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { changedSince, madeFrom, madeFromLines, readMadeFrom, type MadeFrom } from "./made-from.js";
+import { changedSince, madeForLine, madeFrom, madeFromLines, readMadeFor, readMadeFrom, type MadeFrom } from "./made-from.js";
 
 const tables = loadDefaultTables();
 const stored = readHashes();
@@ -28,7 +28,10 @@ describe("what a plan was made from", () => {
       ...["carry", "give"].map((name): MadeFrom => ({ kind: "tool", name, hash: stored.tools["wizard"]![name]![0] })),
       ...["look-over.how", "bring.how"].map((name): MadeFrom => ({ kind: "method", name, hash: stored.packs["methods"]![name]![0] })),
     ]);
-    assert.deepEqual(readMadeFrom(["# a goal", ...madeFromLines(of), "yol danal velobal."].join("\n")), { of, unread: [] });
+    const file = [madeForLine("zuwen danal vohurol."), "# made formerly", ...madeFromLines(of), "yol danal velobal."].join("\n");
+    assert.deepEqual([readMadeFrom(file), readMadeFor(file)], [{ of, unread: [] }, ["zuwen danal vohurol."]]);
+    // A line that names no goal is one all the same, for the command to refuse.
+    assert.deepEqual(readMadeFor("# made for\n"), [""]);
     assert.deepEqual(await changedSince(of, now), []);
   });
 

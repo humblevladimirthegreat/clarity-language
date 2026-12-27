@@ -283,12 +283,22 @@ describe("a plan made for a goal", () => {
     const file = readFileSync(out, "utf8");
     const lines = file.split("\n");
     assert.deepEqual(lines.slice(1, 3).map((l) => l.replace(/ \d+\.[0-9a-f]{64}$/, "")), ["# made from tool carry", "# made from tool give"]);
-    assert.deepEqual([lines[0], ...lines.slice(3)], ["# zalazun dumewel vohurol.", "yol dumewel velobal. yol xan dumewel vewal balazun.", "= Ezuyon carries the magnifier.", "= Ezuyon gives the magnifier to Alazun.", ""]);
+    assert.deepEqual([lines[0], ...lines.slice(3)], ["# made for zalazun dumewel vohurol.", "yol dumewel velobal. yol xan dumewel vewal balazun.", "= Ezuyon carries the magnifier.", "= Ezuyon gives the magnifier to Alazun.", ""]);
     const checked = await check(file, "wizard");
     assert.ok("lines" in checked, JSON.stringify(checked));
+    assert.equal(checked.lines.at(-2), "At its end the run looks whether the goal is so, as far as the rules allow: «zalazun dumewel vohurol.»");
     const code = checked.lines.at(-1)!.replace("Approval code: ", "");
     const run = await startRun(file, { app: "wizard", record: join(dir, "run.jsonl"), approve: code, ...quiet });
-    assert.deepEqual([run.exit, run.lines[0]], [0, "Done, with 2 calls that act."]);
+    assert.deepEqual([run.exit, ...run.lines.slice(0, 2)], [0, "Done, with 2 calls that act.", "Nobody can tell whether the goal is so: «zalazun dumewel vohurol.»"]);
+
+    // A run whose goal isn't so at its end is not done, by its record as well.
+    const [other, may, missed] = ["other.plan", "rules.txt", "missed.jsonl"].map((name) => join(dir, name)) as [string, string, string];
+    writeFileSync(may, "zezuyon vohurol hwuval.\n");
+    writeFileSync(other, `# made for z-Alazun | d-magnify | v-hold\n${PLAN}\n`);
+    const not = await startRun(readFileSync(other, "utf8"), { app: "wizard", record: missed, policy: may, approve: await approvalCode(PLAN), ...quiet });
+    assert.deepEqual([not.exit, not.lines.slice(0, 2)], [3, ["Not done, with 2 calls that act.", "The goal is not so: «zalazun dumewel vohurol.»"]]);
+    const again = await resumeRun(missed, quiet);
+    assert.deepEqual([again.exit, again.lines.slice(1, 3)], [3, not.lines.slice(0, 2)]);
 
     // What it was made from has changed since, or is gone, or can't be told.
     const record = join(dir, "again.jsonl");
@@ -298,6 +308,8 @@ describe("a plan made for a goal", () => {
       [file.replace("tool give", "tool hand"), ["there is no tool hand now, and the plan was made from it", anew]],
       [`# made from method bring.how 3.00\n${PLAN}`, ["the method bring.how has changed since the plan was made from it", anew]],
       [`# made from bring.how\n${PLAN}`, ["«# made from bring.how» does not say what the plan was made from"]],
+      [`# made for ${PLAN}\n${PLAN}`, [`«# made for ${PLAN}» says no goal: «${PLAN.slice(4, -1)}» is no plain statement that something is so of some things, such as that somebody holds a thing or that a door is open`]],
+      [`# made for zubogal gowobam.\n# made for zubogal gowobam.\n${PLAN}`, ["the file says more than one goal: one `# made for` line at most"]],
     ];
     for (const [text, refused] of cases) {
       assert.deepEqual(await check(text, "wizard"), { refused });

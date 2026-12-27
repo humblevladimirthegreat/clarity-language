@@ -32,6 +32,7 @@ Approval code: 1235ca2ad9258a74
 | when | the member of a set, the condition, or the steps that must fail first |
 | waits, questions | what the plan waits for and asks, in its own words, and the [clock time](#wait-times) that each wait or its deadline ends |
 | most calls | the [bound](ageben-plan.md#bound), with a count for each member of a set whose size may still change |
+| the goal | what the run [looks for at its end](#goal), when the plan's file says it |
 
 - **Nothing that acts is called.** The one tool it may call is a query that finds a thing the talk described or [a set's members](generic-ui.md#held-sets), and only when a rule allows that query. A line then names it. Without that leave, the set's step is not known until the run.
 - **A thing nobody can find yet** waits for the step, the wait or the question before it, which the line names. The step gets no ruling, since a rule may hold for the thing it turns out to be. A word that points back waits for the step that has its thing. Any other word waits for the last step before it.
@@ -58,9 +59,10 @@ A person approves one exact text, by the code that the rehearsal ends with. `app
 ## What a plan was made from
 <a id="made-from"></a>
 
-A plan that [`make --out`](plan-planner.md#command) wrote was worked out from what its tools and methods said then. So its file names each of them, with its [hash](knowledge-store.md#hash), above the plan:
+A plan that [`make --out`](plan-planner.md#command) wrote was worked out from what its tools and methods said then. So its file names each of them, with its [hash](knowledge-store.md#hash), above the plan and under [its goal](#goal):
 
 ```
+# made for zalazun dumewel vohurol.
 # made from tool give 3.<64 digits>
 # made from method bring.how 3.<64 digits>
 ```
@@ -152,7 +154,24 @@ After a step's call, the driver has the host look up each result that the tool's
 - **At a contradiction the person chooses:** go on as if the step was done, go on as if it was not, so that its backup runs, or end the run.
 - **A lookup with no answer** leaves the result not confirmed.
 
-`endOf` (`src/plan/record.ts`) says how the run ended: *done*, *not done* or *ended* early, each sentence left undone with why, and how many results were not confirmed or were contradicted.
+`endOf` (`src/plan/record.ts`) says how the run ended: *done*, *not done* or *ended* early, each sentence left undone with why, how many results were not confirmed or were contradicted, and what became of [the goal](#goal).
+
+### The goal
+<a id="goal"></a>
+
+A plan's text says what to do and not what for, so a run could do all of it and reach nothing. A step under an *if* that isn't so leaves nothing undone, for example. So the plan's file may say its goal, in a `# made for` line that [`make --out`](plan-planner.md#command) writes. When nothing of the plan is left, the run asks the applications whether the goal is so (`goalNow`, `src/plan/goal.ts`).
+
+| The applications say of the goal | The run ends |
+|----------------------------------|--------------|
+| yes | as its steps left it |
+| no | *not done* |
+| nothing, or no rule allows the lookup | as its steps left it, or *not done* when the plan had no way to go |
+
+- **A plan had no way to go** when one of its conditions was not so and no sentence of it has the opposite condition (`src/plan/no-way.ts`). *Open the box if Alazun holds the key* says nothing of what to do when he doesn't. The end names each such condition.
+- **The goal never makes a run done** that left a sentence undone.
+- **It is asked about as a result is:** what was said never counts, only a query that a rule allows is called, and one with no answer tells nothing. An approval doesn't cover these lookups, since the approved text doesn't name them.
+- **It is no part of the approved text,** and changes no step.
+- **A plan with no such line** ends as its steps left it, and so does a run that the person ended.
 
 ## Stopping and going on
 <a id="stops"></a>
@@ -192,7 +211,7 @@ A call has no answer when the tool takes too long, when the connection is lost, 
 
 A later program has the record and what the application kept, and nothing else. It works out where the run is, and goes on by the same rules.
 
-- **What the first line says still holds:** the plan's text, its approval, the application and its folder, the file of rules and the time zone. The plan's own file is not read again, so changing it changes nothing.
+- **What the first line says still holds:** the plan's text, its goal, its approval, the application and its folder, the file of rules and the time zone. The plan's own file is not read again, so changing it changes nothing.
 - **The rules are read again,** so a ban added since then holds. Without its file of rules the run doesn't go on, since a ban may be missing.
 - **An answer given with the command** counts for the question that the run stopped at. When that question has changed or is no longer asked, the answer is not used, and the command says so.
 - **Too early,** or with no answer to its question, it says so and changes nothing.
@@ -252,7 +271,7 @@ A run's record is a list of lines, each added when it happens and never changed 
 
 | Line | Says |
 |------|------|
-| `run` | the plan's Ageben, the code it was approved by, the person's time zone, and in `setup` what a later program needs to go on |
+| `run` | the plan's Ageben, its goal when its file says one, the code it was approved by, the person's time zone, and in `setup` what a later program needs to go on |
 | `found` | which things the plan's words turned out to be, for the steps after |
 | `call` | a call about to be made, with its arguments; `query` when it only answers |
 | `answer` | what the tool said, with the values of a query, or why it refused; `lost` when no answer came |
@@ -260,6 +279,7 @@ A run's record is a list of lines, each added when it happens and never changed 
 | `question`, `reply` | what the person was asked, and the reply that answered it |
 | `wait` | that a wait began, with the clock times of its end and its deadline |
 | `went` | how a state was left: a step done or refused, a condition's verdict, a set's members, a question's answers, a wait's end |
+| `goal` | whether [the goal](#goal) is so, once the plan is over; its lookups stand before it |
 | `ended` | that the run ended early, and why |
 
 - **The line for a call is written before the call.** So a record that ends there says that the act may have happened.
@@ -282,9 +302,9 @@ A result that was not confirmed or was contradicted is not in the log. One that 
 ## The command
 <a id="command"></a>
 
-[`npm run plan -- make`](plan-planner.md#command) works out a plan for a goal, and `--out` writes it as a file for the two commands below, with [what it was made from](#made-from).
+[`npm run plan -- make`](plan-planner.md#command) works out a plan for a goal, and `--out` writes it as a file for the two commands below, with [its goal](#goal) and [what it was made from](#made-from).
 
-`npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application), or with `--app files --folder DIR` on [a folder of files](#files). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error, and so does a plan that [a tool or a method has changed under](#made-from).
+`npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application), or with `--app files --folder DIR` on [a folder of files](#files). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error. So does a plan that [a tool or a method has changed under](#made-from), and one whose `# made for` line is no plain statement.
 
 `npm run plan -- run FILE --app wizard --approve CODE` runs the plan on a new game, by the code that `check` printed. For the plan above, with leave to look up who holds what:
 
@@ -303,7 +323,7 @@ Log in Ageben: tmp/state/plan-runs/2026-12-26T18-22-40-174Z.log.gloss
 - **Without `--approve`** it asks on the terminal before each call that no rule allows. A reply is one line, and at the end of the input nobody is there to answer.
 - **When a question is taken back** because another has come up, the next line is dropped, and the command says so. The person may have been typing it for the first question, and a number means something else to the second.
 - **An agent approves nothing.** In a Claude Code session (`CLAUDECODE` is set), `--approve` and `--answer` are refused and no question is answered. So a plan that nobody approved runs there only as far as the rules allow.
-- **The end** names each sentence left undone with why, and counts the results that were not confirmed. The exit code is 0 when the plan is done, 3 when it is over and not done, 4 when the run is not over, and 1 when nothing was run.
+- **The end** says whether [the goal](#goal) is so when the file names one, names each sentence left undone with why, and counts the results that were not confirmed. The exit code is 0 when the plan is done, 3 when it is over and not done, 4 when the run is not over, and 1 when nothing was run.
 - **The record** goes to a new file in `tmp/state/plan-runs/`, or to the one that `--record` names. The world and [the run's log](#run-log) go beside it. A file that is there already is refused, since a record is for one run.
 - **When an application fails in the middle of a call,** the command says that the act may still have happened.
 
