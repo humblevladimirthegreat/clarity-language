@@ -9,8 +9,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #intermediate-review: 1 grammar row cite (src/grammar/)
-- #intermediate-pick-one: 8 grammar row cites (src/grammar/)
-- #intermediate-what-changes: 3 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 33 grammar row cites (src/grammar/)
+- #intermediate-what-changes: 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- review-intermediate.md
 -->
 

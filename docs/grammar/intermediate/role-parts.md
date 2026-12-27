@@ -20,10 +20,10 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
-- #reach: 15 grammar row cites (src/grammar/)
+- #reach: 49 grammar row cites (src/grammar/)
 - #acting-as: 1 construction home, 7 grammar row cites (src/grammar/)
 - #places-tools-times: 10 grammar row cites (src/grammar/)
-- #content-of-the-event: 13 construction homes, 2 rejections, 49 grammar row cites (src/grammar/)
+- #content-of-the-event: 13 construction homes, 2 rejections, 75 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- role-parts.md
 -->
 
