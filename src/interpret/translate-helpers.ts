@@ -3,8 +3,8 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
 import { type ListTerm, oneOf, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { boundRange, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
-import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
+import { boundRange, hedgedFrames, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -184,6 +184,15 @@ export function isEmptyClaim(claim: Claim): boolean {
 /** Does frame `a` cover frame `b`? */
 export function over(reading: Reading, a: Frame, b: Frame): boolean {
   return reading.order.some((o) => o.over === a && o.under === b);
+}
+
+/**
+ * Why a reading is left out for a word that takes something back of one of its frames (`waburom thebam`, `hedgedFrames`),
+ * naming that word: no row says what is left of the frame, and written without the word it would claim too much.
+ */
+export function heldBack(reading: Reading): Omit<LeftOut, "reading"> | undefined {
+  const [first] = hedgedFrames(reading);
+  return first && { construction: first.frame.construction, key: first.frame.key, reason: `hedged by ${str(raws(first.hedge.words))}` };
 }
 
 /** The one frame a `thul` stance list denies, when that list is the reading's one stance list and its one member is a frame. */

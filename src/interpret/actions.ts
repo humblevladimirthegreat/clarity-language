@@ -24,6 +24,7 @@ import { readText } from "./read.js";
 import { ANY_HOST, commandBeyond } from "./run.js";
 import { isExistenceVerb } from "./translate-helpers.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
+import { hedgedFrames } from "./value.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
@@ -269,7 +270,7 @@ function noStep(reading: Reading): string | undefined {
   if (!stepVerb(reading)) return verb?.kind === "list" ? "it is no act to do; a step not to take comes after another one, joined by *and then not*" : "it says what something is or where it is, and a step is an act";
   if (isExistenceVerb(verb)) return "it says that something exists, and a step is an act";
   const beyond = commandBeyond(reading, "command", ANY_HOST, false).filter(({ kind, frame }) => kind !== "detail" && !(frame && reached(frame)));
-  const held = [...reading.unread.map((u) => u.construction), ...beyond.map((part) => part.name)];
+  const held = [...reading.unread.map((u) => u.construction), ...hedgedFrames(reading).map(({ frame }) => frame.construction), ...beyond.map((part) => part.name)];
   return held.length ? `it holds something that no run of an act can do (${held.join(", ")})` : undefined;
 }
 
@@ -380,6 +381,11 @@ export function readActions(text: string, tables: ClassifyTables): ActionRecord[
     if (reading.unread.length > 0) {
       const what = reading.unread.map((unread) => unread.construction).join(", ");
       record.gaps.push({ part: entry.part, why: `the reader could not place ${what}`, entry });
+      continue;
+    }
+    const [hedged] = hedgedFrames(reading);
+    if (hedged) {
+      record.gaps.push({ part: entry.part, why: `${JSON.stringify(hedged.hedge.words.map((w) => w.raw).join(" "))} takes back part of ${hedged.frame.construction}`, entry });
       continue;
     }
     const read = READERS[entry.part as ActionPart](entry, reading, record.gaps);

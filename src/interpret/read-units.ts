@@ -17,11 +17,10 @@ import { isThenNot, denyThenNot, clauseListValues, clauseGroups } from "./read-c
 import { type Here, unread, constructionFor, wordValues, frameOf, detailOf, wordKey, placeFrame, unpick, takesParty, valuedLink, resumedRelation, termValues, holderHostValues, framedMember, memberFrame, thing, hostOnHead } from "./read-context.js";
 import { recastOf } from "./read-recast.js";
 import { resumedHinge, resumedAbility } from "./read-resumed-frame.js";
-import { gradesRestrictorHere, modifier, asideDetail, buildHeadTerm, hostedTerm, pronoun, resumedSnapshot, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, spanTerm, pointsBack, readCovarying } from "./read-terms.js";
+import { modifier, asideDetail, buildHeadTerm, hostedTerm, pronoun, resumedSnapshot, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, spanTerm, pointsBack, readCovarying } from "./read-terms.js";
 import { DATED_STANCE_KEYS, linkerLink, readIsland, readClause } from "./read.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Detail, StanceList, Term, Reading } from "./types.js";
-import { hedgeOf } from "./value.js";
 
 // ── Units ───────────────────────────────────────────────────────────────────
 
@@ -38,20 +37,17 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
 }
 
 /**
- * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`): a plain degree word before a sake word
- * is a `slot:nextDescriber` degree detail of its frame, as it is of a `/w/` feeling word's own sake frame (feelings.md#feeling-strength:
- * "right before the feeling word"), and one before a hinge grades that relation (longer-chains.md#complex-chaining: "A
- * `/w/` word that grades the relation goes right before the relation word"), unless it hedges the link; a `w(…)` aside is an aside detail of the frame whose word it comes before, as it is of
- * an `/h/` word (spans.md#asides-th: "the next `/ɡ/`, `/h/`, or `/th/` word"); any other detail no frame holds is unread,
- * not dropped.
+ * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`). A degree word grades the word right
+ * after it (very-and-slightly.md#grading-a-quality), so it is a degree detail of that word's frame, whichever frame it
+ * is; one that takes something back of the frame is kept the same way, and `hedgedFrames` (value.ts) finds it for a
+ * caller that may not take the frame as said. A `w(…)` aside is an aside detail of the frame whose word it comes before,
+ * as it is of an `/h/` word (spans.md#asides-th: "the next `/ɡ/`, `/h/`, or `/th/` word"). Any other detail no frame
+ * holds is unread, not dropped.
  */
 function frameDetails(frame: Frame, details: Detail[], here: Here): void {
   for (const d of details) {
-    const sakeDegree = frame.family === "sake" && d.key === "slot:nextDescriber" && d.kind === "degree";
-    const restrictorDegree = frame.key === "lexReading:restrictor" && d.kind === "degree" && gradesRestrictorHere(d.words[0]!, here);
-    const hingeDegree = frame.family === "hinge" && d.key === "slot:nextDescriber" && d.kind === "degree" && !hedgeOf(d);
     const aside = d.key === "unit:writingSpan" && d.kind === "aside";
-    if (sakeDegree || restrictorDegree || hingeDegree || aside) frame.details = [...(frame.details ?? []), d];
+    if (d.kind === "degree" || aside) frame.details = [...(frame.details ?? []), d];
     else unread(here, "unplaced", d.key, d.words[0]);
   }
 }

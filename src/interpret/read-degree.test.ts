@@ -1,7 +1,7 @@
 /**
- * The reader on a degree word before a feeling word (feelings.md#feeling-strength: "right before the feeling word"). On
- * `/th/` the parse attaches it to the sake word's unit, and read-units.ts `frameDetails` keeps it as a `slot:nextDescriber` degree detail
- * of the sake frame, so nothing is left unread. On `/w/`, before `goyom`, read-terms.ts `modifier` puts it on the
+ * The reader on a degree word before a frame word (very-and-slightly.md#grading-a-quality: it "grades the word right after
+ * it"). Before a `/th/` or `/h/` one the parse attaches it to that word's unit, and read-units.ts `frameDetails` keeps it
+ * as a `slot:nextDescriber` degree detail of the frame, whichever frame it is, so nothing is left unread. On `/w/`, before `goyom`, read-terms.ts `modifier` puts it on the
  * feeling word's sake frame the same way, not on the stimulus: "before a `/w/` feeling word it grades the feeling".
  */
 import assert from "node:assert/strict";
@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
+import { hedgedFrames } from "./value.js";
 
 const tables = loadDefaultTables();
 
@@ -42,19 +43,34 @@ describe("reader: a degree word before a /th/ feeling word", () => {
   });
 });
 
-describe("reader: a degree word before a hinge (longer-chains.md#complex-chaining)", () => {
-  const hinges = (text: string) => {
+describe("reader: a degree word before any frame word", () => {
+  /** The text's frames as each one's word and its degree words, its hedged frames as `hedgedFrames` finds them, and its unread words. */
+  const framesOf = (text: string) => {
     const [reading, ...more] = readTurn(text, tables);
     assert.ok(reading && more.length === 0, `${text}: one reading`);
-    return [reading.frames.filter((f) => f.family === "hinge").map((f) => [f.words[0]?.raw, ...(f.details ?? []).map((d) => `${d.kind} ${d.words[0]?.raw}`)]), reading.unread.map((u) => [u.word?.raw, u.reason])];
+    const raw = (w: { words: { raw: string }[] }) => w.words.map((one) => one.raw).join(" ");
+    return {
+      frames: reading.frames.map((f) => [raw(f), ...(f.details ?? []).map((d) => `${d.kind} ${raw(d)}`)].join(" | ")),
+      hedged: hedgedFrames(reading).map(({ frame, hedge }) => `${raw(hedge)} ${raw(frame)}`),
+      unread: reading.unread.map((u) => u.word?.raw),
+    };
   };
 
-  it("grades the hinge it stands before", () => {
-    for (const degree of ["wuhuram", "welazem", "wemem"]) assert.deepEqual(hinges(`zahelan vudurul ${degree} thahum blerulal.`), [[["thahum", `degree ${degree}`]], []]);
+  it("grades a hinge, a channel, MAY, an attitude, a phase word and a climate word alike", () => {
+    for (const degree of ["wuhuram", "welazem", "wemem"]) assert.deepEqual(framesOf(`zahelan vudurul ${degree} thahum blerulal.`), { frames: [`thahum | degree ${degree}`], hedged: [], unread: [] });
+    for (const word of ["thebam", "thomam", "theguyom", "haram"]) assert.deepEqual(framesOf(`zazozon vowurol wuhuram ${word}.`), { frames: [`${word} | degree wuhuram`], hedged: [], unread: [] });
+    assert.deepEqual(framesOf("zazozon wadowem thelom vowurol."), { frames: ["thelom | degree wadowem"], hedged: [], unread: [] });
   });
 
-  it("leaves a word that hedges the link unread, so the link is not claimed", () => {
-    assert.deepEqual(hinges("zahelan vudurul waburom thahum blerulal."), [[["thahum"]], [["waburom", "unplaced"]]]);
+  it("keeps a word that takes something back on its frame too, where `hedgedFrames` finds it", () => {
+    assert.deepEqual(framesOf("zahelan vudurul waburom thahum blerulal."), { frames: ["thahum | degree waburom"], hedged: ["waburom thahum"], unread: [] });
+    assert.deepEqual(framesOf("zazozon vowurol waburom thebam."), { frames: ["thebam | degree waburom"], hedged: ["waburom thebam"], unread: [] });
+    assert.deepEqual(framesOf("zazozon vowurol wruwul thebam."), { frames: ["thebam | degree wruwul"], hedged: ["wruwul thebam"], unread: [] });
+    assert.deepEqual(framesOf("zazozon vowurol waburom hual."), { frames: ["hual | degree waburom"], hedged: ["waburom hual"], unread: [] });
+  });
+
+  it("finds no hedge in *almost* on a restrictor, which has a reading of its own (special-values.md#special-number-as-verb-and-adverb)", () => {
+    assert.deepEqual(framesOf("zazozon vowurol wruwul hual."), { frames: ["hual | degree wruwul"], hedged: [], unread: [] });
   });
 });
 

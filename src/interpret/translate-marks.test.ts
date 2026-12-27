@@ -88,6 +88,24 @@ describe("a word that takes something back of the one it grades", () => {
     assert.deepEqual([left("zazozon waburom godozel."), left("glegol z<kimchi> gamezem.")], [[], []]);
   });
 
+  it("a plain degree word on a frame word leaves the answer as it is without the word (very-and-slightly.md#grading-a-quality)", async () => {
+    await check("zazozon vowurol wuhuram thebam.", { "zazozon vowurol.": "yes", "zazozon vowurol thebam.": "yes" });
+    await check("zazozon vowurol welazem thomam.", { "zazozon vowurol.": "unknown" });
+    await check("zazozon vowurol welazem theguyom.", { "zazozon vowurol.": "yes" });
+    await check("zazozon wadowem thelom vowurol.", { "zazozon vowurol.": "no" });
+    assert.deepEqual([left("zazozon vowurol wuhuram thebam."), left("zazozon vowurol welazem thomam."), left("zazozon vowurol welazem theguyom.")], [["dropped slot:nextDescriber"], [], []]);
+  });
+
+  it("a hedge on a frame no row reads leaves the sentence out, and the reason names the word", async () => {
+    for (const [said, asked] of [["zazozon vowurol waburom thebam.", "zazozon vowurol."], ["zazozon vowurol waburom hual.", "zazozon vowurol hual."], ["zazozon waburom thelom vowurol.", "zazozon vowurol."]] as const) {
+      await check(said, { [asked]: "unknown" });
+      assert.match(left(said).join(), /^hedged by "waburom" /, said);
+    }
+    assert.deepEqual(left("zazozon vowurol wruwul thebam."), ['hedged by "wruwul" overlay:evidential:stance']);
+    // *Almost always* has a reading of its own (special-values.md#special-number-as-verb-and-adverb).
+    assert.deepEqual(left("zazozon vowurol wruwul hual."), []);
+  });
+
   it("an error bound makes a count a range (stacked-markers.md#stacked-markers)", async () => {
     await check("zazozon dogozelx wruabal grazal vayebel.", { "zazozon dogozelx grazal vayebel.": "unknown", "zazozon dogozelx wruabal grazal vayebel.": "yes" });
     const count = (said: string) => /^count\(.*,(rng\(.*\))\) :-/m.exec(translate(read(said), { lexicon: tables }).program)?.[1];

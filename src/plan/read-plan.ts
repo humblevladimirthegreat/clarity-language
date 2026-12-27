@@ -12,6 +12,7 @@ import { ANY_HOST, commandBeyond, forceOf, type BeyondPart } from "../interpret/
 import { isStanding, withdraws } from "../interpret/standing-orders.js";
 import { commandBefore, startsWithThen } from "../interpret/then-stops.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "../interpret/types.js";
+import { hedgedFrames } from "../interpret/value.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import { rootOf } from "../realize/words.js";
@@ -185,6 +186,7 @@ export function readPlan(readings: readonly Reading[], tables: ClassifyTables): 
       if (!refusals.some((r) => r.at === i + 1 && r.rule === rule)) refusals.push({ sentence: reading.id, at: i + 1, rule, why: what ? `${PLAN_RULES[rule]} (${what})` : PLAN_RULES[rule] });
     };
     for (const r of said[i]!.readings) for (const u of r.unread) refuse("beyond", u.construction);
+    for (const r of said[i]!.readings) for (const { frame } of hedgedFrames(r)) refuse("beyond", frame.construction);
     for (const r of said[i]!.readings) for (const [a, b] of r.unordered) refuse("beyond", `${a.key} / ${b.key}`);
     const recalls = recallsOf(said[i]!).flatMap(({ tags: called, word, names }): PlanRecall[] => {
       const from = names ? said.findIndex((s) => names.at !== undefined && s.words.has(names.at)) : -1;
