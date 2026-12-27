@@ -209,6 +209,7 @@ group:standIn,7f00ed839390,agent,2026-12-25,"stand-in, stand-ins"
 group:tag,ad12c31ea2fd,agent,2026-12-27,"tag, tags"
 group:thWord,460257c7c5af,agent,2026-12-25,"`/th/` word, `/th/` words, word about the whole claim"
 group:timeHinge,15e7a59404a1,agent,2026-12-25,"time hinge, time hinges"
+group:tryWord,1cf52f738a9c,agent,2026-12-27,"intention adverb, intention adverbs, word about the whole cl"
 group:verb,f69cca786126,agent,2026-12-25,"verb, verbs, act, acts"
 group:wWord,9f22edb6f98c,agent,2026-12-27,"`/w/` word, `/w/` words, `/w/`"
 group:want,0b7cd3340e21,agent,2026-12-25,"want, wants"
@@ -290,9 +291,14 @@ label-seams.md#reach-vowels,b6b662284d1f,agent,2026-12-27,- A [special pronoun](
 left-bound-adjectives.md#left-bound-adjectives,87a60441c1f3,agent,2026-12-27,"A plain `/ɡ/` word describes the noun before it, so in a sen"
 left-bound-adjectives.md#left-bound-adjectives,bc387fed47b0,agent,2026-12-27,"The extra `l` only moves the adjective, so the phrase below "
 left-bound-adjectives.md#left-bound-adjectives,d4037bcfbde1,agent,2026-12-27,"With no noun after it, write a plain `/ɡ/` adjective after t"
+list-structure.md#a-word-for-the-whole-list,4debdfd50fa5,agent,2026-12-27,"So the word after `blual` names its range, and the *every* p"
 list-structure.md#a-word-for-the-whole-list,6c051bd463c0,agent,2026-12-25,A hook and its `/b/` noun can belong to the last item alone 
 list-structure.md#a-word-for-the-whole-list,9b4d915415e6,agent,2026-12-25,"A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `"
+list-structure.md#a-word-for-the-whole-list,b7e48a09457d,agent,2026-12-27,When an adjective without `-x` comes right after `zal` and `
 list-structure.md#a-word-for-the-whole-list,bfcd71a6b533,agent,2026-12-25,"After nouns, any other `/h/` is an ordinary adverb on the ve"
+list-structure.md#a-word-for-the-whole-list,d2cfc418f84f,agent,2026-12-27,"After an `a` join it's a property, of each item or (with `-x"
+list-structure.md#a-word-for-the-whole-list,e64e43d2e3ca,agent,2026-12-27,"With `om` after it, *heavy* is still the scale, and `om` sti"
+list-structure.md#a-word-for-the-whole-list,ee30334db191,agent,2026-12-27,"An `om` after that SHARED pair belongs to every item, as it "
 list-structure.md#respectively,63def4b389b9,agent,2026-12-25,A list of adjectives or verbs pairs with the subject list th
 list-verbs.md#list-verbs,139de5a2df83,agent,2026-12-27,"The four single vowels are the four join vowels, and the cue"
 list-verbs.md#list-verbs,4c1a4d569b9b,agent,2026-12-27,"A list verb's stem is only its join vowel, so `-r` can't poi"
@@ -513,8 +519,14 @@ speech-moves.md#vocative,c7888fd87289,agent,2026-12-25,"In the same way, `yalazu
 stacked-markers.md#stacked-markers,636c093854e3,agent,2026-12-27,It goes right before the number word it bounds and grades th
 stance-bars.md#which-bar,79e6f30f8a1e,agent,2026-12-25,"The other channels work the same way, each with its own expe"
 stand-in-roles.md#speech-act-verbs,7450ac81ef42,agent,2026-12-25,"With `u`, the same sentence is a prohibition: `zazozon vurn "
+stand-in-vowels.md#stand-in,2000275e5280,agent,2026-12-27,"On an `-rm` stand-in it is an adjective, `gohevem` right aft"
 stand-in-vowels.md#stand-in,30b45b431896,agent,2026-12-25,"Beside any other word, or beside a stand-in on `-rl`, `gohev"
+stand-in-vowels.md#stand-in,317e769cf33e,agent,2026-12-27,"With `-rm`, sitting may be only the gist of it, or not the o"
+stand-in-vowels.md#stand-in,429fc7b4fb55,agent,2026-12-27,"`/x/` marks no role, so the sentence after it would have no "
+stand-in-vowels.md#stand-in,5e32beccdd62,agent,2026-12-27,"The ending says how much the next sentence covers, read by i"
 stand-in-vowels.md#stand-in,68f63794544c,agent,2026-12-27,"In the same way, `zazozon valom dorl vehohel.` says that Azo"
+stand-in-vowels.md#stand-in,6baabdac8008,agent,2026-12-27,"A stand-in on `/z/`, `/d/` or `/b/` takes no `-x` either: it"
+stand-in-vowels.md#stand-in,c7074ca0078a,agent,2026-12-27,"A stand-in is not a join, so it never takes `/x/`: there is "
 stand-in-vowels.md#stand-in,df08b86d67d3,agent,2026-12-27,"In every other case, an inner sentence with no `/z/` word [s"
 stand-in-vowels.md#stand-in,e6e9a7765afe,agent,2026-12-25,English *unless* is *if … not*: keep the *if* hinge `thohem`
 stand-in-vowels.md#stand-in-back,3744a281c577,agent,2026-12-27,"A verb holds no participant, so such a stand-in never takes "
