@@ -26,7 +26,7 @@ Sections named by data:
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #stance-th: 10 grammar row cites (src/grammar/)
-- #which-covers-which: 100 pair-table rules, 26 grammar row cites (src/grammar/)
+- #which-covers-which: 103 pair-table rules, 27 grammar row cites (src/grammar/)
 - #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 27 grammar row cites (src/grammar/)
 - #role-letters: 19 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
