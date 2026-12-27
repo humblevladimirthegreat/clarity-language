@@ -204,6 +204,7 @@ export const SLOT_KEY = {
   endings: "`-l|m|n`: one of these endings",
   notEndings: "`!-ln`: none of these endings",
   plural: "`plural`: with the plural `-x`; `!plural`: without it",
+  pinned: "`pinned`: a resume pinned to one sense, on `-rl` or `-rm`; `!pinned`: no such word, so that `-r` is plain `-r`",
   seam: "`+x`: a person joined on, whose it is; `+th`: a side, and whose facing it is measured from; `+lx`, `+mx`, `+rx`: a hook joined on before a join",
   landmark: "`landmark`: a side of a landmark, by the landmark's own front",
   leftRoots: "`left X|Y`: one of these roots before the seam",

@@ -262,6 +262,8 @@ export type Slot = {
   landmark?: true;
   /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */
   plural?: boolean;
+  /** The word is a resume pinned to one sense (`true`: `-rl`, `-rm`, whose ending `endings` reads as `resume`) or is not (`false`: plain `-r`, or any other ending). */
+  pinned?: boolean;
   /**
    * A role pointer's event vowel is one of these, by job (`back` in `zwuzor`; pronouns.md#role-pointers): the binding's, where the
    * site passes one, else the word's own. A word that is no role pointer never matches.

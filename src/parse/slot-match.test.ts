@@ -343,6 +343,15 @@ describe("slot-match: a number body's sign, as an offset from now reads it", () 
   });
 });
 
+describe("slot-match: a resume pinned to one sense", () => {
+  it("tells `-rl` and `-rm` from plain `-r`, which `endings` reads as the same ending", () => {
+    const words = ["zodozerl", "zodozerm", "zodozer", "zodozel"].map(lex);
+    assert.deepEqual(words.map((word) => slotMatches({ endings: ["resume"] }, word)), [true, true, true, false]);
+    assert.deepEqual(words.map((word) => slotMatches({ pinned: true }, word)), [true, true, false, false]);
+    assert.deepEqual(words.map((word) => slotMatches({ endings: ["resume"], pinned: false }, word)), [false, false, true, false]);
+  });
+});
+
 describe("slot-match: a root named by its pronoun's job", () => {
   /** The slots that refuse the generic pronoun its plural. */
   const generic = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []).find((row) => row.id === "genericPlural")!.slots!;
