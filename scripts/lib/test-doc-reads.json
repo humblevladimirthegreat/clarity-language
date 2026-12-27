@@ -10135,7 +10135,7 @@
     "tracked": true
   },
   "src/interpret/standing.test.ts": {
-    "hash": "65ef3f4cc648",
+    "hash": "1b150d58c5cd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10144,8 +10144,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/steps.test.ts": {
     "hash": "54c8f121446c",
@@ -10379,7 +10379,7 @@
     "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "ee7ac3dfe5ea",
+    "hash": "3c18afb27f26",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10387,8 +10387,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/translate-hooked-join.test.ts": {
     "hash": "f6edd9fc16fb",
@@ -10415,7 +10415,7 @@
     "tracked": true
   },
   "src/interpret/translate-marks.test.ts": {
-    "hash": "3a95d347927a",
+    "hash": "324ffee14d62",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10423,8 +10423,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/translate-members.test.ts": {
     "hash": "6028f24e0f54",
@@ -11792,12 +11792,12 @@
     "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "254ff1474beb",
+    "hash": "dacce5466329",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/parse/scope-rows.test.ts": {
     "hash": "29e6bdd5b1e7",
