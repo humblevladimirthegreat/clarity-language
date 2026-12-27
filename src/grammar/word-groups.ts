@@ -74,6 +74,8 @@ export const WORD_GROUPS = {
   hookedJoin: { phrases: ["hooked join", "hooked joins"], places: ["subject", "object", "extraNoun", "hosted", "adverb"], pick: { set: "parser.JOIN_SERIES", vowels: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   restrictor: { phrases: ["restrictor", "restrictors"], places: ["adverb", "nextDescriber"], pick: { reading: ["restrictor"] } },
   standIn: { phrases: ["stand-in", "stand-ins"], places: ["subject", "object", "extraNoun", "hosted"], pick: { kind: "standIn" } },
+  // A stand-in on `-rn` under `/v/`, a verb that names a speech act (`varn`, `vuorn`, stand-in-roles.md).
+  speechActVerb: { phrases: ["speech-act verb", "speech-act verbs"], places: ["verb"], pick: { set: "parser.JOIN_SERIES", endings: ["standInNamed"] } },
   // Every word that names what comes next: any content word that opens a sentence on `/x/`, a person pronoun (`xayan`) and a call for one
   // bearer of a name (`xazozoln`) too. The words `except` lists are the six linkers, and each of them again on `-r` (`xahor`). A number
   // there gives a point its place in the talk (`xrodol`) and names no topic, and no tag stands after `/x/`.
@@ -84,6 +86,8 @@ export const WORD_GROUPS = {
   polarWord: { phrases: ["polar word", "polar words"], places: ["act"], pick: { set: "closed.polar" }, except: [{ set: "closed.polar", root: "wonder" }] },
   personPronoun: { phrases: ["person pronoun"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "bare"], pick: { set: "closed.pronoun" }, except: [{ set: "closed.pronoun", root: "topic" }] },
   sayWord: { phrases: ["say word", "say words", "intention adverb", "intention adverbs", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
+  // The words that say how you know something or how it stands (mood-on-one-adjective.md): the channels, MAY and NOTIONAL on `/th/`, RESIDUE and FORMER on `/h/`, and each of them on `/w/`.
+  moodWord: { phrases: ["mood word", "mood words"], places: ["stance", "adverb", "nextDescriber"], pick: { overlayKind: ["evidential", "may", "notional", "residue", "former_climate"] } },
   // An intention adverb is a say word, an ability word or one of these (can-and-cant.md#intention-adverbs), so its phrases stand in all three groups.
   tryWord: { phrases: ["intention adverb", "intention adverbs", "word about the whole claim"], places: ["adverb"], pick: { set: "overlay.attempt" } },
 
@@ -225,4 +229,6 @@ export const NO_GROUP = [
   "no `yo` / `yu`", "no `ye`", "all but a hair",
   // what a number from the end, a bound and a kin number lack (stacked-markers.md, generations.md)
   "no place", "no digitless exponent", "no bound", "no other stacked marker", "no count from the end", "no farthest relative",
+  // an ending (join-limits.md)
+  "no `-n`",
 ] as const satisfies readonly string[];
