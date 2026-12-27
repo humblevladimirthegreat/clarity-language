@@ -22,7 +22,7 @@ const runOf = (claim: Claim): ClaimRun => {
   return { tried: n + 1, words: [], broken: n % 3 ? [] : [{ fill: "a", text: `${n}`, why: "no" }], empty: [], leftOut: {}, first: {}, unanswered: {} };
 };
 /** The word a claim of the solver tries here: its number. */
-const wordsOf = (claim: Claim) => [[{ text: `${numberOf(claim)}`, kind: "n", words: [] }]];
+const wordsOf = (claim: Claim) => [[{ text: `${numberOf(claim)}` }]];
 const answerer = (asked: Claim[] = []): Answerer => ({ who: "solver", takes: isSolved, words: wordsOf, run: (claim) => (asked.push(claim), runOf(claim)), inputs: (claim) => JSON.stringify(claim), key: "s" });
 /** A part's results, copied as the message between the processes copies them. */
 const answers = (claims: readonly FiledClaim[], part: SentClaim[]): PartRun => structuredClone({ runs: part.map(({ place }) => runOf(claims[place]!.claim)), seconds: part.length });

@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 
 import { invariant } from "../../src/assert.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
-import { claimsOf, isTried, parserOutcome, type ClaimRun, type FiledClaim, type FillTry } from "../../src/grammar/claims.js";
+import { claimsOf, isTried, parserOutcome, type ClaimRun, type FiledClaim, type TriedText } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { byParser, type Answerer, type LeftClaim, type TryClaims } from "./claims-run.ts";
@@ -46,7 +46,7 @@ export function partsFor(who: Answerer["who"], left: number): number {
 }
 
 /** A claim as a fork is given it: its place in the grammar files' claims, and the words it tries. */
-export type SentClaim = { place: number; words: FillTry[][] };
+export type SentClaim = { place: number; words: TriedText[][] };
 type Sent = { who: Answerer["who"]; part: SentClaim[] };
 /** A result for each claim of a part in order, and how long the part took, a fork's start included. */
 export type PartRun = { runs: ClaimRun[]; seconds: number };

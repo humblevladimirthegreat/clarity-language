@@ -4,7 +4,7 @@ import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
-import { filled, parserOutcome, runProblem, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
+import { filled, parserOutcome, runProblem, textsOf, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
 import { WORD_GROUPS } from "./word-groups.js";
@@ -317,4 +317,15 @@ test("the group of country roots holds each root of the dictionary that a flag s
   const flagged = [...tables.published.values()].filter(({ emoji, kind }) => kind === "named" && flag.test(emoji)).map(({ root }) => root);
   const unions = ["uyuwene", "uyurabeyanyunyana"];
   assert.deepEqual([...WORD_GROUPS.countryRoot.pick.roots, ...unions].sort(), flagged.sort());
+});
+
+test("a claim is sent with its texts alone, and with how its words read only where an `unanswered` slot asks", () => {
+  const options = { tables: loadDefaultTables(), roots: namedRoots(GRAMMAR_FILES) };
+  const own = { cite: { anchor: "topic.md#topic", quote: "A." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "occasion", as: "adverb" }] } as unknown as SolvedClaim;
+  const bare = textsOf(own, options).flat();
+  assert.ok(bare.length > 0);
+  for (const tried of bare) assert.deepEqual(Object.keys(tried), ["text"]);
+  const asks = textsOf({ ...own, unanswered: [{ root: "elaze", why: "no row" }] }, options).flat();
+  assert.deepEqual(asks.map(({ text }) => text), bare.map(({ text }) => text));
+  for (const { text, words } of asks) assert.equal(words?.map(({ raw }) => raw).join(" "), text);
 });

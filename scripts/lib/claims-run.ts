@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 import { invariant } from "../../src/assert.js";
 import type { NamedRoots, PoolOptions } from "../../src/grammar/claim-words.js";
-import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, triesOf, tryClaim, type ClaimRun, type Engine, type FiledClaim, type FillTry, type TriedClaim } from "../../src/grammar/claims.js";
+import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, textsOf, tryClaim, type ClaimRun, type Engine, type FiledClaim, type TriedClaim, type TriedText } from "../../src/grammar/claims.js";
 import { sentenceProblems } from "../../src/grammar/claim-checks.js";
 import type { GrammarFile } from "../../src/grammar/types.js";
 import { NO_GROUP, WORD_GROUPS } from "../../src/grammar/word-groups.js";
@@ -74,8 +74,8 @@ export type ClaimsRun = { failures: ClaimFailure[]; passes: Passes["claims"]; ra
 export type Answerer = {
   who: "parser" | "solver";
   takes: (claim: TriedClaim) => boolean;
-  words: (claim: TriedClaim) => FillTry[][];
-  run: (claim: TriedClaim, tries?: readonly FillTry[][]) => ClaimRun | Promise<ClaimRun>;
+  words: (claim: TriedClaim) => TriedText[][];
+  run: (claim: TriedClaim, tries?: readonly TriedText[][]) => ClaimRun | Promise<ClaimRun>;
   inputs: (claim: TriedClaim) => string;
   key: string;
 };
@@ -84,7 +84,7 @@ export type Answerer = {
 export const byParser = (options: PoolOptions, engine: Engine, key: string): Answerer => ({
   who: "parser",
   takes: (claim) => !isSolved(claim),
-  words: (claim) => triesOf(claim, options),
+  words: (claim) => textsOf(claim, options),
   run: (claim, tries) => tryClaim(claim, options, engine, tries),
   inputs: (claim) => claimInputs(claim, options),
   key,

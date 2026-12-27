@@ -5,7 +5,7 @@
 // claim otherwise; a rule that leaves no word out fails, so the list can't go stale (`runProblem`). What keeps a claim
 // as wide as its sentence is claim-checks.ts's to check, and that it quotes whole sentences `quoteProblem`'s
 // (src/lint/claim-sentences.ts).
-import { assertNever } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
 import { scanWordTokens } from "../forms/span-scan.js";
 import { WordParseError } from "../forms/word.js";
 import { ConstructionError } from "../parse/enforce.js";
@@ -54,6 +54,9 @@ export function parserOutcome(tables: ClassifyTables, parse: (text: string, tabl
 
 /** One fill as tried: the words in the gap, their kinds, and how the words read alone. */
 export type FillTry = { text: string; kind: string; words: LexWord[] };
+
+/** What trying a claim reads of one fill: the words in the gap, and how they read alone where the claim has an `unanswered`. */
+export type TriedText = { text: string; words?: LexWord[] };
 
 /** The picks of a fill, one for each word of its row. */
 export const picksOf = (fill: Fill): readonly WordPick[] => (Array.isArray(fill) ? fill : [fill]) as readonly WordPick[];
@@ -109,6 +112,15 @@ export function claimOptions(claim: TriedClaim, options: PoolOptions): KindOptio
 export function triesOf(claim: TriedClaim, options: PoolOptions): FillTry[][] {
   const own = claimOptions(claim, options);
   return claim.fill.map((fill) => fillTries(fill, own));
+}
+
+/**
+ * {@link triesOf}, cut down to what trying the claim reads ({@link TriedText}), for a message to another process: a word's
+ * reading and its kind take some fifty times the room of its text.
+ */
+export function textsOf(claim: TriedClaim, options: PoolOptions): TriedText[][] {
+  const readsWords = "given" in claim && claim.unanswered !== undefined;
+  return triesOf(claim, options).map((row) => row.map(({ text, words }) => (readsWords ? { text, words } : { text })));
 }
 
 /** What a claim's answer depends on beside the parser: the claim, the kinds it tries, and how its frames' words read. */
@@ -206,19 +218,22 @@ const isAgainst = (said: Answered, claim: SolvedClaim): boolean =>
   "notFollows" in claim && "verdict" in said && (said.verdict === "yes" || said.verdict === "both" || (said.verdict === "no" && claim.answer === "unknown"));
 
 /** What the solver's answers to one fill of a claim come to. */
-function solvedResult(claim: SolvedClaim, { text: fill, words }: FillTry, solve: NonNullable<Engine["solve"]>, options: PoolOptions): Result {
+function solvedResult(claim: SolvedClaim, { text: fill, words }: TriedText, solve: NonNullable<Engine["solve"]>, options: PoolOptions): Result {
   const [[given, sentence], guard] = questionsOf(claim, fill) as [[string, string], [string, string]?];
   const said = solve(given, sentence);
   const wrong = wrongAnswer(said, "follows" in claim ? "yes" : claim.answer);
   const unread = guard && wrongAnswer(solve(...guard), "yes");
   const why = wrong ?? (unread && `${unread} where \`yesFrom\` must give yes`);
   if (why === undefined) return { holds: true };
-  const reason = isAgainst(said, claim) ? undefined : claim.unanswered?.find((slot) => words.some((word) => matchesSlot(slot, word, options.tables)));
+  const reason = isAgainst(said, claim) ? undefined : claim.unanswered?.find((slot) => {
+    invariant(words, () => `${given}: the words of a claim with an \`unanswered\` came without their readings`);
+    return words.some((word) => matchesSlot(slot, word, options.tables));
+  });
   return reason ? { leaves: "unanswered", by: reason.why } : { breaks: { fill, text: wrong === undefined ? guard![0] : given, why } };
 }
 
 /** What trying one fill of a claim comes to. */
-function resultOf(claim: TriedClaim, row: FillTry, engine: Engine, options: PoolOptions): Result {
+function resultOf(claim: TriedClaim, row: TriedText, engine: Engine, options: PoolOptions): Result {
   const fill = row.text;
   const parsed = (text: string): Result => {
     const outcome = engine.parse(text);
@@ -250,7 +265,7 @@ function resultOf(claim: TriedClaim, row: FillTry, engine: Engine, options: Pool
  * claim the solver answers is read by the parser alone, which finds the words its rules leave out. `tries` holds the
  * claim's words when they are found already ({@link triesOf}).
  */
-export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine, tries: readonly FillTry[][] = triesOf(claim, options)): ClaimRun {
+export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine, tries: readonly TriedText[][] = triesOf(claim, options)): ClaimRun {
   const own = claimOptions(claim, options);
   const run: ClaimRun = { tried: 0, words: [], broken: [], empty: [], leftOut: {}, first: {}, unanswered: {} };
   if (claim.fill.length === 0) run.empty.push("the claim has no fill");
@@ -282,7 +297,7 @@ export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine
 const ASKED_AT_ONCE = 8;
 
 /** Tries a claim the solver answers: the solver is asynchronous, so each answer is awaited first, then read as a parser's. */
-export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], solve: (given: string, sentence: string) => Promise<Answered>, tries: readonly FillTry[][] = triesOf(claim, options)): Promise<ClaimRun> {
+export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], solve: (given: string, sentence: string) => Promise<Answered>, tries: readonly TriedText[][] = triesOf(claim, options)): Promise<ClaimRun> {
   const answers = new Map<string, Answered>();
   const asked = new Set<string>();
   const open = new Set<Promise<void>>();
