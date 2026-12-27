@@ -52,8 +52,10 @@ export const WORD_GROUPS = {
   hookedJoin: { phrases: ["hooked join", "hooked joins"], places: ["subject", "object", "extraNoun", "hosted", "adverb"], pick: { set: "parser.JOIN_SERIES", vowels: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   restrictor: { phrases: ["restrictor", "restrictors"], places: ["adverb", "nextDescriber"], pick: { reading: ["restrictor"] } },
   standIn: { phrases: ["stand-in", "stand-ins"], places: ["subject", "object", "extraNoun", "hosted"], pick: { kind: "standIn" } },
-  // Every word that can open a sentence on `/x/` but the six linkers, which are the words `except` lists.
-  topicWord: { phrases: ["topic word", "topic words"], places: ["joiner"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ root: { pronoun: "generic" }, endings: ["named"], plural: true }, { roots: ["aho", "eze", "ugohu"], endings: ["concrete"] }, { roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["abstract"] }] },
+  // Every word that names what comes next: any content word that opens a sentence on `/x/`, a person pronoun (`xayan`) and a call for one
+  // bearer of a name (`xazozoln`) too. The words `except` lists are the six linkers, and each of them again on `-r` (`xahor`). A number
+  // there gives a point its place in the talk (`xrodol`) and names no topic, and no tag stands after `/x/`.
+  topicWord: { phrases: ["topic word", "topic words"], places: ["joiner"], pick: { family: ["content", "x"], reading: ["ordinary"] }, except: [{ roots: ["aho", "eze", "ugohu"], endings: ["concrete"] }, { roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["abstract", "resume"] }] },
   linker: { phrases: ["linker", "linkers", "sentence linker", "sentence linkers"], places: ["joiner"], pick: { kind: "linker", roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["concrete", "abstract", "resume"] }, except: [{ roots: ["ugoro", "evewo", "aveda"], endings: ["concrete"] }, { plural: true }] },
   actWord: { phrases: ["act word", "act words"], places: ["act"], pick: { set: "parser.JOIN_SERIES", roots: ["and", "orExactlyOne", "rankMore", "not"], endings: ["concrete", "abstract", "resume"], plural: false } },
   firmAct: { phrases: ["firm act word", "firm act words", "act word on this page"], places: ["act"], pick: { set: "closed.turn" } },
