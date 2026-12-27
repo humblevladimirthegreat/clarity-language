@@ -6,7 +6,7 @@ import { compoundHeads } from "./steps.js";
 import { itemSlot } from "./translate-condition-items.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { replaceTerm, name } from "./translate-helpers.js";
-import { pairFits, pairSlots, setMembers, sites } from "./translate-hinge-members.js";
+import { pairFits, pairSlots, setMembers, siteTable, type Sites } from "./translate-hinge-members.js";
 import { excepted } from "./translate-links.js";
 import { prefixHeads, rootName } from "./translate-numeric.js";
 import type { Conditional, Subst, TermSource } from "./translate-types.js";
@@ -53,19 +53,20 @@ export function fitLines(tr: Translator): string[] {
   const fits: string[] = [];
   const pool = [...tr.terms];
   const pairs = pairSlots(tr);
+  const at = siteTable(tr);
   for (const [slot, s] of tr.slots) {
     if (pairs.has(slot)) continue;
     for (const [text, p] of pool) {
-      if (match(s.claim, p.claim, { ...sites(tr, s.reading, p.reading), groups: true })) fits.push(`fits(${slot},${text}).`);
-      if (match(p.claim, s.claim, sites(tr, p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
+      if (match(s.claim, p.claim, { ...at(s.reading, p.reading), groups: true })) fits.push(`fits(${slot},${text}).`);
+      if (match(p.claim, s.claim, at(p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
     }
   }
   for (const q of tr.denied) {
     const source = tr.terms.get(q)!;
-    for (const [text, p] of pool) if (text !== q && match(source.claim, p.claim, sites(tr, source.reading, p.reading))) fits.push(`fits(${q},${text}).`);
+    for (const [text, p] of pool) if (text !== q && match(source.claim, p.claim, at(source.reading, p.reading))) fits.push(`fits(${q},${text}).`);
   }
   for (const [slot, text] of tr.groups) fits.push(`fits(${slot},${text}).`, `fits(${text},${slot}).`);
-  fits.push(...pairFits(tr), ...conditionalPairs(tr));
+  fits.push(...pairFits(tr, at), ...conditionalPairs(tr, at));
   return fits;
 }
 
@@ -123,9 +124,9 @@ type Step = { from: StepSide; to: StepSide };
  * by one of its own, in any order. A universal's template pairs only with a template over the same kinds that leaves out the same members, never with a member's conditional; the
  * conditional of one pair of members only with another's of the same pair, since its outcome names both.
  */
-function conditionalPairs(tr: Translator): string[] {
+function conditionalPairs(tr: Translator, at: Sites): string[] {
   const out: string[] = [];
-  const m = (a: TermSource | undefined, b: TermSource | undefined): boolean => !!a && !!b && !!match(a.claim, b.claim, sites(tr, a.reading, b.reading));
+  const m = (a: TermSource | undefined, b: TermSource | undefined): boolean => !!a && !!b && !!match(a.claim, b.claim, at(a.reading, b.reading));
   /** Whether `b` says at least `a`. */
   const met = (a: StepSide, b: StepSide): boolean => m(a.whole, b.whole) || a.items.every((x) => b.items.some((y) => m(x, y)));
   const says = (a: StepSide, b: StepSide): boolean => a.neg === b.neg && a.may === b.may && (a.neg ? met(b, a) : met(a, b));
@@ -145,18 +146,19 @@ function conditionalPairs(tr: Translator): string[] {
     const members = tr.pairs.get(id)?.members;
     return members && [...members.values()].map(([text]) => text).sort().join();
   };
-  const byPair = Map.groupBy(tr.conditionals, ([, c]) => pairOf(c));
-  for (const [tb, b] of tr.conditionals) {
-    const pair = pairOf(b);
-    const asked = stepsOf(b);
-    for (const [ta, a] of pair === undefined ? tr.conditionals : [...(byPair.get(undefined) ?? []), ...byPair.get(pair)!]) {
-      if (tb === ta || over(a) !== over(b)) continue;
-      const steps = stepsOf(a).flatMap((s) => [s, back(s)]);
-      if (!asked.every((s) => steps.some((t) => gives(t, s)))) continue;
-      out.push(`fits(${tb},${ta}).`);
-      const set = tr.conditionalFits.get(tb) ?? new Set<string>();
-      set.add(ta);
-      tr.conditionalFits.set(tb, set);
+  const rows = [...tr.conditionals].map(([text, c]) => {
+    const steps = stepsOf(c);
+    return { text, pair: pairOf(c), over: over(c), steps, bothWays: steps.flatMap((s) => [s, back(s)]) };
+  });
+  const byPair = Map.groupBy(rows, (row) => row.pair);
+  for (const b of rows) {
+    for (const a of b.pair === undefined ? rows : [...(byPair.get(undefined) ?? []), ...byPair.get(b.pair)!]) {
+      if (a === b || a.over !== b.over) continue;
+      if (!b.steps.every((s) => a.bothWays.some((t) => gives(t, s)))) continue;
+      out.push(`fits(${b.text},${a.text}).`);
+      const set = tr.conditionalFits.get(b.text) ?? new Set<string>();
+      set.add(a.text);
+      tr.conditionalFits.set(b.text, set);
     }
   }
   return out;

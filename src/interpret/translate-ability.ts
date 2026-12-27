@@ -20,7 +20,7 @@ import { rowRules } from "./translate-rows.js";
 import { claimTerms, replaceTerm, seamVowelOf, str, termFrames } from "./translate-helpers.js";
 import { denies } from "./translate-steps.js";
 import { match } from "./match.js";
-import { sites } from "./translate-hinge-members.js";
+import { siteTable } from "./translate-hinge-members.js";
 import { readingFrames } from "./translate-frames.js";
 import { only } from "./translate-holder.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
@@ -220,11 +220,12 @@ function noteAct(tr: Translator, inner: string, named: NamedAct): void {
  * someone, sings, "If Azozon sings, he can sing" (can-and-cant.md#ability). An act the claim leaves unnamed is none.
  */
 function fullerActs(tr: Translator, acts: ReadonlyMap<string, NamedAct>): string[] {
+  const at = siteTable(tr);
   return [...acts].flatMap(([act, { reading, claim }]) => {
     const { verb } = claim;
     if (!verb || verb.kind === "list") return [];
     const plain = { ...claim, verb: { ...verb, frames: termFrames(verb).filter((f) => f.key !== "xFamily:ability") } };
-    return [...tr.terms].filter(([text, p]) => text !== act && match(plain, p.claim, sites(tr, reading, p.reading))).map(([text]) => `fits(${act},${text}).`);
+    return [...tr.terms].filter(([text, p]) => text !== act && match(plain, p.claim, at(reading, p.reading))).map(([text]) => `fits(${act},${text}).`);
   });
 }
 
