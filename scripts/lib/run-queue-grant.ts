@@ -11,12 +11,13 @@
  * command's output; `launcher.beat`, the launcher's heartbeat. Plain node imports this module (the hook), so it keeps
  * to imports that need no tsx.
  */
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
-import { hostname } from "node:os";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CliRefusal } from "../../src/define-cli.mjs";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { GRANT_PHRASE } from "./grant-phrases.ts";
+import { type Beat, beatAge, newBeat, sinceWritten } from "./heartbeat.ts";
+import { holderState, type Machine, realMachine } from "./live-process.mjs";
 import { parseArgs, type QueueArgs } from "./run-queue-args.ts";
 
 /** How long a grant waits for the launcher before it lapses, in ms. */
@@ -152,18 +153,25 @@ export function pendingGrants(root: string, now = new Date()): Grant[] {
   return grants;
 }
 
-/** Renews the launcher's heartbeat under `root`: its pid and host, and the time. */
-export function beat(root: string, now = new Date(), pid = process.pid): void {
+/** Renews the launcher's heartbeat under `root`: the launcher (its pid, start, boot and host) and the time. */
+export function beat(root: string, now = new Date(), pid = process.pid, machine: Machine = realMachine): void {
   mkdirSync(grantsDir(root), { recursive: true });
-  writeWhole(beatPath(root), `${JSON.stringify({ pid, host: hostname(), at: now.toISOString() })}\n`);
+  writeWhole(beatPath(root), `${JSON.stringify(newBeat(now, pid, machine))}\n`);
 }
 
-/** The launcher's heartbeat under `root` while it is fresh (`LAUNCHER_BEAT_STALE_MS`), else null. Read by its file's mtime, which every machine sharing the checkout sees alike. */
-export function liveBeat(root: string, now = Date.now()): { pid: number; host: string; at: string } | null {
+/**
+ * The launcher's heartbeat under `root` while a launcher runs, else null: one older than `LAUNCHER_BEAT_STALE_MS`
+ * (`beatAge`) counts for nothing, and neither does one whose launcher is dead on this host, whatever its age, since the
+ * launcher is the one process that beats for as long as it runs. A beat an older version left, with no steady stamp, is
+ * read by its file's mtime alone.
+ */
+export function liveBeat(root: string, now = Date.now(), machine: Machine = realMachine): Beat | null {
   const file = beatPath(root);
-  const mtime = statSync(file, { throwIfNoEntry: false })?.mtimeMs;
-  if (mtime === undefined || now - mtime > LAUNCHER_BEAT_STALE_MS) return null;
-  return JSON.parse(readFileSync(file, "utf8")) as { pid: number; host: string; at: string };
+  if (!existsSync(file)) return null;
+  const last = JSON.parse(readFileSync(file, "utf8")) as Beat;
+  if (last.stamp !== undefined && holderState(last, machine) === "dead") return null;
+  const age = beatAge(file, last, now, () => sinceWritten(file, now), machine);
+  return age !== "restarted" && age <= LAUNCHER_BEAT_STALE_MS ? last : null;
 }
 
 /**

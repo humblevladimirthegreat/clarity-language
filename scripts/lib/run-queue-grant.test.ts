@@ -1,12 +1,13 @@
 // Tests for granted runner commands (`run-queue-grant.ts`): the grant rule, the launcher's run of one grant, its
 // refusals and lapses, and the environment a granted command runs in.
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { beat, grantEnv, grantOf, grantsDir, GRANT_TTL_MS, liveBeat, LAUNCHER_BEAT_STALE_MS, pendingGrants, resultPath, runGrant, writeGrant, type Grant, type GrantSpawn } from "./run-queue-grant.ts";
+import { fakeMachine } from "./live-process-fake.ts";
+import { beat, beatPath, grantEnv, grantOf, grantsDir, GRANT_TTL_MS, liveBeat, LAUNCHER_BEAT_STALE_MS, pendingGrants, resultPath, runGrant, writeGrant, type Grant, type GrantSpawn } from "./run-queue-grant.ts";
 
 const roots: string[] = [];
 
@@ -77,12 +78,48 @@ describe("run-queue grants", () => {
     assert.equal(JSON.parse(readFileSync(resultPath(root, "g2"), "utf8")).status, "refused");
   });
 
-  it("reads the launcher's heartbeat while it is fresh", () => {
-    const root = tempRoot();
-    assert.equal(liveBeat(root), null);
-    beat(root, now, 4242);
-    assert.equal(liveBeat(root)?.pid, 4242);
-    assert.equal(liveBeat(root, Date.now() + LAUNCHER_BEAT_STALE_MS + 1000), null);
+  describe("the launcher's heartbeat", () => {
+    /** A root where the launcher of pid 4242 has beaten, and the machine it beat on. */
+    const beaten = () => {
+      const root = tempRoot();
+      const machine = fakeMachine({ 4242: { start: 500 } });
+      beat(root, now, 4242, machine);
+      return { root, machine };
+    };
+    const pidAt = (root: string, machine: ReturnType<typeof fakeMachine>, date = now.getTime()) => liveBeat(root, date, machine)?.pid ?? null;
+
+    it("is live while fresh by the steady clock, whichever way the date jumps", () => {
+      assert.equal(liveBeat(tempRoot()), null, "no launcher has beaten");
+      const { root, machine } = beaten();
+      machine.now.ms += LAUNCHER_BEAT_STALE_MS;
+      for (const jump of [0, 6 * 3600_000, -6 * 3600_000]) assert.equal(pidAt(root, machine, now.getTime() + jump), 4242);
+      machine.now.ms += 1;
+      assert.equal(pidAt(root, machine), null);
+    });
+
+    it("counts for nothing at once when its launcher has ended, is a zombie, its pid is another's, or the machine has restarted", () => {
+      const { root, machine } = beaten();
+      for (const procs of [{}, { 4242: { start: 500, state: "Z" } }, { 4242: { start: 900 } }]) {
+        machine.procs = procs;
+        assert.equal(pidAt(root, machine), null, JSON.stringify(procs));
+      }
+      machine.procs = { 4242: { start: 500 } };
+      assert.equal(pidAt(root, machine), 4242);
+      machine.now.boot = "boot-2";
+      assert.equal(pidAt(root, machine), null, "a restart");
+    });
+
+    it("from another host, or of an older version with no stamp, is read by its file's mtime", () => {
+      const { root, machine } = beaten();
+      utimesSync(beatPath(root), now, now);
+      machine.procs = {};
+      machine.now = { host: "there", boot: "boot-2", ms: 5 };
+      const both = () => [pidAt(root, machine, now.getTime() + LAUNCHER_BEAT_STALE_MS), pidAt(root, machine, now.getTime() + LAUNCHER_BEAT_STALE_MS + 1)];
+      assert.deepEqual(both(), [4242, null], "another host");
+      writeFileSync(beatPath(root), JSON.stringify({ pid: 4242, host: "there", at: now.toISOString() }));
+      utimesSync(beatPath(root), now, now);
+      assert.deepEqual(both(), [4242, null], "an older version");
+    });
   });
 
   it("runs a granted command with no Claude Code session's variables", () => {

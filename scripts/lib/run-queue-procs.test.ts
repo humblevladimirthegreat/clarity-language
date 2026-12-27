@@ -9,6 +9,7 @@ import { replay, replayAsync } from "./git-replay.ts";
 import { SCENES, T0 } from "./git-scenes/run-queue-procs.ts";
 import { mockGit } from "./git-mock.ts";
 import { launchesDir, launchNote, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
+import { machineAt } from "./live-process-fake.ts";
 import { agentLogPath, childEnv, endStoryPhase, killStory, listProcs, phaseArgs, type ProcEntry, type ProcTable, resultPath, runAgent, subagentSpans, sweepProcs, track, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
 
 describe("run-queue procs: git's readers", () => {
@@ -201,7 +202,7 @@ const closed = (child: ChildProcess): Promise<void> => (child.exitCode !== null 
 /** A clock that moves only when the waiter sleeps, each pause a turn of the event loop, so a child's close can land. */
 function steppedClock(): LaunchClock {
   let now = T0;
-  return { now: () => now, sleep: (ms) => new Promise((resolve) => setTimeout(() => resolve(void (now += ms)), 5)) };
+  return { now: () => now, machine: machineAt(() => now), sleep: (ms) => new Promise((resolve) => setTimeout(() => resolve(void (now += ms)), 5)) };
 }
 
 /** A faked process table holding `procs`: each kill is recorded in `killed`, and one of a pid in `gone` fails as a process already gone. */

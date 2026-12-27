@@ -21,7 +21,7 @@
 //   floor stopped ten verifies in 45 minutes, three of them holding under 2 GB). The guards learn each other's memory
 //   from a shared folder, `mem-guard-jobs/` beside the log (readingsDir): each guard writes its job's memory there at
 //   every reading (writeReading) and removes it when it ends; under the floor it reads the others' (peerReadings),
-//   leaving out a reading over READING_STALE_MS old or whose guard is gone. A guard whose job is not the largest
+//   leaving out a reading over READING_STALE_MS old or whose guard is dead (live-process.mjs). A guard whose job is not the largest
 //   leaves it running and checks again at its next reading, once the largest job's guard has stopped it. A guard with
 //   no log has no folder and judges its job alone.
 // To stop it, the guard sends SIGSTOP to every process of the job until no new one appears, so nothing can start
@@ -42,6 +42,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renam
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { memGuardLogPath } from "./heavy-lock.mjs";
+import { holderOf, realMachine, sinceStamp, steadyStamp, stillHeld } from "./live-process.mjs";
 
 /** The environment variable that marks a guarded job's processes; its value is the job's id. */
 export const JOB_ENV = "MEM_GUARD_JOB";
@@ -176,11 +177,15 @@ export function readingsDir(log) {
   return join(dirname(log), READINGS_DIR);
 }
 
-/** Writes job `mark`'s reading into `dir`: its guard's pid, the memory the job holds, and when (ms). A reader never sees half a file. */
-export function writeReading(dir, mark, { pid, heldMb, at }) {
+/**
+ * Writes job `mark`'s reading into `dir`: its guard `pid` (holderOf), the memory the job holds, and when, by the steady
+ * clock (`stamp`) and in epoch ms (`at`, which a guard of an older version, in a worktree behind, reads). A reader never
+ * sees half a file.
+ */
+export function writeReading(dir, mark, { pid, heldMb, at }, machine = realMachine) {
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${mark}.json`);
-  writeFileSync(`${file}.${pid}.tmp`, `${JSON.stringify({ pid, heldMb, at })}\n`);
+  writeFileSync(`${file}.${pid}.tmp`, `${JSON.stringify({ ...holderOf(pid, machine), heldMb, at, stamp: steadyStamp(machine) })}\n`);
   renameSync(`${file}.${pid}.tmp`, file);
 }
 
@@ -190,10 +195,12 @@ export function dropReading(dir, mark) {
 }
 
 /**
- * The readings in `dir` of every job but `mark`, each `{ mark, heldMb }`, leaving out one taken before `now` less
- * READING_STALE_MS and one whose guard `alive` says is gone.
+ * The readings in `dir` of every job but `mark`, each `{ mark, heldMb }`, leaving out one over READING_STALE_MS old and
+ * one whose guard is dead. The age is by the steady clock, so a reading of another boot, before a restart or of another
+ * machine, whose memory is not this one's, has none and is left out. A reading an older version wrote, with no `stamp`,
+ * is aged by its `at` against `now` (epoch ms).
  */
-export function peerReadings(dir, mark, now, alive) {
+export function peerReadings(dir, mark, now, machine = realMachine) {
   if (!existsSync(dir)) return [];
   const peers = [];
   for (const name of readdirSync(dir)) {
@@ -205,7 +212,8 @@ export function peerReadings(dir, mark, now, alive) {
       if (error?.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
       continue; // fallback: optional data: its guard removed it between the listing and the read
     }
-    if (now - reading.at > READING_STALE_MS || !alive(reading.pid)) continue;
+    const age = reading.stamp ? sinceStamp(reading.stamp, machine) : now - reading.at;
+    if (age === null || age > READING_STALE_MS || !stillHeld(reading, machine)) continue;
     peers.push({ mark: name.slice(0, -".json".length), heldMb: reading.heldMb });
   }
   return peers;
@@ -320,16 +328,6 @@ const realSys = {
     }
   },
   pause: (ms) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms),
-  alive: (pid) => {
-    try {
-      process.kill(pid, 0);
-      return true;
-    } catch (error) {
-      if (error?.code === "EPERM") return true;
-      if (error?.code !== "ESRCH") throw error;
-      return false; // fallback: optional data: the guard that wrote the reading is gone, so the reading counts for nothing
-    }
-  },
 };
 
 /**
@@ -394,7 +392,7 @@ if (process.argv[1] === GUARD) {
     leastAvailableMb = Math.min(leastAvailableMb, availableMb);
     if (readings) writeReading(readings, mark, { pid: process.pid, heldMb, at: Date.now() });
     // The others' readings are read only under the floor, the one verdict that weighs them.
-    const peers = readings && availableMb < limits.floorMb ? peerReadings(readings, mark, Date.now(), realSys.alive) : [];
+    const peers = readings && availableMb < limits.floorMb ? peerReadings(readings, mark, Date.now()) : [];
     const waiting = availableMb < limits.floorMb && waitingOnLock(job, realProc);
     const found = verdict({ procs: job.members.size, heldMb, availableMb, mark, peers, waiting }, limits);
     if (!found) return;

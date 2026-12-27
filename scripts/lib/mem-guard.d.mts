@@ -1,4 +1,5 @@
 // Types for mem-guard.mjs, which plain `node` scripts import too.
+import type { Machine } from "./live-process.mjs";
 
 /** The environment variable that marks a guarded job's processes. */
 export const JOB_ENV: string;
@@ -56,9 +57,9 @@ export interface PeerReading {
 export function verdict(now: { procs: number; heldMb: number; availableMb: number; mark?: string; peers?: readonly PeerReading[]; waiting?: boolean }, limits: GuardLimits): { reason: GuardReason; text: string } | null;
 export const READING_STALE_MS: number;
 export function readingsDir(log: string): string;
-export function writeReading(dir: string, mark: string, reading: { pid: number; heldMb: number; at: number }): void;
+export function writeReading(dir: string, mark: string, reading: { pid: number; heldMb: number; at: number }, machine?: Machine): void;
 export function dropReading(dir: string, mark: string): void;
-export function peerReadings(dir: string, mark: string, now: number, alive: (pid: number) => boolean): PeerReading[];
+export function peerReadings(dir: string, mark: string, now: number, machine?: Machine): PeerReading[];
 export function commonCommands(job: GuardedJob, proc: ProcReader, most?: number): string[];
 export function stopJob(job: GuardedJob, proc: ProcReader, sys: StopSys): Stopped;
 export function report(name: string, root: number, reason: string, stopped: Stopped): string;

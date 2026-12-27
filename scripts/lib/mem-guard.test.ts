@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { fakeMachine } from "./live-process-fake.ts";
 import { commonCommands, dropReading, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, NOTE_ENV, noteGuardedJob, notePath, parseMeminfo, parseStat, peerReadings, READING_STALE_MS, readingsDir, report, scan, stopJob, verdict, waitingOnLock, writeReading, type ProcReader } from "./mem-guard.mjs";
 
 type FakeProcess = { ppid: number; start?: string; state?: string; env?: string[]; anonKb?: number; cmd?: string; unreadable?: boolean };
@@ -162,10 +163,10 @@ describe("the memory guard's verdict", () => {
     try {
       const readings = readingsDir(join(dir, "mem-guard.jsonl"));
       const now = 1_000_000;
-      writeReading(readings, "small", { pid: 11, heldMb: 2000, at: now });
-      writeReading(readings, "large", { pid: 12, heldMb: 5000, at: now });
-      const alive = () => true;
-      const judge = (mark: string, heldMb: number) => verdict({ procs: 40, heldMb, availableMb: 2000, mark, peers: peerReadings(readings, mark, now, alive) }, limits);
+      const machine = fakeMachine({ 11: { start: 1 }, 12: { start: 2 } });
+      writeReading(readings, "small", { pid: 11, heldMb: 2000, at: now }, machine);
+      writeReading(readings, "large", { pid: 12, heldMb: 5000, at: now }, machine);
+      const judge = (mark: string, heldMb: number) => verdict({ procs: 40, heldMb, availableMb: 2000, mark, peers: peerReadings(readings, mark, now, machine) }, limits);
       assert.equal(judge("small", 2000), null);
       assert.deepEqual(judge("large", 5000), { reason: "floor", text: "the machine has 2.0 GB of memory left, under the floor of 2.4 GB (MEM_GUARD_FLOOR_MB), and it holds 4.9 GB, the most of the 2 guarded jobs" });
       dropReading(readings, "large");
@@ -175,14 +176,16 @@ describe("the memory guard's verdict", () => {
     }
   });
 
-  it("weighs no reading that is stale or whose guard is gone, and breaks a tie by mark", () => {
+  it("weighs no reading that is stale or whose guard is dead, whichever way the date jumps, and breaks a tie by mark", () => {
     const dir = mkdtempSync(join(tmpdir(), "mem-guard-readings-"));
     try {
       const now = 1_000_000;
-      writeReading(dir, "stale", { pid: 21, heldMb: 9000, at: now - READING_STALE_MS - 1 });
-      writeReading(dir, "gone", { pid: 22, heldMb: 9000, at: now });
-      writeReading(dir, "b", { pid: 23, heldMb: 3000, at: now });
-      assert.deepEqual(peerReadings(dir, "a", now, (pid) => pid !== 22), [{ mark: "b", heldMb: 3000 }]);
+      const machine = fakeMachine({ 21: { start: 1 }, 22: { start: 2 }, 23: { start: 3 }, 24: { start: 4 }, 25: { start: 5 } });
+      writeReading(dir, "stale", { pid: 21, heldMb: 9000, at: now }, machine);
+      machine.now.ms += READING_STALE_MS + 1;
+      for (const [mark, pid] of [["gone", 22], ["b", 23], ["zombie", 24], ["reused", 25]] as const) writeReading(dir, mark, { pid, heldMb: mark === "b" ? 3000 : 9000, at: now }, machine);
+      machine.procs = { 21: { start: 1 }, 23: { start: 3 }, 24: { start: 4, state: "Z" }, 25: { start: 99 } };
+      for (const jump of [0, 3600_000, -3600_000]) assert.deepEqual(peerReadings(dir, "a", now + jump, machine), [{ mark: "b", heldMb: 3000 }]);
       const peers = [{ mark: "b", heldMb: 3000 }];
       assert.equal(verdict({ procs: 9, heldMb: 3000, availableMb: 100, mark: "a", peers }, limits)?.reason, "floor");
       assert.equal(verdict({ procs: 9, heldMb: 3000, availableMb: 100, mark: "c", peers }, limits), null);
@@ -190,6 +193,30 @@ describe("the memory guard's verdict", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+});
+
+describe("a guard's reading from elsewhere", () => {
+  /** The marks weighed in a folder where `change` has moved the machine on since guard 23's reading. */
+  const weighed = (change: (m: ReturnType<typeof fakeMachine>) => void, now = 1_000_000) => {
+    const dir = mkdtempSync(join(tmpdir(), "mem-guard-readings-"));
+    try {
+      const machine = fakeMachine({ 23: { start: 3 } });
+      writeReading(dir, "b", { pid: 23, heldMb: 3000, at: 1_000_000 }, machine);
+      writeFileSync(join(dir, "old.json"), JSON.stringify({ pid: 23, heldMb: 2000, at: 1_000_000 }));
+      change(machine);
+      return peerReadings(dir, "a", now, machine).map((p) => p.mark);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it("counts from a container of this machine, and not from before a restart or from another machine", () => {
+    assert.deepEqual(weighed((m) => Object.assign(m.now, { host: "container" })), ["b", "old"]);
+    assert.deepEqual(weighed((m) => Object.assign(m.now, { boot: "boot-2" })), ["old"]);
+    assert.deepEqual(weighed((m) => Object.assign(m.now, { host: "there", boot: "boot-2" })), ["old"]);
+  });
+
+  it("of an older version, with no stamp, is aged by the date", () => assert.deepEqual(weighed(() => {}, 1_000_000 + READING_STALE_MS + 1), ["b"]));
 });
 
 describe("a job that ended", () => {
