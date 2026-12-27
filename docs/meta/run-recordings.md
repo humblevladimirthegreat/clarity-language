@@ -42,7 +42,7 @@ In a text, `{main}` stands for the main checkout's folder and `{runs}` for the f
 Set up the start, then go through the lines in order:
 
 - **An event** is given to the runner once it has nothing left to do but wait. An event that only changes what a later question is answered (`git-says`, `usage`, `costs`, `driver`, `code-changed`) holds as soon as the lines before it are through.
-- **An act** must be the runner's next one, with the same fields. `call` is not compared: it only ties an act to its answer.
+- **An act** must be the runner's next one, with the same fields. `call` is not compared: it only ties an act to its answer. `{measured}` stands for a length of time the runner measured itself, which may be any.
 - **The first difference** ends the replay, which names the line, what the recording has there and what the runner did. An act the runner never takes is a difference too.
 - **Git and the files** are kept by the replay. A commit, a move, a removal and a merge change the files as git would. A question no `git-says` line answers gets a quiet repository's answer: the command succeeds and prints nothing, the branch holds all of `main`, `main` holds a branch only once it was merged, and each path asked about is tracked.
 - **After `died`,** nothing the dead process waited for ever comes, and a lock it held names a process that is gone.
@@ -58,6 +58,8 @@ Where the runner does the wrong thing today, a line before it, written by hand, 
 <a id="scenes"></a>
 
 The recordings under `scripts/lib/run-recordings/scenes/` come from the runner's test world, where the agents, git and the checks are stand-ins. `scripts/lib/run-recording-scenes.ts` has each scene. After a change that is meant to change what the runner does, record the scenes again with `npm run record-runs -- --all` and read the diff: each changed line is a changed behavior. `--all` leaves a recording that marks a fault as it is.
+
+Two scenes mark a fault: when the runner dies while a phase owner runs (`restart-phase`, `restart-phase-2`), the next one starts the phase as if it had never run.
 
 ## Real runs
 <a id="real-runs"></a>

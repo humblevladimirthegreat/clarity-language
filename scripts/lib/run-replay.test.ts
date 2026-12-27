@@ -41,6 +41,12 @@ describe("recorded runs", () => {
     assert.deepEqual(await replayRun(recording, { fixed: true }), { line: recording.lines.length - 1, recorded: { act: "exit", code: 9 }, did: last });
   });
 
+  it("differs from what a fixed runner should do just where a scene marks a fault", async () => {
+    const recording = readRecordingFile("scenes/restart-phase.jsonl");
+    const line = recording.lines.findIndex((l) => "fault" in l) + 1;
+    assert.equal((await replayRun(recording, { fixed: true }))?.line, line);
+  });
+
   it("has a recording of each scene and no other, each under its own name, and the schema as JSON Schema", () => {
     assert.deepEqual(scenes.sort(), Object.keys(RUN_SCENES).map((name) => `scenes/${name}.jsonl`).sort());
     for (const file of scenes) assert.equal(`scenes/${readRecordingFile(file).header.name}.jsonl`, file);

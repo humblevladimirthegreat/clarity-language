@@ -16,7 +16,7 @@ import { world } from "./run-queue-world.ts";
 import type { AgentRun, PhaseRun, Reading } from "./run-queue-procs.ts";
 import { settled } from "./run-recorder.ts";
 import { type Act, type Event, linesOf, type RunRecording, type Step } from "./run-recording-schema.ts";
-import { actKey, checkoutName, Died, isGitWrite, launchFields, marked, orphanLocks, unmarked, writeFiles } from "./run-recording-world.ts";
+import { actKey, checkoutName, Died, isGitWrite, launchFields, marked, orphanLocks, recordAct, unmarked, writeFiles } from "./run-recording-world.ts";
 
 /** Where a replay first differs: the recording's line there (its number in `linesOf`, from 1) and what the runner did; null for nothing. */
 export type Difference = { line: number; recorded: Step | null; did: Act | null };
@@ -137,7 +137,7 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
   w.store.apply = (command, by) => {
     if (dying) throw new Died();
     const applied = apply(command, by);
-    if (applied.ok && by === "runner") now({ act: "record", command });
+    if (applied.ok && by === "runner") now(recordAct(command));
     return applied;
   };
   w.gitHook = (cwd, args) => {

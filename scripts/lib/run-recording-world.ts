@@ -4,6 +4,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
+import type { Command } from "./backlog-commands.ts";
 import type { AgentLaunch } from "./run-queue-procs.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import type { Act, RunFiles } from "./run-recording-schema.ts";
@@ -120,4 +121,9 @@ export function orphanLocks(root: Checkout): void {
 export function actKey(act: Act): Omit<Act, "call"> {
   const { call: _call, ...rest } = act as Act & { call?: number };
   return rest;
+}
+
+/** The act of a command the runner sends the store. A wait it measured itself is a mark, since no two runs take the same time. */
+export function recordAct(command: Command): Act {
+  return { act: "record", command: command.kind === "merge-waited" && command.ms > 0 ? { ...command, ms: "{measured}" } : command };
 }

@@ -13,7 +13,7 @@ import { type GitResult, type GitRun } from "./git-run.ts";
 import { seedDump } from "./backlog-store-seed.ts";
 import type { World } from "./run-queue-world.ts";
 import { type Act, type Event, type RunRecording, type Step } from "./run-recording-schema.ts";
-import { checkoutName, Died, filesSince, filesUnder, isGitWrite, launchFields, marked, orphanLocks } from "./run-recording-world.ts";
+import { checkoutName, Died, filesSince, filesUnder, isGitWrite, launchFields, marked, orphanLocks, recordAct } from "./run-recording-world.ts";
 import { sendCommand } from "./run-queue-store.ts";
 
 export type Recorder = {
@@ -53,6 +53,7 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
   const lines: Step[] = [];
   const watchers: { at: (act: Act) => boolean; found: () => void }[] = [];
   let calls = 0;
+  let turn = Promise.resolve();
   let generation = 0;
   let asked = false;
   let clock = base.now();
@@ -72,7 +73,7 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
     if (dying) throw new Died();
     const result = apply(command, by);
     if (!result.ok) return result;
-    if (by === "runner") now({ act: "record", command });
+    if (by === "runner") now(recordAct(command));
     else event({ event: "command", by, command });
     return result;
   };
@@ -110,6 +111,8 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
       return never<T>();
     }
     const result = await run();
+    // One answer at a time, each once the runner has nothing left to do but wait, as a replay gives them.
+    await (turn = turn.then(settled));
     if (own !== generation) return never<T>();
     const files = filesSince(root, before);
     event({ event: "answered", call, result: kept(result), ...(files.length ? { files } : {}) });
