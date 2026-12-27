@@ -704,6 +704,32 @@ describe("procedure-at-edit", () => {
     assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "npm-through-link").text, /`test -L node_modules && unlink node_modules`/);
   });
 
+  it("warns once a search of a grammar page for an `id=` anchor to print the section with `outline -- --prose`", () => {
+    const key = "warning:grammar-anchor";
+    const warned = (command: string, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys.includes(key) : false;
+    };
+    // The searches of `claims-not-follow` P1, each for a heading that carries `{#id}`.
+    for (const command of [
+      `sed -n '/id="stand-in"/,/^##/p' docs/grammar/*/stand-in-vowels.md | grep -v "^<!--" | grep -v "^$" | cut -c1-700 | head -40`,
+      `f=$(ls docs/grammar/*/digitless-exponents.md); awk '/<a id="a-number-with-no-digits"/{p=1;next} p&&/^## /{exit} p' "$f" | cut -c1-900 | head -40`,
+      `f=$(grep -ln 'id="a-number-with-no-digits"' docs/grammar/*/*.md); echo $f`,
+      `f=docs/grammar/intermediate/digitless-exponents.md; awk '/id="a-number-with-no-digits"/{p=1;next} p&&/^## /{exit} p' "$f" | head -30`,
+    ]) {
+      assert.ok(warned(command), command);
+      assert.ok(!warned(command, new Set([key])), command);
+    }
+    for (const command of [
+      `grep -n "always-hual" docs/grammar/*/restrictors.md`,
+      `grep -rln 'id="stand-in"\\|{#stand-in}' docs/grammar/`,
+      `grep -n 'id="ledger"' docs/meta/procedures/optimizations.md`,
+      `echo 'id="stand-in"' docs/grammar/`,
+    ])
+      assert.ok(!warned(command), command);
+    assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "grammar-anchor").text, /`npm run -s outline -- --prose PAGE#ID…`/);
+  });
+
   it("in block mode denies the call once with the text as the reason, and the retry passes", async () => {
     const { result } = await replayAsync(SCENES, "decide");
     const [out, retry] = result.block;

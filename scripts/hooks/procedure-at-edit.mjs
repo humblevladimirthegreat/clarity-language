@@ -78,6 +78,16 @@ function cutsSavedSearch(command) {
     commands.some((c) => searches(c) && [c, ...c.blocks].some((stage) => after(commands, stage).stages.some(isHead))));
 }
 
+/** Whether a Bash command has `grep`, `awk` or `sed` look for a named `id="…"` anchor, and names a path in docs/grammar/. */
+function seeksGrammarId(command) {
+  const all = commandsIn(command);
+  const seeks = (c) => {
+    const call = commandCall(c);
+    return /^(?:[ef]?grep|rg|g?awk|sed)$/.test(call?.name ?? "") && call.args.some((a) => /\bid=\\?"[\w-]+\\?"/.test(a) && !a.includes("{#"));
+  };
+  return all.some(seeks) && all.some((c) => [...c.assigns, ...c.words].some((w) => w.raw.includes("docs/grammar/")));
+}
+
 /**
  * Whether a Bash command runs `npm test` or `grammar-rows -- … --check` and then, past a `;` or a pipe that drops its
  * exit code, more commands. A lone check piped into `tail`, or the last command of a loop or an `if`, is not that.
@@ -497,6 +507,13 @@ export const WARNINGS = [
       "`scripts/page-readers.ts`, and `verify` then fails on it too. Before a scoped verify, chain the quick checks with `&&` and no pipe, since a " +
       "pipe or a `;` hides the exit code: `npm run -s page-readers -- --write && npm run -s lint:fallbacks && npm run -s lint:meta-docs -- <changed files> " +
       "&& npm run -s verify -- --changed` (in a unit worktree leave `page-readers -- --write` to the merge).",
+  },
+  {
+    id: "grammar-anchor",
+    command: seeksGrammarId,
+    text:
+      "grammar-anchor: most headings under `docs/grammar/` carry their anchor as `{#id}`, not `<a id>`, so a search for `id=\"…\"` misses them: " +
+      "`npm run -s outline -- --prose PAGE#ID…` finds either and prints each section named, several in one call.",
   },
   {
     id: "round-trip",
