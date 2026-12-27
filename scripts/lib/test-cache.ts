@@ -23,7 +23,7 @@ import { changedPaths, statusEntries } from "./git-status.ts";
 import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe changes, so every stored key misses. */
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 
 /** The files every test depends on: a change to one runs every test file. */
 export const SHARED_INPUTS = [
@@ -197,9 +197,9 @@ export function unitKeys(units: readonly KeyUnit[], inputs: UnitKeyInputs, graph
     return hash;
   };
 
+  // The names in each folder that holds a file of the tree: its files, and its folders with a `/`.
   let children: Map<string, Set<string>> | undefined;
-  // A listing's names: each file and folder directly in it that holds a file of the tree.
-  const namesHash = (dir: string): string => {
+  const namesIn = (dir: string): ReadonlySet<string> | undefined => {
     if (!children) {
       children = new Map();
       for (const path of paths) {
@@ -213,7 +213,13 @@ export function unitKeys(units: readonly KeyUnit[], inputs: UnitKeyInputs, graph
         }
       }
     }
-    return sha([...(children.get(dir) ?? [])].sort().join("\n"));
+    return children.get(dir);
+  };
+  const namesHash = (dir: string): string => sha([...(namesIn(dir) ?? [])].sort().join("\n"));
+  // A read of a path with no hash asked only whether it is there: a folder that comes or goes changes the answer.
+  const readHash = (path: string): string => {
+    const hash = hashOf(path);
+    return hash === ABSENT && namesIn(`${path}/`) ? "folder" : hash;
   };
   const listingHash = inputs.listing === "names" ? namesHash : dirHash;
 
@@ -235,7 +241,7 @@ export function unitKeys(units: readonly KeyUnit[], inputs: UnitKeyInputs, graph
       const lines = [
         shared,
         ...[...closure].sort().map((path) => `import ${path} ${hashOf(path)}`),
-        ...unit.reads.map((path) => `read ${path} ${path.endsWith("/") ? listingHash(path) : hashOf(path)}`),
+        ...unit.reads.map((path) => `read ${path} ${path.endsWith("/") ? listingHash(path) : readHash(path)}`),
         ...(unit.trees ?? []).map((path) => `tree ${path} ${path.endsWith("/") ? dirHash(path) : hashOf(path)}`),
         ...(unit.extra ?? []),
       ];

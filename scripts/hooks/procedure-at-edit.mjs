@@ -186,7 +186,7 @@ export const WARNINGS = [
         return run?.script === "verify" && run.args.includes("--baseline") && run.args.includes("--snapshot");
       }),
     text:
-      "start-baseline: the baseline builds a snapshot, so work on while it builds: edit, commit, and run scripts, `build-job-reads`, " +
+      "start-baseline: the baseline builds a snapshot, so work on while it builds: edit, commit, and run scripts, " +
       "`npm run typecheck`, `npm test -- FILE` and timings that compare user CPU in pairs (hold back a comparison of wall time). " +
       "Run `npm run verify -- --wait` only when the next call is a scoped check, `engine-diff -- --diff` or the full `verify`.",
   },

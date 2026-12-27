@@ -1,9 +1,9 @@
-// Preload for `npm run test-doc-reads`: logs every read of a file in the checkout (not under
+// Preload for `npm run test-doc-reads` and each job of a build (scripts/lib/build-job-cache.ts): logs every read of a file in the checkout (not under
 // node_modules/, .git/ or tmp/), one repo-relative path per line, to DOC_READS_OUT. A directory
 // listing logs the directory with a trailing slash, which stands for every file under it; a listing
 // of the root logs `./`. Loaded with `--require` through NODE_OPTIONS, so the scripts a test spawns
 // are logged too, the modules tsx loads for them included. The recorder keeps the tracked and
-// untracked files among them (scripts/test-doc-reads.ts).
+// untracked files among them (scripts/test-doc-reads.ts), and a build job every line.
 const fs = require("node:fs");
 const path = require("node:path");
 const { syncBuiltinESMExports } = require("node:module");
@@ -106,7 +106,7 @@ if (out && root && !globalThis.__docReadsPatched) {
   syncBuiltinESMExports();
 }
 
-// With DOC_READS_EVENTS set (`npm run build-job-reads`), also log, one `kind detail` line each, what a read log cannot
+// With DOC_READS_EVENTS set (a job of a build), also log, one `kind detail` line each, what a read log cannot
 // show and what makes a job's result rest on more than its files (scripts/lib/build-job-cache.ts reads them):
 //   spawn <command> [followed]  a process started; `followed` when it is Node with this preload, so its reads are logged too
 //   bundle <file>               an entry point esbuild bundles: esbuild reads that file's imports itself
