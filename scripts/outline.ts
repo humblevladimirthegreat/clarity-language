@@ -38,6 +38,8 @@ type Options = {
   collapse: boolean;
   top: number;
   summaries?: boolean;
+  /** With `summaries`: only the headings whose summary matches. */
+  grep?: RegExp | undefined;
   band?: string | undefined;
   through?: string | undefined;
   exports?: boolean;
@@ -97,7 +99,9 @@ export const cli = defineCli({
       type: "string",
       value: "REGEX",
       check: isRegex,
-      help: "with --prose: only each section's whole sentences that match, in the page's own Markdown, ready to paste into a quote; a section with none says so",
+      help:
+        "with --prose: only each section's whole sentences that match, in the page's own Markdown, ready to paste into a quote; a section with none says so;\n" +
+        "with --summaries: only the headings whose agent summary matches, each with its summary, to find a few sections across pages",
     },
     exports: {
       type: "boolean",
@@ -360,6 +364,7 @@ function main(): void {
     collapse: !flags["no-collapse"],
     top: Number(flags.top),
     summaries: flags.summaries,
+    grep: flags.grep === undefined ? undefined : new RegExp(flags.grep),
     band: flags.band,
     through: flags.through,
     exports: flags.exports,
@@ -370,7 +375,7 @@ function main(): void {
   const files = args.FILE.map(argPath);
   if (flags.prose) {
     if (files.length > 0 || flags.prose.length === 0) cli.refuse("--prose wants PAGE#ID… and no FILE");
-    const { lines, missing } = proseDump(flags.prose, GRAMMAR_DIR, flags.grep === undefined ? undefined : new RegExp(flags.grep));
+    const { lines, missing } = proseDump(flags.prose, GRAMMAR_DIR, opts.grep);
     if (lines.length > 0) console.log(lines.join("\n"));
     if (missing.length > 0) {
       console.error(`No such stage-page section: ${missing.join(", ")}`);
@@ -378,7 +383,7 @@ function main(): void {
     }
     return;
   }
-  if (flags.grep !== undefined) cli.refuse("--grep is a --prose option");
+  if (opts.grep && (!opts.summaries || opts.exports)) cli.refuse("--grep goes with --prose or --summaries");
   if (opts.cluster) {
     if (files.length === 0) cli.refuse("--cluster wants at least one FILE");
     clusterMain(files, tokensOf);
@@ -415,22 +420,23 @@ function main(): void {
   }
 }
 
-/** The outline of a Markdown file, one line per heading; with `summaries`, each heading's agent summary under it, then its row block's `form` and `family` lines. */
-export function outlineMarkdown(file: string, text: string, opts: Pick<Options, "depth" | "summaries">): string[] {
+/** The outline of a Markdown file, one line per heading; with `summaries`, each heading's agent summary under it, then its row block's `form` and `family` lines; with `grep` too, only the headings whose summary matches. */
+export function outlineMarkdown(file: string, text: string, opts: Pick<Options, "depth" | "summaries" | "grep">): string[] {
   const out: string[] = [];
   const total = text.split("\n").length;
   out.push(`${file}: ${total} lines, ~${Math.round(text.length / 4)} tokens`);
   const sections = outline(text, opts.depth);
-  if (sections.length > 0 && sections[0]!.start > 1) {
+  if (!opts.grep && sections.length > 0 && sections[0]!.start > 1) {
     const head = text.split("\n").slice(0, sections[0]!.start - 1).join("\n");
     out.push(`  1-${sections[0]!.start - 1}  ~${Math.round(head.length / 4)}t  (before first heading)`);
   }
   const ruleAt = new Map<number, SectionRule>();
   if (opts.summaries) for (const rule of sectionRules(text)) if (rule.summary) ruleAt.set(rule.heading.line + 1, rule);
   for (const s of sections) {
+    const rule = ruleAt.get(s.start);
+    if (opts.grep && !opts.grep.test(rule?.summary ?? "")) continue;
     const indent = "  ".repeat(s.level);
     out.push(`${indent}${s.start}-${s.end}  ~${s.tokens}t  ${"#".repeat(s.level)} ${s.title}`);
-    const rule = ruleAt.get(s.start);
     if (rule) for (const line of [rule.summary, ...rule.blockLines]) out.push(`${indent}    ${line}`);
   }
   return out;
@@ -486,9 +492,11 @@ export function throughPages(page: string, grammarDir = GRAMMAR_DIR): string[] {
   return readingPath().slice(0, end + 1).map((name) => shownPath(join(grammarDir, pageRelPath(name))));
 }
 
-/** The dump of the pages, in the order given: each page's outline with summaries and form lines, a blank line between pages. */
-export function summariesDump(pages: readonly string[], depth: number): string[] {
-  return pages.flatMap((page, i) => [...(i > 0 ? [""] : []), ...outlineMarkdown(page, readFileSync(page, "utf8"), { depth, summaries: true })]);
+/** The dump of the pages, in the order given: each page's outline with summaries and form lines, a blank line between pages; with `grep`, only the headings whose summary matches and the pages that have one. */
+export function summariesDump(pages: readonly string[], depth: number, grep?: RegExp): string[] {
+  const outlines = pages.map((page) => outlineMarkdown(page, readFileSync(page, "utf8"), { depth, summaries: true, grep })).filter((lines) => !grep || lines.length > 1);
+  if (grep && outlines.length === 0) return [`(no summary matches /${grep.source}/)`];
+  return outlines.flatMap((lines, i) => [...(i > 0 ? [""] : []), ...lines]);
 }
 
 /**
@@ -521,7 +529,7 @@ export function summariesMain(files: readonly string[], opts: Options): void {
     else selected.push(file);
   }
   selected = orderPages(selected);
-  if (selected.length > 0) for (const line of deliverDump(summariesDump(selected, opts.depth), selected.length)) console.log(line);
+  if (selected.length > 0) for (const line of deliverDump(summariesDump(selected, opts.depth, opts.grep), selected.length)) console.log(line);
   for (const file of code) for (const line of outlineCode(file, readFileSync(file, "utf8"), opts)) console.log(line);
 }
 

@@ -109,6 +109,15 @@ describe("summaries dump output", () => {
     assert.equal(out[out.indexOf(headers[1]!) - 1], "");
     assert.ok(out.includes("        form may = could be | modal"));
   });
+  it("with a pattern, prints only the headings whose summary matches, and leaves out a page with none", () => {
+    const one = page("dump/one.md", `${blockMd}\n## Forms again\n<!-- Agent summary: \`gonam\` = must be. -->\n`);
+    const two = page("dump/two.md");
+    const plain = (pattern: RegExp): string[] => summariesDump([two, one], 6, pattern).map((l) => l.replace(/  ~\d+t  /, "  "));
+    assert.deepEqual(plain(/must/).slice(1), ["    13-15  ## Forms again", "        `gonam` = must be."]);
+    assert.ok(plain(/must/)[0]!.startsWith(one));
+    assert.deepEqual(plain(/could/).filter((l) => l.startsWith(fixture)).length, 2);
+    assert.deepEqual(plain(/nowhere/), ["(no summary matches /nowhere/)"]);
+  });
   it("returns a short dump as is", () => {
     const file = join(fixture, "logs", "short.txt");
     assert.deepEqual(deliverDump(["a", "b"], 1, 100, file), ["a", "b"]);

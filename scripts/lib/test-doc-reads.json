@@ -5321,14 +5321,14 @@
     "tracked": true
   },
   "scripts/outline.test.ts": {
-    "hash": "140f3534ef1f",
+    "hash": "a10bcbe100ee",
     "reads": [
       "docs/grammar/terminology.md",
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "1a51fa62 51a1911f ad6fd6e1 a63c0d0c 486623ac 84621be4 bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 31c6c956 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257",
-    "tracked": true
+    "tracked": true,
+    "unread": "1a51fa62 51a1911f ad6fd6e1 a63c0d0c 486623ac 84621be4 bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 31c6c956 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257"
   },
   "scripts/page-refs.test.ts": {
     "hash": "62826b19f7ff",
