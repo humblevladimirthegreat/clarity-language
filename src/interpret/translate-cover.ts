@@ -32,6 +32,16 @@ export function frontNouns(reading: Reading, frames: Frames): Map<Term, boolean>
 }
 
 /**
+ * The new nouns in a role that cover the clause's open attitude (feelings.md#speaker-attitude: `dadal thevemem vumewel.`, *there
+ * is a jar, and I doubt it was found*): the sentence claims each is there, though it claims nothing else. One after the
+ * attitude is under it (`thevemem dadal vumewel.`).
+ */
+export function claimedBefore(reading: Reading, attitude: Frame): ReadonlySet<Term> {
+  const roles = new Set<Term | undefined>(Object.values(reading.claim.roles));
+  return new Set(reading.frames.flatMap((f) => (f.key === "slot:newMember" && f.hosted && roles.has(f.hosted) && over(reading, f, attitude) ? [f.hosted] : [])));
+}
+
+/**
  * A new noun that covers the universal, as one term for all its members: a first mention of its own, or `one(K)` where
  * nothing claims it is there. Its kind is kept beside the term ({@link Translator.oneOf}), since *one cat that every dog
  * sees* answers *does every dog see a cat?*.

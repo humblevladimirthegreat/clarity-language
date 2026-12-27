@@ -18,6 +18,7 @@ import { speakerId, turnPersons } from "./log.js";
 import { match, type TermSite } from "./match.js";
 import { carriedOf } from "./reply-record.js";
 import { termDetails, claimTerms, isEmptyClaim, negativeBody, replaceTerm } from "./translate-helpers.js";
+import { openAttitude } from "./translate-holder.js";
 import { talkOf } from "./translate-links.js";
 import type { Frames, Talk } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -101,6 +102,17 @@ export function underNo(tr: Translator, reading: Reading, talk: Talk, frames: Fr
   tr.write(negative);
   tr.use(...(negative.frames ?? []));
   return { claim: replaceTerm(reading.claim, negative, negative.members[0]!), deny: false };
+}
+
+/**
+ * The root of the attitude about something still open that a short reply puts on its own *yes* or *no* (`yuol theguyom.`,
+ * *no, hopefully*). Such an attitude claims nothing (feelings.md#speaker-attitude), so neither does the answer it is about.
+ * Undefined for a reply that says more of the event, whose *yes* or *no* answers by itself.
+ */
+export function openAnswer(tr: Translator, reading: Reading, to: Reading): string | undefined {
+  const root = reading.frames.map(openAttitude).find((r) => r !== undefined);
+  const said = (r: Reading): Said => ({ claim: r.claim, site: tr.site(r.id) });
+  return root !== undefined && saysAgain(reading, to) && sameSaid(said(reading), said(to), tr.options.lexicon) ? root : undefined;
 }
 
 /**

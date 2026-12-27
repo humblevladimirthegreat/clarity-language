@@ -322,7 +322,7 @@ An adverb describes the action. A **stance** word describes how you, the speaker
 >
 > "I doubt a dog is walking."
 
-The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence. With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.
+The claim you doubt is `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence. So you don't say that a dog walks. With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.
 
 As an `/h/` adverb, the same root says how the dog walks:
 

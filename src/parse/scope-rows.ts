@@ -81,6 +81,7 @@ function memberProfile(m: MemberRow, file: GrammarFile): MemberProfile {
     id: m.id,
     ...(m.member && { member: m.member }),
     ...(m.keys && { keys: m.keys }),
+    ...(m.roots && { roots: m.roots }),
     ...(m.feeling && { feeling: true as const }),
     ...(m.escapes && { escapes: m.escapes }),
     ...(m.insideCarried && { insideCarried: m.insideCarried.kinds }),

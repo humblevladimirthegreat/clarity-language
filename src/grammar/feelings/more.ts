@@ -20,6 +20,17 @@ export const grammar = {
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["notional"] }],
       members: [
         { id: "speaker-attitude", keys: ["slot:stance"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" },
+        // The attitudes about something still open, which claim nothing. A root belongs here when you can't feel it *that*
+        // something is so while you know it is (feelings.md#speaker-attitude): hope, doubt, uncertainty, suspicion,
+        // expectancy, wishfulness, optimism, faith, trust, craving, aspiration, possibility. Worry and apprehension are not
+        // here: you can be worried that something is so and know that it is.
+        {
+          id: "open-attitude",
+          keys: ["slot:stance"],
+          roots: ["eguyo", "eveme", "uhame", "ozemu", "ubaya", "ehaye", "ezala", "ehaha", "egowo", "uduma", "ugove", "oguge"],
+          claims: false,
+          anchor: "feelings.md#speaker-attitude",
+        },
         // A tone mark doubled is stronger (`tone-marks.md#showing-your-tone`: "Doubling a mark makes it stronger").
         { id: "tone", keys: ["edge:tone"], traits: { doubling: "intensify" }, anchor: "tone-marks.md#showing-your-tone" },
       ],
@@ -98,15 +109,15 @@ export const grammar = {
       },
       solve: [
         {
+          fn: "wrapOf",
           takes: ["slot:stance"],
-          rules: [],
-          noRule: true,
+          rules: [{ head: "holds(feels(Root, T))", body: ["on(Id)"], kind: "holds", when: "open" }],
           table: {
             row: 54,
             title: "An attitude or speech manner on your claim",
             keys: "`slot:stance` (frame:attitude)",
             anchors: "`feelings.md#speaker-attitude`, `tone-marks.md#speech-manner`",
-            program: "Row 1, with the attitude word in `Translation.notes`, when no frame carries to it and it is the reading's only frame (`zazozon theguyom vowurol.`, `thagebem zazozon vowurol.`) or has only MIRATIVE (row 71), your own motive word (row 58, `zazozon theguyom vowurol thudathum blalazun.`) or `uom` and its stance (row 63, `zazozon theguyom vowurol uom thagom.`) beside it. Beside any other frame it stays left",
+            program: "Row 1, with the attitude word in `Translation.notes`. An attitude about something still open (the `open-attitude` member of the `attitude` family: `theguyom`, `thevemem`) claims nothing: `holds(feels(Root, T)) :- on(Id).` and no `holds(T)` (`zazozon theguyom vowurol.`: `feels(eguyo,owuro(z(azozo)))`), so a question about T is *unknown* and a denial of T no clash; a new noun before it is still claimed (`dadal thevemem vumewel.`), and a question keeps it outside what is asked. Either way when no frame carries to it and it is the reading's only frame (`zazozon theguyom vowurol.`, `thagebem zazozon vowurol.`) or has only MIRATIVE (row 71), your own motive word (row 58, `zazozon theguyom vowurol thudathum blalazun.`) or `uom` and its stance (row 63, `zazozon theguyom vowurol uom thagom.`) beside it. Beside any other frame it stays left",
           },
         },
         {
@@ -123,7 +134,10 @@ export const grammar = {
         },
       ],
       truth: [
-        { says: "{A} {P} thawethamem blawan.", line: 54, truth: { does: "P", who: "A" }, cite: { anchor: "feelings.md#speaker-attitude", quote: "Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed." } },
+        { says: "{A} {P} thawethamem blawan.", line: 54, truth: { does: "P", who: "A" }, cite: { anchor: "feelings.md#speaker-attitude", quote: "*Luckily*, *worryingly*, and *infuriatingly* are about something that is so, and the sentence claims it: `zazozon tholezem vowurol.` says that Azozon is walking." } },
+        { says: "{A} {P} tholezem.", line: 54, truth: { does: "P", who: "A" }, cite: { anchor: "feelings.md#speaker-attitude", quote: "*Luckily*, *worryingly*, and *infuriatingly* are about something that is so, and the sentence claims it: `zazozon tholezem vowurol.` says that Azozon is walking." } },
+        { says: "{A} {P} theguyom.", line: 54, truth: { fact: "hoped", claim: { does: "P", who: "A" } }, cite: { anchor: "feelings.md#speaker-attitude", quote: "*Hopefully* and *I doubt* are about something still open, and the sentence claims nothing about it." } },
+        { says: "{A} {P} thevemem.", line: 54, truth: { fact: "doubted", claim: { does: "P", who: "A" } }, cite: { anchor: "feelings.md#speaker-attitude", quote: "*Hopefully* and *I doubt* are about something still open, and the sentence claims nothing about it." } },
         { says: "{A} {P} thawethamem blawan theyom{B:}.", line: 55, truth: { all: [{ fact: "holds", who: "B", claim: { does: "P", who: "A" } }, { fact: "clues", claim: { fact: "holds", who: "B", claim: { does: "P", who: "A" } } }] }, cite: { anchor: "holder.md#what-the-holder-covers", quote: "It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view." } },
       ],
       status: "allowed",
@@ -161,6 +175,8 @@ export const grammar = {
   prose: {
     judged: ["feelings.md"],
     noise: [
+      { anchor: "feelings.md#speaker-attitude", quote: "That way a hope never passes for a fact.", why: "why the reading is so (row 54's truth rules state it), not a rule of form" },
+      { anchor: "feelings.md#speaker-attitude", quote: "Once you know it, you no longer hope for it, doubt it, suspect it, or expect it.", why: "the test that tells the open feelings from the rest (the `open-attitude` member's roots), not a rule of form" },
       { anchor: "feelings.md#emotion-compose", quote: "As with the four, no urge is the correct one to have, and the urge names the stronger pull when two mix.", why: "advice on choosing an urge, not a rule of form" },
       { anchor: "feelings.md#emotion-compose", quote: "For the bare noun *emotion*, with no need to name, use the compound `zabelohalal` (the water of the heart).", why: "a lexicon pointer, not a rule of form" },
       { anchor: "feelings.md#feeling-whose-stake", quote: "On a plain sake word, a `bl-` word right after it names [whose stake](/for-a-sake#whose-stake) it is: with no `bl-` word the sake is yours, and with one it's that person's.", why: "restates for-a-sake.md#whose-stake for a plain sake word, whose twin sakes/stances.ts judges" },
@@ -175,6 +191,7 @@ export const grammar = {
   },
   claims: [
     { cite: { anchor: "feelings.md#speaker-attitude", quote: "Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "feelingRoot", as: "stance" }] },
+    { cite: { anchor: "feelings.md#speaker-attitude", quote: "Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*." }, works: "zazozon … vowurol.", fill: [{ group: "openFeeling" }] },
   ],
   summaries: {
     texts: [

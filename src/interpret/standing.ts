@@ -19,6 +19,7 @@ import { verbContent, type FramePath, type Via } from "./match.js";
 import { nestedKinds } from "./read-context.js";
 import { antecedentWords, universalInstance } from "./steps.js";
 import type { Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
+import { openAttitude } from "./translate-holder.js";
 import { marginOf } from "./value.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { Ending, Series } from "../parse/types.js";
@@ -173,6 +174,14 @@ const prescription = (frame: Frame): boolean => frame.values["stanceVowel"] === 
 
 const onClause = (frame: Frame): boolean => FRAME_KEYS[frame.key]?.reach === "clause";
 
+/**
+ * An attitude about something still open (`theguyom` *hopefully*, `thevemem` *I doubt*), with no channel of your own beside
+ * it: the channel makes the claim, as a guess or a report, and the attitude is then about that. Beside a question or a
+ * command it is a remark outside what the sentence asks for.
+ */
+const leavesOpen = (frame: Frame, reading: Reading): boolean =>
+  openAttitude(frame) !== undefined && !reading.frames.some((f) => f.key === "overlay:evidential:stance" || (f.family === "force" && f.values["series"] !== SERIES.and));
+
 /** Contrary to a stance: what follows `uom` is a stance word or an intention adverb only (no say word, no holder). */
 export const contraryToStance = (frame: Frame): boolean => {
   const inner = frame.inner ?? [];
@@ -248,7 +257,8 @@ export const STANDING: readonly StandingRow[] = [
   // sake, attitude, call
   { name: "sake.prescription", family: "sake", when: (f) => onClause(f) && prescription(f), does: "ought", anchors: ["ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake"], why: "A sake word with `the` says the act ought to happen, not that it is happening." },
   { name: "sake.clause", family: "sake", when: (f) => onClause(f) && !prescription(f), does: "transparent", anchors: ["for-a-sake.md#whose-stake", "how-you-feel.md#feeling-word"], why: "A sake word on the clause is your own remark on what the act serves." },
-  { name: "attitude", family: "attitude", does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "tone-marks.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },
+  { name: "attitude.open", family: "attitude", key: "slot:stance", when: leavesOpen, does: "possible", anchors: ["feelings.md#speaker-attitude"], why: "*Hopefully* and *I doubt* are about something still open, so the sentence does not claim it." },
+  { name: "attitude", family: "attitude", when: (f, r) => !leavesOpen(f, r), does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "tone-marks.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },
   { name: "call", family: "call", does: "transparent", anchors: ["speech-moves.md#vocative"], why: "A call names who the turn is for and does not change what it claims." },
   // quote
   { name: "quote.telling", family: "quote", key: "unit:writingSpan", does: "transparent", anchors: ["spans.md#writing"], why: "A clause that quotes claims the telling; the quoted words stay the quoted speaker's." },

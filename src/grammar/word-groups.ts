@@ -88,9 +88,16 @@ export const WORD_GROUPS = {
   feelingRoot: {
     phrases: ["feeling root", "feeling roots", "comment of yours"],
     places: ["stance", "object", "adjective"],
-    pick: { family: ["content"], roots: ["eguyo", "oleze", "ewemu", "onumu", "evemu", "odebe", "ubamo", "ehamu", "adamu", "ugoma", "ureme", "ebuma", "eme", "onomu"] },
+    pick: { family: ["content"], roots: ["oleze", "ewemu", "onumu", "evemu", "odebe", "ubamo", "ehamu", "adamu", "ugoma", "ureme", "ebuma", "eme", "onomu"] },
     // `themem` is *it turns out* (mirative.md), not a surprised attitude.
     except: [{ roles: ["stance"], root: "eme" }],
+  },
+  // The feelings about something still open, whose sentence claims nothing: the roots of the `open-attitude` member of the
+  // `attitude` family (feelings/more.ts), which a test holds these to.
+  openFeeling: {
+    phrases: ["feeling root", "feeling roots", "comment of yours"],
+    places: ["stance"],
+    pick: { family: ["content"], roots: ["eguyo", "eveme", "uhame", "ozemu", "ubaya", "ehaye", "ezala", "ehaha", "egowo", "uduma", "ugove", "oguge"], reading: ["ordinary"], endings: ["abstract"] },
   },
 
   // ---- words of two parts ----

@@ -1199,6 +1199,11 @@ export type MemberRow = {
   member?: FrameMember;
   /** The classification keys that are this member, where a reader matches on the key. */
   keys?: string[];
+  /**
+   * The published roots whose word is this member, where the key takes any root: the attitudes about something still
+   * open (`theguyom`, feelings.md#speaker-attitude), on any ending but the one for the concrete sense.
+   */
+  roots?: string[];
   /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
   feeling?: true;
   /** What the member stays outside of because it stays the speaker's: a holder's view, a frame carried from an earlier statement. */

@@ -16,6 +16,7 @@
  */
 import type { FrameFamily, FrameMember } from "./scope.js";
 import { fillProfiles, type FamilyRowIn, type ProfileFromRows } from "./scope-rows.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** The decided rule: the earlier in the text covers the later. */
 export const TEXT_ORDER = "clause.md#which-covers-which";
@@ -68,6 +69,8 @@ export type MemberProfile = {
   member?: FrameMember;
   /** The classification-table keys that are this member, where a reader matches on the key. */
   keys?: string[];
+  /** The roots whose word is this member, where the key takes any root (`MemberRow.roots`); {@link openAttitudeRoot} reads them. */
+  roots?: string[];
   /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
   feeling?: true;
   /** What this member stays outside of because it stays the speaker's (`Escape`). */
@@ -364,3 +367,14 @@ export function explainPair(a: FrameFamily | PairSide, b: FrameFamily | PairSide
 export function membersWhere(test: (member: MemberProfile) => boolean): { family: FrameFamily; member: MemberProfile }[] {
   return PROFILES.flatMap((p) => (p.members ?? []).filter(test).map((member) => ({ family: p.family, member })));
 }
+
+/** The roots of the attitudes about something still open, which claim nothing: the members with `claims: false` that list their roots. */
+const OPEN_ROOTS: ReadonlySet<string> = new Set(membersWhere((m) => m.claims === false).flatMap(({ member }) => member.roots ?? []));
+
+/**
+ * Whether a plain `/th/` word on this root and ending is an attitude about something still open (`theguyom` *hopefully*,
+ * `thevemem` *I doubt*), so that its sentence claims nothing (feelings.md#speaker-attitude). On the ending for the
+ * concrete sense the root names the thing and not the feeling (`thevemel`, *thinking*). A word built on the root (a
+ * number before it, two roots) is none of them.
+ */
+export const openAttitudeRoot = (root: string | undefined, ending: string | undefined): boolean => root !== undefined && ending !== ENDING.concrete && OPEN_ROOTS.has(root);

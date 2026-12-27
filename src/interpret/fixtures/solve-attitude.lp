@@ -1,6 +1,10 @@
 % t:0.0 = at1
 % t:0.1 = at2
 % t:0.2 = at3
+% t:0.3 = at4
+% t:0.4 = at5
+% t:0.5 = at6
+% t:0.6 = at7
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)), not apart(P, P).
@@ -102,3 +106,21 @@ holds(owuro(z(azozo))) :- on("t:0.2").
 fired("t:0.2",owuro(z(azozo))) :- on("t:0.2").
 holds(sake(owuro(z(azozo)),alazu,uda,close,abstract)) :- on("t:0.2").
 fired("t:0.2",sake(owuro(z(azozo)),alazu,uda,close,abstract)) :- on("t:0.2").
+% t:0.3
+on("t:0.3").
+holds(feels(eguyo,owuro(z(ahela)))) :- on("t:0.3").
+fired("t:0.3",feels(eguyo,owuro(z(ahela)))) :- on("t:0.3").
+% t:0.4
+on("t:0.4").
+holds(isa(nm("t:0.4",z),odoze)) :- on("t:0.4").
+fired("t:0.4",isa(nm("t:0.4",z),odoze)) :- on("t:0.4").
+holds(feels(eveme,eruvo(z(nm("t:0.4",z))))) :- on("t:0.4").
+fired("t:0.4",feels(eveme,eruvo(z(nm("t:0.4",z))))) :- on("t:0.4").
+% t:0.5
+on("t:0.5").
+holds(feels(eveme,eruvo(z(ogoze)))) :- on("t:0.5").
+fired("t:0.5",feels(eveme,eruvo(z(ogoze)))) :- on("t:0.5").
+% t:0.6
+on("t:0.6").
+holds(feels(eguyo,neg(owuro(z(ahela))))) :- on("t:0.6").
+fired("t:0.6",feels(eguyo,neg(owuro(z(ahela))))) :- on("t:0.6").

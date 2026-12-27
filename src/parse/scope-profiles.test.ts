@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { derivePairRows, EXCEPTIONS, explainPair, type FamilyProfile, type PairRow, TEXT_ORDER, textCase } from "./scope-profiles.js";
+import { WORD_GROUPS } from "../grammar/word-groups.js";
+import { derivePairRows, EXCEPTIONS, explainPair, membersWhere, openAttitudeRoot, type FamilyProfile, type PairRow, TEXT_ORDER, textCase } from "./scope-profiles.js";
 
 /** The pair table before the profiles, one row per pair. */
 const FROZEN: readonly PairRow[] = [
@@ -219,5 +220,14 @@ describe("family profiles", () => {
   it("list each exception once, with a reason", () => {
     assert.equal(new Set(EXCEPTIONS.map((e) => e.id)).size, EXCEPTIONS.length);
     for (const e of EXCEPTIONS) assert.ok(e.reason.length > 0, e.id);
+  });
+});
+
+describe("the attitudes about something still open (feelings.md#speaker-attitude)", () => {
+  it("are the roots of the word group the claims try", () => {
+    const roots = membersWhere((m) => m.claims === false).flatMap(({ member }) => member.roots ?? []);
+    assert.deepEqual(roots, WORD_GROUPS.openFeeling.pick.roots);
+    assert.ok(roots.every((root) => openAttitudeRoot(root, "abstract") && !openAttitudeRoot(root, "concrete")));
+    assert.ok(WORD_GROUPS.feelingRoot.pick.roots.every((root) => !openAttitudeRoot(root, "abstract")));
   });
 });

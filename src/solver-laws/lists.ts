@@ -24,9 +24,9 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
   {
     law: "differ",
     pairs: [["zodozel thevemem vowurol.", "thevemem zodozel vowurol."], ["dadal thevemem vumewel.", "thevemem dadal vumewel."]],
-    why: "which one the doubt is about is the speaker's own, and the claim is the same",
+    why: "neither claims the event, and that the noun before the doubt is there is no question about the event",
     quotes: [
-      { anchor: "feelings.md#speaker-attitude", quote: "Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed." },
+      { anchor: "feelings.md#speaker-attitude", quote: "*Hopefully* and *I doubt* are about something still open, and the sentence claims nothing about it." },
       { anchor: "word-reach.md#layer", quote: "A remark is your comment, so a question leaves it out." },
     ],
   },

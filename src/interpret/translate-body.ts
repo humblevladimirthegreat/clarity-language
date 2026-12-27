@@ -542,12 +542,12 @@ function boundMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: 
 
 /**
  * R2-1 row 9, R2-11: the act is still your claim, marked against its zone; a say-word zone claims its say word.
- * R4b-9: beside MAY the mark needs the act, and so it does beside your intention, which claims no act; R4b-12: on a
- * universal, each member's.
+ * R4b-9: beside MAY the mark needs the act, and so it does beside your intention or an attitude about something still
+ * open, which claim no act; R4b-12: on a universal, each member's.
  */
 export function headAgainst(tr: Translator, reading: Reading, ctx: Ctx, h: Head, zone: Zone, body: Literal[]): void {
   const plain = { ...ctx, choice: false };
-  tr.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice || ctx.wrap?.kind === "intention" ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
+  tr.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice || ctx.wrap?.kind === "intention" || ctx.wrap?.kind === "attitude" ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
   if (zone.say) tr.rule(plain, wrapText(zone.say, lit(h)), []);
   if (zone.say?.answer === VOWEL.close) poolClaim(tr, reading, h.text, h.claim, -1);
 }

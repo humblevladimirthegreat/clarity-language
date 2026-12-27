@@ -49,6 +49,8 @@ export const FACTS = {
   pictured: { of: ["claim"], says: "the speaker pictures it" },
   planned: { of: ["claim"], says: "the speaker plans it" },
   wanted: { of: ["claim"], says: "the speaker wants it to be so" },
+  hoped: { of: ["claim"], says: "the speaker hopes that it is so" },
+  doubted: { of: ["claim"], says: "the speaker doubts that it is so" },
   decided: { of: ["claim"], says: "the speaker has decided on it" },
   expected: { of: ["claim"], says: "someone expects it to come about" },
   lasting: { of: ["claim"], says: "its outcome is still in effect" },

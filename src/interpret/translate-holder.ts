@@ -2,16 +2,24 @@
 // `Frames`, which frames it takes, and when the reading has a row with it (else the frame is the reading's `other`).
 // Row 53: another channel inside a holder's view (holder.md#what-the-holder-covers). Row 54: an attitude or speech manner
 // on your claim (feelings.md#speaker-attitude, tone-marks.md#speech-manner). Row 55: that attitude over a holder.
+// An attitude about something still open (`theguyom`) claims nothing, so its frame wraps the term too ({@link openAttitude}).
 // Row 71: MIRATIVE on your claim (mirative.md#mirative).
 // Row 63's `uom` pair stands beside an attitude, MIRATIVE or your own intention (contrary-to.md#contrary-to-stance).
 // Rows 56 and 57: the one intention slot, your plan, want or decision and a holder's; unlike the others its frame wraps
 // the term (`wrapOf`), though it still goes to the notes. A second intention is the reading's `other`.
+import { openAttitudeRoot } from "../parse/scope-profiles.js";
 import { ZONE_INTENTIONS } from "./translate-helpers.js";
 import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Frames } from "./translate-types.js";
 import type { Frame, Reading } from "./types.js";
 
 export type NoteSlot = "heldChannel" | "attitude" | "mirative" | "intention";
+
+/** The root of an attitude about something still open (`theguyom` *hopefully*, `thevemem` *I doubt*), which claims nothing; undefined for any other frame. */
+export function openAttitude(f: Frame | undefined): string | undefined {
+  const { root, ending, built } = f?.values ?? {};
+  return f?.key === "slot:stance" && built === undefined && openAttitudeRoot(root, ending) ? root : undefined;
+}
 
 type NoteRow = {
   slot: NoteSlot;

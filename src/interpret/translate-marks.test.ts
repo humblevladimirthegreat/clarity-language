@@ -91,7 +91,8 @@ describe("a word that takes something back of the one it grades", () => {
   it("a plain degree word on a frame word leaves the answer as it is without the word (very-and-slightly.md#grading-a-quality)", async () => {
     await check("zazozon vowurol wuhuram thebam.", { "zazozon vowurol.": "yes", "zazozon vowurol thebam.": "yes" });
     await check("zazozon vowurol welazem thomam.", { "zazozon vowurol.": "unknown" });
-    await check("zazozon vowurol welazem theguyom.", { "zazozon vowurol.": "yes" });
+    await check("zazozon vowurol welazem tholezem.", { "zazozon vowurol.": "yes" });
+    await check("zazozon vowurol welazem theguyom.", { "zazozon vowurol.": "unknown" });
     await check("zazozon wadowem thelom vowurol.", { "zazozon vowurol.": "no" });
     assert.deepEqual([left("zazozon vowurol wuhuram thebam."), left("zazozon vowurol welazem thomam."), left("zazozon vowurol welazem theguyom.")], [["dropped slot:nextDescriber"], [], []]);
   });

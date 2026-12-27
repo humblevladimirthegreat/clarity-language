@@ -314,11 +314,12 @@ family attitude | seat body | order text | forms slot:stance/clause, edge:interj
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
-English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed. This lets you say how you feel about a claim without making your feeling the claim.
+English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Like any [stance](/clause#stance-th), it is your feeling now, as you speak. This lets you say how you feel about a claim without making your feeling the claim.
 
 | Ageben | Use | English | Same root as |
 |--------|-----|---------|--------------|
 | **`theguyom`** | you want it, and it is still open | *hopefully* | `eguyol` *crossed-fingers* |
+| **`thevemem`** | you don't think so, and it is still open | *I doubt* | `evemel` *think* |
 | **`tholezem`** | it went well by chance | *luckily* | `olezel` *ladybug* |
 | **`thewemum`** | it concerns you | *worryingly* | `ewemul` *worried* |
 | **`thonumum`** | it angers you | *infuriatingly* | `onumul` *angry* |
@@ -329,13 +330,17 @@ English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, fee
 >
 > "Hopefully Azozon is walking."
 
-Change the root, and the claim stays the same while your attitude to it changes. `zazozon thewemum vowurol.` is *Worryingly, Azozon is walking*, and with `tholezem`:
+Change the root, and your attitude changes. `zazozon thewemum vowurol.` is *Worryingly, Azozon is walking*, and with `tholezem`:
 
 > `zazozon tholezem vowurol.`
 >
 > z-Azozon | th-luck | v-walk
 >
 > "Luckily Azozon is walking."
+
+The root also decides whether you say it is so. *Luckily*, *worryingly*, and *infuriatingly* are about something that is so, and the sentence claims it: `zazozon tholezem vowurol.` says that Azozon is walking. *Hopefully* and *I doubt* are about something still open, and the sentence claims nothing about it. `zazozon theguyom vowurol.` says that you hope so, and it doesn't answer *Is Azozon walking?* That way a hope never passes for a fact.
+
+To tell which kind a feeling root is, ask whether you can have that feeling about something you know is so. You can know that Azozon is walking and be angry, sad, or worried about it. Once you know it, you no longer hope for it, doubt it, suspect it, or expect it.
 
 English *hopefully* can also describe how the subject does something, as in *Azozon walks hopefully*. The `/th/` word is always the speaker's attitude, never the subject's. For the subject's manner, put the same root on `/h/`:
 
@@ -345,7 +350,7 @@ English *hopefully* can also describe how the subject does something, as in *Azo
 >
 > "Azozon is walking hopefully."
 
-Hope is not a way of knowing, so `theguyom` does not say what a forecast is based on. To say *hopefully … will*, add an evidence channel as well (the later section on forecasts shows one): `theguyom` gives your feeling about the claim, and the channel gives what the claim is based on.
+Hope is not a way of knowing, so `theguyom` does not say what a forecast is based on. To say *hopefully … will*, add an evidence channel as well (the later section on forecasts shows one): `theguyom` gives your feeling, and the channel makes the claim and says what it is based on.
 
 Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*.
 

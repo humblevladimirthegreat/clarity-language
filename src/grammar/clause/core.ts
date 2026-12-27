@@ -54,10 +54,10 @@ export const grammar = {
       },
       truth: [{ says: "{A} {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." } }],
       status: "allowed",
-      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#stance-th", quote: "The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence." }],
+      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#stance-th", quote: "The claim you doubt is `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence." }],
       agentText: [
         { anchor: "clause.md#who-acts-and-the-action", says: "subject (who acts) = `/z/`, verb (the action) = `/v/`." },
-        { anchor: "clause.md#stance-th", says: "`thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it." },
+        { anchor: "clause.md#stance-th", says: "`thevemem zodozel vowurol.` = I doubt a dog is walking, so it doesn't say that one is; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it." },
       ],
       accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }],
       reject: [],

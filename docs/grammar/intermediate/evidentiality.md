@@ -697,7 +697,7 @@ The frame says how you learned a claim, so it never covers your own [stance](/cl
 >
 > "Alazun left, so they say. I plan to walk. Alazun ran." (the plan is yours; the running is hearsay)
 
-An [attitude or a feeling](feelings.md#speaker-attitude) about a claim leaves the claim under the frame, and the feeling stays yours, outside it.
+An [attitude or a feeling](feelings.md#speaker-attitude) about a claim leaves the claim under the frame, and the feeling stays yours, outside it. A sentence with *hopefully* or *I doubt* makes no claim, so it takes no frame, just as a plan takes none.
 
 > `zalazun thebam vudurul. zalazun thonumum veruvol.`
 >

@@ -510,6 +510,7 @@ function familyLines(f: DerivedFamilyRow): string[] {
   fact("in a short reply", f.inShortReply);
   fact("asks", f.asks ? "changes what a question asks" : undefined);
   fact("claims", f.claims === false ? "makes no claim" : undefined);
+  for (const m of f.members ?? []) if (m.roots) fact("claims", `${m.id} makes no claim (${m.roots.join(", ")})`);
   const cells = (f.boundaryCells ?? []).map((c) => `${c.nested} ${c.verdict === "passes" ? `passes (${c.via})` : "blocks"}`);
   fact("boundary", cells.length ? `${f.boundaryColumn} | ${cells.join(", ")}` : f.boundaryColumn);
   return out;
