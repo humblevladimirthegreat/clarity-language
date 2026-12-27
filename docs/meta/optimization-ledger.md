@@ -20695,3 +20695,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that spent 3 minutes or more on timing rounds an earlier run had settled
 - **Runs:**
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+
+### OPT-269 Nudge a scratch script started behind &
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `bc802542b`, `tips-from_planner-search.md` #3
+- **Cause:** in `planner-search` P2 the owner started three sweeps with `( … > log 2>&1 &)`, slept 50 s and read their logs while they still ran (call 43); such a run gives no completion notice, and the logs were not read again, so a `BAD` line written two minutes later was found only after C2's commit and a full `verify`, by a second sweep (call 73), and a third sweep and a second full `verify` followed (high confidence on the cause, medium on the saving); the nudge of OPT-243 speaks only of runs that hold the foreground
+- **Change:** `scripts/hooks/nudge-scratch-wait.mjs` (`detachedNudgeDue`: at most once per session, with a marker apart from the other two, for a Bash call without `run_in_background` that starts a script under `tmp/scratch/` behind `&` and holds no `wait`: start it with `run_in_background` and `wait`, and read the whole log once it ends, before the commit; never for a subagent), `scripts/hooks/nudge-scratch-wait.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 8 critical-path minutes and 100k weighted tokens per run whose owner reads such a log too early
+- **Watch:** phase owners that start a script under `tmp/scratch/` behind `&`: whether they move it to `run_in_background` with a `wait` after the nudge, or read its whole log once it has ended, before they commit
+- **Harm:** a fire on a script whose result nothing waits for, or a run started a second time beside the one that was nudged
+- **Probe:** `phase-owner: bash /tmp\/scratch\/\S+\.(?:ts|mjs|js|py|sh)\b[^;]*[^&>]&\s*\)/`
+- **Status:** trial
+- **Runs:**
