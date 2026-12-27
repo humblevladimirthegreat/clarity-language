@@ -209643,5 +209643,321 @@
       "id": "lock-drift-checks-folders",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T04:53:19.062Z",
+    "by": "runner",
+    "command": {
+      "id": "lock-drift-checks-folders",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10487,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:25.028Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "phase-started",
+      "session": "781ed66f-b408-4186-8f3d-ca7a8d1e1b0b"
+    },
+    "seq": 10488,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:27.038Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.38
+      },
+      "finished": "1",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 3.38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.38
+      }
+    },
+    "seq": 10489,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:27.309Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "finishing"
+    },
+    "seq": 10490,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:27.361Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:10:27.339Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "step-begun",
+      "main": "ef751992d99459a494977c1a250c613270df1f24",
+      "step": "retro",
+      "tip": "f26cdf69db7267ce4bcd600c12d7496fb900686d"
+    },
+    "seq": 10491,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:27.471Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 10492,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:27.509Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:10:27.495Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "step-begun",
+      "main": "ef751992d99459a494977c1a250c613270df1f24",
+      "step": "rebase",
+      "tip": "f26cdf69db7267ce4bcd600c12d7496fb900686d"
+    },
+    "seq": 10493,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:27.634Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:10:27.616Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "step-begun",
+      "main": "ef751992d99459a494977c1a250c613270df1f24",
+      "step": "rebase",
+      "tip": "b4a9226508b5e6b1dc17dad86a72ce717d61c1f8"
+    },
+    "seq": 10494,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:10:31.659Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:10:31.643Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "step-begun",
+      "main": "ef751992d99459a494977c1a250c613270df1f24",
+      "step": "verify",
+      "tip": "fd2c9a3cd5d55594b49b9eea8e0bdb97b578e972"
+    },
+    "seq": 10495,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:17.731Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10496,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:17.827Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:13:17.798Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "step-begun",
+      "main": "ef751992d99459a494977c1a250c613270df1f24",
+      "step": "merge",
+      "tip": "fd2c9a3cd5d55594b49b9eea8e0bdb97b578e972"
+    },
+    "seq": 10497,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:18.061Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:13:18.034Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "step-begun",
+      "main": "4ae1475faf4bc33621c9310156ff68dc118f67bd",
+      "step": "fold",
+      "tip": "fd2c9a3cd5d55594b49b9eea8e0bdb97b578e972"
+    },
+    "seq": 10498,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:18.655Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:13:18.624Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "step-begun",
+      "main": "4ae1475faf4bc33621c9310156ff68dc118f67bd",
+      "step": "cleanup",
+      "tip": "fd2c9a3cd5d55594b49b9eea8e0bdb97b578e972"
+    },
+    "seq": 10499,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:19.299Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 12,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 4,
+            "moved": 0,
+            "removed": 3
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 19,
+            "moved": 0,
+            "removed": 16
+          },
+          "test": {
+            "added": 153,
+            "moved": 0,
+            "removed": 86
+          }
+        },
+        "lines_added": 178,
+        "lines_modified": 91,
+        "lines_removed": 107
+      },
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "done"
+    },
+    "seq": 10500,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
   }
 ]
