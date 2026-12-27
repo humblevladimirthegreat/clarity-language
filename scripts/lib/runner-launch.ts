@@ -8,7 +8,7 @@ import { loadBacklog } from "./backlog.ts";
 import { blockers } from "./backlog-blockers.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { lockDrift } from "./node-modules-sync.ts";
+import { lockDrift } from "./lock-drift.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 import { tsxChild } from "./tsx-child.ts";

@@ -31,7 +31,7 @@ export function writeLock(checkout: string, packages: Packages): void {
 /** Gives the worktree `wt` the lockfile `BEFORE` and a node_modules linked to a directory npm installed `BEFORE` into. */
 export function linkModules(w: World, wt: string): string {
   const shared = join(w.root, "shared-modules");
-  mkdirSync(shared, { recursive: true });
+  for (const key of Object.keys(BEFORE)) mkdirSync(join(shared, key.slice("node_modules/".length)), { recursive: true });
   writeFileSync(join(shared, ".package-lock.json"), JSON.stringify({ packages: BEFORE }));
   writeLock(wt, BEFORE);
   const link = join(wt, "node_modules");

@@ -342,12 +342,15 @@ export function baselineLine(text: string | null): string {
   return `verify --wait: BASELINE saved ${String(saved.saved)}, ${keys} error key(s)${head}${reused}`;
 }
 
+/** How a checkout that lacks a package gets it, and then its baseline. */
+export const PACKAGE_REPAIR = "Run `test -L node_modules && unlink node_modules`, then `node scripts/npm-ci.mjs`, then `npm run verify -- --baseline` without --reuse";
+
 /** The warning that names the packages in `listed` (package.json's names) that tsc's `lines` say it could not find, and the repair; none when it names none. */
 export function missingPackageLines(lines: readonly string[], listed: ReadonlySet<string>): string[] {
   const wanted = lines.flatMap((line) => [...line.matchAll(/Cannot find module '((?:@[^/']+\/)?[^/']+)/g)].map((m) => m[1]!));
   const names = [...new Set(wanted)].filter((name) => listed.has(name));
   if (names.length === 0) return [];
-  return [`warning: missing from node_modules, though package.json lists it: ${names.join(", ")}. Run \`test -L node_modules && unlink node_modules\`, then \`node scripts/npm-ci.mjs\`, then \`npm run verify -- --baseline\` without --reuse`];
+  return [`warning: missing from node_modules, though package.json lists it: ${names.join(", ")}. ${PACKAGE_REPAIR}`];
 }
 
 /** What `verify --wait` prints: the baseline's line, then the missing packages of a baseline whose build never ran `test`, read from its `tsc` keys. */

@@ -234,6 +234,7 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
     "scripts/lib/procedure-sections*",
     "scripts/lib/agent-bundle*",
     "scripts/lib/ledger-probe*",
+    "scripts/lib/lock-drift*",
     "scripts/lib/node-modules-sync*",
     "scripts/lib/machine-load*",
     "scripts/machine-load*",

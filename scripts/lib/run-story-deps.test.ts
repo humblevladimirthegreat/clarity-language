@@ -69,6 +69,8 @@ describe("run-story cloud deps", () => {
     mkdirSync(join(clone, "node_modules"));
     assert.equal(needsInstall(clone), true);
     writeFileSync(join(clone, "node_modules", ".package-lock.json"), JSON.stringify({ packages: { "node_modules/a": pkg } }));
+    assert.equal(needsInstall(clone), true, "npm's record lists a package with no folder");
+    mkdirSync(join(clone, "node_modules", "a"));
     assert.equal(needsInstall(clone), false);
   });
 

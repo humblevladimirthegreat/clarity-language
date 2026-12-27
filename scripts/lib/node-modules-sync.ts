@@ -1,72 +1,13 @@
-// Keeps a checkout's node_modules in step with its own package-lock.json (story runner-dependency-sync). `lockDrift`
-// compares the lockfile with npm's record of what it installed, node_modules/.package-lock.json, read through the link
-// when node_modules is one; it reads files only. `syncCheckout` runs `npm ci` in a checkout that is out of step, after
+// Keeps a checkout's node_modules in step with its own package-lock.json (story runner-dependency-sync), as `lockDrift`
+// (scripts/lib/lock-drift.ts) judges it. `syncCheckout` runs `npm ci` in a checkout that is out of step, after
 // unlinking a linked node_modules so the install never reaches through the link into the main checkout's packages.
 // `launchSync` is that step for the main checkout at launch and resume, and `reloadSync` at a reload.
-import { existsSync, lstatSync, readFileSync, realpathSync, unlinkSync } from "node:fs";
+import { lstatSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
+import { firstNames, lockDrift } from "./lock-drift.ts";
 import { runLogged } from "./run-queue-procs.ts";
-
-/** The fields of a lockfile entry that say which package is installed. */
-const PINNED = ["version", "resolved", "integrity"] as const;
-
-/** npm's record of what it installed, relative to the checkout (before the link is followed). */
-const HIDDEN_LOCK = "node_modules/.package-lock.json";
-
-type LockEntry = { version?: string; resolved?: string; integrity?: string; optional?: boolean };
-
-/** The `packages` of the lockfile at `file`, or null when it is missing or does not parse (an install cut short): either way `npm ci` is due. */
-function lockPackages(file: string): Record<string, LockEntry> | null {
-  try {
-    const parsed = JSON.parse(readFileSync(file, "utf8")) as { packages?: Record<string, LockEntry> };
-    return parsed.packages ?? {};
-  } catch (error) {
-    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return null;
-  }
-}
-
-/** The package name of a lockfile key: `node_modules/a/node_modules/@s/b` is `@s/b`; a key with no `node_modules/` is itself. */
-function packageName(key: string): string {
-  const at = key.lastIndexOf("node_modules/");
-  return at < 0 ? key : key.slice(at + "node_modules/".length);
-}
-
-/** The hidden lockfile of `checkout`, through the link when node_modules is one; null when there is none. */
-function hiddenLockFile(checkout: string): string | null {
-  try {
-    return join(realpathSync(join(checkout, "node_modules")), ".package-lock.json");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; // no node_modules, or a link to one that is gone
-    return null;
-  }
-}
-
-/**
- * Whether the node_modules of `checkout` is out of step with its package-lock.json. A checkout with no lockfile is in
- * step. It is stale when the hidden lockfile is missing (`changed` names it), or when an entry of the lockfile's
- * `packages` other than the root `""` is missing from it or differs in `version`, `resolved` or `integrity`; a missing
- * entry marked `"optional": true` is one npm skipped on this platform, so it is in step. `changed` lists the package
- * names in lockfile order, each once.
- */
-export function lockDrift(checkout: string): { stale: boolean; changed: string[] } {
-  const lockFile = join(checkout, "package-lock.json");
-  if (!existsSync(lockFile)) return { stale: false, changed: [] };
-  const wanted = lockPackages(lockFile);
-  if (wanted === null) return { stale: true, changed: ["package-lock.json"] };
-  const hidden = hiddenLockFile(checkout);
-  const installed = hidden === null ? null : lockPackages(hidden);
-  if (installed === null) return { stale: true, changed: [HIDDEN_LOCK] };
-  const changed = new Set<string>();
-  for (const [key, entry] of Object.entries(wanted)) {
-    if (key === "") continue;
-    const have = installed[key];
-    if (have === undefined ? entry.optional !== true : PINNED.some((field) => have[field] !== entry[field])) changed.add(packageName(key));
-  }
-  return { stale: changed.size > 0, changed: [...changed] };
-}
 
 /** What `syncCheckout` drives, so tests can stand in for the install and the clock. */
 export type SyncIo = {
@@ -87,8 +28,7 @@ export async function syncCheckout(io: SyncIo, id: string | null, checkout: stri
   const { stale, changed } = lockDrift(checkout);
   if (!stale) return { ok: true, ran: false };
   const who = id === null ? "run-queue:" : `run-queue: ${id}`;
-  const more = changed.length > 3 ? `, +${changed.length - 3} more` : "";
-  io.log(`${who} node_modules out of step with package-lock.json (${changed.slice(0, 3).join(", ")}${more}); running npm ci in ${checkout}`);
+  io.log(`${who} node_modules out of step with package-lock.json (${firstNames(changed)}); running npm ci in ${checkout}`);
   return install(io, who, checkout, logFile);
 }
 
