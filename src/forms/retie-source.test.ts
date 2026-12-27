@@ -168,6 +168,37 @@ describe("respellSourceForms by the kind of literal", () => {
     moves("src/x.ts", [['const said = "`x`: ‹«dual godozel»› waits";', 'const said = "`x`: ‹«duan godozen»› waits";']]);
   });
 
+  it("respells a template's text around a payload's gap as the same text in a plain string, an English-spelled word of it too", () => {
+    const pairs: [string, string][] = [
+      ["«yol dual gavonal gwedovonal» bl<${folder}> «vanalayebel».", "«yon duan gavonan gwedovonan» bl<${folder}> «vananayeben»."],
+      ["«dual gwedovonal» bl<${join(folder, 'notes')}>", "«duan gwedovonan» bl<${join(folder, 'notes')}>"],
+      ["«dual gwedovonal» bl[${folder}/${name}/al] «dual vowurol».", "«duan gwedovonan» bl[${folder}/${name}/al] «duan vowuron»."],
+      ["Say \\`«yol dual gwedovonal» bl<${folder}> «dual vowurol».\\` on ${day}.", "Say \\`«yon duan gwedovonan» bl<${folder}> «duan vowuron».\\` on ${day}."],
+      ["the dual of p<${folder}> on ${day}", "the dual of p<${folder}> on ${day}"],
+    ];
+    moves("src/x.test.ts", pairs.map(([old, next]) => [`say(\`${old}\`);`, `say(\`${next}\`);`]));
+    const plain = (text: string): string => `say("${text.replace(/\$\{[^{}]*\}/g, "notes").replaceAll("\\`", "`")}");`;
+    moves("src/x.test.ts", pairs.map(([old, next]) => [plain(old), plain(next)]));
+  });
+
+  it("respells a text whose only words stand in guillemets as a sentence, a template's part too", () => {
+    const pairs: [string, string][] = [
+      ["const a = `  it waits until ${when}: ‹«blazurom grabal»›`;", "const a = `  it waits until ${when}: ‹«blazurom graban»›`;"],
+      ['const b = "‹«dual godozel»›";', 'const b = "‹«duan godozen»›";'],
+    ];
+    moves("src/x.test.ts", pairs);
+    moves("src/x.ts", pairs);
+  });
+
+  it("lists a hook of two letters alone in engine code, a pattern's too, and leaves it", () => {
+    const hook = before("«el»");
+    const source = [`const a = / ${hook} /.test(says);`, `const b = says.includes(" ${hook} ");`, `const c = make("${hook}");`].join("\n");
+    const { text, lines } = respellSourceForms(source, "src/x.ts", ctx);
+    assert.equal(text, source);
+    assert.deepEqual(lines.map((line) => [line.level, line.text]), [["review", ` ${hook} `], ["review", ` ${hook} `], ["review", hook]]);
+    moves("src/x.test.ts", [["assert.match(says, / «el» /);", "assert.match(says, / «en» /);"]]);
+  });
+
   it("moves an ending alone in a test by the word beside it, and leaves any other letter", () => {
     moves("src/x.test.ts", [
       [`const a = tag("«zwal»", "${CONCRETE}");`, `const a = tag("«zwan»", "${NAMED}");`],

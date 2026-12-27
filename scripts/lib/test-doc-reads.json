@@ -2246,18 +2246,21 @@
     "tracked": true
   },
   "scripts/lib/design-search/oracle.test.ts": {
-    "hash": "24181ee55263",
+    "hash": "001cc9601eab",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
       "src/forms/drill-baseline.json",
+      "src/forms/test-spelling.json",
       "src/forms/word.peggy",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "e31084a6 126283b0 aecdda71 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 42393773 8ef472ed 33d9277b b10183a5 dbd4db3e 6a522cb3 aade01ff 37d0cf72 d3b48cfc 76e6d370 ddc8cdcd"
+    "unread": "126283b0 aecdda71 bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e 42393773 8ef472ed 33d9277b b10183a5 dbd4db3e 6a522cb3 aade01ff 37d0cf72 d3b48cfc 76e6d370 ddc8cdcd"
   },
   "scripts/lib/design-search/program.test.ts": {
     "hash": "c6d251eb35ed",
@@ -7231,7 +7234,7 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "d2e26ba2514a",
+    "hash": "a31dca3cb54c",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

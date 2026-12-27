@@ -30,8 +30,8 @@ import { applyMaps, pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
 import { isNoLinkPath } from "./plan-paths.ts";
 import { commonEnglish } from "./retie-steps.ts";
 
-/** Source the closed-form retie never reads: the inventories themselves and the forms tools, which hold both spellings. */
-export const FORMS_SOURCE_SKIP = [join(REPO_ROOT, "src", "grammar", "forms"), join(REPO_ROOT, "src", "forms"), join(REPO_ROOT, "scripts", "lib", "retie-forms.ts")];
+/** Source the closed-form retie never reads: the inventories themselves, the forms tools, and the oracle's test, which hold both spellings. */
+export const FORMS_SOURCE_SKIP = [join(REPO_ROOT, "src", "grammar", "forms"), join(REPO_ROOT, "src", "forms"), join(REPO_ROOT, "scripts", "lib", "retie-forms.ts"), join(REPO_ROOT, "scripts", "lib", "design-search", "oracle.test.ts")];
 
 /** A module a generator writes, which the retie leaves to it. */
 const GENERATED_RE = /\.generated\.[mc]?ts$/;

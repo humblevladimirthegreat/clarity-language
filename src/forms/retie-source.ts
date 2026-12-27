@@ -7,6 +7,8 @@
  *   sentence (`zazozon zol dal.`) or one word (`"yel"`, `"azozon"`), in a test, a row or an engine list alike.
  * - **Ageben spelled as English** (`"hal"`, `"al"`): only in a test or a grammar row, by the Ageben around it
  *   ({@link LiteralReader.byContext}).
+ * - **A template's text beside a payload with a gap** (`` `yol dual bl<${folder}> vovonal.` ``), as the same text in a plain
+ *   string: each part is read with the payload it cuts given an end ({@link LiteralReader.cutEnds}).
  * - **An ending alone** (`"l"`): only in a test, by the word beside it ({@link LiteralReader.endingBeside}).
  * - **Text that quotes another:** a row's `quote` of a page and a test's pattern on a row's message move as what they
  *   quote moved (moved-text.ts), the part of a claim's quote that a fill's `said` repeats as the quote did, and a heading
@@ -14,14 +16,14 @@
  * - **A row's reject witness,** which shows a wrong form no word grammar reads, by the shape of that form (witness.ts);
  *   and in a test, any other literal's word that repeats one, as that witness moved.
  * - **A text between `« »`** in a text of another kind, which quotes Ageben: as a sentence, though a word of it is
- *   English too ({@link respellLoneWords}).
+ *   English too ({@link respellLoneWords}). A text whose only words stand there is one too.
  * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
  *   gives its word (`{P:v:thul}`).
  * - **Endings in a row's message** (`takes -l / -m / -r`), which carry no tag, by the word endings.
  *
  * Names move in the English and the glosses of every literal, and so does an Ageben word that a text of another kind
  * quotes ({@link respellLoneWords}). A literal that would change and is none of these is listed
- * for review, never rewritten. A test's object key that is an Ageben word (`{ azozon: [] }`) moves with the properties read
+ * for review, never rewritten, and so is a hook of two letters alone (`"ul"`, `/ el /`) in engine code. A test's object key that is an Ageben word (`{ azozon: [] }`) moves with the properties read
  * by it; any other key and a comment are not walked.
  */
 import ts from "typescript";
@@ -59,6 +61,9 @@ const CODE_WORDS: ReadonlySet<string> = new Set([...TOOL_WORDS, "warn", "ban", "
 const ENGLISH_HOOKS: ReadonlySet<string> = new Set(["on", "an"]); // form: the English words, whatever hook they spell
 /** The hooks of two letters are HTML tags and settings in code (`ul`, `ol`, `on`), so outside a test or a row one alone is only listed. */
 const SHORT_HOOK_RE = /^[aeou][ln]$/; // form: the shape of such a name in code, whatever hook it spells
+/** A payload with a role letter before it that a text leaves open at its end (`gwedovonal bl<`), up to the gap that fills it. */
+const OPEN_PAYLOAD_RE = /(?<![A-Za-z])((?:gl|bl|th|[a-z])[~@^]*([<[(]))[^<>[\]()`]*$/; // form: a word's front, as PAYLOAD_RES has it
+const CLOSERS: Readonly<Record<string, string>> = { "<": ">", "[": "]", "(": ")" };
 /** A field that holds jobs. */
 const JOB_FIELD_RE = /^(?:job|jobs|notJobs|kind|id)$/;
 /** The fields of a grammar row whose text names endings bare. */
@@ -99,6 +104,17 @@ function readingOf(value: string, ctx: FormsRetieContext): Reading {
   return { kind: words.some((word) => !ctx.english.has(word)) ? "ageben" : "spelledSo", words };
 }
 
+/** What stands in for the text a template's gaps cut off: before its text, ending in a `0`, and after it, starting with one; each empty where nothing is cut. */
+type CutEnds = { lead: string; tail: string };
+const UNCUT: CutEnds = { lead: "", tail: "" };
+
+/** The texts of the template that `node` is one of, in order; the literal alone when it is no template's. */
+function partsOf(node: ts.Node): readonly ts.LiteralLikeNode[] {
+  if (!ts.isTemplateHead(node) && !ts.isTemplateMiddleOrTemplateTail(node)) return [node as ts.LiteralLikeNode];
+  const template = (ts.isTemplateHead(node) ? node.parent : node.parent.parent) as ts.TemplateExpression;
+  return [template.head, ...template.templateSpans.map((span) => span.literal)];
+}
+
 /** The literals of one file, each read by itself and by what stands around it. */
 class LiteralReader {
   private readonly nodes = new Map<number, ts.Node>();
@@ -121,7 +137,7 @@ class LiteralReader {
       const visit = (node: ts.Node): void => {
         if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) {
           this.nodes.set(node.getStart(tree) + 1, node);
-          this.readings.set(node, readingOf(node.text, ctx));
+          this.readings.set(node, this.readingAt(node));
         }
         ts.forEachChild(node, visit);
       };
@@ -195,13 +211,44 @@ class LiteralReader {
     return undefined;
   }
 
-  /** Whether a template's text starts inside a code span that an earlier part of it opened (`` `…${a}` on `${b}` ``). */
-  startsInSpan(literal: SourceLiteral): boolean {
+  /** What a literal's words say of it: a template's part beside a payload's gap may be no phrase alone (`> dual vowurol.`), and is then what the whole template is. */
+  reading(literal: SourceLiteral, value: string): Reading {
     const node = this.nodes.get(literal.index);
-    if (!node || !ts.isTemplateMiddleOrTemplateTail(node)) return false;
-    const template = node.parent.parent as ts.TemplateExpression;
-    const before = [template.head, ...template.templateSpans.map((span) => span.literal)].filter((part) => part.pos < node.pos);
-    return before.reduce((ticks, part) => ticks + (part.text.match(/`/g)?.length ?? 0), 0) % 2 === 1; // fallback: a part with no tick
+    return node ? this.readings.get(node) : readingOf(value, this.ctx);
+  }
+
+  private readingAt(node: ts.LiteralLikeNode): Reading {
+    const ends = this.endsOf(node);
+    const alone = readingOf(`${ends.lead}${node.text}${ends.tail}`, this.ctx);
+    return alone || ends === UNCUT ? alone : readingOf(partsOf(node).map((part) => part.text).join("0"), this.ctx);
+  }
+
+  /** What a template's text needs on each side to be read alone ({@link endsOf}); nothing for any other literal. */
+  cutEnds(literal: SourceLiteral): CutEnds {
+    const node = this.nodes.get(literal.index);
+    return node ? this.endsOf(node) : UNCUT;
+  }
+
+  /**
+   * The ends that a gap cuts off a template's text: a payload that the gap stands in (`bl<` before `${folder}`, `>` after
+   * it), and the code span around it, or around both ends of the text (`` ` on ` ``). A `0` stands for the gap.
+   */
+  private endsOf(node: ts.Node): CutEnds {
+    if (!ts.isTemplateHead(node) && !ts.isTemplateMiddleOrTemplateTail(node)) return UNCUT;
+    const parts = partsOf(node);
+    const at = parts.indexOf(node);
+    const textOf = (some: readonly ts.LiteralLikeNode[]): string => some.map((part) => part.text).join("0");
+    const inSpan = (text: string): boolean => (text.match(/`/g)?.length ?? 0) % 2 === 1; // fallback: a text with no tick
+    const [before, through, after] = [textOf(parts.slice(0, at)), textOf(parts.slice(0, at + 1)), textOf(parts.slice(at + 1))];
+    const closes = (open: RegExpExecArray | null, rest: string): boolean => open !== null && /[<>[\]()`]/.exec(rest)?.[0] === CLOSERS[open[2]!];
+    const [opened, left] = [OPEN_PAYLOAD_RE.exec(before), OPEN_PAYLOAD_RE.exec(through)];
+    const cut = { start: at > 0 && closes(opened, `${node.text}0${after}`), end: at < parts.length - 1 && closes(left, after) };
+    if (!cut.start && !cut.end && !(isMarkdown(node.text) && inSpan(before))) return UNCUT;
+    const [startTick, endTick] = [inSpan(before) ? "`" : "", inSpan(through) ? "`" : ""];
+    return {
+      lead: cut.start ? `${startTick}${opened![1]}0` : startTick && `${startTick}0`,
+      tail: cut.end ? `0${CLOSERS[left![2]!]}${endTick}` : endTick && `0${endTick}`,
+    };
   }
 
   /** Whether a literal names a job, not a form (`jobs: ["on"]`, the first of a pair `["on", "ol"]`): a job may be spelled as a hook is. */
@@ -322,12 +369,9 @@ function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, c
   });
 }
 
-/** A template's text that starts inside a code span and ends inside another (`` ` on ` ``), read with both spans given an end. */
-function respellCutSpan(value: string, ctx: FormsRetieContext): FormsRetieResult {
-  const [lead, tail] = ["`0", "0`"];
-  const { text, changes, lines } = respellMarkdownForms(`${lead}${value}${tail}`, ctx);
-  const back = <T extends { index: number }>(place: T): T => ({ ...place, index: place.index - lead.length });
-  return { text: text.slice(lead.length, -tail.length), changes: changes.map(back), lines: lines.map(back) };
+/** A text that is Ageben, respelled: what stands between `« »` apart from the words around it, whose marks no word holds. */
+function respellQuotedWords(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  return text.replace(/[^«»]+/g, (part, index: number) => respellWords(part, ctx, index, changes, lines));
 }
 
 /**
@@ -380,7 +424,6 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
   for (const place of places) {
     if (rejects.has(place)) continue;
     const { literal, value } = place;
-    const listed = (own: readonly FormsRetieLine[]): void => listAt(place, own);
 
     const ending = endingMoves(ctx).get(value);
     if (ending !== undefined && value.length === 1) {
@@ -398,47 +441,53 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       place.settled = true;
       continue;
     }
-    if (isMarkdown(value)) {
-      const inSpan = reader.startsInSpan(literal);
-      const md = inSpan ? respellCutSpan(value, ctx) : respellMarkdownForms(value, ctx);
+    // Read with its cut ends, which are then taken off again: the text up to the `0` of `lead`, and from that of `tail`.
+    const { lead, tail } = reader.cutEnds(literal);
+    const text = `${lead}${value}${tail}`;
+    const own = <T extends { index: number }>(found: readonly T[]): T[] => found.map((one) => ({ ...one, index: one.index - lead.length })).filter(({ index }) => index >= 0 && index < value.length);
+    const listed = (found: readonly FormsRetieLine[]): void => listAt(place, own(found));
+    const moved: FormsRetieChange[] = [];
+    let respelled = text;
+    if (isMarkdown(text)) {
+      const md = respellMarkdownForms(text, ctx);
       // In a tool's own text `on` is a setting's value, not the hook.
       if (!isTest && !isGrammar && !fileName.endsWith(".json") && md.changes.length > 0 && md.changes.every((change) => ENGLISH_HOOKS.has(change.from))) {
-        listed([{ level: "review", index: 0, text: value, detail: "a hook spelled like English in a tool's text; not respelled" }]);
+        listAt(place, [{ level: "review", index: 0, text: value, detail: "a hook spelled like English in a tool's text; not respelled" }]);
         continue;
       }
-      place.value = md.text;
-      place.local.push(...md.changes);
-      for (const [from, to] of headingIdRenames(value, md.text)) headingIds.set(from, to);
+      moved.push(...md.changes);
+      for (const [from, to] of headingIdRenames(text, md.text)) headingIds.set(from, to);
       // The words a test's message or table quotes in its prose, and its untagged endings, are its subject's; in any other
       // file only the prose between `« »` is Ageben.
       const kept: FormsRetieLine[] = [];
-      place.value = transformMarkdown(place.value, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest ? 3 : Infinity, place.local, kept, at));
+      respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest ? 3 : Infinity, moved, kept, at));
       listed(kept);
-      if (isTest) place.value = respellBareEndings(place.value, ctx, place.local);
+      if (isTest) respelled = respellBareEndings(respelled, ctx, moved);
       // A message's untagged endings are respelled below.
       listed(isTest || (field && MESSAGE_FIELDS.has(field.name)) ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
     } else {
-      const reading = readingOf(value, ctx);
+      const reading = reader.reading(literal, value);
       if (reading?.words.length === 1 && ENGLISH_HOOKS.has(reading.words[0]!) && reader.namesJob(literal)) continue;
-      const own = isTest || isGrammar || !SHORT_HOOK_RE.test(value);
-      const ageben = reading ? (reading.kind === "ageben" && own) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) || reader.usedBeside(literal, value) : rewritableClass(value, isTest, ctx, ctx.source) !== undefined;
+      const isOwn = isTest || isGrammar || !SHORT_HOOK_RE.test(value.trim());
+      const ageben = reading ? (reading.kind === "ageben" && isOwn) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) || reader.usedBeside(literal, value) : rewritableClass(text, isTest, ctx, ctx.source) !== undefined;
+      const kept: FormsRetieLine[] = [];
       if (ageben) {
-        const unspelled: FormsRetieLine[] = [];
-        place.value = respellWords(value, ctx, 0, place.local, unspelled);
-        listed(unspelled);
+        respelled = respellQuotedWords(text, ctx, moved, kept);
+        listed(kept);
       } else {
-        const kept: FormsRetieLine[] = [];
-        if (!reading || value.includes("«")) place.value = respellLoneWords(value, ctx, isTest ? 2 : 4, place.local, kept);
+        if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : 4, moved, kept);
         listed(kept);
         const probe: FormsRetieChange[] = [];
-        respellWords(place.value === value ? value : "", ctx, 0, probe);
+        respellWords(respelled === text ? text : "", ctx, 0, probe);
         // In a text no grammar reads whole, an English word is English.
-        const words = probe.filter((change) => !CODE_WORDS.has(change.from) && (reading || !ctx.english.has(change.from)));
-        if (words.length > 0 && REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(value)))) {
+        const words = own(probe).filter((change) => !CODE_WORDS.has(change.from) && (reading || !ctx.english.has(change.from)));
+        if (words.length > 0 && REWRITE_CLASSES.has(classifyAgebenSpan(fillSelf(text.trim())))) {
           lines.push({ level: "review", index: literal.index, text: value, detail: `literal not read as Ageben (English, or a word spelled like it); not respelled (${words.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
         }
       }
     }
+    place.value = respelled.slice(lead ? respelled.indexOf("0") + 1 : 0, tail ? respelled.lastIndexOf("0") : undefined);
+    place.local.push(...own(moved));
     if (isGrammar && GAP_RE.test(value)) place.value = respellGapEndings(place.value, ctx, place.local);
     if (field && MESSAGE_FIELDS.has(field.name)) {
       place.value = respellBareEndings(place.value, ctx, place.local);

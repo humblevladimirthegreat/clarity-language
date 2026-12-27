@@ -1,6 +1,6 @@
 /**
  * For the tests that `retie-docs -- --forms` leaves as they are, since they hold both spellings of a trade (those of
- * `src/forms/`, which it never reads, and any other that says `// retie: skip`): a test's text as the tree spells it. The
+ * `src/forms/` and the oracle's, which it never reads, and any other that says `// retie: skip`): a test's text as the tree spells it. The
  * tests are written in the spellings of `test-spelling.json`, each spelling set by job as the tree had it when that file
  * was written; `written` respells a text from those to the tree's, by the retie's own respeller, and gives it back as it
  * is while the two agree. So a trade committed to the tree changes no test and no line of the JSON file. A member that the

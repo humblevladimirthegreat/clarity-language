@@ -52,11 +52,11 @@ export function sourceLiterals(source: string, fileName = "source.ts"): SourceLi
       const body = source.slice(start, node.getEnd() - (ts.isTemplateTail(node) ? 1 : 2));
       if (body) out.push(body.includes("\\") ? { index: start, body, escaped: true } : { index: start, body });
     } else if (ts.isRegularExpressionLiteral(node)) {
-      // A pattern that quotes Ageben (`/`wonathumer` does not appear/`); flags after the last slash.
+      // A pattern that quotes Ageben (`/`wonathumer` does not appear/`, a hook alone in `/ el /`); flags after the last slash.
       const start = node.getStart(file) + 1;
       const text = source.slice(start - 1, node.getEnd());
       const body = text.slice(1, text.lastIndexOf("/"));
-      if (/[a-z]{3,}/.test(body)) out.push({ index: start, body, regex: true, ...(body.includes("\\") ? { escaped: true } : {}) });
+      if (/[a-z]{2,}/.test(body)) out.push({ index: start, body, regex: true, ...(body.includes("\\") ? { escaped: true } : {}) });
     }
     ts.forEachChild(node, visit);
   };
