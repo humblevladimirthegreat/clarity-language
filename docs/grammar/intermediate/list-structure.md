@@ -163,7 +163,7 @@ Only the item just before the join word takes a hook this way. A hook right afte
 >
 > "Ahelan's dog and cat walk."
 
-When an adjective comes right after the join word and `om` follows it, both are SHARED, so each belongs to every item:
+When an adjective without `-x`{data-form=form.pluralMark.plural} comes right after `zal` and `om` follows it, both are SHARED, so each belongs to every item:
 
 > `zodozel zogozel zal gamahum om blahelan vowurol.`
 >
