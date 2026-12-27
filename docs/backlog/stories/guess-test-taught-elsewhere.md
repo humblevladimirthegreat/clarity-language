@@ -43,12 +43,16 @@ Settles whether the guess test asks its readers about a proposed form whose word
    **Class:** blocking, Spending.
    **Recommendation (medium):** (a). A learner meets `yol.` knowing `yol`, so that is the guess worth measuring, and the shortlist loses its most useful forms without it. The part of its own keeps the other numbers comparable. Nothing is spent until you start a run, and the dry run shows the estimate first.
 
+   **User decision (2026-12-27):** (a). A learner meets `yol.` knowing `yol`, so that is the guess worth measuring, and the shortlist loses its most useful forms without it. The part of its own keeps the other numbers comparable. Nothing is spent until you start a run, and the dry run shows the estimate first.
+
 2. **Who marks a form as taught elsewhere.** This matters only under (a) and (b) of decision 1.
    - (a) The items file: `"taughtElsewhere": true`, with the section that teaches the word, written by whoever adds the item. A form the summaries hold with no such mark is still withheld.
    - (b) The test itself: any proposed form whose word the summaries hold counts as one. Nothing to write, and a form that the pages have come to teach since is asked about with its answer in the prompt.
 
    **Class:** autonomous, Code shape.
    **Recommendation (high):** (a). The mark is a person's word that the summaries hold another meaning, which the test cannot tell for itself, and a wrong guess there makes a paid answer worthless.
+
+   **User decision (2026-12-27):** (a). The mark is a person's word that the summaries hold another meaning, which the test cannot tell for itself, and a wrong guess there makes a paid answer worthless.
 
 ## The change
 
