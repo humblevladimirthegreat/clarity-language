@@ -308,8 +308,11 @@ function firstWorld(holds: Holds, size: number): boolean[] | undefined {
   return settle() ? world.facts.map((fact) => fact ?? false) : undefined;
 }
 
-/** The right answer to a question after a statement: whether it is true in all, none or some of the worlds where the statement is true. */
-export function rightAnswer(statement: Said, question: Said): RightAnswer {
+/**
+ * The right answer to a question after a statement: whether it is true in all, none or some of the worlds where the statement
+ * is true. What whoever asks takes to be so (`granted`) holds in them too, unless it holds in none of them.
+ */
+export function rightAnswer(statement: Said, question: Said & { granted?: Truth | undefined }): RightAnswer {
   const shows: RightAnswer["shows"] = {};
   /** One member more than the two name, so one is always unnamed: among the people the speaker, unless a sentence speaks of them. */
   const sizeOf = (sort: "person" | "act", more: number) => Math.max(SIZE[sort], ...[statement, question].flatMap(({ seats }) => membersIn(seats, sort)).map((at) => at + 1 + more));
@@ -319,7 +322,8 @@ export function rightAnswer(statement: Said, question: Said): RightAnswer {
   const acts = sizeOf("act", 1);
   for (const plain of PLAIN_TIMES) {
     const facts: Facts = { list: [], at: new Map(), people, acts };
-    const said = ground(statement.truth, statement.seats, { plain, way: 0 }, facts);
+    const alone = ground(statement.truth, statement.seats, { plain, way: 0 }, facts);
+    const said = question.granted ? allOf([alone, ground(question.granted, question.seats, { plain, way: 0 }, facts)]) : alone;
     const asked = ground(question.truth, question.seats, { plain, way: 0 }, facts);
     for (const [answer, holds] of [["true", allOf([said, asked])], ["false", allOf([said, not(asked)])]] as const) {
       if (shows[answer]) continue;
@@ -327,5 +331,6 @@ export function rightAnswer(statement: Said, question: Said): RightAnswer {
       if (world) shows[answer] = { plain, facts: facts.list.map((fact, at) => ({ fact, holds: world[at]! })) };
     }
   }
+  if (question.granted && !shows.true && !shows.false) return rightAnswer(statement, { truth: question.truth, seats: question.seats });
   return { verdict: shows.true ? (shows.false ? "unknown" : "yes") : shows.false ? "no" : "clash", shows };
 }

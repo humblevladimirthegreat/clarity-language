@@ -129,7 +129,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (ranged?.row === 88) body.push({ atom: "any(X)" });
   else body.push({ atom: `holds(${isa})`, premise: isa });
   for (const d of narrowed) body.push({ atom: `detail(X,${d})` });
-  for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
+  for (const m of leftOut(tr, reading, list, leftovers)) body.push({ atom: `X!=${m}` });
   const own = [...body];
   const other = second ? setLiterals(tr, reading, ctx, second) : [];
   body.push(...other);
@@ -219,9 +219,21 @@ function writeSet(tr: Translator, list: Term, kind: LexWord | undefined, set: Un
   if (list.bound && set?.row === 92) tr.wrote.add(list.bound);
 }
 
+/**
+ * Whoever a universal leaves out: its leftovers, those a later exception names, and, where there is one of either, each new
+ * noun of the question. Whoever asks about *a police officer* takes one to be there and says nothing of who it is, so after
+ * *everyone but Azozon walks* it may be Azozon.
+ */
+function leftOut(tr: Translator, reading: Reading, list: Term, leftovers: readonly string[]): string[] {
+  const named = [...leftovers, ...excepted(tr, reading.id, list)];
+  const asked = tr.options.asked === undefined ? undefined : tr.byId.get(tr.options.asked);
+  if (!named.length || !asked) return named;
+  return [...named, ...asked.frames.flatMap((f) => (f.key === "slot:newMember" && f.hosted ? [`nm(${JSON.stringify(asked.id)},${placeOf(asked.claim, f.hosted)})`] : []))];
+}
+
 /** The premises of a second set: its kind's `isa(Y, K)`, with no kind anyone (`any(Y)`), and its exceptions. */
 function setLiterals(tr: Translator, reading: Reading, ctx: Ctx, set: SetVariable): Literal[] {
-  const except = [...set.leftovers, ...excepted(tr, reading.id, set.list)].map((m) => ({ atom: `Y!=${m}` }));
+  const except = leftOut(tr, reading, set.list, set.leftovers).map((m) => ({ atom: `Y!=${m}` }));
   if (!set.kind) return [{ atom: "any(Y)" }, ...except];
   const isa = `isa(Y,${set.kind})`;
   const premise = ctx.wrap?.kind === "say" ? isa : tr.w(ctx, isa);

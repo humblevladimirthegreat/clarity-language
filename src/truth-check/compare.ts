@@ -24,7 +24,7 @@ export function casesOf(statement: FiledRule, questions: readonly FiledRule[]): 
       question,
       said: fillPattern(said, FIRST_SEATS),
       asked: fillPattern(question.rule.says, seats),
-      right: rightAnswer({ truth: statement.rule.truth, seats: FIRST_SEATS }, { truth: askedTruth(question.rule), seats }),
+      right: rightAnswer({ truth: statement.rule.truth, seats: FIRST_SEATS }, { truth: askedTruth(question.rule), seats, granted: question.rule.granted?.truth }),
       first: at === 0,
     })),
   );

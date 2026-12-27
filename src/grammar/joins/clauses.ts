@@ -26,7 +26,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{K:z} {P}.", truth: { any: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "In a statement, a noun you mention for the first time, such as *a cat*, says the claim holds of one such thing." } },
+        { says: "{K:z} {P}.", truth: { any: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "In a statement, a noun you mention for the first time, such as *a cat*, says the claim holds of one such thing." }, granted: { truth: { any: "X", of: "K", holds: { isA: "K", who: "X" } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "Whoever asks about *a cat* speaks of it as being there, so after *every cat sits* the answer to *does a cat sit?* is *yes*, and once the talk says that there is no cat, it's *no*." } } },
       ],
       status: "allowed",
       cite: [
@@ -101,7 +101,7 @@ export const grammar = {
             title: "*Everything*, *everything but X*: everyone, named or not",
             keys: "`joinSeries:everythingBut` with no `shared:kind`, step `universalRange`",
             anchors: "`joins.md#everything-ua`, `universals-domains.md#universals-domains-generics`, `rank-joins.md#invert-u-stacks`",
-            program: "`holds(T[X]) :- any(X), on(Id).`: `any` holds of whatever the log names or puts in a kind, of its speakers and *we*, of a question's named asker, and of `else`, which stands for whatever it does not name. Each leftover (`zazozon zual vezuvel.`, each a name or a literal) adds `X != x`; the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(all)]`, with leftovers `T[every(all, but(x, ..))]`. Only on a plain claim or a say word, its list in a `/z/`, `/d/` or `/b/` role; it stands beside a second set as row 8 does, whose any kind is `holds(isa(Y, L))`",
+            program: "`holds(T[X]) :- any(X), on(Id).`: `any` holds of whatever the log names or puts in a kind, of its speakers and *we*, of a question's named asker, and of `else`, which stands for whatever it does not name. Each leftover (`zazozon zual vezuvel.`, each a name or a literal) adds `X != x`, and beside one, on row 8 too, so does each new noun of the question, which may be the one left out; the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(all)]`, with leftovers `T[every(all, but(x, ..))]`. Only on a plain claim or a say word, its list in a `/z/`, `/d/` or `/b/` role; it stands beside a second set as row 8 does, whose any kind is `holds(isa(Y, L))`",
           },
         },
         {

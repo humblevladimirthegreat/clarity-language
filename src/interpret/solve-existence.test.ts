@@ -5,7 +5,7 @@ import { before, describe, it } from "node:test";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, type SolveOptions } from "./solve.js";
-import { follows } from "./solve-questions.js";
+import { couldBe, follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -35,6 +35,32 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
     for (const text of ["zual vowurol.", "zual godozel vowurol."]) {
       for (const question of [asked, "yel zodozelx gradol vuzuvem."]) assert.equal((await follows(said([text]), q(question), base)).verdict, "unknown", `${text} ${question}`);
     }
+  });
+
+  it("any other question takes its new noun to be there, unless the talk leaves none (universals-domains.md#universals-domains-generics)", async () => {
+    const police = "yel zebayol vowurol.";
+    const verdict = async (texts: string[], question = police) => (await follows(said(texts), q(question), base)).verdict;
+    for (const question of [police, "yel zebayolx gradol vowurol.", "yel zebayol zwal vowurol."]) {
+      assert.equal(await verdict(["zual vowurol."], question), "yes", question);
+      assert.equal(await verdict(["zual vowurol.", "zul gebayol vuzuvem."], question), "no", question);
+    }
+    assert.equal(await verdict(["zual gebayol vowurol."]), "yes");
+    assert.equal(await verdict(["zual gebayol vowurol.", "zul gebayol vuzuvem."]), "no");
+    // Everyone walks and no police officer does, so there is none.
+    assert.equal(await verdict(["zual vowurol.", "zul gebayol vowurol."]), "no");
+    const could = async (texts: string[]) => (await couldBe(said(texts), q(police), base)).verdict;
+    assert.deepEqual([await could(["zual vowurol."]), await could(["zual vowurol.", "zul gebayol vuzuvem."])], ["yes", "no"]);
+    // Talk that clashes about something else takes no *yes* away.
+    assert.equal(await verdict(["zual vowurol.", "zalazun vozuyel.", "zalazun vozuyel vul."]), "yes");
+  });
+
+  it("the one it takes to be there may be the one an exception leaves out", async () => {
+    const verdict = async (texts: string[], question: string) => (await follows(said(texts), q(question), base)).verdict;
+    for (const texts of [["zazozon zual vowurol."], ["zual vowurol.", "ul zazozon."], ["zual gebayol vowurol.", "ul zazozon."]]) assert.equal(await verdict(texts, "yel zebayol vowurol."), "unknown", texts.join(" "));
+    assert.equal(await verdict(["zalazun dazozon dual vayebel."], "yel zalazun debayol vayebel."), "unknown");
+    assert.equal(await verdict(["zazozon zual vowurol."], "yel zalazun vowurol."), "yes");
+    // The talk's own new noun is someone it has not named yet.
+    assert.equal(await verdict(["zebayol vuzuvem.", "zazozon zual vowurol."], "yel zebayol vowurol."), "yes");
   });
 
   it("with a number, how many there are is not how many do something (numbers.md#counts)", async () => {

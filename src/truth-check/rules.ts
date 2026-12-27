@@ -86,7 +86,7 @@ function namesIn(truth: Truth, bound: ReadonlySet<string> = new Set()): { gaps: 
 }
 
 /** What is wrong with a rule, its quote aside: a gap only one of its two sides has, a variable nothing binds, a pattern that does not parse, a truth that tells no two worlds apart. */
-export function ruleProblems({ says, truth, asks }: TruthRule, parses: (text: string) => string | undefined): string[] {
+export function ruleProblems({ says, truth, asks, granted }: TruthRule, parses: (text: string) => string | undefined): string[] {
   const named = bracesOf(says);
   const { gaps, loose } = namesIn(truth);
   const problems = [
@@ -102,9 +102,13 @@ export function ruleProblems({ says, truth, asks }: TruthRule, parses: (text: st
     const { verdict } = rightAnswer({ truth: { all: [] }, seats: FIRST_SEATS }, { truth: one, seats: FIRST_SEATS });
     return verdict === "unknown" ? [] : [`${name} holds in ${verdict === "yes" ? "every" : "no"} world`];
   };
-  if (!asks) return always(truth, "the truth");
-  const extra = [...namesIn(asks.truth).gaps].filter((name) => !named.includes(name)).map((name) => `what it asks names ${name}, a gap the pattern lacks`);
-  return extra.length ? extra : [...(isAsked(says) ? [] : ["no question is asked of this pattern, so `asks` says nothing"]), ...always(truth, "the truth"), ...always(asks.truth, "what it asks")];
+  const ofQuestion = [
+    { field: "asks", what: "what it asks", part: asks },
+    { field: "granted", what: "what it takes for granted", part: granted },
+  ].flatMap(({ field, what, part }) => (part ? [{ field, what, truth: part.truth }] : []));
+  const extra = ofQuestion.flatMap(({ what, truth: one }) => [...namesIn(one).gaps].filter((name) => !named.includes(name)).map((name) => `${what} names ${name}, a gap the pattern lacks`));
+  if (extra.length) return extra;
+  return [...(isAsked(says) ? [] : ofQuestion.map(({ field }) => `no question is asked of this pattern, so \`${field}\` says nothing`)), ...always(truth, "the truth"), ...ofQuestion.flatMap(({ what, truth: one }) => always(one, what))];
 }
 
 /** The seats a question's gaps may take beside a statement's: each way to pick different members, members the statement leaves unnamed taken in order, since any two of those are alike. */

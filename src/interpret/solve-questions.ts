@@ -449,7 +449,7 @@ function claimHits(model: Model, p: Ready, asked: TermSource, asWrap: Wrap | und
   const askedSite = p.translation.site(asked.reading);
   // F4a (predication.md#existence): *is there a K?* is not answered by what is held of its own witness, whom *everyone walks*
   // takes in too: a K someone else brought in answers it.
-  const witness = `nm(${JSON.stringify(p.qid)},`;
+  const witness = ownNoun(p);
   // A term no statement wrote (a universal's, of a member the question names) stands for the question's own claim: with a
   // part of it dropped (docs/meta/solver.md#dropped-parts), the term holding says less than the question asks.
   const lacks = p.translation.left.some((l) => l.reading === p.qid && l.reason === "dropped");
@@ -786,6 +786,16 @@ async function ruledOut(p: Ready, free: boolean): Promise<Grounds | { why: strin
   return undefined;
 }
 
+/** How the program's term for a new noun of the question starts. */
+const ownNoun = (p: Ready): string => `nm(${JSON.stringify(p.qid)},`;
+
+/**
+ * Whether a held goal is held, in some part of it, only of the thing the question itself brings in: after *everyone walks*,
+ * the police officer of *does a police officer walk?*, whom whoever asks takes to be there. Where the talk leaves no such
+ * thing, that is no *yes* (universals-domains.md#universals-domains-generics).
+ */
+const ofOwnNoun = (h: GoalHits, p: Ready): boolean => h.parts.some((part) => part.yes.length > 0 && !part.by.length && part.yes.every((atom) => atom.includes(ownNoun(p))));
+
 type Grounds = { model: Model; start: readonly string[] };
 
 /** The answer, with the readings behind each of its grounds: conclusions of a model, walked back by {@link explain}. */
@@ -864,14 +874,16 @@ export async function follows(log: Pick<Log, "readings">, question: Reading | Cl
   if (!run.ok) return refused(run.why, p.translation.left);
   const model = new Model(run.atoms);
   const h = hits(model, p);
-  if (h.held && h.no.length) return answer("both", h, p, { model, start: [...h.yes, ...h.no] });
+  const own = ofOwnNoun(h, p);
+  if (h.held && h.no.length && !own) return answer("both", h, p, { model, start: [...h.yes, ...h.no] });
   if (h.no.length) return answer("no", h, p, { model, start: h.no });
   // A goal every clash-free world holds clashes with none of them; where every world clashes, it may hold and clash.
   const free = program !== p.program;
   if (h.held && free) return answer("yes", h, p, { model, start: h.yes });
   const out = await ruledOut(p, free);
   if (out && "why" in out) return refused(out.why, p.translation.left);
-  if (h.held) return out ? answer("both", h, p, { model, start: h.yes }, out) : answer("yes", h, p, { model, start: h.yes });
+  if (h.held && !out) return answer("yes", h, p, { model, start: h.yes });
+  if (h.held && out && !own) return answer("both", h, p, { model, start: h.yes }, out);
   if (out) return answer("no", NONE, p, out);
   const both = await bothRuledOut(p, free);
   if (both && "why" in both) return refused(both.why, p.translation.left);
@@ -907,17 +919,20 @@ export async function couldBe(log: Pick<Log, "readings">, question: Reading | Cl
   const b = hits(some, p, true);
   const together = b.held && (await oneWorldHolds(program, some, b.parts));
   if (typeof together === "object") return refused(together.why, p.translation.left);
+  const free = program !== p.program;
   // In some world: only what is in every world is *no*, so a brave denial alone does not settle it.
-  if (together) return answer("yes", b, p, { model: some, start: b.yes });
+  const yes = together ? answer("yes", b, p, { model: some, start: b.yes }) : undefined;
+  // What is held of the question's own noun alone waits on whether the talk leaves such a thing.
+  if (yes && (free || !ofOwnNoun(b, p))) return yes;
   const cautious = await consequences(program, "cautious");
   if (!cautious.ok) return refused(cautious.why, p.translation.left);
   const every = new Model(cautious.atoms);
   const c = hits(every, p);
   if (c.no.length) return answer("no", c, p, { model: every, start: c.no });
-  const out = await ruledOut(p, program !== p.program);
+  const out = await ruledOut(p, free);
   if (out && "why" in out) return refused(out.why, p.translation.left);
   if (out) return answer("no", NONE, p, out);
-  return { verdict: "unknown", because: [], switches: [], left: p.translation.left };
+  return yes ?? { verdict: "unknown", because: [], switches: [], left: p.translation.left };
 }
 
 /**
