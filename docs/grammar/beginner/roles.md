@@ -137,7 +137,7 @@ With `u`{data-form=form.vowelSeries.close}, the word never claims a practice, so
 
 To remember which vowel is which, think of `u`{data-form=form.vowelSeries.close} as a speck of time and of `o`{data-form=form.vowelSeries.back} as a life the person inhabits. `u`{data-form=form.vowelSeries.close} is the vowel that [means none](phonology.md#opposite-vowels) wherever the four vowels carry four meanings, so it doesn't claim a practice.
 
-A role compound always has one of these vowels, at the front, right after `w`{data-form=form.wordMark.roleMarker}. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
+A role compound always has a reach vowel at the front, right after `w`{data-form=form.wordMark.roleMarker}. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
 
 | Ageben | Reach | English | Cue |
 |--------|-------|---------|-----|

@@ -372,7 +372,19 @@ export const grammar = {
     ],
   },
   claims: [
+    { cite: { anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." }, works: "… gohem blugalal.", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." }, refused: "… thohem blugalal.", by: "shortReplyNoSentence", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." }, given: "zerulal … blugalal. zugalal vuzuvem.", follows: "zerulal vuzuvem.", fill: [{ set: "overlay.clauseHinge", root: "if", roles: ["adjective"], notGl: true, plural: false }] },
     { cite: { anchor: "causation.md#if", quote: "With `thohem blarl`, the same words set a condition on the seeing:" }, given: "zalazun vayebel … blarl zazozon vowurol. zazozon vowurol.", follows: "zalazun vayebel.", fill: [{ set: "overlay.clauseHinge", root: "if", roles: ["stance"], plural: false }] },
+    { cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, worksIn: "zazozon … thohem blerulal.", soWorksIn: "zazozon … thebem blerulal.", fill: [{ group: "verb" }] },
+    { cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, worksIn: "zazozon … thohem blarl zalazun vezuvel.", soWorksIn: "zazozon … thebem blarl zalazun vezuvel.", fill: [{ group: "verb" }] },
+    { cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, worksIn: "… gohem blugalal.", soWorksIn: "… gebem blugalal.", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, refused: "… thebem blugalal.", by: "shortReplyNoSentence", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, given: "zazozon vowurol … blarl zalazun vezuvel. zazozon vowurol.", follows: "zalazun vezuvel.", fill: [{ set: "overlay.clauseHinge", root: "onlyIf", roles: ["stance"], plural: false }] },
+    { cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, given: "zerulal … blugalal. zerulal vuzuvem.", follows: "zugalal vuzuvem.", fill: [{ set: "overlay.clauseHinge", root: "onlyIf", roles: ["adjective"], notGl: true, plural: false }] },
+    { cite: { anchor: "causation.md#only-if", quote: "After a noun with no verb, the hinge is `gebem`:" }, works: "… gebem blugalal.", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "causation.md#only-if", quote: "After a noun with no verb, the hinge is `gebem`:" }, refused: "… thebem blugalal.", by: "shortReplyNoSentence", fill: [{ group: "noun", as: "subject" }] },
+    { cite: { anchor: "causation.md#only-if", quote: "After a noun with no verb, the hinge is `gebem`:" }, given: "zerulal … blugalal. zerulal vuzuvem.", follows: "zugalal vuzuvem.", fill: [{ set: "overlay.clauseHinge", root: "onlyIf", roles: ["adjective"], notGl: true, plural: false }] },
   ],
   summaries: {
     texts: [
