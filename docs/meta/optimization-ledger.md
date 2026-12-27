@@ -22148,3 +22148,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /verify -- --last[^\n]*grep -v/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-282 List the sentences with no claim without trying any
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `36206d882`, `tips-from_claims-intermediate-rest.md` #5
+- **Cause:** finding the sentences with no claim meant `grammar-rows -- --claims`, which tries every claim of the site; in `claims-intermediate-rest` it passed its 120 s timeout (first launch, call 12), three calls waited for it and stopped it, and the owner wrote a script that tries nothing, which nine leaves then ran, about 80k weighted tokens where about 25k would do (medium confidence)
+- **Change:** `scripts/grammar-rows.ts` (`--claims [PAGE|BAND…] --unclaimed` lists only the rule sentences with neither a claim nor a `noise` verdict and tries no claim: about 2 s for the site), `scripts/lib/grammar-rows-claims.ts`, `scripts/grammar-rows.test.ts`, `scripts/lib/grammar-rows-claims.test.ts`
+- **Expected:** about 55k weighted tokens per run that writes claims
+- **Watch:** owners and leaves that look for sentences with no claim: whether they run `grammar-rows -- --claims … --unclaimed` or the whole list or a script of their own
+- **Harm:** a writer who takes the short list for all there is and misses a likeness sentence with no claim, which only the count names
+- **Probe:** `phase-owner: bash /grammar-rows -- --claims/`
+- **Status:** trial
+- **Runs:**
