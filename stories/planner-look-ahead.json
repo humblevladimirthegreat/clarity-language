@@ -13,22 +13,31 @@
         "phase": "2",
         "units": 0,
         "usd": 5.92
+      },
+      {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 8.27
       }
     ],
     "finished": [
       "1",
-      "2"
+      "2",
+      "3"
     ],
-    "phase": "3",
+    "phase": "4",
     "phases": [
       "1",
       "2",
-      "3"
+      "3",
+      "4"
     ],
     "rest": false,
     "sessions": [
       "43d0423e-25b4-458b-85f9-3af98809a7ec",
-      "8eac787f-332d-48b0-ba4b-f254a6f7ff47"
+      "8eac787f-332d-48b0-ba4b-f254a6f7ff47",
+      "2068e0d0-b81a-4827-a41a-e3f19d389bec"
     ],
     "spent": [
       {
@@ -93,6 +102,38 @@
         "id": "runner-4",
         "shared": true,
         "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 8.27
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 8.27
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "id": "runner-6",
+        "shared": true,
+        "step": "rebase before phase 4",
         "usd": 0
       }
     ],
