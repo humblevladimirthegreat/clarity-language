@@ -20,6 +20,7 @@ before(warmSolver);
 
 const tables = loadDefaultTables();
 const core = readPack("core", tables);
+const wizard = readPack("wizard", tables);
 
 describe("the core pack", () => {
   it("holds rules only, each one the solver has a row for", () => {
@@ -27,32 +28,33 @@ describe("the core pack", () => {
     assert.deepEqual(translate(core.log, { lexicon: tables }).left, []);
   });
 
-  /** The answer of the core pack beside an episode of the given facts, asked in morph gloss. */
-  const answering = (facts: string[]): ((gloss: string) => Promise<string>) => {
-    const episode = loadPack({ "pack.json": JSON.stringify({ name: "episode", layer: "domain", roots: [], closed: false }), "seen.gloss": facts.map((gloss, i) => `@ seen.${i}\n${gloss}\n`).join("\n") }, tables);
+  describe("beside an episode of who gives, carries and finds what", () => {
+    // Whoever a question names is in one fact that answers it, so no other rule can answer in its place.
+    const FACTS = [
+      ...["lion", "bear", "hibiscus", "dog"].map((who) => `z-{${who}} | g-animal`),
+      "z-{kite} | g-book",
+      "z-{hibiscus} | d-{kite} | b-{bear} | v-give",
+      "z-{lion} | d-{kite} | v-carry",
+      "z-{dog} | d-{kite} | v-find",
+      "z-{dog} | d-{hibiscus} | v-carry",
+    ];
+    const episode = loadPack({ "pack.json": JSON.stringify({ name: "episode", layer: "domain", roots: [], closed: false }), "seen.gloss": FACTS.map((gloss, i) => `@ seen.${i}\n${gloss}\n`).join("\n") }, tables);
     const { log } = joinPacks([core, episode], tables);
-    return async (gloss) => {
-      const spelled = spellGloss(gloss, tables);
-      assert.ok("text" in spelled, gloss);
-      return (await follows(log, readText(spelled.text, tables)[0]!, { lexicon: tables })).verdict;
-    };
-  };
-  const KINDS = ["z-{lion} | g-animal", "z-{bear} | g-animal", "z-{hibiscus} | g-animal", "z-{kite} | g-book"];
-
-  it("says that whoever is given a thing holds that thing", async () => {
-    const answer = answering([...KINDS, "z-{lion} | d-{kite} | b-{bear} | v-give"]);
-    assert.equal(await answer("z-{bear} | d-{kite} | v-hold"), "yes");
-    assert.equal(await answer("z-{hibiscus} | d-{kite} | v-hold"), "unknown");
-  });
-
-  it("says that whoever carries a thing holds that thing, and whoever finds one knows that one", async () => {
-    const answer = answering([...KINDS, "z-{lion} | d-{kite} | v-carry", "z-{bear} | d-{kite} | v-find"]);
-    assert.equal(await answer("z-{lion} | d-{kite} | v-hold"), "yes");
-    assert.equal(await answer("z-{bear} | d-{kite} | v-knowledge"), "yes");
-    assert.equal(await answer("z-{hibiscus} | d-{kite} | v-hold"), "unknown");
-    assert.equal(await answer("z-{hibiscus} | d-{kite} | v-knowledge"), "unknown");
-    // Whatever the thing is, one that is in no kind too, its carrier holds something.
-    assert.equal(await answering([...KINDS, "z-{lion} | d-{hibiscus} | v-carry"])("z-{lion} | v-hold"), "yes");
+    const ASKED = [
+      ["whoever is given a thing holds that thing", "z-{bear} | d-{kite} | v-hold", "yes"],
+      ["whoever carries a thing holds that thing", "z-{lion} | d-{kite} | v-hold", "yes"],
+      ["whoever carries a thing holds something", "z-{dog} | v-hold", "yes"],
+      ["whoever finds a thing knows that thing", "z-{dog} | d-{kite} | v-knowledge", "yes"],
+      ["nobody else is said to hold it", "z-{hibiscus} | d-{kite} | v-hold", "unknown"],
+      ["nobody else is said to know it", "z-{hibiscus} | d-{kite} | v-knowledge", "unknown"],
+    ] as const;
+    for (const [says, gloss, verdict] of ASKED) {
+      it(says, async () => {
+        const spelled = spellGloss(gloss, tables);
+        assert.ok("text" in spelled, gloss);
+        assert.equal((await follows(log, readText(spelled.text, tables)[0]!, { lexicon: tables })).verdict, verdict);
+      });
+    }
   });
 
   it("has a rule for each root it declares", () => {
@@ -64,7 +66,7 @@ describe("the core pack", () => {
 describe("the wizard pack's roots against the core's", () => {
   // Before you add a sense to `own`, check that the core has no other root for the same idea.
   it("are the core's own, lead to one by a bridging rule, or name an idea the core has no root for", () => {
-    const review = reviewRoots(readPack("wizard", tables), core, tables);
+    const review = reviewRoots(wizard, core, tables);
     const as = (what: string): string[] => review.filter((r) => r.as === what).map((r) => r.sense);
     assert.deepEqual(as("core"), ["door", "eye", "footprints", "hold", "luggage", "magnify", "money", "present", "sleep", "speech"]);
     assert.deepEqual(review.flatMap((r) => (r.as === "bridge" ? [[r.sense, ...r.by]] : [])), [

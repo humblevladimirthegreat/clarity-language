@@ -13,7 +13,8 @@ import { truthRules } from "./rules.js";
 before(warmSolver);
 
 const rules = truthRules(GRAMMAR_SOURCES);
-const ask = askSolver(loadDefaultTables());
+// `compare` reads the verdict alone, which says a clash too.
+const ask = askSolver(loadDefaultTables(), { clash: false });
 const plain = rules.find(({ rule }) => rule.says === "{A} {P}.")!;
 
 /** A case with the solver's reply, when that reply is wrong. */

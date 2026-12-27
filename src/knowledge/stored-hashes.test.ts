@@ -12,7 +12,7 @@ import { packFolder, readPack } from "./read-pack.js";
 import { currentHash, rehash, storedHashesText, type HashedPack, type StoredHashes } from "./stored-hashes.js";
 
 const tables = loadDefaultTables();
-const pack = (gloss: string, of = tables): HashedPack => ({ name: "p", entries: loadPack({ "pack.json": '{"name":"p","layer":"domain","roots":[],"closed":false}', "e.gloss": gloss }, of).entries });
+const pack = (gloss: string): HashedPack => ({ name: "p", entries: loadPack({ "pack.json": '{"name":"p","layer":"domain","roots":[],"closed":false}', "e.gloss": gloss }, tables).entries });
 const none: StoredHashes = { version: 1, senses: [], samples: {}, packs: {}, tools: {}, moved: {} };
 const DOG = "@ dog\nz-dog | g-animal\n";
 const [hex, other] = ["a".repeat(64), "b".repeat(64)];
@@ -55,7 +55,9 @@ describe("rehashing", () => {
     const { next: before } = await rehash(none, [pack(DOG)], tables, { version: 1 });
     const row = [...tables.published].find(([, r]) => r.concrete === "dog")!;
     const later = { ...tables, published: new Map(tables.published).set(row[0], { ...row[1], concrete: "hound" }) };
-    const packs = [pack("@ dog\nz-hound | g-animal\n", later)];
+    // The word is as it was, so it reads as it did: only its gloss has the new name. The copied list has no hash kept for it.
+    const [dog] = pack(DOG).entries;
+    const packs = [{ name: "p", entries: [{ ...dog!, gloss: "z-hound | g-animal", readings: [...dog!.readings] }] }];
     assert.match((await rehash(before, packs, later, { version: 2 })).problems.join(), /--renamed dog=NEW/);
     const { next, edited, problems } = await rehash(before, packs, later, { version: 2, renamed: new Map([["dog", "hound"]]) });
     assert.deepEqual([edited, problems], [[], []]);
