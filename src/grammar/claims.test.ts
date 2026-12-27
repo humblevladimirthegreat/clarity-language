@@ -168,6 +168,7 @@ test("the phrases of a sentence that speak of a group are read with their groups
   assert.deepEqual(groups("Like any [noun](/clause), it takes all the other nouns, and every `/ɡ/` one."), ["noun", "noun", "? every `/g/` one."]);
   assert.deepEqual(groups("It no longer goes there at *any time*."), []);
   assert.deepEqual(groups("Any nouns-only list."), ["? Any nouns-only list."]);
+  assert.deepEqual(groups("It goes on a yes/no question, which leaves a yes-or-no open."), []);
 });
 
 test("a limit is in the sentence, and leaves a word out", () => {
@@ -198,6 +199,9 @@ test("the words tried are those the sentence speaks of", () => {
   // A root the slot names is tried, whether or not it is one of the dictionary's first.
   const named: TriedClaim = { cite: cite("A."), works: "zazozon ….", fill: [{ roles: ["adjective"], roots: ["evemu", "ehamu"], endings: ["concrete"], plural: false, notGl: true }] };
   assert.equal(run(named).tried, 2);
+  // A role pointer stands for someone an earlier sentence names, so only a slot that names its vowel picks one.
+  assert.ok(texts({ roles: ["subject"], family: ["x"], pointerVowel: ["front"] }).has("zwuzer"));
+  assert.ok(![...texts({ roles: ["subject"], family: ["x"], reading: ["ordinary"] })].some((text) => /^zwu[zdb][aeou][rlm]x?$/.test(text)));
   // A word with no role letter, by an empty list of roles.
   const citations = texts({ roles: [], family: ["content"] });
   assert.ok(citations.has("ageben") && ![...citations].some((text) => text.startsWith("z")));

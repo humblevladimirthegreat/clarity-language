@@ -71,8 +71,8 @@ function unheldForms(tried: readonly TriedClaim[], options: PoolOptions): string
   return missing;
 }
 
-/** The words that say a sentence speaks of a whole group. */
-const SAYS_GROUP = /\b(?:any|every|all|each|no|other)\b/gi;
+/** The words that say a sentence speaks of a whole group; the *no* of *yes/no* and *yes-or-no* is a word it mentions. */
+const SAYS_GROUP = /(?<![/-])\b(?:any|every|all|each|no|other)\b/gi;
 /** What may stand between one of {@link SAYS_GROUP} and the name of the group: another of them, a count, or *of the*. */
 const BETWEEN = /^(?:\s+(?:any|every|all|each|no|other|one|single|two|three|four|five|six|seven|eight|nine|ten|such|of|the|these|those))*\s+/i;
 

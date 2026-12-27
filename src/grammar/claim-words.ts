@@ -161,7 +161,13 @@ function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonl
   const tails = pairs(plain, vowels);
   yield* pairs(pairs(fronts, pairs(pairs(sakes, [open, close]), tails)), [abstract]);
   yield* pairs(pairs(fronts, pairs(pairs(sakes.slice(0, 1), [open, close, back]), tails)), plain);
+  // A role pointer: the part it points at, which of those who had it, and its ending (pronouns.md#role-pointers).
+  const which = SINGLE_VOWELS.map((job) => form("form.vowelSeries", job));
+  yield* pairs(pairs(fronts, pairs([`w${close}`], Object.values(ROLE).map(letter))), pairs(which, endings));
 }
+
+/** The jobs of the four single vowels. */
+const SINGLE_VOWELS = ["open", "front", "back", "close"] as const;
 
 /** The root of the cast's first name (grammar-docs.md#house-cast), which a compound of names is made with. */
 const NAME_ROOT = "azozo";
@@ -314,8 +320,14 @@ function ownWords(slot: WordSlot, { tables }: PoolOptions): PoolWord[] {
   return [...texts].flatMap((text) => readWord(text, tables) ?? []).map((word) => ({ text: word.raw, word }));
 }
 
-/** Whether a hooked join (`zaxar`) is one a slot speaks of: it stands for a place an earlier phrase names, so only a slot that names its seam or its hook's vowels picks it out. */
-const hookedJoinAsked = (slot: WordSlot, word: LexWord): boolean => !(word.family.kind === "joinMarker" && word.family.hook) || slot.seam !== undefined || slot.vowels !== undefined;
+/**
+ * Whether a slot speaks of a word that stands for what an earlier phrase names, and so is tried only where it is named: a
+ * hooked join (`zaxar`) by its seam or its hook's vowels, a role pointer (`zwuzer`) by its pointer vowel.
+ */
+const pointerAsked = (slot: WordSlot, { family }: LexWord): boolean => {
+  if (family.kind === "joinMarker" && family.hook) return slot.seam !== undefined || slot.vowels !== undefined;
+  return !(family.kind === "x" && family.xFamily === "pointer") || slot.pointerVowel !== undefined;
+};
 
 /** Whether a word matches a slot of a claim. */
 export const matchesSlot = (slot: WordSlot, word: LexWord, tables: ClassifyTables): boolean => slotMatches(slot as Slot, word, undefined, undefined, tables);
@@ -334,7 +346,7 @@ export function wordsFor(pick: WordPick, options: KindOptions): PoolWord[] {
   const matches = (slot: WordSlot, word: LexWord): boolean => matchesSlot(slot, word, options.tables);
   const words = new Map([...all.flatMap((slot) => ownWords(slot, options)), ...wordPool(options, rolesOf(all[0]!))].map((entry) => [entry.text, entry]));
   const out = [...words.values()].filter(
-    ({ word }) => all.every((slot) => matches(slot, word)) && !none.some((slot) => matches(slot, word)) && all.some((slot) => hookedJoinAsked(slot, word)) && !(options.beforeX && word.plural),
+    ({ word }) => all.every((slot) => matches(slot, word)) && !none.some((slot) => matches(slot, word)) && all.some((slot) => pointerAsked(slot, word)) && !(options.beforeX && word.plural),
   );
   byPick.set(key, out);
   return out;
