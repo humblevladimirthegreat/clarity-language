@@ -21710,3 +21710,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/closed-roots.ts` or `phase-owner: bash /src\/closed-roots\.ts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-278 Try several planner goals at once, each with a time limit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `c1eff898f`, `tips-from_planner-standing.md` #3
+- **Cause:** in `planner-standing` P3 (calls 46 and 56) and P4 (calls 19 and 44) planner trials ran several cases one after another, most with no limit for each, so one slow case took the whole call to its timeout and hid the rest, about 15 critical-path minutes; the owners wrote three scripts with the same setup, since `plan -- make` takes one goal and has no time limit (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/plan.ts` (`make --cases FILE`, with `--seconds N`, 30 by default: each line `GOAL :: RULE :: RULE` runs in a process of its own, three at once, and prints its time, states and answer, or that it was cut), `scripts/lib/plan-cases.ts`, `scripts/lib/plan-cases.test.ts`, `docs/meta/plan-planner.md`
+- **Expected:** about 15 critical-path minutes per run that times or tries planner goals
+- **Watch:** phase owners that try or time several planner goals: whether they use `plan -- make --cases` or write a script of their own, and whether a case that hangs still hides the others
+- **Harm:** a case cut or timed slow only because others ran beside it, which the owner took for a slow search
+- **Probe:** `phase-owner: bash /tmp\/scratch\/[\s\S]*makePlan\(/` or `phase-owner: bash /plan -- make[^;&|]*--cases/`
+- **Status:** trial
+- **Runs:**
