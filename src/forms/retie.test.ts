@@ -195,7 +195,7 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     // A tool's word is nothing to read; any other word that would move is listed.
     assert.deepEqual(result.lines.map((line) => [line.level, line.text]), [["review", english]]);
     const source = `const usage = ${JSON.stringify("Next: `npm run forms -- --map REV`, then `npm run build`.")};\n`;
-    assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [], messages: [] });
+    assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [], messages: [], witnesses: new Map() });
   });
 
   it("lists an Ageben word a command holds, and leaves it", () => {

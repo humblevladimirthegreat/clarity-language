@@ -8,7 +8,7 @@ import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
 import { FORMS_REGENERATE, headingIdMoves, pageQuotes, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
 
 describe("retie-forms", () => {
-  it("runs the set files, the job tables and the word parser first, and the row blocks that may stop on a stamp after everything else", () => {
+  it("runs the set files, the job tables and the word parser first, and the row blocks and the row check that may stop on a stamp after everything else", () => {
     assert.deepEqual(FORMS_REGENERATE.map(stepCommand), [
       "npm run grammar-sets -- --write",
       "npm run inventory-jobs -- --write",
@@ -20,7 +20,9 @@ describe("retie-forms", () => {
       "UPDATE_GOLDEN=1 npm test -- --test-name-pattern solve- src/interpret/translate.test.ts",
       "UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts",
       "npm run grammar-rows -- --render --write",
+      "npm run grammar-rows -- --check",
     ]);
+    assert.match(FORMS_REGENERATE.at(-1)!.first!, /`npm run grammar-rows -- --confirm-claims /);
   });
 
   it("goes on past a step that fails, stops at one the rest need, and names each command left as the last lines", () => {

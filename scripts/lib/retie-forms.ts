@@ -19,7 +19,8 @@ import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
 import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
-import { respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
+import { isTestFile, respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
+import { WitnessRecord } from "../../src/forms/witness.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
 import { FORMS_RETIE_SKIP_RE } from "../../src/retie/source.js";
@@ -53,9 +54,10 @@ const golden = (...args: string[]): FormsStep => ({ args: ["test", "--", ...args
  * What `--write` runs after the respelled files are written, in order: the set files and the job tables generated from
  * the inventories and the word parser compiled from the grammar they fill, which everything after them loads; the lists and blocks read
  * from the rows, the data and the pages' heading ids; the goldens of the solver fixtures (the tests named by a
- * `solve-*.txt`, not the file's others, which may hold an old spelling of their own) and of the expanded rows; and
- * last the row blocks, which stop on a section whose stamp the respelled witnesses no longer match, until someone reads
- * it. Nothing before them waits for a stamp.
+ * `solve-*.txt`, not the file's others, which may hold an old spelling of their own) and of the expanded rows; then
+ * the row blocks, which stop on a section whose stamp the respelled witnesses no longer match, until someone reads it;
+ * and last the row check, which writes nothing and stops on each claim stamp that a respelled sentence or word group no
+ * longer matches. Nothing before these two waits for a stamp.
  */
 export const FORMS_REGENERATE: readonly FormsStep[] = [
   { args: ["run", "grammar-sets", "--", "--write"], needed: true },
@@ -68,6 +70,7 @@ export const FORMS_REGENERATE: readonly FormsStep[] = [
   golden("--test-name-pattern", "solve-", "src/interpret/translate.test.ts"),
   golden("src/grammar/expand-rows.test.ts"),
   { args: ["run", "grammar-rows", "--", "--render", "--write"], first: "read each section whose stamp it names, then run its `npm run grammar-rows -- --confirm …`" },
+  { args: ["run", "grammar-rows", "--", "--check"], first: "have a reader that did not write the claims compare each claimed sentence and word group it names, then run `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`" },
 ];
 
 /** What someone runs once every step has. */
@@ -257,18 +260,20 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   }
 
   // Source literals: row witnesses under src/grammar/, sample fillers, tests, JSON. The rows come first, since a test may
-  // quote a row's message, and a row's quote moves with the page.
+  // quote a row's message or repeat a wrong form its witness shows, and a row's quote moves with the page.
   const page = pageQuotes(respelledPages, idMoves);
   const messages: { before: string; after: string }[] = [];
-  const isRow = (file: string): boolean => rel(file).startsWith("src/grammar/");
+  const witnesses = new WitnessRecord();
+  const isRow = (file: string): boolean => rel(file).startsWith("src/grammar/") && !isTestFile(file);
   for (const rows of [true, false]) {
     const message = quotesOf(messages);
     for (const file of inputs.sourceFiles) {
       if (isRow(file) !== rows || GENERATED_RE.test(file) || FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
       const original = readFileSync(file, "utf8");
       if (FORMS_RETIE_SKIP_RE.test(original)) continue;
-      const result = respellSourceForms(original, file, ctx, names, { page, message });
+      const result = respellSourceForms(original, file, ctx, names, { page, message, witnesses: witnesses.moves });
       messages.push(...result.messages);
+      if (rows) witnesses.addAll(result.witnesses);
       report(file, original, result);
       if (result.text !== original) written.push({ file, text: result.text });
     }

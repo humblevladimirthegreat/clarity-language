@@ -56,7 +56,12 @@ export type FormsRetieContext = {
   movedBySpelling: ReadonlyMap<string, MemberRef[]>;
   /** Common English words: a source literal holding one is not Ageben. */
   english: ReadonlySet<string>;
+  /** In a test's text, the wrong forms that a row's reject witnesses show, as those moved (witness.ts). */
+  witnesses?: WitnessMoves;
 };
+
+/** Each wrong form that a reject witness shows, to its new spelling, or to undefined for one left as written: its respelling would no longer show the fault, or two rows move it apart. */
+export type WitnessMoves = ReadonlyMap<string, string | undefined>;
 
 export const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);
 
@@ -111,9 +116,9 @@ function unreadLine(word: string, ctx: FormsRetieContext): string | undefined {
   return `no word before the move or after it, and it holds a moved spelling (${shown}); left as written`;
 }
 
-/** Whether the old grammar reads `word`, or it is a dictionary compound's bare stem that the map moves (`erulalogoba`), which is no word alone. */
+/** Whether the old grammar reads `word`, or it is a wrong form that a row's witness shows, or a dictionary compound's bare stem that the map moves (`erulalogoba`), which is no word alone. */
 export function readsBefore(word: string, ctx: FormsRetieContext): boolean {
-  return ctx.inventory.stems?.has(word) === true || tryParseWord(word, ctx.source) !== undefined;
+  return ctx.witnesses?.has(word) === true || ctx.inventory.stems?.has(word) === true || tryParseWord(word, ctx.source) !== undefined;
 }
 
 /** A word that the grammar reads only without the marks a text writes against it (`"zazozon`, `[dabedal]`, `hanurul:`): that word, where it starts; any other word as it is. An English word in such marks is English (`then:`). */
@@ -128,8 +133,9 @@ function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext
  * holder compound and a lateral with the word they are built on). A word that parses as no word is kept as written, and
  * so is one whose parts cannot be placed; each gets a review line when `lines` is given, the first only when it holds a
  * moved spelling and the tree does not read it either ({@link unreadLine}). An elided word (`…thal`) is respelled as the
- * words it ends (`respellTail`), and a capital a word starts with (`Zazozon`) is kept. `own` spells a word by a rule of
- * the caller's instead, or gives undefined for one these rules spell.
+ * words it ends (`respellTail`), and a capital a word starts with (`Zazozon`) is kept. A wrong form of the context's
+ * `witnesses` is spelled as the witness is, and listed when that one was left. `own` spells a word by a rule of the
+ * caller's instead, or gives undefined for one these rules spell.
  */
 export function respellWords(text: string, ctx: FormsRetieContext, at = 0, changes: FormsRetieChange[] = [], lines?: FormsRetieLine[], own?: (word: string, index: number) => string | undefined): string {
   let out = "";
@@ -147,6 +153,12 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
     const given = own?.(word, at + start);
     if (given !== undefined) {
       put(start, slot, given);
+      continue;
+    }
+    if (ctx.witnesses?.has(word)) {
+      const moved = ctx.witnesses.get(word);
+      if (moved !== undefined) put(start, slot, moved);
+      else lines?.push({ level: "review", index: at + start, text: word, detail: "it repeats a row's reject witness that was left as written, or that two rows respell apart; left as written, respell it by hand" });
       continue;
     }
     const filled = hasSelfSlot(slot) ? fillSelf(slot) : undefined;
@@ -339,6 +351,7 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
     if (marker === "fragment") return asAgeben(text, index);
     if (meta.kind === "html") return htmlCode(text, index);
     if (meta.kind === "inline") {
+      if (ctx.witnesses?.has(text.trim())) return asAgeben(text, index);
       const letters = fragmentLetters(text, ctx.source);
       if (letters !== undefined) return respellFragment(input, text, letters, index, ctx, changes, lines);
       const out = line(text, index);

@@ -31,14 +31,14 @@ const MAP: FormsMap = {
   ],
 };
 
-/** A text whose Ageben stands in `«…»`, as the tree spells it before the trade or after it. What stands outside is English or code, though it may be spelled like a word. */
-const spelled = (text: string, ...trades: readonly JobTrade[]): string => text.replace(/«([^»]*)»/g, (_, ageben: string) => written(ageben, ...trades));
+/** A text whose Ageben stands in `«…»`, as the tree spells it before the trade or after it. What stands outside is English or code, though it may be spelled like a word; `‹…›` is the text's own `« »`. */
+const spelled = (text: string, ...trades: readonly JobTrade[]): string => text.replace(/«([^»]*)»/g, (_, ageben: string) => written(ageben, ...trades)).replace(/‹/g, "«").replace(/›/g, "»");
 const before = (text: string): string => spelled(text);
 const after = (text: string): string => spelled(text, TRADE);
 
 /** English words that are spelled like Ageben ones, and those Ageben words as the tree spells them. */
 const HOMOGRAPHS = ["on", "an", "al", "hal", "dal"];
-const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "barrel", "global", "never", "call", "ending", "takes"];
+const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "dual", written("dual"), "barrel", "global", "never", "call", "ending", "takes"];
 const ctx = formsRetieContext(MAP, new Set(ENGLISH));
 const NAMES = new Map([[before("«Azozon»"), after("«Azozol»")]]);
 
@@ -154,6 +154,18 @@ describe("respellSourceForms by the kind of literal", () => {
         `assert.match(report, /\`«zazozol vowuron»\\.\`: no word «dezahon», ends in \`-${NAMED}\`/);`,
       ],
     ]);
+  });
+
+  it("respells what stands in guillemets in an English text as a sentence, an English-spelled word of it too", () => {
+    const line = (count: string, dual: string) => `assert.equal(last, "At most 1 call, and 1 ${count} for each of ‹${dual}› (2 now).");`;
+    moves("src/x.test.ts", [
+      [line("dual", "«dual godozel»"), line("dual", "«duan godozen»")],
+      [line("call", "«dual»"), line("call", "«duan»")],
+      [line("call", "a dual «godozel»"), line("call", "a dual «godozen»")],
+      ["assert.match(all, /^For ‹«dual godozel»›: \d+/);", "assert.match(all, /^For ‹«duan godozen»›: \d+/);"],
+      ['const said = "`x`: ‹«dual godozel»› waits";', 'const said = "`x`: ‹«duan godozen»› waits";'],
+    ]);
+    moves("src/x.ts", [['const said = "`x`: ‹«dual godozel»› waits";', 'const said = "`x`: ‹«duan godozen»› waits";']]);
   });
 
   it("moves an ending alone in a test by the word beside it, and leaves any other letter", () => {
