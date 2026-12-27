@@ -9976,7 +9976,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "5d49f87c7f77",
+    "hash": "29290c19ff04",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

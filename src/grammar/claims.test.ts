@@ -170,6 +170,11 @@ test("the phrases of a sentence that speak of a group are read with their groups
   assert.deepEqual(groups("It no longer goes there at *any time*."), []);
   assert.deepEqual(groups("Any nouns-only list."), ["? Any nouns-only list."]);
   assert.deepEqual(groups("It goes on a yes/no question, which leaves a yes-or-no open."), []);
+  // A noun that names no group names none after any of the words, and gives way to a longer phrase of a group.
+  assert.deepEqual(groups("Each other reading, and no readings of every other clause."), []);
+  assert.deepEqual(groups("No relation goes there, and no relation root does."), ["relationRoot"]);
+  // A quoted *no* speaks of no group; one that is only stressed does.
+  assert.deepEqual(groups("A *no* corrects it (*Is it cold? No, at night.*), and *no* hook does."), ["hook"]);
 });
 
 test("a limit is in the sentence, and leaves a word out", () => {

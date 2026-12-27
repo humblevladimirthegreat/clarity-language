@@ -1,6 +1,7 @@
 // The groups of words that sentences of the grammar speak of, by id (grammar-tables.md#claims-groups): what the pages
 // call each, where its words stand, and the slot that picks them out. A claim's fill names a group (`GroupPick`), so
-// *any noun* is tried on the same nouns wherever it stands. `NO_GROUP` lists the phrases that name no group of words.
+// *any noun* is tried on the same nouns wherever it stands. `NO_GROUP_NOUNS` and `NO_GROUP` list
+// what names no group of words.
 //
 // A group holds only words that some sentence takes. Its words are read alone, so a group of open roots is told from a
 // closed word by its reading, and a pointer (`-r`) or a call for one bearer of a name (`-ln`) is no noun, verb or adjective.
@@ -33,7 +34,7 @@ export const WORD_GROUPS = {
   // ---- every word after one letter ----
   hWord: { phrases: ["`/h/` word", "`/h/` words", "`/h/`"], places: ["adverb"], pick: {} },
   thWord: { phrases: ["`/th/` word", "`/th/` words", "word about the whole claim"], places: ["stance"], pick: {} },
-  wWord: { phrases: ["`/w/` word", "`/w/` words"], places: ["nextDescriber"], pick: {} },
+  wWord: { phrases: ["`/w/` word", "`/w/` words", "`/w/`"], places: ["nextDescriber"], pick: {} },
   yWord: { phrases: ["`/y/` word", "`/y/` words", "turn word", "turn words"], places: ["act"], pick: {} },
   landmark: { phrases: ["landmark", "landmarks", "hosted `bl-` word", "`bl-` word", "`bl-` words"], places: ["hosted"], pick: {} },
 
@@ -71,7 +72,7 @@ export const WORD_GROUPS = {
     places: ["adverb", "adjective", "stance", "nextDescriber", "subject", "object", "extraNoun", "verb", "joiner"],
     pick: { roots: ["owa", "ewo", "aba", "aho", "ahu", "ala", "aru", "ebe", "ena", "ero", "ewu", "eze", "ohe", "ova", "uno", "uvahu", "oge", "abe", "ana", "eba", "evu", "eyo", "ubo", "uge", "eha", "ela", "ore", "ewe", "avuna", "eda", "egalo", "eraho", "eva", "oho", "uzuru", "oma", "eme", "eyu", "ada", "aha", "ehugo", "obo", "ozowu", "ulo", "uva", "ave", "awu", "elo", "uvu", "ago", "ane", "ara", "oyo", "alo", "oda", "uba", "ego", "oheve", "uwe", "awa", "aya", "eye", "ugohu", "ugoro", "evewo", "aveda"] },
   },
-  hinge: { phrases: ["hinge", "hinges"], places: ["stance", "adverb", "adjective", "nextDescriber"], pick: { set: "overlay.clauseHinge" } },
+  hinge: { phrases: ["hinge", "hinges", "closed hinge", "closed hinges"], places: ["stance", "adverb", "adjective", "nextDescriber"], pick: { set: "overlay.clauseHinge" } },
   relationRoot: { phrases: ["relation root", "relation roots"], places: ["adverb", "adjective"], pick: { overlayKind: ["locative", "likeness", "exchange", "proxy"] } },
   ofRelation: { phrases: ["of-relation", "of-relations"], places: ["adverb", "adjective"], pick: { set: "overlay.ofRelation" } },
   joinRelation: { phrases: ["join relation", "join relations"], places: ["adverb", "adjective"], pick: { set: "overlay.joinRelation" } },
@@ -127,25 +128,26 @@ export const WORD_GROUPS = {
   generation: { phrases: ["generation", "generations"], places: ["subject", "object", "verb", "adjective", "adverb", "act", "joiner"], pick: { family: ["number"], body: { markers: ["ro", "ruo"], exponent: { digits: { min: 1 } }, notTails: ["mowa", "mowu"] } } },
 } as const satisfies Record<string, WordGroup>;
 
-/** What stands after *any*, *every*, *all*, *each*, *no* or *other* on a page and names no group of words, with that word. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
+/** The nouns that name no group of words, in the singular: one after *any*, *every*, *all*, *each*, *no* or *other* speaks of none, unless a group's phrase there is longer. */
+export const NO_GROUP_NOUNS = [
+  // times, sentences and people
+  "time", "particular time", "night", "day", "occasion", "case", "scene", "sentence", "statement", "turn", "yes/no question", "person", "particular individual", "member", "participant",
+  "answer", "mention", "first mention",
+  // what a list holds, and the letters, vowels, endings and digits of a word, whose words the claims name
+  "item", "option", "pairing", "pair", "phrase", "role", "letter", "role letter", "part consonant", "vowel", "act vowel", "act word", "ending", "digit", "comma", "mark", "space", "stress",
+  // what a sentence or a word has or lacks
+  "reading", "time reading", "departure reading", "say", "claim", "name joined on", "root", "part", "host", "relation", "gap", "sequence", "clause", "second clause", "subject", "blank",
+  "body", "event", "job", "anchor", "associate", "doer", "kind to copy", "quality", "sake", "sense", "urge", "span", "slot", "call", "bid", "topic", "resume", "assignment",
+  "published abstract", "fault", "room", "order", "group", "route", "separate word", "earlier word", "earlier match", "earlier sentence", "prior telling",
+  // things in an example, not words
+  "thing", "building", "earlier building", "cat", "farmer", "book", "box", "drink", "loyalty mentioned",
+] as const satisfies readonly string[];
+
+/** What stands after one of those words and names no group though its noun may, with that word: *no hinge*, where *any hinge* speaks of every hinge. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
 export const NO_GROUP = [
-  // times, cases, sentences and people
-  "any time", "all times", "every time", "each time", "every night", "every day", "each day", "other times", "other time", "every occasion", "any occasion", "each of those times", "all the times", "any one particular time",
-  "every other case", "every case", "every scene", "any sentence", "any other sentence", "any statement", "every turn", "any yes/no question", "other person", "any other particular individual", "no one", "each of them", "all of them", "any of them", "each one",
-  "each member", "other members", "any such participant",
-  // what a list holds, whose words the claims name
-  "every item", "each item", "no item", "any item", "every pairing", "every role", "all four act vowels",
-  // letters, vowels, endings and digits, whose words the claims name
-  "other two vowels", "other three vowels", "other vowel", "any other pair", "other two endings", "other digits", "other role letters", "every letter", "every part consonant", "each digit", "each comma",
-  // what a sentence or a word lacks
-  "no longer", "no reading", "no time reading", "no say", "no claim", "no digits", "no name joined on", "no occasion", "no single root", "no hinge", "no part", "no host", "no relation", "no gap", "no sequence", "no role letter", "no letter", "no clause", "no verb", "no blank", "no sentence", "no body", "no event",
-  "no job", "no anchor", "no associates", "no doer", "no kind to copy", "no quality", "no sake", "no role of the verb", "no span", "no mark", "no slot", "no call", "no published abstract", "no fault", "no room", "no time when", "no thing", "no separate word", "no earlier sentence", "no earlier building", "no prior telling",
-  "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`", "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word",
-  // *each* and *other* for what was just named, and a mention of the word itself
-  "each is", "each with its own", "each takes", "each placement", "each root's place", "each other", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`", "no, like", "no), a call", "no, or with how often", "no takes that denial away", "no corrects the sentence", "no, not yet", "no, at night", "other", "no leaves",
-  "any of these four words", "no noun", "no single verb", "no word for", "no act word", "no other word has an `r`", "any first mention", "any order", "no more a word", "no pointer", "all right after", "all be watched",
-  // things, not words
-  "any one of the options", "any other drink",
-  // a comparison with no claim of its own
-  "any displaced `-r`",
+  "no one", "each of them", "all of them", "any of them", "each one", "no longer", "no hinge", "no verb", "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`",
+  "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word", "each is", "each with its own", "each takes", "each placement", "each other", "every", "all", "any other",
+  "other", "no leaves", "any of these four words", "no noun", "no single verb", "no word for", "no other word has an `r`", "no more a word", "no pointer", "all right after",
+  "all be watched", "any displaced `-r`", "any country root", "each plain word", "no / false", "no `yel`", "no `xarl`", "no `-rl`", "no `/x/` word", "no `-r`", "every one of them",
+  "every other one", "each belongs", "all of a noun's", "all the rest", "each only stands", "each of these", "each as a move", "all it takes", "each", "each other / one another", "each other only", "other forbids",
 ] as const satisfies readonly string[];
