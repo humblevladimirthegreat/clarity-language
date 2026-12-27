@@ -616,7 +616,7 @@ The `l`{data-form=form.wordMark.hosted} in `bl-`{data-form=form.roleLetter.extra
 
 A binder with no suitable neighbour on its side has no reading. That one rule is behind each placement that fails on this page: a `/ɡ/` word ahead of every noun ([adjectives](#adjectives-ɡ)), a `/w/` word before a noun or a verb ([extra detail](#adjective-detail-w)), and a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word with no host right before it ([extra nouns](#extra-nouns)).
 
-A word hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word when it names a relation of its own and isn't a noun. A relation word on `/ɡ/`, `/h/`, or `/th/` hosts, as `hewem` does in `hewem blazozon`. A noun never hosts. A verb relates its own nouns, so it names no relation for a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word to complete: after a verb, the one paid is a plain `/b/`.
+A word hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word when it names a relation of its own and isn't a noun. A relation word on `/ɡ/`, `/h/`, or `/th/` hosts, as `hewem` does in `hewem blazozon`. A noun never hosts. A plain verb relates its own nouns, so it names no relation for a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word to complete: after a verb, the one paid is a plain `/b/`.
 
 Nothing in the spelling of a root says whether it names a relation, so a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word can follow an ordinary word such as `hadurom`, but the sentence seldom says what you mean. `zalazun hadurom blazozon varal.` ties Azozon to the haste, and it doesn't say who is paid.
 
