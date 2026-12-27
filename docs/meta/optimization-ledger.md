@@ -22161,3 +22161,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-283 Stamp the claims a reader's brief lists in one call
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `94ff99494`, `tips-from_claims-intermediate-rest.md` #4
+- **Cause:** stamping 39 compared sentences took the owner of `claims-intermediate-rest` five calls (second launch, calls 75 to 79) to gather their ids from logs, about 180k weighted tokens at 288k to 296k of context where one call of about 35k would do, though the reader's brief already listed every id (high confidence)
+- **Change:** `scripts/grammar-rows.ts` (`--confirm-claims --brief DIR` stamps what the brief in `DIR` lists, and names, without stamping it, each one changed since), `scripts/lib/grammar-rows-claims.ts`, `scripts/lib/claims-brief.ts` (a brief also holds `compared.json`, the hash of each sentence and group as it was), `scripts/grammar-rows.test.ts`, `scripts/lib/claims-brief.test.ts`
+- **Expected:** about 145k weighted tokens per run that stamps many compared claims
+- **Watch:** phase owners that stamp compared claims: whether they run `grammar-rows -- --confirm-claims --brief DIR` in one call or gather the ids first
+- **Harm:** a sentence stamped from the brief though its reader found a difference nobody settled
+- **Probe:** `phase-owner: bash /grammar-rows -- --confirm-claims/`
+- **Status:** trial
+- **Runs:**
