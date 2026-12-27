@@ -4,10 +4,8 @@
  * Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";
-import { needsOf, played } from "./look-ahead.js";
-import { isMet, type Ground } from "./relevance.js";
-import { stateKey, type SearchAsking } from "./search.js";
-import type { TrialCopy } from "./trial-copy.js";
+import { statesOf, type Followed, type OrdersAsking, type State } from "./follow.js";
+import type { Ground } from "./relevance.js";
 
 /** The steps of a plan by the order they have: one after the other, or in either order. */
 export type Ordered = { kind: "step"; step: Ground } | { kind: "order" | "anyOrder"; members: readonly Ordered[] };
@@ -15,34 +13,16 @@ export type Ordered = { kind: "step"; step: Ground } | { kind: "order" | "anyOrd
 /** `before[i]` has each step that comes before step i. */
 type Before = readonly Set<number>[];
 
-type State = { done: ReadonlySet<number>; copy: TrialCopy; next: Map<number, State>; ends: boolean };
-
-/** `plan` is in an order that works. */
-export async function orderOf(plan: readonly Ground[], { copy: first, goal, rules, asking }: Pick<SearchAsking, "copy" | "goal" | "rules" | "asking">): Promise<Ordered> {
+/**
+ * `plan` is in an order that works; `followed`: the methods that it follows, whose own order is kept too.
+ */
+export async function orderOf(plan: readonly Ground[], asking: OrdersAsking, followed: readonly Followed[] = []): Promise<Ordered> {
   const all = plan.map((_, i) => i);
-  const known = new Map<string, State>();
-  /** What can follow, once some steps are taken; `ends`: the goal can still be reached with the rest. */
-  const stateOf = async (done: ReadonlySet<number>, copy: TrialCopy): Promise<State> => {
-    const key = `${[...done].sort((a, b) => a - b).join()}\n${stateKey(copy, first)}`;
-    const had = known.get(key);
-    if (had) return had;
-    const state: State = { done, copy, next: new Map(), ends: done.size === plan.length && goal.every((w) => isMet(copy, w, false)) };
-    known.set(key, state);
-    for (const i of all) {
-      if (done.has(i) || !(await needsOf(copy, plan[i]!.step, asking)).every(({ so }) => so === "yes")) continue;
-      const after = played(copy, plan[i]!.step, rules);
-      if (after.clashes.length) continue;
-      const next = await stateOf(new Set([...done, i]), after.copy);
-      if (next.ends) state.next.set(i, next);
-    }
-    state.ends ||= state.next.size > 0;
-    return state;
-  };
-  const start = await stateOf(new Set(), first);
+  const { start, all: states } = await statesOf(plan, followed, asking);
   invariant(start.ends, "the plan works in the order it is given in");
 
   const before: Before = all.map((i) => new Set(all.filter((j) => j !== i)));
-  for (const { done, next } of known.values()) for (const i of next.keys()) for (const j of all) if (!done.has(j)) before[i]!.delete(j);
+  for (const { done, next } of states) for (const i of next.keys()) for (const j of all) if (!done.has(j)) before[i]!.delete(j);
   // Two steps may each go first, though something between them doesn't bear it: then the order they were found in counts.
   while (holdOrder(start, before)) for (const i of all) for (const from of before) if (from.has(i)) before[i]!.forEach((j) => from.add(j));
   return joined(all, before, plan);

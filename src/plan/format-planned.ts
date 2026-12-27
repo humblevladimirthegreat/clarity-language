@@ -5,6 +5,7 @@ import { count, list, quoted } from "./format-rehearsal.js";
 import type { Ordered } from "./order.js";
 import type { Planned, Reason, Unwritten, Way } from "./planner.js";
 import type { Unmet } from "./search.js";
+import { doerName, isTrack } from "./specific.js";
 import type { Telling } from "./telling.js";
 
 type Found = Extract<Planned, { kind: "searched" }>;
@@ -92,6 +93,6 @@ export function formatWhy({ found, telling, tools }: Found): string[] {
     `Looked at ${found.looked.size} of ${count(tools.length, "tool")}${found.looked.size ? ", each for what it can bring about:" : "."}`,
     ...[...found.looked].flatMap(([tool, wanted]) => [`  ${tool.name}`, ...facts(wanted)]),
     ...(turned.size ? ["Turned away, each for a need that nothing meets:", ...shortened([...turned.values()].map(({ step, need }) => `  ${step.tool.name}: ${telling.line(need, step.step.things)}`))] : []),
-    ...(found.outdone.length ? ["Left to a more specific tool:", ...shortened(found.outdone.map(({ step, by }) => `  ${telling.step(step)} ${list([...new Set(by.map((b) => b.tool.name))], "or")} does the same, and takes less`))] : []),
+    ...(found.outdone.length ? ["Left to a more specific tool or method:", ...shortened(found.outdone.map(({ step, by }) => `  ${isTrack(step) ? telling.line(step.method.entry, step.things) : telling.step(step)} ${list([...new Set(by.map(doerName))], "or")} does the same, and takes less`))] : []),
   ];
 }

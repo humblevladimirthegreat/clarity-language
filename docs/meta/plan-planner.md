@@ -120,7 +120,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 
 Only ways that reach the goal are compared, in this order:
 
-1. **The most specific tool wins.** A way is out when one of its steps does something that a more specific tool can do instead, in a way of at most as many calls as a plan may have. That way may be longer: a tool for boxes that needs a key comes before a tool for anything that needs nothing.
+1. **The most specific tool or [method](#methods) wins.** A way is out when one of its steps does something that a more specific one can do instead, in a way of at most as many calls as a plan may have. That way may be longer: a tool for boxes that needs a key comes before a tool for anything that needs nothing.
 2. **Then the fewest calls.**
 3. **Every way that is still level is given,** and the person picks. Each choice of steps counts once, whatever its order.
 
@@ -131,6 +131,23 @@ Only ways that reach the goal are compared, in this order:
 - **When each asks something that the other doesn't,** neither is more specific, and the fewest calls decide.
 
 **How the search does it.** When a plan takes a step that a more specific one could take the place of, `search` looks again without that step. If one of the more specific steps can be taken then, the first one is out, and `outdone` names it. Otherwise it stays, so the next most specific tool is used where the first can't be. Two such choices may exclude each other; then each is made without the other, and both ways are given. None of the wizard's tools is more specific than another that does the same.
+
+## Methods
+<a id="methods"></a>
+
+A [method](ageben-plan.md#methods) is one more thing that brings a result about. The search puts its steps in the place of the task, and goes on until every step is a call. `methodsFor` (`src/plan/methods.ts`) makes the methods ready for some tools, and `search` takes them as `methods`.
+
+- **A step is done by the call that says just the same act,** or by another method for that act. *Opens O with a key* is not *opens O*. A verb made from another one is another act, so nothing that sees does *reads a page*.
+- **What a method says comes about once its steps are done,** as with a tool's *gives* line. So a method can reach a goal that no tool speaks of, and it is only as right as whoever wrote it.
+- **Its steps are played like any others.** One whose need doesn't hold gets the calls that make it hold, at any place before it.
+- **Its order is kept,** and each plan says which methods it follows (`followed`, worked out in `src/plan/follow.ts`). One method may be followed twice, and two may share a thing, but no call is a step of two.
+- **A backup is one call for one call.** It has to do as well as the call it stands in for: its needs hold at the same turn, and the plan still works with it in that place.
+- **A step not to take** is taken nowhere in the plan after the steps that it comes after.
+- **The same calls are one way.** When the tools alone come to the calls of a method, the plan is given as the method has it.
+
+**A method that can't be used** is in `leftOut`, with the reason: the step that no tool does, the step that somebody else does, a step under a condition, or the need that ends a step.
+
+**Which way.** A method is compared with a single call, and with another method, by [the same rule](#which-way). What it takes is the kinds of its things and what its steps need, less what its own steps before them bring about. So a method for boxes comes before one for things, though it has more steps. A tool that does in one call what a method does in three wins, unless the method is the more specific.
 
 ## The order of the steps
 <a id="order"></a>

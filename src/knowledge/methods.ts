@@ -20,7 +20,7 @@ type Method = { id: string; how: ActionHow; tasks: readonly Reading[] };
 const rootsOf = (term: Term, tables: ClassifyTables): Set<string> | undefined => (term.kind === "thing" ? new Set([term.root, ...compoundHeads(term, tables)]) : undefined);
 
 /** The kind of each thing a method tags with a noun, by the variable that `shapesOf` gives the tag. */
-function tagKinds({ result, steps }: ActionHow, tables: ClassifyTables): Map<string, ReadonlySet<string>> {
+export function tagKinds({ result, steps }: ActionHow, tables: ClassifyTables): Map<string, ReadonlySet<string>> {
   const links = [result, ...stepsOf(steps).map((step) => step.reading)].flatMap((r) => r.links.filter((link) => link.kind === "tag"));
   return new Map(links.flatMap(({ tagged, values }) => {
     const roots = tagged && rootsOf(tagged, tables);
@@ -37,7 +37,7 @@ const wordsOn = (reading: Reading): string =>
     .join("; ");
 
 /** Whether doing `task` does `step`: the task says the same act, with every role and detail that the step has. A tag stands for anything of its kind. */
-function does(task: Reading, step: Reading, kinds: ReadonlyMap<string, ReadonlySet<string>>, tables: ClassifyTables): boolean {
+export function does(task: Reading, step: Reading, kinds: ReadonlyMap<string, ReadonlySet<string>>, tables: ClassifyTables): boolean {
   const shape = (r: Reading) => shapesOf([r], tables).claims[0]!;
   const sameDetail = (a: Detail, b: Detail): boolean => {
     if (a.key !== b.key || JSON.stringify(a.values) !== JSON.stringify(b.values)) return false;
