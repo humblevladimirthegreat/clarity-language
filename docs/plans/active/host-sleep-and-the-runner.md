@@ -1,17 +1,17 @@
 # host-sleep-and-the-runner: handoff
 
 **Status:** IN PROGRESS, 2026-12-27, phase 1.
-**Landable cut:** none (no cluster is committed yet).
+**Landable cut:** C2: D1, D2, D3, D4 and D5 hold through it.
 
 The idea holds: the samples show the stops of 2026-12-22 and 2026-12-23. The retro pack already names a stop from a late sample's `intervalS` (`machineStops`, OPT-152); nothing else does, and it misses a stop the runner did not outlive or one a reload followed at once.
 
 ## Work map
 
-- D1 (built as decided): C1, C2, open.
-- D2 (`queues.md` says that the host must stay awake and how, the note of (a)): C2, open.
-- D3 (a test shows a gap named with its start and length in the log, `--status`, the runner UI and the retro pack): C1, open.
-- D4 (`queues.md` says how to set it and where a gap shows): C2, open.
-- D5 (`npm run verify -- --changed`): C1, C2, open.
+- D1 (built as decided): C1, C2.
+- D2 (`queues.md` says that the host must stay awake and how, the note of (a)): C2.
+- D3 (a test shows a gap named with its start and length in the log, `--status`, the runner UI and the retro pack): C1.
+- D4 (`queues.md` says how to set it and where a gap shows): C2.
+- D5 (`npm run verify -- --changed`): C1, C2.
 
 Clusters:
 
