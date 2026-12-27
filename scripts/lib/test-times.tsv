@@ -30,7 +30,7 @@ src/forms/boundary.test.ts	3
 src/forms/drill.test.ts	4
 src/forms/word-diff.test.ts	18
 src/game/knowledge.test.ts	3
-src/generic-ui/filesystem.test.ts	7
+src/generic-ui/filesystem.test.ts	4
 src/generic-ui/mcp-apps.test.ts	2
 src/grammar/claim-reading.test.ts	3
 src/grammar/claims.test.ts	4
@@ -52,3 +52,4 @@ src/parse/lookahead-cache.test.ts	20
 src/plan/machine.test.ts	3
 src/realize/role-trade.test.ts	2
 src/round-trip/round-trip-ratchet.test.ts	5
+src/truth-check/truth-rules.test.ts	3

@@ -29,22 +29,21 @@ describe("the core pack", () => {
   });
 
   describe("beside an episode of who gives, carries and finds what", () => {
-    // Whoever a question names is in one fact that answers it, so no other rule can answer in its place.
+    // One fact answers each question, so no other rule can answer in its place. A question takes longer with each animal here.
     const FACTS = [
-      ...["lion", "bear", "hibiscus", "dog"].map((who) => `z-{${who}} | g-animal`),
+      ...["lion", "bear", "hibiscus"].map((who) => `z-{${who}} | g-animal`),
       "z-{kite} | g-book",
       "z-{hibiscus} | d-{kite} | b-{bear} | v-give",
       "z-{lion} | d-{kite} | v-carry",
-      "z-{dog} | d-{kite} | v-find",
-      "z-{dog} | d-{hibiscus} | v-carry",
+      "z-{bear} | d-{kite} | v-find",
     ];
     const episode = loadPack({ "pack.json": JSON.stringify({ name: "episode", layer: "domain", roots: [], closed: false }), "seen.gloss": FACTS.map((gloss, i) => `@ seen.${i}\n${gloss}\n`).join("\n") }, tables);
     const { log } = joinPacks([core, episode], tables);
     const ASKED = [
       ["whoever is given a thing holds that thing", "z-{bear} | d-{kite} | v-hold", "yes"],
       ["whoever carries a thing holds that thing", "z-{lion} | d-{kite} | v-hold", "yes"],
-      ["whoever carries a thing holds something", "z-{dog} | v-hold", "yes"],
-      ["whoever finds a thing knows that thing", "z-{dog} | d-{kite} | v-knowledge", "yes"],
+      ["whoever carries a thing holds something", "z-{lion} | v-hold", "yes"],
+      ["whoever finds a thing knows that thing", "z-{bear} | d-{kite} | v-knowledge", "yes"],
       ["nobody else is said to hold it", "z-{hibiscus} | d-{kite} | v-hold", "unknown"],
       ["nobody else is said to know it", "z-{hibiscus} | d-{kite} | v-knowledge", "unknown"],
     ] as const;

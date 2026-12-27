@@ -8739,7 +8739,7 @@
     "tracked": true
   },
   "src/generic-ui/filesystem.test.ts": {
-    "hash": "7f30a76f1561",
+    "hash": "14aad3f4b103",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10806,7 +10806,7 @@
     "tracked": true
   },
   "src/knowledge/core-pack.test.ts": {
-    "hash": "b1ab03fe5bc6",
+    "hash": "07f1d9578ab6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
