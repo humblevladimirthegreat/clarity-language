@@ -21849,3 +21849,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /tmp\/scratch\/[\s\S]*makePlan\(/` or `phase-owner: bash /plan -- make[^;&|]*--cases/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-279 Measure first when a measurement can end the story
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `1cbb1383c`, `tips-from_solver-keeps-clingo-runs.md` #1
+- **Cause:** a phase owner maps the whole build before it measures whether to build, in a story that a Done item ends with no code below a measured gain; in `solver-keeps-clingo-runs` P1 calls 13 to 18 read for the build and wrote a handoff for clusters C0 to C2, about 93k weighted tokens, and C1 and C2 were never started (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (*Preflight*: a short handoff with the measurement as its first cluster, reading only what the probe calls, a baseline without `--harness`, and the rest of the map once the gain holds; *Quiet verification*: the matching exception to `--harness`)
+- **Expected:** about 75k weighted tokens per run whose story a measurement ends
+- **Watch:** phase owners whose story has a Done item that ends it with no code below a measured gain: whether they measure before they map the build, and how many weighted tokens they spend on the build before the gain is known
+- **Harm:** a gain that holds, after which the owner reads the same files again for the map, or waits for `engine-diff -- --diff` to compute a base the start baseline would have saved
+- **Probe:** `phase-owner: report /no code lands|lands? no code/i`
+- **Status:** trial
+- **Runs:**
