@@ -1,0 +1,12 @@
+@ evidentiality.md#hand-depth | First-hand has no number
+{ refused: "zazozon thevum … vowurol.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }] }
+{ refused: "zazozon thugem … vowurol.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }] }
+{ refused: "zazozon … thevum vowurol.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }] }
+{ refused: "zazozon … throdol vowurol.", by: "handDepthChannel", fill: [{ group: "channel", only: [{ said: "with LIVE or MEMORY", roots: ["uge", "evu"] }] }] }
+{ works: "zazozon … throdol vowurol.", fill: [{ group: "channel" }], leftOut: ["handDepthChannel"] }
+{ works: "zazozon thebam … vowurol.", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }], leftOut: ["numberResumeUnbound"] }
+{ works: "zazozon … vowurol.", fill: [{ group: "channel", only: [{ said: "with LIVE or MEMORY", roots: ["uge", "evu"] }] }] }
+{ refused: "zalazun vabuvul theyom blarl zazozon thugem … vozumul.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }], pending: "the parser looks for a hand count beside LIVE and MEMORY in the main clause alone, so it takes one in a dependent sentence or in a member of a clause join" }
+{ refused: "zazozon vowurol xam zalazun thevum … vudurul.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }], pending: "the parser looks for a hand count beside LIVE and MEMORY in the main clause alone, so it takes one in a dependent sentence or in a member of a clause join" }
+
+!evidentiality.md
