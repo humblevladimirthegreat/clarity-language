@@ -21697,3 +21697,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook diagnose-background`
 - **Status:** trial
 - **Runs:**
+
+### OPT-277 Warn an edit of the closed roots to write the grammar sets again
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `cf86da978`, `tips-from_planner-standing.md` #4
+- **Cause:** in `planner-standing` P2 the owner added two rows to `src/closed-roots.ts` (call 36) and did not write `src/grammar/sets.generated.ts` from them; the scoped check passed over it, since `scripts/grammar-sets.ts` loads that module by a dynamic `import()`, so the full `verify` failed and the gate ran its own `verify` and the full `npm test` (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (warning `grammar-sets` on an edit of `src/closed-roots.ts`: run `grammar-sets -- --write` and its test before the scoped check), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 11 critical-path minutes and 80k weighted tokens per run that edits the closed roots
+- **Watch:** phase owners that edit `src/closed-roots.ts`: whether they run `grammar-sets -- --write` and its test before the scoped check, and whether a full `verify` still fails on a stale `sets.generated.ts`
+- **Harm:** a run of the two commands after an edit that changes no row, such as a comment's
+- **Probe:** `phase-owner: edit src/closed-roots.ts` or `phase-owner: bash /src\/closed-roots\.ts/`
+- **Status:** trial
+- **Runs:**
