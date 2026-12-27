@@ -673,6 +673,29 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /predicted seconds per shard/);
   });
 
+  it("warns once a full run with fewer test shards to keep the default", () => {
+    const key = "warning:fewer-shards";
+    const warned = (command: string, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys.includes(key) : false;
+    };
+    // The command of `forms-trade-retie-gaps-4` P1 whose first shard ran out of heap.
+    const command =
+      `until [ "$(free -m | awk '/^Mem/{print $7}')" -gt 20000 ]; do sleep 10; done; TEST_SHARDS=2 npm run verify > tmp/scratch/verify.txt 2>&1`;
+    assert.ok(warned(command));
+    assert.ok(!warned(command, new Set([key])));
+    for (const other of ["env TEST_SHARDS=1 npm run -s verify", "TEST_SHARDS=3 npm run build", "TEST_SHARDS=2 npm test -- --no-cache"]) assert.ok(warned(other), other);
+    for (const other of [
+      "npm run verify",
+      "TEST_SHARDS=4 npm run verify",
+      "TEST_SHARDS=2 npm run verify -- --changed",
+      "TEST_SHARDS=1 npm test -- scripts/verify.test.ts",
+      "echo 'TEST_SHARDS=2 npm run verify'",
+    ])
+      assert.ok(!warned(other), other);
+    assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "fewer-shards").text, /same 2 GB heap cap/);
+  });
+
   it("warns an edit of a story or an epic, by `sed -i` too, to run the backlog's own test before a scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "backlog-data");
     assert.ok(warning.applies("docs/backlog/stories/my-story.md"));

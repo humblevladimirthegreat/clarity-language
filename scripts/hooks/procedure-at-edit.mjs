@@ -130,6 +130,18 @@ function scriptThenCheck(command) {
   });
 }
 
+/** The flags with which `npm run verify` is no full run. */
+const NOT_FULL_VERIFY = /^--(?:changed|since|baseline|fast|last|wait|help)(?:=|$)|^-h$/;
+
+/** Whether a Bash command sets `TEST_SHARDS` to 1, 2 or 3 for a full `verify`, `npm run build` or a full `npm test`. */
+const cutsFullRunShards = (command) =>
+  commandsIn(command).some((c) => {
+    if (![...c.assigns, ...c.words].some((w) => /^TEST_SHARDS=["']?[1-3]["']?$/.test(w.raw))) return false;
+    const run = npmRun(c);
+    if (run?.script === "verify") return !run.args.some((a) => NOT_FULL_VERIFY.test(a));
+    return run?.script === "build" || (run?.script === "test" && run.args.every((a) => a.startsWith("-")));
+  });
+
 /** The `engine-diff` runs of a Bash command: the oracle's (`--forms`) when `forms`, else every other. */
 const runsEngineDiff = (command, forms) =>
   commandsIn(command).some((c) => {
@@ -470,6 +482,13 @@ export const WARNINGS = [
     text:
       "test-shards: after changing how the packer weighs or splits files, run `npm run -s test-times` (with `--dir` in a worktree) and compare its " +
       "`predicted seconds per shard` with the last full run's `npm run -s test-times -- --shards` wall seconds before any full run.",
+  },
+  {
+    id: "fewer-shards",
+    command: cutsFullRunShards,
+    text:
+      "fewer-shards: fewer shards put more test files under the same 2 GB heap cap, and a shard runs out of heap: keep the default `TEST_SHARDS` " +
+      "for a full run, and wait for memory to free instead.",
   },
   {
     id: "backlog-data",
