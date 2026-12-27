@@ -10,12 +10,12 @@ import { pathToFileURL } from "node:url";
 
 import { invariant } from "../../src/assert.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
-import { claimsOf, isTried, parserOutcome, type ClaimRun, type FiledClaim, type TriedText } from "../../src/grammar/claims.js";
+import { claimsOf, framesOf, isTried, parserOutcome, type ClaimRun, type FiledClaim, type TriedText } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { byParser, type Answerer, type LeftClaim, type TryClaims } from "./claims-run.ts";
 import { bySolver } from "./claims-solver.ts";
-import { dealShares, forkJob, mergeShares } from "./shares.ts";
+import { forkJob } from "./shares.ts";
 
 /**
  * From how many claims of the solver a fork pays, since it loads the tables and learns to parse of its own first. Two
@@ -69,6 +69,21 @@ async function runEach<T>(part: readonly T[], run: (item: T) => ClaimRun | Promi
   return runs;
 }
 
+/**
+ * Deals items of the given weights into `n` parts that weigh about the same, the heaviest first, each to the lightest
+ * part so far; gives each part's items by their number, in order. Dealt in turn, a part could hold the few claims that
+ * try thousands of words, and the slowest part is the time of the run.
+ */
+export function dealByWeight(weights: readonly number[], n: number): number[][] {
+  const parts = Array.from({ length: n }, () => ({ weight: 0, items: [] as number[] }));
+  for (const at of [...weights.keys()].sort((a, b) => weights[b]! - weights[a]!)) {
+    const lightest = parts.reduce((least, part) => (part.weight < least.weight ? part : least));
+    lightest.weight += weights[at]!;
+    lightest.items.push(at);
+  }
+  return parts.map(({ items }) => items.sort((a, b) => a - b));
+}
+
 /** Tries a part's claims in another process, and calls `sent` once they have all gone out to it. */
 export type TryPart = (part: SentClaim[], sent: () => void) => Promise<PartRun>;
 
@@ -92,22 +107,27 @@ export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { job
     return { place, words: by.words(filed.claim) };
   };
   return async (left) => {
-    const tryHere = async (part: LeftClaim[]): Promise<PartRun> => {
+    // The parent finds every claim's words, its own too, before the parts start: what a claim asks is known only then.
+    const found = left.map(sent);
+    const tryHere = async (part: number[]): Promise<PartRun> => {
       const started = performance.now();
-      const runs = await runEach(part, ({ claim }) => by.run(claim));
+      const runs = await runEach(part, (at) => by.run(left[at]!.claim, found[at]!.words));
       return { runs, seconds: (performance.now() - started) / 1000 };
     };
     const parts = Math.max(1, Math.min(jobs ?? partsFor(by.who, left.length), left.length));
-    const [own, ...others] = dealShares(left, parts);
+    const dealt = dealByWeight(found.map(({ words }, at) => words.flat().length * framesOf(left[at]!.claim).length), parts);
+    const [own, ...others] = dealt;
     const gone: Promise<void>[] = [];
     const forked = others.map((part) => {
       const { promise, resolve } = Promise.withResolvers<void>();
       gone.push(promise);
-      return tryPart(part.map(sent), resolve);
+      return tryPart(part.map((at) => found[at]!), resolve);
     });
     const done = await Promise.all([Promise.all(gone).then(() => tryHere(own!)), ...forked]);
     took?.(done.map(({ seconds }) => seconds));
-    return mergeShares(done.map(({ runs }) => runs));
+    const runs: ClaimRun[] = [];
+    for (const [nth, part] of dealt.entries()) for (const [i, at] of part.entries()) runs[at] = done[nth]!.runs[i]!;
+    return runs;
   };
 }
 

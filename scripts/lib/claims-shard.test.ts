@@ -7,7 +7,7 @@ import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/clai
 import type { Claim } from "../../src/grammar/types.js";
 import { flagClash } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
-import { claimsInParts, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
+import { claimsInParts, dealByWeight, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
 
 const filed = (file: string, claim: object): FiledClaim => ({ file, claim: { cite: { anchor: "topic.md#topic", quote: "A." }, fill: [{ group: "adjective", as: "adjective" }], ...claim } as Claim });
 const solved = (n: number): FiledClaim => filed(`src/grammar/${n}.ts`, { given: `${n} ….`, follows: "…." });
@@ -69,6 +69,13 @@ test("the first part starts once every other part's claims have gone out, and wa
   gone[1]!();
   await run;
   assert.ok(asked.length > 0);
+});
+
+test("the parts weigh about the same, each with its items in order", () => {
+  assert.deepEqual(dealByWeight([1, 1, 1, 1, 1], 2), [[0, 2, 4], [1, 3]]);
+  // They weigh 10, 9 and 12; dealt in turn, they would weigh 14, 8 and 9.
+  assert.deepEqual(dealByWeight([9, 1, 8, 5, 7, 1], 3), [[0, 5], [1, 2], [3, 4]]);
+  assert.deepEqual(dealByWeight([], 2), [[], []]);
 });
 
 test("a claim whose pass stands goes to no part", async () => {
