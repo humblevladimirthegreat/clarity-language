@@ -15,7 +15,8 @@ import { CloneStoreError, openClone } from "./backlog-store-clone.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import type { SnapshotGit } from "./backlog-snapshot.ts";
 import { endTrimmed, gitInput, gitRaw } from "./git-run.ts";
-import { type IsAlive, landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
+import type { Machine } from "./live-process.mjs";
+import { landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
 
 /** What `prepareStore` is given by the runner. */
 export type PrepareDeps = {
@@ -28,8 +29,8 @@ export type PrepareDeps = {
   version?: number;
   /** For a test of the upgrade: the checkout steps to run in place of the code's (`CHECKOUT_STEPS`). */
   checkoutSteps?: CheckoutSteps;
-  /** For a test: whether a watcher's pid is alive, in place of `liveWatchers`'s real check, so no real pid is read. */
-  alive?: IsAlive;
+  /** For a test: the machine that says whether a watcher or a landing is alive, so no real pid is read. */
+  machine?: Machine;
   /** The git calls, untrimmed, for the store's place, the clone's open and the checkout steps; the real ones by default. */
   git?: SnapshotGit;
 };
@@ -128,8 +129,8 @@ export function prepareStore(root: Checkout, deps: PrepareDeps): string | null {
 
   // The store is not at the code's version, so nothing may read a cloud story's record: both waits come from files.
   const stories = storiesOf(file, stored);
-  const watched = liveWatchers(root, deps.alive).map((watcher) => watcher.id);
-  const landing = lockedIds(root).filter((id) => landingLive(root, id));
+  const watched = liveWatchers(root, deps.machine).map((watcher) => watcher.id);
+  const landing = lockedIds(root).filter((id) => landingLive(root, id, deps.machine));
   const waits = [
     ...(stories.underWay.length ? [`under way: ${stories.underWay.join(", ")}`] : []),
     ...(watched.length ? [`watched in the cloud: ${watched.join(", ")}`] : []),

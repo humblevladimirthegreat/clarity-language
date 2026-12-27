@@ -15,7 +15,8 @@ import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type SceneContext } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { storyId } from "../plan-paths.ts";
-import { pidWithStart, writeLock } from "../runner-lock.ts";
+import { holderOf } from "../live-process.mjs";
+import { writeLock } from "../runner-lock.ts";
 
 const RECORD = { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} };
 const AT = "2026-02-01T00:00:00.000Z";
@@ -86,7 +87,7 @@ export const SCENES = defineScenes("backlog-store-upgrade-dry-run", {
       s.seed(V + 1);
       const newer = upgradeDryRun(root, { git: c.git });
       s.seed(V - 1);
-      writeLock(root, { ...pidWithStart(process.ppid), started: AT, merged: [], stories: [] });
+      writeLock(root, { ...holderOf(process.ppid), started: AT, merged: [], stories: [] });
       const dry = run(["migrate"], root, {}, c.git);
       const write = run(["migrate", "--write"], root, {}, c.git);
       return { wal, broken, thrown, none, current, newer, dry, write, after: storeVersion(s.file) };

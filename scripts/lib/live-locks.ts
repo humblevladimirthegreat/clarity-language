@@ -2,13 +2,14 @@
 // the load log's latest sample, the heavy-lock and test-slot waits under way (scripts/lib/heavy-lock.mjs's ticket and
 // holder files), the merge-lock wait the runner records in its lock, and the phase's lock waits so far from the
 // heavy-run log. A story's checkouts are its run worktree and each unit worktree whose `unit-owner.json` names it.
-// Everything is read from files: the clone's git directory is the main checkout's `.git`, found without git, and a
-// pid is tested with a signal 0, so no process runs.
+// Everything is read from files: the clone's git directory is the main checkout's `.git`, found without git, and
+// live-process.mjs says whether a holder or a waiter is alive, so no process runs.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
 import { sharedLogBeside } from "./heavy-lock.mjs";
 import { parseJsonl } from "./jsonl.ts";
+import { type Holder, type Machine, realMachine, stillHeld } from "./live-process.mjs";
 import { latestSample, machineLoadLog } from "./machine-load.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { mergeLockPath, type RunnerLock } from "./runner-lock.ts";
@@ -26,19 +27,6 @@ export type LockHolder = { checkout: string | null; command: string | null; sinc
 
 /** A wait under way: the lock, since when, the waiting checkout (null for the runner's merge wait) and the holders. */
 export type LockWait = { lock: "heavy lock" | "test slot" | "merge lock"; since: string; checkout: string | null; holders: LockHolder[] };
-
-/** Whether process `pid` is alive: a signal 0 finds it, or finds it another user's. */
-export function pidAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "EPERM") return true;
-    if (code === "ESRCH") return false;
-    throw error;
-  }
-}
 
 /** The JSON of `file`, or null when it is gone or caught mid-write. */
 function readJson(file: string): Record<string, unknown> | null {
@@ -90,15 +78,27 @@ export function lockFiles(mainRoot: string, env: NodeJS.ProcessEnv = process.env
   return { heavy, test, log, shared: sharedLogBeside(log) };
 }
 
+/** The process that `record`, a ticket or holder file's JSON, names; `pid` when it names none, as an older ticket's name does. */
+function processIn(record: Record<string, unknown>, pid = 0): Holder {
+  const { pid: named, start, boot, host } = record;
+  return {
+    pid: typeof named === "number" ? named : pid,
+    ...(typeof start === "number" ? { start } : {}),
+    ...(typeof boot === "string" ? { boot } : {}),
+    ...(typeof host === "string" ? { host } : {}),
+  };
+}
+
 /** The live holders in slots folder `dir`, from their holder files. */
-function holders(dir: string, alive: (pid: number) => boolean): LockHolder[] {
+function holders(dir: string, machine: Machine): LockHolder[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => HOLDER.test(name))
     .flatMap((name) => {
       const r = readJson(join(dir, name));
-      if (!r || typeof r["pid"] !== "number" || !alive(r["pid"])) return [];
-      return [{ checkout: String(r["checkout"] ?? ""), command: String(r["command"] ?? ""), since: typeof r["started"] === "string" ? r["started"] : null, pid: r["pid"] }];
+      const holder = processIn(r ?? {});
+      if (!r || !stillHeld(holder, machine)) return [];
+      return [{ checkout: String(r["checkout"] ?? ""), command: String(r["command"] ?? ""), since: typeof r["started"] === "string" ? r["started"] : null, pid: holder.pid }];
     });
 }
 
@@ -108,21 +108,21 @@ function ours(checkouts: readonly StoryCheckout[], path: unknown): boolean {
 }
 
 /**
- * The waits of `checkouts` under way in the lock folders `dirs`: each live ticket (its pid alive) whose checkout is
+ * The waits of `checkouts` under way in the lock folders `dirs`: each live ticket (its waiter alive) whose checkout is
  * one of them, with the folder's live holders; and whether one of them holds a slot now.
  */
-export function slotWaits(checkouts: readonly StoryCheckout[], dirs: { heavy: string; test: string }, alive = pidAlive): { waits: LockWait[]; holds: boolean } {
+export function slotWaits(checkouts: readonly StoryCheckout[], dirs: { heavy: string; test: string }, machine: Machine = realMachine): { waits: LockWait[]; holds: boolean } {
   const waits: LockWait[] = [];
   let holds = false;
   for (const [lock, dir] of [["heavy lock", dirs.heavy], ["test slot", dirs.test]] as const) {
-    const held = holders(dir, alive);
+    const held = holders(dir, machine);
     holds ||= held.some((h) => ours(checkouts, h.checkout));
     if (!existsSync(dir)) continue;
     for (const name of readdirSync(dir)) {
       const key = TICKET.exec(name);
-      if (!key || !alive(Number(key[2]))) continue;
+      if (!key) continue;
       const r = readJson(join(dir, name));
-      if (!r || !ours(checkouts, r["checkout"])) continue;
+      if (!r || !ours(checkouts, r["checkout"]) || !stillHeld(processIn(r, Number(key[2])), machine)) continue;
       waits.push({ lock, since: new Date(Number(key[1])).toISOString(), checkout: String(r["checkout"]), holders: held });
     }
   }

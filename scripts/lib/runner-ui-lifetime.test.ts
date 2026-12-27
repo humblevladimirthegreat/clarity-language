@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
-import { claimInstance, END_SIGNALS, endChildren, type Instance, instancePath, keepChild, liveInstance, type ReadOnlyWatch, removeInstance, startLifetime } from "./runner-ui-lifetime.ts";
+import { fakeMachine, type FakeMachine } from "./live-process-fake.ts";
+import { claimInstance, END_SIGNALS, endChildren, type Instance, instanceOf, instancePath, keepChild, liveInstance, type ReadOnlyWatch, removeInstance, startLifetime } from "./runner-ui-lifetime.ts";
 
 let root: string;
 const ME: Instance = { pid: 4242, port: 5001, startedAt: "2026-12-19T10:00:00.000Z" };
@@ -21,11 +22,11 @@ function child(): { child: ChildProcess; sent: string[] } {
 }
 
 /** A lifetime on its own emitter for the process, with a kept child and the instance file of `ME`, and what it did. */
-function started(readOnly: Partial<ReadOnlyWatch> | null, more: { parent?: () => number; isAlive?: (pid: number) => boolean } = {}) {
+function started(readOnly: Partial<ReadOnlyWatch> | null, more: { parent?: () => number; machine?: FakeMachine } = {}) {
   const host = new EventEmitter();
   const kept = child();
   keepChild(kept.child);
-  claimInstance(root, ME, () => false);
+  claimInstance(root, ME, fakeMachine());
   const did = { lines: [] as string[], closed: 0, exits: [] as number[] };
   let exited: () => void = () => {};
   const exit = new Promise<void>((done) => (exited = done));
@@ -37,7 +38,7 @@ function started(readOnly: Partial<ReadOnlyWatch> | null, more: { parent?: () =>
     readOnly: watch,
     host,
     parent: more.parent ?? (() => 77),
-    isAlive: more.isAlive ?? (() => true),
+    machine: more.machine ?? fakeMachine({ 77: { start: 1 } }),
   });
   return { host, life, did, exit, sent: kept.sent, file: () => existsSync(instancePath(root)) };
 }
@@ -105,10 +106,12 @@ describe("a runner UI server's lifetime", () => {
   });
 
   it("with --read-only, exits at the first check that finds its starter gone, or no longer its parent", async () => {
-    let alive = true;
-    const gone = started({ checkMs: 1000 }, { isAlive: (pid) => pid === 77 && alive });
+    const machine = fakeMachine({ 77: { start: 500 } });
+    const gone = started({ checkMs: 1000 }, { machine });
     mock.timers.tick(1000);
-    alive = false;
+    assert.deepEqual(gone.did.lines, []);
+    // Its pid is another process's now.
+    machine.procs[77] = { start: 900 };
     mock.timers.tick(1000);
     await gone.exit;
     const reparented = started({ checkMs: 1000 }, { parent: () => 1 });
@@ -127,19 +130,39 @@ describe("the read-only server's instance file", () => {
 
   it("goes to the first claim, a later one getting the live holder; a dead holder's file, or one that names none, is replaced", () => {
     const text = (): unknown => JSON.parse(readFileSync(instancePath(root), "utf8"));
-    const claims = [claimInstance(root, ME, () => true), claimInstance(root, OTHER, (pid) => pid === ME.pid)];
-    const live = liveInstance(root, (pid, since) => pid === ME.pid && since === Date.parse(ME.startedAt));
-    const replaced = claimInstance(root, OTHER, () => false);
+    const both = fakeMachine({ [ME.pid]: { start: 500 }, [OTHER.pid]: { start: 600 } });
+    const claims = [claimInstance(root, ME, both), claimInstance(root, OTHER, both)];
+    const live = liveInstance(root, both);
+    const replaced = claimInstance(root, OTHER, fakeMachine({ [OTHER.pid]: { start: 600 } }));
     const kept = text();
     writeFileSync(instancePath(root), "{ cut off");
-    const overJunk = claimInstance(root, ME, () => true);
+    const overJunk = claimInstance(root, ME, fakeMachine());
     assert.deepEqual({ claims, live, replaced, kept, overJunk, file: text() }, { claims: [ME, ME], live: ME, replaced: OTHER, kept: OTHER, overJunk: ME, file: ME });
   });
 
+  it("names its server by its start and the boot, and reads as no server once that process is a zombie, its pid is another's or the machine restarted; no date changes that", () => {
+    const there = fakeMachine({ [ME.pid]: { start: 500 } });
+    const me = instanceOf(ME.pid, ME.port, ME.startedAt, there);
+    assert.deepEqual(me, { ...ME, pidStart: 500, boot: "boot-1" });
+    claimInstance(root, me, there);
+    const file = instancePath(root);
+    for (const days of [-1, 1]) {
+      utimesSync(file, Date.now() / 1000 + days * 86_400, Date.now() / 1000 + days * 86_400);
+      assert.deepEqual(liveInstance(root, there), me);
+    }
+    for (const machine of [
+      fakeMachine({ [ME.pid]: { start: 500, state: "Z" } }),
+      fakeMachine({ [ME.pid]: { start: 900 } }),
+      fakeMachine({ [ME.pid]: { start: 500 } }, { boot: "boot-2" }),
+    ]) assert.equal(liveInstance(root, machine), null);
+    writeFileSync(file, JSON.stringify({ ...ME, startedAt: "2020-01-01T00:00:00.000Z" }));
+    assert.equal(liveInstance(root, there)?.pid, ME.pid, "an older version's file is judged by its pid alone");
+  });
+
   it("is removed only by the server it names, and reads as no server once that one is dead", () => {
-    claimInstance(root, ME, () => true);
+    claimInstance(root, ME, fakeMachine());
     removeInstance(root, OTHER.pid);
-    const dead = liveInstance(root, () => false);
+    const dead = liveInstance(root, fakeMachine());
     const stays = existsSync(instancePath(root));
     removeInstance(root, ME.pid);
     assert.deepEqual({ dead, stays, gone: !existsSync(instancePath(root)) }, { dead: null, stays: true, gone: true });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -194,7 +194,7 @@ describe("optimize", () => {
     mkdirSync(dirname(lock), { recursive: true });
     writeFileSync(lock, "4242\n");
     const fake = new Fake(root);
-    fake.live.add(4242);
+    fake.machine.procs[4242] = { start: 500 };
     fake.onSleep = (n) => {
       assert.equal(readFileSync(lock, "utf8"), "4242\n");
       if (n === 2) rmSync(lock);
@@ -228,7 +228,7 @@ describe("optimize", () => {
         },
       };
     };
-    second.live.add(777);
+    second.machine = first.machine;
     // The second's first look finds the lock held, and only then lets the first's applier end.
     second.onSleep = () => release();
     const runs = [optimize("alpha", inPlace(first, "first", 777)), optimize("alpha", inPlace(second, "second", 778))];
@@ -248,8 +248,46 @@ describe("optimize", () => {
     fake.onLog = () => (held = readFileSync(lock, "utf8"));
     assert.equal(await optimize("alpha", fake.deps()), 0);
     assert.equal(fake.sleeps, 0);
-    assert.equal(held, "777\n");
+    assert.equal(held, "777\npid-start 700\nboot boot-1\n");
     assert.equal(existsSync(lock), false);
+  });
+
+  it("takes the lock at the first look from a zombie, from one whose pid is another process's now, from one before the machine restarted, and from one that names no pid", async () => {
+    mkdirSync(dirname(lock), { recursive: true });
+    const held = "4242\npid-start 500\nboot boot-1\n";
+    for (const [what, text, proc, boot] of [
+      ["a zombie", held, { start: 500, state: "Z" }, "boot-1"],
+      ["a reused pid", held, { start: 900 }, "boot-1"],
+      ["a restart", held, { start: 500 }, "boot-2"],
+      ["no pid", "", { start: 500 }, "boot-1"],
+    ] as const) {
+      writeFileSync(lock, text);
+      const fake = new Fake(root);
+      fake.machine.procs[4242] = proc;
+      fake.machine.now.boot = boot;
+      assert.equal(await optimize("alpha", fake.deps()), 0, what);
+      assert.equal(fake.sleeps, 0, what);
+      assert.deepEqual(readdirSync(dirname(lock)), [], what);
+    }
+  });
+
+  it("waits on a lock from another host, and on a live one whatever the date does meanwhile", async () => {
+    mkdirSync(dirname(lock), { recursive: true });
+    for (const [host, procs] of [["there", {}], ["here", { 4242: { start: 500 } }]] as const) {
+      const text = `4242\npid-start 500\nboot boot-1\nhost ${host}\n`;
+      writeFileSync(lock, text);
+      const fake = new Fake(root);
+      Object.assign(fake.machine.procs, procs);
+      const ages = [-86_400, 86_400];
+      fake.onSleep = (n) => {
+        assert.equal(readFileSync(lock, "utf8"), text, `${host}, look ${n}`);
+        const age = ages[n - 1];
+        if (age === undefined) rmSync(lock);
+        else utimesSync(lock, Date.now() / 1000 + age, Date.now() / 1000 + age);
+      };
+      assert.equal(await optimize("alpha", fake.deps()), 0);
+      assert.equal(fake.sleeps, 3, host);
+    }
   });
 
   it("prints the result line and one line per opportunity marked to notify", async () => {

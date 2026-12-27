@@ -9,7 +9,7 @@ import { dirname, relative, resolve } from "node:path";
 import { invariant } from "../../src/assert.js";
 import { hasErrnoCode } from "../../src/fs-required.js";
 import { readLines, writeLine, type RecordLine } from "../../src/plan/record.js";
-import { foreignHost, holderAlive, processStartTicks, thisHost } from "./runner-lock.ts";
+import { type Holder, holderOf, holderState, type Machine, realMachine, stillHeld } from "./live-process.mjs";
 
 /** A record's file, held by this program alone until it is closed. */
 export type RecordFile = { lines: readonly RecordLine[]; write: (line: RecordLine) => void; close: () => void };
@@ -23,10 +23,10 @@ export class RecordRefused extends Error {
 const shown = (path: string): string => relative(process.cwd(), path);
 
 /** A new record at `path`; refused when a file is there already. No file is left when nothing is written. */
-export function newRecord(path: string): RecordFile {
+export function newRecord(path: string, machine: Machine = realMachine): RecordFile {
   const file = resolve(path);
   mkdirSync(dirname(file), { recursive: true });
-  const release = takeLock(file);
+  const release = takeLock(file, machine);
   try {
     if (existsSync(file)) throw new RecordRefused(`${shown(file)} is there already, and a record is for one run`);
   } catch (error) {
@@ -37,7 +37,7 @@ export function newRecord(path: string): RecordFile {
 }
 
 /** The record at `path`, to go on with; refused when there is none, or when a program that still runs holds it. */
-export function openRecord(path: string): RecordFile {
+export function openRecord(path: string, machine: Machine = realMachine): RecordFile {
   let file: string;
   try {
     // One record has one lock, also when it is reached by a link.
@@ -46,7 +46,7 @@ export function openRecord(path: string): RecordFile {
     if (!hasErrnoCode(error, "ENOENT")) throw error;
     throw new RecordRefused(`there is no record at ${shown(resolve(path))}`);
   }
-  const release = takeLock(file);
+  const release = takeLock(file, machine);
   let fd: number | undefined;
   try {
     fd = openSync(file, constants.O_RDWR | constants.O_APPEND);
@@ -120,8 +120,8 @@ function syncFolder(folder: string): void {
   }
 }
 
-/** A line of a lock file: a program that wants the record (`start`: its process's start ticks), or one that gave way. */
-type Claim = { id: string; pid: number; start?: number; host: string };
+/** A line of a lock file: a program that wants the record, or one that gave way. */
+type Claim = Holder & { id: string };
 type LockLine = Claim | { gone: string };
 
 /**
@@ -142,26 +142,25 @@ type LockLine = Claim | { gone: string };
  *
  * A program that dies between any two steps leaves a dead claim at most, which holds nobody up.
  */
-function takeLock(file: string): () => void {
+function takeLock(file: string, machine: Machine): () => void {
   const path = `${file}.lock`;
-  const start = processStartTicks(process.pid);
-  const mine: Claim = { id: randomUUID(), pid: process.pid, ...(start === null ? {} : { start }), host: thisHost() };
+  const mine: Claim = { id: randomUUID(), ...holderOf(process.pid, machine) };
   for (;;) {
     const fd = openSync(path, "a+");
     let taken = false;
     try {
       // A lock that is plainly held is refused without a line of ours in it.
-      let holder = holderIn(fd);
+      let holder = holderIn(fd, machine);
       const claimed = !holder;
       if (claimed) {
         addLine(fd, mine);
-        holder = holderIn(fd);
+        holder = holderIn(fd, machine);
       }
       if (!leadsTo(path, fd)) continue;
       invariant(holder, () => `${shown(path)} does not have the claim that was just added to it`);
       if (holder.id !== mine.id) {
         if (claimed) addLine(fd, { gone: mine.id });
-        throw new RecordRefused(heldBy(holder, file, path));
+        throw new RecordRefused(heldBy(holder, file, path, machine));
       }
       taken = true;
     } finally {
@@ -176,8 +175,9 @@ function takeLock(file: string): () => void {
 }
 
 /** Why the record is refused, for the person. */
-function heldBy({ pid, host }: Claim, file: string, lock: string): string {
-  if (foreignHost(host)) return `${shown(file)} is held by process ${pid} on the machine ${host}, which can't be checked from here; if no program runs it there, delete ${shown(lock)}`;
+function heldBy(claim: Claim, file: string, lock: string, machine: Machine): string {
+  const { pid, host } = claim;
+  if (holderState(claim, machine) === "elsewhere") return `${shown(file)} is held by process ${pid} on the machine ${host}, which can't be checked from here; if no program runs it there, delete ${shown(lock)}`;
   return `${shown(file)} is held by process ${pid}, which is still running`;
 }
 
@@ -187,12 +187,12 @@ function addLine(fd: number, line: LockLine): void {
 }
 
 /** The first claim in a lock file whose program still runs and has not given way; one on another machine counts as running. */
-function holderIn(fd: number): Claim | undefined {
+function holderIn(fd: number, machine: Machine): Claim | undefined {
   const bytes = Buffer.alloc(fstatSync(fd).size);
   const read = readSync(fd, bytes, 0, bytes.length, 0);
   const lines = bytes.toString("utf8", 0, read).split("\n").flatMap(lockLine);
   const gone = new Set(lines.flatMap((l) => ("gone" in l ? [l.gone] : [])));
-  return lines.find((l): l is Claim => "id" in l && !gone.has(l.id) && (foreignHost(l.host) || holderAlive(l.pid, l.start, undefined)));
+  return lines.find((l): l is Claim => "id" in l && !gone.has(l.id) && stillHeld(l, machine));
 }
 
 function lockLine(text: string): LockLine[] {

@@ -15,7 +15,9 @@ import { phaseArgs } from "./lib/run-queue-procs.ts";
 import { NEW_KEYS_MARK, TEST_LOG, UNRECORDED_MARK, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
-import { askReload, askStop, launchRefusal, lockPath, pidWithStart, readLock, takeLock, thisHost, writeLock } from "./lib/runner-lock.ts";
+import { fakeMachine } from "./lib/live-process-fake.ts";
+import { holderOf } from "./lib/live-process.mjs";
+import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, writeLock } from "./lib/runner-lock.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { INDEX_LOCK_PAUSE_MS } from "./lib/git-run.ts";
@@ -1040,7 +1042,7 @@ describe("run-queue lock and launch checks", () => {
   /** A temp root with a lock held by `pid` (none when null) and the runner's settings `settings` in its seeded store (none when null). */
   function lockRoot(pid: number | null, settings: RunnerSettings | null): { root: string } {
     const root = tempCheckout("run-queue-lock-");
-    if (pid !== null) writeLock(root, { ...pidWithStart(pid), started: null, merged: [], stories: [] });
+    if (pid !== null) writeLock(root, { ...holderOf(pid), started: null, merged: [], stories: [] });
     seedRoot(root, []);
     seedSettings(root, settings);
     return { root };
@@ -1048,7 +1050,8 @@ describe("run-queue lock and launch checks", () => {
 
   it("the lock holds the run's start, the stories under way, and each merged id, through a reload", async () => {
     const w = world(["alpha", "beta"]);
-    const held = takeLock(w.root, false, 4242, new Date("2026-12-05T01:00:00Z"), () => null);
+    const machine = fakeMachine({ 4242: { start: 500 }, 77: { start: 770 }, 88: { start: 880 }, 99: { start: 990 } });
+    const held = takeLock(w.root, false, 4242, new Date("2026-12-05T01:00:00Z"), machine);
     w.deps.merged = held.merged;
     w.deps.stories = held.stories;
     const steps: string[] = [];
@@ -1063,7 +1066,7 @@ describe("run-queue lock and launch checks", () => {
     const ends = steps.filter((step) => !/ (-|gate)$/.test(step));
     assert.deepEqual(ends, ["alpha retro", "alpha merge", "alpha optimize", "beta retro", "beta merge", "beta optimize"], "the retro, the merge and the optimize after it each show as their own step");
     assert.ok(steps.includes("alpha gate"), "a handoff's gate shows in the lock");
-    assert.equal(readFileSync(lockPath(w.root), "utf8"), `4242\nhost ${thisHost()}\nstarted 2026-12-05T01:00:00.000Z\nmerged alpha beta\n`, "the story and step lines are dropped once it finishes");
+    assert.equal(readFileSync(lockPath(w.root), "utf8"), `4242\npid-start 500\nboot boot-1\nhost here\nstarted 2026-12-05T01:00:00.000Z\nmerged alpha beta\n`, "the story and step lines are dropped once it finishes");
     held.stories(["gamma", "delta"]);
     assert.match(readFileSync(lockPath(w.root), "utf8"), /\nstory gamma delta\n$/, "one story line holds every slot's story");
     assert.deepEqual(readLock(w.root)!.stories, ["gamma", "delta"]);
@@ -1076,11 +1079,11 @@ describe("run-queue lock and launch checks", () => {
     assert.equal(readLock(w.root)!.steps, undefined, "a cleared step and a story no longer under way leave no step line");
     held.stories(["gamma", "delta"]);
     held.handOver(77);
-    assert.deepEqual(readLock(w.root), { pid: 77, host: thisHost(), started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] });
-    const reloaded = takeLock(w.root, true, 88, new Date("2026-12-06T00:00:00Z"), () => null);
-    assert.deepEqual(reloaded.lock, { pid: 88, host: thisHost(), started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] }, "a reload's child keeps the start and the ids");
-    const fresh = takeLock(w.root, false, 99, new Date("2026-12-06T00:00:00Z"), () => null);
-    assert.deepEqual(fresh.lock, { pid: 99, host: thisHost(), started: "2026-12-06T00:00:00.000Z", merged: [], stories: [] });
+    assert.deepEqual(readLock(w.root), { pid: 77, start: 770, boot: "boot-1", host: "here", started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] });
+    const reloaded = takeLock(w.root, true, 88, new Date("2026-12-06T00:00:00Z"), machine);
+    assert.deepEqual(reloaded.lock, { pid: 88, start: 880, boot: "boot-1", host: "here", started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] }, "a reload's child keeps the start and the ids");
+    const fresh = takeLock(w.root, false, 99, new Date("2026-12-06T00:00:00Z"), machine);
+    assert.deepEqual(fresh.lock, { pid: 99, start: 990, boot: "boot-1", host: "here", started: "2026-12-06T00:00:00.000Z", merged: [], stories: [] });
   });
 
   it("reads a lock with a merged count and no ids, and none when there is no lock", () => {

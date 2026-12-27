@@ -13,7 +13,7 @@
 // a run worktree, it takes the same lock in the main checkout, so no two appliers ever work at once, and the applier
 // works on that checkout's branch, with no worktree of its own, landing or cleanup; the run's merge lands the
 // commits. Its lines and exit codes are in its help.
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -28,8 +28,10 @@ import { git, type GitResult } from "./lib/git-run.ts";
 // @ts-expect-error: a plain .mjs helper with no type declarations
 import { parserLoads } from "./hooks/shell-read.mjs";
 import { landBranch } from "./lib/land-branch.ts";
+import { type Holder, holderOf, type Machine, realMachine } from "./lib/live-process.mjs";
 import { launchSync, npmCiLog, realNpmCi, syncCheckout } from "./lib/node-modules-sync.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
+import { holderIn, holderLines, textIfThere, tryLockFile } from "./lib/runner-lock.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
@@ -71,8 +73,8 @@ export type Deps = {
   sync(id: string, cwd: string): Promise<string | null>;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
-  /** Whether a process with this pid is running. */
-  alive(pid: number): boolean;
+  /** The machine that says whether the lock's holder is alive; the real one when absent. */
+  machine?: Machine;
   sleep(ms: number): Promise<void>;
   /** Blocks for `ms`, between the tries of a merge git reports busy (`gitPatient`). */
   pause(ms: number): void;
@@ -139,44 +141,25 @@ export function applierPrompt(tips: string, cwd: string, branch: string, result:
   ].join("\n");
 }
 
-function readText(file: string): string | null {
-  try {
-    return readFileSync(file, "utf8");
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    return null;
-  }
-}
-
-/** Takes the lock: waits while a live process holds it, and takes it from a dead one. */
-export async function takeLock(file: string, deps: Pick<Deps, "pid" | "log" | "alive" | "sleep">): Promise<void> {
-  mkdirSync(dirname(file), { recursive: true });
+/**
+ * Takes the lock: waits while a live process holds it, and takes it over from a dead one (`tryLockFile`). It names the
+ * pid, its start and the machine's boot, and no host.
+ */
+export async function takeLock(file: string, deps: Pick<Deps, "pid" | "log" | "machine" | "sleep">): Promise<void> {
+  const { machine = realMachine } = deps;
+  const { start, boot }: Holder = holderOf(deps.pid, machine);
   let told = false;
-  let unreadable = false;
   for (;;) {
-    try {
-      writeFileSync(file, `${deps.pid}\n`, { flag: "wx" });
-      return;
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
-    }
-    const text = readText(file);
-    if (text === null) continue; // released between the two looks
-    const holder = Number(text.trim());
-    if (Number.isInteger(holder) && holder > 0 && deps.alive(holder)) {
-      if (!told) deps.log(`optimize: waiting for the lock, held by pid ${holder}`);
-      told = true;
-      await deps.sleep(LOCK_POLL_MS);
-    } else if (!(Number.isInteger(holder) && holder > 0) && !unreadable) {
-      // Empty: its writer may be between creating the file and writing its pid. Look once more before taking it.
-      unreadable = true;
-      await deps.sleep(LOCK_POLL_MS);
-    } else rmSync(file, { force: true });
+    const tried = tryLockFile(file, `${deps.pid}\n${holderLines({ start, boot })}`, { machine });
+    if (tried.taken) return;
+    if (!told) deps.log(`optimize: waiting for the lock, held by pid ${tried.holder.pid}`);
+    told = true;
+    await deps.sleep(LOCK_POLL_MS);
   }
 }
 
 function releaseLock(file: string, pid: number): void {
-  if (readText(file)?.trim() === String(pid)) rmSync(file, { force: true });
+  if (holderIn(textIfThere(file) ?? "").pid === pid) rmSync(file, { force: true });
 }
 
 function isResult(value: unknown): value is ApplierResult {
@@ -351,19 +334,6 @@ function mainCheckout(): string {
   return common.ok ? dirname(common.out) : REPO_ROOT;
 }
 
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    // A process this one may not signal (`EPERM`) is alive; one that is gone (`ESRCH`) is not.
-    const code = (e as NodeJS.ErrnoException).code;
-    if (code === "EPERM") return true;
-    if (code !== "ESRCH") throw e;
-    return false;
-  }
-}
-
 async function main(): Promise<void> {
   const { flags, args } = cli.parse(process.argv.slice(2));
   const inPlace = flags["in-place"];
@@ -397,7 +367,6 @@ async function main(): Promise<void> {
     },
     agent: runAgent,
     npm: npmRun,
-    alive,
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
     pause,
   };

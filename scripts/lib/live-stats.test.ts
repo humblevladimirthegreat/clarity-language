@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 
 import { checkoutsMemory, phaseWaits, slotWaits, storyCheckouts } from "./live-locks.ts";
 import { agentTranscript } from "./live-log.ts";
+import { fakeMachine } from "./live-process-fake.ts";
 import { slotLive, summarize, tailReads, transcriptReadouts } from "./live-stats.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { RunnerLock } from "./runner-lock.ts";
@@ -182,12 +183,12 @@ describe("live stats: checkouts and locks", () => {
       writeFileSync(join(heavy, "0.holder.json"), JSON.stringify({ pid: 200, checkout: "/other", command: "scripts/build.mjs", started: at(-5) }));
       writeFileSync(join(test, `wait-${T0 + 1}-102.json`), JSON.stringify({ pid: 102, asked: T0 + 1, checkout: wt, command: "scripts/test.ts x" }));
       writeFileSync(join(test, `wait-${T0}-103.json`), JSON.stringify({ pid: 103, asked: T0, checkout: "/other", command: "scripts/test.ts" }));
-      const alive = (pid: number): boolean => pid !== 102;
-      const { waits, holds } = slotWaits(checkouts, { heavy, test }, alive);
+      const machine = fakeMachine({ 101: { start: 1 }, 103: { start: 1 }, 200: { start: 1 }, 300: { start: 1 } });
+      const { waits, holds } = slotWaits(checkouts, { heavy, test }, machine);
       assert.deepEqual(waits, [{ lock: "heavy lock", since: at(0), checkout: worktreePath("s1", f.root), holders: [{ checkout: "/other", command: "scripts/build.mjs", since: at(-5), pid: 200 }] }]);
       assert.equal(holds, false);
       writeFileSync(join(test, "1.holder.json"), JSON.stringify({ pid: 300, checkout: wt, command: "scripts/test.ts", started: at(0) }));
-      assert.equal(slotWaits(checkouts, { heavy, test }, alive).holds, true);
+      assert.equal(slotWaits(checkouts, { heavy, test }, machine).holds, true);
     } finally {
       f.done();
     }
@@ -225,7 +226,7 @@ describe("live stats: checkouts and locks", () => {
       writeFileSync(f.owner, call(1, "a", "Bash", { command: "sleep 9" }));
       utimesSync(f.owner, new Date(T0), new Date(T0));
       const lock: RunnerLock = { pid: 1, started: null, merged: [], stories: ["s1"] };
-      const env = { mainRoot: f.root, projects: f.projects, procEnv: {}, alive: () => true };
+      const env = { mainRoot: f.root, projects: f.projects, procEnv: {}, machine: fakeMachine() };
       assert.equal(slotLive("s1", lock, T0 + 14 * 60_000, env).quietSince, null);
       assert.equal(slotLive("s1", lock, T0 + 15 * 60_000, env).quietSince, at(0));
       const merging: RunnerLock = { ...lock, mergeWait: { s1: at(10) } };

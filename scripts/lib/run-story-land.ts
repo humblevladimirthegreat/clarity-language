@@ -31,9 +31,8 @@ import type { LandedOptimizeDeps } from "./run-story-optimize.ts";
 import { claimOf } from "./run-story-claim.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
-import { takeLandingLock, watcherPid } from "./run-story-record.ts";
+import { replacedBy, takeLandingLock } from "./run-story-record.ts";
 import { storeVersions } from "./run-story-restart.ts";
-import { alive } from "./runner-lock.ts";
 
 /** What the watcher and the landing do outside their own logic. */
 export type WatchDeps = {
@@ -580,8 +579,8 @@ export async function landByHand(root: Checkout, id: string, deps: WatchDeps): P
     deps.log(`watch: ${id} not landed: not fired yet${cloud.held ? `, held for ${cloud.held.by.join(", ")}` : ""}`);
     return 2;
   }
-  const watcher = watcherPid(root, id);
-  if (watcher !== null && watcher !== deps.pid && alive(watcher)) {
+  const watcher = replacedBy(root, id, deps.pid);
+  if (watcher !== null) {
     deps.log(`watch: ${id} not landed: its watcher, pid ${watcher}, is alive and lands it; stop the watcher first to land by hand`);
     return 2;
   }

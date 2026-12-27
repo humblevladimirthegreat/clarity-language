@@ -13,6 +13,8 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 
+import { stillHeld } from "./live-process.mjs";
+
 /** The start of a run folder's name; the run's process id follows it. */
 export const RUN_TMP_PREFIX = "ageben-test-";
 
@@ -25,19 +27,6 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 /** The name of tsx's cache folder under the temp folder. */
 function tsxCacheName(): string {
   return `tsx-${process.geteuid?.() ?? userInfo().username}`;
-}
-
-/** Whether a process with this id is running. */
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) { // fallback: a process already gone (ESRCH), or one of another user's (EPERM)
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ESRCH") return false;
-    if (code === "EPERM") return true;
-    throw error;
-  }
 }
 
 /** The name of a checkout's cache folder: short, since tsx opens a Unix socket under TMPDIR, whose path may hold about 107 characters. */
@@ -131,7 +120,7 @@ export function sweepRunTmps(base = tmpdir(), now = Date.now()): string[] {
     if (!match) continue;
     const dir = join(base, name);
     try {
-      if (alive(Number(match[1])) && now - lstatSync(dir).mtimeMs <= MAX_AGE_MS) continue;
+      if (stillHeld({ pid: Number(match[1]) }) && now - lstatSync(dir).mtimeMs <= MAX_AGE_MS) continue;
     } catch (error) { // fallback: a stale lock or a process already gone: another run removed the folder first
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       continue;

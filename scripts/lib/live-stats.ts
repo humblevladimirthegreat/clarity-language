@@ -15,6 +15,7 @@ import { parseJsonl } from "./jsonl.ts";
 import { activityOf, agentTitle, callLabel, checkVerdict, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
 import { openSession, ownEntries, projectsDir, sessionTranscript, type OpenSession } from "./live-log.ts";
 import { checkoutsMemory, lockFiles, mergeWaitOf, phaseWaits, slotWaits, storyCheckouts, type LockWait } from "./live-locks.ts";
+import type { Machine } from "./live-process.mjs";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { RunnerLock } from "./runner-lock.ts";
 
@@ -260,11 +261,11 @@ export type SlotLive = {
 };
 
 /** Story `id`'s live readouts at `now`, from its transcripts, its checkouts' lock files and samples, and runner lock `lock`. */
-export function slotLive(id: string, lock: RunnerLock | null, now: number, env: ReadoutEnv & { procEnv?: NodeJS.ProcessEnv; alive?: (pid: number) => boolean }): SlotLive {
+export function slotLive(id: string, lock: RunnerLock | null, now: number, env: ReadoutEnv & { procEnv?: NodeJS.ProcessEnv; machine?: Machine }): SlotLive {
   const read = transcriptReadouts(id, env);
   const checkouts = storyCheckouts(env.mainRoot, id);
   const files = lockFiles(env.mainRoot, env.procEnv);
-  const slots = slotWaits(checkouts, files, env.alive);
+  const slots = slotWaits(checkouts, files, env.machine);
   const merge = mergeWaitOf(lock, id, env.mainRoot);
   const waits = [...slots.waits, ...(merge ? [merge] : [])];
   const quiet = read.lastWriteMs !== null && now - read.lastWriteMs >= QUIET_MS && !slots.holds && waits.length === 0;
