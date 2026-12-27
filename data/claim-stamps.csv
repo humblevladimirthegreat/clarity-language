@@ -36,10 +36,23 @@ clause.md#role-letters,637948dfe431,agent,2026-12-27,That one rule is behind eac
 clause.md#role-letters,8212cc2101b8,agent,2026-12-27,"`/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that"
 clause.md#which-covers-which,39ee134f8407,agent,2026-12-27,"A name doesn't bring anyone new in, so it takes no part: `za"
 clause.md#who-acts-and-the-action,5fa587a53645,agent,2026-12-25,"The letter goes in front of the citation, and the two are wr"
+collectives.md#addressing-several-people,a3bfd0c80e59,agent,2026-12-27,"If you have called no one, `awanx` is everyone else in the c"
+collectives.md#adjectives-g,5d30478e4799,agent,2026-12-27,"For *red books*, put `-x` on the noun and leave the color wo"
+collectives.md#adjectives-g,965ba50c2f57,agent,2026-12-27,"With `-x`, a pile can be heavy when no single box is."
 collectives.md#adjectives-g,e478664e38f4,agent,2026-12-27,`-x` on `gorel` ([identity](/predication#identity)) works th
 collectives.md#associate-set-resolution,61fb412adee0,agent,2026-12-25,**Compare with:** a [topic word](topic.md#topic-groups) take
+collectives.md#associate-set-resolution,9beb7a7a5f8c,agent,2026-12-27,"A linker's resume takes none either: after `xahom`, write `x"
+collectives.md#associate-set-resolution,a4780352ecdf,agent,2026-12-27,The six [sentence linkers](sentence-linkers.md#sentence-link
+collectives.md#reciprocal,3106438a7a26,agent,2026-12-27,"`-m` is the everyday *each other* / *one another*, where it "
+collectives.md#reciprocal,b6f9e68c69c7,agent,2026-12-27,"For *each other*, join the people in `/z/` and add **`hewum`"
+collectives.md#reciprocal,b70d24a07a82,agent,2026-12-27,"With `-l`, **`hewul`** is strictly pairwise: every one of th"
+collectives.md#reciprocal,bafb8f929cc4,agent,2026-12-27,The root is `ewu` *reciprocity*: each one does it to the oth
+collectives.md#verbs-v,1b07596d71d5,agent,2026-12-27,That's why `-x` on the verb adds no associates to a plain na
 collectives.md#verbs-v,81e422a50dec,agent,2026-12-25,"A `/v/` join word is a verb too, so it takes the same `-x`: "
+collectives.md#verbs-v,b3691fef0f86,agent,2026-12-27,So a plain `-r` resume after a collective verb resumes the a
 collectives.md#vocatives-y,19eeccaf2357,agent,2026-12-25,"To call a group at the start of a turn, put `-x` on the call"
+collectives.md#vocatives-y,32760e417d6b,agent,2026-12-27,"When you have no name to use, **`yawanx`** calls the people "
+collectives.md#vocatives-y,757c34a7bb22,agent,2026-12-27,"An interjection (`-l` / `-m`) calls no one, so it takes no `"
 collectives.md#where-x-sits,18fae1460e91,agent,2026-12-25,A call addresses a group the same way (`yogozenx`).
 comparatives.md#equatives-oe-shared-scale,3f2c363b9b8c,agent,2026-12-27,"Of the joins on this page, the marker goes only before `zoem"
 comparatives.md#equatives-oe-shared-scale,5eea9bd8ac00,agent,2026-12-27,"A tie also has no gap to size, so no `/w/` word goes between"
@@ -50,6 +63,9 @@ compounds.md#two-roots-one-word,a19682ba57f4,agent,2026-12-25,"Two names join th
 contrary-to.md#channel-zone,71c21348d9d9,agent,2026-12-25,"Put the channel after the hook `uom` (*contrary to*), the sa"
 contrary-to.md#contrary-to-stance,aa268b48630a,agent,2026-12-27,Any other comment of yours on the whole claim works the same
 contrary-to.md#contrary-to-stance,b0500e0c0301,agent,2026-12-25,"A [plan](/intention#plan) after `uom` is your own, like any "
+conversation-length.md#conversation-length,5b04f5a8e7ab,agent,2026-12-27,"A family name takes no bid, since `x` + vowel on a `/ɡ/` wor"
+conversation-length.md#conversation-length,77804773d69f,agent,2026-12-27,"The table gives `a` no departure reading, so there are three"
+conversation-length.md#conversation-length,91b85d5f57e8,agent,2026-12-27,"A bid goes only on a named citation or a `/y/` call, with `-"
 dated-channel.md#counting-from-now,33e4133130d6,agent,2026-12-25,Any other noun in that `/b/` is the [source](/evidentiality#
 dated-channel.md#counting-from-now,50c5f1722f18,agent,2026-12-25,"A signed measure in that `/b/` counts from now, the same way"
 dependents.md#beginner-fix-it,578196bd309d,agent,2026-12-27,"A hinge's stand-in is `blarl`, never plain `barl`, and with "
@@ -123,6 +139,7 @@ group:closedRoot,4f59e2d6d786,agent,2026-12-25,"closed root, closed roots"
 group:compound,dd350a892ed6,agent,2026-12-25,"compound, compounds"
 group:contentWord,b7c9d558a457,agent,2026-12-25,"content word, content words, content root, content roots, `/"
 group:count,4293ede059cb,agent,2026-12-25,"count, counts"
+group:countryRoot,59a0653f5ecb,agent,2026-12-27,"country root, country roots"
 group:decision,24b2a6b23033,agent,2026-12-25,"decision, decisions"
 group:degreeWord,f4e0f6b076f5,agent,2026-12-25,"degree word, degree words"
 group:discourseHook,b77273f2a92f,agent,2026-12-25,"discourse hook, discourse hooks"
@@ -148,7 +165,7 @@ group:limitNumber,739becabb212,agent,2026-12-25,"special number, special numbers
 group:linker,681d61c7fed2,agent,2026-12-25,"linker, linkers, sentence linker, sentence linkers"
 group:listVerb,cbae8cb96182,agent,2026-12-27,"list verb, list verbs"
 group:name,c41f49b2f5e3,agent,2026-12-25,"name, names"
-group:nameInstance,dbf70be99738,agent,2026-12-25,"`-ln` word, `-ln` words"
+group:nameInstance,27c0702ddb0e,agent,2026-12-27,"`-ln` word, `-ln` words"
 group:noun,5126d9c21e2d,agent,2026-12-25,"noun, nouns"
 group:number,89fb89aab083,agent,2026-12-25,"number, numbers, number word, number words"
 group:occasion,0ad574fcd94d,agent,2026-12-25,"listed occasion, listed occasions"
@@ -265,6 +282,8 @@ locative-relations.md#path-and-far-side,67dfe5aa7dda,agent,2026-12-25,"Each is a
 measures-and-percent.md#measure-phrases,f2f0cf4eb240,agent,2026-12-25,"To say how much of a unit you mean (*two meters*, *three hou"
 measures-and-percent.md#percent-and-percentage-points,deaa888e049a,agent,2026-12-25,"The unit root is `oduru` *percentage point*, and the phrase "
 mood-on-one-adjective.md#mood-on-one-adjective,50e2029d0491,agent,2026-12-25,"Don't move one of them the same way, because on `/w/` the sa"
+more-hinges.md#result-hinge,c28a15d7fdb0,agent,2026-12-27,A `bl-` noun in place of `blarl` names the result as one eve
+more-hinges.md#result-hinge,f1291d1a1c26,agent,2026-12-27,"Without one, `hahom` is a plain result in the same sentence:"
 more-hinges.md#time-hinge-on-noun,2c2c39059752,agent,2026-12-25,"Two more Beginner hinges go after a noun the same way, with "
 more-occasions.md#occasions-vs-a-dependent-when,b36e969c6571,agent,2026-12-25,A time hinge on `/h/` takes its sentence the same way.
 more-occasions.md#ranked-with-listed-occasions,a6ca29ba8241,agent,2026-12-25,On `/w/` the same words limit the next adjective (`wuol` / `
@@ -281,6 +300,12 @@ of-relations.md#of-relations,0f481361e873,agent,2026-12-27,"With any other act, 
 open-ranges.md#named-ranges,0c3797583352,agent,2026-12-25,The other [range hooks](/ranges#ranges) take `-r` the same w
 ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,612ec4c5ac8e,agent,2026-12-27,"A sake word with no `/b/` is about *your* sake, so advice fo"
 ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,9ab6295e158e,agent,2026-12-27,With `e` you have only the advice (a **prescription**) and n
+permission-consent.md#consent,2b89bb823b34,agent,2026-12-27,"The book is the one it's done to, and you appear only inside"
+permission-consent.md#consent,3ab65969e7c6,agent,2026-12-27,A say word takes no group ending `-x`: a group's say comes f
+permission-consent.md#consent,59e31ef56745,agent,2026-12-27,*No answer yet* needs no vowel: ask it (`yem zazozon vayebel
+permission-consent.md#consent,6ddd9a5f89ad,agent,2026-12-27,"Write `v`, give it pair reach `e` (their say covers only the"
+permission-consent.md#consent,a2c15709ea9f,agent,2026-12-27,"They are already in the clause, so the say word needs no `bl"
+permission-consent.md#consent,e098b57831fb,agent,2026-12-27,"Put `v` in the second sentence, and the yes is no longer Ala"
 permission-consent.md#permission,2fdc1654fa92,agent,2026-12-27,"When the speaker is in the clause, the speaker's own say is "
 permission-consent.md#say-reach,32e268e39cf2,agent,2026-12-25,"When a say word covers a list or an *every*, it applies to e"
 permission-consent.md#say-reach,ef83e1ded565,agent,2026-12-25,The other letters and answers take `o` the same way: `hwovam
@@ -324,7 +349,10 @@ pronouns.md#whoever-it-was,08678f24928c,agent,2026-12-27,"`zwudur` is *whatever 
 pronouns.md#whoever-it-was,b0ab5c395557,agent,2026-12-25,"Once used, `zwuzur` fills the subject like any noun, so a la"
 proper-names.md#multipart-names,4447eaba35c6,agent,2026-12-25,A [call](/speech-moves#vocative) takes the family name the s
 proper-names.md#multipart-names,97a73133c408,agent,2026-12-27,"The citation `alon golowon` has no role letter, so it only n"
+proper-names.md#name-instance--ln,5cee685b9530,agent,2026-12-27,The same holds with the family name first (`glolowon zaloln`
 proper-names.md#name-instance--ln,741726ed0260,agent,2026-12-25,"It ends in `n`, so it calls like any name on `/y/`; only `-l"
+proper-names.md#name-instance--ln,9270f2afc5c5,agent,2026-12-27,"Of the role letters, `-ln` goes only on `/z/`, `/d/`, `/b/`,"
+proper-names.md#name-instance--ln,adf7a6603ca6,agent,2026-12-27,It never goes on a [special pronoun](/pronouns#special-prono
 proper-names.md#titled-phrases-hook-join-span,4a7b196c3620,agent,2026-12-25,"Change the hook’s ending to `-n`, and the same words are a n"
 proper-names.md#titled-phrases-hook-join-span,ab69dfb7555c,agent,2026-12-27,"A one-word name, a hyphenated name with mid-word `x`, and ea"
 questions.md#fill-all,2b1c5f8d231e,agent,2026-12-27,"To ask for several members of one role (*who all?*), put [`-"
@@ -339,7 +367,10 @@ questions.md#question-tone,ab958b38dde0,agent,2026-12-27,"You never need it, bec
 quote-contents.md#quote-acts,6c8520c58ba0,agent,2026-12-25,So a quoted question or command keeps its own [act word](/sp
 ranges.md#number-ranges,f3376fc0f310,agent,2026-12-25,A count works the same on a landmark (`al blurahal gragel oe
 rank-joins.md#intermediate-pick-one,b1338b87518d,agent,2026-12-25,*Anything but beer.* (any other drink is fine) `zobudal zuel
+rank-joins.md#invert-u-stacks,377c83ab02fd,agent,2026-12-27,"**Compare with:** plain `u` is *not* / *none of* the listed,"
+rank-joins.md#invert-u-stacks,9d1e6a465520,agent,2026-12-27,"`ua` then takes all the rest, and `ue` offers the rest as a "
 rank-joins.md#invert-u-stacks,fc3bc66ef73c,agent,2026-12-25,It inverts the rank vowel `o` and the choice vowel `e` the s
+rank-joins.md#rank-joins,5b3407a2166e,agent,2026-12-27,When English would say two people are *as ADJ as* each other
 relations.md#exactly-like,bab9f803f0a4,agent,2026-12-25,When English says the match is exact (*walks exactly like a 
 relations.md#like-nothing-else,b65bb9ebacd2,agent,2026-12-27,End the same relation word in `-l` and the `bl-` word is the
 relations.md#likeness,1a061f722a07,agent,2026-12-27,"With `gewem` in the same place, the dog resembles a house an"
@@ -375,6 +406,9 @@ restrictors.md#time-after-restrictor,35c56dbe76ff,agent,2026-12-27,"In a command
 restrictors.md#time-after-restrictor,395c6f3f0bac,agent,2026-12-27,"The time is what the restrictor counts over, so `hual blazur"
 restrictors.md#time-after-restrictor,d9c74ecf6037,agent,2026-12-27,The closed `-l` on `hual` leaves no room for exceptions here
 resume-sense.md#how-english-approximates-r,2787ff639d40,agent,2026-12-25,Every other closed root resumes with `-r` like any content r
+resume-sense.md#how-english-approximates-r,5dc2e1656a3c,agent,2026-12-27,"The noun roles `/z/`, `/d/` and `/b/` count as one kind, and"
+resume-sense.md#how-english-approximates-r,a5fd8e3249e7,agent,2026-12-27,"Like every resume on plain `-r`, it takes the most recent wo"
+resume-sense.md#resuming-in-a-different-role,edb6ae903c75,agent,2026-12-27,"To recast it, change only the first letter to the new role l"
 review.md#beginner-pick-one,7c2e8bbdfef5,agent,2026-12-27,Closed **`hal`** says night is the only time; open **`ham`**
 review.md#beginner-pick-one,d31b7185d374,agent,2026-12-27,**`-l`** says the speaking broke a rule Alazun could have ke
 review.md#beginner-what-changes,368874804fac,agent,2026-12-27,"With **`thagor`**, I only intend to swim: the direction, det"
@@ -402,6 +436,8 @@ sentence-linkers.md#past-a-period,06bc09d9ec4e,agent,2026-12-25,A *yes* or *no* 
 sentence-linkers.md#past-a-period,25dd16a76270,agent,2026-12-25,A stand-in with no hinge works the same way: in `zazozon vez
 sentence-linkers.md#sentence-linkers,9e57d5762441,agent,2026-12-25,"Any other `/x/` content word is a topic word, as the overvie"
 set-joins.md#and-or-and-denying-a-whole-list,c247230406a3,agent,2026-12-27,"When the verbs come straight before it, `vul` denies each ve"
+set-joins.md#set-joins-with-one-item-or-none,7a86c68419e0,agent,2026-12-27,"Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and"
+set-joins.md#set-joins-with-one-item-or-none,96e472c261a2,agent,2026-12-27,"The kind word takes no `-x`, because *any cat* offers the ca"
 social-ties.md#genitive,11ba8fa55ce4,agent,2026-12-27,After a verb or at the start of a full sentence there is no 
 social-ties.md#genitive,1de265ca4017,agent,2026-12-27,In `zodozel om blazozon veruvol.` it follows `zodozel`; move
 social-ties.md#genitive,b1156123eed3,agent,2026-12-27,`om` always needs a noun on its left: it belongs to the near
@@ -445,20 +481,57 @@ stand-in-vowels.md#stand-in,30b45b431896,agent,2026-12-25,"Beside any other word
 stand-in-vowels.md#stand-in,68f63794544c,agent,2026-12-27,"In the same way, `zazozon valom dorl vehohel.` says that Azo"
 stand-in-vowels.md#stand-in,df08b86d67d3,agent,2026-12-27,"In every other case, an inner sentence with no `/z/` word [s"
 stand-in-vowels.md#stand-in,e6e9a7765afe,agent,2026-12-25,English *unless* is *if … not*: keep the *if* hinge `thohem`
+stand-in-vowels.md#stand-in-back,3744a281c577,agent,2026-12-27,"A verb holds no participant, so such a stand-in never takes "
+stand-in-vowels.md#stand-in-back,5fcad7835b53,agent,2026-12-27,"With nothing of its kind said before it, `-rth` stands for c"
+stand-in-vowels.md#stand-in-back,d139062f8134,agent,2026-12-27,"A stand-in in `-rl`, `-rm` or `-rth` fills a participant's p"
+stand-in-vowels.md#stand-in-back,eea335bb8ae4,agent,2026-12-27,"`/y/` and `/x/` words fill no role in a sentence, so a stand"
+tag-pronouns.md#naming-with-a-tag,1e0156dad128,agent,2026-12-27,"After a phrase the tag takes no `-x`, because the phrase alr"
+tag-pronouns.md#naming-with-a-tag,2247006207aa,agent,2026-12-27,"A share is a part, not a set, so `-m` takes no `-x`."
+tag-pronouns.md#naming-with-a-tag,22ce5f524100,agent,2026-12-27,"A bare `zwan` never brings anyone in: like `zwar`, it is not"
+tag-pronouns.md#naming-with-a-tag,2de0962ff7b9,agent,2026-12-27,"Tags fill `/z/`, `/d/`, and `/b/` only."
+tag-pronouns.md#naming-with-a-tag,4b1c46d8b73a,agent,2026-12-27,"A tag takes `-x` as a noun does, on every ending but `-m`."
+tag-pronouns.md#naming-with-a-tag,53e861d5a988,agent,2026-12-27,"With no phrase before it, a tag with `-l` brings in someone "
+tag-pronouns.md#naming-with-a-tag,aa28bb4aadfe,agent,2026-12-27,"A tag after a `zual`, `zuam`, or `zul` fence is different: i"
+tag-pronouns.md#naming-with-a-tag,b3451a6f7ffc,agent,2026-12-27,"A role pointer has a consonant after `wu` (`zwuzer`), and a "
+tag-pronouns.md#naming-with-a-tag,cf3c86770d23,agent,2026-12-27,"With no phrase before it, `zwalx` brings in a group as a pla"
+tag-pronouns.md#naming-with-a-tag,ebcafc031626,agent,2026-12-27,A tag with `-r` or `-m` and no assignment earlier in the con
 tag-pronouns.md#tag-pairs,5636e45003ad,agent,2026-12-27,"A pair never names a phrase: to tag two things, tag each one"
 topic.md#topic,1212ca59172c,agent,2026-12-25,Any [compound](/compounds) works the same way: a hyphenated 
 topic.md#topic,1931a3ca9b9a,agent,2026-12-25,"`/x/` takes the speaker, listener, interlocutors, or people "
 topic.md#topic,bd3a674dd23c,agent,2026-12-25,A topic word takes the same adjectives and hooks as any noun
 topic.md#topic-pronoun,197f5739adc9,agent,2026-12-25,"A thing works as a topic the same way, here with `dalen`:"
 topic.md#topic-question,ea789184f337,agent,2026-12-27,Only `/x/` sets the topic:
+topic.md#topic-return,02ea34d3df5a,agent,2026-12-27,"On a linker's stem, `-r` is an ordinary resume of the latest"
+topic.md#topic-return,0deb8cfcf209,agent,2026-12-27,"In the next run no topic is set before the return, so withou"
 topic.md#topic-return,1d1e8b02a4ab,agent,2026-12-27,They differ as any displaced `-r` differs from a first menti
+topic.md#topic-return,fb841b2bbd3c,agent,2026-12-27,"A return makes no claim by itself, but it does set the topic"
 try.md#trying,6ec5e385b080,agent,2026-12-27,"Take `howam` out, and the same words report the writing itse"
+universals-domains.md#bound-tags,04bb076c67da,agent,2026-12-27,"In `zual gogozel zul` (*not every cat*), the denial leaves n"
+universals-domains.md#bound-tags,551b087a0dbd,agent,2026-12-27,It also holds through every sentence that a [stand-in](/depe
+universals-domains.md#bound-tags,7c897329cb8a,agent,2026-12-27,"*If*, *only if*, and *iff* are [condition hinges](/causation"
+universals-domains.md#bound-tags,8320104d6d3d,agent,2026-12-27,"After *Every farmer owns a donkey*, a second sentence *He is"
+universals-domains.md#bound-tags,cb54e02baeeb,agent,2026-12-27,"After an ordinary list, a tag still names the whole group (`"
+universals-domains.md#bound-tags,e5056731cc91,agent,2026-12-27,"`zual gogozel zwal` is *every cat, each one A*, and a `zwar`"
+universals-domains.md#kind-reference,967050f3ec4e,agent,2026-12-27,"Because the kind is one individual, its verb and adjectives "
+universals-domains.md#universals-domains-generics,96ff8c0b4aea,agent,2026-12-27,"When they all act together, put [collective `-x`](/plurality"
+universals-domains.md#universals-domains-generics,a4184ed7c3dc,agent,2026-12-27,"The kind word after the `ua` join takes no `-x`, because *ev"
+universals-domains.md#universals-domains-generics,a8efc6a6b04c,agent,2026-12-27,"For English *every cat*, write the *everything* join `zual` "
+universals-domains.md#universals-domains-generics,ababb5fea544,agent,2026-12-27,"*No cat* has the same shape, with the denying join `zul` in "
 verb-and-stance-joins.md#stance-join-before-barl,26ed522b8b85,agent,2026-12-27,"Only one join fits there, and only when the last stance word"
+verb-and-stance-joins.md#stance-join-reach,98617022dec5,agent,2026-12-27,A `/th/` join attaches only to the stance words right before
 verb-and-stance-joins.md#stance-joins,895346863c47,agent,2026-12-25,A `u` join on a list of nouns is about that list in the same
 verb-and-stance-joins.md#standalone-stance-joins,327e94c7ba31,agent,2026-12-27,"Outside a question, only the single-vowel `-r` cells are wor"
 verb-and-stance-joins.md#standalone-stance-joins,444dc7742451,agent,2026-12-27,`thul` says outright that you give none: after `zazozon vowu
 verb-and-stance-joins.md#standalone-stance-joins,c16c840acea1,agent,2026-12-27,Every vowel takes `-r` there.
+verb-and-stance-joins.md#vp-clause-forms,155c94177c41,agent,2026-12-27,"With no subject, a statement with a shared object starts wit"
+verb-and-stance-joins.md#vp-clause-forms,1879e3a2fdf1,agent,2026-12-27,Those cells say *none* because `-r` goes on a one-vowel join
+verb-and-stance-joins.md#vp-clause-forms,2e2638018884,agent,2026-12-27,"When the subject is an *and* list too, each of them does eac"
+verb-and-stance-joins.md#vp-clause-forms,4de37805e996,agent,2026-12-27,So an object or a `/b/` party between two verbs goes only wi
+verb-and-stance-joins.md#vp-clause-forms,62a4d830a0fe,agent,2026-12-27,"The `ua` and `ue` words on `x`, and the `x` words on `-r`, d"
+verb-and-stance-joins.md#vp-clause-forms,8dbb2ba28b17,agent,2026-12-27,"After the join, a `/d/` object, a recipient `/b/`, or an `/h"
+verb-and-stance-joins.md#vp-clause-forms,9345f2454ed4,agent,2026-12-27,"Only a stance join has a two-vowel `-r`, and only as a quest"
 verb-and-stance-joins.md#vp-clause-forms,9f690c8f5d38,agent,2026-12-25,"Any `/y/` word goes before the first clause only, and the la"
+verb-and-stance-joins.md#vp-clause-forms,af76ef06f1f4,agent,2026-12-27,"Two kinds of word are never item words, wherever they sit: a"
 very-and-slightly.md#grading-a-quality,fe3b7258c92e,agent,2026-12-27,So `zazozon vowurol wamezem hal.` still says Azozon never wa
 very-and-slightly.md#grading-the-action,9ef54149fe59,agent,2026-12-27,"A `/w/` degree word can't do this job, because it grades the"
 very-and-slightly.md#grading-the-action,f61ffeb68b69,agent,2026-12-25,"Like any adverb, `haburom` may stand anywhere in the sentenc"
