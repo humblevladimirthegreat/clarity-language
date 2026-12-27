@@ -47,7 +47,7 @@ Set up the start, then go through the lines in order:
 - **Git and the files** are kept by the replay. A commit, a move, a removal and a merge change the files as git would. A question no `git-says` line answers gets a quiet repository's answer: the command succeeds and prints nothing, the branch holds all of `main`, `main` holds a branch only once it was merged, and each path asked about is tracked.
 - **After `died`,** nothing the dead process waited for ever comes, and a lock it held names a process that is gone.
 
-`scripts/lib/run-replay.test.ts` replays every recording in `npm test`, and starts no process.
+`scripts/lib/run-replay.test.ts` and `scripts/lib/run-recording-real.test.ts` replay every recording in `npm test`, and start no process.
 
 ## A known fault
 <a id="faults"></a>
@@ -81,7 +81,6 @@ Seven scenes mark a [fault](#faults):
 | New errors of the gate's `verify` | The runner reads them from that check's own log, which no stand-in writes. The scenes fail the gate by its tests. |
 | Each order in which `prioritize` ranks stories, and each reason one may not run beside another | They only choose the story. The tests of `next` and of the slots cover them. |
 | A pause now, or a driver session that goes, in each other step | Every step ends, or waits, by the same code as the ones shown. |
-| A phase owner that exits with an error or writes no report | It stops the story at the same check as `stop-phase-exit`. |
 | A cut whose rest becomes an idea or is dropped, an abort that also removes the story or makes it an idea | They differ from the ones shown only in the files written. |
 | The commits a take-up or a merge adds for a missing price, a refill's source file or a ledger entry | Each is one more commit, with no choice after it. |
 
@@ -97,6 +96,6 @@ The recordings under `scripts/lib/run-recordings/real/` are runs of this repo's 
 | `refill` | A refill with its audit. |
 | `merge-conflict` | The merge's rebase meets a conflict. |
 
-The first line's `left_out` says what is not the real run's. The names of stories, all wording, and every session and commit id are made up, and the costs are left out, so a recording holds no prompt, transcript, code or personal detail. `scripts/lib/run-replay.test.ts` checks each one for that.
+The first line's `left_out` says what is not the real run's. The names of stories, all wording, and every session and commit id are made up, and the costs are left out, so a recording holds no prompt, transcript, code or personal detail. `scripts/lib/run-recording-real.test.ts` checks each one for that.
 
 `npm run record-runs -- --real` records them all again. It works only in a clone whose store holds the runs. `scripts/lib/run-recording-real.ts` names the story of each. When a changed runner no longer repeats a run, the command names the first change that differs, and a newer run takes its place.
