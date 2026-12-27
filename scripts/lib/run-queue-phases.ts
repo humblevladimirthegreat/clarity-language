@@ -705,7 +705,7 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
           const at = relative(root, cwd);
           beginEnd(tr, id, "fold");
           // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
-          if (!(await tr.deps.npm(root, "fold-run-state", at))) return stop(tr, id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
+          if (!(await tr.deps.npm(root, "fold-run-state", at, "--caches"))) return stop(tr, id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
         }
         if (!past(tr, id, "cleanup")) {
           beginEnd(tr, id, "cleanup");
