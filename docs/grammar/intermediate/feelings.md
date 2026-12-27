@@ -31,7 +31,7 @@ Sections named by data:
 - #feeling-whose-stake: 1 construction home, 2 interpreter classes, 9 grammar row cites (src/grammar/)
 - #feeling-strength: 8 grammar row cites (src/grammar/)
 - #feeling-suggests: 10 grammar row cites (src/grammar/)
-- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 21 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
+- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 29 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 Inbound links: npm run page-refs -- feelings.md
 -->
 
@@ -168,7 +168,7 @@ A feeling word uses the scale twice. The sake word's ending, mid-word, is about 
 ### Whose stake {#feeling-whose-stake}
 <!-- Agent summary: after `a`{data-form=form.vowelSeries.open}, `ae`{data-form=form.vowelSeries.openFront}, `ue`{data-form=form.vowelSeries.closeFront} (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-whose-stake | rows 9c4f05806987 | prose b9123f7a87e6 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #feeling-whose-stake | rows 9c4f05806987 | prose b9123f7a87e6 | confirmed by agent 2026-12-27, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
 row reserved.feelingSecondBl | predicate | closed | rejects blNoHost
   predicate: enforceLocks (kept as code)
@@ -179,7 +179,7 @@ row reserved.feelingSecondBl | predicate | closed | rejects blNoHost
   reject: thudathumem blazozon blalazun.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-whose-stake | rows 63d15a6fafb8 | prose b9123f7a87e6 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #feeling-whose-stake | rows 31c0e6834fef | prose b9123f7a87e6 | confirmed by agent 2026-12-27, prose unchanged
 rows: 2 (src/grammar/feelings/more.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row reading.feelingStake | predicate | allowed
@@ -193,7 +193,7 @@ row reading.feelingLandmark | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingLandmark
   predicate: addFeelingHost (kept as code)
-  solve: takes slot:stance | no rule of its own
+  solve: fn wrapOf | takes slot:stance | [open] holds(feels(Root, T)) :- on(Id).
   solve: takes slot:stance, xFamily:holder | no rule of its own
   also cites: how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose
   accept: thunathulem blazozon.
@@ -302,23 +302,25 @@ Read these whole words part by part. The parentheses give the reading of each pa
 | `zezuyol wuwathumuor guzezam` | *the dialogue is frustratingly slow* (unmet competence at the slowness; pushing back; a wave) |
 
 ### Hopefully and other attitudes {#speaker-attitude}
-<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim. The listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. Nothing goes in `/b/` right after an attitude: a noun or a name there (*five dogs*, *Alazun*) = not a sentence. -->
+<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: how the speaker feels about the whole claim. A stance word: the speaker's feeling now. About something that is so (luckily, worryingly, infuriatingly) → the sentence still claims it; about something still open (hopefully, I doubt) → it claims nothing and doesn't answer whether it is so. Test: can you have the feeling about what you know is so (angry, sad, worried: claimed) or not (hope, doubt, suspect, expect: open)? `theguyom` hopefully (you want it, still open), `thevemem` I doubt (you don't think so, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one), and the channel makes the claim. Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim. The listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. Nothing goes in `/b/` right after an attitude: a noun or a name there (*five dogs*, *Alazun*) = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speaker-attitude | rows d5a4606c52a6 | prose 425a80092969 | confirmed by agent 2026-12-26, prose changed
+stamp: #speaker-attitude | rows 7c6d1f1f07b6 | prose 6d940b690e02 | confirmed by agent 2026-12-27, prose unchanged
 rows: 1 (src/grammar/feelings/more.ts)
 family attitude | seat body | order text | forms slot:stance/clause, edge:interjection/clause, edge:tone/clause
   in a short reply: dropped
+  claims: open-attitude makes no claim (eguyo, eveme, uhame, ozemu, ubaya, ehaye, ezala, ehaha, egowo, uduma, ugove, oguge)
   boundary: outerFrames
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
-English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed. This lets you say how you feel about a claim without making your feeling the claim.
+English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Like any [stance](/clause#stance-th), it is your feeling now, as you speak. This lets you say how you feel about a claim without making your feeling the claim.
 
 | Ageben | Use | English | Same root as |
 |--------|-----|---------|--------------|
 | **`theguyom`** | you want it, and it is still open | *hopefully* | `eguyol` *crossed-fingers* |
+| **`thevemem`** | you don't think so, and it is still open | *I doubt* | `evemel` *think* |
 | **`tholezem`** | it went well by chance | *luckily* | `olezel` *ladybug* |
 | **`thewemum`** | it concerns you | *worryingly* | `ewemul` *worried* |
 | **`thonumum`** | it angers you | *infuriatingly* | `onumul` *angry* |
@@ -329,13 +331,17 @@ English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, fee
 >
 > "Hopefully Azozon is walking."
 
-Change the root, and the claim stays the same while your attitude to it changes. `zazozon thewemum vowurol.` is *Worryingly, Azozon is walking*, and with `tholezem`:
+Change the root, and your attitude changes. `zazozon thewemum vowurol.` is *Worryingly, Azozon is walking*, and with `tholezem`:
 
 > `zazozon tholezem vowurol.`
 >
 > z-Azozon | th-luck | v-walk
 >
 > "Luckily Azozon is walking."
+
+The root also decides whether you say it is so. *Luckily*, *worryingly*, and *infuriatingly* are about something that is so, and the sentence claims it: `zazozon tholezem vowurol.` says that Azozon is walking. *Hopefully* and *I doubt* are about something still open, and the sentence claims nothing about it. `zazozon theguyom vowurol.` says that you hope so, and it doesn't answer *Is Azozon walking?* That way a hope never passes for a fact.
+
+To tell which kind a feeling root is, ask whether you can have that feeling about something you know is so. You can know that Azozon is walking and be angry, sad, or worried about it. Once you know it, you no longer hope for it, doubt it, suspect it, or expect it.
 
 English *hopefully* can also describe how the subject does something, as in *Azozon walks hopefully*. The `/th/` word is always the speaker's attitude, never the subject's. For the subject's manner, put the same root on `/h/`:
 
@@ -345,7 +351,7 @@ English *hopefully* can also describe how the subject does something, as in *Azo
 >
 > "Azozon is walking hopefully."
 
-Hope is not a way of knowing, so `theguyom` does not say what a forecast is based on. To say *hopefully … will*, add an evidence channel as well (the later section on forecasts shows one): `theguyom` gives your feeling about the claim, and the channel gives what the claim is based on.
+Hope is not a way of knowing, so `theguyom` does not say what a forecast is based on. To say *hopefully … will*, add an evidence channel as well (the later section on forecasts shows one): `theguyom` gives your feeling, and the channel makes the claim and says what it is based on.
 
 Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*.
 

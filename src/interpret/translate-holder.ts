@@ -2,6 +2,7 @@
 // `Frames`, which frames it takes, and when the reading has a row with it (else the frame is the reading's `other`).
 // Row 53: another channel inside a holder's view (holder.md#what-the-holder-covers). Row 54: an attitude or speech manner
 // on your claim (feelings.md#speaker-attitude, tone-marks.md#speech-manner). Row 55: that attitude over a holder.
+// An attitude about something still open (`theguyom`) claims nothing, so its frame wraps the term too ({@link openAttitude}).
 // Row 71: MIRATIVE on your claim (mirative.md#mirative).
 // Row 63's `uom` pair stands beside an attitude, MIRATIVE or your own intention (contrary-to.md#contrary-to-stance).
 // Rows 56 and 57: the one intention slot, your plan, want or decision and a holder's; unlike the others its frame wraps

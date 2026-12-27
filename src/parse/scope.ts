@@ -15,9 +15,9 @@ import { invariant } from "../assert.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
-import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
+import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, pairMember, type PairSide, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
-import { actWord } from "./series.js";
+import { actWord, isCommandAct } from "./series.js";
 import { kinNumber } from "./kin-number.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
@@ -150,8 +150,12 @@ export const isActFrameKey = (key: string): boolean => ACT_FRAME_KEYS.has(key);
  * Which member of a family a frame is, where a pair row tells members apart. `repeat`: either word of a doubled act
  * word (more-turn-words.md#doubled-act).
  */
-/** A frame's member tag; `handCount` is a stance number with the rank marker, `th#N` (evidentiality.md#hand-depth). */
-export type FrameMember = "channel" | "may" | "number" | "handCount" | "residue" | "former" | "repeat";
+/**
+ * A frame's member tag; `handCount` is a stance number with the rank marker, `th#N` (evidentiality.md#hand-depth).
+ * `prescription` is on no frame: the pair table's readers ask {@link pairMember} for it, since the word's stance vowel
+ * and the turn's act say it.
+ */
+export type FrameMember = "channel" | "may" | "number" | "handCount" | "residue" | "former" | "repeat" | "prescription";
 
 /** One whole-clause frame of a clause: its family, its classification key, and the word that carries it. */
 export type ScopeFrame = {
@@ -229,6 +233,15 @@ function mayRightBefore(earlier: ScopeFrame, later: ScopeFrame): boolean {
 
 const position = (frame: ScopeFrame): number => (frame.tone ? frame.tone.at - 0.5 : (frame.word.at ?? -1));
 
+/** A frame as one side of its pair: its family and the member the pair table tells apart ({@link pairMember}), given the frames of its clause. */
+function pairSide(frame: ScopeFrame, frames: readonly ScopeFrame[]): PairSide {
+  const { family } = frame.word;
+  // The first act word is what the turn really does (more-turn-words.md#stacked-acts).
+  const act = frames.find((f) => isActFrameKey(f.key));
+  const member = pairMember(frame.family, frame.member, family.kind === "x" ? family.stanceVowel : undefined, isCommandAct(act?.word) ? "command" : undefined);
+  return { family: frame.family, ...(member && { member }), ...(frame.holderHost && { holderHost: true as const }) };
+}
+
 /**
  * Order two frames of one clause by the pair table and push the result into `scope`: an order, an `unordered` entry,
  * or nothing when the pair commutes. A holder over its host stance and two tone marks are settled before the table.
@@ -244,7 +257,8 @@ export function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): voi
   // pair commutes (tone-marks.md#showing-your-tone).
   if (a.tone && b.tone) return;
   const row = pairRow(a.family, b.family) ?? DEFAULT_ROW;
-  const found = row.cases.find((c) => caseApplies(c, a, b));
+  const [sideA, sideB] = [pairSide(a, scope.frames), pairSide(b, scope.frames)];
+  const found = row.cases.find((c) => caseApplies(c, sideA, sideB));
   if (!found || found.order === "commutes") return;
   if (found.order === "unsettled") {
     scope.unordered.push({ frames: [a, b], anchors: found.anchors });

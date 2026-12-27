@@ -404,7 +404,7 @@ export class Translator {
           return text;
         }
         if (ctx.front?.has(t)) return frontNoun(this, t, place, ctx);
-        if (ctx.asserted === true && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
+        if ((ctx.asserted === true || ctx.claimed?.has(t)) && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
         noteKind(this, t);
         return this.described(t, ctx);
       }

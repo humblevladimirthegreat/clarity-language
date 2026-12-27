@@ -4,10 +4,9 @@
  */
 import { ENDING } from "../grammar/jobs.generated.js";
 import { abilityOf, noteAbility } from "./translate-ability.js";
-import { underNo } from "./translate-answers.js";
 import { climateOf } from "./translate-climate.js";
 import { pool as poolClaim, secondClause } from "./translate-conditions.js";
-import { frontNouns, contraryToSay } from "./translate-cover.js";
+import { claimedBefore, frontNouns, contraryToSay } from "./translate-cover.js";
 import { readingFrames } from "./translate-frames.js";
 import { accountReading, str, ownChannel, bareFrames, mayDenied, claimTerms, existenceClaim, valueTerm } from "./translate-helpers.js";
 import { only, noteFrames, zoneParts } from "./translate-holder.js";
@@ -73,9 +72,7 @@ export function framedReading(tr: Translator, reading: Reading, acts: Frame[], t
   }
   // Row 99: with a hook between two phrases the reading makes the first of its claims, and the others beside it.
   const said = reading.claim;
-  const no = wrapped ? undefined : underNo(tr, reading, talk, frames);
-  if (no?.deny) Object.assign(ctx, { deny: true, asserted: false });
-  reading.claim = no?.claim ?? exceptAnchor(tr, reading, ctx) ?? said;
+  reading.claim = exceptAnchor(tr, reading, ctx) ?? said;
   const [first, ...hooked] = hookedClaims(tr, reading, frames, ctx) ?? [];
   if (first) reading.claim = first.claim;
   ctx.marks = first?.marks;
@@ -119,8 +116,8 @@ function heldWrap(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): W
   }
   const combination = { construction: "frameCombination", reason: "noRow" };
   // R4b-2: *because* runs inside a holder's own view, never under a say word. Row 63: the `uom` pair stands beside
-  // your own intention, and under no other wrap.
-  if ((frames.zone && !(wrapped.kind === "intention" && !wrapped.holder)) || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
+  // your own intention or attitude, and under no other wrap.
+  if ((frames.zone && !(wrapped.kind === "attitude" || (wrapped.kind === "intention" && !wrapped.holder))) || (frames.because && (wrapped.kind !== "view" || wrapped.say))) return combination;
   // R3-6: the holder covers its own MAY. R4b-27 (D6): so does a carried holder (holder.md#naming-a-holder), on a
   // plain claim only, as the holder's own MAY is.
   const carriedMay = !!frames.may && !frames.holder && wrapped.kind === "view" && !wrapped.say;
@@ -130,7 +127,9 @@ function heldWrap(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): W
   ctx.wrap = wrapped;
   if (also) ctx.says = also;
   // Everything in a held clause is the holder's (holder.md#what-the-holder-covers): a new noun is its kind, and an
-  // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
+  // adjective on a named thing goes into the view. Under a say word alone neither is asserted. A new noun before an
+  // attitude about something still open is yours, and what follows the attitude claims nothing.
+  if (wrapped.kind === "attitude" && ctx.asserted === true) ctx.claimed = claimedBefore(reading, frames.attitude!);
   ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? "held" : false;
   // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor. Row 68: bare `hual` runs inside FORMER.
   // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order; with both, the hinge runs per member.

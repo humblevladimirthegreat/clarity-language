@@ -54,10 +54,10 @@ export const grammar = {
       },
       truth: [{ says: "{A} {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." } }],
       status: "allowed",
-      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#stance-th", quote: "The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence." }],
+      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#stance-th", quote: "The claim you doubt is `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence." }],
       agentText: [
         { anchor: "clause.md#who-acts-and-the-action", says: "subject (who acts) = `/z/`, verb (the action) = `/v/`." },
-        { anchor: "clause.md#stance-th", says: "`thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it." },
+        { anchor: "clause.md#stance-th", says: "`thevemem zodozel vowurol.` = I doubt a dog is walking, so it doesn't say that one is; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it." },
       ],
       accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }],
       reject: [],
@@ -501,7 +501,7 @@ export const grammar = {
   ],
   summaries: {
     texts: [
-      { anchor: "clause.md#which-covers-which", says: "Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; whose-view word covers the whole clause; join word right after stance words works only on them).", name: "table-words-with", kind: "noise", about: "remark", why: "points to the table of words whose own rules their pages teach and back, as the section says; none is taught by this page" },
+      { anchor: "clause.md#which-covers-which", says: "Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; whose-view word covers the whole clause; a *should* word is part of what a question asks, but only a comment in a command; join word right after stance words works only on them).", name: "table-words-with", kind: "noise", about: "remark", why: "points to the table of words whose own rules their pages teach and back, as the section says; none is taught by this page" },
       { anchor: "clause.md#which-covers-which", says: "Then the seven traits, one line per value: Reach (word < operand, e.g. `welazem` on `gonumul` < span < clause, the stance word < onward, the first-mention noun < sentence < talk); Order (text, the rule above; covers, the whose-view word; free; none, adverbs, names, operand words); Layer (act, remark, ground, claim); Owner (speaker, view); Carry, who uses the word after the period whatever its reach (frame, your later statements until the statement word is written out, as with an evidence word; thread, pointer, address; a goodbye ends all, the written statement word ends only frame, a quote starts empty); Box (part, argument, speech); Doubling (nest, two stance words; free).", name: "then-seven-traits", kind: "noise", about: "remark", why: "a glossary of the trait values; each value's rule is stated and backed where a word has it, and the list rules out no form" },
       { anchor: "clause.md#which-covers-which", says: "Holders taught later are named in words.", name: "holders-taught-later", kind: "noise", about: "remark", why: "says how the section names words taught later (in English, not forms); it states no rule" },
       { anchor: "clause.md#role-letters", says: "the eight role letters so far, in three groups.", name: "eight-role-letters", kind: "noise", about: "remark", why: "introduces the table of role letters; it states no rule" },

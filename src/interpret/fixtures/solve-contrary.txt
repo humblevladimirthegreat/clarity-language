@@ -7,7 +7,7 @@
 # co5 has your own channel beside it (row 30): ? yel zahelan vudurul. -> yes. It is last, since a channel carries to the bare sentences after it.
 
 @ co1
-zazozon theguyom vowurol uom thagom.
+zazozon tholezem vowurol uom thagom.
 = Hopefully Azozon is walking, contrary to my plan.
 
 @ co2

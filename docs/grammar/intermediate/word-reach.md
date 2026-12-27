@@ -21,7 +21,7 @@ Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
 - #reach-sizes: 25 grammar row cites (src/grammar/)
 - #earlier-covers-later: 27 grammar row cites (src/grammar/)
-- #layer: 6 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #layer: 7 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #boxes: 1 pair-table rule, 18 grammar row cites (src/grammar/)
 - #whose-it-is: 10 grammar row cites (src/grammar/)
 - #past-the-period: 24 grammar row cites (src/grammar/)
@@ -152,18 +152,20 @@ A few pairs keep one order wherever they sit, under one rule: when only one orde
 - FORMER after the verb covers a `hual` before it: `zazozon hual vozuyel helam.` *Azozon always used to sing* (no claim about now, [a pattern that used to hold](residue-and-former.md#former-climate)). With `helam` before `hual`, *text* order applies instead: the earlier covers the later.
 
 ### Layer: how a word stands to the claim {#layer}
-<!-- Agent summary: layer = how a word stands to the claim; four values. **act**: makes the turn's act and covers the body words that are not remarks: the act word, a greeting. **remark**: your comment on the claim, yours and outside what is asked, though the act word comes first: an attitude, MIRATIVE, a sake word on the clause, `uom` with its stance (`yel zazozon vowurol thobatham.` asks only about the walking). **ground**: backs or frames the whole claim: a channel, a holder and its seam word, NOTIONAL; it starts a frame your later statements carry; it is not under an attitude, MIRATIVE or a sake word on the clause wherever it sits (they commute); in a question it is turned to the listener (`yel zazozon thugem vowurol.` = can you see Azozon walking?). **claim**: part of what is claimed and asked: MAY, a hinge, an intention, a restrictor, the event. -->
+<!-- Agent summary: layer = how a word stands to the claim; four values. **act**: makes the turn's act and covers the body words that are not remarks: the act word, a greeting. **remark**: your comment on the claim, yours and outside what is asked, though the act word comes first: an attitude, MIRATIVE, a met, unmet or motive sake word on the clause, `uom` with its stance (`yel zazozon vowurol thobatham.` asks only about the walking). **ground**: backs or frames the whole claim: a channel, a holder and its seam word, NOTIONAL; it starts a frame your later statements carry; it is not under an attitude, MIRATIVE or a sake word on the clause wherever it sits (they commute); in a question it is turned to the listener (`yel zazozon thugem vowurol.` = can you see Azozon walking?). **claim**: part of what is claimed and asked: MAY, a hinge, an intention, a restrictor, a prescription, the event (`yel zazozon vowurol thobathem.` asks whether Azozon should walk); in a command a prescription is a remark. -->
 
 Some words are part of the claim. Others are about it: they make the sentence a statement or a question, comment on the claim, or back it. How a word stands to the claim is its **layer**, and it tells you what a question asks, what stays yours, and what carries to your next statements.
 
 | Layer | What it does | Words |
 |-------|--------------|-------|
 | **act** | Makes the turn's act, and covers the words of the body that aren't remarks | The act word, a greeting |
-| **remark** | Your comment on the claim: it stays yours and outside what is asked, though the act word comes first | Your attitude, MIRATIVE, a sake word on the clause, `uom` with its stance |
+| **remark** | Your comment on the claim: it stays yours and outside what is asked, though the act word comes first | Your attitude, MIRATIVE, a sake word on the clause other than a prescription, `uom` with its stance |
 | **ground** | Backs or frames the whole claim: it starts a frame that carries to your later statements, and in a question it asks about the listener's grounds | A channel, a holder and its seam word, NOTIONAL |
-| **claim** | Part of what is claimed, and what a question asks | MAY, a hinge, an intention, a restrictor, and the event itself |
+| **claim** | Part of what is claimed, and what a question asks | MAY, a hinge, an intention, a restrictor, a prescription, and the event itself |
 
 A remark is your comment, so a question leaves it out. In `yel zazozon vowurol thobatham.` *Is Azozon walking? That would be good for my health*, the listener answers about the walking, and the health remark stays yours ([attitudes](feelings.md#speaker-attitude), [it turns out](mirative.md#mirative), [whose stake](for-a-sake.md#whose-stake), [contrary to](contrary-to.md#contrary-to-stance)).
+
+A prescription is the one sake word that isn't a remark, because it doesn't say that the act happens. So `yel zazozon vowurol thobathem.` *Should Azozon walk, for my health?* asks about the *should*. In a command it's a remark, since what the command asks for is the act.
 
 A channel backs the whole claim instead of being part of it. So it's not under your attitude, your surprise or a sake on the clause, wherever it sits: they commute, which means either order says the same. It starts a frame your later statements carry, as in [Reach](#reach-sizes) above. In a question it asks about the listener's grounds: `yel zazozon thugem vowurol.` asks whether the listener can see Azozon walking.
 
@@ -406,7 +408,7 @@ Two stance words nest, so the earlier one covers the later:
 >
 > "I doubt that Azozon may be walking." (the doubt covers the maybe)
 
-Two of your remarks, such as an attitude and a sake word on the clause, are both your comment on the same claim, so either order says the same.
+Two of your remarks, such as an attitude and a met sake word on the clause, are both your comment on the same claim, so either order says the same.
 
 ### Practice {#intermediate-practice}
 

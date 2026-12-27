@@ -26,7 +26,7 @@ Sections named by data:
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #stance-th: 10 grammar row cites (src/grammar/)
-- #which-covers-which: 100 pair-table rules, 26 grammar row cites (src/grammar/)
+- #which-covers-which: 103 pair-table rules, 27 grammar row cites (src/grammar/)
 - #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 27 grammar row cites (src/grammar/)
 - #role-letters: 19 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -42,7 +42,7 @@ You already write a [citation](word-endings.md), the root and ending you use for
 ### Who acts and the action
 <!-- Agent summary: subject (who acts) = `/z/`, verb (the action) = `/v/`. Word = role letter + root + ending, one word: citation `odozel` → `zodozel`; root and ending stay as cited. A name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `azozon` → `zazozon`. Subject + verb only → order Subject – Verb. A period ends the statement, so `zodozel vowurol.` is a whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #who-acts-and-the-action | rows 6d5a99580a12 | prose 6e0269c9744c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #who-acts-and-the-action | rows 86b1b706ce00 | prose 6e0269c9744c | confirmed by agent 2026-12-27, prose unchanged
 rows: 5 (src/grammar/clause/core.ts)
 row sentence.unit.unit | placement | allowed
   template: [clause] units:*+
@@ -76,7 +76,7 @@ row token.content | word | allowed
   teach: zodozel vowurol. ; zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #who-acts-and-the-action | rows f1ea3143a5d8 | prose 6e0269c9744c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #who-acts-and-the-action | rows f1ea3143a5d8 | prose 6e0269c9744c | confirmed by agent 2026-12-27, prose unchanged
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.sentence.leftEdge | placement | allowed
   template: [sentence] turnWords:y+ body:…*
@@ -266,7 +266,7 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adverbs-h | rows 685c539f63d8 | prose 6efd00ccbd9e | confirmed by agent 2026-12-24, prose unchanged
+stamp: #adverbs-h | rows 8f41ccb6caec | prose 6efd00ccbd9e | confirmed by agent 2026-12-27, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.adverbCoord | placement | allowed
   template: [clause] adverbs:h|th+
@@ -312,7 +312,7 @@ The same root with `/ɡ/` describes the dog, and then the sentence says nothing 
 Use `/h/` when the word says how the action happens. Use `/ɡ/`, right after the noun, when it says what the person or thing is like.
 
 ### Stance (`/th/`) {#stance-th}
-<!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
+<!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking, so it doesn't say that one is; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
 
 An adverb describes the action. A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined. Mark it with `/th/` (`th`{data-form=form.roleLetter.stance} counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word.
 
@@ -322,7 +322,7 @@ An adverb describes the action. A **stance** word describes how you, the speaker
 >
 > "I doubt a dog is walking."
 
-The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence. With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.
+The claim you doubt is `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence. So you don't say that a dog walks. With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.
 
 As an `/h/` adverb, the same root says how the dog walks:
 
@@ -337,7 +337,7 @@ With `/th/`, the doubt is yours, and it's about whether the dog walks at all. So
 `/th/` marks what is in a mind, and with nothing else marked, that mind is yours, at the moment you speak.
 
 ### Which word covers which {#which-covers-which}
-<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`). With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; whose-view word covers the whole clause; join word right after stance words works only on them). Then the seven traits, one line per value: Reach (word < operand, e.g. `welazem` on `gonumul` < span < clause, the stance word < onward, the first-mention noun < sentence < talk); Order (text, the rule above; covers, the whose-view word; free; none, adverbs, names, operand words); Layer (act, remark, ground, claim); Owner (speaker, view); Carry, who uses the word after the period whatever its reach (frame, your later statements until the statement word is written out, as with an evidence word; thread, pointer, address; a goodbye ends all, the written statement word ends only frame, a quote starts empty); Box (part, argument, speech); Doubling (nest, two stance words; free). Holders taught later are named in words. -->
+<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`). With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; whose-view word covers the whole clause; a *should* word is part of what a question asks, but only a comment in a command; join word right after stance words works only on them). Then the seven traits, one line per value: Reach (word < operand, e.g. `welazem` on `gonumul` < span < clause, the stance word < onward, the first-mention noun < sentence < talk); Order (text, the rule above; covers, the whose-view word; free; none, adverbs, names, operand words); Layer (act, remark, ground, claim); Owner (speaker, view); Carry, who uses the word after the period whatever its reach (frame, your later statements until the statement word is written out, as with an evidence word; thread, pointer, address; a goodbye ends all, the written statement word ends only frame, a quote starts empty); Box (part, argument, speech); Doubling (nest, two stance words; free). Holders taught later are named in words. -->
 
 A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*. When one sentence has two such words, the earlier one **covers** the later one: it's about the later word and the claim together. So swapping the two changes what you say.
 
@@ -377,6 +377,7 @@ A few words keep a rule of their own, which their pages give:
 | A *because* or *if* word | Keeps its clause last, so the words before it cover it. To put it over them, say its clause first and point back to it |
 | The *maybe* word right before a *because* or *although* word | Covers only the link between the two things you say, not the things themselves |
 | A word that only gives your own feeling, your surprise, whose good the act serves, or the plan or expectation the event goes against | Stays outside what a question asks: the question asks only about the claim |
+| A word that says the act *should* happen | Is part of the claim, so a question asks about the *should*. In a command it is only your comment, and the command asks for the act |
 | A word naming whose view the clause gives | Covers the whole clause, wherever it sits |
 | A join word (a word that closes a list, such as *and* or *not*) right after stance words | Works only on those stance words, so it covers nothing else |
 
@@ -404,7 +405,7 @@ Layer is how a word stands to the claim:
 - **act**: makes the sentence a statement, a question or another act, and covers the words that are not remarks: the speech-act word.
 - **remark**: your own comment on the claim, kept outside what a question asks: the words in the table's third row.
 - **ground**: what backs or frames the whole claim, such as how you know it or whose view it gives. In a question it asks about the listener's grounds instead. The whose-view word in the table is one.
-- **claim**: part of what's claimed, and so what a question asks about, such as the dog and the walking in `zodozel vowurol.`
+- **claim**: part of what's claimed, and so what a question asks about, such as the dog and the walking in `zodozel vowurol.`, or a *should*.
 
 Owner is whose the word is:
 

@@ -83,7 +83,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{K:z} zwal {P}.", truth: { any: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." } },
+        { says: "{K:z} zwal {P}.", truth: { any: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." }, granted: { truth: { any: "X", of: "K", holds: { isA: "K", who: "X" } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "Whoever asks about *a cat* speaks of it as being there, so after *every cat sits* the answer to *does a cat sit?* is *yes*, and once the talk says that there is no cat, it's *no*." } } },
         { says: "{A} zwal {P}. zwar {Q}.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "With `-l` after a phrase you assign the tag, and with `-r` you bring the tagged one back." } },
       ],
       status: "allowed",

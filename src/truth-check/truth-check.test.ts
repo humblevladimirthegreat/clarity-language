@@ -80,6 +80,20 @@ test("the right answer is a count of the worlds where the statement is true", ()
   assert.equal(answer({ all: [everyK, { isA: "K", who: "B" }] }, BP), "yes");
 });
 
+test("the worlds hold what whoever asks takes for granted, unless the statement says otherwise", () => {
+  const someK: Truth = { any: "X", of: "K", holds: { does: "P", who: "X" } };
+  const granted: Truth = { any: "X", of: "K", holds: { isA: "K", who: "X" } };
+  const everyone: Truth = { every: "X", of: "people", holds: { does: "P", who: "X" } };
+  const answer = (statement: Truth) => rightAnswer({ truth: statement, seats: FIRST_SEATS }, { truth: someK, seats: FIRST_SEATS, granted }).verdict;
+  assert.deepEqual([answer(everyone), answer({ all: [everyone, { not: granted }] }), answer({ not: granted })], ["yes", "no", "no"]);
+  assert.equal(answer({ every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }), "unknown");
+  assert.equal(answer({ all: [AP, { not: AP }] }), "clash");
+  const rule = { cite: { anchor: "clause.md#clause" as const, quote: "" }, says: "{K:z} {P}.", truth: someK };
+  const problems = (truth: Truth, says = rule.says) => ruleProblems({ ...rule, says, granted: { cite: rule.cite, truth } }, () => undefined);
+  assert.deepEqual([problems(granted), problems(BP), problems({ all: [] })], [[], ["what it takes for granted names B, a gap the pattern lacks"], ["what it takes for granted holds in every world"]]);
+  assert.deepEqual(problems(granted, "yal {K:z} {P}."), ["no question is asked of this pattern, so `granted` says nothing"]);
+});
+
 test("the right answer counts the ways things may be, an earlier time, amounts, numbers and named facts", () => {
   const answer = (statement: Truth, question: Truth, seats = FIRST_SEATS) => rightAnswer({ truth: statement, seats: FIRST_SEATS }, { truth: question, seats }).verdict;
   const BQ: Truth = { does: "Q", who: "B" };

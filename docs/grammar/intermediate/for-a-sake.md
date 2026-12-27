@@ -27,7 +27,7 @@ Sections named by data:
 - #motive-tho-time-horizon: 4 construction homes, 21 grammar row cites (src/grammar/)
 - #which-ending-table: 11 grammar row cites (src/grammar/)
 - #attachment-sites: 18 grammar row cites (src/grammar/)
-- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 17 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 21 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 Inbound links: npm run page-refs -- for-a-sake.md
 -->
 
@@ -236,10 +236,7 @@ For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), o
 > "I talk to feel connected, and it builds my confidence for the long run."
 
 ### Whose stake {#whose-stake}
-<!-- Agent summary: A sake word with no `/b/` = your sake, on someone else's act too: `zazozon vezuyol thawetham` ≈ Azozon talks, and that helps me feel connected (what the act serves is your stake, as you see it). Someone else's sake → that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word, on every stance and placement (met, unmet, motive on a noun; met, unmet, prescription, motive on the clause): `zazozon vezuyol thawethom blalazun.` (for Alazun's sake), `zalazun vabuyol thawethem blazozon.`, `zewal gawethal blalazun.`, `zabowam wawethul goyom blalazun.` `/b/` = whose stake the act serves, not whose reason it is; it does not change who owns the noun: on `/ɡ/` the noun is still yours (my gift, good for Alazun); someone else's thing → `gegunum` + `/b/`, or `goyom`. A sake word on the clause, with or without `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, is your own remark and stays yours: a question or command asks only about the act, `yel zazozon vowurol thobatham.` (Is Azozon walking? That would be good for my health.) Asking whether the act serves a need → say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.`; who the act is for, no sake named → the *for* hook `ol` + a `/b/` word. A time measure (an offset from now) or a date in a sake word's `/b/` = not a sentence; to say when → keep the sake word, add a time hinge on the clause (dependents#time-hinges). -->
-<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*[Your own comment, outside what a question asks](/clause#which-covers-which)*
-<!-- /trait-badge -->
+<!-- Agent summary: A sake word with no `/b/` = your sake, on someone else's act too: `zazozon vezuyol thawetham` ≈ Azozon talks, and that helps me feel connected (what the act serves is your stake, as you see it). Someone else's sake → that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word, on every stance and placement (met, unmet, motive on a noun; met, unmet, prescription, motive on the clause): `zazozon vezuyol thawethom blalazun.` (for Alazun's sake), `zalazun vabuyol thawethem blazozon.`, `zewal gawethal blalazun.`, `zabowam wawethul goyom blalazun.` `/b/` = whose stake the act serves, not whose reason it is; it does not change who owns the noun: on `/ɡ/` the noun is still yours (my gift, good for Alazun); someone else's thing → `gegunum` + `/b/`, or `goyom`. A met or unmet sake word on the clause, or a motive, with or without `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, is your own remark and stays yours: a question or command asks only about the act, `yel zazozon vowurol thobatham.` (Is Azozon walking? That would be good for my health.) A prescription does not say that the act happens, so a question asks about its *should*: `yel zazozon vowurol thobathem.` (Should Azozon walk, for my health?); in a command it is your remark too, and the command asks only for the act: `yol vowurol thobathem blawan.` Asking whether the act serves a need → say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.`; who the act is for, no sake named → the *for* hook `ol` + a `/b/` word. A time measure (an offset from now) or a date in a sake word's `/b/` = not a sentence; to say when → keep the sake word, add a time hinge on the clause (dependents#time-hinges). -->
 
 English *for Alazun's sake* names whose sake an act serves. A sake word with no `/b/` is about your sake. To say it's someone else's, put that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word. This works on every stance and every placement: met, unmet and motive on a noun, and met, unmet, prescription and motive on the clause.
 
@@ -275,13 +272,15 @@ The `/b/` doesn't change who owns the noun. On `/ɡ/` the noun is still yours: `
 
 The `/b/` after a sake word names whose stake it is, not when the act happens, so a time measure such as *three hours ago*, or a date, isn't a sentence there. To say when, keep the sake word and put a [time hinge](/dependents#time-hinges) on the clause.
 
-A sake word on the clause, with or without a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.
+A met or unmet sake word on the clause, or a motive, with or without a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.
 
 > `yel zazozon vowurol thobatham.`
 >
 > y-question | z-Azozon | v-walk | th-physical-met-for-a-while
 >
 > "Is Azozon walking? That would be good for my health."
+
+A prescription is different. With `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} you don't say that the act happens, so the *should* is what a question [asks about](/ought-for-a-sake#sake-force): `yel zazozon vowurol thobathem.` is *Should Azozon walk, for my health?* In a command, even a *should* is only your remark: `yol vowurol thobathem blawan.` is *Walk! You should, for your health*, and it asks only for the act.
 
 To ask whether the act serves a need, say the act first and ask about it: `zazozon vowurol. yel zarth gobatham blawan.` is *Azozon walks. Is that good for your health?*
 

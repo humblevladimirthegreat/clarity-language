@@ -527,7 +527,7 @@ English helper *do* has no word in Ageben. A question is the verb under **`yel`*
 > "Do you walk?"
 
 ### Must, have to, should {#must-should}
-<!-- Agent summary: English *must* / *should* → name the source of the demand. Requirement word: `hwuvol` a rule, `hwuvom` a person (bare = your own demand), `hwuvor` custom. You telling the listener now: command `yol`, prohibition `yul`. English *should* / *ought to* → advice for a named sake, sake + `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `zazozon vezuyol thawethem blwuzor.`; *shouldn't* → the sake word before the act, `vul` after the verb: `zazozon thawethem blwuzor vezuyol vul.` *Should have* → stance as-of `thenam` + sake + `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (`thenam blrul` = back then); say that the act didn't happen in its own sentence. Why someone does it → sake + `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}. *Should* as a forecast → a channel + `blral`. *Don't have to* → permission before the verb + `vul`: `zazozon hwuvam vowurol vul.`; a requirement + a denied act = *mustn't*. -->
+<!-- Agent summary: English *must* / *should* → name the source of the demand. Requirement word: `hwuvol` a rule, `hwuvom` a person (bare = your own demand), `hwuvor` custom. You telling the listener now: command `yol`, prohibition `yul`. English *should* / *ought to* → advice for a named sake, sake + `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `zazozon vezuyol thawethem blwuzor.`; *should I?* → the same in a question, `yel zuwen vowurol thobathel.`; *shouldn't* → the sake word before the act, `vul` after the verb: `zazozon thawethem blwuzor vezuyol vul.` *Should have* → stance as-of `thenam` + sake + `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (`thenam blrul` = back then); say that the act didn't happen in its own sentence. Why someone does it → sake + `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}. *Should* as a forecast → a channel + `blral`. *Don't have to* → permission before the verb + `vul`: `zazozon hwuvam vowurol vul.`; a requirement + a denied act = *mustn't*. -->
 
 **Needs:** [Requirement](/permission-consent#requirement) · [Prescription](/ought-for-a-sake#sake-force) · [Motive](/for-a-sake#sake-preference) · [Permission](/permission-consent#permission) · [Speech act](/firm-soft#firm-or-soft-act) · [Stance as-of](/as-of#stance-as-of)
 
@@ -540,6 +540,7 @@ English *must* and *should* differ in what stands behind the demand. In Ageben y
 | *is supposed to* | custom expects it | **`hwuvor`** |
 | *do it!* | you tell the listener now | command **`yol`** |
 | *should*, *ought to* | it serves a named sake | sake + **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** |
+| *should I?*, *should they?* | you ask for the advice | question **`yel`** + sake + **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** |
 | *shouldn't*, *ought not to* | the ought, with the act denied | sake + **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** before the act, **`vul`** after the verb |
 | *should have*, *ought to have* | the ought held at a past moment | stance as-of **`thenam`** + sake + **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** |
 | *has to* (for a reason) | why they do it | sake + **`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}** |
@@ -588,6 +589,14 @@ English *should* and *ought to* give advice, and advice names a sake: what the a
 > z-Azozon | v-tell | [th-relatedness-ought-unasked | bl-←episode-agent.self]
 >
 > "Azozon ought to talk; it would help them feel connected." (unasked advice)
+
+*Should I?* is the same ought in a question. The listener then answers whether you ought to do it, and the ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, because you invited the advice:
+
+> `yel zuwen vowurol thobathel.`
+>
+> y-question | z-speaker | v-walk | th-physical-ought-invited
+>
+> "Should I walk, for my health?"
 
 *Shouldn't* is the same ought with the act denied. Put the sake word before the act and **`vul`** (*not*) after the verb:
 

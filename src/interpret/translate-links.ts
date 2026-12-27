@@ -20,7 +20,7 @@ import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
-import { correctionOf } from "./translate-answers.js";
+import { correctionOf, openAnswer } from "./translate-answers.js";
 import { readingFrames } from "./translate-frames.js";
 import { closedMark, writeMarks } from "./translate-marks.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
@@ -291,8 +291,11 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
         const view = viewOver(tr, to);
         // A *no* that says what holds instead has no row inside a view, nor has an answer to a claim whose view has none.
         if (view === "noRow" || (view && sign < 0 && correctionOf(tr, reading, to))) continue;
+        // *No, hopefully* (`yuol theguyom.`): the hope is about the answer, which then claims nothing. No row in a view.
+        const open = openAnswer(tr, reading, to);
+        if (open && view) continue;
         out.used.push(l);
-        out.answer = { to, sign, view };
+        out.answer = { to, sign, view: open ? { kind: "attitude", root: name(open) } : view };
       }
     }
   }

@@ -9436,12 +9436,12 @@
     "tracked": true
   },
   "src/grammar/traits.test.ts": {
-    "hash": "51e1f3c78f2b",
+    "hash": "68ed76621704",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/grammar/word-shapes.test.ts": {
     "hash": "9e1e7082e380",
@@ -9845,7 +9845,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "025b35af77f7",
+    "hash": "ff8f1222544e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9985,7 +9985,7 @@
     "tracked": true
   },
   "src/interpret/solve-existence.test.ts": {
-    "hash": "f2260f4549e4",
+    "hash": "bcca7be9c176",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9993,8 +9993,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/solve-fill.test.ts": {
     "hash": "9965e03e4b8b",
@@ -10135,7 +10135,7 @@
     "tracked": true
   },
   "src/interpret/standing.test.ts": {
-    "hash": "65ef3f4cc648",
+    "hash": "1b150d58c5cd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10144,8 +10144,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/steps.test.ts": {
     "hash": "54c8f121446c",
@@ -10234,7 +10234,7 @@
     "tracked": true
   },
   "src/interpret/translate-answers.test.ts": {
-    "hash": "2edf117140be",
+    "hash": "6282bd221336",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10379,7 +10379,7 @@
     "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "ee7ac3dfe5ea",
+    "hash": "3c18afb27f26",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10387,8 +10387,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/translate-hooked-join.test.ts": {
     "hash": "f6edd9fc16fb",
@@ -10415,7 +10415,7 @@
     "tracked": true
   },
   "src/interpret/translate-marks.test.ts": {
-    "hash": "3a95d347927a",
+    "hash": "324ffee14d62",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10423,8 +10423,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/translate-members.test.ts": {
     "hash": "6028f24e0f54",
@@ -10552,7 +10552,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "2a1aecaaa3dd",
+    "hash": "182b9a36074d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10560,8 +10560,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/translate-scene.test.ts": {
     "hash": "9592e1687d58",
@@ -10636,7 +10636,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "f7cd91abcaa5",
+    "hash": "fd25852024d2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10644,8 +10644,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/translate-unnamed.test.ts": {
     "hash": "7d3118e3061d",
@@ -11792,12 +11792,12 @@
     "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "254ff1474beb",
+    "hash": "06e480c8c579",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/parse/scope-rows.test.ts": {
     "hash": "29e6bdd5b1e7",
@@ -11808,7 +11808,7 @@
     "tracked": true
   },
   "src/parse/scope.test.ts": {
-    "hash": "464321c1b705",
+    "hash": "55f0429bdb30",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11817,8 +11817,8 @@
       "src/forms/word.peggy",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/parse/sentence-parser.test.ts": {
     "hash": "846881564bd3",
@@ -13661,7 +13661,7 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "53c9ccb67711",
+    "hash": "eb0691ca142f",
     "reads": [
       "tsconfig.json"
     ],
@@ -13669,7 +13669,7 @@
     "tracked": true
   },
   "src/truth-check/truth-check.test.ts": {
-    "hash": "b8ccc7cebf69",
+    "hash": "fc1a13a11369",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -13678,8 +13678,8 @@
       "src/truth-check/",
       "tsconfig.json"
     ],
-    "unread": "e31084a6 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "e31084a6 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/truth-check/truth-rules.test.ts": {
     "hash": "f60f54e660bf",

@@ -4,6 +4,7 @@ import { isZoneHope } from "../parse/classify.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading } from "./types.js";
 import { only } from "./translate-holder.js";
+import { openAttitude } from "./standing.js";
 import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
@@ -221,6 +222,10 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   const imagined = suppositionOf(tr, reading, frames, ctx);
   if (imagined && "reason" in imagined) return imagined;
   if (imagined && !imagined.held) return { kind: "view", holder: imagined.supposition, ...say };
+  // Row 54: an attitude about something still open (feelings.md#speaker-attitude: *hopefully*) claims nothing, so it wraps
+  // the claim. A question keeps it outside what is asked, and over a holder the channel on the seam makes the claim.
+  const open = frames.holder || tr.options.question === reading.id || tr.isAsked(reading.id) ? undefined : openAttitude(frames.attitude);
+  if (open) return { kind: "attitude", root: name(open) };
   // Rows 56 and 57: an intention wraps the claim, `W(T)` yours or `W(H, T)` the holder's (intention.md#plan,
   // holder.md#holder-plans-and-motives); none over a list claim, nor yours in a question, which asks the listener's.
   const intention = frames.intention;

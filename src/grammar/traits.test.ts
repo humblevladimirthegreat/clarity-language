@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_FILES } from "./index.js";
-import { carriesOf, deriveFamilyRow, effectiveTraits, groundCases, shortReplyOf, shortReplyOfLayer, type Traits } from "./traits.js";
+import { carriesOf, claimsApart, deriveFamilyRow, effectiveTraits, groundCases, shortReplyOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import type { FamilyRow, MemberRow } from "./types.js";
 
 const ALL_FAMILIES = GRAMMAR_FILES.flatMap((file) => file.families ?? []);
@@ -85,6 +85,15 @@ describe("scope traits derive the profile fields", () => {
     assert.equal(fieldsLine(withTraits("attitude", { owner: "view" })), "attitude: body text, remark feelings.md#speaker-attitude");
     assert.throws(() => deriveFamilyRow(withTraits("hinge", { layer: "remark" }), ALL_FAMILIES), /family hinge: layer remark derives remark, so the row states `layerCite`/);
     assert.throws(() => deriveFamilyRow(withTraits("hinge", { owner: "speaker" }), ALL_FAMILIES), /family hinge: owner speaker in the body derives escapes.holder, so the row states `ownerCite`/);
+  });
+
+  it("puts a claim member of a remark family under the act word, with its cite", () => {
+    const sake = familyRow("sake");
+    const prescription = sake.members!.find((m) => m.id === "prescription")!;
+    assert.deepEqual(sake.members!.filter((m) => claimsApart(sake, m)), [prescription]);
+    assert.equal(claimsApart({ ...sake, traits: { ...sake.traits, layer: "claim" } }, prescription), false);
+    const { layerCite: _cite, ...uncited } = prescription;
+    assert.throws(() => deriveFamilyRow({ ...sake, members: [uncited] }, ALL_FAMILIES), /family sake member prescription: layer claim in a family of remarks puts it under the act word, so the row states `layerCite`/);
   });
 
   it("derives a ground member's cases against each remark whose operand its family is not, and the hinge", () => {

@@ -28,7 +28,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{K:z}x gradol {P}.", truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { does: "P", who: "X" } }, cite: { anchor: "say-amounts.md#quantity-words", quote: "**A number** (*single*, *a dozen*, *exactly*, *several*, *secondary*): the plain number is exact, so `g+5` is already *exactly five*." } },
+        { says: "{K:z}x gradol {P}.", truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { does: "P", who: "X" } }, cite: { anchor: "say-amounts.md#quantity-words", quote: "**A number** (*single*, *a dozen*, *exactly*, *several*, *secondary*): the plain number is exact, so `g+5` is already *exactly five*." }, granted: { truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { isA: "K", who: "X" } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "Whoever asks about *a cat* speaks of it as being there, so after *every cat sits* the answer to *does a cat sit?* is *yes*, and once the talk says that there is no cat, it's *no*." } } },
         { says: "{K:z}x gradol vuzuvem.", truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { isA: "K", who: "X" } }, cite: { anchor: "numbers.md#counts", quote: "Keep `vuzuvem` when the English is about how many there are." } },
       ],
       status: "allowed",

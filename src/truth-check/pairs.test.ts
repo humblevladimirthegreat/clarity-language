@@ -70,6 +70,9 @@ test("a list keeps its place in a clause that is not the whole sentence, and an 
   const first = sentence("zuwen vowurol thohem blarl zazozon zal zalazun zam vozuyel.", hinge, "{A} zal {P}.");
   assert.ok(!JSON.stringify(first.readings).includes('"every"'), "the inner list closes itself alone");
   assert.deepEqual(right(sentence("zazozon vowurol hual thebam.", "{A} {P} thebam.", "{A} {P} hual."), "zazozon vowurol."), ["yes"]);
+  // A stance word is no item: in a denied list a hope is about the whole denial, and *luckily* leaves it claimed.
+  assert.deepEqual(right(sentence("zazozon vowurol theguyom vozuyel vul.", "{A} {P} {Q} vul.", "{A} {P} theguyom."), "zazozon vozuyel."), ["unknown"]);
+  assert.deepEqual(right(sentence("zazozon vowurol tholezem vozuyel vul.", "{A} {P} {Q} vul.", "{A} {P} tholezem."), "zazozon vozuyel."), ["no"]);
 });
 
 test("a pair whose words would not keep together is left out, and one the parser refuses names its rejection", () => {

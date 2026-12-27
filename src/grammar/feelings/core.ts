@@ -118,7 +118,7 @@ export const grammar = {
       reader: { says: [
         { anchor: "how-you-feel.md#predicted-feeling", says: "Lets you say you are afraid without claiming the danger is real.", name: "lets-you-say" },
         { anchor: "feelings.md#emotion-compose", says: "`oe`{data-form=form.vowelSeries.backFront}: met sake = want to tell someone (`zobewom guwathamoem.`), unmet = want someone with you (`thawethumoem.`).", name: "met-sake-want" },
-        { anchor: "feelings.md#speaker-attitude", says: "A stance word: the speaker's feeling now, and the claim is unchanged.", name: "stance-word-speaker" },
+        { anchor: "feelings.md#speaker-attitude", says: "A stance word: the speaker's feeling now. About something that is so (luckily, worryingly, infuriatingly) → the sentence still claims it; about something still open (hopefully, I doubt) → it claims nothing and doesn't answer whether it is so. Test: can you have the feeling about what you know is so (angry, sad, worried: claimed) or not (hope, doubt, suspect, expect: open)?", name: "stance-word-speaker" },
       ] },
       choose: [
         { anchor: "how-you-feel.md#feeling-word", picks: [{ form: "body, then label, then feeling word with `uda`, then named sake, stopping where what you can tell stops", when: "how much you can tell" }] },

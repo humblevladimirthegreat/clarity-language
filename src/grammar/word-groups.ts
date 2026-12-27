@@ -88,9 +88,16 @@ export const WORD_GROUPS = {
   feelingRoot: {
     phrases: ["feeling root", "feeling roots", "comment of yours"],
     places: ["stance", "object", "adjective"],
-    pick: { family: ["content"], roots: ["eguyo", "oleze", "ewemu", "onumu", "evemu", "odebe", "ubamo", "ehamu", "adamu", "ugoma", "ureme", "ebuma", "eme", "onomu"] },
+    pick: { family: ["content"], roots: ["oleze", "ewemu", "onumu", "evemu", "odebe", "ubamo", "ehamu", "adamu", "ugoma", "ureme", "ebuma", "eme", "onomu", "alama", "uzamo", "agame", "amame", "ezomo", "unumu", "ubemu", "avamu", "ogamu", "omume", "uvamu", "anomu", "agamu", "ozumu", "udemu", "ezomu", "anemu", "avemu", "olama", "ozemo", "edeme"] },
     // `themem` is *it turns out* (mirative.md), not a surprised attitude.
     except: [{ roles: ["stance"], root: "eme" }],
+  },
+  // The feelings about something still open, whose sentence claims nothing: the roots of the `open-attitude` member of the
+  // `attitude` family (feelings/more.ts), which a test holds these to.
+  openFeeling: {
+    phrases: ["feeling root", "feeling roots", "comment of yours"],
+    places: ["stance"],
+    pick: { family: ["content"], roots: ["eguyo", "eveme", "uhame", "ozemu", "ubaya", "ehaye", "ezala", "ehaha", "egowo", "uduma", "ugove", "oguge"], reading: ["ordinary"], endings: ["abstract"] },
   },
 
   // ---- words of two parts ----
@@ -127,7 +134,7 @@ export const NO_GROUP = [
   // what a sentence lacks
   "no longer", "no reading", "no say", "no claim", "no digits", "no name joined on", "no occasion words", "no single root", "no `/z/` word", "no plain `/b/`", "no hinge",
   // *each* for the words just named, and a mention of the word itself
-  "each is", "each with its own", "each takes", "no and", "every", "all", "any other",
+  "each is", "each with its own", "each takes", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`",
   // things, not words
   "any one of the options", "any other drink",
   // a comparison with no claim of its own

@@ -82,11 +82,13 @@ export type TermSource = { reading: ReadingId; claim: Claim; text?: string; also
 /**
  * What a group (b) reading's claim is wrapped in (docs/meta/solver.md): a holder's view, `view(H, T)`, or a say word,
  * `say(Who, Part, Reach, Answer, Ending, T)` with `to(X)` as a seventh argument for pair reach `e` on `z` / `d` / `b`, or an
- * intention (rows 56 and 57): `plan(T)`, `want(T)` or `decision(T)` for your own, `plan(H, T)` for a holder's.
+ * intention (rows 56 and 57): `plan(T)`, `want(T)` or `decision(T)` for your own, `plan(H, T)` for a holder's, or your
+ * attitude about something still open (row 54): `feels(Root, T)`, the root the feeling's.
  */
 export type Wrap =
   | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined; /** Row 70: the imagined scene the holder's view covers, its supposition's holder `notional(Id)`. */ scene?: string }
   | { kind: "intention"; name: string; holder?: string }
+  | { kind: "attitude"; root: string }
   | { kind: "ability"; vowel: VowelJob; /** Row 61: the reading whose unnamed activity a resumed `oda` word names again. */ activity?: string }
   | { kind: "climate"; name: "residue" | "former" }
   | { kind: "phase"; name: PhaseName }
@@ -105,6 +107,9 @@ export function sayOf(wrap: Wrap | undefined): SayWrap | undefined {
 
 /** Row 56's rule, your intention over the claim: `holds(W(T)) :- on(Id).` */
 const OWN_INTENTION = rowRules(56)[0]!;
+
+/** Row 54's rule, your attitude about something still open over the claim: `holds(feels(Root, T)) :- on(Id).` */
+const OPEN_ATTITUDE = rowRules(54, "open")[0]!;
 
 /** Row 61's term rule, an ability over the claim: `holds(able(V, T)) :- on(Id).` */
 const ABILITY = rowRules(61, "term")[0]!;
@@ -130,6 +135,8 @@ export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (wrap.kind === "view") return wrap.may ? viewTerm(wrap.holder, inner, true) : viewTerm(wrap.holder, wrapText(wrap.say, inner));
   // Rows 56 and 57: your intention, `W(T)`, and a holder's, from the holder over intention pair.
   if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : fillRule(OWN_INTENTION, { values: { W: wrap.name, T: inner } }).head;
+  // Row 54: an attitude about something still open, `feels(Root, T)`.
+  if (wrap.kind === "attitude") return fillRule(OPEN_ATTITUDE, { values: { Root: wrap.root, T: inner } }).head;
   // Row 61: an ability, `able(V, T)`. The vowel is inside the denied word (`vozuyexal vul`), so its denial covers the
   // ability, `neg(able(V, T))`, where a holder's or a say word's is inside the wrap.
   if (wrap.kind === "ability") {
@@ -223,7 +230,7 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; /** The new nouns that cover the reading's universal (`frontNouns`). */ front?: ReadonlyMap<Term, boolean>; /** What the say goes against, as marks (`contraryToSay`). */ contrary?: string[]; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; /** The new nouns that cover the reading's universal (`frontNouns`). */ front?: ReadonlyMap<Term, boolean>; /** The new nouns the sentence claims though its wrap claims nothing (`claimedBefore`). */ claimed?: ReadonlySet<Term>; /** What the say goes against, as marks (`contraryToSay`). */ contrary?: string[]; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
 /** The key of a claim's *or* list or whole-list denial in its item slots and markers: the reading's id, or its own beside a clause list's other lists. */
 export const listKey = (ctx: Ctx, list: ListTerm): string => ctx.keyOf?.(list) ?? ctx.id;
 /**

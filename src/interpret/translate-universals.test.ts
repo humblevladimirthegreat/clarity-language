@@ -82,7 +82,9 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
     // The owner is the kind's with an item left out too (row 8): every dog of Alazun's but this one.
     const but = "zazozon zual godozel om blalazun vowurol.";
     assert.deepEqual(left(but), []);
-    assert.equal(await askNew([but], "yel zodozel om blalazun vowurol."), "yes");
+    assert.equal(await askNew(["zodozel om blalazun vehohel.", but], "yel zodozer vowurol."), "yes");
+    // Azozon may be the one dog of Alazun's that whoever asks takes to be there (universals-domains.md#universals-domains-generics).
+    assert.equal(await askNew([but], "yel zodozel om blalazun vowurol."), "unknown");
     assert.equal(await askNew([but], "yel zodozel om blahelan vowurol."), "unknown");
     assert.equal(await askNew([but], "yel zazozon vowurol."), "unknown");
     assert.equal(await askNew(["zodozel om blahelan vehohel.", but], "yel zodozer vowurol."), "unknown");

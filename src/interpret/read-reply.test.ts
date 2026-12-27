@@ -7,7 +7,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { verblessClaim } from "../parse/verbless.js";
 import { memberJob, memberText } from "../forms/set-jobs.js";
 import { onEnding } from "../forms/word-endings.js";
-import { ENDING } from "../grammar/jobs.generated.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { buildLog } from "./log.js";
@@ -411,5 +411,62 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(said("zodozel guzemel vowurol. welazem."), "v:- h:welazem");
     assert.equal(said("yel zar vowurol xal zogozel vehohel. zazozon."), "v:- z:zazozon");
     assert.equal(carriedOf(last("zazozon vowurol. zalazun vowurol.")), undefined);
+  });
+});
+
+describe("reader: a reply of /th/ words after its speaker's own *no* (fill-ask-jobs.md#short-replies)", () => {
+  /** The last reading of a text: its frames, its claim's verb, predicate and place, and its order, each as text; a denial prints as `not(…)`. */
+  const last = (text: string): { frames: string; claim: string; order: string; no: string } => {
+    const result = parse(text, tables);
+    const readings = readParse(result, { tables });
+    const cover = coverage(result, readings);
+    assert.deepEqual([cover.missing, cover.doubled], [[], []], text);
+    const reading = readings.at(-1)!;
+    const show = (term: Term | undefined): string => (term?.kind === "list" ? `${term.values["series"] === SERIES.not ? "not" : "list"}(${term.members.map(show).join(" ")})` : term?.kind === "thing" ? term.head.raw : (term?.kind ?? ""));
+    const { claim } = reading;
+    const name = (f: { words: { raw: string }[]; key: string }): string => f.words[0]?.raw ?? f.key;
+    const no = carriedOf(reading)?.no;
+    return {
+      frames: reading.frames.map(name).join(" "),
+      claim: [claim.verb, ...claim.predicate, ...claim.details.map((d) => d.hosted)].flatMap((t) => (t ? [show(t)] : [])).join(" "),
+      order: reading.order.map((o) => `${name(o.over)} > ${name(o.under)}`).join(", "),
+      no: !no ? "" : no.denial ? "denied" : "asserted",
+    };
+  };
+
+  it("says the sentence before denied, on its verb or its one predicate, under the reply's words", () => {
+    const cases: [text: string, frames: string, claim: string, order: string][] = [
+      ["yel zazozon vowurol. yuol tholezem.", "tholezem", "not(vowurol)", "tholezem > joinSeries:not"],
+      ["yel zazozon vowurol. yuol. tholezem.", "tholezem", "not(vowurol)", "tholezem > joinSeries:not"],
+      ["yel zazozon vowurol. yuol thebam.", "thebam", "not(vowurol)", "thebam > joinSeries:not"],
+      ["yel zazozon gelazem. yuol tholezem.", "tholezem", "not(gelazem)", "tholezem > joinSeries:not"],
+      ["yel zazozon el blohahal. yuol tholezem.", "tholezem", "not(blohahal)", "tholezem > joinSeries:not"],
+      ["yel zazozon vowurol hal. yuol tholezem.", "tholezem hal", "not(vowurol)", "tholezem > hal, tholezem > joinSeries:not, joinSeries:not > hal"],
+    ];
+    for (const [text, frames, claim, order] of cases) assert.deepEqual(last(text), { frames, claim, order, no: "denied" }, text);
+  });
+
+  it("takes a denial back, and a later reply builds on what it left", () => {
+    assert.deepEqual(last("yel zazozon vowurol vul. yuol tholezem."), { frames: "tholezem", claim: "vowurol", order: "", no: "asserted" });
+    assert.equal(last("yel zazozon vowurol. yuol tholezem. hadurom.").claim, "not(vowurol)");
+    assert.equal(last("yel zazozon vowurol. yuol tholezem. vul.").claim, "not(vowurol)");
+  });
+
+  it("leaves *not yet*, any reply with another word, one after a *yes*, and one after a blank as they are said", () => {
+    for (const text of ["yel zazozon vowurol. yuol thelom.", "yel zazozon vowurol. yuol tholezem hanurul.", "yel zazozon vowurol. yaol tholezem.", "yel zazozon vowurol. tholezem.", "yel zar vowurol. yuol tholezem.", "yel zazozon vowurol. yuol hanurul."]) {
+      assert.deepEqual([last(text).claim.split(" ")[0], last(text).no], ["vowurol", ""], text);
+    }
+  });
+
+  it("takes a bare *no* of the same speaker only", () => {
+    const verb = (...turns: [string, string][]): string | undefined => buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables).readings.at(-1)!.claim.verb?.kind;
+    assert.equal(verb(["a", "yel zazozon vowurol."], ["b", "yuol."], ["b", "tholezem."]), "list");
+    assert.equal(verb(["a", "yel zazozon vowurol."], ["b", "yuol."], ["a", "tholezem."]), "thing");
+  });
+
+  it("no part of the denial counts as said by the sentence before", () => {
+    const reading = readParse(parse("yel zazozon vowurol. yuol tholezem.", tables), { tables }).at(-1)!;
+    const { verb } = reading.claim;
+    assert.ok(verb?.kind === "list" && !carriedOf(reading)!.parts.has(verb) && carriedOf(reading)!.parts.has(verb.members[0]!));
   });
 });

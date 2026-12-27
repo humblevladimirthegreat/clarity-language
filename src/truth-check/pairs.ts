@@ -267,7 +267,7 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     if (!phrase.adverb && VERB_AND_STANCE.test(own.words)) return { said, readings: [outerCovers(inner.rule.truth)], settled: true };
     return { said, readings: phrase.adverb ? [innerCovers] : [innerCovers, outerCovers(inner.rule.truth)], settled: true };
   }
-  if (own && phrase.adverb && (VERB_AND_ADVERBS.test(own.words) || VERB_AND_STANCE.test(phrase.words))) {
+  if (own && (VERB_AND_STANCE.test(phrase.words) || (phrase.adverb && VERB_AND_ADVERBS.test(own.words)))) {
     // An adverb of how or how much is about the act right where it is, and the one that says how often covers it (`word-reach.md#order`).
     // "Two kinds of word are never item words, wherever they sit: a stance `/th/` word, which says how you stand toward the
     // whole claim" (`verb-and-stance-joins.md#vp-clause-forms`): so it covers the whole list it stands in.

@@ -21,9 +21,10 @@ export const grammar = {
           title: "A prescription on a clause: the act that ought to happen for a sake, and whose stake it is",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `e`, alone on its claim",
           anchors: "`ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake`, `for-a-sake.md#whose-stake`",
-          program: "Row 58's term and no `holds(T)`: `holds(sake(T, Who, S, front, E)) :- on(Id).`, `T` the claim's term, not asserted (a first mention in it is its kind, as under a say word), the root and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethem.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,front,m)`). A prescription beside any other frame (a holder, MAY, a hinge, an attitude, a say word), in a list, with details of its own, on a list claim, a clause list or no claim at all (`thawethem.`) stays left",
+          program: "Row 58's term and no `holds(T)`: `holds(sake(T, Who, S, front, E)) :- on(Id).`, `T` the claim's term, not asserted (a first mention in it is its kind, as under a say word), the root and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethem.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,front,m)`). A question asks this term (`yel zazozon vowurol thobathem.`), and an ending `-l` answers one on `-m` and the other way round (`asAsked`, solve-questions.ts). A prescription beside any other frame (a holder, MAY, a hinge, an attitude, a say word), in a list, with details of its own, on a list claim, a clause list or no claim at all (`thawethem.`) stays left",
         },
       },
+      noTeaching: { "clause.md#which-covers-which": "the table names words taught later in English, with no form of theirs" },
       noTruth: [
         { why: "What ought to happen for a sake is advice: the sentence does not say that the act happens, and whether it would serve the sake is not true or false of a small world." },
       ],
@@ -35,6 +36,13 @@ export const grammar = {
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "A sake word with no `/b/` is about *your* sake, so advice for the other person's own good names them in a `bl-` word right after the sake word." },
         { anchor: "for-a-sake.md#whose-stake", quote: "A sake word with no `/b/` is about your sake." },
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "**Not the same job as:** prescription `the`, which says the act *ought* to serve this sake." },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "To ask for advice, make the sentence a [question](questions.md#question) with `yel`." },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "The *should* is then what you ask about:" },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "This asks whether the walking *ought* to happen, not whether it is happening." },
+        { anchor: "for-a-sake.md#whose-stake", quote: "With `the` you don't say that the act happens, so the *should* is what a question [asks about](/ought-for-a-sake#sake-force): `yel zazozon vowurol thobathem.` is *Should Azozon walk, for my health?*" },
+        { anchor: "for-a-sake.md#whose-stake", quote: "In a command, even a *should* is only your remark: `yol vowurol thobathem blawan.` is *Walk! You should, for your health*, and it asks only for the act." },
+        { anchor: "clause.md#which-covers-which", quote: "A word that says the act *should* happen | Is part of the claim, so a question asks about the *should*. In a command it is only your comment, and the command asks for the act" },
+        { anchor: "word-reach.md#layer", quote: "A prescription is the one sake word that isn't a remark, because it doesn't say that the act happens." },
       ],
       agentText: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} + ending (a prescription: you have the advice, not the act yet).", name: "advice-for-named" },
@@ -43,8 +51,10 @@ export const grammar = {
         { anchor: "for-a-sake.md#motive-tho-time-horizon", says: "The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening." },
         { anchor: "for-a-sake.md#whose-stake", says: "A sake word with no `/b/` = your sake, on someone else's act too: `zazozon vezuyol thawetham` ≈ Azozon talks, and that helps me feel connected (what the act serves is your stake, as you see it).", name: "sake-word-with" },
         { anchor: "for-a-sake.md#whose-stake", says: "Someone else's sake → that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word, on every stance and placement (met, unmet, motive on a noun; met, unmet, prescription, motive on the clause): `zazozon vezuyol thawethom blalazun.` (for Alazun's sake), `zalazun vabuyol thawethem blazozon.`, `zewal gawethal blalazun.`, `zabowam wawethul goyom blalazun.` `/b/` = whose stake the act serves, not whose reason it is; it does not change who owns the noun: on `/ɡ/` the noun is still yours (my gift, good for Alazun); someone else's thing → `gegunum` + `/b/`, or `goyom`.", name: "someone-else-s" },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "In a question the *should* is what you ask about: `yel zuwen vowurol thobathel.` = Should I walk, for my health? (it asks whether the walking ought to happen, not whether it is happening).", name: "in-question-should" },
+        { anchor: "for-a-sake.md#whose-stake", says: "A prescription does not say that the act happens, so a question asks about its *should*: `yel zazozon vowurol thobathem.` (Should Azozon walk, for my health?); in a command it is your remark too, and the command asks only for the act: `yol vowurol thobathem blawan.`", name: "should-in-question" },
       ],
-      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, { text: "zalazun vabuyol thawethem blazozon.", teach: true }],
+      accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, { text: "zalazun vabuyol thawethem blazozon.", teach: true }, { text: "yel zuwen vowurol thobathel.", teach: true }, { text: "yel zazozon vowurol thobathem.", teach: true }],
       reject: [],
       choose: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", name: "none-of-three", picks: [{ form: "drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}", when: "none of the three applies" }, { form: "the command `yol vozuyel.`", when: "telling someone to act outright, with no sake and no reason named" }] },
@@ -78,9 +88,11 @@ export const grammar = {
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
         { anchor: "for-a-sake.md#which-ending-table", quote: "On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout." },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "An ending is your own remark on why the advice is welcome, so it isn't part of what you ask, and the answer can have another one: after a question with `-l`, a *should* with `-m` still says *yes*." },
       ],
       agentText: [
-        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a standing invitation, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a soft open offer, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a tryout held for now." },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a standing invitation, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a soft open offer, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a tryout held for now.", name: "ending-why-you" },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "The ending stays your own remark, so an answer can have another one: asked with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, a *should* said with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} says *yes*, and a tryout with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, which is less than a *should*, does not.", name: "ending-in-answer" },
         { anchor: "for-a-sake.md#which-ending-table", says: "Sake words have two ending tables, picked by the stance vowel, so an ending is read by the vowel before it: `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} (*serves* / *met*), `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} (*doing for this sake*) and `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} (*detracts from* / *unmet*) share one scale, *how long the effect lasts* (time horizon of the payoff; on `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} changeability of the harm: irreversible / can be changed / passing); `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (*ought this act for this sake*) → the warrant: invited / unasked / tryout.", name: "sake-words-have" },
         { anchor: "for-a-sake.md#which-ending-table", says: "On `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} invitation, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} unasked advice, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} tryout; none of the three applies → drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}.", name: "on-invitation-unasked" },
       ],
@@ -97,6 +109,7 @@ export const grammar = {
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "With `-r`, the English is closer to *could try* than to *ought to*:" },
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "A tryout with `-r` doesn't, since *you could try walking* is less than *you should walk*." },
       ],
       accept: [{ text: "zalazun vabuyol thawether blwuzor.", teach: true }],
       reject: [],
@@ -244,7 +257,7 @@ export const grammar = {
     ],
     pending: [
       { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Their reasons are in their mind, and Ageben has no way to say a reason belongs to whoever is acting.", why: "A gap the language states; no row says what has no form." },
-      { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it, and a remark is no cite, so no row backs the sentence yet." },
+      { anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it, and a remark is no cite, so no row backs the sentence yet." },
     ],
   },
   claims: [
@@ -258,11 +271,11 @@ export const grammar = {
       { anchor: "for-a-sake.md#whose-stake", says: "That would be good for my health.)", name: "that-would-be", kind: "noise", about: "remark", why: "the second half of an example's English gloss, split off at its question mark; no rule" },
     ],
     order: [
-      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", order: ["sake.stance.front#advice-for-named", "sake.stance.front#verb-names-act", "sake.stance.front#whose-sake-act", "sake.ending.front.abstract", "choose sake.stance.front#none-of-three", "noise#how-firmly-act"] },
+      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", order: ["sake.stance.front#advice-for-named", "sake.stance.front#verb-names-act", "sake.stance.front#whose-sake-act", "sake.ending.front.abstract#ending-why-you", "sake.stance.front#in-question-should", "sake.ending.front.abstract#ending-in-answer", "choose sake.stance.front#none-of-three", "noise#how-firmly-act"] },
       { anchor: "for-a-sake.md#motive-tho-time-horizon", order: ["sake.stance.back#motive-doing-it", "sake.ending.back.concrete", "sake.stance.back#usual-reason-add", "sake.stance.front", "sake.stance.back#on-after-noun", "choose sake.stance.back#other-jobs-of", "choose sake.stance.back#situation-prompts-reason"] },
       { anchor: "for-a-sake.md#which-ending-table", order: ["sake.ending.front.abstract#sake-words-have", "sake.ending.front.concrete", "sake.ending.front.abstract#on-invitation-unasked", "choose sake.ending.back.abstract#on-and-open"] },
       { anchor: "for-a-sake.md#attachment-sites", order: ["noise", "sakeSlot#after-noun-of (src/grammar/sakes/core.ts)", "overlay.sake.nextDescriber (src/grammar/sakes/core.ts)", "sakeSlot#on-clause-event (src/grammar/sakes/core.ts)", "sentence.adjectivePackage.W (src/grammar/clause/modifiers.ts)", "prescriptionSlot", "word.reading.sake (src/grammar/sakes/core.ts)"] },
-      { anchor: "for-a-sake.md#whose-stake", order: ["sake.stance.front#sake-word-with", "sake.stance.front#someone-else-s", "word.reading.sake (src/grammar/sakes/core.ts)", "noise#that-would-be", "choose sake.stance.front#asking-whether-act", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "for-a-sake.md#whose-stake", order: ["sake.stance.front#sake-word-with", "sake.stance.front#someone-else-s", "word.reading.sake (src/grammar/sakes/core.ts)", "noise#that-would-be", "sake.stance.front#should-in-question", "choose sake.stance.front#asking-whether-act", "hostedJob (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

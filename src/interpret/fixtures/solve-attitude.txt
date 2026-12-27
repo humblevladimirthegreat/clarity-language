@@ -1,16 +1,33 @@
 # Solver fixture: an attitude or speech manner on your claim (row 54; feelings.md#speaker-attitude, speech-manner.md#speech-manner).
 # Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
-# Each is row 1, the attitude in the notes: ? zazozon vowurol. -> yes because each.
+# at1 and at2 are row 1, the attitude in the notes: ? zazozon vowurol. -> yes because each.
+# at4 to at7 are about something still open, which claims nothing: ? zodozel vowurol. -> unknown.
 # at3 has your own motive word beside the attitude, which is row 58's term beside the claim: ? zazozon vowurol. -> yes because at3 too.
 
 @ at1
-zazozon theguyom vowurol.
-= Hopefully Azozon is walking.
+zazozon tholezem vowurol.
+= Luckily Azozon is walking.
 
 @ at2
 thagebem zazozon vowurol.
 = To be clear, Azozon walks.
 
 @ at3
-zazozon theguyom vowurol thudathum blalazun.
-= Hopefully Azozon is walking, which harms Alazun's interests.
+zazozon tholezem vowurol thudathum blalazun.
+= Luckily Azozon is walking, which harms Alazun's interests.
+
+@ at4
+zahelan theguyom vowurol.
+= Hopefully Ahelan is walking.
+
+@ at5
+zodozel thevemem veruvol.
+= There is a dog that I doubt is running.
+
+@ at6
+thevemem zogozel veruvol.
+= I doubt a cat is running.
+
+@ at7
+zahelan theguyom vowurol vul.
+= Hopefully Ahelan isn't walking.

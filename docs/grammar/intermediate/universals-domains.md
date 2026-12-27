@@ -27,7 +27,7 @@ Page shape read by code:
 - movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
-- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 26 grammar row cites (src/grammar/)
+- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 32 grammar row cites (src/grammar/)
 - #not-every: 37 grammar row cites (src/grammar/)
 - #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #generic-neighbors: 9 grammar row cites (src/grammar/)
@@ -48,9 +48,9 @@ A generic pronoun says *one* or *people* as a rule. A word after the join can na
 ### Every kind {#universals-domains-generics}
 <a id="generics"></a>
 <a id="every-k"></a>
-<!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua`{data-form=parser.JOIN_SERIES.everythingBut} join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua`{data-form=parser.JOIN_SERIES.everythingBut} join takes no `-x`{data-form=form.pluralMark.plural}. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x`{data-form=form.pluralMark.plural} on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
+<!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua`{data-form=parser.JOIN_SERIES.everythingBut} join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua`{data-form=parser.JOIN_SERIES.everythingBut} join takes no `-x`{data-form=form.pluralMark.plural}. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x`{data-form=form.pluralMark.plural} on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). *every K* and *everyone* don't say that there is a K: *is there a K?* (`yel zogozel vuzuvem.`) stays open after them. Any other question about a new K takes one for granted: after `zual gogozel vehohel.`, `yel zogozel vehohel.` = *yes*, and *no* once the talk leaves no such K. Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #universals-domains-generics | rows 195e94faf543 | prose b7a0b952f40d | confirmed by agent 2026-12-25, prose unchanged
+stamp: #universals-domains-generics | rows 3bab1e098d43 | prose 7584134d3599 | confirmed by agent 2026-12-27, prose changed
 rows: 3 (src/grammar/joins/universals.ts)
 form u
 row shared.kind | partner | allowed
@@ -59,7 +59,7 @@ row shared.kind | partner | allowed
   at: afterListJoin
   reads: link | key shared:kind
   solve: fn Translator.body | [member] holds(T[X]) :- holds(C[X]), on(Id). [label] holds(C[X]) :- holds(L[X]), on(Id).
-  also cites: set-joins.md#set-joins-with-one-item-or-none, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains
+  also cites: set-joins.md#set-joins-with-one-item-or-none, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics
   accept: zual gogozel vezuvel.
   teach: yol duel gogozel vohurol. ; zual gogozel vehohel. ; zual gwuzowurol vozuyel. ; zual gwedanam blayan vezuvel. ; zual gwedanam bluwen vezuvel. ; zual gogozel
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
@@ -137,6 +137,16 @@ With `vuzuvem` *presence*, this shape says there is none of that kind (*there is
 > [z-no | g-dog] | v-exist
 >
 > "There is no dog."
+
+*Every cat sits* doesn't tell you whether there is a cat, and neither does *everyone sits*. To ask that, use `vuzuvem` again: `yel zogozel vuzuvem.` is *Is there a cat?*
+
+*Does a cat sit?* is another question. Whoever asks about *a cat* speaks of it as being there, so after *every cat sits* the answer to *does a cat sit?* is *yes*, and once the talk says that there is no cat, it's *no*.
+
+> `yel zogozel vehohel.`
+>
+> y-question | z-cat | v-sit
+>
+> "Does a cat sit?"
 
 Keep the kind after the join here too. `zodozel zul` has the dog before the join, so it's a list of one denied item and means *not a dog*.
 

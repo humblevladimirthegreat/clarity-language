@@ -31,6 +31,10 @@ export const BADGE_SKIP: readonly { anchor: string; why: string }[] = [
     anchor: "knowing.md#knowing",
     why: "the H1 introduces MAY and the channels without teaching the stance family's traits, which #may teaches; its badge would repeat the #may badge word for word",
   },
+  {
+    anchor: "for-a-sake.md#whose-stake",
+    why: "the section teaches whose stake every sake word names, on the clause, on /ɡ/ and on /w/, a prescription too; a question asks about the prescription and leaves the others out, and the letters differ in reach and order, so its words share no trait the section teaches",
+  },
 ];
 
 /**
@@ -60,9 +64,9 @@ export const BADGE_OMIT: readonly { anchor: string; traits: (keyof Traits)[]; wh
     why: "the section teaches the greeting's form only, and its form row says a greeting turn holds no other frame, so a carry or a doubling has nothing to stand on",
   },
   {
-    anchor: "for-a-sake.md#whose-stake",
+    anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
     traits: ["doubling"],
-    why: "the section teaches whose stake a sake word names on the clause, on /ɡ/ and on /w/, and never puts two sake words together, so a doubling has nothing to stand on",
+    why: "the section never puts two sake words together, so a doubling has nothing to stand on",
   },
 ];
 

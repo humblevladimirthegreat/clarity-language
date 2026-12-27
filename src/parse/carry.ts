@@ -33,7 +33,7 @@ import { boundaryCell, todayOf, type BoundaryColumn, type NestedKind } from "./b
 import { endsAt, goodbyeEndsEveryone, perSpeaker } from "./discourse-slots.js";
 import { linkerEnglish } from "./linkers.js";
 import type { ClauseScope, FrameFamily, ScopeFrame } from "./scope.js";
-import { membersWhere, type MemberProfile } from "./scope-profiles.js";
+import { membersWhere, openAttitudeRoot, type MemberProfile } from "./scope-profiles.js";
 import { actWord } from "./series.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { BodyCarry, BodyClause, CarriedFrame, CarryKind, Clause, HUnit, LexWord, Utterance } from "./types.js";
@@ -47,9 +47,14 @@ const CARRY_KEYS: Readonly<Record<string, CarryKind>> = {
 
 /**
  * The keys of a frame that leaves no claim: a greeting, and a stance whose content is not asserted (evidentiality.md#carry-forward,
- * intention.md#plan, want-and-decide.md#want, #decision-revisability). The family profiles' members with `claims: false`.
+ * intention.md#plan, want-and-decide.md#want, #decision-revisability). The family profiles' members with `claims: false`;
+ * one that lists its roots is told by its word ({@link leavesNoClaim}).
  */
-const NO_CLAIM_KEYS: ReadonlySet<string> = new Set(membersWhere((m) => m.claims === false).flatMap(({ member }) => member.keys ?? []));
+const NO_CLAIM_KEYS: ReadonlySet<string> = new Set(membersWhere((m) => m.claims === false && !m.roots).flatMap(({ member }) => member.keys ?? []));
+
+/** Whether a frame leaves no claim: by its key, or as an attitude about something still open (`theguyom`, feelings.md#speaker-attitude). */
+const leavesNoClaim = ({ key, word }: ScopeFrame): boolean =>
+  NO_CLAIM_KEYS.has(key) || (key === "slot:stance" && word.family.kind === "content" && openAttitudeRoot(word.family.roots.join(""), word.ending));
 
 /**
  * The members a carried frame sits under: a speaker attitude, an ordinary root on `/th/` (feelings.md#speaker-attitude),
@@ -201,8 +206,8 @@ export function carriedFrames(
         carries.set(speaker, own);
         return;
       }
-      // A greeting, or only wanting, planning or deciding, claims nothing: the frame skips it (evidentiality.md#carry-forward).
-      if ((scope?.frames ?? []).some((frame) => NO_CLAIM_KEYS.has(frame.key))) return;
+      // A greeting, or only hoping, wanting, planning or deciding, claims nothing: the frame skips it (evidentiality.md#carry-forward).
+      if ((scope?.frames ?? []).some(leavesNoClaim)) return;
       const carry = carries.get(speaker) ?? [];
       if (carry.length > 0) {
         const coveredBy: NonNullable<BodyCarry["coveredBy"]> = {};

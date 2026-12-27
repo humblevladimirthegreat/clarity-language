@@ -24,15 +24,15 @@ export const LAW_EXCEPTIONS: readonly LawException[] = [
   {
     law: "differ",
     pairs: [["zodozel thevemem vowurol.", "thevemem zodozel vowurol."], ["dadal thevemem vumewel.", "thevemem dadal vumewel."]],
-    why: "which one the doubt is about is the speaker's own, and the claim is the same",
+    why: "neither claims the event, and that the noun before the doubt is there is no question about the event",
     quotes: [
-      { anchor: "feelings.md#speaker-attitude", quote: "Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed." },
+      { anchor: "feelings.md#speaker-attitude", quote: "*Hopefully* and *I doubt* are about something still open, and the sentence claims nothing about it." },
       { anchor: "word-reach.md#layer", quote: "A remark is your comment, so a question leaves it out." },
     ],
   },
   { law: "differ", rows: ["overlay.mirative.stance", "overlay.mirativeFirm.stance", "overlay.mirativeMild.stance"], why: "the surprise is the speaker's, outside what a question asks", quotes: [{ anchor: "mirative.md#mirative", quote: "In a question, the surprise is still yours. It's one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim." }] },
   { law: "differ", rows: ["sentence.hookUnit.zone", "sentence.hUnitRule.Held"], why: "what the event goes against, and whose it is, stay the speaker's", quotes: [{ anchor: "contrary-to.md#contrary-to", quote: "In a question, `uom` and its stance stay yours and outside what is asked, as a [speaker attitude](/feelings#speaker-attitude) does." }] },
-  { law: "differ", rows: ["word.reading.sake"], why: "a sake word on the clause is a remark on what the act serves, or on the stake it is", quotes: [{ anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." }] },
+  { law: "differ", rows: ["word.reading.sake"], why: "a sake word on the clause is a remark on what the act serves, or on the stake it is", quotes: [{ anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." }] },
   { law: "differ", rows: ["sentence.adverbCoordPart.standaloneJoin"], why: "a stance join with no stance words says how to take the claim, not what it claims", quotes: [{ anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "The claim itself is untouched." }] },
   // ── How a sentence goes with the talk ──
   {

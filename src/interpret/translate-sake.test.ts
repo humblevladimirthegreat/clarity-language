@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
@@ -101,6 +101,12 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
   });
 });
 
+/** What sentences of speaker `a` answer when `a` asks, so a sake word with no `bl-` in the question is about that speaker's sake. */
+async function own(texts: string[], question: string): Promise<string> {
+  const log = logOf(...texts);
+  return (await follows(log, readQuestion(log, question, tables, { speaker: "a" })[0]!, { lexicon: tables, asker: { turn: 0 } })).verdict;
+}
+
 describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake)", () => {
   it("is sake(T, Who, Sake, front, Ending), the speaker's stake or the `bl-` party's, and the act does not hold", async () => {
     for (const [text, act, who] of [["zazozon vezuyol thawethem.", "ezuyo\\(z\\(azozo\\)\\)", 'sp\\("a"\\)'], ["zalazun vabuyol thawethem blazozon.", "abuyo\\(z\\(alazu\\)\\)", "azozo"], ["zahelan vozuyel thobathel blwuzor.", "ozuye\\(z\\(ahela\\)\\)", "ahela"]] as const) {
@@ -111,6 +117,25 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
     }
     assert.equal(await ask(["zalazun vabuyol thawethem blazozon."], "zalazun vabuyol thawethem blazozon."), "yes");
     assert.equal(await ask(["zalazun vabuyol thawethem blazozon."], "zalazun vabuyol."), "unknown");
+  });
+
+  it("a question asks for the *should*, and the act said alone does not answer it", async () => {
+    assert.equal(await own(["zazozon vowurol."], "zazozon vowurol thawethem."), "unknown");
+    assert.equal(await own(["zazozon vowurol thawethem."], "zazozon vowurol thawethem."), "yes");
+    // A motive and a met sake are the asker's own remark, so the act answers them.
+    assert.equal(await own(["zazozon vowurol."], "zazozon vowurol thobathom."), "yes");
+    assert.equal(await own(["zazozon vowurol."], "zazozon vowurol thobatham."), "yes");
+  });
+
+  it("the ending is a remark: `-l` answers `-m`, but a tryout, another stake or another sake answers neither", async () => {
+    const answers: [string, string, string][] = [
+      ["zazozon vowurol thobathel.", "zazozon vowurol thobathem.", "yes"],
+      ["zazozon vowurol thobathem.", "zazozon vowurol thobathel.", "yes"],
+      ["zazozon vowurol thobather.", "zazozon vowurol thobathem.", "unknown"],
+      ["zazozon vowurol thobathel.", "zazozon vowurol thobathem blwuzor.", "unknown"],
+      ["zazozon vowurol thobathel.", "zazozon vowurol thawethel.", "unknown"],
+    ];
+    for (const [said, asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
   });
 
   it("a first mention in the act is its kind, not asserted", () => {

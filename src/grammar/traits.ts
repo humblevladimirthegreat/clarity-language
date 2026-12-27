@@ -3,7 +3,8 @@
 // (layer), whose it is (owner), who reads it later (carry), and what a second one of it does (doubling). The values are
 // the glossary's (`clause.md#which-covers-which`). {@link deriveFamilyRow} derives the family profile's fields from them:
 // `seat` from `reach`, `order` from `order`, `remark` and `asks` from `layer`, `escapes.holder` from `owner`, and a
-// `ground` member's cases from its own `layer`, `carries` from `layer` and `carry`, and `inShortReply` from `layer`; each
+// `ground` member's cases from its own `layer`, a `claim` member's place under the act word (`claimsApart`), `carries`
+// from `layer` and `carry`, and `inShortReply` from `layer`; each
 // derived field's cite is on the row beside the traits (`orderCite`, `layerCite`, `ownerCite`, `caseCites`,
 // `carryCite`), and a row the rule does not fit states its override with its cite (`carrySlot`, `shortReply`). Box is a
 // trait of the nested kinds (src/parse/boundaries.ts), and carry a trait of the discourse slots too
@@ -104,6 +105,13 @@ export function groundCases(family: FamilyRow, member: MemberRow, families: read
   return [...[...remarks].sort().map((w): DerivedCase => ({ with: w, order: "commutes" })), { with: "hinge", order: "over" }];
 }
 
+/**
+ * Whether a member is part of the claim though its family is a remark: its own `layer: claim`, which its `layerCite`
+ * cites (the prescription among the sake words). The pair table then puts the act word over it (scope-profiles.ts
+ * `claimCases`).
+ */
+export const claimsApart = (family: FamilyRow, member: MemberRow): boolean => family.traits.layer === "remark" && member.traits?.layer === "claim";
+
 /** The cite a derived field needs, or an error naming the row and the field. */
 function needCite(cite: AnchorCite | undefined, row: string, field: string, why: string): AnchorCite {
   if (!cite) throw new Error(`family ${row}: ${why}, so the row states \`${field}\``);
@@ -144,6 +152,7 @@ export function deriveFamilyRow(source: FamilyRow, families: readonly FamilyRow[
   const order = ORDER_OF_TRAIT[traits.order];
   if (order !== "text") needCite(row.orderCite, row.family, "orderCite", `order ${traits.order} gives order ${order}`);
   const members = row.members?.map((m): MemberRow => {
+    if (claimsApart(row, m)) needCite(m.layerCite, `${row.family} member ${m.id}`, "layerCite", "layer claim in a family of remarks puts it under the act word");
     const derived = groundCases(row, m, families);
     if (derived.length === 0) return m;
     const cases = derived.map((c) => {
