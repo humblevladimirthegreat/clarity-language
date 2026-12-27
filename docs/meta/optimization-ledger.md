@@ -19596,14 +19596,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
 - **Tier:** unattended
-- **Applied:** 2026-12-25, `ef32ba69e`, `tips-from_solver-truth-pairs.md` #4
+- **Applied:** 2026-12-27, `bea55bc13`, `tips-from_solver-truth-pairs.md` #4
 - **Cause:** in `solver-truth-pairs` P1 (calls 20, 22 and 23) printed the summaries of five or more pages whole to find a few sections, 78k of carry where the few sections would have cost about 20k (medium confidence)
-- **Change:** none yet; `scripts/outline.ts` takes `--grep REGEX` with `--summaries` too, as with `--prose`, and prints only the headings whose summary matches, each with its summary
+- **Change:** `scripts/outline.ts` (`--grep REGEX` with `--summaries` too, as with `--prose`: only the headings whose agent summary matches, each with its summary, and only the pages that have one), `scripts/outline.test.ts`
 - **Expected:** about 55k weighted tokens per run that looks for sections across pages
 - **Watch:** sessions that run `outline -- --summaries` on several pages: whether they print them whole to find a few sections, and once applied, whether they use `--grep`
 - **Harm:** a `--grep` that misses the section the reader needed, so the summaries are printed whole after it
 - **Probe:** `phase-owner: bash /outline -- --summaries/`
-- **Status:** deferred: a later retro finds another agent that dumped the summaries of three or more pages to find a few sections
+- **Status:** trial
 - **Runs:**
   - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
