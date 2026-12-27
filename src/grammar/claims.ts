@@ -101,6 +101,12 @@ export function claimOptions(claim: TriedClaim, options: PoolOptions): KindOptio
   return { ...options, claimRoots: new Set([...read.flatMap((word) => (word ? rootsOf(word) : [])), ...claim.fill.flatMap(picksOf).flatMap(pickRoots)]), beforeX: framesOf(claim).some((frame) => frame.includes("…x")) };
 }
 
+/** The words a claim tries, a list for each of its fills. */
+export function triesOf(claim: TriedClaim, options: PoolOptions): FillTry[][] {
+  const own = claimOptions(claim, options);
+  return claim.fill.map((fill) => fillTries(fill, own));
+}
+
 /** What a claim's answer depends on beside the parser: the claim, the kinds it tries, and how its frames' words read. */
 export function claimInputs(claim: TriedClaim, options: PoolOptions): string {
   const own = claimOptions(claim, options);
@@ -205,15 +211,16 @@ function resultOf(claim: TriedClaim, row: FillTry, engine: Engine, options: Pool
 
 /**
  * Tries a claim on every kind of word its fills pick out (every word with `options.every`). With no `engine.solve` a
- * claim the solver answers is read by the parser alone, which finds the words its rules leave out.
+ * claim the solver answers is read by the parser alone, which finds the words its rules leave out. `tries` holds the
+ * claim's words when they are found already ({@link triesOf}).
  */
-export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine): ClaimRun {
+export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine, tries: readonly FillTry[][] = triesOf(claim, options)): ClaimRun {
   const own = claimOptions(claim, options);
   const run: ClaimRun = { tried: 0, words: [], broken: [], empty: [], leftOut: {}, first: {}, unanswered: {} };
   if (claim.fill.length === 0) run.empty.push("the claim has no fill");
-  for (const fill of claim.fill) {
+  for (const [at, fill] of claim.fill.entries()) {
     let tried = 0;
-    for (const row of fillTries(fill, own)) {
+    for (const row of tries[at]!) {
       const result = resultOf(claim, row, engine, own);
       if ("leaves" in result) {
         const left = (run[result.leaves][result.by] ??= { count: 0, words: [] });
@@ -232,15 +239,14 @@ export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine
 }
 
 /** Tries a claim the solver answers: the solver is asynchronous, so each answer is awaited first, then read as a parser's. */
-export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], solve: (given: string, sentence: string) => Promise<Answered>): Promise<ClaimRun> {
-  const own = claimOptions(claim, options);
+export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], solve: (given: string, sentence: string) => Promise<Answered>, tries: readonly FillTry[][] = triesOf(claim, options)): Promise<ClaimRun> {
   const answers = new Map<string, Answered>();
-  for (const { text } of claim.fill.flatMap((fill) => fillTries(fill, own))) {
+  for (const { text } of tries.flat()) {
     const questions = questionsOf(claim, text);
     if (!questions.every((question) => parse(question.join(" ")).ok)) continue;
     for (const question of questions) if (!answers.has(question.join("\n"))) answers.set(question.join("\n"), await solve(...question));
   }
-  return tryClaim(claim, options, { parse, solve: (...question) => answers.get(question.join("\n"))! });
+  return tryClaim(claim, options, { parse, solve: (...question) => answers.get(question.join("\n"))! }, tries);
 }
 
 /** What breaks a claim, by what the engine said, the most words first. */

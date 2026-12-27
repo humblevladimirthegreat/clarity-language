@@ -1,14 +1,21 @@
 import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { comparedNow, confirmed, stampState } from "../../src/grammar/claim-stamps.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
-import { parserOutcome, type Engine, type FiledClaim } from "../../src/grammar/claims.js";
+import { parserOutcome, type ClaimRun, type Engine, type FiledClaim } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES } from "../../src/grammar/index.js";
 import type { Claim, GrammarFile } from "../../src/grammar/types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
+import { REPO_ROOT } from "../../src/repo-paths.js";
+import { solverBuiltFrom } from "../claims.ts";
 import { BUILD_JOBS } from "./build-jobs.ts";
-import { arePasses, byParser, checkSentences, everyWord, rowsKey, runClaims, type Passes } from "./claims-run.ts";
+import { arePasses, byParser, checkSentences, everyWord, rowsKey, runClaims, wordsKey, type LeftClaim, type Passes } from "./claims-run.ts";
+import { bySolver } from "./claims-solver.ts";
+import { importGraph } from "./test-imports.ts";
 
 const tables = loadDefaultTables();
 const roots = namedRoots(GRAMMAR_FILES);
@@ -51,6 +58,57 @@ test("a claim is tried again only when something it depends on changed", async (
   assert.deepEqual(stampState(comparedNow(CLAIMS), stamps).stale, []);
   // A change to the parser runs every claim.
   assert.equal((await run(CLAIMS, first.passes, { parser: "q" })).ran.length, 2);
+});
+
+const read = (path: string): string => readFileSync(join(REPO_ROOT, path), "utf8");
+/** The files the solver's key and the words' key are made from: the code that answers a claim, the word lists and the packages. No folder is listed, since a listed one counts by every file in it. */
+const KEYED = [
+  ...importGraph(["src/truth-check/ask.ts", "src/parse/default-tables.ts", "scripts/lib/claims-solver.ts"], read, (path) => existsSync(join(REPO_ROOT, path))).keys(),
+  ...["package.json", "data/closed-words.csv", "data/lexicon-overlays.csv", "data/lexicon-published.csv", "data/lexicon-compounds.csv"],
+];
+/** A tree of the files keyed, each a link to the repo's, with the one at `path` holding `text`. */
+function treeWith(path: string, text: string): string {
+  const root = mkdtempSync(join(tmpdir(), "claims-tree-"));
+  for (const file of new Set([...KEYED, path])) {
+    mkdirSync(join(root, dirname(file)), { recursive: true });
+    if (file === path) writeFileSync(join(root, file), text);
+    else symlinkSync(join(REPO_ROOT, file), join(root, file));
+  }
+  return root;
+}
+
+test("a claim of the solver keeps its pass until it, or what the solver is built from, changes", async () => {
+  const solved = (follows: string): FiledClaim => ({ file: "src/grammar/topic.ts", claim: { cite: CLAIMS[0]!.claim.cite, given: "zazozon … vowurol.", follows, fill: [{ group: "adjective", as: "adjective" }] } as Claim });
+  const claims = [solved("zazozon vowurol."), solved("zazozon ….")];
+  const holds: ClaimRun = { tried: 1, words: [], broken: [], empty: [], leftOut: {}, first: {}, unanswered: {} };
+  /** Runs claims under the keys the solver's job has in a tree and with its grammar files, and gives how many ran. No claim is asked of the solver. */
+  const run = (own: readonly FiledClaim[], before: Passes["claims"], root = REPO_ROOT, files = GRAMMAR_FILES) =>
+    runClaims(own, { ...bySolver({ tables, roots }, solverBuiltFrom(root, files, tables)), run: () => holds }, wordsKey(root, namedRoots(files)), before);
+  const changed = (path: string): string => {
+    assert.ok(KEYED.includes(path), `${path} is code the solver runs`);
+    return treeWith(path, `${read(path)}\n// changed\n`);
+  };
+  const { passes, ran } = await run(claims, {});
+  assert.equal(ran.length, 2);
+  // A changed claim runs alone.
+  const one = await run([claims[0]!, solved("zalazun ….")], passes);
+  assert.deepEqual([one.ran.length, one.kept], [1, 1]);
+  // A page, or what a grammar file says of its pages, runs none.
+  assert.equal((await run(claims, passes, treeWith("docs/grammar/intermediate/topic.md", "# Changed\n"))).ran.length, 0);
+  const said = GRAMMAR_FILES.map((file): GrammarFile => (file.file === "src/grammar/topic.ts" ? { ...file, claims: [], claimedPages: ["topic.md"], prose: { judged: [], noise: [], pending: [] } } : file));
+  assert.notDeepEqual(said, GRAMMAR_FILES);
+  assert.equal((await run(claims, passes, changed("src/grammar/topic.ts"), said)).ran.length, 0);
+  // The solver's own code, the code that asks it and a row each run them all.
+  for (const path of ["src/interpret/translate.ts", "scripts/lib/claims-solver.ts"]) assert.equal((await run(claims, passes, changed(path))).ran.length, 2, path);
+  assert.equal((await run(claims, passes, REPO_ROOT, GRAMMAR_FILES.slice(1))).ran.length, 2);
+});
+
+test("a claim given its words, as a part of a run is, gives what it does when it finds them", async () => {
+  const by = byParser({ tables, roots }, { parse: parserOutcome(tables) }, "p");
+  const { claim: own } = CLAIMS[0]! as LeftClaim;
+  const words = structuredClone(by.words(own));
+  assert.deepEqual(await by.run(own, words), await by.run(own));
+  assert.equal((await by.run(own, [words[0]!.slice(0, 1)])).tried, 1);
 });
 
 test("a claim that fails keeps no pass, so it is tried until it holds", async () => {

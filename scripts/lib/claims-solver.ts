@@ -5,7 +5,7 @@
  */
 import { invariant } from "../../src/assert.js";
 import { frameWord, type PoolOptions } from "../../src/grammar/claim-words.js";
-import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome, rootsOf, trySolved, wordsIn, type Answered, type Outcome, type TriedClaim } from "../../src/grammar/claims.js";
+import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome, rootsOf, triesOf, trySolved, wordsIn, type Answered, type Outcome, type TriedClaim } from "../../src/grammar/claims.js";
 import { buildLog, readQuestion } from "../../src/interpret/log.js";
 import { follows } from "../../src/interpret/solve-questions.js";
 import type { Answerer } from "./claims-run.ts";
@@ -43,10 +43,12 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
     return { verdict, left: [...new Set(left.map(({ construction }) => construction))] };
   };
   return {
+    who: "solver",
     takes: isSolved,
-    run: async (claim) => {
+    words: (claim) => triesOf(claim, options),
+    run: async (claim, tries) => {
       invariant(isSolved(claim), "the solver was given a claim the parser answers");
-      return trySolved(claim, options, parse, solve);
+      return trySolved(claim, options, parse, solve, tries);
     },
     inputs: (claim) => solvedInputs(claim, options),
     key,

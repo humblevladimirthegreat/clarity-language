@@ -1,6 +1,6 @@
 # Claims for the rule sentences
 
-**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences.
+**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27.
 
 **Related:** [claims](../../meta/grammar-tables.md#claims), [cites and verdicts](../../meta/grammar-tables.md#verdicts), `src/grammar/claims.ts`, `src/lint/claim-sentences.ts`, `src/lint/grammar-absolutes.ts`, `npm run grammar-rows -- --claims`, `npm run claims`.
 
@@ -36,20 +36,18 @@ Two gaps in the checks themselves came out of the trial:
 ## Which sentences
 <a id="sentences"></a>
 
-A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. The trial counted 606 with no claim. A count by the same rule on main, 2026-12-24, gave 598:
+A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600:
 
 | Pages | Sentences left |
 |---|---|
-| Beginner | 213 |
+| Beginner | 220 |
 | Intermediate, *Names and spelling* to *Feelings and choices* | 160 |
-| Intermediate, *Quoting and mentioning* to the review | 147 |
-| Advanced | 78 |
+| Intermediate, *Quoting and mentioning* to the review | 149 |
+| Advanced | 71 |
 
-42 of them have a [`noise` verdict](../../meta/grammar-tables.md#verdicts), which says that they state no rule. Those need no claim.
+272 are quoted by a row that refuses a sentence. The row already names the rejection and holds a sentence that the parser refuses, so its claim starts from there: `refused`, by that id, with the group in place of the one word.
 
-205 are quoted by a rejection row. The row already names the rejection and holds a sentence that the parser refuses, so its claim starts from there: `refused`, by that id, with the group in place of the one word.
-
-`npm run grammar-rows -- --claims` lists rule sentences beside the ones of the trial. For each with no claim it prints the rows that quote it, with their rejection ids and witnesses, so that nobody looks them up one at a time.
+For each with no claim, `--claims` prints the rows that quote it, with their rejection ids and witnesses, so that nobody looks them up one at a time.
 
 ## What does not follow
 <a id="not-follow"></a>
@@ -59,14 +57,14 @@ A sixth kind of claim says that the solver must **not** answer *yes*. It has two
 | Part | For *Azozon wishes for sitting, whoever sits* |
 |---|---|
 | what is said | `zazozon valom dorl ….` |
-| what does not follow | `zazozon ….` |
-| what it does follow from | `zazozon ….` |
+| what does not follow | `zazozon valom dorl zazozon ….` |
+| what it does follow from | `zazozon valom dorl zazozon ….` |
 
 - **The claim says which answer it means.** *Unknown* is for a sentence that leaves something open (*says nothing about who sits*). *No* is for one that rules it out (*leaves the listener out*).
 - **The third frame shows that the solver can read the question.** It must answer *yes* there. Without it, a question that the solver can't read would pass. Here it is the question itself, said as a statement.
 - **No other answer passes.** The solver answers *beyond* when a sentence is outside what it reads.
 
-Tried on 2026-12-24 with `follows` (`src/interpret/solve-questions.ts`): `zazozon valom dorl vehohel.` gives *unknown* for `zazozon vehohel.`, and `zazozon vehohel.` gives *yes*. `zazozon vowurol wruwul hal.` (*Azozon almost never walks*) gives *beyond* for `zazozon vowurul.`, so the trial's sentence on *almost never* stays `untestable` until the solver reads it.
+Tried on 2026-12-24 with `follows` (`src/interpret/solve-questions.ts`): `zazozon valom dorl vehohel.` gives *unknown* for `zazozon vehohel.`, and `zazozon vehohel.` gives *yes*. `claims-not-follow` made 14 of the 18 reasons that said only what does not follow into claims. One is *almost never*: `zazozon vowurol wruwul hal.` rules out `zazozon vowurol hal.`, which the solver answers with *no*. The other 4 say why it can't answer. How to write one is in [what does not follow](../../meta/grammar-tables.md#claims-not-follow).
 
 ## Rows quote whole sentences
 <a id="quotes"></a>
@@ -80,10 +78,20 @@ A row's quote is one or more whole sentences of its section, as a claim's is (`q
 ## Time
 <a id="time"></a>
 
-The 506 claims that `claims-match-sentences` left take about 20 s with nothing kept and under a second with every pass kept. The 89 that the solver answers are a build job of their own (`npm run claims -- --solver`), about 2 minutes with nothing kept, nearly all of it solving. At the trial's two claims a sentence, this epic adds about 1,100 more, so with nothing kept both would take four to five times as long.
+The claims are two build jobs: the parser's (`npm run claims`) and the solver's (`npm run claims -- --solver`). With every pass kept each takes seconds.
 
 - **An edit that changes no claim runs none,** the solver's included, and a changed claim runs alone ([when claims run](../../meta/grammar-tables.md#claims-words)).
-- **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, so that no part takes longer than the build's slowest other job. Today each job is one process, and the solver's is the first that will need the split.
+- **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, one part for each 400 claims of the parser or 50 of the solver, so that no part takes longer than the build's slowest other job. Memory allows 2 parts for the parser and 4 for the solver, and past that each part takes more claims.
+
+With nothing kept, in a build on 2026-12-27 with another story's tests beside it:
+
+| Job | Claims | Parts | Time |
+|---|---|---|---|
+| the parser's | 360 | 1 | 75 s |
+| the solver's | 124 | 3 | 136, 140 and 144 s |
+| `docs:publish`, the slowest other job | | | 157 s |
+
+At the trial's two claims a sentence, this epic adds about 1,100 more. The parser's then still fit in 2 parts. The solver's fit in 4 parts up to about 200 claims, and if a quarter of the new ones are its own, it ends with about 400, twice what fits. So each story after this one reads the job's last line, which gives the time of each part, and the idea `solver-claims-cost.md` says what would make a question cheaper.
 
 ## Once a page has all its claims
 <a id="gate"></a>
