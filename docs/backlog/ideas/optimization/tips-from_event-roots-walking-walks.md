@@ -9,10 +9,6 @@ One phase, no subagents: 2.5M weighted tokens, $7.05, 84 minutes. All calls belo
 
 Token findings:
 
-1. **C2 outgrew its size and ran past the context threshold** (medium confidence).
-   - At preflight `outline --cluster` gave C2 16k of reading and a size of 52k (call 32). After C1's commit the hook said 57k was left (call 44), so starting C2 followed the rule.
-   - C2 read 50k and grew the context by 92k, to 335k. Its list left out the new module and its test, since `--cluster` refuses a path that does not exist yet. It also left out files C2 turned out to need, such as `translate-recast.ts`, `engine-diff-shard.ts` and `pairs.ts`.
-   - Calls 45 to 83 ran at 247k to 337k of context, about 40k weighted a call. A new phase would have run them at about 150k less context, but would have had to load the procedures and C2's files again. About 250k avoidable, for about 5 more minutes.
 2. **A code change was built and reverted, since a test had already settled the question** (high confidence).
    - The truth check reported two differences on a list closed on `-l` (call 73). The owner changed the solver to match the count (call 75). A test of row 83 in `translate-recast.test.ts` failed, and its comment says that being under way "shuts out no act" (call 76). The owner reverted the change (call 77) and corrected the row's `truth` (call 79).
    - Calls 75 to 77 cost 124k and about 2 minutes. A search of the tests for the sentence's form would have cost about 40k, so about 85k was avoidable.
@@ -30,10 +26,6 @@ Not findings: the 2.9 minutes on the heavy lock, and the mapping reads, whose av
 
 ## Sketch
 
-1. **For finding 1:** `outline --cluster` takes a path that does not exist yet as `new:PATH`, counts it at a set size (such as 3k), and says in its output that a list with no test file and no new file is probably short.
-   - **Confidence:** medium on the cause, low on the saving
-   - **Tier:** `deferred: a later retro finds another cluster that fitted the room left by its size and then passed the context threshold`
-   - **Probe:** `phase-owner: bash /outline -- --cluster/`
 2. **For finding 2:** in `docs/meta/solver.md` (*Gaps and known wrong answers*): before you change the solver for a new difference, grep `src/interpret/*.test.ts` for the sentence's form. A test that states the answer means the rule's `truth` is wrong, not the solver.
    - **Confidence:** medium
    - **Tier:** `deferred: a later retro finds another solver change reverted because a test had settled the answer`
