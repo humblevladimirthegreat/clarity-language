@@ -167,7 +167,7 @@ If you can't tell whether the match is exact, say `zoem`, as with any ending set
 >
 > "Azozon is as challenging as Alazun; I'm not saying how closely."
 
-The marker goes only before `zoem`. With `zoel` you have picked an exact match, so there is nothing to leave open.
+Of the joins on this page, the marker goes only before `zoem`. With `zoel` you have picked an exact match, so there is nothing to leave open.
 
 A tie says only that the two match. It doesn't say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
 

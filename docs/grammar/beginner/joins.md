@@ -330,7 +330,7 @@ Whenever one role holds more than one word, the join is required. Two nouns in t
 >
 > "A challenging dog and a challenging cat walk."
 
-A `/ɡ/` word right after the join describes every item before the join: both the dog and the cat are challenging.
+A plain `/ɡ/` word right after `zal` describes every item before it: both the dog and the cat are challenging.
 
 Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`.
 
@@ -806,7 +806,7 @@ row stackedJoinResume | word | open | rejects stackedJoinResume
   reject: zazozon vowurol thaer.
 -->
 
-When English says *something* or *someone*, or *one of these* without saying which, put the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the join. The join then stands for one member of its list that you aren't naming. The vowel keeps its meaning, so each row of the table is a different *something*. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} goes only on a join with one vowel (`a`{data-form=parser.JOIN_SERIES.and} / `o`{data-form=parser.JOIN_SERIES.rankMore} / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `u`{data-form=parser.JOIN_SERIES.not}), so a two-vowel join such as `ua`{data-form=parser.JOIN_SERIES.everythingBut} can't take it.
+When English says *something* or *someone*, or *one of these* without saying which, put the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the join. The join then stands for one member of its list that you aren't naming. The vowel keeps its meaning, so each row of the table is a different *something*. Here `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} goes only on a join with one vowel (`a`{data-form=parser.JOIN_SERIES.and} / `o`{data-form=parser.JOIN_SERIES.rankMore} / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `u`{data-form=parser.JOIN_SERIES.not}), so a two-vowel join such as `ua`{data-form=parser.JOIN_SERIES.everythingBut} can't take it.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

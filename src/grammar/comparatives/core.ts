@@ -25,7 +25,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "joins.md#right-close", quote: "Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone." },
-        { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "The marker goes only before `zoem`." },
+        { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Of the joins on this page, the marker goes only before `zoem`." },
       ],
       noTeaching: {
         "joins.md#right-close": "joins.md#right-close states only why a join is needed; the /w/ word before a join is taught at comparatives.md#equatives-oe-shared-scale, where its teaching witness stands.",
@@ -161,6 +161,14 @@ export const grammar = {
       },
     ],
   },
+  claims: [
+    { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Of the joins on this page, the marker goes only before `zoem`." }, works: "zazozon zalazun wohevem … gamahum.", fill: [{ set: "parser.JOIN_SERIES", root: "equalRank", roles: ["subject"], endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Of the joins on this page, the marker goes only before `zoem`." }, refused: "zazozon zalazun wohevem … gamahum.", by: "unpickedEnding", fill: [{ group: "joinWord", as: "subject", only: [{ said: "only before `zoem`", set: "parser.JOIN_SERIES", root: "equalRank", endings: ["concrete", "named", "resume"] }] }] },
+    { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Of the joins on this page, the marker goes only before `zoem`." }, refused: "zazozon zalazun wohevem … gamahum.", by: "unpickedJoin", fill: [{ group: "joinWord", as: "subject", only: [{ said: "Of the joins on this page", set: "parser.JOIN_SERIES", roots: ["and", "rankMore"] }] }] },
+    { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`." }, refused: "zazozon zalazun zoel … gamahum.", by: "tieDegree", fill: [{ group: "wWord" }], leftOut: ["degreeNumber", "wJoinRelation", "asOfIntroduceBound", "asOfResumeUnbound", "likenessIntroduceModel", "joinDetail", "unpickedContent"] },
+    { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`." }, refused: "zazozon zalazun zoem … gamahum.", by: "tieDegree", fill: [{ group: "wWord" }], leftOut: ["degreeNumber", "wJoinRelation", "asOfIntroduceBound", "asOfResumeUnbound", "likenessIntroduceModel", "joinDetail", "unpickedContent"] },
+    { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`." }, works: "zazozon zalazun zol … gamahum.", fill: [{ roles: ["nextDescriber"], root: "ohala", endings: ["concrete"], plural: false }] },
+  ],
   summaries: {
     texts: [
     ],
