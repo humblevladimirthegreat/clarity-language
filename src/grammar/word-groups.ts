@@ -75,6 +75,7 @@ export const WORD_GROUPS = {
   hinge: { phrases: ["hinge", "hinges", "closed hinge", "closed hinges"], places: ["stance", "adverb", "adjective", "nextDescriber"], pick: { set: "overlay.clauseHinge" } },
   relationRoot: { phrases: ["relation root", "relation roots"], places: ["adverb", "adjective"], pick: { overlayKind: ["locative", "likeness", "exchange", "proxy"] } },
   ofRelation: { phrases: ["of-relation", "of-relations"], places: ["adverb", "adjective"], pick: { set: "overlay.ofRelation" } },
+  listVerb: { phrases: ["list verb", "list verbs"], places: ["verb"], pick: { set: "overlay.listVerb" } },
   joinRelation: { phrases: ["join relation", "join relations"], places: ["adverb", "adjective"], pick: { set: "overlay.joinRelation" } },
   stageWord: { phrases: ["stage word"], places: ["adverb", "nextDescriber", "stance"], pick: { set: "overlay.phasal" } },
   degreeWord: {
