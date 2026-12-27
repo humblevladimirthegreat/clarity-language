@@ -37,7 +37,7 @@ const cli = defineCli({
   flags: {
     solver: { type: "boolean", help: "try the claims the solver answers, in place of those the parser answers and the checks of each sentence (1 to 3 minutes with no pass kept)" },
     jobs: { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many parts try the claims, each in a process of its own (default: by how many claims are left); the output is the same" },
-    "no-cache": { type: "boolean", help: "try every claim, whatever passed before (the passes are still saved)" },
+    "no-cache": { type: "boolean", help: "try every claim, whatever passed before (the passes are still saved). CLAIMS_NO_CACHE=1 does the same through the build, so `BUILD_NO_CACHE=1 CLAIMS_NO_CACHE=1 npm run build` times the claims with no pass kept" },
     "every-word": {
       type: "boolean",
       help: `the slow check of the kinds, which nothing runs on its own: tries every word of ${SAMPLE} claims, spread over the files,\nand fails when two words of one kind get different answers`,
@@ -55,6 +55,9 @@ export function flagClash(flags: { solver?: boolean; jobs?: string | undefined; 
   if (flags.solver && flags["every-word"]) return "--every-word tries the parser's claims, so it does not go with --solver";
   return undefined;
 }
+
+/** Whether to try every claim, whatever passed before: `--no-cache`, or CLAIMS_NO_CACHE, which a build hands on to its claims jobs. */
+export const triesAll = (flags: { "no-cache"?: boolean }, env: NodeJS.ProcessEnv): boolean => Boolean(flags["no-cache"] || env["CLAIMS_NO_CACHE"]);
 
 async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
@@ -79,7 +82,7 @@ async function main(): Promise<number> {
   const words = wordsKey(REPO_ROOT, options.roots);
   const by = flags.solver ? bySolver(options, solverBuiltFrom(REPO_ROOT, GRAMMAR_FILES, tables)) : byParser(options, engine, parserKey(REPO_ROOT, GRAMMAR_FILES));
   const store = claimsStoreDir(REPO_ROOT);
-  const before = flags["no-cache"] ? NO_PASSES : joinPasses(sharedPasses(store, by.key), readJson<Passes>(file, NO_PASSES, arePasses));
+  const before = triesAll(flags, process.env) ? NO_PASSES : joinPasses(sharedPasses(store, by.key), readJson<Passes>(file, NO_PASSES, arePasses));
   let parts: number[] = [];
   const split = claimsInParts(claims, by, { jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), took: (each) => void (parts = each) });
   const run = await runClaims(claims, by, words, before.claims, split);

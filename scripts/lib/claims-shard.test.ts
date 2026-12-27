@@ -5,7 +5,7 @@ import { setImmediate } from "node:timers/promises";
 
 import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/claims.js";
 import type { Claim } from "../../src/grammar/types.js";
-import { flagClash } from "../claims.ts";
+import { flagClash, triesAll } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
 import { claimsInParts, dealByWeight, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
 
@@ -119,4 +119,8 @@ test("`--every-word` goes with neither `--jobs` nor `--solver`", () => {
   assert.match(flagClash({ jobs: "1", "every-word": true }) ?? "", /--every-word .* not go with --jobs/);
   assert.match(flagClash({ solver: true, "every-word": true }) ?? "", /--every-word .* not go with --solver/);
   for (const flags of [{}, { jobs: "2" }, { solver: true }, { solver: true, jobs: "4" }, { "every-word": true }]) assert.equal(flagClash(flags), undefined);
+});
+
+test("CLAIMS_NO_CACHE tries every claim as `--no-cache` does", () => {
+  assert.deepEqual([triesAll({}, {}), triesAll({}, { BUILD_NO_CACHE: "1" }), triesAll({ "no-cache": true }, {}), triesAll({}, { CLAIMS_NO_CACHE: "1" })], [false, false, true, true]);
 });
