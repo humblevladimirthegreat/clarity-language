@@ -137,7 +137,7 @@ export async function watched<T>(tr: QueueRun, id: string, step: WatchedStep, ru
 export async function pauseHold(tr: QueueRun, id: string, at: string): Promise<void> {
   const pause = readPause(tr.deps.root, id);
   if (pause === null) return;
-  return giveUpSlot(tr, id, `run-queue: ${id} is paused${pause.now ? " now" : ""}, by ${pause.by} at ${pause.at}: it holds at ${at}, its slot freed, with no stop recorded; \`npm run backlog -- unpause ${id}\` takes it up again`);
+  return giveUpSlot(tr, id, "held-back", `run-queue: ${id} is paused${pause.now ? " now" : ""}, by ${pause.by} at ${pause.at}: it holds at ${at}, its slot freed, with no stop recorded; \`npm run backlog -- unpause ${id}\` takes it up again`);
 }
 
 /**
@@ -147,7 +147,7 @@ export async function pauseHold(tr: QueueRun, id: string, at: string): Promise<v
  */
 export async function owedHold(tr: QueueRun, id: string, at: string): Promise<void> {
   if (!tr.owedNow.delete(id)) return;
-  return giveUpSlot(tr, id, `run-queue: ${id} gives up its slot at ${at}: parallel ${tr.settings.parallel} was lowered with now; it goes on before any new story once a slot frees`);
+  return giveUpSlot(tr, id, "slot-given-up", `run-queue: ${id} gives up its slot at ${at}: parallel ${tr.settings.parallel} was lowered with now; it goes on before any new story once a slot frees`);
 }
 
 /** Both holds at the step boundary `at` of story `id`'s phase: its pause (`pauseHold`), then an owed slot (`owedHold`). */
@@ -174,7 +174,7 @@ export async function endStepHold(tr: QueueRun, id: string, at: string): Promise
 export async function endStepEnded(tr: QueueRun, id: string, what: string, mark: StopNow): Promise<never> {
   if (mark.kind === "owed") tr.owedNow.delete(id);
   const why = mark.kind === "owed" ? `parallel ${tr.settings.parallel} was lowered with now` : "it is paused now";
-  return giveUpSlot(tr, id, `run-queue: ${id} gives up its slot with ${what} ended partway: ${why}; ${what} runs again from its start when it goes on, with no stop recorded`);
+  return giveUpSlot(tr, id, mark.kind === "owed" ? "slot-given-up" : "held-back", `run-queue: ${id} gives up its slot with ${what} ended partway: ${why}; ${what} runs again from its start when it goes on, with no stop recorded`);
 }
 
 /**

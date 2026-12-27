@@ -4,28 +4,31 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
+import { eventOf, subjectOf } from "./backlog-commands.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { seedState, upgradedLife } from "./backlog-store-seed.ts";
 import { type Life, parkOf, stopOf } from "./run-queue-life.ts";
 import { handoffWith, type World, world, type WorldOptions } from "./run-queue-world.ts";
 import { record, runToIdle } from "./run-recorder.ts";
 import { does, failing, mainMoves } from "./run-recording-scene-parts.ts";
-import { refill } from "./run-recording-scenes-asked.ts";
+import { phase1ChangesPackages, refill } from "./run-recording-scenes-asked.ts";
 import type { Act } from "./run-recording-schema.ts";
-import { follow, isKept, type Place, placeOf, PLACES } from "./story-states.ts";
+import { follow, ImpossibleEvent, isKept, type Place, placeOf, PLACES, rowOf, type StoryAct, type StoryEvent } from "./story-states.ts";
+import table from "./story-states.json" with { type: "json" };
 
 // The runner by the table of a story's places (story-states.json): its process ends at each act of a story's run in turn
-// and a new runner takes the story up; it takes up a story of a store of the version before the table; and an event that
+// and a new runner takes the story up; each act it takes is one the row that led there lists; it takes up a story of a store of the version before the table; and an event that
 // can't come where a story is stops that story alone.
 
 /** A story to run: its world, and what happens in it. */
 type Story = { ids: string[]; opts?: WorldOptions; set: (w: World) => void };
 
-/** Two phases with every step a story can meet: the gate fails after phase 1 and its fix mends it, and main moves before phase 2 and before the merge. */
+/** Two phases with every step a story can meet: phase 1 changes the packages, the gate fails after it and its fix mends it, and main moves before phase 2 and before the merge. */
 const EVERY_STEP: Story = {
   ids: ["alpha"],
   set: (w) => {
     failing(w, "test", 1);
+    phase1ChangesPackages(w);
     const moves = [() => w.phases.length > 0, () => w.agents.some((a) => a.role === "retro")];
     mainMoves(w, () => moves[0]?.() === true && moves.shift() !== undefined);
   },
@@ -33,8 +36,10 @@ const EVERY_STEP: Story = {
 /** A refill, whose end has an audit. */
 const REFILL: Story = { ids: [], opts: { phases: 1 }, set: refill };
 
-/** A run of a story: its acts, where the kill came (none for a whole run), and the record and the log it left. */
-type Run = { acts: Act[]; killed: { place: Place; at: number } | null; life: Life; log: string[] };
+/** An event of the story the table was asked about, and where it stood: before the act at `at`. */
+type Told = { at: number; place: Place; event: StoryEvent };
+/** A run of a story: its acts, its events, where the kill came (none for a whole run), and the record and the log it left. */
+type Run = { acts: Act[]; told: Told[]; killed: { place: Place; at: number } | null; life: Life; log: string[] };
 
 /** Runs `story` to the runner's idle; with `kill`, the process ends at that act, counted from 0, and a new one goes on. */
 async function run(story: Story, kill: number | null): Promise<Run> {
@@ -43,16 +48,81 @@ async function run(story: Story, kill: number | null): Promise<Run> {
   story.set(w);
   const life = (): Life => Object.values(storeFor(w.root).all().stories).find((s) => s.life.takenUp !== undefined || s.life.status === "done")!.life;
   let killed: Run["killed"] = null;
+  const told: Told[] = [];
   const { lines } = await record(w, "killed", "A runner killed.", async (r) => {
+    const soFar = (): number => r.lines.filter((l) => "act" in l).length;
+    const apply = w.store.apply.bind(w.store);
+    w.store.apply = (command, by) => {
+      const subject = subjectOf(command);
+      const of = subject.kind === "story" ? storeFor(w.root).story(subject.id)?.life : undefined;
+      const event = of === undefined ? null : eventOf(of, command);
+      if (event !== null) told.push({ at: soFar(), place: placeOf(of!), event });
+      return apply(command, by);
+    };
     if (kill !== null) {
       let act = 0;
       r.dieAt(() => act++ === kill);
       assert.equal(await r.launch(), "died", `no act ${kill}`);
-      killed = { place: placeOf(life()), at: r.lines.filter((l) => "act" in l).length };
+      killed = { place: placeOf(life()), at: soFar() };
+      // What a new runner does first is by the restart's row, whether or not that row moves the story.
+      told.push({ ...killed, event: "restart" });
     }
     await runToIdle(r);
   });
-  return { acts: lines.filter((l): l is Act => "act" in l), killed, life: life(), log: w.lines };
+  return { acts: lines.filter((l): l is Act => "act" in l), told, killed, life: life(), log: w.lines };
+}
+
+/** The acts of the table that `act` may be a step of; none for one that only shows or writes down where the story is. */
+function tableActs(act: Act): StoryAct[] {
+  const said = JSON.stringify(act);
+  const first = <T>(of: Record<string, T>, key: string): T => of[key] ?? assert.fail(`no act of the table is known for ${said}`);
+  switch (act.act) {
+    case "worktree":
+      return ["make-worktree"];
+    case "install":
+      return ["check-packages"];
+    case "phase":
+      return [act.launch["gate"] || act.launch["fix"] ? "launch-fix" : act.launch["ended"] ? "launch-rest" : "launch-owner"];
+    case "agent":
+      return first<StoryAct[]>({ auditor: ["run-audit"], retro: ["run-retro"], "run-merger": ["rebase", "run-verify"] }, act.role);
+    case "check":
+      return first<StoryAct[]>({ verify: ["run-gate", "run-verify"], test: ["run-gate"], "fold-run-state": ["fold"] }, act.script);
+    case "process":
+      return first<StoryAct[]>({ "token-report": ["run-retro"], "optimization-ledger": ["run-retro"], optimize: ["optimize"] }, act.command[3]!);
+    case "git": {
+      // The branch of a worktree that is there already is brought up to main as it is taken up.
+      const own: Record<string, StoryAct[]> = { rebase: ["rebase"], "merge --no-ff": ["merge"], "merge --ff-only": ["make-worktree"], worktree: ["clean-up"], branch: ["clean-up"], fetch: ["push-main"], push: ["push-main"], mv: ["close-on-branch"], add: ["close-on-branch"], rm: ["close-on-branch"], commit: ["close-on-branch"] };
+      return first(own, act.args[0] === "merge" ? act.args.slice(0, 2).join(" ") : act.args[0]!);
+    }
+    case "record":
+    case "waiting":
+    case "step":
+    case "exit":
+      return [];
+    default:
+      return assert.fail(`an act of no story's run: ${said}`);
+  }
+}
+
+/** The table's acts that no recorded act shows: a line to the user, a look at main, and a pause. */
+const UNSHOWN: readonly StoryAct[] = ["look-for-merge", "tell-user", "wait"];
+
+/**
+ * Checks that each act of `run` is one that every row lists since the story came to its place, or since a new runner
+ * took it on there, that first row included; and adds each act it took to `taken`.
+ */
+function byItsRows(run: Run, taken: Set<StoryAct>): void {
+  // An event that moves nothing and asks for nothing leaves what the runner was about.
+  const rows = run.told.map((t) => ({ ...t, ...rowOf(t.place, t.event) })).filter((row) => row.next !== "same" || row.acts.length > 0);
+  for (const [i, act] of run.acts.slice(0, untilIdle(run.acts)).entries()) {
+    const may = tableActs(act);
+    if (may.length === 0) continue;
+    const before = rows.filter((row) => row.at <= i);
+    const here = before.slice(before.findLastIndex((row) => row.event === "restart" || (row.next !== "same" && row.next !== row.place)));
+    const did = may.filter((a) => here.every((row) => row.acts.includes(a)));
+    assert.equal(did.length, 1, `${may.join(" or ")} is no act of each row for ${here.map((row) => `\`${row.event}\` at \`${row.place}\``).join(", ")}, ${run.killed ? `killed at ${run.killed.at}` : "in a whole run"}: ${JSON.stringify(act)}`);
+    taken.add(did[0]!);
+  }
 }
 
 /** What a story's run must do once, whatever is killed. */
@@ -96,16 +166,20 @@ function goesOn(whole: Run, killed: Run): void {
 }
 
 describe("a runner killed", () => {
-  it("at any act of a story's run is taken up by a new one, which loses no step and repeats none that is over", async () => {
+  it("at any act of a story's run is taken up by a new one, which loses no step, repeats none that is over and does only what the table's rows list", async () => {
     const seen = new Set<Place>();
+    const taken = new Set<StoryAct>();
     for (const story of [EVERY_STEP, REFILL]) {
       const whole = await run(story, null);
+      byItsRows(whole, taken);
       for (let kill = 0; kill < untilIdle(whole.acts); kill++) {
         const killed = await run(story, kill);
         seen.add(killed.killed!.place);
         goesOn(whole, killed);
+        byItsRows(killed, taken);
       }
     }
+    assert.deepEqual([...taken].sort(), Object.keys(table.acts).filter((a) => !UNSHOWN.includes(a as StoryAct)).sort(), "every act of the table is taken in some run");
     // The places left are those no step of a runner stands at: the story waits there, and a restart leaves it.
     const rests = PLACES.filter((place) => {
       const follows = follow(place, "restart");
@@ -160,6 +234,12 @@ describe("a story under way in a store of the version before the places", () => 
 });
 
 describe("an event that can't come where a story is", () => {
+  it("may be a wait: the runner takes its waits from the table too", async () => {
+    const w = world(["alpha"]);
+    const runner = new QueueRun(w.deps, { resume: false });
+    await assert.rejects(runner.waitInSlot("alpha", "usage-short", "for the ceiling", "no phase"), (e) => e instanceof ImpossibleEvent && e.place === "waiting" && e.event === "usage-short");
+  });
+
   /** Two stories in two slots, one phase each; `during` runs in alpha's phase. */
   const beside = async (during: (w: World) => void): Promise<World> => {
     const w = world(["alpha", "beta"], { phases: 1, settings: { parallel: 2 } });

@@ -128,7 +128,7 @@ import { carryDecision, clearParkedStops, openPark, parkLine } from "./lib/run-q
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { loadTracking, startTracking, trackingPath } from "./lib/run-usage.ts";
 import { advance, impossible, optimizesCutOff, resumable, seqOf, usageReport } from "./lib/run-queue-taken-up.ts";
-import { ImpossibleEvent, placeOf, rowOf } from "./lib/story-states.ts";
+import { ImpossibleEvent, type Place, placeOf, rowOf, waitFrom, type WaitEvent } from "./lib/story-states.ts";
 import { CloudFill, type CloudFillDeps } from "./lib/run-queue-cloud-fill.ts";
 import { runnerLaunch } from "./lib/run-story-launch.ts";
 import { launchDeps } from "./run-story.ts";
@@ -480,7 +480,7 @@ export class QueueRun {
             return run;
           }
           // Every launch would fail the same way till a driver is back, so the story waits a poll, with no stop.
-          await this.waitInSlot(launch.id, DRIVER_WAIT, `the ${launch.role} was given up on the driver session's side (${run.driver}); it launches again from its start once a driver session is there`);
+          await this.waitInSlot(launch.id, "driver-gone", DRIVER_WAIT, `the ${launch.role} was given up on the driver session's side (${run.driver}); it launches again from its start once a driver session is there`);
         }
       },
       npm: async (cwd, script, ...args) => (await out.npmExit(cwd, script, ...args)) === 0,
@@ -926,17 +926,28 @@ export class QueueRun {
     this.owed = Math.max(0, Math.min(this.owed, staying + claims - parallel));
   }
 
-  /** What each story in a slot waits for before an agent launch, as `waitInSlot` last wrote it, by id. */
-  private readonly waits = new Map<string, string>();
+  /** The wait each story in a slot is in before an agent launch, by id: its place, and its reason as `waitInSlot` last wrote it. */
+  private readonly waits = new Map<string, { place: Place; reason: string }>();
 
   /**
-   * Story `id` waits in its slot for one poll, with nothing recorded, for `reason`, the words after *waiting* as
-   * `--status` shows them (`DRIVER_WAIT`, a ceiling, a usage reading): the lock's `wait` line and the log, with `line`
-   * after the reason, say it once each time it changes. `waitOver` ends it.
+   * The wait `event` leads story `id` to, by the table (`story-states.json`), any wait it is in over first; throws an
+   * `ImpossibleEvent` where it can't come. A wait is in this runner's memory alone: the story's record keeps the place
+   * the wait goes back to, so a new runner starts from there.
    */
-  async waitInSlot(id: string, reason: string, line: string): Promise<void> {
-    if (this.waits.get(id) !== reason) {
-      this.waits.set(id, reason);
+  waitAfter(id: string, event: WaitEvent): Place {
+    const held = this.waits.get(id);
+    if (held !== undefined) rowOf(held.place, "wait-over");
+    return waitFrom(placeOf(this.get(id).life), event);
+  }
+
+  /**
+   * Story `id` waits in its slot for one poll, with nothing recorded, by `event`, for `reason`, the words after
+   * *waiting* as `--status` shows them (`DRIVER_WAIT`, a ceiling, a usage reading): the lock's `wait` line and the log,
+   * with `line` after the reason, say it once each time it changes. `waitOver` ends it.
+   */
+  async waitInSlot(id: string, event: WaitEvent, reason: string, line: string): Promise<void> {
+    if (this.waits.get(id)?.reason !== reason) {
+      this.waits.set(id, { place: this.waitAfter(id, event), reason });
       this.deps.wait(id, reason);
       this.deps.log(`run-queue: ${id} waits in its slot ${reason}: ${line}`);
     }
@@ -945,7 +956,11 @@ export class QueueRun {
 
   /** Ends story `id`'s wait in its slot (`waitInSlot`), as its agent launches; nothing while it waits for none. */
   waitOver(id: string): void {
-    if (this.waits.delete(id)) this.deps.wait(id, null);
+    const held = this.waits.get(id);
+    if (held === undefined) return;
+    rowOf(held.place, "wait-over");
+    this.waits.delete(id);
+    this.deps.wait(id, null);
   }
 
   /**
@@ -955,7 +970,7 @@ export class QueueRun {
    * reading it again, launches nothing.
    */
   async driverFor(id: string, what: string, ended: () => boolean = () => false): Promise<void> {
-    for (let quiet = this.deps.driver(); quiet !== null && !ended(); quiet = this.deps.driver()) await this.waitInSlot(id, DRIVER_WAIT, `${quiet}; ${what} launches once its heartbeat is fresh`);
+    for (let quiet = this.deps.driver(); quiet !== null && !ended(); quiet = this.deps.driver()) await this.waitInSlot(id, "driver-gone", DRIVER_WAIT, `${quiet}; ${what} launches once its heartbeat is fresh`);
     this.waitOver(id);
   }
 

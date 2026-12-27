@@ -88,8 +88,8 @@ export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep;
  * cloud. `size`, when known, is the story's forecast in phases, and `cap` the phase cap, the last phase the runner
  * starts before it parks the story. `paused` says the user paused the story (`backlog pause`), which holds it at its
  * next step boundary, and `pauseNow` that the pause has `now` (`backlog pause --now`), which ends the step under way.
- * `endedNow` says the story's phase ended partway (its last spend `interrupted`, or its gate owed), as a lowering
- * with `now` ends it.
+ * `endedNow` says the story's phase ended partway (it is at `cut-off` or `gate-owed`, `story-states.json`), as a
+ * lowering with `now` ends it.
  */
 export type StageInput = {
   status: string | null;

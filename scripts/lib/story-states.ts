@@ -16,6 +16,8 @@ export type Place = keyof typeof table.places;
 export type StoryEvent = keyof typeof table.events;
 /** Something the runner does at a place. */
 export type StoryAct = keyof typeof table.acts;
+/** What begins a wait: the runner's own events, which no record keeps. */
+export type WaitEvent = Extract<StoryEvent, "usage-short" | "driver-gone" | "held-back" | "slot-given-up">;
 /** A row's next place, or `same` (the place stays), `back` (the place under a stop, a park or a wait) or `copied` (the copied life's own). */
 export type Next = Place | "same" | "back" | "copied";
 /** What follows an event at a place: the next place and what the runner may then do; or why the pair can't come. */
@@ -81,6 +83,13 @@ export function rowOf(place: Place, event: StoryEvent): { next: Next; acts: read
   const follows = follow(place, event);
   if ("impossible" in follows) throw new ImpossibleEvent(place, event, follows.impossible);
   return follows;
+}
+
+/** The wait `event` leads to from `place`; throws an `ImpossibleEvent` where it can't come. */
+export function waitFrom(place: Place, event: WaitEvent): Place {
+  const next = rowOf(place, event).next as Place;
+  invariant(PLACES.includes(next) && !isKept(next), `\`${event}\` at \`${place}\` leads to \`${next}\` by story-states.json, which is no wait`);
+  return next;
 }
 
 /** Where a finishing story is, by the step its journal names. An older runner's `optimize` ended before the rebase. */

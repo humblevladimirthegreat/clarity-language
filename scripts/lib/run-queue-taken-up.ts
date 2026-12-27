@@ -301,10 +301,12 @@ export async function park(tr: QueueRun, id: string, park: NewPark, epic?: strin
 }
 
 /**
- * Ends story `id`'s slot with no stop recorded, logging `line`: its step is measured and written, and the slot is
- * free. The story stays where its record has it, so `pick` takes it up again (`yieldOverParallel`).
+ * Ends story `id`'s slot by `event`, a pause or a slot owed, with no stop recorded, logging `line`: its step is measured
+ * and written, and the slot is free. The story stays where its record has it, so `pick` takes it up again
+ * (`yieldOverParallel`).
  */
-export async function giveUpSlot(tr: QueueRun, id: string, line: string): Promise<never> {
+export async function giveUpSlot(tr: QueueRun, id: string, event: "held-back" | "slot-given-up", line: string): Promise<never> {
+  tr.waitAfter(id, event);
   if (tr.open.has(id)) spend(tr, id);
   tr.flush(id);
   tr.deps.log(line);

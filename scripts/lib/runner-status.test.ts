@@ -124,7 +124,7 @@ describe("runner-status", () => {
       assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(awaiting launch at merge\), /);
     });
 
-    it("reads a pause's now and a phase ended partway (an interrupted spend, an owed gate) into the stage", () => {
+    it("reads a pause's now and a phase ended partway (cut off, or its gate owed) into the stage", () => {
       const { applied, s } = cases().endedNow.result;
       assert.deepEqual(applied, [true, true]);
       assert.deepEqual([...s.stories, ...s.idle].map((x) => [x.id, x.pauseNow, x.endedNow]), [["s-run", true, false], ["s-stop", false, false], ["s-cut", false, true], ["s-owed", false, true], ["s-paused", true, false]]);

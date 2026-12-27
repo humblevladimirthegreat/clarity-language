@@ -51,7 +51,7 @@ import { carryOutAbort, cutNow, endStepEnded, endStepHold, holdsWork, phaseHolds
 import { noOptimize } from "./run-story-optimize.ts";
 import { readAbort } from "./story-abort.ts";
 import { checkStop, gitMain, park, spend, stop } from "./run-queue-taken-up.ts";
-import { placeOf } from "./story-states.ts";
+import { placeOf, type WaitEvent } from "./story-states.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -124,7 +124,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase}`);
     if (!before) {
       if (!tr.mode.idles) return stop(tr, id, `the usage reading failed before phase ${phase}`, "runner");
-      await waitHere(tr, id, at, `for a usage reading: the reading failed before phase ${phase}`, `phase ${phase} starts once a reading succeeds`);
+      await waitHere(tr, id, at, "usage-short", `for a usage reading: the reading failed before phase ${phase}`, `phase ${phase} starts once a reading succeeds`);
       continue;
     }
     // The ceiling check (queues.md#the-window), before each phase, the story's first included: the phase starts only
@@ -135,14 +135,14 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (before.used >= ceiling) {
       const window = `the 7-day window is at ${before.used}%, ceiling ${ceiling}%`;
       if (!tr.mode.idles) return stop(tr, id, `window: ${window}. Resume after the window frees up`, "runner");
-      await waitHere(tr, id, at, `for the ceiling: ${window}`, `phase ${phase} starts once the window is below the ceiling`);
+      await waitHere(tr, id, at, "usage-short", `for the ceiling: ${window}`, `phase ${phase} starts once the window is below the ceiling`);
       continue;
     }
     // Under the session transport every agent launches through the driver session: with none there, the story waits
     // for one (driver-session.md#the-driver-session).
     const quiet = transport.transport ? tr.deps.driver() : null;
     if (quiet !== null) {
-      await waitHere(tr, id, at, DRIVER_WAIT, `${quiet}; phase ${phase}'s owner launches once its heartbeat is fresh`);
+      await waitHere(tr, id, at, "driver-gone", DRIVER_WAIT, `${quiet}; phase ${phase}'s owner launches once its heartbeat is fresh`);
       continue;
     }
     tr.waitOver(id);
@@ -414,13 +414,13 @@ function stopNowNamed(tr: QueueRun, id: string): boolean {
 }
 
 /**
- * Story `id` waits in its slot before `at` for `reason`, the words after *waiting* (`QueueRun.waitInSlot`), with
+ * Story `id` waits in its slot before `at`, by `event`, for `reason`, the words after *waiting* (`QueueRun.waitInSlot`), with
  * nothing recorded, for one poll; the caller's next pass of `runPhases` reads the marks, the settings and the reading
  * again. A stop or a reload asked meanwhile acts on it first, a rest's included, since no step of it runs.
  */
-async function waitHere(tr: QueueRun, id: string, at: string, reason: string, line: string): Promise<void> {
+async function waitHere(tr: QueueRun, id: string, at: string, event: WaitEvent, reason: string, line: string): Promise<void> {
   await checkStop(tr, id, at, true);
-  await tr.waitInSlot(id, reason, line);
+  await tr.waitInSlot(id, event, reason, line);
 }
 
 /**
@@ -429,7 +429,7 @@ async function waitHere(tr: QueueRun, id: string, at: string, reason: string, li
  * (`ownerLaunch`) once a driver is there, with no rebase and the worktree as the phase left it (stops.md#an-ended-phase).
  */
 async function endedWait(tr: QueueRun, id: string, phase: PhaseName, what: string): Promise<void> {
-  await waitHere(tr, id, `phase ${phase} (rest)`, DRIVER_WAIT, `${what}; it goes on as its rest once a driver session is there`);
+  await waitHere(tr, id, `phase ${phase} (rest)`, "driver-gone", DRIVER_WAIT, `${what}; it goes on as its rest once a driver session is there`);
 }
 
 /**
@@ -450,7 +450,7 @@ async function fixDriver(tr: QueueRun, id: string, phase: PhaseName, transport: 
       leave();
       throw e;
     }
-    await tr.waitInSlot(id, DRIVER_WAIT, `${quiet}; phase ${phase}'s fix launches once its heartbeat is fresh`);
+    await tr.waitInSlot(id, "driver-gone", DRIVER_WAIT, `${quiet}; phase ${phase}'s fix launches once its heartbeat is fresh`);
   }
   tr.waitOver(id);
   return true;
@@ -1247,7 +1247,7 @@ export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
       const exit = await tr.deps.runLogged(root, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, id]);
       tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
       if (!transport.length || exit !== DRIVER_EXIT || stopped()) return exit;
-      await tr.waitInSlot(id, DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
+      await tr.waitInSlot(id, "driver-gone", DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
     }
   });
   if (ended !== null && exit !== 0) tr.deps.log(`run-queue: ${id}'s optimize ended partway; its tips file waits for \`npm run optimize -- ${id}\``);

@@ -1,5 +1,5 @@
 {
-  "says": "Every place a story's run can be in, every event, and for each pair the next place and what the runner may then do. `story-states.ts` applies it; its test fails on a pair that is in neither `rows` nor `impossible`. In a row, `next` may also be `same` (the place stays), `back` (the place under the stop, the park or the wait that is over) or `copied` (the place the copied record has).",
+  "says": "Every place a story's run can be in, every event, and for each pair the next place and what the runner may do until the place changes. `story-states.ts` applies it; its test fails on a pair that is in neither `rows` nor `impossible`. In a row, `next` may also be `same` (the place stays), `back` (the place under the stop, the park or the wait that is over) or `copied` (the place the copied record has).",
   "places": {
     "waiting": { "status": "todo", "says": "Not taken up yet." },
     "taking-up": { "status": "todo", "says": "Taken up, with its place in the runner's order; its worktree is being made." },
@@ -30,7 +30,7 @@
     "stopped-and-answered": { "status": "open", "says": "Stopped, and parked on decisions that are all answered." },
     "parked": { "status": "open", "says": "Parked on a decision the user has not answered." },
     "answered": { "status": "open", "says": "Parked, with every decision answered: the runner takes it up again." },
-    "paused": { "status": "open", "kept": false, "says": "Held in its slot by a pause." },
+    "paused": { "status": "open", "kept": false, "says": "Held between two steps by a pause, its slot free." },
     "waiting-for-slot": { "status": "open", "kept": false, "says": "Under way, but its slot was given up; it goes on once one is free." },
     "waiting-for-usage": { "status": "open", "kept": false, "says": "In its slot, waiting for the usage limit, or for a reading of it." },
     "waiting-for-driver": { "status": "open", "kept": false, "says": "In its slot, waiting for a driver session to start its next agent." }
@@ -93,6 +93,7 @@
     "launch-fix": "Starts the one fix.",
     "run-audit": "Runs the auditor.",
     "run-retro": "Runs the retro, unless the retro gate skips it.",
+    "close-on-branch": "Commits on the branch what the story's end changes: its file moved to the done stories, and an epic it finishes gone.",
     "run-verify": "Runs the verify, and one fix by the run merger when it fails.",
     "look-for-merge": "Looks whether main holds the branch already, so that no branch is merged twice.",
     "merge": "Merges the branch into main.",
@@ -130,9 +131,9 @@
     { "at": ["gate-owed"], "on": ["restart"], "next": "same", "acts": ["run-gate"] },
     { "at": ["audit"], "on": ["restart"], "next": "same", "acts": ["run-audit"] },
     { "at": ["retro"], "on": ["restart"], "next": "same", "acts": ["run-retro"] },
-    { "at": ["merge-rebase"], "on": ["restart"], "next": "same", "acts": ["rebase", "check-packages"] },
-    { "at": ["merge-verify"], "on": ["restart"], "next": "same", "acts": ["rebase", "check-packages", "run-verify"] },
-    { "at": ["merging"], "on": ["restart"], "next": "same", "acts": ["look-for-merge", "rebase", "check-packages", "run-verify", "merge"] },
+    { "at": ["merge-rebase"], "on": ["restart"], "next": "same", "acts": ["close-on-branch", "rebase", "check-packages"] },
+    { "at": ["merge-verify"], "on": ["restart"], "next": "same", "acts": ["close-on-branch", "rebase", "check-packages", "run-verify"] },
+    { "at": ["merging"], "on": ["restart"], "next": "same", "acts": ["look-for-merge", "close-on-branch", "rebase", "check-packages", "run-verify", "merge"] },
     { "at": ["folding"], "on": ["restart"], "next": "same", "acts": ["fold"] },
     { "at": ["cleaning-up"], "on": ["restart"], "next": "same", "acts": ["clean-up"] },
     { "at": ["optimizing"], "on": ["restart"], "next": "done", "acts": ["tell-user"] },
@@ -163,7 +164,7 @@
 
     { "at": ["closing", "audit"], "on": ["audit-begun"], "next": "audit", "acts": ["run-audit"] },
     { "at": ["closing", "audit", "retro"], "on": ["retro-begun"], "next": "retro", "acts": ["run-retro"] },
-    { "at": ["closing", "audit", "retro", "merge-rebase"], "on": ["rebase-begun"], "next": "merge-rebase", "acts": ["rebase", "check-packages"] },
+    { "at": ["closing", "audit", "retro", "merge-rebase"], "on": ["rebase-begun"], "next": "merge-rebase", "acts": ["close-on-branch", "rebase", "check-packages"] },
     { "at": ["closing", "audit", "retro", "merge-rebase", "merge-verify"], "on": ["verify-begun"], "next": "merge-verify", "acts": ["run-verify", "rebase", "check-packages"] },
     { "at": ["closing", "audit", "retro", "merge-rebase", "merge-verify", "merging"], "on": ["merge-begun"], "next": "merging", "acts": ["merge"] },
     { "at": ["closing", "audit", "retro", "merge-rebase", "merge-verify", "merging", "folding"], "on": ["fold-begun"], "next": "folding", "acts": ["fold"] },
@@ -174,8 +175,8 @@
 
     { "at": ["before-phase", "cut-off"], "on": ["usage-short"], "next": "waiting-for-usage", "acts": ["wait"] },
     { "at": ["early", "before-phase", "cut-off", "rebasing", "gate", "gate-owed", "phases-done", "closing", "audit", "retro", "merge-rebase", "merge-verify", "merging", "optimizing", "stops", "parks"], "on": ["driver-gone"], "next": "waiting-for-driver", "acts": ["wait"] },
-    { "at": ["before-phase", "cut-off", "gate-owed", "closing", "audit", "retro", "merge-rebase"], "on": ["held-back"], "next": "paused", "acts": ["wait"] },
-    { "at": ["before-phase", "cut-off", "gate-owed", "closing", "audit", "retro", "merge-rebase"], "on": ["slot-given-up"], "next": "waiting-for-slot", "acts": [] },
+    { "at": ["before-phase", "cut-off", "gate-owed", "closing", "audit", "retro", "merge-rebase", "merge-verify", "merging"], "on": ["held-back"], "next": "paused", "acts": ["tell-user"] },
+    { "at": ["before-phase", "cut-off", "gate-owed", "closing", "audit", "retro", "merge-rebase", "merge-verify", "merging"], "on": ["slot-given-up"], "next": "waiting-for-slot", "acts": [] },
     { "at": ["waits"], "on": ["wait-over"], "next": "back", "acts": [] },
 
     { "at": ["early", "in-phases", "in-session", "ending", "waits", "stopped"], "on": ["stopped"], "next": "stopped", "acts": ["tell-user"] },
@@ -263,6 +264,6 @@
 
     { "at": ["early", "mid-phase", "gate-owed", "phases-done", "in-session", "ending"], "on": ["usage-short"], "why": "the window is read only before a phase" },
     { "at": ["phase", "phase-over", "fix", "gate-again", "folding", "cleaning-up", "done"], "on": ["driver-gone"], "why": "no agent is about to start" },
-    { "at": ["early", "mid-phase", "phases-done", "in-session", "merge-verify", "merging", "folding", "cleaning-up"], "on": ["holds"], "why": "a story is held only between its steps, and a merge that has begun runs to its end" }
+    { "at": ["early", "mid-phase", "phases-done", "in-session", "folding", "cleaning-up"], "on": ["holds"], "why": "a story is held only before a phase, an owed gate or a step of its end, and one that main holds runs on to its end" }
   ]
 }
