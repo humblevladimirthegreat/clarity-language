@@ -1098,13 +1098,13 @@
     "tracked": true
   },
   "scripts/hygiene.test.ts": {
-    "hash": "3d048f7d9864",
+    "hash": "b36556b1b84a",
     "reads": [
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "9aac2cc9 adc33431 a347b7e7 37dd6836 470acb9f 35ec0517 a63c0d0c 486623ac 84621be4 066b2668 c2177c90 a9cf11b9 cd28893a 0a0b90db 7ba5fd2b 4f279689 e6e690cb fe22fead 9ffbd14f 73607894 b7b0ba0d 653e8f4f ce6c93c6 3fbc8933 de5a7a98 0f83e815 fa1bf855 34bdf9d9 31c6c956 7465d13e 0cafe1bb cd1f5a61 d06acafd 2dde4706 96a27a0f dc291ff3 b07f785e 82e27e27 3e62d949 46caa2da aa067bac 13e9a257 016fc437 6ee7a999 a5edcb60",
-    "tracked": true
+    "tracked": true,
+    "unread": "9aac2cc9 adc33431 a347b7e7 37dd6836 470acb9f 35ec0517 a63c0d0c 486623ac 84621be4 066b2668 c2177c90 a9cf11b9 cd28893a 0a0b90db 7ba5fd2b 4f279689 e6e690cb c3fae590 fe22fead 9ffbd14f 73607894 b7b0ba0d 653e8f4f ce6c93c6 3fbc8933 de5a7a98 0f83e815 fa1bf855 34bdf9d9 31c6c956 7465d13e 0cafe1bb cd1f5a61 d06acafd 2dde4706 96a27a0f dc291ff3 b07f785e 82e27e27 3e62d949 46caa2da aa067bac 13e9a257 016fc437 6ee7a999 a5edcb60"
   },
   "scripts/inventory-jobs.test.ts": {
     "hash": "03896feebd0b",
@@ -1990,12 +1990,12 @@
     "tracked": true
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "e4dddb23cf0c",
+    "hash": "4da5b3d7d905",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "732d329f 486623ac 84621be4 cd28893a 31c6c956 dc291ff3 b07f785e 82e27e27 13e9a257",
-    "tracked": true
+    "tracked": true,
+    "unread": "732d329f 486623ac 84621be4 cd28893a 31c6c956 dc291ff3 b07f785e 82e27e27 13e9a257"
   },
   "scripts/lib/design-search/audit.test.ts": {
     "hash": "02d1f5c21692",
@@ -4223,12 +4223,12 @@
     "tracked": true
   },
   "scripts/lib/test-cost.test.ts": {
-    "hash": "51b489442d46",
+    "hash": "d649828ed2a6",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "ce6c93c6 3fbc8933 de5a7a98 fa1bf855 7465d13e",
-    "tracked": true
+    "tracked": true,
+    "unread": "ce6c93c6 3fbc8933 de5a7a98 fa1bf855 7465d13e"
   },
   "scripts/lib/test-files.test.ts": {
     "hash": "f9d765b04225",

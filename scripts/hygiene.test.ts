@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { CHECKS, deadExports, hasBanner, manyReaders, summaryLines, type HygieneFinding } from "./hygiene.ts";
+import { applyAllow, CHECKS, deadExports, hasBanner, manyReaders, summaryLines, type HygieneFinding } from "./hygiene.ts";
 
 describe("hygiene", () => {
   it("counts a `// ── Title ──` line comment as a banner and nothing else", () => {
@@ -24,6 +24,28 @@ describe("hygiene", () => {
       "hygiene: 7 finding(s), every one in tmp/logs/hygiene.txt",
     ]);
     assert.deepEqual(summaryLines(CHECKS.slice(0, 1), [], "x", new Map([["source-size", "2 files unread"]])), ["source-size: 0 finding(s); 2 files unread", "hygiene: 0 finding(s)"]);
+  });
+
+  it("leaves out a finding with an allow row and counts it, one finding a row, and keeps every finding of a key with more findings than rows", () => {
+    const dead = (key: string, line: number): HygieneFinding => ({ check: "dead-exports", file: "src/a.ts", line, message: `${key} m`, key });
+    const keyless: HygieneFinding = { check: "soft-target", file: "src/a.ts", line: 1, message: "m" };
+    const rows = "# header\n\ndead-exports\tsrc/a.ts\tread\tvendored\ndead-exports\tsrc/a.ts\ttwice\tr\ndead-exports\tsrc/a.ts\ttwice\tr\ndead-exports\tsrc/a.ts\tgrown\tr\n";
+    const found = [dead("read", 1), dead("twice", 2), dead("twice", 3), dead("grown", 4), dead("grown", 5), dead("new", 6), keyless];
+    const { findings, allowed } = applyAllow(found, rows, ["dead-exports", "soft-target"]);
+    assert.deepEqual(findings, found.slice(3));
+    assert.deepEqual([...allowed], [["dead-exports", 3]]);
+  });
+
+  it("finds an allow row that matches nothing and one with no reason, of the checks that ran only", () => {
+    const found: HygieneFinding[] = [{ check: "copies", file: "src/a.ts", line: 1, message: "m", key: "src/b.ts" }];
+    const rows = "copies\tsrc/a.ts\tsrc/b.ts\t \ncopies\tsrc/a.ts\tsrc/gone.ts\tr\nsmells\tsrc/a.ts\tno-dead-store f\tr\n";
+    const { findings, allowed } = applyAllow(found, rows, ["copies"]);
+    assert.deepEqual(findings.slice(1).map((f) => `${f.check} ${f.file}:${f.line}: ${f.message}`), [
+      "copies scripts/lib/hygiene-allow.tsv:1: the row for src/a.ts (src/b.ts) gives no reason: say why its finding is none",
+      "copies scripts/lib/hygiene-allow.tsv:2: the row for src/a.ts (src/gone.ts) matches no finding: remove it",
+    ]);
+    assert.deepEqual([findings[0], allowed.size], [found[0], 0]);
+    assert.throws(() => applyAllow([], "copy\tsrc/a.ts\tsrc/b.ts\tr\n", ["copies"]), /hygiene-allow\.tsv:1: no hygiene check is named `copy`/);
   });
 
   it("finds a command three files take apart, naming each place, and passes one with an owner, one used whole and one that prints a file", () => {
@@ -50,7 +72,7 @@ describe("hygiene", () => {
       };
       for (const [path, text] of Object.entries(files)) writeFileSync(join(root, path), text);
       assert.deepEqual(deadExports(root), [
-        { check: "dead-exports", file: "src/a.ts", line: 4, message: "unused is exported but nothing imports or uses it" },
+        { check: "dead-exports", file: "src/a.ts", line: 4, message: "unused is exported but nothing imports or uses it", key: "unused" },
       ]);
     } finally {
       rmSync(root, { recursive: true, force: true });

@@ -390,4 +390,14 @@ describe("filesOver", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+  it("leaves out generated files, by folder and by name", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-size-"));
+    try {
+      mkdirSync(join(root, "src", "generated"), { recursive: true });
+      for (const file of ["src/hand.ts", "src/sets.generated.ts", "src/generated/data.ts"]) writeFileSync(join(root, file), "1\n2\n3\n");
+      assert.deepEqual(filesOver(2, ["src"], root), [{ file: "src/hand.ts", lines: 3 }]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

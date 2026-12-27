@@ -45,6 +45,8 @@ export interface HygieneFinding {
   file: string;
   line: number;
   message: string;
+  /** What of the finding stays when lines move, for its row in {@link ALLOW_FILE}; a finding with none takes no row. */
+  key?: string;
 }
 
 export interface HygieneCheck {
@@ -145,7 +147,7 @@ export function deadExports(root: string): HygieneFinding[] {
     const ownUses = new Set(analyze(file, text).refs.map((r) => r.to.key));
     for (const e of dead) {
       if (ownUses.has(e.name)) continue;
-      out.push({ check: "dead-exports", file: rel, line: e.line, message: `${e.name} is exported but nothing imports or uses it` });
+      out.push({ check: "dead-exports", file: rel, line: e.line, message: `${e.name} is exported but nothing imports or uses it`, key: e.name });
     }
   }
   return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
@@ -245,6 +247,48 @@ export const CHECKS: readonly HygieneCheck[] = [
   { name: "smells", finds: "a code smell or likely bug of the sonarjs rules the check runs, a function too complex to follow among them", run: smells },
 ];
 
+/** The findings somebody read and found to be none (docs/meta/hygiene-checks.md#allowed), a `check<TAB>file<TAB>key<TAB>reason` row each. */
+export const ALLOW_FILE = "scripts/lib/hygiene-allow.tsv";
+
+/**
+ * `findings` of the checks named in `ran` less those the rows of `allowText` allow, and how many each check had allowed.
+ * A row allows one finding of its check, file and key. When a key has more findings than rows they all stay, since
+ * which of them was read is not known. A row with no reason allows nothing and is a finding of its check, as is a row
+ * left with nothing to allow. A row of a check that is none of {@link CHECKS} throws.
+ */
+export function applyAllow(findings: readonly HygieneFinding[], allowText: string, ran: readonly string[]): { findings: HygieneFinding[]; allowed: Map<string, number> } {
+  const idOf = (check: string, file: string, key: string): string => [check, file, key].join("\t");
+  const rows = new Map<string, number[]>();
+  const rowFindings: HygieneFinding[] = [];
+  allowText.split("\n").forEach((text, i) => {
+    if (!text.trim() || text.startsWith("#")) return;
+    const line = i + 1;
+    const [check = "", file = "", key = "", reason = ""] = text.split("\t").map((cell) => cell.trim());
+    if (!CHECKS.some((c) => c.name === check)) throw new Error(`${ALLOW_FILE}:${line}: no hygiene check is named \`${check}\``);
+    if (!ran.includes(check)) return;
+    if (!reason) rowFindings.push({ check, file: ALLOW_FILE, line, message: `the row for ${file} (${key}) gives no reason: say why its finding is none` });
+    else rows.set(idOf(check, file, key), [...(rows.get(idOf(check, file, key)) ?? []), line]);
+  });
+  const matches = new Map<string, number>();
+  const id = (f: HygieneFinding): string | undefined => (f.key === undefined ? undefined : idOf(f.check, f.file, f.key));
+  for (const f of findings) {
+    const own = id(f);
+    if (own !== undefined) matches.set(own, (matches.get(own) ?? 0) + 1);
+  }
+  const allowed = new Map<string, number>();
+  const kept = findings.filter((f) => {
+    const own = id(f);
+    if (own === undefined || matches.get(own)! > (rows.get(own)?.length ?? 0)) return true;
+    allowed.set(f.check, (allowed.get(f.check) ?? 0) + 1);
+    return false;
+  });
+  for (const [own, lines] of rows) {
+    const [check = "", file, key] = own.split("\t");
+    for (const line of lines.slice(matches.get(own) ?? 0)) rowFindings.push({ check, file: ALLOW_FILE, line, message: `the row for ${file} (${key}) matches no finding: remove it` });
+  }
+  return { findings: [...kept, ...rowFindings], allowed };
+}
+
 /** One finding as a list line: `check: file:line: message`. */
 export function findingLine(f: HygieneFinding): string {
   return `${f.check}: ${f.file}:${f.line}: ${f.message}`;
@@ -268,6 +312,7 @@ const cli = defineCli({
   summary: [
     "Runs the hygiene checks, whose findings block nothing (docs/meta/hygiene-checks.md), and prints a count per check with",
     `its first few findings. Every finding goes to ${tmpRel("logs", "hygiene.txt")}, one \`check: file:line: message\` line each.`,
+    `A finding with a row in ${ALLOW_FILE} is left out and counted.`,
     "The checks:",
     ...CHECKS.map((c) => `  ${c.name.padEnd(13)} ${c.finds}`),
   ].join("\n"),
@@ -282,9 +327,11 @@ async function main(): Promise<void> {
   const { flags } = cli.parse(process.argv.slice(2));
   const ran = flags.check === undefined ? CHECKS : CHECKS.filter((c) => c.name === flags.check);
   if (!ran.length) cli.refuse(`unknown check: ${flags.check}; checks: ${CHECKS.map((c) => c.name).join(", ")}`);
-  const findings: HygieneFinding[] = [];
+  const found: HygieneFinding[] = [];
   const notes = new Map<string, string>();
-  for (const check of ran) findings.push(...(await check.run(REPO_ROOT, (note) => notes.set(check.name, note))));
+  for (const check of ran) found.push(...(await check.run(REPO_ROOT, (note) => notes.set(check.name, note))));
+  const { findings, allowed } = applyAllow(found, readFileSync(join(REPO_ROOT, ALLOW_FILE), "utf8"), ran.map((c) => c.name));
+  for (const [check, count] of allowed) notes.set(check, [...(notes.has(check) ? [notes.get(check)!] : []), `${count} allowed in ${ALLOW_FILE}`].join("; "));
   mkdirSync(tmpPath("logs"), { recursive: true });
   writeFileSync(tmpPath("logs", "hygiene.txt"), findings.map((f) => `${findingLine(f)}\n`).join(""));
   if (flags.json) writeFileSync(tmpPath("logs", "hygiene.json"), `${JSON.stringify(findings, null, 2)}\n`);

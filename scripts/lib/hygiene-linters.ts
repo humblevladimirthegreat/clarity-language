@@ -10,6 +10,7 @@ import { runJscpd } from "jscpd";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import type { HygieneFinding } from "../hygiene.ts";
+import { enclosingAt } from "./deps.ts";
 
 /** The folders both checks read. */
 const ROOTS = ["src", "scripts"];
@@ -79,7 +80,9 @@ export async function smells(root: string): Promise<HygieneFinding[]> {
     for (const message of result.messages) {
       // A check never passes on what it could not read: a file sonarjs could not parse stops the run.
       if (!message.ruleId) throw new Error(`smells: ${file}:${message.line}: ${message.message}`);
-      findings.push({ check: "smells", file, line: message.line, message: `${message.ruleId.replace("sonarjs/", "")}: ${message.message}` });
+      const rule = message.ruleId.replace("sonarjs/", "");
+      const within = enclosingAt(file, readFileSync(result.filePath, "utf8"), message.line, message.column);
+      findings.push({ check: "smells", file, line: message.line, message: `${rule}: ${message.message}`, key: `${rule} ${within}` });
     }
   }
   return findings;
@@ -124,5 +127,6 @@ export function copies(root: string): HygieneFinding[] {
       file: rel(d.firstFile),
       line: d.firstFile.start,
       message: `${d.firstFile.end - d.firstFile.start + 1} lines repeated at ${rel(d.secondFile)}:${d.secondFile.start}-${d.secondFile.end}`,
+      key: rel(d.secondFile),
     }));
 }

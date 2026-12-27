@@ -610,6 +610,12 @@ function enclosing(sf: ts.SourceFile, pos: number): string {
   return "?";
 }
 
+/** The top-level declaration or class member of `text` that holds the 1-based `line` and `column`, as {@link enclosing} labels it. */
+export function enclosingAt(fileName: string, text: string, line: number, column: number): string {
+  const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
+  return enclosing(sf, sf.getPositionOfLineAndCharacter(line - 1, column - 1));
+}
+
 /**
  * Every reference to `name` (`Class.member` for a member) from find-references, so a local that shadows
  * the name is not counted. Searches `inFile` when given, else every source file, for the declaration.
@@ -890,13 +896,13 @@ const SIZED_FILE = /\.(?:ts|mjs)$/;
 
 /**
  * Hand-written `.ts` / `.mjs` files over `n` lines under `paths` (default src/ and scripts/), largest first.
- * Skips `.d.ts`, `src/generated/` and node_modules. Paths in the result are relative to `root`.
+ * Skips `.d.ts`, generated files (`src/generated/`, `*.generated.ts`) and node_modules. Paths in the result are relative to `root`.
  */
 export function filesOver(n: number, paths: string[] = ["src", "scripts"], root = process.cwd()): { file: string; lines: number }[] {
   const out: { file: string; lines: number }[] = [];
   const consider = (abs: string): void => {
     const rel = relative(root, abs);
-    if (!SIZED_FILE.test(rel) || rel.endsWith(".d.ts") || /(?:^|\/)node_modules\//.test(rel) || rel.startsWith("src/generated/")) return;
+    if (!SIZED_FILE.test(rel) || /\.(?:d|generated)\.ts$/.test(rel) || /(?:^|\/)node_modules\//.test(rel) || rel.startsWith("src/generated/")) return;
     const lines = lineCount(readFileSync(abs, "utf8"));
     if (lines > n) out.push({ file: rel, lines });
   };
