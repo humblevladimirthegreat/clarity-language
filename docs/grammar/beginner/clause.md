@@ -42,7 +42,7 @@ You already write a [citation](word-endings.md), the root and ending you use for
 ### Who acts and the action
 <!-- Agent summary: subject (who acts) = `/z/`, verb (the action) = `/v/`. Word = role letter + root + ending, one word: citation `odozel` → `zodozel`; root and ending stay as cited. A name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `azozon` → `zazozon`. Subject + verb only → order Subject – Verb. A period ends the statement, so `zodozel vowurol.` is a whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #who-acts-and-the-action | rows 6d5a99580a12 | prose 6e0269c9744c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #who-acts-and-the-action | rows 86b1b706ce00 | prose 6e0269c9744c | confirmed by agent 2026-12-27, prose unchanged
 rows: 5 (src/grammar/clause/core.ts)
 row sentence.unit.unit | placement | allowed
   template: [clause] units:*+
@@ -76,7 +76,7 @@ row token.content | word | allowed
   teach: zodozel vowurol. ; zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #who-acts-and-the-action | rows f1ea3143a5d8 | prose 6e0269c9744c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #who-acts-and-the-action | rows f1ea3143a5d8 | prose 6e0269c9744c | confirmed by agent 2026-12-27, prose unchanged
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.sentence.leftEdge | placement | allowed
   template: [sentence] turnWords:y+ body:…*
@@ -266,7 +266,7 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adverbs-h | rows 685c539f63d8 | prose 6efd00ccbd9e | confirmed by agent 2026-12-24, prose unchanged
+stamp: #adverbs-h | rows 8f41ccb6caec | prose 6efd00ccbd9e | confirmed by agent 2026-12-27, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.adverbCoord | placement | allowed
   template: [clause] adverbs:h|th+
@@ -312,7 +312,7 @@ The same root with `/ɡ/` describes the dog, and then the sentence says nothing 
 Use `/h/` when the word says how the action happens. Use `/ɡ/`, right after the noun, when it says what the person or thing is like.
 
 ### Stance (`/th/`) {#stance-th}
-<!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
+<!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking, so it doesn't say that one is; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
 
 An adverb describes the action. A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined. Mark it with `/th/` (`th`{data-form=form.roleLetter.stance} counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word.
 
