@@ -20836,3 +20836,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /tmp\/scratch\/\S+\.(?:ts|mjs|js|py|sh)\b[^;]*[^&>]&\s*\)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-270 Have a claim's writer read it back against its sentence
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `d69507e46`, `tips-from_claims-beginner.md` #1
+- **Cause:** in `claims-beginner` the readers found that about 70 of 219 sentences differed from their claims, nearly all *the claim says less*: a group tried in part, only the positive half shown, or a clause passed over; ten more leaves settled them for 3.2M weighted tokens, and the second reading cost 0.3M more (high confidence on the cause, medium on the saving)
+- **Change:** `docs/meta/grammar-tables.md` (*Reading and comparing a claim*: three questions the writer asks of its claims before a reader compares them)
+- **Expected:** about 1.4M weighted tokens per run that claims as many pages, if the writers catch half of these differences
+- **Watch:** runs that write claims for a page's sentences: what share of the sentences the readers find *the claim says less* (about 70 of 219 before), and how many leaves settle the differences
+- **Harm:** writers that spend more on reading back than the settling leaves save, or that add claims which say more than the sentence
+- **Probe:** `phase-owner: bash /grammar-rows -- --claims[^\n]*--brief/`
+- **Status:** trial
+- **Runs:**
