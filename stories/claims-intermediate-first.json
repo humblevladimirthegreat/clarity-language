@@ -1,41 +1,79 @@
 {
   "created": "2026-12-24T17:53:11.717Z",
   "life": {
+    "changes": {
+      "commits": 58,
+      "files_changed": 102,
+      "lines": {
+        "backlog": {
+          "added": 279,
+          "moved": 0,
+          "removed": 52
+        },
+        "code": {
+          "added": 2464,
+          "moved": 0,
+          "removed": 141
+        },
+        "data": {
+          "added": 173,
+          "moved": 0,
+          "removed": 5
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 102,
+          "moved": 0,
+          "removed": 101
+        },
+        "meta": {
+          "added": 6,
+          "moved": 0,
+          "removed": 4
+        },
+        "other": {
+          "added": 27,
+          "moved": 0,
+          "removed": 18
+        },
+        "test": {
+          "added": 238,
+          "moved": 0,
+          "removed": 31
+        }
+      },
+      "lines_added": 3289,
+      "lines_modified": 278,
+      "lines_removed": 352
+    },
     "costs": [
       {
         "model": "opus",
         "phase": "1",
         "units": 0,
         "usd": 85.27
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.34
       }
     ],
-    "finished": [],
-    "park": {
-      "at": "2026-12-27T15:05:08.147Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-27T15:38:28.967Z",
-            "text": "(a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`.",
-          "text": "**How a claim may name `…thom`.** The one sentence left without a claim (`for-a-sake.md#motive-tho-time-horizon`) names the motive ending as `…thom`. The check that a claim holds each form its sentence names (`holds` in `src/grammar/claim-checks.ts`) knows `-thom` but not `…thom`, so it refuses claims that a reader found right. A worker's edit of `holds` was refused by the permission check as weakening oversight; the phase owner did not make it in its place, nor reword the page to get past the check.\n   - (a) `holds` reads a form that starts with `…` as it reads one that starts with `-`: a word tried must end in it.\n   - (b) The page names a whole word, `thawethom`, in place of `…thom`.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`."
-        }
-      ],
-      "lifted": "2026-12-27T15:38:28.967Z",
-      "phase": "1"
-    },
-    "phase": "1",
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
-      "c044e0fe-f1b4-4af4-b4be-c0af80b7caf5"
+      "c044e0fe-f1b4-4af4-b4be-c0af80b7caf5",
+      "7e8e26c4-0679-4d49-94ec-ee7c2f84a3b3"
     ],
     "spent": [
       {
@@ -55,9 +93,59 @@
         "shared": true,
         "step": "phase 1",
         "usd": 85.27
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 71
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 71
+        },
+        "cells": {
+          "opus/process": 6.34
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.34
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 71
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 71
+        },
+        "cells": {
+          "opus/process": 3.8
+        },
+        "exit": 0,
+        "id": "runner-4",
+        "shared": true,
+        "step": "retro",
+        "usd": 3.8
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-27T11:30:52.047Z"
   },
   "priority": {
