@@ -22318,3 +22318,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /BUILD_NO_CACHE|CLAIMS_NO_CACHE/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-285 Size a cluster with the tests its new refusals break
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `36846e3b4`, `tips-from_runner-state-table.md` #2
+- **Cause:** a phase owner sizes a cluster without the tests and scenes that its stricter commands break, since the caller grep of `phase-owner.md` (OPT-167) named only changed arguments, defaults and returned values; in `runner-state-table` C2 made the store's commands refuse a step out of order, its `outline --cluster` call listed one test range, and 20 tests, then scenes, recordings and the runner's own tests failed, so P2 mended them at 322k to 364k of context (calls 40 to 52) (medium confidence on the cause, low on the amount)
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: the caller grep also covers a shared function whose refusals change, and the files it finds go into the `--cluster` call)
+- **Expected:** about 200k weighted tokens per run whose cluster makes a shared function refuse more
+- **Watch:** phase owners whose cluster makes a shared function or a store command refuse more: whether the tests and scenes that skip a step are in the `--cluster` call, and whether the cluster still outgrows its size on tests it did not list
+- **Harm:** a cluster split or put off for tests that the new refusal does not break
+- **Probe:** `phase-owner: bash /outline -- --cluster[^;|]*\.test\.ts/`
+- **Status:** trial
+- **Runs:**
