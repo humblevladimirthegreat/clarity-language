@@ -22174,3 +22174,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --confirm-claims/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-284 Let a build time the claims with no pass kept
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `ffb1586f4`, `tips-from_claims-intermediate-rest.md` #7
+- **Cause:** `BUILD_NO_CACHE=1` runs every job, but the claims jobs still take the clone's shared passes; phase 2 of `claims-intermediate-rest` spent call 21 (8.0 minutes) on a build whose claims took 4.6 s and call 22 on finding out why, and then edited the job table for each timed build (high confidence)
+- **Change:** `scripts/claims.ts` (`CLAIMS_NO_CACHE=1` does what `--no-cache` does; the build hands its environment on, so `BUILD_NO_CACHE=1 CLAIMS_NO_CACHE=1 npm run build` times the claims with no pass kept), `scripts/lib/claims-shard.test.ts`
+- **Expected:** about 8 critical-path minutes and 50k weighted tokens per run that times the claims in a build
+- **Watch:** phase owners that time the claims in a build: whether they set `CLAIMS_NO_CACHE=1`, or time a build that used kept passes or edit `scripts/lib/build-jobs.ts` for it, as `prose-claims.md` still tells `claims-advanced` to do
+- **Harm:** a build left with the variable set that tries every claim for no reason
+- **Probe:** `phase-owner: bash /BUILD_NO_CACHE|CLAIMS_NO_CACHE/`
+- **Status:** trial
+- **Runs:**
