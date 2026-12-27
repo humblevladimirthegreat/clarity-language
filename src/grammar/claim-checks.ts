@@ -32,9 +32,9 @@ const endingAfterRoot = (): RegExp => (afterRoot ??= new RegExp(`^${endingPatter
 /** Whether a word is one a form names: the word itself, or the form is its citation or its root, with or without its ending. */
 const isNamed = (word: string, form: string): boolean => word === form || bareOf(word) === form || (!PART.test(form) && bareOf(word).startsWith(form) && endingAfterRoot().test(bareOf(word).slice(form.length)));
 
-/** Whether a word tried or in a frame holds a form the sentence names: it is the word ({@link isNamed}), its part before or after a hyphen, a {@link PART} anywhere in it, or what a seam joins to more. */
+/** Whether a word tried or in a frame holds a form the sentence names: it is the word ({@link isNamed}), its part before a hyphen, its end after a hyphen or a `…` (`-thom`, `…thom`), a {@link PART} anywhere in it, or what a seam joins to more. */
 function holds(word: string, form: string): boolean {
-  if (form.startsWith("-")) return word.endsWith(form.slice(1));
+  if (form.startsWith("-") || form.startsWith("…")) return word.endsWith(form.slice(1));
   if (form.endsWith("-")) return word.startsWith(form.slice(0, -1));
   if (PART.test(form)) return word.includes(form);
   return isNamed(word, form) || (bareOf(word).startsWith(form) && /^(?:x|th)[aeiou].*$/.test(bareOf(word).slice(form.length)));

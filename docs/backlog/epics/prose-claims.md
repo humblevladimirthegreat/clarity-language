@@ -36,12 +36,12 @@ Two gaps in the checks themselves came out of the trial:
 ## Which sentences
 <a id="sentences"></a>
 
-A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600. Once `claims-beginner` and `claims-intermediate-first` had written their own, 221 were left:
+A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600. Once `claims-beginner` and `claims-intermediate-first` had written their own, 220 were left:
 
 | Pages | Sentences left |
 |---|---|
 | Beginner | none, from 220 |
-| Intermediate, *Names and spelling* to *Feelings and choices* | 1, from 160 |
+| Intermediate, *Names and spelling* to *Feelings and choices* | none, from 160 |
 | Intermediate, *Quoting and mentioning* to the review | 149 |
 | Advanced | 71 |
 
@@ -226,18 +226,16 @@ What the solver can't answer yet, and what the parser takes or refuses beside th
 
 ### By `claims-intermediate-first`
 
-The 31 pages from *Names and spelling* to *Feelings and choices* have 2,103 new claims for 160 sentences, about 13 for each, where Beginner has five: a sentence on lists, resumes or say words names many forms, and each gets its frame. No sentence got a `noise` verdict. Readers that wrote none of the claims compared each sentence with its own, in up to five rounds, since a claim for an *only* or a *never* kept leaving out one more thing that it rules out. A sentence with several kinds counts in each:
+The 31 pages from *Names and spelling* to *Feelings and choices* have 2,107 new claims for 161 sentences, about 13 for each, where Beginner has five: a sentence on lists, resumes or say words names many forms, and each gets its frame. No sentence got a `noise` verdict. Readers that wrote none of the claims compared each sentence with its own, in up to five rounds, since a claim for an *only* or a *never* kept leaving out one more thing that it rules out. A sentence with several kinds counts in each:
 
 | Kind | Sentences | Claims |
 |---|---|---|
 | `works`: the parser takes every word | 116 | 498 |
 | `refused`: the parser refuses every word | 75 | 687 |
-| `given`: the solver says it follows | 95 | 474 |
-| `notFollows`: the solver says it is open, or ruled out | 81 | 236 |
+| `given`: the solver says it follows | 96 | 475 |
+| `notFollows`: the solver says it is open, or ruled out | 82 | 238 |
 | `worksIn`: what one frame takes, the other takes | 11 | 89 |
-| `untestable`: a part no tool can check | 95 | 119 |
-
-One sentence has no claim yet, and its page, [Doing it for a sake](../../grammar/intermediate/for-a-sake.md#motive-tho-time-horizon), is not listed as claimed: the check of the forms a claim names does not read `…thom`, and whether it should waits for the user.
+| `untestable`: a part no tool can check | 96 | 120 |
 
 The wording was false in these places, and all are fixed:
 

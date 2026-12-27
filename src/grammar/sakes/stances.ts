@@ -260,7 +260,7 @@ export const grammar = {
       { anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it, and a remark is no cite, so no row backs the sentence yet." },
     ],
   },
-  claimedPages: ["ought-for-a-sake.md"],
+  claimedPages: ["ought-for-a-sake.md", "for-a-sake.md"],
   claims: [
     { cite: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "With `e` you have only the advice (a **prescription**) and not the act yet." }, works: "zazozon vezuyol ….", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "With `e`", stanceVowel: ["front"] }] }] },
     { cite: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "With `e` you have only the advice (a **prescription**) and not the act yet." }, given: "zazozon vezuyol ….", notFollows: "zazozon vezuyol.", answer: "unknown", yesFrom: "zazozon vezuyol.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "With `e`", stanceVowel: ["front"] }] }] },
@@ -304,6 +304,10 @@ export const grammar = {
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." }, refused: "xaweth….", by: "sakeSlot", fill: [{ group: "hook", only: [{ said: "Prescription `the`", vowels: ["front"], endings: ["concrete", "abstract", "resume"] }] }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." }, untestable: "That this is because the word is about an act and a noun is not one: it explains the rule, and the claims try what the rule takes and refuses." },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." }, untestable: "What becomes of the word with no role letter: `awethel` on its own only names the word, so it stands on no letter and says nothing of an act or a noun." },
+    { cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`)." }, given: "zuwen vezuyol … hual.", follows: "zuwen vezuyol.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "the motive word", stanceVowel: ["back"] }] }] },
+    { cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`)." }, given: "zuwen vezuyol … hual.", notFollows: "zuwen vezuyol hual.", answer: "unknown", yesFrom: "zuwen vezuyol hual.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "the motive word", stanceVowel: ["back"] }] }] },
+    { cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`)." }, given: "zuwen … thawethom hual.", notFollows: "zuwen … hual.", answer: "unknown", yesFrom: "zuwen … hual.", fill: [{ group: "verb" }] },
+    { cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`)." }, untestable: "That the reason is the usual one: the solver gives the same answer with `hual` after the word and without. That `hual` goes after the word: the parser takes it before the word too, and the solver has no reading of that sentence (`zuwen vezuyol hual thawethom.`)." },
   ],
   summaries: {
     texts: [

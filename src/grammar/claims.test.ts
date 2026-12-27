@@ -153,6 +153,12 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
   assert.deepEqual(one("`zazozon` takes `al` and `el`.", hook), []);
   assert.match(one("`zalazun` takes `al`.", hook)[0]!, /names `zalazun`/);
   assert.deepEqual(one("`A al B` is a pattern.", hook), []);
+  // An ending written after a hyphen or a `…` is held only by a word that ends in it.
+  for (const mark of ["-", "…"]) {
+    assert.deepEqual(one(`\`${mark}zon\` goes there.`, hook), []);
+    assert.match(one(`\`${mark}thom\` goes there.`, hook)[0]!, /names `.thom`/);
+    assert.match(one(`\`${mark}zozo\` goes there.`, hook)[0]!, /names `.zozo`/);
+  }
   assert.deepEqual(one("It takes any noun.", nouns("hosted")), []);
   assert.match(one("It takes *any other* noun.", hook)[0]!, /says "any other noun", and no fill of its claims is of the group noun/);
   assert.match(one("It takes every blue word.", hook)[0]!, /says "every blue word\.", which names no group/);
