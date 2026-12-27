@@ -1,5 +1,5 @@
 /**
- * The standing instructions that a plan is held to (docs/meta/plan-planner.md): those in force in the policy and the
+ * The standing instructions that a plan is held to (docs/meta/plan-planner.md#standing): those in force in the policy and the
  * conversation, about the things that the applications have, and what is said of each one that the plan can't be held to.
  * Browser-safe: no Node APIs.
  */

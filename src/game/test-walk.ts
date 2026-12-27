@@ -109,15 +109,24 @@ const stateOf = ({ entities }: World): string => JSON.stringify(Object.values(en
 /** What a walk found: the fewest calls to each goal, or none, and with `whole` whether every state there is was seen. */
 export type Walked = { least: (number | undefined)[]; whole: boolean; states: number };
 
-/** Every sequence of up to `most` calls, over the game itself, for goals of one thing or more together; two that lead to one state are walked on as one. */
-export function walk(start: World, goals: readonly (readonly Goal[])[], most: number, made?: string): Walked {
-  const isOver = (world: World, goal: readonly Goal[]): boolean => goal.every((g) => holds(world, g));
-  const least: (number | undefined)[] = goals.map((g) => (isOver(start, g) ? 0 : undefined));
-  const seen = new Set([stateOf(start)]);
-  let now = [start];
-  for (let calls = 1; calls <= most && now.length; calls++) {
-    const next: World[] = [];
-    for (const world of now)
+/** A standing instruction as a count that a walk keeps: what it is after an act, or undefined where the act may not be done, and whether all that is asked for is done. */
+export type Keeping = { next: (had: number, one: Act, before: World, after: World) => number | undefined; isClear: (had: number) => boolean };
+
+/**
+ * Every sequence of up to `most` calls, over the game itself, for goals of one thing or more together; two that lead to
+ * one state are walked on as one. It ends once each goal was reached. With `keeps`, only those that keep an instruction.
+ */
+export function walk(start: World, goals: readonly (readonly Goal[])[], most: number, made?: string, keeps: Keeping = { next: () => 0, isClear: () => true }): Walked {
+  type At = { world: World; had: number };
+  const isOver = ({ world, had }: At, goal: readonly Goal[]): boolean => keeps.isClear(had) && goal.every((g) => holds(world, g));
+  const keyOf = ({ world, had }: At): string => `${had} ${stateOf(world)}`;
+  const first: At = { world: start, had: 0 };
+  const least: (number | undefined)[] = goals.map((g) => (isOver(first, g) ? 0 : undefined));
+  const seen = new Set([keyOf(first)]);
+  let now = [first];
+  for (let calls = 1; calls <= most && now.length && least.includes(undefined); calls++) {
+    const next: At[] = [];
+    for (const { world, had } of now)
       for (const one of callsIn(world, made)) {
         if (isUnlined(world, one) || !isInSight(world, one)) continue;
         const after = structuredClone(world);
@@ -129,11 +138,14 @@ export function walk(start: World, goals: readonly (readonly Goal[])[], most: nu
           const player = entity(after, PLAYER);
           player.knows = [...new Set([...(player.knows ?? []), ...told])].sort();
         }
-        const key = stateOf(after);
+        const kept = keeps.next(had, one, world, after);
+        if (kept === undefined) continue;
+        const to: At = { world: after, had: kept };
+        const key = keyOf(to);
         if (seen.has(key)) continue;
         seen.add(key);
-        next.push(after);
-        goals.forEach((g, i) => (least[i] ??= isOver(after, g) ? calls : undefined));
+        next.push(to);
+        goals.forEach((g, i) => (least[i] ??= isOver(to, g) ? calls : undefined));
       }
     now = next;
   }

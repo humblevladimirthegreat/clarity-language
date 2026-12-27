@@ -1,4 +1,4 @@
-/** Plans that keep the standing instructions (docs/meta/plan-planner.md), on small descriptions of tools. */
+/** Plans that keep the standing instructions (docs/meta/plan-planner.md#standing), on small descriptions of tools. */
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 

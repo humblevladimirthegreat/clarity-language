@@ -145,6 +145,12 @@ A need can hold, not hold, or be untold. *Refused* and *beyond* from the solver 
 - **_Log it_ adds nothing.** The executor's record holds every step already. An instruction to log is answered with that, and a wish to have it written somewhere else has to name the place and is then an act like any other.
 - **An instruction given during a run** is in `plan-executor-later.md`.
 
+**Built by `planner-standing`** (2026-12-27), as [Plan planner](../../meta/plan-planner.md#standing) says. The grammar has a sentence for every kind that the story asked about: any thing, before or after, and a ban. For the stories after it:
+
+- **What is owed is part of the trial copy** (`dues`), so whatever plays a step (`played`) carries it. A tool or a domain added later needs nothing for this.
+- **For `planner-files`:** an instruction about any one thing is tried with one act for each state, but one whose act needs something else first is still tried with every thing. A folder of many files may be slow there.
+- **Left out:** what was done before the plan, so an instruction doesn't look back into the log for acts.
+
 ## The command
 <a id="command"></a>
 

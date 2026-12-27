@@ -1,5 +1,5 @@
 /**
- * What a plan does for the standing instructions (docs/meta/plan-planner.md): each act it has for one, with the step that
+ * What a plan does for the standing instructions (docs/meta/plan-planner.md#standing): each act it has for one, with the step that
  * the act goes with, and the solver's word on whether the instruction comes true there. Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";

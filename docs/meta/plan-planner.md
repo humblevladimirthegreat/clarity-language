@@ -29,6 +29,7 @@ At most 2 calls.
 - **It uses the methods** of the pack `data/packs/methods/` [beside the tools](#methods). A line names each method that the plan follows, with its steps. A backup is *If that can't be done*, and a step not to take is *Not after that*; both are numbered as `check` numbers them.
 - **Why a step is there:** what would no longer hold if that step alone were left out, or the method, when that is all that asks for it. The English is the descriptions' own, with the things in place of the tags (`src/plan/telling.ts`).
 - **What isn't known** is named below the steps, each with [what the plan does about it](#unknown): it looks, tries, asks, or works either way. A step under a condition is told as *If Alazun does not hold the magnifier: Ezuyon carries the magnifier*. A question comes before the steps. Where the goal may not be reached, the answer says so.
+- **What a standing instruction asks for** is a step like any other, and its line quotes [the instruction](#standing) and names the step at which it comes true.
 - **When several ways are level,** one is written out and each has a line of its own. `--way N` gives another.
 - **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [the goal](plan-executor.md#goal), which the run looks for at its end, and [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
 - **`--why`** adds the tools that were looked at, with what each was for, the need that turned each other tool away, and each method that can't be used.
@@ -44,6 +45,7 @@ The exit code is 3, and the answer says what stands in the way:
 | no plan of any length | every way back from the goal ends in a need that no tool can meet; those needs are named. More calls would not help |
 | no plan of N calls or fewer | the calls ran out first. It names what the last steps to the goal still lacked. A longer plan may exist |
 | every way takes a banned step | there would be a plan without the rules it names |
+| every way breaks a standing instruction | there would be a plan without [the instructions](#standing) it names, each with the step it goes with and what is against its act |
 | nobody can tell | there would be a plan if the needs it names were known to hold, and [nothing here finds that out](#unknown). What isn't known is named after them, with whether it was only heard or only may be so. It is never taken as *no plan* |
 | no text can say it | there is a way, but [its text](#written) would not come back as the same plan, as with two bells that nothing tells apart |
 
@@ -118,6 +120,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 | `plans` | every way that [the choice](#which-way) leaves, each once whatever its order; one with no steps where the goal is so already |
 | `untold` | there would be a way if the needs it names were known to hold. `ways` has the shortest of those, which [what isn't known](#unknown) starts from |
 | `banned` | there would be a way without the bans it names |
+| `held` | there would be a way without the [standing instructions](#standing) in `by` |
 | `none` | no way of any length, or with `within` none of so many calls or fewer; `unmet` names the needs in the way, and with `within`, what the last steps to the goal lack in the state nearest to it |
 
 ## Which way when several work
@@ -180,6 +183,64 @@ Where none can be, the answer stays `untold` and names what isn't known. It is n
 
 A fact that only may be so and one that was only heard are both unknown, [in the first copy](#first-copy).
 
+## Standing instructions
+<a id="standing"></a>
+
+*Whenever you give something, talk to Alazun* holds for every plan while it stands. `make` takes such instructions from the policy and the conversation (`instructedBy`, `src/plan/instructed.ts`), as far as they are [in force](interpreter.md#in-force) there. Planning changes neither the policy nor a method, so an instruction that is taken back is gone from the next plan.
+
+### Sentences that work
+<a id="standing-sentences"></a>
+
+An instruction is a [say word](/permission-consent#say-words) over the whole thought: the act, then what it goes with as the next sentence.
+
+| Sentence | English | In the plan |
+|----------|---------|-------------|
+| `hwuvol zezuyon vezuyol balazun thohem blarl zezuyon dar vewal.` | *Talk to Alazun if you give anything.* | the act, after each such step |
+| the same with `halam` for `thohem` | *… after you give anything* | the same |
+| the same with `habam` | *… before you give anything* | the act, before each such step |
+| `… thohem blarl zalazun dar vohurol.` | *… if Alazun holds anything* | the act, after whatever step brings that about |
+| `… thohem blarl zezuyon var.` | *… if you do anything* | the act, after each step |
+| `… thohem blarl zezuyon dar vewal balazun xam zalazun danal vanam.` | *… if you give Alazun anything and he knows the book* | the act, where all of it is so |
+| `hwuvol zezuyon dar varuyol thohem blarl …` | *Write on something if …* | one such act, on any thing that will do |
+| `hwuvul zezuyon dar vohel halam blarl zezuyon dar velobal.` | *Don't open anything after you carry anything.* | no such step from then on |
+| `hwuvul zezuyon vezuvel thohem blarl zalazun dar vohurol.` | *Don't sleep if Alazun holds anything.* | no such step while that is so; what ends it comes first |
+| `yol vezuyol balazun hual thohem blarl …` | *Each time, talk to Alazun if …* | as a requirement |
+| `huvum hwuvol …` | *It is no longer so that …* | nothing |
+
+- **`hwovol` and `hwovul`** (*it is a rule*) do as well as `hwuvol` and `hwuvul`.
+- **Any thing** is `dar`, `zar`, `bar`, or a role left out. A noun is any one of its kind, and `dual` is everything together.
+- **Whose act it is:** *Ezuyon*, *you*, or nobody named.
+
+### How a plan keeps them
+<a id="standing-kept"></a>
+
+What is owed is part of the trial copy (`src/plan/owed.ts`), so the search, the order and every world of [what isn't known](#unknown) carry it.
+
+- **Each time asks for an act of its own.** One act does for two instructions that ask for the same.
+- **An act that is there for an instruction sets off no other,** so two that would set each other off end. The answer names each one that it left alone. It may still start a ban.
+- **The solver is asked whether the condition came true** at the step. Where it doesn't say yes, the act is planned all the same, and the answer says that only the run can tell.
+- **Where the act is banned, has a need that nothing meets, or is done by no tool,** the step that it goes with is in no plan. The search goes round it, and where nothing does, the answer names the instruction.
+- **Of all acts that would do as well,** the search tries one. It tries another where that one is banned, or undoes something that is needed.
+- **A method whose backup would set off something else than its step** is not used, since nothing in the plan's text tells which was taken.
+
+**An instruction to log** (`hwuvol zezuyon varuyol thohem blarl zezuyon var.`) adds nothing, and the answer says that [the run's record](plan-executor.md#record) has each step already. One that names what to write on (`hwuvol dumewel varuyol …`) is an act like any other.
+
+### What isn't covered
+<a id="standing-not"></a>
+
+The answer names each instruction that the plan can't be held to, with why, and each one whose condition nothing here can make come true. No plan can keep:
+
+- one that asks somebody else for the act, or is about somebody nobody knows
+- one for an actor who is somebody else in each application
+- one about *anything* with only a quality (`zar gowobam`), which the grammar reads as one noun phrase and no statement
+- one about more than four things, since there are four tags
+
+And there is no word on these:
+
+- **What was done before the plan** sets nothing off and forbids nothing. What is so already may forbid.
+- **An act that only a query does** is never planned.
+- **Time.** An act that a far-off thing is needed for, or one that the goal itself takes (*carry something whenever you do anything*), may take minutes to plan for.
+
 ## The order of the steps
 <a id="order"></a>
 
@@ -218,4 +279,5 @@ A fact that only may be so and one that was only heard are both unknown, [in the
 - **Runs of plans:** [`planner-run.test.ts`](../../src/game/planner-run.test.ts) runs every plan found for the same goals in a new game through the executor. The goal holds then, by the game's own queries. The test lists each goal that they can't tell from where the player ends up, and the game itself is asked about those. What burns is ash by the next act, which is the game's clock and no line of a description.
 - **Methods:** [`planner-methods.test.ts`](../../src/game/planner-methods.test.ts) has a goal for each method of the pack that the world can do, and lists the others, each with the reason. Its plans run in the game too.
 - **What isn't known:** [`planner-unknowns.test.ts`](../../src/game/planner-unknowns.test.ts) makes a plan once for each kind above, from a store that leaves something open. It runs the plan in a game where that is so and in one where it isn't, with leave to look things up and in silence. The goal is reached, or the run ends *not done* and [says why](plan-executor.md#goal). The test names each act, so no step runs once its need is known not to hold.
+- **Standing instructions:** [`planner-standing.test.ts`](../../src/game/planner-standing.test.ts) holds the search to a walk that keeps an instruction by a count of its own, and runs plans that have such acts in the game.
 - **The first copy,** at the start and after acts, with the pack's facts as the log: [`first-copy.test.ts`](../../src/plan/first-copy.test.ts).

@@ -1,5 +1,5 @@
 /**
- * The standing instructions of a log (docs/meta/plan-planner.md): each sentence in force there that asks for an
+ * The standing instructions of a log (docs/meta/plan-planner.md#standing): each sentence in force there that asks for an
  * act, or forbids one, whenever something comes true, taken apart for the planner. What one says is read off its reading
  * alone (interpreter.md#reader-rules). Browser-safe: no Node APIs.
  */

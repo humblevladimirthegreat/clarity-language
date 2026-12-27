@@ -1,4 +1,4 @@
-/** Which sentences of a log are standing instructions, what each one says, and why one can't be read (docs/meta/plan-planner.md). */
+/** Which sentences of a log are standing instructions, what each one says, and why one can't be read (docs/meta/plan-planner.md#standing). */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 

@@ -1,4 +1,4 @@
-/** When a standing instruction comes true at a step, and what is owed or forbidden from then on (docs/meta/plan-planner.md). */
+/** When a standing instruction comes true at a step, and what is owed or forbidden from then on (docs/meta/plan-planner.md#standing). */
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 

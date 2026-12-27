@@ -1,5 +1,5 @@
 /**
- * What the standing instructions ask for at each point of a plan (docs/meta/plan-planner.md): which of them a step sets
+ * What the standing instructions ask for at each point of a plan (docs/meta/plan-planner.md#standing): which of them a step sets
  * off, what is owed from then on, and which acts no longer may be done. What is owed is part of the trial copy, so that
  * whatever plays a step has it. Browser-safe: no Node APIs.
  */
