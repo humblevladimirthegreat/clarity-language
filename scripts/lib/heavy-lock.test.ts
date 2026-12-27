@@ -35,6 +35,8 @@ import {
   TIMED_OUT,
   waitForMemory,
 } from "./heavy-lock.mjs";
+import { type FakeProcess, fakeMachine, machineAt } from "./live-process-fake.ts";
+import { holderOf } from "./live-process.mjs";
 
 // test-process: own
 
@@ -70,13 +72,13 @@ interface FakeRun {
  * flock over a table of held files. A run starts (writing to its fd 3, as STARTED_WRAPPER does) when its lock is free,
  * or held only shared and it is shared; a `-n` run on a taken lock ends 75 without starting; any other waits in line
  * until the lock frees. `flock -n … true` (a slot check) exits 75 when any run holds the file. A SIGTERM to a run's
- * group ends it (unless `ignoreTerm`), a SIGKILL always; `exit` records the code a hold function exits with. A
- * `kill(pid, 0)` (a liveness probe) finds every pid alive but those in `dead`, and is not recorded in `kills`.
+ * group ends it (unless `ignoreTerm`), a SIGKILL always; `exit` records the code a hold function exits with. The
+ * machine has this process and waiters 4242 and 4243, and its steady clock runs with the mocked one.
  */
 function fakeFlock() {
   const runs: FakeRun[] = [];
   const kills: [number, NodeJS.Signals | number][] = [];
-  const dead = new Set<number>();
+  const machine = machineAt(() => Date.now(), { [process.pid]: { start: 100 }, 4242: { start: 200 }, 4243: { start: 300 } });
   const exits: number[] = [];
   let nextPid = 90_000;
   const holding = (lock: string) => runs.filter((r) => r.lock === lock && r.started && !r.ended);
@@ -139,14 +141,11 @@ function fakeFlock() {
   const sys: Partial<HeavyLockSys> = {
     meminfo: () => meminfo(32),
     now: () => Date.now(),
+    machine,
     sleep: (ms) => new Promise<void>((r) => setTimeout(r, ms)),
     spawn: spawnFake as unknown as HeavyLockSys["spawn"],
     spawnSync: spawnSyncFake as unknown as HeavyLockSys["spawnSync"],
     kill: (pid, signal) => {
-      if (signal === 0) {
-        if (dead.has(pid)) throw Object.assign(new Error(`kill ESRCH ${pid}`), { code: "ESRCH" });
-        return;
-      }
       kills.push([pid, signal]);
       const run = runs.find((r) => r.pid === -pid && !r.ended);
       if (run && (signal === "SIGKILL" || (signal === "SIGTERM" && !run.ignoreTerm))) run.end(null, signal);
@@ -161,7 +160,7 @@ function fakeFlock() {
   };
   /** The runs the code under test started, in order. */
   const spawned = () => runs.filter((r) => r.args.length > 0);
-  return { runs, kills, exits, dead, sys, hold, spawned };
+  return { runs, kills, exits, machine, sys, hold, spawned };
 }
 
 /** Lets every pending callback and promise of the code under test run; setImmediate is not mocked. */
@@ -475,7 +474,7 @@ describe("heavy lock on a fake flock", () => {
         setup(t);
         const f = fakeFlock();
         const earlier = ticketOf(4242, 1000);
-        if (ahead === "dead") f.dead.add(4242);
+        if (ahead === "dead") delete f.machine.procs[4242];
         const done = holdHeavyLock(dir, { env: slotEnv(slots), sys: f.sys });
         await settle();
         const [run] = f.spawned();
@@ -484,6 +483,108 @@ describe("heavy lock on a fake flock", () => {
         run!.end(0);
         await done;
         assert.deepEqual(f.exits, [0]);
+        t.mock.timers.reset();
+        t.mock.restoreAll();
+      }
+    });
+
+    it("judges an earlier ticket's waiter as live-process does: a zombie, a reused pid and a restart free the turn, and another host's ticket stays but orders nobody", async (t) => {
+      const waiter: FakeProcess = { start: 200 };
+      const cases: { name: string; change: (f: ReturnType<typeof fakeFlock>) => void; waits: boolean; left: boolean }[] = [
+        { name: "alive", change: () => {}, waits: true, left: true },
+        { name: "zombie", change: (f) => (f.machine.procs[4242] = { ...waiter, state: "Z" }), waits: false, left: false },
+        { name: "reused pid", change: (f) => (f.machine.procs[4242] = { start: 999 }), waits: false, left: false },
+        { name: "restart", change: (f) => (f.machine.now.boot = "boot-2"), waits: false, left: false },
+        { name: "another host", change: (f) => (f.machine.now.host = "there"), waits: false, left: true },
+      ];
+      for (const c of cases) {
+        fresh();
+        setup(t);
+        const f = fakeFlock();
+        const name = `wait-${NOW - 1000}-4242.json`;
+        writeFileSync(join(slotsDir, name), JSON.stringify({ ...holderOf(4242, f.machine), asked: NOW - 1000, checkout: "/co/a", command: "build.mjs" }));
+        c.change(f);
+        const done = holdHeavyLock(dir, { env: slotEnv(1), sys: f.sys });
+        await settle();
+        assert.equal(f.spawned().length, c.waits ? 0 : 1, c.name);
+        assert.equal(tickets().includes(name), c.left, c.name);
+        rmSync(join(slotsDir, name), { force: true });
+        await advance(t, POLL_MS);
+        f.spawned()[0]!.end(0);
+        await done;
+        t.mock.timers.reset();
+        t.mock.restoreAll();
+      }
+    });
+
+    it("names a taken slot's holder while it is alive or on another host, and as unknown once a zombie, a reused pid or a restart shows its file is stale", async (t) => {
+      const cases: [string, (f: ReturnType<typeof fakeFlock>) => void, boolean][] = [
+        ["alive", () => {}, true],
+        ["another host", (f) => (f.machine.now.host = "there"), true],
+        ["zombie", (f) => (f.machine.procs[4242] = { start: 200, state: "Z" }), false],
+        ["reused pid", (f) => (f.machine.procs[4242] = { start: 999 }), false],
+        ["restart", (f) => (f.machine.now.boot = "boot-2"), false],
+      ];
+      for (const [name, change, named] of cases) {
+        fresh();
+        const errors = setup(t);
+        const f = fakeFlock();
+        const held = f.hold(slot(0));
+        writeFileSync(holderFile(0), JSON.stringify({ ...holderOf(4242, f.machine), checkout: "/co/a", command: "build.mjs", started: new Date(NOW - 10_000).toISOString() }));
+        change(f);
+        const done = holdHeavyLock(dir, { env: slotEnv(1), sys: f.sys });
+        await settle();
+        assert.match(errors[0]!, named ? /slot 0 held by \/co\/a \(build\.mjs\), running 10s$/ : /slot 0 held by an unknown run$/, name);
+        held.end(0);
+        await advance(t, POLL_MS);
+        f.spawned()[0]!.end(0);
+        await done;
+        t.mock.timers.reset();
+        t.mock.restoreAll();
+      }
+    });
+
+    it("records its holder's start, boot and host in its ticket and its holder file", async (t) => {
+      fresh();
+      setup(t);
+      const f = fakeFlock();
+      const held = f.hold(slot(0));
+      const done = holdHeavyLock(dir, { env: slotEnv(1), sys: f.sys });
+      await settle();
+      const holder = { pid: process.pid, start: 100, boot: "boot-1", host: "here" };
+      const recorded = (file: string) => {
+        const { pid, start, boot, host } = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+        return { pid, start, boot, host };
+      };
+      assert.deepEqual(recorded(join(slotsDir, tickets()[0]!)), holder);
+      held.end(0);
+      await advance(t, POLL_MS);
+      assert.deepEqual(recorded(holderFile(0)), holder);
+      f.spawned()[0]!.end(0);
+      await done;
+    });
+
+    it("measures its waits and its run on the steady clock, whichever way the date jumps", async (t) => {
+      for (const jump of [6 * 3600_000, -6 * 3600_000]) {
+        fresh();
+        const errors = setup(t);
+        const f = fakeFlock();
+        let shift = 0;
+        const held = f.hold(slot(0));
+        const done = holdHeavyLock(dir, { env: slotEnv(1, { HEAVY_MEMORY_WAIT_MS: String(REPORT_MS) }), sys: { ...f.sys, now: () => Date.now() + shift } });
+        await settle();
+        shift = jump;
+        await advance(t, POLL_MS);
+        assert.equal(errors.length, 1, "no report before its time");
+        await advance(t, REPORT_MS - POLL_MS);
+        assert.match(errors[1]!, /^still waiting after 5 min for a heavy-build slot/);
+        held.end(0);
+        await advance(t, POLL_MS);
+        shift = 0;
+        await advance(t, 4000);
+        f.spawned()[0]!.end(0);
+        await done;
+        assert.deepEqual(logged(), [{ waitedMs: REPORT_MS + POLL_MS, ranMs: 4000, exit: 0, slotsHeld: 1, slots: 1, timedOut: undefined }]);
         t.mock.timers.reset();
         t.mock.restoreAll();
       }
@@ -655,7 +756,7 @@ describe("heavy lock on a fake flock", () => {
       };
       const live = ticket(4242);
       ticket(4243);
-      f.dead.add(4243);
+      delete f.machine.procs[4243];
       const done = holdTestSlot(dir, { env: testEnv(1), sys: f.sys });
       await settle();
       assert.deepEqual(errors, [`waiting for a test slot (0 of 1 in use, ${slotsDir}): behind /co/a (scripts/test.mjs b.test.ts), waiting 1s`]);
@@ -716,17 +817,18 @@ describe("heavy lock on a fake flock", () => {
   });
 });
 
-// The memory wait of a scoped check's test step runs on an injected clock, whose sleep moves it on, and an injected
+// The memory wait of a scoped check's test step runs on a fake machine's steady clock, which its sleep moves on, and an injected
 // `/proc/meminfo`: no timer, no process.
 describe("memory wait before a scoped check's tests", () => {
   const STEP = "a scoped check's tests";
-  /** A wait on a clock that each sleep moves on; `availableGb(ms)` is the memory available after `ms` of waiting. */
+  /** A wait on a steady clock that each sleep moves on; `availableGb(ms)` is the memory available after `ms` of waiting. */
   function waitOn(t: TestContext, availableGb: (ms: number) => number, env: NodeJS.ProcessEnv = {}) {
     const errors: string[] = [];
     t.mock.method(console, "error", (...args: unknown[]) => void errors.push(args.join(" ")));
-    let now = NOW;
+    const machine = fakeMachine();
+    const from = machine.now.ms;
     const sleeps: number[] = [];
-    const sys = { now: () => now, sleep: async (ms: number) => void (sleeps.push(ms), (now += ms)), meminfo: () => meminfo(availableGb(now - NOW)) };
+    const sys = { machine, sleep: async (ms: number) => void (sleeps.push(ms), (machine.now.ms += ms)), meminfo: () => meminfo(availableGb(machine.now.ms - from)) };
     return { errors, sleeps, done: waitForMemory(STEP, { env, sys }) };
   }
 
@@ -801,7 +903,7 @@ console.log("second ran");
     const repo = join(dir, "ci-checkout");
     mkdirSync(join(repo, "scripts", "lib"), { recursive: true });
     copyFileSync(join(SCRIPTS, "npm-ci.mjs"), join(repo, "scripts", "npm-ci.mjs"));
-    for (const lib of ["heavy-lock.mjs", "git-run.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "scripts", "lib", lib));
+    for (const lib of ["heavy-lock.mjs", "live-process.mjs", "git-run.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "scripts", "lib", lib));
     mkdirSync(join(repo, "src"));
     copyFileSync(join(SCRIPTS, "..", "src", "fs-required.ts"), join(repo, "src", "fs-required.ts"));
     const bin = join(dir, "fake-bin");

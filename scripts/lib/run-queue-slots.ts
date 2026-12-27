@@ -328,6 +328,7 @@ export type Blocked = { parked: boolean; stop: StoryState["stop"] };
  */
 export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
   const life = { status, ...state } as Life;
+  // life write: read by `blockers` alone, never stored
   const found = blockers({ life, priority: null, skipRetro: false, created: null, staged: {} }, null);
   const stop = found.flatMap((b) => (b.kind === "stopped" ? [b.stop] : []))[0];
   return { parked: found.some((b) => b.kind === "parked"), stop };

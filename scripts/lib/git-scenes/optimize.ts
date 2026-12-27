@@ -12,7 +12,9 @@ import { TIPS_DIR, optimize, type ApplierResult, type Deps } from "../../optimiz
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { makeWorktree, type AgentLaunch, type AgentRun } from "../run-queue-procs.ts";
-import { mergeLockPath, mergeLockPoll, pidStartLine } from "../runner-lock.ts";
+import { fakeMachine } from "../live-process-fake.ts";
+import { holderOf } from "../live-process.mjs";
+import { holderLines, mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
 
 export const SESSION = "0123abcd-0000-4000-8000-000000000000";
 export const RESULT: ApplierResult = {
@@ -52,7 +54,8 @@ export class Fake {
   readonly pauses: number[] = [];
   onPause: () => void = () => {};
   npmOk: (args: string[]) => boolean = () => true;
-  live = new Set<number>();
+  /** The machine that says whether the lock's holder is alive: this launcher, and what a case adds. */
+  machine = fakeMachine({ 777: { start: 700 } });
   onSleep: (n: number) => void = () => {};
   onLog: () => void = () => {};
   /** What the applier does in its worktree before it returns. */
@@ -104,7 +107,7 @@ export class Fake {
         this.npmCalls.push(`${cwd === this.root ? "root" : "wt"}: ${[script, ...args].join(" ")}`);
         return this.npmOk([script, ...args]);
       },
-      alive: (pid) => this.live.has(pid),
+      machine: this.machine,
       sleep: async () => {
         this.sleeps++;
         this.onSleep(this.sleeps);
@@ -188,7 +191,7 @@ export const SCENES = defineScenes("optimize", {
         f.onAgent = (l) => {
           commitApplied(c, l.cwd);
           mkdirSync(dirname(file), { recursive: true });
-          writeFileSync(file, `${process.ppid}\nsince 2026-12-05T00:00:00.000Z\n${pidStartLine(process.ppid)}`);
+          writeFileSync(file, `${process.ppid}\nsince 2026-12-05T00:00:00.000Z\n${holderLines(holderOf(process.ppid))}`);
         };
       });
       await sleep(50);

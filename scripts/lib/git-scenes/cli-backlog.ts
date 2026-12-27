@@ -25,7 +25,8 @@ import { type Checkout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, must, type Scene, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitInputRun, GitRun } from "../git-run.ts";
 import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, IDEAS_DIR, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
-import { pidWithStart, writeLock } from "../runner-lock.ts";
+import { holderOf } from "../live-process.mjs";
+import { writeLock } from "../runner-lock.ts";
 import { AGENT_DECISIONS_HEADER } from "../agent-decisions.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
 
@@ -611,7 +612,7 @@ export const SCENES = defineScenes("cli-backlog", {
     run: ({ root, git }) =>
       cases(root, (lay) => {
         const at = lay([story("a", { status: "running" }), story("b", { status: "running" })]);
-        writeLock(root, { ...pidWithStart(process.pid), started: null, merged: [], stories: ["a", "b"] });
+        writeLock(root, { ...holderOf(process.pid), started: null, merged: [], stories: ["a", "b"] });
         const calls: string[] = [];
         const logged: GitRun = (cwd, ...args) => (calls.push(args.join(" ")), git(cwd, ...args));
         const { agentCli } = clis(root, logged, () => new Date(ABORT_AT));

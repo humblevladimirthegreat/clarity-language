@@ -58,6 +58,7 @@ describe("commands through the store of a checkout", () => {
 
   it("a done command moves no file: the story's file stays where the run's branch has it", () => {
     const root = checkout("a", "finishing");
+    sendCommand(root, { kind: "step-begun", id: "a", step: "cleanup", main: "m", tip: "t", at: "2026-12-05T10:00:00.000Z" }, "runner");
     sendCommand(root, { kind: "done", id: "a" }, "runner");
     assert.equal(runOf(root, "a").life.status, "done");
     assert.equal(readFileSync(join(root, "docs/backlog/stories/a.md"), "utf8").includes("status"), false);

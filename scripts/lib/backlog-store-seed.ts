@@ -6,12 +6,16 @@
  * the seed names its own clock (`opts.now`), which the store keeps through every later seed. The store's version is fixed at
  * `SEED_VERSION`, which code then speaks at that folder, so a raise of `STORE_VERSION` changes no git recording.
  */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
-import { applyCommand, type Command } from "./backlog-commands.ts";
+import { applyCommand, backlogRules, type Command } from "./backlog-commands.ts";
 import { parseSetting, type RunnerSettings } from "./run-queue-settings.ts";
 import { rowsOfSettings } from "./runner-settings-commands.ts";
 import { type Cloud, type EpicRecord, type SessionBuild, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
-import { memoryStore, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
+import { createStore, memoryStore, openStore, type StoreDump, type StoreEvent, type StoreRules, type Subject, upgradeStore } from "./backlog-store.ts";
 import { type BacklogStore, provideStore, speakVersion, storeFor } from "./backlog-store-for.ts";
 import { type Life, parseRun, RunError } from "./run-queue-life.ts";
 import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
@@ -186,14 +190,16 @@ export const seededClaim = (id: string): SessionBuild => ({ sessions: [`session_
 
 /**
  * Sets story `id`'s `sessionBuild` part in the store seeded for `root`, with no event, as `seedCloud` sets `cloud`: `null`
- * takes it away, and `claim` becomes its fields over `seededClaim`. A story with no record gets one; its lifecycle is
+ * takes it away, and `claim` becomes its fields over `seededClaim`, a running story then in its session's hands, as a
+ * claim leaves it. A story with no record gets one; its lifecycle is
  * `seedState`'s to set. Throws for a part the record's schema refuses, and for a root with no seeded store.
  */
 export function seedSessionBuild(root: Checkout, id: string, claim: Partial<SessionBuild> | null = {}): void {
   const store = seeded(root, "seedSessionBuild");
   const dump = store.dump();
   const { sessionBuild: _had, ...record } = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
-  const next = claim === null ? record : { ...record, sessionBuild: { ...seededClaim(id), ...claim } };
+  const life = record.life.status === "running" ? { ...record.life, place: "in-session" } : record.life;
+  const next = claim === null ? record : { ...record, life, sessionBuild: { ...seededClaim(id), ...claim } };
   store.refill({ ...dump, stories: { ...dump.stories, [id]: parseStory(id, next) } });
 }
 
@@ -222,5 +228,23 @@ export function seedPriority(root: Checkout, subject: Exclude<Subject, { kind: "
     const file = epicFile(subject.id);
     const record = store.epic(file) ?? newEpicRecord(SEED_AT);
     store.refill({ ...dump, epics: { ...dump.epics, [file]: parseEpic(file, { ...record, priority }) } });
+  }
+}
+
+/** `life`, as a store of version `from` holds it, once that store's database is upgraded to this version. */
+export function upgradedLife(life: object, from: number): Life {
+  const dir = mkdtempSync(join(tmpdir(), "upgraded-life-"));
+  try {
+    const file = join(dir, "store.db");
+    createStore(file, backlogRules, { version: from, stories: { s: { ...newStoryRecord(SEED_AT), life } }, epics: {}, events: [] }, { version: from }).close();
+    upgradeStore(file);
+    const store = openStore(file, backlogRules);
+    try {
+      return store.story(storyId("s"))!.life;
+    } finally {
+      store.close();
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 }

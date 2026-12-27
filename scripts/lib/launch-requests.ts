@@ -12,6 +12,8 @@ import { z } from "zod";
 
 import { invariant } from "../../src/assert.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
+import { type Beat, beatAge, newBeat } from "./heartbeat.ts";
+import { type Machine, realMachine } from "./live-process.mjs";
 
 /** The schema every request and response carries. */
 export const LAUNCH_SCHEMA = 1;
@@ -101,8 +103,20 @@ export const launchResponseSchema = z.strictObject({
 });
 export type LaunchResponse = z.infer<typeof launchResponseSchema>;
 
-/** A claim on a request, and the heartbeat: which process of the driver wrote it, and when. */
-const stampSchema = z.strictObject({ pid: z.number().int(), at: z.string().min(1) });
+/**
+ * The driver's heartbeat by the date alone: the `wait` that beat, and when. A runner or a `conduct` loaded before the
+ * steady clock came in reads this file by the same strict schema, so nothing may be added to it: the rest of the beat
+ * is in a file of its own (`beatSchema`).
+ */
+const datedBeatSchema = z.strictObject({ pid: z.number().int(), at: z.string().min(1) });
+/** The driver's whole heartbeat (`Beat`), with the holder's start and the steady clock's stamp. */
+const beatSchema: z.ZodType<Beat> = z.strictObject({
+  ...datedBeatSchema.shape,
+  start: z.number().int().optional(),
+  boot: z.string().optional(),
+  host: z.string().optional(),
+  stamp: z.strictObject({ at: z.number(), boot: z.string().optional() }).optional(),
+});
 
 const requestFile = (dir: string, id: string) => join(dir, `${id}.request.json`);
 const claimFile = (dir: string, id: string) => join(dir, `${id}.claim.json`);
@@ -117,7 +131,9 @@ const requestFiles = (dir: string, id: string) => [requestFile(dir, id), promptP
 export function promptPath(dir: string, id: string): string {
   return join(dir, `${id}.prompt.md`);
 }
+/** The driver's heartbeat: its date (`datedBeatSchema`), and the whole of it (`beatSchema`). */
 const heartbeatFile = (dir: string) => join(dir, "driver.json");
+const wholeBeatFile = (dir: string) => join(dir, "driver-beat.json");
 const minutes = (ms: number): string => `${Math.round(ms / 60_000)} min`;
 
 /** Writes `value` as JSON to `file` whole: a reader never sees half of it. */
@@ -166,26 +182,39 @@ export function requestId(story: string, role: string, part: string | null, rand
 // ── The driver's side ──
 
 /** Records that the driver is alive now: `wait` calls it at each poll. */
-export function beat(dir: string, now: Date, pid = process.pid): void {
+export function beat(dir: string, now: Date, pid = process.pid, machine: Machine = realMachine): void {
   mkdirSync(dir, { recursive: true });
-  writeAtomic(heartbeatFile(dir), { pid, at: now.toISOString() });
-}
-
-/** How old the driver's heartbeat is at `now`, in ms; null when no driver has ever beaten in `dir`. */
-export function heartbeatAge(dir: string, now: number): number | null {
-  const file = heartbeatFile(dir);
-  if (!existsSync(file)) return null;
-  return now - Date.parse(readJson(file, stampSchema).at);
+  const whole = newBeat(now, pid, machine);
+  writeAtomic(heartbeatFile(dir), { pid: whole.pid, at: whole.at });
+  writeAtomic(wholeBeatFile(dir), whole);
 }
 
 /**
- * Why no driver session is there to take a request in `dir` at `now`: none has ever beaten here, or its heartbeat is
- * older than `staleMs`; null while one is there. The runner checks it at its start and before each phase, and
- * `requestLaunch` before it writes a request and while one is claimed.
+ * How old the driver's heartbeat is at `now`, in ms, or `restarted` when the machine has restarted since (`beatAge`);
+ * null when no driver has ever beaten in `dir`. Only the age counts, never whether the process that beat is alive: it
+ * is one `wait`, which ends as it hands the session a request, and the session lives on until its next `wait` beats.
  */
-export function driverQuiet(dir: string, now: number, staleMs = HEARTBEAT_STALE_MS): string | null {
-  const age = heartbeatAge(dir, now);
+export function heartbeatAge(dir: string, now: number, machine: Machine = realMachine): number | "restarted" | null {
+  const file = heartbeatFile(dir);
+  if (!existsSync(file)) return null;
+  // The whole beat is written last and read first, so where the two differ the dated one is the newer: a `wait` of
+  // older code beat since, which writes no other, or this beat is between its two writes. Its date then says its age.
+  const wholeFile = wholeBeatFile(dir);
+  const whole = existsSync(wholeFile) ? readJson(wholeFile, beatSchema) : null;
+  const dated = readJson(file, datedBeatSchema);
+  const last: Beat = whole !== null && whole.pid === dated.pid && whole.at === dated.at ? whole : dated;
+  return beatAge(wholeFile, last, now, () => now - Date.parse(last.at), machine);
+}
+
+/**
+ * Why no driver session is there to take a request in `dir` at `now`: none has ever beaten here, its heartbeat is
+ * older than `staleMs`, or the machine has restarted since it; null while one is there. The runner checks it at its
+ * start and before each phase, and `requestLaunch` before it writes a request and while one is claimed.
+ */
+export function driverQuiet(dir: string, now: number, staleMs = HEARTBEAT_STALE_MS, machine: Machine = realMachine): string | null {
+  const age = heartbeatAge(dir, now, machine);
   if (age === null) return "no driver session has run `npm run launch-driver -- wait` here";
+  if (age === "restarted") return "the machine has restarted since the driver session's last heartbeat";
   return age > staleMs ? `the driver session's heartbeat is ${minutes(age)} old` : null;
 }
 
@@ -307,11 +336,11 @@ export function cancelText(request: StoredRequest): string {
 
 // ── The runner's side ──
 
-/** What the runner's wait reaches outside: the clock and a pause. */
-export type LaunchClock = { now: () => number; sleep: (ms: number) => Promise<void> };
+/** What a wait reaches outside: the date, for what it writes, a pause, and the machine, whose steady clock its lengths of time are read from. */
+export type LaunchClock = { now: () => number; sleep: (ms: number) => Promise<void>; machine: Machine };
 
-/** The real clock and pause. */
-export const realClock: LaunchClock = { now: () => Date.now(), sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)) };
+/** The real clock, pause and machine. */
+export const realClock: LaunchClock = { now: () => Date.now(), machine: realMachine, sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)) };
 
 /**
  * How a launch request ended: its response, or why the runner gave it up. Every way to give one up is the driver
@@ -340,7 +369,7 @@ export async function requestLaunch(
   const clock = o.clock ?? realClock;
   const takeMs = o.takeMs ?? TAKE_LIMIT_MS;
   const staleMs = o.staleMs ?? HEARTBEAT_STALE_MS;
-  const quiet = (): string | null => driverQuiet(dir, clock.now(), staleMs);
+  const quiet = (): string | null => driverQuiet(dir, clock.now(), staleMs, clock.machine);
   const gone = quiet();
   if (gone !== null) return { ok: false, reason: `launch ${request.id} not written: ${gone} (driver-session.md#the-driver-session)` };
   mkdirSync(dir, { recursive: true });
@@ -349,7 +378,7 @@ export async function requestLaunch(
   // The prompt first: a driver that sees the request file can read its prompt.
   writeTextAtomic(promptFile, prompt);
   writeAtomic(requestFile(dir, request.id), { ...fields, promptFile } satisfies StoredRequest);
-  const written = clock.now();
+  const written = clock.machine.steady();
   for (;;) {
     const response = responseFile(dir, request.id);
     if (existsSync(response)) {
@@ -358,7 +387,7 @@ export async function requestLaunch(
       return { ok: true, response: read };
     }
     if (!existsSync(claimFile(dir, request.id))) {
-      if (clock.now() - written > takeMs) {
+      if (clock.machine.steady() - written > takeMs) {
         withdraw(dir, request.id);
         return { ok: false, reason: `launch ${request.id} was not taken within ${minutes(takeMs)}: no driver session claimed it` };
       }
@@ -435,11 +464,11 @@ export async function cancelStoryLaunches(
       cancelled.push(request.id);
     }
   }
-  const until = clock.now() + waitMs;
+  const until = clock.machine.steady() + waitMs;
   let left = cancelled;
   for (;;) {
     left = left.filter((id) => existsSync(requestFile(dir, id)) && !existsSync(responseFile(dir, id)));
-    if (left.length === 0 || clock.now() >= until) break;
+    if (left.length === 0 || clock.machine.steady() >= until) break;
     await clock.sleep(o.pollMs ?? POLL_MS);
   }
   // A cancel file written after its request's waiter had read the response and removed its files.

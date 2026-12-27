@@ -17,11 +17,12 @@ import { mainCheckout, type RunCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitResult } from "../git-run.ts";
 import { epicFile, epicPath, phaseName } from "../plan-paths.ts";
-import { narrow } from "../run-queue-life.ts";
+import { narrow, stopOf } from "../run-queue-life.ts";
 import { merge, optimizeMerged, runPhases } from "../run-queue-phases.ts";
 import { sendCommand } from "../run-queue-store.ts";
 import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
-import { mergeLockPath, mergeLockPoll, pidStartLine } from "../runner-lock.ts";
+import { holderOf } from "../live-process.mjs";
+import { holderLines, mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
 
 /** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
 export const DEAD_PID = 2 ** 30;
@@ -112,7 +113,7 @@ async function errorOf(run: Promise<unknown>): Promise<Error | null> {
 function lockNaming(w: World, pid: number): string {
   const file = mergeLockPath(w.root);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${pid}\nsince 2026-12-05T00:00:00.000Z\n${pidStartLine(pid)}`);
+  writeFileSync(file, `${pid}\nsince 2026-12-05T00:00:00.000Z\n${holderLines(holderOf(pid))}`);
   return file;
 }
 
@@ -124,8 +125,11 @@ const SPENT: Spent = [{ step: phaseStep(phaseName("1")), points: 2 }, { step: "r
 /** The spent entries of the crash and resume scenes: a retro and an optimize recorded. */
 const RECORDED: Spent = [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }];
 
-/** Merges story `id` of `w`, as a fresh runner process does when `resume`. */
-const merging = (w: World, id = "alpha", resume = false): Promise<void> => merge(new QueueRun(w.deps, { resume }), id);
+/** Merges story `id` of `w`, as a fresh runner process does when `resume`: it clears the stop an earlier pass left, then goes on. */
+function merging(w: World, id = "alpha", resume = false): Promise<void> {
+  if (resume && stopOf(w.run(id).life)) sendCommand(w.root, { kind: "stop-cleared", id }, "runner");
+  return merge(new QueueRun(w.deps, { resume }), id);
+}
 
 /** What a resumed scene keeps: the world, alpha's worktree, each run's error, and alpha's file states between the runs. */
 type Resumed = { w: World; wt: RunCheckout; first: Error | null; second: Error | null };
@@ -218,7 +222,7 @@ export const SCENES = defineScenes("run-queue-merge", {
         finish(w, id, { spent });
         // The local runner's end (`LocalMode.finishEnd`): the merge, then the optimize after it.
         const tr = new QueueRun(w.deps, { resume: false });
-        await merge(tr, id);
+        await merge(tr, id, { optimize: true });
         await optimizeMerged(tr, id);
       }
       return w;
@@ -328,7 +332,7 @@ export const SCENES = defineScenes("run-queue-merge", {
         }
         finish(w, id, { spent: SPENT });
         const before = pushes().length;
-        await (id === "delta" ? merge(new QueueRun(w.deps, { resume: false }), id, false) : merging(w, id));
+        await (id === "delta" ? merge(new QueueRun(w.deps, { resume: false }), id, { push: false }) : merging(w, id));
         by[id] = pushes().slice(before);
       }
       return { w, pushes: by };

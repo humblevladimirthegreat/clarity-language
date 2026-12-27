@@ -7,6 +7,7 @@
 import { spawn } from "node:child_process";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
+import { holderOf } from "./lib/live-process.mjs";
 import { beat, grantEnv, type GrantSpawn, LAUNCHER_POLL_MS, liveBeat, pendingGrants, runGrant } from "./lib/run-queue-grant.ts";
 import { tsxChild } from "./lib/tsx-child.ts";
 
@@ -20,8 +21,10 @@ const cli = defineCli({
 cli.parse(process.argv.slice(2));
 
 const root = REPO_ROOT;
+const me = holderOf();
 const other = liveBeat(root);
-if (other !== null && other.pid !== process.pid) {
+// Two hosts may give their launchers the same pid.
+if (other !== null && (other.pid !== me.pid || other.host !== me.host)) {
   console.log(`run-queue-grants: a launcher already runs (pid ${other.pid} on ${other.host}, beat ${other.at})`);
   process.exit(3);
 }

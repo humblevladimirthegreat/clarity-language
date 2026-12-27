@@ -10,6 +10,7 @@ import { type Backlog, closeFinishedEpic, finishedEpic, loadBacklog, type Story 
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { readOwnChanges, undeclaredAreaLines } from "./backlog-areas.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
+import { lockDrift } from "./lock-drift.ts";
 import { DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { liftHold, planText, queueRunSession, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
@@ -50,6 +51,7 @@ import { carryOutAbort, cutNow, endStepEnded, endStepHold, holdsWork, phaseHolds
 import { noOptimize } from "./run-story-optimize.ts";
 import { readAbort } from "./story-abort.ts";
 import { checkStop, gitMain, park, spend, stop } from "./run-queue-taken-up.ts";
+import { placeOf, type WaitEvent } from "./story-states.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -122,7 +124,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase}`);
     if (!before) {
       if (!tr.mode.idles) return stop(tr, id, `the usage reading failed before phase ${phase}`, "runner");
-      await waitHere(tr, id, at, `for a usage reading: the reading failed before phase ${phase}`, `phase ${phase} starts once a reading succeeds`);
+      await waitHere(tr, id, at, "usage-short", `for a usage reading: the reading failed before phase ${phase}`, `phase ${phase} starts once a reading succeeds`);
       continue;
     }
     // The ceiling check (queues.md#the-window), before each phase, the story's first included: the phase starts only
@@ -133,14 +135,14 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (before.used >= ceiling) {
       const window = `the 7-day window is at ${before.used}%, ceiling ${ceiling}%`;
       if (!tr.mode.idles) return stop(tr, id, `window: ${window}. Resume after the window frees up`, "runner");
-      await waitHere(tr, id, at, `for the ceiling: ${window}`, `phase ${phase} starts once the window is below the ceiling`);
+      await waitHere(tr, id, at, "usage-short", `for the ceiling: ${window}`, `phase ${phase} starts once the window is below the ceiling`);
       continue;
     }
     // Under the session transport every agent launches through the driver session: with none there, the story waits
     // for one (driver-session.md#the-driver-session).
     const quiet = transport.transport ? tr.deps.driver() : null;
     if (quiet !== null) {
-      await waitHere(tr, id, at, DRIVER_WAIT, `${quiet}; phase ${phase}'s owner launches once its heartbeat is fresh`);
+      await waitHere(tr, id, at, "driver-gone", DRIVER_WAIT, `${quiet}; phase ${phase}'s owner launches once its heartbeat is fresh`);
       continue;
     }
     tr.waitOver(id);
@@ -158,6 +160,9 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const launch = ownerLaunch(tr, story, phase, cut, effort, transport);
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
+    // The packages a rebase brought may not be installed yet: its install failed before a stop, or was cut off.
+    if (lockDrift(cwd).stale) await syncWorktree(tr, id, cwd);
+    tr.moved(id, "phase-launched");
     const { value: run, ended: endedBy } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its phase under way" }, () => tr.deps.phase(cwd, id, phase, launch));
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
@@ -210,7 +215,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
  * agree on the owner's alias: the story's own `model` on main resolved, over `modelOverrides`, else `OWNER_MODEL`
  * resolved through them (`storyOwnerModel`). It
  * runs at the story's `effort`; it is final at the `phaseCap` or at the phase of the user's cut (`cut`); the rest of a
- * phase that ended partway goes out under `--ended` (`endedPartway`); `transport` is the one the pass read.
+ * phase that ended partway (`cut-off`) goes out under `--ended`; `transport` is the one the pass read.
  */
 function ownerLaunch(tr: QueueRun, story: StoryRun<Running>, phase: PhaseName, cut: CutMark | null, effort: string, transport: { transport?: "session" }): PhaseLaunch {
   const s = tr.settings;
@@ -218,8 +223,8 @@ function ownerLaunch(tr: QueueRun, story: StoryRun<Running>, phase: PhaseName, c
   const cutHere = cut?.phase === phase;
   const final = phaseNumber(phase) === s.phaseCap || cutHere;
   const cutFields = cutHere ? { cut: cut!.reason, ...(cut!.rest === "story" ? {} : { cutRest: cut!.rest }) } : {};
-  // The rest of a phase that ended partway says so in its prompt, and names the unit worktrees its leaves left.
-  const partway = rest && endedPartway(story, phase) ? { ended: true } : {};
+  // The rest of a phase that ended partway says so in its prompt, and names what it left unchecked.
+  const partway = placeOf(story.life) === "cut-off" ? { ended: true } : {};
   return { rest, ...partway, final, ...cutFields, model: storyOwnerModel(story.spec.model, s), effort, modelOverrides: overridesOf(s), contextThreshold: contextTokens(s.contextThreshold), ...transport };
 }
 
@@ -274,7 +279,10 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
     tr.deps.log(`run-queue: ${id} phase ${phase}'s gate ended partway; it runs again, after the handoff check, when the story goes on`);
   };
   // The gate's step, and the fix's below, show on the slot's stage (`P2 gate`, `P2 fix`) until the checks are through.
-  if (handsOff(outcome)) tr.deps.step(id, "gate");
+  if (handsOff(outcome)) {
+    tr.moved(id, "gate-started");
+    tr.deps.step(id, "gate");
+  }
   const first = handsOff(outcome) ? await check() : null;
   if (first?.ended) return gateEnded();
   if (first?.issues.length) {
@@ -283,6 +291,7 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
     // A mark that came while the fix waited for a driver leaves the phase as it is, for the loop's top.
     if (!(await fixDriver(tr, id, phase, ctx.transport, () => record({ next: null })))) return;
     tr.begin(id, cwd, phaseStep(phase, true));
+    tr.moved(id, "fix-launched");
     // The fix follows the phase's report: nothing of it ended partway, whatever the phase's own launch said.
     const { ended: _ended, ...owner } = launch;
     const fixLaunch = { ...owner, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
@@ -304,7 +313,10 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
       return endedWait(tr, id, phase, `phase ${phase}'s fix was given up on the driver session's side (${fix.line})`);
     }
     await dirtyCheck(tr, id, cwd, phase, stopEnded);
-    if (fix.ok && fix.report !== null) tr.deps.step(id, "gate");
+    if (fix.ok && fix.report !== null) {
+      tr.moved(id, "gate-started");
+      tr.deps.step(id, "gate");
+    }
     const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`], ended: false };
     if (still.ended) return gateEnded();
     if (still.issues.length) return stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
@@ -402,31 +414,22 @@ function stopNowNamed(tr: QueueRun, id: string): boolean {
 }
 
 /**
- * Story `id` waits in its slot before `at` for `reason`, the words after *waiting* (`QueueRun.waitInSlot`), with
+ * Story `id` waits in its slot before `at`, by `event`, for `reason`, the words after *waiting* (`QueueRun.waitInSlot`), with
  * nothing recorded, for one poll; the caller's next pass of `runPhases` reads the marks, the settings and the reading
  * again. A stop or a reload asked meanwhile acts on it first, a rest's included, since no step of it runs.
  */
-async function waitHere(tr: QueueRun, id: string, at: string, reason: string, line: string): Promise<void> {
+async function waitHere(tr: QueueRun, id: string, at: string, event: WaitEvent, reason: string, line: string): Promise<void> {
   await checkStop(tr, id, at, true);
-  await tr.waitInSlot(id, reason, line);
+  await tr.waitInSlot(id, event, reason, line);
 }
 
 /**
  * Story `id`'s phase `phase`, or its fix, ended partway when the driver session's side gave its launch up (`what`):
  * the story waits in its slot, the phase as it is, and a later pass launches it as its rest under `--ended`
- * (`endedPartway`) once a driver is there, with no rebase and the worktree as the phase left it (stops.md#an-ended-phase).
+ * (`ownerLaunch`) once a driver is there, with no rebase and the worktree as the phase left it (stops.md#an-ended-phase).
  */
 async function endedWait(tr: QueueRun, id: string, phase: PhaseName, what: string): Promise<void> {
-  await waitHere(tr, id, `phase ${phase} (rest)`, DRIVER_WAIT, `${what}; it goes on as its rest once a driver session is there`);
-}
-
-/**
- * Whether story `run`'s phase `phase` ended partway when it last ran: its last `spent` entry is the phase owner's or
- * its fix's, marked `interrupted`. Read from the record, so a rest after a stop or a reload goes out under `--ended` too.
- */
-function endedPartway(run: StoryRun<Running>, phase: PhaseName): boolean {
-  const last = run.life.spent?.at(-1);
-  return last?.interrupted === true && (last.step === phaseStep(phase) || last.step === phaseStep(phase, true));
+  await waitHere(tr, id, `phase ${phase} (rest)`, "driver-gone", DRIVER_WAIT, `${what}; it goes on as its rest once a driver session is there`);
 }
 
 /**
@@ -447,7 +450,7 @@ async function fixDriver(tr: QueueRun, id: string, phase: PhaseName, transport: 
       leave();
       throw e;
     }
-    await tr.waitInSlot(id, DRIVER_WAIT, `${quiet}; phase ${phase}'s fix launches once its heartbeat is fresh`);
+    await tr.waitInSlot(id, "driver-gone", DRIVER_WAIT, `${quiet}; phase ${phase}'s fix launches once its heartbeat is fresh`);
   }
   tr.waitOver(id);
   return true;
@@ -670,10 +673,11 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 /**
  * The end of a run in a worktree (docs/meta/procedures/runs.md#merging-the-run-branch): `mergePrep`, then the
  * rebase, the merge and the fold, holding the merge lock (`withMergeLock`), so one merge runs at a time across the
- * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`). The story's
+ * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`). With `optimize`
+ * the caller goes on to `optimizeMerged`, and the story's end says so when one is due (`optimizeDue`). The story's
  * record keeps each pass's wait for the lock (`merge-waited`) and, once done, what the merge changed (`mergeRecord`).
  */
-export async function merge(tr: QueueRun, id: string, push = true): Promise<void> {
+export async function merge(tr: QueueRun, id: string, { push = true, optimize = false }: { push?: boolean; optimize?: boolean } = {}): Promise<void> {
   const { root } = tr.deps;
   const cwd = tr.deps.worktree(id);
   const branch = runBranch(id);
@@ -718,7 +722,7 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
         }
         tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
         // The story's end drops the phase, the merge step, the stop and the hold, and records what the merge changed.
-        tr.apply({ kind: "done", id, ...mergeRecord(tr, id) });
+        tr.apply({ kind: "done", id, ...mergeRecord(tr, id), ...(optimize && optimizeDue(tr, id) ? { optimize: true as const } : {}) });
         // A user's cut stays on the record until here, so the split's steps at the merge say who cut it (run-queue-split.ts).
         if (marks(() => readCut(root, id)) !== null) clearCut(root, id);
       });
@@ -804,7 +808,9 @@ function closeEpic(cwd: RunCheckout, main: MainCheckout, story: Story, now: Date
  */
 function past(tr: QueueRun, id: string, step: JournalStep): boolean {
   const { life } = narrow(tr.get(id), "finishing");
-  if (life.end !== undefined) return JOURNAL_STEPS.indexOf(life.end.step) > JOURNAL_STEPS.indexOf(step);
+  if (life.end !== undefined && life.end.step !== step) return JOURNAL_STEPS.indexOf(life.end.step) > JOURNAL_STEPS.indexOf(step);
+  // At the step itself: a retro whose exit or skip is recorded is over, though a crash kept the next step from beginning.
+  if (life.end !== undefined) return step === "retro" && (life.spent ?? []).some((e) => e.step === step && (e.exit !== undefined || e.skipped !== undefined));
   return (life.spent ?? []).some((e) => e.step === step);
 }
 
@@ -1075,8 +1081,10 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
     tr.deps.log(`run-queue: ${id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
     return;
   }
+  tr.moved(id, "rebase-started");
   tr.deps.step(id, "rebase");
   await rebaseOntoMain(tr, id, cwd, rebaseStep(phase));
+  tr.moved(id, "rebased");
   tr.deps.step(id, null);
   spend(tr, id);
 }
@@ -1201,21 +1209,25 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
 const STORY_SKIP = "skipRetro on the story";
 
 /**
+ * Whether story `id`, about to be done, goes on to an optimize: it follows only a retro recorded with exit 0
+ * (`noOptimize`, as the watcher's), and none while the settings' `skipRetro` is set, even after a retro that ran before
+ * it was set. A skipped or failed retro was logged at its own step.
+ */
+const optimizeDue = (tr: QueueRun, id: string): boolean => !tr.refreshLimits().skipRetro && noOptimize(tr.get(id).life.spent ?? []) === null;
+
+/**
  * After story `id`'s merge (`queues.md#retro-and-optimize`), its retro's tips applied by the plain launcher in the main
  * checkout, waited for: `npm run -s optimize -- --model <model> <id>`, which makes a worktree of its own from `main`
  * and lands there holding the merge lock (`withMergeLock`), so its ledger edits sit on `main` as it is and conflict
  * with no run branch, and it lands during no other slot's rebase or verify. It runs in every slot, other slots busy or
- * not: the launcher's own lock keeps two appliers from working at once. It follows only a retro recorded with exit 0
- * (`noOptimize`, as the watcher's), and none while the settings' `skipRetro` is set, even after a retro that ran
- * before it was set. Under the session transport it first waits for a driver session, and runs again when the
+ * not: the launcher's own lock keeps two appliers from working at once. The merge's last write says whether one is due
+ * (`optimizeDue`). Under the session transport it first waits for a driver session, and runs again when the
  * driver's side gave it up. The story is done by now, so a failure, a mark that ends it at once, or a crash before it
  * ends stops nothing: it is logged, and the tips file waits for `npm run optimize -- <id>`. Its spend goes to the
  * story's `spent`, as the watcher's does. A cloud session never gets here: its watcher runs the launcher.
  */
 export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
-  if (tr.refreshLimits().skipRetro) return;
-  // A skipped or failed retro was logged at its own step.
-  if (noOptimize(tr.get(id).life.spent ?? []) !== null) return;
+  if (placeOf(tr.get(id).life) !== "optimizing") return;
   const { root } = tr.deps;
   const logFile = optimizeLogPath(id, root);
   const log = relative(root, logFile);
@@ -1235,7 +1247,7 @@ export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
       const exit = await tr.deps.runLogged(root, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, id]);
       tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
       if (!transport.length || exit !== DRIVER_EXIT || stopped()) return exit;
-      await tr.waitInSlot(id, DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
+      await tr.waitInSlot(id, "driver-gone", DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
     }
   });
   if (ended !== null && exit !== 0) tr.deps.log(`run-queue: ${id}'s optimize ended partway; its tips file waits for \`npm run optimize -- ${id}\``);

@@ -23,8 +23,7 @@
 {"event":"died"}
 {"event":"launch","resume":false}
 {"act":"step","story":"alpha","step":null}
-{"fault":"The phase was under way when the runner died, and its worktree may hold unfinished work, but the runner starts it as if it had never run. It should go on as the rest of a phase that ended partway.","today":1,"should":[{"act":"phase","call":5,"story":"alpha","phase":"2","launch":{"rest":true,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000,"ended":true}}]}
-{"act":"phase","call":5,"story":"alpha","phase":"2","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"act":"phase","call":5,"story":"alpha","phase":"2","launch":{"rest":true,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000,"ended":true}}
 {"event":"answered","call":5,"result":{"ok":true,"exit":0,"session":"p-2","report":true},"files":[{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-2.md","text":"DONE\n\n- Inefficient: none\n"},{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":null}]}
 {"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-2"}}
 {"act":"step","story":"alpha","step":null}

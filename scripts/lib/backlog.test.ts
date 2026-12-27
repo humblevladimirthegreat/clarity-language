@@ -29,7 +29,8 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedRoot, seedSettings } from "./backlog-store-seed.ts";
 import { nextLines } from "./backlog-views.ts";
 import { NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
-import { lockPath, pidWithStart, type RunnerLock, writeLock } from "./runner-lock.ts";
+import { holderOf } from "./live-process.mjs";
+import { lockPath, type RunnerLock, writeLock } from "./runner-lock.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, epicFile, storyId } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFileFront } from "./backlog-standing.ts";
@@ -669,7 +670,7 @@ describe("backlog: next --explain's cloud lines", () => {
     seedCloud(b.root, "yy");
     return b;
   };
-  const runnerLock = (extra: Partial<RunnerLock>): void => writeLock(root, { ...pidWithStart(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: [], ...extra });
+  const runnerLock = (extra: Partial<RunnerLock>): void => writeLock(root, { ...holderOf(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: [], ...extra });
 
   it("names nothing of the cloud while cloudCap is 0", () => {
     assert.deepEqual(lines(cloudBacklog(0)), []);

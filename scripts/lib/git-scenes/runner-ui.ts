@@ -23,7 +23,8 @@ import { parseSettings, type RunnerSettings } from "../run-queue-settings.ts";
 import { sendSettings } from "../runner-settings-store.ts";
 import { storyFlagReason } from "../runner-settings-commands.ts";
 import { landingLockPath, writeWatcherPid } from "../run-story-record.ts";
-import { pidStartLine } from "../runner-lock.ts";
+import { holderOf } from "../live-process.mjs";
+import { holderLines } from "../runner-lock.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "../reload-command.ts";
 import { setWaitingCommand, waitingFolder, type WaitingCommand } from "../reload-commands.ts";
 import { createRunnerUi } from "../../runner-ui.ts";
@@ -224,7 +225,7 @@ const CASES = {
     for (const id of ["a", "b", "d", "e"]) writeWatcherPid(s.root, id, DEAD_PID);
     const lock = landingLockPath(s.root, "e");
     mkdirSync(dirname(lock), { recursive: true });
-    writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n${pidStartLine(process.pid)}`);
+    writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n${holderLines(holderOf(process.pid))}`);
     const status = await json(s.send("GET", "/api/status"));
     const first = [...s.watchers];
     await s.send("GET", "/api/status");

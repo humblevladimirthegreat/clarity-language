@@ -10,7 +10,8 @@ import { GB, PLANNER, SCENES, SETTINGS, TWO, setUp, story, type StatusWorld, wri
 import { type RunnerSettings } from "./run-queue-settings.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { lockPath, pidWithStart, type RunnerLock, runnerLogPath, writeLock } from "./runner-lock.ts";
+import { holderOf } from "./live-process.mjs";
+import { lockPath, type RunnerLock, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { listLogs, readLog, runnerLine, type RunnerStatus } from "./runner-status.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -123,7 +124,7 @@ describe("runner-status", () => {
       assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(awaiting launch at merge\), /);
     });
 
-    it("reads a pause's now and a phase ended partway (an interrupted spend, an owed gate) into the stage", () => {
+    it("reads a pause's now and a phase ended partway (cut off, or its gate owed) into the stage", () => {
       const { applied, s } = cases().endedNow.result;
       assert.deepEqual(applied, [true, true]);
       assert.deepEqual([...s.stories, ...s.idle].map((x) => [x.id, x.pauseNow, x.endedNow]), [["s-run", true, false], ["s-stop", false, false], ["s-cut", false, true], ["s-owed", false, true], ["s-paused", true, false]]);
@@ -286,7 +287,7 @@ describe("runner-status", () => {
       seedCloud(root, "s-auto", { session: "s1", url: URL, fired: FIRED });
       seedCloud(root, "s-hand", { session: "s2", url: URL, fired: FIRED });
       seedCloud(root, "s-wait", { held });
-      writeLock(root, { ...pidWithStart(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], ...lock });
+      writeLock(root, { ...holderOf(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], ...lock });
     };
     const cloudLinesOf = (s: RunnerStatus): string[] => runnerLine(s).split("\n").filter((l) => l.startsWith("cloud: "));
     beforeEach(() => {

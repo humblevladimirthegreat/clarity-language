@@ -20,7 +20,8 @@ import { machineLoadLog, type LoadSample } from "../machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, phaseName, storyId } from "../plan-paths.ts";
 import { worktreePath } from "../run-queue-procs.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "../run-queue-settings.ts";
-import { DRIVER_WAIT, lockPath, optimizeLogPath, pidWithStart, runnerLogPath, writeLock } from "../runner-lock.ts";
+import { holderOf } from "../live-process.mjs";
+import { DRIVER_WAIT, lockPath, optimizeLogPath, runnerLogPath, writeLock } from "../runner-lock.ts";
 import { runnerStatus, type RunnerStatus } from "../runner-status.ts";
 import { writeWatcherPid } from "../run-story-record.ts";
 
@@ -157,7 +158,7 @@ export function setUp(root: MainCheckout, git?: GitRun): StatusWorld {
   w.put(story("s-stop", "planned", null), { ...PLAN, stop: { reason: "a failed check", at: "2026-12-01T00:00:00Z" } });
   w.put({ ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
   w.put(story("s-done", "done", null));
-  writeLock(root, { ...pidWithStart(process.pid), started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], stories: ["s-run", "s-stop"] });
+  writeLock(root, { ...holderOf(process.pid), started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], stories: ["s-run", "s-stop"] });
   w.settings = SETTINGS;
   w.reseed();
   write(runnerLogPath(root), "runner line\n");
@@ -185,7 +186,7 @@ function thrown(act: () => unknown): { name: string; message: string } {
 
 /** Writes a runner lock of this process, started 2026-12-06 10:00, at s-run with nothing merged, and `lock` over it. */
 const writeLockOf = (w: StatusWorld, lock: Partial<Parameters<typeof writeLock>[1]>): void =>
-  writeLock(w.root, { ...pidWithStart(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], ...lock });
+  writeLock(w.root, { ...holderOf(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], ...lock });
 
 /** The status cases outside a repo, each on the world `setUp` makes. */
 const CASES = {
@@ -238,16 +239,18 @@ const CASES = {
     return { s, stopped: w.status() };
   },
   /**
-   * A pause with `now` on the slot's story and on an idle one, and two idle stories whose phase ended partway: one's
-   * last spend `interrupted`, the other's gate owed.
+   * A pause with `now` on the slot's story and on an idle one, and two idle stories whose phase ended partway: one
+   * cut off in its phase, the other's gate owed.
    */
   endedNow: (w: StatusWorld) => {
     w.put(story("s-paused", "running", null), { phases: ["1", "2"], phase: "2" });
-    w.put(story("s-cut", "running", null), { phases: ["1", "2"], phase: "2", spent: [{ step: phaseStep(phaseName("2")), points: 1, interrupted: true }] });
+    w.put(story("s-cut", "running", null), { phases: ["1", "2"], phase: "2" });
     w.put(story("s-owed", "running", null), { phases: ["1", "2"], phase: "2" });
     const dump = storeFor(w.root).dump();
-    const owed = storeFor(w.root).story(storyId("s-owed"))!;
-    dump.stories["s-owed"] = { ...owed, life: { ...owed.life, gateOwed: true } };
+    for (const [id, ended] of [["s-cut", { place: "cut-off" }], ["s-owed", { gateOwed: true }]] as const) {
+      const record = storeFor(w.root).story(storyId(id))!;
+      dump.stories[id] = { ...record, life: { ...record.life, ...ended } };
+    }
     seedDump(w.root, dump);
     const store = storeFor(w.root);
     const applied = ["s-run", "s-paused"].map((id) => store.apply({ kind: "pause-set", id, on: true, now: true }, "ui").ok);

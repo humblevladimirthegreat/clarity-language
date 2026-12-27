@@ -1,5 +1,6 @@
 // Types for heavy-lock.mjs, which plain `node` scripts import too.
 import type { GitRun } from "./git-run.ts";
+import type { Machine } from "./live-process.mjs";
 
 export interface UnitOwnerRecord {
   owner: string;
@@ -7,8 +8,10 @@ export interface UnitOwnerRecord {
 }
 /** What a hold function reaches outside its own logic; a test swaps any of them. */
 export interface HeavyLockSys {
-  /** The clock, in milliseconds. */
+  /** The clock, in epoch milliseconds, for the times a ticket, a holder file or a log line gives. */
   now: () => number;
+  /** The machine: which waiters and holders are alive, and the steady clock each wait and run is measured on. */
+  machine: Machine;
   /** The wait between slot rounds. */
   sleep: (ms: number) => Promise<void>;
   spawn: typeof import("node:child_process").spawn;
@@ -41,7 +44,7 @@ export function memoryCheck(env?: NodeJS.ProcessEnv, sys?: Pick<HeavyLockSys, "m
  * Waits for the free-memory floor of memoryCheck, with no slot, reporting the wait as a heavy run reports its wait for a
  * slot: true once the memory is there, false after HEAVY_MEMORY_WAIT_MS, having said it gave up.
  */
-export function waitForMemory(step: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<Pick<HeavyLockSys, "now" | "sleep" | "meminfo">> }): Promise<boolean>;
+export function waitForMemory(step: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<Pick<HeavyLockSys, "machine" | "sleep" | "meminfo">> }): Promise<boolean>;
 export function unitOwner(root: string, run?: GitRun): UnitOwnerRecord | null;
 export function recordUnitOwner(unit: string, from: string, run?: GitRun): void;
 export function heavyLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;

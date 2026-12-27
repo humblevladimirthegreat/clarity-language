@@ -321,6 +321,15 @@ export type WorldOptions = {
   repo?: { root: string; git: GitRun; gitRaw: GitRun };
 };
 
+/** Leaves the packages of `checkout` as `npm ci` does: a folder for each its lockfile names, and npm's record of them. */
+export function installPackages(checkout: string): void {
+  const lock = join(checkout, "package-lock.json");
+  if (!existsSync(lock)) return;
+  const text = readFileSync(lock, "utf8");
+  for (const key of Object.keys((JSON.parse(text) as { packages: Record<string, unknown> }).packages)) mkdirSync(join(checkout, key), { recursive: true });
+  writeFileSync(join(checkout, "node_modules", ".package-lock.json"), text);
+}
+
 /**
  * A fake world: a temp main checkout whose backlog holds story `ids[i]` in epic `<id>-epic.md` (in ready/, priority
  * i + 1); worktrees under it, phase owners that write handoffs and reports.
@@ -637,7 +646,9 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     npmCi: async (checkout, log) => {
       w.npmCis.push({ checkout, log });
-      return w.npmCiHook?.(checkout, log) ?? true;
+      const ok = w.npmCiHook?.(checkout, log) ?? true;
+      if (ok) installPackages(checkout);
+      return ok;
     },
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));

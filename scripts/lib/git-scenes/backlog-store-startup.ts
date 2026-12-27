@@ -13,6 +13,7 @@ import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "../
 import { type PrepareDeps, prepareStore } from "../backlog-store-startup.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type SceneContext } from "../git-scene.ts";
+import { fakeMachine } from "../live-process-fake.ts";
 import { STORIES_DIR } from "../plan-paths.ts";
 import { takeLandingLock, writeWatcherPid } from "../run-story-record.ts";
 import { dbOf } from "./backlog-store-clone.ts";
@@ -89,13 +90,14 @@ const CASES = {
   stopped: (k: Case) => (k.database(STORE_VERSION, { a: WITH_PARK, b: STOPPED }), k.prepare(upgrade())),
   watcherAlive: (k: Case) => {
     k.database(STORE_VERSION);
-    writeWatcherPid(k.root, "a", 4242);
-    return k.prepare({ ...upgrade(), alive: (pid) => pid === 4242 });
+    const machine = fakeMachine({ 4242: { start: 500 } });
+    writeWatcherPid(k.root, "a", 4242, machine);
+    return k.prepare({ ...upgrade(), machine });
   },
   watcherDead: (k: Case) => {
     k.database(STORE_VERSION);
     writeWatcherPid(k.root, "a", 4242);
-    return k.prepare({ ...upgrade(), alive: () => false });
+    return k.prepare({ ...upgrade(), machine: fakeMachine() });
   },
   /** A store at version 1 with a cloud record's file of the old format; then again with the file gone. */
   oldCloud: (k: Case) => {

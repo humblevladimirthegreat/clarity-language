@@ -134,6 +134,7 @@ const UPGRADE_STEPS: UpgradeSteps = {
   14: stepCellsField,
   15: interruptedMark,
   16: pauseNowAndGateOwed,
+  17: placesInLives,
 };
 
 /**
@@ -186,6 +187,26 @@ function interruptedMark(): void {}
  * a record that holds either.
  */
 function pauseNowAndGateOwed(): void {}
+
+/**
+ * The step from version 17: a life may name the place its other fields do not say (`place`, `story-states.json`). A
+ * running story that a session build has claimed gets `in-session`, and one whose phase ended partway, by the
+ * `interrupted` mark of its last `spent` entry, gets `cut-off`; any other goes on from the place its fields say.
+ */
+function placesInLives(store: StoreUpgrade): void {
+  for (const [id, record] of Object.entries(store.records().stories)) {
+    if (!isObject(record) || !isObject(record["life"])) continue;
+    const { gateOwed, ...life } = record["life"];
+    const { phase, finished, spent } = life;
+    if (life["status"] !== "running" || (Array.isArray(finished) && finished.includes(phase))) continue;
+    const last: unknown = Array.isArray(spent) ? spent.at(-1) : undefined;
+    const cutOff = gateOwed !== true && isObject(last) && last["interrupted"] === true && (last["step"] === `phase ${String(phase)}` || last["step"] === `phase ${String(phase)} fix`);
+    const place = isObject(record["sessionBuild"]) ? "in-session" : cutOff ? "cut-off" : null;
+    if (place === null) continue;
+    store.put({ kind: "story", id }, { ...record, life: { ...life, place } });
+    store.log(`${id} is at \`${place}\``);
+  }
+}
 
 /**
  * The step from version 13: a story's record may hold `cut`, its cut mark, and `paused`, its pause. Each cut mark the

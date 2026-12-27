@@ -19,11 +19,14 @@ const roots: string[] = [];
 const typed = { CLAUDE_CODE_ENTRYPOINT: "claude-desktop" };
 const now = new Date("2026-12-22T17:00:00.000Z");
 
-/** A fresh main checkout whose grant launcher has just beaten. */
-function liveRoot(): string {
+/** A pid no process has: above Linux's highest. */
+const NO_PID = 2 ** 22 + 1;
+
+/** A fresh main checkout whose grant launcher, process `pid` (this one, which is alive), has just beaten. */
+function liveRoot(pid = process.pid): string {
   const root = mkdtempSync(join(tmpdir(), "grant-hook-"));
   roots.push(root);
-  beat(root, now, 4242);
+  beat(root, now, pid);
   return root;
 }
 
@@ -51,7 +54,7 @@ describe("grant-run-queue", () => {
     assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3\nand more" }, typed, root, at).block, /one line/);
     assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3" }, { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }, root, at).block, /entry point is sdk-cli/);
     assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3" }, {}, root, at).block, /entry point is unknown/);
-    assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3" }, typed, root, new Date(Date.now() + 120_000)).block, /launcher is not running/);
+    assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3" }, typed, liveRoot(NO_PID), at).block, /launcher is not running/);
   });
 
   it("sets the priority a message grants, whatever its capitals, and says what the backlog answered", () => {

@@ -2,12 +2,11 @@
 // a run worktree after each rebase onto main, on a world on recorded git whose `npmCiHook` stands in for `npm ci`;
 // and the main checkout at launch, on the fake world.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replayAsync } from "./git-replay.ts";
 import { BEFORE, SCENES, writeLock } from "./git-scenes/run-queue-npm-ci.ts";
+import { lockDrift } from "./lock-drift.ts";
 import { launchSync, npmCiLog } from "./node-modules-sync.ts";
 import { world } from "./run-queue-world.ts";
 
@@ -52,7 +51,7 @@ describe("run-queue: the main checkout at launch", () => {
     assert.equal(await launchSync({ log: w.deps.log, npmCi: w.deps.npmCi }, w.root), null);
     assert.deepEqual(w.npmCis, [{ checkout: w.root, log: npmCiLog(w.root, null) }]);
     assert.ok(w.lines[0]!.startsWith(`run-queue: node_modules out of step with package-lock.json (node_modules/.package-lock.json); running npm ci in ${w.root}`));
-    assert.ok(!existsSync(join(w.root, "node_modules")));
+    assert.equal(lockDrift(w.root).stale, false, "in step after it");
   });
 
   it("refuses the launch when npm ci fails", async () => {

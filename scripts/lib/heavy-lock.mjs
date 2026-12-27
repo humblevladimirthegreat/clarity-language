@@ -27,7 +27,8 @@
 // The slot wait is first come, first served by ticket: a waiter writes `wait-<asked ms>-<pid>.json` to
 // the slots folder when it asks, and takes a free slot only while fewer live tickets sort before its
 // own (by asked, then pid) than there are free slots, so a run that asked later never overtakes an
-// earlier one. A ticket whose process is gone is dropped and removed by the next waiter that sees it;
+// earlier one. A ticket names its waiter as live-process.mjs does (holderOf): one whose waiter is dead is dropped and
+// removed by the next waiter that sees it, and one of another host orders nobody (ticketsAhead);
 // a waiter removes its own once its run starts, and on every other way out (a give-up, a signal, a throw).
 // A waiter at the head that is short of memory holds back those behind it, as a busy slot would.
 // A heavy run holds its slot for at most HEAVY_RUN_TIMEOUT_MS (default 15 minutes, about twice the longest
@@ -94,6 +95,7 @@ import { dirname, join, relative, resolve } from "node:path";
 
 import { hasErrnoCode } from "../../src/fs-required.ts";
 import { cleanGit } from "./git-run.ts";
+import { holderOf, holderState, realMachine, stillHeld } from "./live-process.mjs";
 
 /** flock's exit code when `-n` finds the lock taken; explicit, since plain `flock -n` exits 1, like a failed build. */
 const BUSY = 75;
@@ -328,12 +330,14 @@ export function guardLogBeside(runs, env = process.env) {
 }
 
 /**
- * What the lock functions reach outside their own logic: the clock and the sleep between slot rounds, flock's
- * processes, signals and the exit. Each hold function takes `sys` to swap any of them, so a test of a wait or a
- * timeout runs flock as a fake process under mocked timers and takes no real time.
+ * What the lock functions reach outside their own logic: the clock (`now`, for the times written to a ticket or a
+ * log), the machine (`machine`, live-process.mjs's: who is alive, and the steady clock every wait is measured on), the
+ * sleep between slot rounds, flock's processes, signals and the exit. Each hold function takes `sys` to swap any of
+ * them, so a test of a wait or a timeout runs flock as a fake process under mocked timers and takes no real time.
  */
 const REAL_SYS = {
   now: () => Date.now(),
+  machine: realMachine,
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   spawn,
   spawnSync,
@@ -627,16 +631,18 @@ async function holdLock(lock, held, shared, waitingFor, baseEnv, sys, guard, log
   const env = { ...baseEnv, [held]: "1" };
   const mode = shared ? ["-s"] : [];
   const asked = sys.now();
-  let started = asked;
+  const { steady } = sys.machine;
+  const from = steady();
+  let started = from;
   const onStart = () => {
-    started = sys.now();
+    started = steady();
   };
   let run = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env, { onStart }, sys, guard);
   if (run.code === BUSY && !run.started) {
     console.error(`waiting for ${waitingFor} on this lock to finish (${lock})`);
     run = await runFlock(mode, lock, command, env, { onStart }, sys, guard);
   }
-  if (log && run.started) logHeavyRun(log.root, baseEnv, { kind: "shared", asked, started, ended: sys.now(), exit: run.code }, log.git, sharedHoldLogPath(log.root, baseEnv, log.git));
+  if (log && run.started) logHeavyRun(log.root, baseEnv, { kind: "shared", asked, waitedMs: started - from, ranMs: steady() - started, exit: run.code }, log.git, sharedHoldLogPath(log.root, baseEnv, log.git));
   sys.exit(run.code);
 }
 
@@ -679,9 +685,11 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
   const graceMs = envMs(baseEnv, "HEAVY_RUN_KILL_GRACE_MS", DEFAULT_KILL_GRACE_MS);
   const me = runIdentity(root);
   const asked = sys.now();
+  const { steady } = sys.machine;
+  const from = steady();
   const memoryWaitMs = envMs(baseEnv, "HEAVY_MEMORY_WAIT_MS", DEFAULT_MEMORY_WAIT_MS);
   const ticket = join(dir, `wait-${asked}-${process.pid}.json`);
-  writeFileSync(ticket, `${JSON.stringify({ pid: process.pid, asked, ...me })}\n`);
+  writeFileSync(ticket, `${JSON.stringify({ ...holderOf(process.pid, sys.machine), asked, ...me })}\n`);
   const dropTicket = () => rmSync(ticket, { force: true });
   guard.cleanup = dropTicket;
   let reported = 0;
@@ -700,14 +708,14 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
       for (const [i, slot] of slots.entries()) {
         if (taken[i] || short || !turn) continue;
         const slotsHeld = taken.filter(Boolean).length + 1;
-        const started = sys.now();
+        const started = steady();
         const holderFile = slotHolderFile(slot);
         const { code, started: ran, timedOut } = await runFlock(["-n", "-E", String(BUSY)], slot, command, env, {
           timeoutMs,
           graceMs,
           onStart: () => {
             dropTicket();
-            writeHolder(holderFile, { pid: process.pid, ...me, started: new Date().toISOString(), ...(memory ? { availableMb: memory.availableMb } : {}) });
+            writeHolder(holderFile, { ...holderOf(process.pid, sys.machine), ...me, started: new Date(sys.now()).toISOString(), ...(memory ? { availableMb: memory.availableMb } : {}) });
           },
           onTimeout: () =>
             console.error(
@@ -720,21 +728,20 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
         }
         clearHolder(holderFile);
         dropTicket();
-        if (logged()) logHeavyRun(root, baseEnv, { ...mark, asked, started, ended: sys.now(), exit: code, slotsHeld, slots: count, timedOut, availableMb: memory?.availableMb }, git);
+        if (logged()) logHeavyRun(root, baseEnv, { ...mark, asked, waitedMs: started - from, ranMs: steady() - started, exit: code, slotsHeld, slots: count, timedOut, availableMb: memory?.availableMb }, git);
         return sys.exit(code);
       }
-      if (short && sys.now() - asked >= memoryWaitMs) {
+      if (short && steady() - from >= memoryWaitMs) {
         console.error(
-          `gave up after ${duration(sys.now() - asked)} waiting for memory (HEAVY_MEMORY_WAIT_MS): ${memoryText(short)}; ${me.command} did not run. Free memory (a stray test shard, probe or language server), then run it again`,
+          `gave up after ${duration(steady() - from)} waiting for memory (HEAVY_MEMORY_WAIT_MS): ${memoryText(short)}; ${me.command} did not run. Free memory (a stray test shard, probe or language server), then run it again`,
         );
         dropTicket();
-        const now = sys.now();
-        if (logged()) logHeavyRun(root, baseEnv, { ...mark, asked, started: now, ended: now, exit: LOW_MEMORY, slotsHeld: taken.filter(Boolean).length, slots: count, availableMb: short.availableMb }, git);
+        if (logged()) logHeavyRun(root, baseEnv, { ...mark, asked, waitedMs: steady() - from, ranMs: 0, exit: LOW_MEMORY, slotsHeld: taken.filter(Boolean).length, slots: count, availableMb: short.availableMb }, git);
         return sys.exit(LOW_MEMORY);
       }
       const waiting = short ? "memory" : "slot";
-      if (waiting !== waitedFor || sys.now() - reported >= WAIT_REPORT_MS) {
-        const again = waiting === waitedFor ? `still waiting after ${duration(sys.now() - asked)} for` : "waiting for";
+      if (waiting !== waitedFor || steady() - reported >= WAIT_REPORT_MS) {
+        const again = waiting === waitedFor ? `still waiting after ${duration(steady() - from)} for` : "waiting for";
         if (short) console.error(`${again} memory before a heavy run: ${memoryText(short)}`);
         else {
           const who = [
@@ -743,7 +750,7 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
           ];
           console.error(`${again} ${kind.slot} (${taken.filter(Boolean).length} of ${count} in use, ${dir}): ${who.join("; ")}`);
         }
-        reported = sys.now();
+        reported = steady();
         waitedFor = waiting;
       }
       await sys.sleep(poll);
@@ -760,31 +767,32 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
  * a slot, but with no slot: a scoped check's test step runs beside other checks and builds while the machine has room.
  * The wait is reported as a heavy run reports its wait for a slot, at once and again every WAIT_REPORT_MS. Returns true
  * when the memory is there, at once when there is no check; after HEAVY_MEMORY_WAIT_MS it says it gave up and returns
- * false, and the caller runs nothing. `step` names what waits (`a scoped check's tests`); `sys` swaps the clock, the
- * sleep and the memory reading.
+ * false, and the caller runs nothing. `step` names what waits (`a scoped check's tests`); `sys` swaps the machine whose
+ * steady clock measures the wait, the sleep and the memory reading.
  */
 export async function waitForMemory(step, { env = process.env, sys = {} } = {}) {
   const s = { ...REAL_SYS, ...sys };
-  const asked = s.now();
+  const { steady } = s.machine;
+  const from = steady();
   const poll = slotPollMs(env);
   const memoryWaitMs = envMs(env, "HEAVY_MEMORY_WAIT_MS", DEFAULT_MEMORY_WAIT_MS);
   let reported = null;
   for (;;) {
     const memory = memoryCheck(env, s);
     if (!memory || memory.availableMb >= memory.floorMb) {
-      if (reported !== null) console.error(`memory freed after ${duration(s.now() - asked)}: starting ${step}`);
+      if (reported !== null) console.error(`memory freed after ${duration(steady() - from)}: starting ${step}`);
       return true;
     }
-    if (s.now() - asked >= memoryWaitMs) {
+    if (steady() - from >= memoryWaitMs) {
       console.error(
-        `gave up after ${duration(s.now() - asked)} waiting for memory (HEAVY_MEMORY_WAIT_MS): ${memoryText(memory)}; ${step} did not run. Free memory (a stray test shard, probe or language server), then run it again`,
+        `gave up after ${duration(steady() - from)} waiting for memory (HEAVY_MEMORY_WAIT_MS): ${memoryText(memory)}; ${step} did not run. Free memory (a stray test shard, probe or language server), then run it again`,
       );
       return false;
     }
-    if (reported === null || s.now() - reported >= WAIT_REPORT_MS) {
-      const again = reported === null ? "waiting for" : `still waiting after ${duration(s.now() - asked)} for`;
+    if (reported === null || steady() - reported >= WAIT_REPORT_MS) {
+      const again = reported === null ? "waiting for" : `still waiting after ${duration(steady() - from)} for`;
       console.error(`${again} memory before ${step}: ${memoryText(memory)}`);
-      reported = s.now();
+      reported = steady();
     }
     await s.sleep(poll);
   }
@@ -792,7 +800,9 @@ export async function waitForMemory(step, { env = process.env, sys = {} } = {}) 
 
 /**
  * The live tickets in the slots folder `dir` that sort before `own` (by asked, then pid), oldest first. A ticket whose
- * process is gone (`sys.kill(pid, 0)` finds none) is dropped and its file removed.
+ * waiter is dead (holderState) is dropped and its file removed. One of another host is left alone and orders nobody:
+ * whether its waiter lives cannot be told from here, and a ticket left by a container since replaced would hold back
+ * every waiter for good, while the slot itself is safe with flock whatever the order.
  */
 function ticketsAhead(dir, own, sys) {
   const [ownAsked, ownPid] = ticketKey(own);
@@ -802,13 +812,23 @@ function ticketsAhead(dir, own, sys) {
     const file = join(dir, name);
     if (!key || file === own) continue;
     const [asked, pid] = key;
-    if (!pidAlive(pid, sys)) {
-      rmSync(file, { force: true }); // a stale ticket: its waiter is gone; `force`, as another waiter may remove it first
-      continue;
-    }
-    if (asked < ownAsked || (asked === ownAsked && pid < ownPid)) ahead.push({ file, asked, pid });
+    const record = readRecord(file);
+    const state = holderState({ ...record, pid }, sys.machine);
+    if (state === "dead") rmSync(file, { force: true }); // `force`, as another waiter may remove it first
+    if (state !== "alive") continue;
+    if (asked < ownAsked || (asked === ownAsked && pid < ownPid)) ahead.push({ asked, pid, record });
   }
   return ahead.sort((a, b) => a.asked - b.asked || a.pid - b.pid);
+}
+
+/** The record in the ticket or holder file `file`, or null when it is gone, was never written, or is caught mid-write. */
+function readRecord(file) {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && !hasErrnoCode(error, "ENOENT")) throw error;
+    return null;
+  }
 }
 
 /** `[asked, pid]` from a ticket's file name or path, or null when it is not a ticket. */
@@ -817,27 +837,9 @@ function ticketKey(file) {
   return match ? [Number(match[1]), Number(match[2])] : null;
 }
 
-/** Whether the process `pid` is alive: `sys.kill(pid, 0)` finds it, or finds it another user's. */
-function pidAlive(pid, sys) {
-  try {
-    sys.kill(pid, 0);
-    return true;
-  } catch (error) {
-    if (hasErrnoCode(error, "EPERM")) return true; // alive, another user's
-    if (!hasErrnoCode(error, "ESRCH")) throw error;
-    return false; // fallback: a process already gone
-  }
-}
-
 /** `behind <checkout> (<command>), waiting <time>`, from a ticket ahead of this waiter, or `behind the waiter of pid <pid>`. */
-function describeTicket({ file, asked, pid }, now) {
-  let record;
-  try {
-    record = JSON.parse(readFileSync(file, "utf8"));
-  } catch (error) {
-    if (!(error instanceof SyntaxError) && !hasErrnoCode(error, "ENOENT")) throw error; // gone since the listing, or caught mid-write
-    return `behind the waiter of pid ${pid}`;
-  }
+function describeTicket({ record, asked, pid }, now) {
+  if (!record) return `behind the waiter of pid ${pid}`;
   return `behind ${record.checkout} (${record.command}), waiting ${duration(now - asked)}`;
 }
 
@@ -872,15 +874,8 @@ function clearHolder(file) {
 
 /** `slot <i> held by <checkout> (<command>), running <time>`, from the slot's holder file, or `slot <i> held by an unknown run`. */
 function describeHolder(slot, i, now, sys) {
-  const unknown = `slot ${i} held by an unknown run`;
-  let record;
-  try {
-    record = JSON.parse(readFileSync(slotHolderFile(slot), "utf8"));
-  } catch (error) {
-    if (!(error instanceof SyntaxError) && !hasErrnoCode(error, "ENOENT")) throw error; // never written, or caught mid-write
-    return unknown;
-  }
-  if (!pidAlive(record.pid, sys)) return unknown; // a stale holder file: its process is gone
+  const record = readRecord(slotHolderFile(slot));
+  if (!record || !stillHeld(record, sys.machine)) return `slot ${i} held by an unknown run`; // no file, or one a dead run left
   return `slot ${i} held by ${record.checkout} (${record.command}), running ${duration(now - Date.parse(record.started))}`;
 }
 
@@ -932,11 +927,12 @@ function slotPollMs(env) {
  * a warning.
  */
 export function logParentWait(root, { asked, started }, env = process.env, git = cleanGit.git) {
-  logHeavyRun(root, env, { kind: "parent", asked, started, ended: started }, git, parentWaitLogPath(root, env, git));
+  logHeavyRun(root, env, { kind: "parent", asked, waitedMs: started - asked, ranMs: 0 }, git, parentWaitLogPath(root, env, git));
 }
 
 /**
- * Appends the ended run's line to `file`, by default the heavy-run log found through `git`, with `run.kind` (`"test"`,
+ * Appends the ended run's line to `file`, by default the heavy-run log found through `git`: when it asked (`run.asked`,
+ * epoch ms), and its wait and its run in ms, each measured on the steady clock; with `run.kind` (`"test"`,
  * `"shared"`, `"parent"`) when it is a test run, a shared hold or a wait on the parent's lock and none when it is a
  * heavy run; a log that cannot be written costs only a warning.
  */
@@ -946,8 +942,8 @@ function logHeavyRun(root, env, run, git, file = heavyRunLogPath(root, env, git)
     ...(run.kind ? { kind: run.kind } : {}),
     ...runIdentity(root),
     asked: new Date(run.asked).toISOString(),
-    waitedMs: run.started - run.asked,
-    ranMs: run.ended - run.started,
+    waitedMs: run.waitedMs,
+    ranMs: run.ranMs,
     exit: run.exit,
     slotsHeld: run.slotsHeld,
     slots: run.slots,

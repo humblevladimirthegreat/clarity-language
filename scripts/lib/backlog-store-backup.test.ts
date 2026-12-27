@@ -26,7 +26,7 @@ describe("a store's backup", () => {
     assert.match(r.first.out, new RegExp(`^could not record that origin holds snapshot ${commit}: fatal: update_ref failed for ref '${SNAPSHOT_ORIGIN_REF}'`));
     assert.deepEqual(r.firstCalls, [
       STATE_LIST,
-      ["commit-tree", r.firstCalls[1]![1]!, "-m", "backlog snapshot: stories 3, epics 1, events 9"],
+      ["commit-tree", r.firstCalls[1]![1]!, "-m", "backlog snapshot: stories 3, epics 1, events 10"],
       ["update-ref", SNAPSHOT_REF, commit, "0".repeat(40)],
       ["push", "origin", REFSPEC],
       ["update-ref", SNAPSHOT_ORIGIN_REF, commit],
@@ -62,14 +62,14 @@ describe("a store's backup", () => {
 describe("a store's restore", () => {
   it("builds the database from the clone's snapshot, fetching nothing", () => {
     const { result: r } = replay(SCENES, "restores");
-    assert.deepEqual(r.local, { ok: true, fetched: false, stories: 3, epics: 1, events: 9 });
+    assert.deepEqual(r.local, { ok: true, fetched: false, stories: 3, epics: 1, events: 10 });
     assert.deepEqual(r.localCalls.map((a) => a[0]), ["for-each-ref", "ls-tree"]);
     assert.deepEqual(r.localDump, filled().dump());
   });
 
   it("fetches origin's snapshot into a clone that has none, and records that origin holds it", () => {
     const { result: r } = replay(SCENES, "restores");
-    assert.deepEqual(r.fetched, { ok: true, fetched: true, stories: 3, epics: 1, events: 9 });
+    assert.deepEqual(r.fetched, { ok: true, fetched: true, stories: 3, epics: 1, events: 10 });
     const commit = r.fetchedCalls[3]![2]!;
     assert.deepEqual(r.fetchedCalls, [STATE_LIST, ["fetch", "--no-tags", "origin", REFSPEC], BOTH_LIST, ["update-ref", SNAPSHOT_ORIGIN_REF, commit], STATE_LIST, ["ls-tree", "-r", "-z", "--full-tree", commit]]);
     assert.deepEqual(r.fetchedDump, filled().dump());

@@ -809,3 +809,33 @@ describe("the upgrade from version 15 to 16", () => {
     }
   });
 });
+
+describe("the upgrade from version 17 to 18", () => {
+  afterEach(cleanup);
+
+  it("places a claimed story and one whose phase ended partway, so that each goes on from where it was, and leaves every other life as it is", () => {
+    const record = (life: object, more: object = {}): Record<string, unknown> => ({ life, priority: null, skipRetro: false, created: "2026-01-01T00:00:00.000Z", staged: {}, ...more });
+    const running = { status: "running", phases: ["1", "2"], phase: "2", rest: true, finished: ["1"] };
+    const partway = { ...running, spent: [{ id: "runner-1", step: "phase 2", usd: 4, interrupted: true }] };
+    const claim = { sessionBuild: { sessions: ["h"], claimed: "2026-01-01T00:00:00.000Z", reading: null, worktree: "wt" } };
+    const same = {
+      waits: record({ status: "todo" }),
+      ready: record({ status: "planned", phases: ["1"], phase: "1" }),
+      runs: record(running),
+      owed: record({ ...partway, gateOwed: true }),
+      over: record({ ...partway, finished: ["1", "2"] }, claim),
+      ends: record({ status: "finishing" }),
+      merged: record({ status: "done" }),
+    };
+    const stories = { ...same, claimed: record(running, claim), partway: record(partway) };
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, { ...sampleDump(), version: 17, stories }, { version: 17 }).close();
+    assert.deepEqual(upgradeStore(file, { version: 18 }), { from: 17, to: 18, lines: ["claimed is at `in-session`", "partway is at `cut-off`"] });
+    const store = openStore(file, laxRules, { version: 18 });
+    try {
+      assert.deepEqual(store.dump().stories, { ...same, claimed: record({ ...running, place: "in-session" }, claim), partway: record({ ...partway, place: "cut-off" }) });
+    } finally {
+      store.close();
+    }
+  });
+});

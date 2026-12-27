@@ -2,14 +2,15 @@
  * The commands that change the backlog's records (`backlog-record.ts`), and the one pure function that applies them.
  * A command is one step of the runner or of a person: a story planned, a phase ended, a priority set. `applyCommand`
  * takes every record and a command and gives back the records after it, or a refusal that changes nothing. A story's
- * lifecycle moves only through the transitions of `run-queue-life.ts`; the result is parsed by the record schema,
+ * lifecycle moves only by the table of `story-states.ts` (`moveLife`), each event with a transition of
+ * `run-queue-life.ts`; the result is parsed by the record schema,
  * and then the rules across stories are checked (`backlogProblems`), refusing only a problem the command added.
  * `backlogRules` is what a store is opened with: the two parsers and `applyCommand`.
  */
 import { z } from "zod";
 
-import { assertNever } from "../../src/assert.ts";
-import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, mergeChangesSchema, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, resizeShape, stepCostSchema, stepReadingSchema, storyIdText } from "./backlog-schemas.ts";
+import { assertNever, invariant } from "../../src/assert.ts";
+import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, type JournalStep, mergeChangesSchema, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, phaseStep, resizeShape, stepCostSchema, stepReadingSchema, storyIdText } from "./backlog-schemas.ts";
 import { type EpicFile, epicFile, phaseName, type StoryId, storyId } from "./plan-paths.ts";
 import type { Subject } from "./backlog-store-for.ts";
 import {
@@ -46,6 +47,7 @@ import {
   clearPark,
   clearStop,
   holdFor,
+  inSession,
   type Life,
   lifeSchema,
   liftHold,
@@ -70,6 +72,7 @@ import {
   withGateOwed,
 } from "./run-queue-life.ts";
 import { parseSetting } from "./run-queue-settings.ts";
+import { moveLife, type StoryEvent } from "./story-states.ts";
 import { applySettings, isSettingsKind, rowsOfSettings, SETTINGS_COMMANDS, settingsOfRows } from "./runner-settings-commands.ts";
 
 // ---------------------------------------------------------------------------
@@ -87,6 +90,9 @@ const id = storyIdText;
 /** The phase a running story runs next, as a fresh phase; null leaves its phase as it is, to be resumed. */
 const next = phaseNameSchema.nullable();
 
+/** The events of a story's run that a `moved` carries. */
+export const MOVES = ["restart", "rebase-started", "rebased", "phase-launched", "gate-started", "fix-launched", "optimize-over"] as const;
+
 /**
  * Every change to the backlog's records, one variant per step. A time a step records is the time the command is
  * applied at, never a field, but for `taken-up`, whose time is the order stamp the runner gave the story.
@@ -94,6 +100,11 @@ const next = phaseNameSchema.nullable();
 export const commandSchema = z.discriminatedUnion("kind", [
   /** A todo story planned, or a planned one planned again: its phases, whether the plan is small, the carryover story handed back. */
   z.strictObject({ kind: z.literal("planned"), id, phases: z.array(phaseNameSchema), small: z.boolean(), carryover: z.string().optional() }),
+  /**
+   * A step of a story's run that leaves nothing else on its record: the runner sends it just before the step, so a
+   * runner started after a crash knows where this one was (`story-states.json`).
+   */
+  z.strictObject({ kind: z.literal("moved"), id, event: z.enum(MOVES) }),
   /** A planned story's plan cut by an older runner's plan budget check. */
   z.strictObject({ kind: z.literal("plan-trimmed"), id }),
   /** A planned story started. */
@@ -119,9 +130,10 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("merge-waited"), id, ms: z.number().nonnegative() }),
   /**
    * A finishing story merged, with what its merge changed on `main` when git said (`changes`). Each priority it staged
-   * becomes that story's own.
+   * becomes that story's own. With `optimize`, its slot goes on to the optimize its retro asks for, which one write
+   * then says with the end, so that no crash between the two loses it.
    */
-  z.strictObject({ kind: z.literal("done"), id, changes: mergeChangesSchema.optional() }),
+  z.strictObject({ kind: z.literal("done"), id, changes: mergeChangesSchema.optional(), optimize: z.literal(true).optional() }),
   /** A story finished outside the runner, from any open status, for `reason` (`backlog done`). Its staged priorities become their stories' own, as on `done`. */
   z.strictObject({ kind: z.literal("marked-done"), id, reason: z.string().trim().min(1) }),
   /** One step's whole usage entry, outside a phase: planning, a rebase, the retro. */
@@ -301,20 +313,163 @@ function epicPriorityRefusal(by: Who, name: string, value: number | null): strin
 }
 
 /**
- * `records` with story `id` done by `change`, a transition to `done`. A staged story's file is on main now, so each
+ * `records` with story `id` done by `c`, `change` its transition to `done`. A staged story's file is on main now, so each
  * priority `id` staged goes on that story's own record.
  */
-function finished(records: BacklogRecords, id: string, at: string, change: (run: StoryRun) => StoryRun): BacklogRecords {
+function finished(records: BacklogRecords, id: string, at: string, c: Command, change: (run: StoryRun) => StoryRun): BacklogRecords {
   const record = storyOf(records, id, at);
-  const stories: Record<StoryId, StoryRecord> = { ...records.stories, [storyId(id)]: { ...record, life: change(runOf(id, record)).life, staged: {} } };
+  const stories: Record<StoryId, StoryRecord> = { ...records.stories, [storyId(id)]: { ...record, life: changedLife(id, record, c, change), staged: {} } };
   for (const [staged, priority] of Object.entries(record.staged)) stories[storyId(staged)] = { ...storyOf(records, storyId(staged), at), priority };
   return { ...records, stories };
 }
 
-/** `records` with story `id`'s life changed by `change`, a transition; the rest of its record stays. */
-function withLife(records: BacklogRecords, id: string, at: string, change: (run: StoryRun) => StoryRun): BacklogRecords {
+/** The life of story `id`'s `record` after `c`, moved by the table (`moveLife`) on the event `c` is, `change` its transition. */
+function changedLife(id: string, record: StoryRecord, c: Command, change?: (run: StoryRun) => StoryRun): Life {
+  const event = eventOf(record.life, c);
+  invariant(event !== null, `the command ${c.kind} moves no story`);
+  return moveLife(runOf(id, record), event, change).life;
+}
+
+/** `records` with story `id`'s life changed by `c` (`changedLife`); the rest of its record stays. */
+function withLife(records: BacklogRecords, id: string, at: string, c: Command, change?: (run: StoryRun) => StoryRun): BacklogRecords {
   const record = storyOf(records, id, at);
-  return withStory(records, id, { ...record, life: change(runOf(id, record)).life });
+  return withStory(records, id, { ...record, life: changedLife(id, record, c, change) });
+}
+
+/** The event the journal's step `step` is, as it is about to run. */
+const STEP_EVENTS: { readonly [S in JournalStep]: StoryEvent } = {
+  audit: "audit-begun",
+  retro: "retro-begun",
+  // An older runner's step, after the retro and before the rebase: none begins it any more.
+  optimize: "rebase-begun",
+  rebase: "rebase-begun",
+  verify: "verify-begun",
+  merge: "merge-begun",
+  fold: "fold-begun",
+  cleanup: "cleanup-begun",
+};
+
+/** What a phase's end (`c`) is to the story `life` is of: finished, and then its last or not; its gate put off; cut off; or left unfinished. */
+function phaseEndEvent(life: Life, c: Extract<Command, { kind: "phase-ended" | "phase-skipped" }>): StoryEvent {
+  if (c.finished !== undefined && life.status === "running") {
+    return [...life.finished, c.finished].includes(c.next ?? life.phase) ? "last-phase-finished" : "phase-finished";
+  }
+  if (c.kind === "phase-ended" && c.gateOwed) return "gate-put-off";
+  return c.kind === "phase-ended" && cutShort(life, c.spent) ? "phase-cut-off" : "phase-left";
+}
+
+/** Whether `spent` is the entry of the phase `life` is at, or of its fix, marked `interrupted`: the phase ended partway. */
+function cutShort(life: Life, spent: { step: string; interrupted?: true | undefined }): boolean {
+  if (life.status !== "running" || spent.interrupted !== true || life.finished.includes(life.phase)) return false;
+  return spent.step === phaseStep(life.phase) || spent.step === phaseStep(life.phase, true);
+}
+
+/**
+ * What `c` is to a story whose life is `life`, by the table's events (`story-states.json`); null for a command that
+ * leaves every life as it is: an epic's, the settings', and one about a part of a record beside its life.
+ */
+export function eventOf(life: Life, c: Command): StoryEvent | null {
+  switch (c.kind) {
+    case "moved":
+      return c.event;
+    case "planned":
+    case "run-started":
+    case "stopped":
+    case "aborted":
+    case "park-cleared":
+      return c.kind;
+    case "phase-started":
+      return "owner-returned";
+    case "phase-ended":
+    case "phase-skipped":
+      return phaseEndEvent(life, c);
+    case "finishing":
+      return "phases-over";
+    case "step-begun":
+      return STEP_EVENTS[c.step];
+    case "done":
+      return c.optimize ? "merged-to-optimize" : "merged";
+    case "marked-done":
+      return "done-by-hand";
+    case "spend-recorded":
+      if (cutShort(life, c.spent)) return "phase-cut-off";
+      if (life.status === "done" && life.place === "optimizing" && c.spent.step === "optimize") return "optimize-over";
+      // The owner returned with no report: its cost is all that is written of the phase.
+      return life.status === "running" && life.place === "phase-over" && c.spent.step === phaseStep(life.phase) ? "phase-left" : "noted";
+    case "stop-cleared":
+      return "resumed";
+    case "parked":
+      return c.subject.kind === "story" ? "parked" : null;
+    case "decision-answered":
+      if (c.subject.kind !== "story") return null;
+      return parkOf(life)?.decisions.some((d) => d.answer === undefined && d.n !== c.n) ? "answered" : "last-answered";
+    case "taken-up":
+      return life.takenUp === undefined ? "taken-up" : "noted";
+    case "session-claimed":
+      return "claimed";
+    case "session-ended":
+      return c.reset ? "given-back" : "released";
+    case "cloud-copied":
+      return "copied";
+    case "cut-set":
+    case "abort-set":
+      return "mark-set";
+    case "cut-cleared":
+      return "mark-lifted";
+    case "pause-set":
+      return c.on ? "mark-set" : "mark-lifted";
+    case "plan-trimmed":
+    case "merge-waited":
+    case "session-added":
+    case "session-corrected":
+    case "refill-recorded":
+    case "held":
+    case "hold-lifted":
+    case "session-joined":
+    case "session-spent":
+      return "noted";
+    case "priority-set":
+    case "priority-staged":
+    case "resize":
+    case "skip-retro-set":
+    case "last-set":
+    case "removed":
+    case "cloud-launched":
+    case "cloud-fired":
+    case "cloud-stopped":
+    case "cloud-landing":
+    case "cloud-landing-begun":
+    case "cloud-ended":
+    case "session-stopped":
+    case "session-landing-failed":
+    case "session-landing":
+    case "session-landing-begun":
+    case "settings-set":
+    case "settings-stop":
+    case "settings-mark":
+    case "settings-reload":
+    case "settings-merge-counted":
+    case "settings-parallel":
+    case "settings-launch":
+      return null;
+    default:
+      return assertNever(c, "command");
+  }
+}
+
+/** `run` after `event`, a `moved`'s: a phase or a fix that a crash cut off leaves its rest to run, and a fix ends an owed gate. */
+function movedRun(run: StoryRun, event: (typeof MOVES)[number]): StoryRun {
+  const { life } = run;
+  if (life.status !== "running") return run;
+  const running = narrow(run, "running");
+  if (event === "fix-launched") return withGateOwed(running, false);
+  return event === "restart" && (life.place === "phase" || life.place === "fix") ? markStarted(running) : run;
+}
+
+/** `records` with a mark of story `id` set or taken off by `change`, as `c` asks: its life stays where it is. */
+function withMarks(records: BacklogRecords, id: string, at: string, c: Command, change: (record: StoryRecord) => StoryRecord): BacklogRecords {
+  const after = withLife(records, id, at, c);
+  return withStory(after, id, change(after.stories[storyId(id)]!));
 }
 
 /** `of` without key `key`. */
@@ -328,6 +483,7 @@ function without<K extends string, T>(of: Record<K, T>, key: string): Record<K, 
  * a session build has claimed it, only from the claim's own commands (`session`).
  */
 const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
+  moved: true,
   planned: true,
   "plan-trimmed": true,
   "run-started": true,
@@ -462,13 +618,15 @@ function claimRun(run: StoryRun, session: string, at: string): StoryRun {
   if (open.life.status === "planned") open = toRunning(narrow(open, "planned"));
   if (open.life.status === "running") open = markStarted(narrow(open, "running"));
   if (open.life.takenUp === undefined) open = takeUp(open, at);
-  return addSession(open, session);
+  return addSession(inSession(open, true), session);
 }
 
 /** The records after `c`, unchecked. Throws when a transition does: a story in the wrong status, a hold for itself. */
 function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords {
-  const life = (story: string, change: (run: StoryRun) => StoryRun): BacklogRecords => withLife(records, story, ctx.at, change);
+  const life = (story: string, change?: (run: StoryRun) => StoryRun): BacklogRecords => withLife(records, story, ctx.at, c, change);
   switch (c.kind) {
+    case "moved":
+      return life(c.id, (r) => movedRun(r, c.event));
     case "planned":
       return life(c.id, (r) => toPlanned(narrow(r, "todo", "planned"), { phases: c.phases, small: c.small, carryover: c.carryover }));
     case "plan-trimmed":
@@ -499,9 +657,9 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     case "merge-waited":
       return life(c.id, (r) => addMergeWait(narrow(r, "finishing"), c.ms));
     case "done":
-      return finished(records, c.id, ctx.at, (r) => toDone(narrow(r, "finishing"), c.changes));
+      return finished(records, c.id, ctx.at, c, (r) => toDone(narrow(r, "finishing"), c.changes));
     case "marked-done":
-      return finished(records, c.id, ctx.at, (r) => markDone(asOpen(r)));
+      return finished(records, c.id, ctx.at, c, (r) => markDone(asOpen(r)));
     case "spend-recorded":
       return life(c.id, (r) => addSpent(r, c.spent, ctx.by));
     case "session-added":
@@ -564,19 +722,15 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return withStory(records, c.id, c.on ? { ...record, last: true } : record);
     }
     case "cut-set":
-      return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), cut: c.mark });
-    case "cut-cleared": {
-      const { cut: _cut, ...record } = storyOf(records, c.id, ctx.at);
-      return withStory(records, c.id, record);
-    }
-    case "pause-set": {
-      const { paused: _paused, ...record } = storyOf(records, c.id, ctx.at);
-      return withStory(records, c.id, c.on ? { ...record, paused: { by: ctx.by, at: ctx.at, ...(c.now ? { now: true as const } : {}) } } : record);
-    }
+      return withMarks(records, c.id, ctx.at, c, (record) => ({ ...record, cut: c.mark }));
+    case "cut-cleared":
+      return withMarks(records, c.id, ctx.at, c, ({ cut: _cut, ...record }) => record);
+    case "pause-set":
+      return withMarks(records, c.id, ctx.at, c, ({ paused: _paused, ...record }) => (c.on ? { ...record, paused: { by: ctx.by, at: ctx.at, ...(c.now ? { now: true as const } : {}) } } : record));
     case "abort-set":
-      return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), abort: c.mark });
+      return withMarks(records, c.id, ctx.at, c, (record) => ({ ...record, abort: c.mark }));
     case "aborted": {
-      const after = withLife(records, c.id, ctx.at, (r) => clearStop(toTodo(asOpen(r))));
+      const after = life(c.id, (r) => clearStop(toTodo(asOpen(r))));
       const { cut: _cut, paused: _paused, abort: _abort, ...record } = after.stories[storyId(c.id)]!;
       return withStory(after, c.id, record);
     }
@@ -606,29 +760,29 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       // The store's side adds entries of its own while the session runs (the landing's steps): they follow the branch's.
       const branch = c.life.spent ?? [];
       const own = (record.life.spent ?? []).filter((entry) => entry.id !== undefined && !branch.some((b) => b.id === entry.id));
-      let life = own.length ? { ...c.life, spent: [...branch, ...own] } : c.life;
+      let life: Life = own.length ? { ...c.life, spent: [...branch, ...own] } : c.life;
       // The user answers a cloud story's park in the store: the answers stay through a copy of the same park.
       const storePark = parkOf(record.life);
       if (life.status !== "done" && life.park !== undefined && storePark !== undefined) life = { ...life, park: copiedPark(life.park, storePark) };
       // The store records the end's journal and a reload owed itself: a copy that lacks them keeps the store's.
-      life = withStoreEnd(life, record.life);
-      return withStory(records, c.id, { ...record, life, cloud: { ...record.cloud, tip: c.tip, copied: ctx.at } });
+      const copied = withStoreEnd(life, record.life);
+      return withStory(records, c.id, { ...record, life: changedLife(c.id, record, c, (r) => ({ ...r, life: copied })), cloud: { ...record.cloud, tip: c.tip, copied: ctx.at } });
     }
     case "session-claimed": {
       const record = storyOf(records, c.id, ctx.at);
       if (record.cloud !== undefined) throw new Error("the story is in the cloud");
       if (record.sessionBuild !== undefined) throw new Error(`the story is claimed already, by session ${record.sessionBuild.sessions.at(-1)}`);
       const part: SessionBuild = { sessions: [c.session], claimed: ctx.at, reading: c.reading, worktree: c.worktree, ...(c.forced ? { forced: c.forced } : {}) };
-      const after = withLife(records, c.id, ctx.at, (r) => claimRun(r, c.session, ctx.at));
+      const after = life(c.id, (r) => claimRun(r, c.session, ctx.at));
       return withStory(after, c.id, { ...after.stories[storyId(c.id)]!, sessionBuild: part });
     }
     case "session-joined": {
-      const after = withLife(records, c.id, ctx.at, (r) => addSession(r, c.session));
+      const after = life(c.id, (r) => addSession(r, c.session));
       return withClaim(after, c.id, ({ stopped: _stopped, ...part }) => ({ ...part, sessions: part.sessions.includes(c.session) ? part.sessions : [...part.sessions, c.session], reading: c.reading }));
     }
     case "session-spent": {
       claimed(records, c.id);
-      const after = withLife(records, c.id, ctx.at, (r) => addSpent(r, { ...c.spent, sessionBuild: true }, ctx.by));
+      const after = life(c.id, (r) => addSpent(r, { ...c.spent, sessionBuild: true }, ctx.by));
       return withClaim(after, c.id, (part) => ({ ...part, reading: c.spent.after ?? null }));
     }
     case "session-stopped":
@@ -642,7 +796,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     case "session-ended": {
       const { sessionBuild: _claim, ...record } = storyOf(records, c.id, ctx.at);
       const after = withStory(records, c.id, record);
-      return c.reset ? withLife(after, c.id, ctx.at, (r) => toTodo(asOpen(r))) : after;
+      return withLife(after, c.id, ctx.at, c, (r) => (c.reset ? toTodo(asOpen(r)) : r.life.status === "done" ? r : inSession(asOpen(r), false)));
     }
     case "settings-set":
     case "settings-stop":

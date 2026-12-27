@@ -99,7 +99,7 @@ import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyRetro } from "./lib/story-retro.ts";
 import { contextTokens, DEFAULT_PARALLEL, limitsLine, type ModelOverrides, modelOverridesText, parseModelOverride, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { askParallel, sendSettings, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
-import { askReload, askStop, isRunning, pidWithStart, readLock, readLockChecked } from "./lib/runner-lock.ts";
+import { askReload, askStop, isRunning, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
   type ActionBody,
   type ActionRequest,
@@ -133,7 +133,7 @@ import { landingLive } from "./lib/run-story-record.ts";
 import { stopAnswer, stopMarked } from "./lib/runner-ui-stops.ts";
 import { type Checkout, checkoutAt } from "./lib/checkouts.ts";
 import { tsxChild } from "./lib/tsx-child.ts";
-import { claimInstance, DEFAULT_IDLE_MINUTES, type Instance, keepChild, type Lifetime, liveInstance, LONGEST_RUN_MS, startLifetime, STARTER_CHECK_MS } from "./lib/runner-ui-lifetime.ts";
+import { claimInstance, DEFAULT_IDLE_MINUTES, type Instance, instanceOf, keepChild, type Lifetime, liveInstance, LONGEST_RUN_MS, startLifetime, STARTER_CHECK_MS } from "./lib/runner-ui-lifetime.ts";
 
 const DEFAULT_PORT = 4780;
 const HOST = "127.0.0.1";
@@ -1065,7 +1065,7 @@ async function main(): Promise<void> {
   const close = (): Promise<void> => (ui.server.listening ? ui.close() : Promise.resolve());
   life = startLifetime({ close, log: logLine, exit: (code) => process.exit(code), readOnly: watch });
   if (readOnly) {
-    const holder = claimInstance(root, { ...pidWithStart(process.pid), port: ui.port, startedAt: new Date().toISOString() });
+    const holder = claimInstance(root, instanceOf(process.pid, ui.port, new Date().toISOString()));
     if (holder.pid !== process.pid) {
       announceLive(holder);
       return life.end(`the read-only server of pid ${holder.pid} took the checkout first`, 0);

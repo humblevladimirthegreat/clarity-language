@@ -25,6 +25,7 @@ import { cloudHead } from "../runner-ui/cloud-view.ts";
 import { claimIds, claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
+import { basePlace, type Place } from "./story-states.ts";
 import { guardLogBeside, heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.mjs";
 import { guardWindow, readGuardRecords, recentGuardStops, stopsText } from "./mem-guard-log.ts";
 import { latestSample, loadStatusLine, machineLoadLog, readHeavyRuns, readSamples } from "./machine-load.ts";
@@ -85,8 +86,8 @@ export type RunnerSlot = {
   /** Its pause has `now` (`backlog pause --now`), which ends the step under way (`storyStage`: `paused in P2 (now)`). */
   pauseNow: boolean;
   /**
-   * Its `running` phase ended partway: its last spend is marked `interrupted`, or its life owes the gate (`gateOwed`),
-   * as a lowering with `now` leaves it (`storyStage`: `idle in P2 (now)`).
+   * Its `running` phase ended partway: it is at `cut-off` or `gate-owed` (`story-states.json`), as a lowering with
+   * `now` leaves it (`storyStage`: `idle in P2 (now)`).
    */
   endedNow: boolean;
   since: string | null;
@@ -266,13 +267,15 @@ const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
 
 /**
  * What the status views read of the store, read in one go: `stateOf` gives a story's lifecycle by its id, flat and
- * without its status (`{}` for a story with no record); `blockersOf` what blocks story `id` of epic `epic` (null for a
+ * without its status (`{}` for a story with no record); `placeUnder` the place of its run, under its stop and its park
+ * (`waiting` with no record); `blockersOf` what blocks story `id` of epic `epic` (null for a
  * lone story), as `blockers` gives it, none for a story with no record; `epicPark` the park on an epic, null when it
  * has none or it is lifted; `epicParks` each epic's such park, by file name in order; `lifted` whether story `id`'s own
  * park is lifted (every decision answered), so the runner's next pick takes the story up.
  */
 export type StoreReads = {
   stateOf: (id: string) => StoryState;
+  placeUnder: (id: string) => Place;
   blockersOf: (id: string, epic: string | null) => Blocker[];
   epicPark: (file: string) => Park | null;
   epicParks: () => { file: string; park: Park }[];
@@ -299,6 +302,7 @@ export function storeReads(root: string): StoreReads {
       }
       return state;
     },
+    placeUnder: (id) => basePlace(Object.hasOwn(records, id) ? records[storyId(id)]!.life : { status: "todo" }),
     blockersOf: (id, epic) => {
       if (!Object.hasOwn(records, id)) return [];
       const file = epic === null ? null : epicFile(epic);
@@ -373,6 +377,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   // Every card's story, in a slot or not, reads the same facts from its file and the store; `parts` sets what differs.
   const slotOf = (spec: Story | undefined, id: string, parts: Pick<RunnerSlot, "step" | "stop" | "held" | "park" | "since" | "wait">): RunnerSlot => {
     const state = stateOf(id);
+    const place = reads.placeUnder(id);
     return {
       id,
       epic: spec?.epic ?? null,
@@ -388,7 +393,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
       skipRetro: spec?.skipRetro === true,
       paused: spec?.paused !== undefined,
       pauseNow: spec?.paused?.now === true,
-      endedNow: state.spent?.at(-1)?.interrupted === true || ("gateOwed" in state && state.gateOwed === true),
+      endedNow: place === "cut-off" || place === "gate-owed",
       ...parts,
     };
   };

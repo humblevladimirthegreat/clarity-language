@@ -59,8 +59,8 @@ export function launchFields(launch: PhaseLaunch | AgentLaunch): Record<string, 
   return { ...rest, ...(typeof ended === "boolean" ? { ended } : {}) };
 }
 
-/** Paths under a world's root no recording holds: git's own, and the locks, which name this machine's processes. */
-const skipped = (root: string, path: string): boolean => basename(path) === ".git" || path === mergeLockPath(root);
+/** Paths under a world's root no recording holds: git's own, the packages an install makes, and the locks, which name this machine's processes. */
+const skipped = (root: string, path: string): boolean => [".git", "node_modules"].includes(basename(path)) || path === mergeLockPath(root);
 
 /** Every text file under the world at `root`, by its absolute path. */
 export function filesUnder(root: string): Map<string, string> {
@@ -123,7 +123,11 @@ export function actKey(act: Act): Omit<Act, "call"> {
   return rest;
 }
 
-/** The act of a command the runner sends the store, with whose name it goes under when that is not the runner's own. A wait it measured itself is a mark, since no two runs take the same time. */
+/** The act of a command the runner sends the store, with whose name it goes under when that is not the runner's own. A wait it measured itself is a mark, since no two runs take the same time; that a merged story goes on to its optimize is no act, as a `moved` is none. */
 export function recordAct(command: Command, by: string): Act {
+  if (command.kind === "done" && command.optimize !== undefined) {
+    const { optimize: _next, ...done } = command;
+    return recordAct(done, by);
+  }
   return { act: "record", ...(by === "runner" ? {} : { by }), command: command.kind === "merge-waited" && command.ms > 0 ? { ...command, ms: "{measured}" } : command };
 }

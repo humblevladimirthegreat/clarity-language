@@ -303,6 +303,7 @@ describe("run-story landing", () => {
         "session finishing",
         "session step-begun rebase",
         "session session-landing-begun merged",
+        "session step-begun cleanup",
         "session done",
         "session session-landing merged",
         "session session-landing-begun pushed",

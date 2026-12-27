@@ -8,6 +8,7 @@ import { driverWait, finishLaunch, IDLE_FILE, idleWaits, RUNNER_GONE_MS, turnTex
 import { mockGit } from "./lib/git-mock.ts";
 import { agentTree, findAgent } from "./lib/agent-tree.ts";
 import { beat, CANCEL_ERROR, cancelStoryLaunches, cancelText, claim, HEARTBEAT_STALE_MS, heartbeatAge, launchesDir, launchNote, POLL_MS, promptPath, requestLaunch, requestText, withPromptFile, type LaunchRequest } from "./lib/launch-requests.ts";
+import { type FakeMachine, machineAt } from "./lib/live-process-fake.ts";
 import { priceTranscript, repoProjectDirs } from "./lib/token-report-story.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { markerDir, markerPath } from "./hooks/context-threshold.mjs";
@@ -59,28 +60,31 @@ describe("launch-driver", () => {
     for (const r of [request("alpha-p2-new", 2000, runs), request("alpha-p2-old", 1000, runs), request("alpha-p2-taken", 0, runs)]) writeFileSync(join(dir, `${r.id}.request.json`), JSON.stringify(r));
     claim(dir, "alpha-p2-taken", new Date(T0));
     let now = T0;
-    const clock = { now: () => now, sleep: async (ms: number) => void (now += ms) };
+    const machine = machineAt(() => now);
+    const clock = { now: () => now, sleep: async (ms: number) => void (now += ms), machine };
     assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.request.id, "alpha-p2-old");
     assert.equal((await waitForRequest(dir, 60_000, clock, 7))?.request.id, "alpha-p2-new");
     assert.equal(await waitForRequest(dir, 60_000, clock, 7), null);
     assert.equal(now, T0 + 60_000);
-    assert.equal(heartbeatAge(dir, now), 0, "the last poll beat");
+    assert.equal(heartbeatAge(dir, now, machine), 0, "the last poll beat");
   });
 
   it("wait prints a request in its short form, the prompt a one-line pointer to the file that holds it whole", async () => {
     const runs = join(root, "runs.jsonl");
     const whole = request("alpha-p2-dry", 0, runs);
     const prompt = `${launchNote(whole.cwd, whole.id)}Carry out phase 2 of story alpha.\n\nA long prompt the driver never reads.`;
-    beat(dir, new Date(T0));
     let now = T0;
+    const machine = machineAt(() => now);
+    beat(dir, new Date(T0), 7, machine);
     let printed = "";
     // The runner writes the request; the driver's wait, at the runner's first poll, claims it and prints it.
     const clock = {
       now: () => now,
+      machine,
       sleep: async (ms: number) => {
         now += ms;
         if (printed) return;
-        const entry = await waitForRequest(dir, 60_000, { now: () => now, sleep: async () => {} }, 7);
+        const entry = await waitForRequest(dir, 60_000, { now: () => now, sleep: async () => {}, machine }, 7);
         assert.equal(entry?.kind, "launch");
         const claimed = entry.request;
         printed = requestText(claimed);
@@ -108,7 +112,7 @@ describe("launch-driver", () => {
     const runs = join(root, "runs.jsonl");
     writeFileSync(runs, `${JSON.stringify({ schema: 2, role: "phase", story: "alpha", proposal: "alpha.md", phase: "P2", session: "alpha-p2-old", start: at(0), head_start: null })}\n`);
     writeFileSync(join(dir, "alpha-p2-old.request.json"), JSON.stringify(request("alpha-p2-old", 0, runs)));
-    const clock = { now: () => T0, sleep: async () => {} };
+    const clock = { now: () => T0, sleep: async () => {}, machine: machineAt(() => T0) };
     const entry = await waitForRequest(dir, 0, clock, 7);
     assert.equal(entry?.kind, "launch");
     const claimed = entry.request;
@@ -193,14 +197,16 @@ describe("launch-driver", () => {
     for (const id of ["alpha-p2-run", "beta-merge-run"]) claim(dir, id, new Date(T0));
     const git = mockGit({}, { ok: false, out: "fatal: not a git repository", reason: "other" });
     let now = T0;
+    const machine = machineAt(() => now);
     let printed = "";
     // The driver plays its part at the runner's first poll: its wait prints the cancel, and it answers it.
     const clock = {
       now: () => now,
+      machine,
       sleep: async (ms: number) => {
         now += ms;
         if (printed) return;
-        const entry = await waitForRequest(dir, 0, { now: () => now, sleep: async () => {} }, 7);
+        const entry = await waitForRequest(dir, 0, { now: () => now, sleep: async () => {}, machine }, 7);
         assert.equal(entry?.kind, "cancel");
         printed = cancelText(entry.request);
         finishLaunch(dir, entry.request.id, "a1", CANCEL_ERROR, { now: new Date(now), projects: [], mainRoot: join(root, "main"), hookRoot: join(root, "main"), git });
@@ -218,7 +224,7 @@ describe("launch-driver", () => {
     );
     assert.deepEqual(outcome, { ended: true, answered: [], line: "story alpha's launches ended: cancelled alpha-p2-run" });
     assert.equal(JSON.parse(readFileSync(join(dir, "alpha-p2-run.response.json"), "utf8")).error, "cancelled");
-    assert.equal((await waitForRequest(dir, 0, { now: () => now, sleep: async () => {} }, 7))?.request.id, "beta-p1-new", "the cancel is printed once, and beta's launches go on");
+    assert.equal((await waitForRequest(dir, 0, { now: () => now, sleep: async () => {}, machine }, 7))?.request.id, "beta-p1-new", "the cancel is printed once, and beta's launches go on");
     assert.equal(existsSync(join(dir, "beta-merge-run.response.json")), false);
   });
 
@@ -230,15 +236,20 @@ describe("launch-driver", () => {
     const idle: RunnerView = { alive: true, stories: [], transport: "session" };
     const gone: RunnerView = { alive: false, stories: [], transport: "session" };
     let now: number;
-    const clock = { now: () => now, sleep: async (ms: number) => void (now += ms) };
+    /** How far the date has jumped from the steady clock, `now`. */
+    let jumped: number;
+    let machine: FakeMachine;
+    const clock = () => ({ now: () => now + jumped, sleep: async (ms: number) => void (now += ms), machine });
     /** A wait from `now`, the runner at each poll `view(ms since the wait began)`. */
     const wait = async (view: (ms: number) => RunnerView = () => idle) => {
       const begin = now;
-      return driverWait(dir, WAIT, { clock, runner: () => view(now - begin), pid: 7 });
+      return driverWait(dir, WAIT, { clock: clock(), runner: () => view(now - begin), pid: 7 });
     };
     beforeEach(() => {
       now = T0;
-      beat(dir, new Date(now), 7);
+      jumped = 0;
+      machine = machineAt(() => now);
+      beat(dir, new Date(now), 7, machine);
     });
 
     it("prints each line of the driver's table", () => {
@@ -280,7 +291,7 @@ describe("launch-driver", () => {
         writeFileSync(join(dir, `${r.id}.request.json`), JSON.stringify(r));
         if (ends === "cancel") {
           claim(dir, r.id, new Date(now));
-          await cancelStoryLaunches(dir, "alpha", { clock, waitMs: 0 });
+          await cancelStoryLaunches(dir, "alpha", { clock: clock(), waitMs: 0 });
         }
         const turn = await wait();
         assert.equal(turn.kind, ends === "request" ? "launch" : "cancel");
@@ -293,6 +304,16 @@ describe("launch-driver", () => {
       await wait();
       now += HEARTBEAT_STALE_MS + MIN;
       assert.deepEqual(await wait(), { kind: "idle", wait: 1 });
+    });
+
+    it("goes on counting, and runs its whole time, when the date jumps forward or back", async () => {
+      await wait();
+      for (const [jump, waits] of [[6 * 60 * MIN, 2], [-6 * 60 * MIN, null]] as const) {
+        jumped = jump;
+        const begin = now;
+        assert.deepEqual(await wait((ms) => (ms === 5 * MIN ? gone : idle)), waits === null ? { kind: "idle-end" } : { kind: "idle", wait: waits });
+        assert.equal(now - begin, WAIT);
+      }
     });
 
     it("returns at once when a runner it saw alive stays gone for 2 minutes, and sets the count back to 0", async () => {

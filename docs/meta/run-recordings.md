@@ -59,14 +59,9 @@ Where the runner does the wrong thing today, a line before it, written by hand, 
 
 The recordings under `scripts/lib/run-recordings/scenes/` come from the runner's test world, where the agents, git and the checks are stand-ins. `scripts/lib/run-recording-scenes.ts` has each scene. After a change that is meant to change what the runner does, record the scenes again with `npm run record-runs -- --all` and read the diff: each changed line is a changed behavior. `--all` leaves a recording that marks a fault as it is.
 
-Seven scenes mark a [fault](#faults):
+No scene marks a [fault](#faults) today.
 
-| Scene | What today's runner does |
-|-------|--------------------------|
-| `restart-phase`, `restart-phase-2` | It died while a phase owner ran, and starts the phase as if it had never run. |
-| `restart-gate-fix`, `restart-handoff-fix` | It died while a fix session ran, and starts the rest of the phase without saying that a session was cut off. |
-| `restart-install`, `stop-install` | The packages were not installed, and the next phase starts without them. |
-| `stop-abort` | An abort that fails is tried again at once, and its second failure stops the whole runner, not the story alone. |
+A place the runner writes down as it starts a step (the store's `moved` command, or `optimize` on a story's `done`) is no act, and no recording holds one: it follows from the acts around it by the table of places, `scripts/lib/story-states.json`.
 
 ### What no scene covers
 <a id="gaps"></a>

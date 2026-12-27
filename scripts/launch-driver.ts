@@ -18,7 +18,8 @@ import { agentTree, findAgent } from "./lib/agent-tree.ts";
 import { sessionLineStats } from "./lib/git-line-stats.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { treeCost } from "./lib/launch-cost.ts";
-import { answerableRequest, beat, cancelText, claim, driverQuiet, launchesDir, LaunchRefusal, openRequests, pendingCancels, POLL_MS, promptPath, realClock, requestText, takeCancel, withPromptFile, writeResponse, type LaunchClock, type StoredRequest } from "./lib/launch-requests.ts";
+import { answerableRequest, beat, cancelText, claim, driverQuiet, HEARTBEAT_STALE_MS, launchesDir, LaunchRefusal, openRequests, pendingCancels, POLL_MS, promptPath, realClock, requestText, takeCancel, withPromptFile, writeResponse, type LaunchClock, type StoredRequest } from "./lib/launch-requests.ts";
+import type { Machine } from "./lib/live-process.mjs";
 import { endFields } from "./lib/run-line.ts";
 import { DEFAULT_TRANSPORT, type Transport } from "./lib/run-queue-settings.ts";
 import { isRunning, readLockChecked } from "./lib/runner-lock.ts";
@@ -90,8 +91,8 @@ export const cli = defineCli({
 export type WaitEntry = { kind: "launch"; request: StoredRequest & { promptFile: string } } | { kind: "cancel"; request: StoredRequest };
 
 /** One poll: beats the heartbeat, then takes the oldest cancel in `dir`, else claims the oldest open request; null when there is neither. */
-function takeNext(dir: string, now: Date, pid: number): WaitEntry | null {
-  beat(dir, now, pid);
+function takeNext(dir: string, now: Date, pid: number, machine: Machine): WaitEntry | null {
+  beat(dir, now, pid, machine);
   for (const request of pendingCancels(dir)) if (takeCancel(dir, request.id, now, pid)) return { kind: "cancel", request };
   for (const request of openRequests(dir)) if (claim(dir, request.id, now, pid)) return { kind: "launch", request: withPromptFile(dir, request) };
   return null;
@@ -103,11 +104,12 @@ function takeNext(dir: string, now: Date, pid: number): WaitEntry | null {
  * the driver stops an agent before it starts another. `clock` and `pid` stand in for the real ones in a test.
  */
 export async function waitForRequest(dir: string, timeoutMs: number, clock: LaunchClock, pid = process.pid): Promise<WaitEntry | null> {
-  const deadline = clock.now() + timeoutMs;
+  const { steady } = clock.machine;
+  const deadline = steady() + timeoutMs;
   for (;;) {
-    const entry = takeNext(dir, new Date(clock.now()), pid);
+    const entry = takeNext(dir, new Date(clock.now()), pid, clock.machine);
     if (entry) return entry;
-    if (clock.now() >= deadline) return null;
+    if (steady() >= deadline) return null;
     await clock.sleep(POLL_MS);
   }
 }
@@ -176,8 +178,9 @@ function setIdleWaits(dir: string, n: number): void {
  */
 export async function driverWait(dir: string, timeoutMs: number, env: WaitEnv): Promise<DriverTurn> {
   const { clock, runner, pid = process.pid } = env;
-  const before = driverQuiet(dir, clock.now()) === null ? idleWaits(dir) : 0;
-  const deadline = clock.now() + timeoutMs;
+  const { machine } = clock;
+  const before = driverQuiet(dir, clock.now(), HEARTBEAT_STALE_MS, machine) === null ? idleWaits(dir) : 0;
+  const deadline = machine.steady() + timeoutMs;
   let seen: RunnerView | null = null;
   let goneSince: number | null = null;
   let sawStory = false;
@@ -186,8 +189,8 @@ export async function driverWait(dir: string, timeoutMs: number, env: WaitEnv): 
     return turn;
   };
   for (;;) {
-    const now = clock.now();
-    const entry = takeNext(dir, new Date(now), pid);
+    const now = machine.steady();
+    const entry = takeNext(dir, new Date(clock.now()), pid, machine);
     if (entry) return end(entry);
     const view = runner();
     if (view.alive) {

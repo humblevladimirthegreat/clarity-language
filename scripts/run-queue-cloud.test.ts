@@ -21,7 +21,8 @@ describe("run-queue single story", () => {
   /** The main checkout's commits, by message, and its pushes, as `push <branch>`, in order: a cloud run commits no state there. */
   const trail = (w: World): string[] => w.mainGit.filter((a) => a[0] === "commit" || a[0] === "push").map((a) => (a[0] === "push" ? `push ${a[2]}` : a[2]!));
   /** The commands the store took, by kind: a cloud run's log lines are none of them. */
-  const kinds = (w: World): string[] => w.store.events().map((e) => e.command.kind);
+  /** What the store took, in order, but for the steps of a phase a `moved` tells of. */
+  const kinds = (w: World): string[] => w.store.events().map((e) => e.command.kind).filter((kind) => kind !== "moved");
   /** The last cost the store took, as its command sent it: with no id, which the record gives it. */
   const lastSpent = (w: World): unknown => w.store.events().flatMap((e) => (e.command.kind === "spend-recorded" ? [e.command.spent] : [])).at(-1);
   const pushes = (w: World): string[][] => w.mainGit.filter((a) => a[0] === "push");

@@ -2,12 +2,15 @@
 // dropping it, a malformed runner or merge lock read through its schema, and telling the holder from a reused pid.
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { alive, DRIVER_WAIT, foreignHost, holderAlive, hostOf, isRunning, lockPath, lockText, mergeLockPath, pidStartLine, pidStartOf, processStartTicks, readLock, readLockChecked, takeLock, thisHost, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
+import { fakeMachine, type FakeMachine } from "./live-process-fake.ts";
+import { type Holder, holderOf } from "./live-process.mjs";
+import { DRIVER_WAIT, holderIn, holderLines, isRunning, lockPath, lockText, mergeLockPath, readLock, readLockChecked, takeLock, tryLockFile, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
 
 const roots: string[] = [];
 
@@ -17,6 +20,94 @@ function tempRoot(): string {
   roots.push(root);
   return root;
 }
+
+/** A holder of a lock, and what the machine is when another looks at it: `held` whether the lock still is. */
+type Case = { what: string; machine: FakeMachine; held: boolean };
+
+/** The process every case's lock names, as it was when it took the lock. */
+const HOLDER: Holder = { pid: 4242, start: 500, boot: "boot-1", host: "here" };
+
+/** What can have become of `HOLDER`; the looker is pid 7. */
+const cases = (): Case[] => {
+  const here = { 7: { start: 70 } };
+  return [
+    { what: "alive", machine: fakeMachine({ ...here, 4242: { start: 500 } }), held: true },
+    { what: "gone", machine: fakeMachine(here), held: false },
+    { what: "a zombie", machine: fakeMachine({ ...here, 4242: { start: 500, state: "Z" } }), held: false },
+    { what: "a reused pid", machine: fakeMachine({ ...here, 4242: { start: 900 } }), held: false },
+    { what: "from before a restart", machine: fakeMachine({ ...here, 4242: { start: 500 } }, { boot: "boot-2" }), held: false },
+    { what: "on another host", machine: fakeMachine(here, { host: "there" }), held: true },
+  ];
+};
+
+/** Sets `file`'s last write to `hours` from now, as a date that jumped since the write makes it look. */
+function written(file: string, hours: number): void {
+  const at = new Date(Date.now() + hours * 3_600_000);
+  utimesSync(file, at, at);
+}
+
+describe("a lock file", () => {
+  afterEach(() => {
+    for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  });
+
+  it("names its holder by lines that read back, wherever they stand; an older version's has fewer, and one with no pid names nobody", () => {
+    assert.equal(holderLines(HOLDER), "pid-start 500\nboot boot-1\nhost here\n");
+    assert.deepEqual(holderIn(`4242\nsince x\n${holderLines(HOLDER)}`), HOLDER);
+    assert.deepEqual(holderIn("4242\nhost box\nstarted x\npid-start 5\n"), { pid: 4242, start: 5, host: "box" });
+    assert.deepEqual(holderIn("4242"), { pid: 4242 });
+    for (const text of ["", "-5\nhost box\n", "0\n", "12 34\n", "x\n"]) assert.deepEqual(holderIn(text), { pid: 0 }, JSON.stringify(text));
+  });
+
+  it("is taken when free, kept by a holder that lives, and taken over from a dead one, leaving no other file", () => {
+    const folder = tempRoot();
+    const file = join(folder, "a.lock");
+    for (const { what, machine, held } of cases()) {
+      const mine = `7\n${holderLines(holderOf(7, machine))}`;
+      assert.deepEqual(tryLockFile(file, mine, { machine }), { taken: true, tookOver: null }, what);
+      const text = `4242\n${holderLines(HOLDER)}`;
+      writeFileSync(file, text);
+      assert.deepEqual(tryLockFile(file, mine, { machine }), held ? { taken: false, holder: HOLDER, file, text } : { taken: true, tookOver: 4242 }, what);
+      assert.equal(readFileSync(file, "utf8"), held ? text : mine, what);
+      assert.deepEqual(readdirSync(folder), ["a.lock"], what);
+      rmSync(file);
+    }
+  });
+
+  it("is taken over by one alone: while a live taker holds the guard it is that one's, and a crashed taker's guard is taken over too", () => {
+    const folder = tempRoot();
+    const file = join(folder, "a.lock");
+    const machine = fakeMachine({ 7: { start: 70 }, 8: { start: 80 } });
+    const [mine, other] = [7, 8].map((pid) => `${pid}\n${holderLines(holderOf(pid, machine))}`) as [string, string];
+    const dead = `4242\n${holderLines(HOLDER)}`;
+    writeFileSync(file, dead);
+    writeFileSync(`${file}.takeover`, other);
+    assert.deepEqual(tryLockFile(file, mine, { machine }), { taken: false, holder: holderOf(8, machine), file: `${file}.takeover`, text: other });
+    assert.equal(readFileSync(file, "utf8"), dead);
+    // The taker, and the one that was taking its guard over, both crashed.
+    writeFileSync(`${file}.takeover`, dead);
+    writeFileSync(`${file}.takeover.takeover`, "");
+    assert.deepEqual(tryLockFile(file, mine, { machine }), { taken: true, tookOver: 4242 });
+    assert.equal(readFileSync(file, "utf8"), mine);
+    assert.deepEqual(readdirSync(folder), ["a.lock"]);
+  });
+
+  it("stays with the one that took it between a waiter's look and its guard", () => {
+    const folder = tempRoot();
+    const file = join(folder, "a.lock");
+    const machine = fakeMachine({ 7: { start: 70 }, 8: { start: 80 } });
+    const [mine, other] = [7, 8].map((pid) => `${pid}\n${holderLines(holderOf(pid, machine))}`) as [string, string];
+    writeFileSync(file, `4242\n${holderLines(HOLDER)}`);
+    let looks = 0;
+    // Pid 7 reads the dead holder; before it goes on, pid 8 takes the lock over, whole.
+    const read = (text: string): Holder => {
+      if (looks++ === 0) assert.deepEqual(tryLockFile(file, other, { machine }), { taken: true, tookOver: 4242 });
+      return holderIn(text);
+    };
+    assert.deepEqual(tryLockFile(file, mine, { machine, read }), { taken: false, holder: holderOf(8, machine), file, text: other });
+    assert.deepEqual(readdirSync(folder), ["a.lock"]);
+  });
+});
 
 describe("runner lock", () => {
   afterEach(() => {
@@ -197,164 +288,101 @@ describe("runner lock", () => {
     assert.throws(() => writeLock(root, { pid: -1, started: null, merged: [], stories: [] }), /refused to write .*runner\.lock is not usable: pid: /);
   });
 
-  it("reads a merge lock whose first line is no pid as naming none, and takes an old one over, removing a crashed taker's old guard", async () => {
+  it("reads a lock whose holder is a real zombie as not running", { skip: !existsSync("/proc/self/stat") && "no /proc" }, async () => {
+    const root = tempRoot();
+    // The shell becomes a sleep that never asks how its child ended, so the child stays a zombie until the sleep ends.
+    const parent = spawn("sh", ["-c", "sleep 0.05 & echo $!; exec sleep 10"], { stdio: ["ignore", "pipe", "ignore"] });
+    try {
+      const pid = Number(String((await once(parent.stdout, "data"))[0]));
+      takeLock(root, false, pid);
+      assert.equal(readLock(root)?.pid, pid);
+      while (!/\) Z /.test(readFileSync(`/proc/${pid}/stat`, "utf8"))) await new Promise((r) => setTimeout(r, 5));
+      assert.equal(process.kill(pid, 0), true, "its pid still answers a signal");
+      assert.deepEqual(isRunning(root, {}), { running: false, pid });
+    } finally {
+      parent.kill();
+    }
+  });
+
+  it("takes a merge lock whose first line is no pid over at once, however young, and a crashed taker's guard with it", async () => {
     const root = tempRoot();
     const file = mergeLockPath(root);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, "-5\nsince 2026-01-01T00:00:00.000Z\n");
-    // A crashed taker's old takeover guard, which the takeover removes.
     writeFileSync(`${file}.takeover`, "");
-    const old = new Date(Date.now() - 60_000);
-    utimesSync(file, old, old);
-    utimesSync(`${file}.takeover`, old, old);
     const logs: string[] = [];
     assert.equal(await withMergeLock(root, async () => readFileSync(file, "utf8").split("\n")[0], { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), "7");
     assert.deepEqual(logs, [`run-queue: merge lock ${join("tmp", "state", "queues", "merge.lock")} names pid none, which is not alive; taking it over`]);
-    assert.equal(existsSync(file), false);
-    assert.equal(existsSync(`${file}.takeover`), false);
+    assert.deepEqual(readdirSync(dirname(file)), []);
   });
 
-  it("reads a pid it may not signal (EPERM) as alive, and one with no process (ESRCH) as dead", () => {
+  it("judges a merge lock by its holder: waits while it lives or is on another host, else takes it over", async () => {
+    const shown = join("tmp", "state", "queues", "merge.lock");
+    for (const { what, machine, held } of cases()) {
+      const root = tempRoot();
+      const file = mergeLockPath(root);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, `4242\nsince 2026-01-01T00:00:00.000Z\n${holderLines(HOLDER)}`);
+      const logs: string[] = [];
+      const taking = withMergeLock(root, async () => readFileSync(file, "utf8"), { log: (l) => logs.push(l), pid: 7, pollMs: 1, machine });
+      if (held) {
+        // The date jumps back and forth while the lock is held.
+        for (const hours of [-24, 24]) {
+          written(file, hours);
+          await new Promise((r) => setTimeout(r, 5));
+          assert.equal(holderIn(readFileSync(file, "utf8")).pid, 4242, `${what}, ${hours} h`);
+        }
+        rmSync(file);
+      }
+      const { host, boot } = machine.now;
+      assert.match(await taking, new RegExp(`^7\nsince \\S+Z\npid-start 70\nboot ${boot}\nhost ${host}\n$`), what);
+      const elsewhere = `run-queue: merge lock held by pid 4242 on host here, which this machine cannot check; waiting (remove ${shown} if no process there holds it)`;
+      const line = host === "there" ? elsewhere : held ? "run-queue: merge lock held by pid 4242; waiting" : `run-queue: merge lock ${shown} names pid 4242, which is not alive; taking it over`;
+      assert.deepEqual(logs, [line], what);
+      assert.deepEqual(readdirSync(dirname(file)), [], what);
+    }
+  });
+
+  it("reads a pid it may not signal (EPERM) as running, one with no process as not, and takes no other error for an answer", () => {
     const root = tempRoot();
     writeLock(root, { pid: 4242, started: null, merged: [], stories: [] });
-    const kill = mock.method(process, "kill", () => {
-      throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
-    });
-    assert.equal(alive(4242), true);
-    assert.deepEqual(isRunning(root, {}), { running: true, pid: 4242 }, "another user's live runner is running");
-    kill.mock.mockImplementation(() => {
-      throw Object.assign(new Error("kill ESRCH"), { code: "ESRCH" });
-    });
-    assert.equal(alive(4242), false);
-    assert.deepEqual(isRunning(root, {}), { running: false, pid: 4242 });
-    kill.mock.mockImplementation(() => {
-      throw Object.assign(new Error("kill EINVAL"), { code: "EINVAL" });
-    });
-    assert.throws(() => alive(4242), /EINVAL/, "any other error of the signal is no verdict");
+    const machine = fakeMachine();
+    assert.deepEqual(isRunning(root, {}, 1, machine), { running: false, pid: 4242 });
+    const failing = (code: string) => ({ ...machine, signal: () => assert.fail(Object.assign(new Error(`kill ${code}`), { code })) });
+    assert.deepEqual(isRunning(root, {}, 1, failing("EPERM")), { running: true, pid: 4242 }, "another user's live runner is running");
+    assert.throws(() => isRunning(root, {}, 1, failing("EINVAL")), /EINVAL/);
   });
 
-  it("reads a pid whose process started after its lock's last write as reused, where /proc gives the start", { skip: !existsSync("/proc/self/stat") && "no /proc" }, async () => {
-    const hourAgo = Date.now() - 3_600_000;
-    assert.equal(alive(process.pid, hourAgo), false, "this process started after a write an hour ago");
-    assert.equal(alive(process.pid, Date.now() + 3_600_000), true, "and before a write an hour from now, however far the clock has drifted");
-    assert.equal(alive(process.pid, hourAgo, () => null), true, "with no start to read, the signal alone decides");
-    const root = tempRoot();
-    const file = mergeLockPath(root);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${process.pid}\nsince 2026-01-01T00:00:00.000Z\n`);
-    utimesSync(file, new Date(hourAgo), new Date(hourAgo));
-    const logs: string[] = [];
-    assert.equal(await withMergeLock(root, async () => readFileSync(file, "utf8").split("\n")[0], { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), "7");
-    assert.deepEqual(logs, [`run-queue: merge lock ${join("tmp", "state", "queues", "merge.lock")} names pid ${process.pid}, which is not alive; taking it over`]);
-  });
-
-  it("judges a lock's holder by its pid-start ticks where the file has them, else by the file's last write", { skip: !existsSync("/proc/self/stat") && "no /proc" }, async () => {
-    const hourAgo = Date.now() - 3_600_000;
-    assert.equal(holderAlive(process.pid, 500, hourAgo, () => 500), true, "the ticks match: the wall clock since the write changes nothing");
-    assert.equal(holderAlive(process.pid, 500, hourAgo, () => 501), false, "a reused pid starts at another tick");
-    assert.equal(holderAlive(process.pid, 500, hourAgo, () => null), true, "with no start to read, the signal alone decides");
-    assert.equal(holderAlive(2 ** 30, 500, hourAgo, () => 500), false, "a dead pid");
-    assert.equal(holderAlive(process.pid, undefined, hourAgo), false, "no ticks: alive with since, so started after a write an hour ago");
-    assert.equal(pidStartLine(4242, () => 77), "pid-start 77\n");
-    assert.equal(pidStartLine(4242, () => null), "");
-    assert.equal(pidStartOf("4242\nsince x\npid-start 77\n"), 77);
-    assert.equal(pidStartOf("4242\nsince x\n"), undefined);
-    const root = tempRoot();
-    const file = mergeLockPath(root);
-    const ticks = processStartTicks(process.pid);
-    const waited: string[] = [];
-    let release = (): void => {};
-    const holding = withMergeLock(root, () => new Promise<void>((done) => (release = done)), { log: () => {}, pollMs: 1 });
-    assert.equal(readFileSync(file, "utf8").split("\n")[2], `pid-start ${ticks}`);
-    utimesSync(file, new Date(hourAgo), new Date(hourAgo));
-    const second = withMergeLock(root, async () => "second", { log: (l) => waited.push(l), pid: 7, pollMs: 1 });
-    await new Promise((r) => setTimeout(r, 20));
-    assert.deepEqual(waited, [`run-queue: merge lock held by pid ${process.pid}; waiting`], "an hour-old lock whose ticks match is held");
-    release();
-    await holding;
-    assert.equal(await second, "second");
-  });
-
-  it("records each holder's start as a pid-start line, through a hand-over", () => {
-    const root = tempRoot();
-    const held = takeLock(root, false, 4242, new Date("2026-01-01T00:00:00Z"), (pid) => pid + 1000);
-    assert.match(readFileSync(lockPath(root), "utf8"), /^4242\npid-start 5242\n/);
-    held.handOver(41);
-    assert.equal(readLock(root)?.pidStart, 1041, "the launcher's start, on a hand-over");
-    takeLock(root, false, 4243, new Date("2026-01-01T00:00:00Z"), () => null);
-    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^pid-start/m, "no line where no start is read");
-  });
-
-  it("reads a lock's live pid as running by its pid-start, whatever the wall clock did since the write", () => {
-    const root = tempRoot();
-    writeLock(root, { pid: 4242, pidStart: 500, started: null, merged: [], stories: ["s1"] });
-    const hourAgo = new Date(Date.now() - 3_600_000);
-    utimesSync(lockPath(root), hourAgo, hourAgo);
-    const kill = mock.method(process, "kill", () => true);
-    try {
-      assert.deepEqual(isRunning(root, {}, 1, () => 500), { running: true, pid: 4242 });
-      assert.deepEqual(isRunning(root, {}, 1, () => 501), { running: false, pid: 4242 }, "a reused pid starts at another tick");
-      assert.deepEqual(isRunning(root, {}, 1, () => null), { running: true, pid: 4242 }, "with no start to read, the signal alone decides");
-      assert.deepEqual(isRunning(root, { RUN_QUEUE_RELOADED: "1" }, 4242, () => 500), { running: false, pid: 4242 }, "a reload's child waits on its launcher");
-    } finally {
-      kill.mock.restore();
+  it("names its holder by its start, the boot and the host, through a hand-over, and reads as running while that one lives, whatever the date did since the write", () => {
+    for (const { what, machine, held } of cases()) {
+      const root = tempRoot();
+      const there = fakeMachine({ 4242: { start: 500 }, 41: { start: 410 } });
+      const lock = takeLock(root, false, 4242, new Date("2026-01-01T00:00:00Z"), there);
+      assert.match(readFileSync(lockPath(root), "utf8"), /^4242\npid-start 500\nboot boot-1\nhost here\nstarted 2026-01-01T00:00:00\.000Z\n$/);
+      for (const hours of [-24, 24]) {
+        written(lockPath(root), hours);
+        const host = machine.now.host === "there" ? { host: "here" } : {};
+        assert.deepEqual(isRunning(root, {}, 1, machine), { running: held, pid: 4242, ...host }, `${what}, ${hours} h`);
+      }
+      assert.deepEqual(isRunning(root, { RUN_QUEUE_RELOADED: "1" }, 4242, machine), { running: false, pid: 4242 }, "a reload's child waits on its launcher");
+      lock.handOver(41);
+      assert.deepEqual(readLock(root), { ...holderOf(41, there), started: "2026-01-01T00:00:00.000Z", merged: [], stories: [] });
     }
   });
 
-  it("reads this process as running from a lock written an hour ago, where /proc gives its start", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
+  it("reads an older version's lock, with a pid alone, by that pid", () => {
+    const root = tempRoot();
+    mkdirSync(dirname(lockPath(root)), { recursive: true });
+    writeFileSync(lockPath(root), "4242\nstory s1\n");
+    written(lockPath(root), -24);
+    assert.deepEqual(isRunning(root, {}, 1, fakeMachine({ 4242: { start: 500 } })), { running: true, pid: 4242 });
+    assert.deepEqual(isRunning(root, {}, 1, fakeMachine()), { running: false, pid: 4242 });
+  });
+
+  it("reads this process as running from its own lock, on the real machine", () => {
     const root = tempRoot();
     takeLock(root, false);
-    const hourAgo = new Date(Date.now() - 3_600_000);
-    utimesSync(lockPath(root), hourAgo, hourAgo);
     assert.deepEqual(isRunning(root, {}), { running: true, pid: process.pid });
-  });
-
-  it("reads a lock with no pid-start as running when its live pid runs the runner's script", { skip: !existsSync("/proc/self/cmdline") && "no /proc" }, async () => {
-    const root = tempRoot();
-    const child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 10000)", "scripts/run-queue.ts"], { stdio: "ignore" });
-    try {
-      await new Promise((r) => child.once("spawn", r));
-      writeLock(root, { pid: child.pid!, started: null, merged: [], stories: [] });
-      const hourAgo = new Date(Date.now() - 3_600_000);
-      utimesSync(lockPath(root), hourAgo, hourAgo);
-      assert.deepEqual(isRunning(root, {}), { running: true, pid: child.pid! });
-      writeLock(root, { pid: process.pid, started: null, merged: [], stories: [] });
-      utimesSync(lockPath(root), hourAgo, hourAgo);
-      assert.deepEqual(isRunning(root, {}), { running: false, pid: process.pid }, "a pid that runs another script stays a reused pid");
-    } finally {
-      child.kill();
-    }
-  });
-
-  it("records the holder's host, and reads a lock from another machine as running whatever its pid", () => {
-    const root = tempRoot();
-    takeLock(root, false, 4242, new Date("2026-01-01T00:00:00Z"), () => 500);
-    assert.match(readFileSync(lockPath(root), "utf8"), new RegExp(`^4242\npid-start 500\nhost ${thisHost()}\n`));
-    assert.equal(readLock(root)?.host, thisHost());
-    assert.equal(hostOf("1\nhost box\n"), "box");
-    assert.equal(hostOf("1\n"), undefined);
-    assert.equal(foreignHost(undefined, "here"), false, "a lock with no host line is judged by its pid");
-    assert.equal(foreignHost("here", "here"), false);
-    assert.equal(foreignHost("box", "here"), true);
-    const dead = 2 ** 30;
-    writeLock(root, { pid: dead, pidStart: 500, host: "box", started: null, merged: [], stories: [] });
-    assert.deepEqual(isRunning(root, {}, 1, () => null, "here"), { running: true, pid: dead, host: "box" }, "another machine's pid is not checked");
-    assert.deepEqual(isRunning(root, {}, 1, () => null, "box"), { running: false, pid: dead }, "on its own machine a dead pid is dead");
-  });
-
-  it("waits on a merge lock held from another machine instead of taking it over", async () => {
-    const root = tempRoot();
-    const file = mergeLockPath(root);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${2 ** 30}\nsince 2026-01-01T00:00:00.000Z\nhost not-${thisHost()}\n`);
-    const old = new Date(Date.now() - 60_000);
-    utimesSync(file, old, old);
-    const logs: string[] = [];
-    const taking = withMergeLock(root, async () => readFileSync(file, "utf8"), { log: (l) => logs.push(l), pid: 7, pollMs: 1 });
-    await new Promise((r) => setTimeout(r, 20));
-    assert.deepEqual(logs, [`run-queue: merge lock held by pid ${2 ** 30} on host not-${thisHost()}, which this machine cannot check; waiting (remove ${join("tmp", "state", "queues", "merge.lock")} if no process there holds it)`]);
-    rmSync(file);
-    assert.match(await taking, new RegExp(`^7\nsince .+\n(pid-start \\d+\n)?host ${thisHost()}\n$`), "taken once the user removes it, with this machine's host");
   });
 
   it("lets one of two waiters take a stale merge lock over, and runs both in turn", async () => {
@@ -362,8 +390,6 @@ describe("runner lock", () => {
     const file = mergeLockPath(root);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, "-5\nsince 2026-01-01T00:00:00.000Z\n");
-    const old = new Date(Date.now() - 60_000);
-    utimesSync(file, old, old);
     const ran: string[] = [];
     let inside = 0;
     const run = (name: string, pid: number) => async (): Promise<string> => {
@@ -402,7 +428,7 @@ describe("runner lock", () => {
     assert.equal(await withMergeLock(root, async (waitedMs) => waitedMs, { log: (l) => logs.push(l), pid: 7, pollMs: 1, onWait }), 0);
     assert.equal(waits.length, 0, "a free lock is no wait");
     const file = mergeLockPath(root);
-    writeFileSync(file, `${process.pid}\nsince ${new Date().toISOString()}\n${pidStartLine(process.pid)}`);
+    writeFileSync(file, `${process.pid}\nsince ${new Date().toISOString()}\n${holderLines(holderOf())}`);
     setTimeout(() => rmSync(file), 40);
     const called = Date.now();
     const waitedMs = await withMergeLock(root, async (ms) => ms, { log: (l) => logs.push(l), pid: 7, pollMs: 1, onWait });

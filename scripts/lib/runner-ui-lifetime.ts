@@ -6,11 +6,13 @@
  */
 import type { ChildProcess } from "node:child_process";
 import type { EventEmitter } from "node:events";
-import { linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
 
+import { invariant } from "../../src/assert.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { alive, holderAlive } from "./runner-lock.ts";
+import { type Holder, holderOf, type Machine, realMachine, stillHeld } from "./live-process.mjs";
+import { textIfThere, tryLockFile } from "./runner-lock.ts";
 
 /** The signals that end the server, in both modes. */
 export const END_SIGNALS = ["SIGTERM", "SIGINT", "SIGHUP"] as const;
@@ -50,30 +52,22 @@ export function endChildren(): number {
 
 // ── The instance file ──
 
-/** A read-only server as its instance file names it: its pid, its port, and when it started serving. */
-/** A read-only server: its pid, port and start, and its start ticks (`processStartTicks`) where they could be read. */
-export type Instance = { pid: number; port: number; startedAt: string; pidStart?: number };
+/** A read-only server as its instance file names it: its pid, its port, when it started serving, and its start ticks and the machine's boot where they could be read. */
+export type Instance = { pid: number; port: number; startedAt: string; pidStart?: number; boot?: string };
 
-/** A liveness test of an instance's server, `holderAlive`'s shape: its pid, its `startedAt` in epoch ms, its ticks if any. */
-type InstanceAlive = (pid: number, since: number, pidStart: number | undefined) => boolean;
-
-/** The default `InstanceAlive`: `holderAlive`, the ticks deciding where the file has them. */
-const instanceAlive: InstanceAlive = (pid, since, pidStart) => holderAlive(pid, pidStart, since);
+/** Process `pid` as the read-only server on `port`, which starts serving at `startedAt`. */
+export function instanceOf(pid: number, port: number, startedAt: string, machine: Machine = realMachine): Instance {
+  const { start, boot } = holderOf(pid, machine);
+  return { pid, port, startedAt, ...(start === undefined ? {} : { pidStart: start }), ...(boot === undefined ? {} : { boot }) };
+}
 
 /** The read-only server's instance file in the checkout at `root`. */
 export function instancePath(root: string): string {
   return join(root, tmpRel("state", "runner-ui-read-only.json"));
 }
 
-/** The instance file at `file`, or null when there is none or it names no server (a stale lock's case). */
-function readInstance(file: string): Instance | null {
-  let text: string;
-  try {
-    text = readFileSync(file, "utf8");
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-    return null;
-  }
+/** The server that `text`, an instance file's, names, or null when it names none (a stale lock's case). */
+function instanceIn(text: string): Instance | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -82,53 +76,41 @@ function readInstance(file: string): Instance | null {
     if (!(e instanceof SyntaxError)) throw e;
     return null;
   }
-  const { pid, port, startedAt, pidStart } = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  const { pid, port, startedAt, pidStart, boot } = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0 || typeof port !== "number" || typeof startedAt !== "string" || Number.isNaN(Date.parse(startedAt))) return null;
-  return typeof pidStart === "number" && Number.isInteger(pidStart) && pidStart >= 0 ? { pid, port, startedAt, pidStart } : { pid, port, startedAt };
+  const start = typeof pidStart === "number" && Number.isInteger(pidStart) && pidStart >= 0 ? { pidStart } : {};
+  return { pid, port, startedAt, ...start, ...(typeof boot === "string" ? { boot } : {}) };
+}
+
+/** The process an instance file's text names: pid 0, which is dead, when it names no server. */
+function serverIn(text: string): Holder {
+  const found = instanceIn(text);
+  return found ? { pid: found.pid, start: found.pidStart, boot: found.boot } : { pid: 0 };
+}
+
+/** The live read-only server of the checkout at `root`: its instance file's, while that process is alive (`stillHeld`); else null. */
+export function liveInstance(root: string, machine: Machine = realMachine): Instance | null {
+  const text = textIfThere(instancePath(root));
+  return text !== null && stillHeld(serverIn(text), machine) ? instanceIn(text) : null;
 }
 
 /**
- * The live read-only server of the checkout at `root`: its instance file's, while that pid is alive and is the
- * process that wrote it (`holderAlive`: its `pidStart` ticks, or for a file with none, started no later than
- * the file says), so a reused pid reads as gone; else null.
+ * Makes `me` the read-only server of the checkout at `root`, unless a live one is: the instance file is taken as a lock
+ * file is (`tryLockFile`), so two starts never both hold it, and a file whose server is gone is replaced. Gives the
+ * server that holds it: `me`, or the live one.
  */
-export function liveInstance(root: string, isAlive: InstanceAlive = instanceAlive): Instance | null {
-  const found = readInstance(instancePath(root));
-  return found && isAlive(found.pid, Date.parse(found.startedAt), found.pidStart) ? found : null;
-}
-
-/**
- * Makes `me` the read-only server of the checkout at `root`, unless a live one is: the file is written whole beside
- * its place and linked there in one step, which fails while a file is there, so two starts never both hold it; a
- * file whose server is gone is replaced. Gives the server that holds it: `me`, or the live one.
- */
-export function claimInstance(root: string, me: Instance, isAlive: InstanceAlive = instanceAlive): Instance {
-  const file = instancePath(root);
-  mkdirSync(dirname(file), { recursive: true });
-  const written = `${file}.${me.pid}`;
-  writeFileSync(written, `${JSON.stringify(me)}\n`);
-  try {
-    for (let tries = 0; tries < 3; tries++) {
-      try {
-        linkSync(written, file);
-        return me;
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
-      }
-      const other = liveInstance(root, isAlive);
-      if (other) return other;
-      rmSync(file, { force: true });
-    }
-    throw new Error(`runner-ui: cannot claim ${file}: it came back after each of 3 removals`);
-  } finally {
-    rmSync(written, { force: true });
-  }
+export function claimInstance(root: string, me: Instance, machine: Machine = realMachine): Instance {
+  const tried = tryLockFile(instancePath(root), `${JSON.stringify(me)}\n`, { machine, read: serverIn });
+  if (tried.taken) return me;
+  const other = instanceIn(tried.text);
+  invariant(other, () => `${tried.file} is held and names no server`);
+  return other;
 }
 
 /** Removes the instance file of the checkout at `root` when it names `pid`; one that names another server stays. */
 export function removeInstance(root: string, pid: number): void {
   const file = instancePath(root);
-  if (readInstance(file)?.pid === pid) rmSync(file, { force: true });
+  if (instanceIn(textIfThere(file) ?? "")?.pid === pid) rmSync(file, { force: true });
 }
 
 // ── The lifetime ──
@@ -148,8 +130,8 @@ export type LifetimeOptions = {
   host?: EventEmitter;
   /** This process's parent now: `process.ppid` by default. */
   parent?: () => number;
-  /** Whether a pid is alive. */
-  isAlive?: (pid: number) => boolean;
+  /** The machine that says whether the starter is alive: the real one by default. */
+  machine?: Machine;
 };
 
 /** A server's lifetime: `seen` notes a request (the idle exit counts from it), and `end` ends the server once. */
@@ -172,7 +154,7 @@ function span(ms: number): string {
 export function startLifetime(o: LifetimeOptions): Lifetime {
   const host = o.host ?? process;
   const parent = o.parent ?? (() => process.ppid);
-  const isAlive = o.isAlive ?? ((pid: number) => alive(pid));
+  const { machine = realMachine } = o;
   const watch = o.readOnly;
   /** The read-only mode's timers: the longest run, the starter's check and the idle exit. */
   let timers: { longest: NodeJS.Timeout; checks: NodeJS.Timeout; idle: NodeJS.Timeout } | null = null;
@@ -200,13 +182,14 @@ export function startLifetime(o: LifetimeOptions): Lifetime {
   for (const signal of END_SIGNALS) host.on(signal, () => void end(`got ${signal}`, 0));
   host.on("exit", cleanUp);
   if (watch === null) return { seen: () => {}, end };
+  const starter = holderOf(watch.starter, machine);
   const idle = (): NodeJS.Timeout => setTimeout(() => void end(`no request in ${span(watch.idleMs)} (--idle-exit)`, 0), watch.idleMs).unref();
   const own = {
     longest: setTimeout(() => void end(`ran its longest, ${span(watch.longestMs)}`, 0), watch.longestMs).unref(),
     checks: setInterval(() => {
       const now = parent();
       if (now !== watch.starter) void end(`its starter, pid ${watch.starter}, is no longer its parent (pid ${now} is)`, 0);
-      else if (!isAlive(watch.starter)) void end(`its starter, pid ${watch.starter}, is gone`, 0);
+      else if (!stillHeld(starter, machine)) void end(`its starter, pid ${watch.starter}, is gone`, 0);
     }, watch.checkMs).unref(),
     idle: idle(),
   };

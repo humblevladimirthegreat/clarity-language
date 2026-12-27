@@ -2,13 +2,14 @@
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it, mock } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { writeLine, type RecordLine } from "../../src/plan/record.js";
+import { fakeMachine } from "./live-process-fake.ts";
 import { newRecord, openRecord, RecordRefused, writeWhole } from "./plan-record-file.ts";
 import { tsxChild } from "./tsx-child.ts";
 
@@ -137,6 +138,40 @@ describe("a record's lock", () => {
       leave();
       openRecord(path).close();
       assert.deepEqual(beside(path), { "run.jsonl": textOf(START) });
+    }
+  });
+});
+
+describe("a record's holder", () => {
+  const there = fakeMachine({ [process.pid]: { start: 500 } });
+  it("is named by its start, the boot and the host", () => {
+    const path = recordOf(textOf(START));
+    const record = openRecord(path, there);
+    const { id, ...claim } = JSON.parse(readFileSync(`${path}.lock`, "utf8").trim()) as Record<string, unknown>;
+    record.close();
+    assert.equal(typeof id, "string");
+    assert.deepEqual(claim, { pid: process.pid, start: 500, boot: "boot-1", host: "here" });
+  });
+
+  it("holds the record while it lives or is on another host, whatever the date does, and not as a zombie, with a reused pid or from before a restart", () => {
+    const claim = { id: "a", pid: 4242, start: 500, boot: "boot-1", host: "here" };
+    const me = { [process.pid]: { start: 1 } };
+    for (const [what, machine, held] of [
+      ["alive", fakeMachine({ ...me, 4242: { start: 500 } }), true],
+      ["another host", fakeMachine(me, { host: "there" }), true],
+      ["a zombie", fakeMachine({ ...me, 4242: { start: 500, state: "Z" } }), false],
+      ["a reused pid", fakeMachine({ ...me, 4242: { start: 900 } }), false],
+      ["a restart", fakeMachine({ ...me, 4242: { start: 500 } }, { boot: "boot-2" }), false],
+    ] as const) {
+      const path = recordOf(textOf(START));
+      const lock = `\n${JSON.stringify(claim)}\n`;
+      writeFileSync(`${path}.lock`, lock);
+      for (const days of held ? [-1, 1] : [-1]) {
+        utimesSync(`${path}.lock`, Date.now() / 1000 + days * 86_400, Date.now() / 1000 + days * 86_400);
+        if (held) assert.throws(() => openRecord(path, machine), RecordRefused, `${what}, ${days} d`);
+        else openRecord(path, machine).close();
+      }
+      assert.deepEqual(beside(path), { "run.jsonl": textOf(START), ...(held ? { "run.jsonl.lock": lock } : {}) }, what);
     }
   });
 });

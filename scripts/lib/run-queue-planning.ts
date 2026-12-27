@@ -157,7 +157,7 @@ export async function yieldOverParallel(tr: QueueRun, id: string, next: string):
   const why = tr.owedSlot();
   if (why === null) return;
   tr.leaving.add(id);
-  return giveUpSlot(tr, id, `run-queue: ${id} gives up its slot before ${next}: ${why}; it goes on before any new story once a slot frees`);
+  return giveUpSlot(tr, id, "slot-given-up", `run-queue: ${id} gives up its slot before ${next}: ${why}; it goes on before any new story once a slot frees`);
 }
 
 // ── The run's start ──

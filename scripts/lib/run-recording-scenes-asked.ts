@@ -65,7 +65,7 @@ const landableCommit = (w: World): void => {
 };
 
 /** The refill of a standing epic, whose one phase writes story opt-a and whose auditor gives it a priority. */
-const refill = (w: World): void => {
+export const refill = (w: World): void => {
   putStanding(w.root);
   const { id } = REFILL_STORY;
   const wt = join(w.root, "wt", id);
@@ -78,12 +78,16 @@ const refill = (w: World): void => {
   };
 };
 
-/** Phase 1 changes the packages, so the rebase before phase 2 finds them out of step. */
-const packagesChange = (w: World): void => {
+/** Phase 1 changes the packages. */
+export const phase1ChangesPackages = (w: World): void => {
   w.onPhase = (cwd, _id, phase) => {
     if (phase === "1") writeFileSync(join(cwd, "package-lock.json"), JSON.stringify({ packages: { "": { name: "x" }, "node_modules/a": { version: "1.0.0" } } }));
     return undefined;
   };
+};
+/** Phase 1 changes the packages, so the rebase before phase 2 finds them out of step. */
+const packagesChange = (w: World): void => {
+  phase1ChangesPackages(w);
   movesAfterPhase1(w);
 };
 
