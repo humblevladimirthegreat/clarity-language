@@ -104,6 +104,11 @@ const WORLDS: Record<string, { things: ThingSpec[]; most: number; made?: string;
     made: "magnify",
     goals: { "e1 exists": 1, "player holds e1": 2, "guard holds e1": 3, "player holds book": 5, "e1 in study": "none" },
   },
+  "one step that several needs wait for": {
+    things: [{ ...guard, place: there }, { ...door, state: ["open"] }, { id: "box", thing: "box", place: there, state: ["open"] }],
+    most: 3,
+    goals: { "player in study, guard holds box": 3, "guard holds box": 3, "guard holds box, box in hall": "none" },
+  },
   "a step that ends what a later one needs": {
     things: [{ id: "wood", thing: "wood", place: here }, { id: "table", thing: "table", place: here }, { id: "drink", thing: "drink", place: { at: "table" } }],
     most: 3,

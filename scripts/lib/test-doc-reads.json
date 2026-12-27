@@ -8618,7 +8618,7 @@
     "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091"
   },
   "src/game/planner-search.test.ts": {
-    "hash": "e8ee7165be70",
+    "hash": "d620f8573b86",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

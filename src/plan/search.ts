@@ -171,16 +171,20 @@ class Estimate {
     for (let next: Point[]; (next = this.within(from, this.soIn(copy), calls).unopened).length; ) next.forEach((p) => this.relevance.open(p));
   }
 
+  /** The estimate. One call may turn out to be all of several guesses, or a step that is counted, so guesses are never added up: only the longest chain counts them. */
   least(goals: readonly Point[], copy: TrialCopy): number {
     this.grow();
     const { points, links } = this.relevance;
     const met = points.map(this.soIn(copy));
-    const cost = [...this.cost];
+    const { value: chain } = this.values((p) => met[p.at]!, this.cost);
+    const longest = Math.max(...goals.map((g) => chain[g.at]!));
+    if (longest === Infinity) return Infinity;
+    const cost = this.cost.map((c, i) => (links[i]!.guess ? 0 : c));
     for (let total = 0; ; total++) {
       const { value, dearest } = this.values((p) => met[p.at]!, cost);
       const goal = goals.reduce((a, b) => (value[b.at]! > value[a.at]! ? b : a));
       if (value[goal.at] === Infinity) return Infinity;
-      if (value[goal.at] === 0) return total;
+      if (value[goal.at] === 0) return Math.max(total, longest);
       // The points that lead to the goal at no cost, and then the steps that lead into them from outside.
       const near = new Set([goal.at]);
       for (const at of near) for (const l of points[at]!.by) if (!this.off.has(l)) void this.nearer(l, links, cost, dearest, near);
