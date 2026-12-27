@@ -93,6 +93,8 @@ extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,523967817f8d,agent,202
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,71de03675d68,agent,2026-12-25,"In the same way, `oem blohahal` is *in the direction of a ho"
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,9feb59cc27a6,agent,2026-12-27,"With `-m`, the landmark of a path hook is only the setting o"
 fault.md#fault,8c5788b2cddc,agent,2026-12-27,That is also why `thahul` with a thing noun contradicts itse
+feelings.md#emotion-compose,53937d9ceeba,agent,2026-12-27,"`ae` and `ue` have no landmark, like `a`: holding still and "
+feelings.md#emotion-compose,ceb12e26534e,agent,2026-12-27,"Prescription `the` is advice, not a feeling, so it takes no "
 feelings.md#feeling-strength,1eefeeccdf64,agent,2026-12-25,A feeling word on `/th/` takes the degree word the same way:
 feelings.md#speaker-attitude,a948d704b786,agent,2026-12-27,"Any feeling root works the same way, including the roots of "
 fill-ask-jobs.md#beginner-fix-it,f7015b790ab1,agent,2026-12-27,*When is Azozon sleepy?* *Never.* <!-- lint: error -->`yel w
@@ -197,7 +199,7 @@ group:timeHinge,15e7a59404a1,agent,2026-12-25,"time hinge, time hinges"
 group:verb,f69cca786126,agent,2026-12-25,"verb, verbs, act, acts"
 group:wWord,9f22edb6f98c,agent,2026-12-27,"`/w/` word, `/w/` words, `/w/`"
 group:want,0b7cd3340e21,agent,2026-12-25,"want, wants"
-group:word,f095cf932aa4,agent,2026-12-25,"word, words"
+group:word,c62365ef784e,agent,2026-12-27,"word, words"
 group:yWord,4fb661768eb8,agent,2026-12-25,"`/y/` word, `/y/` words, turn word, turn words"
 here-there.md#place-indefinites,29d2b68660f2,agent,2026-12-25,"Outside a question, **`el blar`** is some unnamed place (*so"
 holder.md#holder-plans-and-motives,71edc2f69266,agent,2026-12-25,The seam word keeps its `/b/` source like any channel.
@@ -326,6 +328,8 @@ polar-inventory.md#check-backs,531905cfc605,agent,2026-12-25,Every polar word wo
 polar-inventory.md#check-backs,d69f43a218a3,agent,2026-12-25,Soft `yem` asks more gently (`yom vowurol zayan. yem yael.` 
 polar-inventory.md#polar-endings,002389f13aed,agent,2026-12-25,"The `ua` words reject what the question assumes, and they ta"
 polar-inventory.md#polar-pairs,f4759e78210b,agent,2026-12-27,"Each word takes its own ending, so the answer in `yel zazozo"
+polar-inventory.md#the-six-polar-words,246f47be6046,agent,2026-12-27,"Three more polar words reject an option (`yuel`), reject the"
+polar-inventory.md#the-six-polar-words,970207d5a12d,agent,2026-12-27,"Beginner already used *yes* / *true* (`yaol`), *no* / *false"
 predication.md#classification,db9c49fe76b9,agent,2026-12-27,A kind word followed by a quality is the case above: the las
 predication.md#classification,e25da78070bb,agent,2026-12-27,"It's the same pattern as a quality, again with no word for *"
 predication.md#existence,1af317b57490,agent,2026-12-27,"A new noun, such as a common noun on `-l`, also introduces i"
