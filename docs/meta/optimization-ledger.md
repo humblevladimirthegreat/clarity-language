@@ -20232,3 +20232,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /\bgit\w*\([^)\n]*["'](?:commit|add)["']/` or `worker: bash /\bgit\w*\([^)\n]*["'](?:commit|add)["']/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-263 Have a one-off script check its own setup first
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `6b5243986`, `tips-from_planner-look-ahead.md` #2
+- **Cause:** in `planner-look-ahead` scratch scripts timed or asked on a wrong setup, which the owner then fixed one run at a time: P1's `lit.ts` put 11 facts in a log that held one reading, so every answer was *unknown* (calls 39 to 41), and P4's `measure.ts` had wrong tags, then timed an act that could not be done (calls 60 to 63); 254k weighted tokens where about 105k would do (high confidence on the cause, medium on the saving)
+- **Change:** `.claude/agents/phase-owner.md` (the bullet on one-off scripts: the script checks its own setup and stops with the reason before it times or asks anything)
+- **Expected:** up to about 150k weighted tokens per run that measures or asks by a scratch script (low confidence on how much of it a sentence saves)
+- **Watch:** phase owners that time or ask something by a script in `tmp/scratch/`: whether the script checks its setup before it measures, and how many reruns only fix the setup
+- **Harm:** setup checks that cost more than the reruns they save, on scripts that run once
+- **Probe:** `phase-owner: bash /tmp\/scratch\/\S*(?:measure|lit|bench|time)\S*\.(?:ts|mjs)/`
+- **Status:** trial
+- **Runs:**
