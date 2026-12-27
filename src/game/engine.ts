@@ -31,9 +31,9 @@ import { invariant } from "../assert.js";
 import { addTurns, ASKER, naming, placeKnown, placesTold, takeTold, type Told } from "./memory.js";
 import { nearMisses, SEED_RULES, type RecastRule } from "./recast.js";
 import { buildWorld, SANDBOX, type SceneSpec } from "./scene.js";
-import { chase, handlerFor, lookAround, type Doing } from "./verbs.js";
+import { chase, handlerFor, lookAround, outOfSight, type Doing } from "./verbs.js";
 import { createVoice, lineRoots, readAfter, unknownWordsIn, type LineUse, type Voice } from "./voice.js";
-import { entity, isRoom, roomOf, sees, setState } from "./world.js";
+import { entity, roomOf, sees, setState } from "./world.js";
 import type { Entity, EntityId, ErrorCard, Line, Outcome, Spoken, TurnResult, World } from "./types.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { leafLabel } from "../forms/leaf-front.js";
@@ -305,9 +305,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     const at = session.at;
     const burning = burningNow();
     // As with a typed line, what is acted on is here: a thing the player was only told of may be somewhere else.
-    const far = [doing.patient, doing.recipient, doing.place?.landmark].find(
-      (id) => id !== undefined && !isRoom(entity(world, id)) && !sees(world, world.player, id, { hidden: id === doing.patient && handler.patientScope === "search" }),
-    );
+    const far = outOfSight(world, world.player, handler, doing);
     const outcome = far === undefined ? handler.run({ ...doing, ctx, actor: world.player }) : refuse(ctx, `You do not see ${nameOf(ctx, far)} here.`);
     record(ctx, at);
     tick(ctx, burning);

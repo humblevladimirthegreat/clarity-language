@@ -1,24 +1,21 @@
 /**
  * A quest's model for the reachability check, built from the verb records (wizard-game.md#quest-models). A record with its
  * roles filled by the quest's things is an action: it can be done where its needs hold, and its results are what it
- * changes. A need is read by the host's own reading of live state (`truthNow`), so the two cannot disagree. What no
+ * changes. A need is read by the host's own reading of live state (`clauseTruth`), so the two cannot disagree. What no
  * record says is here once: who may act on what in a turn (host.ts), a call, and a fire that burns down (engine.ts).
  */
 import { invariant } from "../assert.js";
 import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
-import type { ActionCall, ActionRecord, ActionTag } from "../interpret/actions.js";
-import { CLAIM_ROLES } from "../interpret/claim-roles.js";
-import type { Bound, Referent } from "../interpret/host.js";
-import { throughAntecedent } from "../interpret/match.js";
+import { isRules, tagsIn, waysOf, type ActionCall, type ActionRecord, type ActionTag } from "../interpret/actions.js";
 import type { Claim, Reading, Term } from "../interpret/types.js";
 import type { GameLexicon } from "./lexicon.js";
-import { abilityOf, deniedBy, DOER_STATES, EXISTS, HOLDING, isSo, KNOWS, placeDetails, stateNamed, THING_STATES, truthNow } from "./live.js";
+import { abilityOf, clauseTruth, deniedBy, DOER_STATES, EXISTS, HOLDING, isSo, KNOWS, meant, placeDetails, stateNamed, THING_STATES } from "./live.js";
 import { whereIs } from "./memory.js";
 import type { Model, ModelState } from "./reachability.js";
 import { buildWorld, PLAYER, type SceneSpec } from "./scene.js";
 import type { Entity, EntityId, EntityState, World } from "./types.js";
 import { HANDLERS } from "./verbs.js";
-import { absent, entity, has, isRoom, moveTo, roomOf, sees, setState, traits } from "./world.js";
+import { absent, entity, has, isRoom, moveTo, sees, setState, traits } from "./world.js";
 
 /**
  * What a quest says of its model. Its facts are named as {@link Model.facts} gives them: `book` is where the book is (a
@@ -47,17 +44,8 @@ const [A, O, E] = [VOWEL.open, VOWEL.back, VOWEL.front];
 /** Results that leave nothing a later need could ask about, by the verb's concrete sense: hearing, writing, growing. */
 const NO_TRACE = new Set(["ear", "write", "seedling"]);
 
-const tagOf = (term: Term): ActionTag | undefined => {
-  const own = (t: Term) => (t.kind === "pronoun" ? (t.values?.["tag"] as ActionTag | undefined) : undefined);
-  return own(term) ?? own(throughAntecedent(term));
-};
-const termsOf = (claim: Claim): Term[] => [...CLAIM_ROLES.flatMap((role) => claim.roles[role] ?? []), ...claim.details.flatMap((d) => d.hosted ?? [])];
-
 /** Whether the fill gives every tag of an act; a thing told to do it to itself has no doer. */
-const fills = ({ tags }: Fill, act: Reading): boolean => termsOf(act.claim).every((term) => {
-  const tag = tagOf(term);
-  return !tag || !!tags[tag] || (tag === A && !tags[A]);
-});
+const fills = ({ tags }: Fill, act: Reading): boolean => tagsIn(act).every((tag) => !!tags[tag] || (tag === A && !tags[A]));
 
 /** The states a claim asks about. */
 function statesIn(claim: Claim, lex: GameLexicon): EntityState[] {
@@ -115,7 +103,7 @@ export function buildModel(quest: QuestModel, records: readonly ActionRecord[], 
   const actions: Model<Now>["actions"][number][] = [];
   /** The states a fact is kept of: those a rule of the game, a need, the goal, or an action of the quest's own asks about. */
   const asked = new Set<EntityState>(["hidden", "open", "asleep", "burning"]);
-  for (const { condition, when } of records.flatMap((r) => r.needs)) for (const { claim } of [condition, ...(when ? [when] : [])]) for (const state of statesIn(claim, lex)) asked.add(state);
+  for (const { condition, when } of records.flatMap((r) => r.needs)) for (const { claim } of [condition, ...(when ?? [])]) for (const state of statesIn(claim, lex)) asked.add(state);
 
   const told = new Set(own.flatMap(({ post }) => Object.keys(post)));
   const known = new Set([...things, "called"]);
@@ -126,30 +114,11 @@ export function buildModel(quest: QuestModel, records: readonly ActionRecord[], 
     if (state && state !== "knows") asked.add(state as EntityState);
   }
 
-  /** The entities a word of a record may stand for. */
-  const meant = (world: World, term: Term, { tags, nouns }: Fill): EntityId[] => {
-    const tag = tagOf(term);
-    if (tag) return tags[tag] ? [tags[tag]] : [];
-    invariant(term.kind === "thing", () => `a verb description names someone or something by a ${term.kind}, which a quest model cannot read`);
-    const noun = nouns.get(term.root);
-    return noun ? [noun] : Object.values(world.entities).flatMap((e) => (e.root === term.root && !absent(world, e.id) ? [e.id] : []));
-  };
-
-  /** Whether a claim of a record holds; one that names a kind (*a magnifier*) holds when it does of any such thing. */
-  function holds(world: World, claim: Claim, fill: Fill, label: string): boolean {
-    let bounds: Bound<EntityId>[] = [{}];
-    for (const role of CLAIM_ROLES) {
-      const term = claim.roles[role];
-      if (!term) continue;
-      const ids = meant(world, term, fill);
-      const to: Referent<EntityId>[] = ids.length ? ids.map((id) => ({ kind: "one", entity: id })) : [{ kind: "none" }];
-      bounds = bounds.flatMap((bound) => to.map((referent) => ({ ...bound, [role]: referent })));
-    }
-    return bounds.some((bound) => {
-      const said = truthNow({ world, lex, gameView: true }, claim, bound, (term) => meant(world, term, fill)[0]);
-      invariant(said !== "unknown", () => `a quest model cannot tell whether ${label} holds: teach live.ts to`);
-      return said === "yes";
-    });
+  /** Whether a clause of a record holds. */
+  function holds(world: World, claim: Claim, { tags, nouns }: Fill, label: string): boolean {
+    const said = clauseTruth({ world, lex, gameView: true }, claim, tags, nouns);
+    invariant(said !== "unknown", () => `a quest model cannot tell whether ${label} holds: teach live.ts to`);
+    return said === "yes";
   }
 
   /** What makes a result so; undefined when it changes no fact. */
@@ -157,7 +126,7 @@ export function buildModel(quest: QuestModel, records: readonly ActionRecord[], 
     // *Has seen* is a memory, which no need asks about.
     if (frames.some((f) => f.family === "phase")) return undefined;
     const one = (term: Term | undefined): EntityId => {
-      const ids = term ? meant(start, term, fill) : [];
+      const ids = term ? meant({ world: start, lex }, term, fill.tags, fill.nouns) : [];
       invariant(ids.length === 1, () => `the result ${label} is about ${ids.length} things, not one`);
       return ids[0]!;
     };
@@ -248,14 +217,7 @@ export function buildModel(quest: QuestModel, records: readonly ActionRecord[], 
       if (topic && viewer !== PLAYER) continue;
       const hidden = HANDLERS[sense]!.patientScope === "search";
       const near: Test = (world) => (!tags[O] || topic || sees(world, viewer, tags[O], { hidden })) && (toRoom || !tags[E] || sees(world, viewer, tags[E]));
-      if (!toRoom) yield { fill, inReach: near };
-      // A room is reached by a door from the next one, and that is the door the record means.
-      else
-        for (const door of quest.about) {
-          const { joins, root } = entity(start, door);
-          const from = joins?.includes(tags[E]!) ? joins.find((room) => room !== tags[E]) : undefined;
-          if (from) yield { fill: { tags, nouns: new Map([...fill.nouns, [root, door]]) }, inReach: (world) => near(world) && roomOf(world, viewer) === from };
-        }
+      yield { fill, inReach: near };
     }
   }
 
@@ -272,6 +234,8 @@ export function buildModel(quest: QuestModel, records: readonly ActionRecord[], 
   };
 
   for (const record of records) {
+    // What follows from how things are is the world's own doing here (world.ts).
+    if (isRules(record)) continue;
     invariant(!record.gaps.length && record.verb, () => `the description of ${record.name} has gaps: ${record.gaps.map((g) => g.why).join("; ")}`);
     const sense = lex.concrete(record.verb);
     const handler = HANDLERS[sense];
@@ -282,18 +246,24 @@ export function buildModel(quest: QuestModel, records: readonly ActionRecord[], 
       if (call.roles.some((role) => role.term.kind === "clause")) continue;
       for (const { fill, inReach } of ways(sense, call)) {
         const { tags } = fill;
-        // The player only dozes, and is awake when the act is over.
-        if (sense === "sleep" && tags[A] === PLAYER) continue;
         const may = mayAct(sense, fill);
         if (!may) continue;
-        const changes = record.gives.flatMap((give) => (fills(fill, give.act) ? (bringing(give.result, fill, give.entry.label) ?? []) : []));
+        const changes = record.gives.flatMap(({ entry, result, act, when = [] }) => {
+          if (!fills(fill, act)) return [];
+          invariant(when.every(({ claim }) => isFixed(claim, lex)), () => `the result ${entry.label} comes about in a case that may change, which a quest model cannot read`);
+          return when.every(({ claim }) => holds(start, claim, fill, entry.label)) ? (bringing(result, fill, entry.label) ?? []) : [];
+        });
         if (!changes.length) continue;
         // What a need asks of the doer it cannot ask of a thing that does it to itself.
-        const needs = record.needs.filter((need) => fills(fill, need.reading) && (tags[A] || !termsOf(need.condition.claim).some((term) => tagOf(term) === A)));
+        const needs = record.needs.filter((need) => fills(fill, need.reading) && (tags[A] || !tagsIn(need.condition).includes(A)));
         const fixed = needs.filter((need) => !need.when && isFixed(need.condition.claim, lex));
         if (!fixed.every(({ entry, condition }) => holds(start, condition.claim, fill, entry.label))) continue;
         const met: Test = (world) =>
-          needs.every(({ entry, condition, when }) => fixed.some((need) => need.entry === entry) || (when && !holds(world, when.claim, fill, entry.label)) || holds(world, condition.claim, fill, entry.label));
+          needs.every(({ entry, condition, when }) => {
+            if (fixed.some((need) => need.entry === entry)) return true;
+            const cases = waysOf(when, tags, Object.keys(world.entities), (clause, filled) => holds(world, clause.claim, { ...fill, tags: filled }, entry.label));
+            return cases.every((filled) => holds(world, condition.claim, { ...fill, tags: filled }, entry.label));
+          });
         const name = [tags[A] ?? tags[O], handler.english[1], ...(tags[A] && tags[O] ? [tags[O]] : []), ...(tags[E] ? [`to ${tags[E]}`] : [])].join(" ");
         step(name, (world) => may(world) && inReach(world) && met(world), (world) => {
           for (const change of changes) change(world);

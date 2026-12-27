@@ -118,16 +118,18 @@ function toolUnit({ name, record }: UiFunction, entries: Entry[], lexicon: StepL
     id: name,
     entries,
     gives: of(...record.calls.map((c) => c.reading), ...record.gives.map((g) => g.result)),
-    needs: [...of(...record.needs.flatMap((n) => [n.condition, ...(n.when ? [n.when] : [])])).map(need), ...kinds],
+    needs: [...of(...record.needs.flatMap((n) => [n.condition, ...(n.when ?? [])])).map(need), ...kinds],
   };
 }
 
 export function ruleMap(store: Store, lexicon: StepLexicon, index: RootIndex = rootIndex(store, lexicon)): RuleMap {
   const tools = store.manifests.flatMap((m) => m.functions);
+  // A tools text's own rules say what an act ends, thing by thing over a trial copy (src/plan/look-ahead.ts): by roots alone each would lead to every tool.
+  const ofTools = new Set(store.manifests.flatMap((m) => m.rules.map((r) => r.entry.label)));
   const units = [
     ...tools.map((fn) => toolUnit(fn, store.entries.filter((e) => e.tool === fn.name), lexicon)),
     ...store.entries.flatMap((e): Unit[] => {
-      if (e.type === "tool" || e.type === "plan") return [];
+      if (e.type === "tool" || e.type === "plan" || ofTools.has(e.id)) return [];
       const { claims, kinds, nouns } = shapesOf(e.readings, lexicon);
       // A lone claim about no variable is stated, and needs nothing; its nouns are members a universal reaches.
       return claims.length > 1 || kinds.length ? [{ id: e.id, entries: [e], gives: claims, needs: [...claims, ...kinds] }] : [{ id: e.id, entries: [e], gives: [...claims, ...nouns], needs: [] }];

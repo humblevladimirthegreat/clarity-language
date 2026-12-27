@@ -69,7 +69,9 @@ describe("a goal's slice", () => {
   it("follows the rule map from a result to its conditions, with who and what the goal names", () => {
     const held = ids("z-{lion} | d-money | v-hold");
     for (const id of ["paid.holds-money", "guard.animal", "seen.lion-paid", "give.gives", "give.needs", "carry.gives", "pay.gives"]) assert.ok(held.includes(id), id);
-    for (const id of ["drink.can-pour", "door.closed", "book.can-burn", "make.gives", "box.opened"]) assert.ok(!held.includes(id), id);
+    // What is carried must be in sight, and finding it may take opening what it is in.
+    assert.ok(held.includes("box.closed"));
+    for (const id of ["drink.can-pour", "burn.gives", "eat.gives", "unmake.gives", "place.rule-held"]) assert.ok(!held.includes(id), id);
   });
 
   it("holds a source's claim, which stays out of the solver's log", () => {

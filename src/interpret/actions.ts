@@ -6,11 +6,14 @@
  *   doer, `dwol` O the thing acted on, `bwel` E the one it goes to); a kind noun a tag names is the kind that role takes.
  * - needs: the act, then an only-if hinge (`thebem blarl` + the condition); a need that holds only in some cases has an
  *   if hinge (`thohem blarl`) on the condition.
- * - gives: the result, then CAUSE right before an if hinge (`thewom thohem blarl` + the act).
+ * - gives: the result, then CAUSE right before an if hinge (`thewom thohem blarl` + the act); a result that comes about
+ *   only in some cases has one more if hinge on the act.
  * - yields: a fill question (`yel` + a blank), the question kind: what the act tells the doer. Its verb need not be the
  *   call's, and *where is O?* (`yel zwol el blar`) has none.
  * - how: a result as in gives, whose cause is the steps that bring it about: one act, or acts joined as the evaluator
  *   runs them. Several entries for one task are other ways to do it.
+ * - rule: a result as in gives, whose cause is how things are and no act: what follows whatever was done. It names no
+ *   act, so its label's name is free, and two tags of one rule stand for two things.
  *
  * A description text is a list of entries: a label line `@ <verb>.<part>[-<what>]`, one Ageben line, and an optional
  * `= <English>` line; `#` lines are comments. A part the convention does not cover comes back in the record's `gaps`,
@@ -22,14 +25,15 @@ import { reached, shape, stepVerb, type JoinRun, type Shape } from "./evaluate.j
 import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import { ANY_HOST, commandBeyond } from "./run.js";
+import { throughAntecedent } from "./steps.js";
 import { isExistenceVerb } from "./translate-helpers.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { hedgedFrames } from "./value.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
-import { VOWEL } from "../grammar/jobs.generated.js";
+import { SERIES, VOWEL } from "../grammar/jobs.generated.js";
 
-export type ActionPart = "call" | "needs" | "gives" | "yields" | "how";
+export type ActionPart = "call" | "needs" | "gives" | "yields" | "how" | "rule";
 
 /** A placeholder tag's vowel, by its job in the vowel series: `open` the doer (A), `back` the thing acted on (O), `front` the one it goes to (E), `close` one more thing (U). */
 export type ActionTag = typeof VOWEL.open | typeof VOWEL.back | typeof VOWEL.front | typeof VOWEL.close;
@@ -61,13 +65,17 @@ export type ActionRole = { place: RolePlace; tag?: ActionTag; kind?: string; ter
 export type ActionCall = { entry: ActionEntry; reading: Reading; roles: ActionRole[] };
 
 /**
- * A need: the condition the act cannot happen without (the only-if hinge's clause). `when` is the case it holds in,
- * where an if hinge sits on the condition or on the act (`find.needs-known`: A knows O, when O is hidden).
+ * A need: the condition the act cannot happen without (the only-if hinge's clause). `when` is the case it holds in, its
+ * clauses all together, where an if hinge sits on the condition or on the act (`find.needs-known`: A knows O, when O is
+ * hidden). A tag of the case that the act does not have stands for each thing the case fits.
  */
-export type ActionNeed = { entry: ActionEntry; reading: Reading; condition: Reading; when?: Reading };
+export type ActionNeed = { entry: ActionEntry; reading: Reading; condition: Reading; when?: Reading[] };
 
-/** A result: `result` is the description's own reading, whose claim the act makes hold; `act` the if hinge's clause. */
-export type ActionGive = { entry: ActionEntry; result: Reading; act: Reading };
+/**
+ * A result: `result` is the description's own reading, whose claim the act makes hold; `act` the if hinge's clause. `when`
+ * is the case it comes about in, as things are before the act, where a further if hinge sits on the act.
+ */
+export type ActionGive = { entry: ActionEntry; result: Reading; act: Reading; when?: Reading[] };
 
 /** A fill question the act answers for the doer, with its blanks. */
 export type ActionYield = { entry: ActionEntry; question: Reading; blanks: Term[] };
@@ -83,6 +91,9 @@ export type HowSteps =
 
 /** One way to do a task: `result` is the description's own reading, whose claim the steps make hold. */
 export type ActionHow = { entry: ActionEntry; result: Reading; steps: HowSteps };
+
+/** What follows from how things are: `result` is the description's own reading, whose claim each of `when` together makes hold. */
+export type ActionRule = { entry: ActionEntry; result: Reading; when: Reading[] };
 
 /** A part the convention does not cover, named, with the entry it came from where there is one. */
 export type ActionGap = { part: string; why: string; entry?: ActionEntry };
@@ -105,6 +116,8 @@ export type ActionRecord = {
   yields: ActionYield[];
   /** The `how` entries: the ways to do the task, in the text's order, none better than another. */
   hows: ActionHow[];
+  /** The `rule` entries, whose record has no other part. */
+  rules: ActionRule[];
   /** Every entry or part the convention does not cover, with why; a record with gaps is never guessed at. */
   gaps: ActionGap[];
 };
@@ -143,6 +156,11 @@ export const ACTION_PARTS: readonly ActionPartRow[] = [
     anchors: ["cause.md#mechanism", "causation.md#if", "clause-sequence.md#clause-sequence", "scope-islands.md#scope-islands"],
     why: "`thewom` right before `thohem blarl`, as in a result: the acts after the hinge, joined by a clause sequence word and grouped by braces, are the steps that make the result hold.",
   },
+  {
+    part: "rule",
+    anchors: ["cause.md#mechanism", "causation.md#if", "clause-sequence.md#clause-sequence"],
+    why: "`thewom` right before `thohem blarl`, as in a result, with a state after the hinge: how things are makes the result hold, whatever act brought it about.",
+  },
 ] as const;
 
 const PARTS = new Set<string>(ACTION_PARTS.map((row) => row.part));
@@ -153,8 +171,36 @@ function clauseOf(frame: Frame): Reading | undefined {
   return frame.content?.length === 1 ? frame.content[0] : undefined;
 }
 
+/** A clause alone, or each of an *and* list of them; undefined when they are joined another way. */
+function together(clause: Reading | undefined): Reading[] | undefined {
+  const clauses = clause?.claim.clauses;
+  if (!clauses) return clause && [clause];
+  const all = clauses.kind === "list" && clauses.values["series"] === SERIES.and ? clauses.members.flatMap((m) => (m.kind === "clause" ? [m.reading] : [])) : [];
+  return all.length ? all : undefined;
+}
+
 const hinge = (reading: Reading, gloss: string): Frame | undefined =>
   reading.frames.find((frame) => frame.key === HINGE && frame.values["gloss"] === gloss);
+
+/** The placeholder tag a term is, or resumes. */
+export function tagAt(term: Term): ActionTag | undefined {
+  const own = (t: Term): string | undefined => (t.kind === "pronoun" ? t.values?.["tag"] : undefined);
+  return (own(term) ?? own(throughAntecedent(term))) as ActionTag | undefined;
+}
+
+/** The tags a clause names, each once. */
+export const tagsIn = ({ claim }: Reading): ActionTag[] => [...new Set([...CLAIM_ROLES.flatMap((role) => claim.roles[role] ?? []), ...claim.details.flatMap((d) => d.hosted ?? [])].flatMap((t) => tagAt(t) ?? []))];
+
+/** What stands for each tag. */
+export type Tagged<T> = Partial<Record<ActionTag, T>>;
+
+/** Each way a case comes about: `tags`, with each tag that they leave open filled from `all`, where every clause holds. Without a case there is one way. */
+export function waysOf<T>(when: readonly Reading[] = [], tags: Tagged<T>, all: readonly T[], holds: (clause: Reading, tags: Tagged<T>) => boolean): Tagged<T>[] {
+  return when.reduce<Tagged<T>[]>((ways, clause) => {
+    const filled = tagsIn(clause).reduce((some, tag) => some.flatMap((way) => (way[tag] === undefined ? all.map((one) => ({ ...way, [tag]: one })) : [way])), ways);
+    return filled.filter((way) => holds(clause, way));
+  }, [tags]);
+}
 
 const verbRoot = (reading: Reading): string | undefined =>
   reading.claim.verb?.kind === "thing" ? reading.claim.verb.root : undefined;
@@ -230,9 +276,9 @@ function readNeed(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
   const ifFrame = hinge(condition, IF) ?? hinge(reading, IF);
   const need: ActionNeed = { entry, reading, condition };
   if (ifFrame) {
-    const when = clauseOf(ifFrame);
+    const when = together(clauseOf(ifFrame));
     if (when) need.when = when;
-    else gaps.push({ part: "needs", why: "the if hinge on the need hosts no clause", entry });
+    else gaps.push({ part: "needs", why: "the if hinge on the need hosts no clause, nor clauses joined by *and*", entry });
   }
   return need;
 }
@@ -251,7 +297,12 @@ function readGive(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
     gaps.push({ part: "gives", why: "a result is CAUSE right before an if hinge on the act (`thewom thohem blarl`)", entry });
     return undefined;
   }
-  return { entry, result: reading, act };
+  const ifFrame = hinge(act, IF);
+  if (!ifFrame) return { entry, result: reading, act };
+  const when = together(clauseOf(ifFrame));
+  if (when) return { entry, result: reading, act, when };
+  gaps.push({ part: "gives", why: "the case a result comes about in is one clause, or clauses joined by *and*", entry });
+  return undefined;
 }
 
 function readYield(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionYield | undefined {
@@ -302,6 +353,23 @@ export function stepsOf(steps: HowSteps): HowStep[] {
   return steps.kind === "condition" ? stepsOf(steps.yes) : steps.members.flatMap(stepsOf);
 }
 
+/** Whether a clause says how things are: where something is, what it is, or that someone has a thing in hand or knows it, plainly or denied. */
+const plainClause = (reading: Reading): boolean => !reading.claim.clauses && reading.frames.every((f) => f.key === "joinSeries:not" || f.key === "slot:newMember");
+
+function readRule(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionRule | undefined {
+  const cause = causeOf(reading);
+  if (!cause) {
+    gaps.push({ part: "rule", why: "a rule is CAUSE right before an if hinge on how things are (`thewom thohem blarl`)", entry });
+    return undefined;
+  }
+  const when = together(cause);
+  if (!when?.every(plainClause)) {
+    gaps.push({ part: "rule", why: "a rule's cause is one plain clause, or plain clauses joined by *and*", entry });
+    return undefined;
+  }
+  return { entry, result: reading, when };
+}
+
 /** The entries of a description text, each read; a line outside the format is a gap with no entry. */
 function readEntries(text: string, tables: ClassifyTables, stray: string[]): ActionEntry[] {
   const entries: ActionEntry[] = [];
@@ -348,6 +416,7 @@ const READERS: Record<ActionPart, (entry: ActionEntry, reading: Reading, gaps: A
   gives: readGive,
   yields: readYield,
   how: readHow,
+  rule: readRule,
 };
 
 /**
@@ -361,7 +430,7 @@ export function readActions(text: string, tables: ClassifyTables): ActionRecord[
   const recordOf = (name: string): ActionRecord => {
     let record = records.get(name);
     if (!record) {
-      record = { name, roles: [], calls: [], needs: [], gives: [], yields: [], hows: [], gaps: [] };
+      record = { name, roles: [], calls: [], needs: [], gives: [], yields: [], hows: [], rules: [], gaps: [] };
       records.set(name, record);
     }
     return record;
@@ -394,11 +463,16 @@ export function readActions(text: string, tables: ClassifyTables): ActionRecord[
     else if (entry.part === "needs") record.needs.push(read as ActionNeed);
     else if (entry.part === "gives") record.gives.push(read as ActionGive);
     else if (entry.part === "yields") record.yields.push(read as ActionYield);
-    else record.hows.push(read as ActionHow);
+    else if (entry.part === "how") record.hows.push(read as ActionHow);
+    else record.rules.push(read as ActionRule);
   }
   for (const record of records.values()) settle(record);
   return [...records.values()];
 }
+
+/** Whether a record holds rules, read or refused, and nothing of an act. */
+export const isRules = ({ calls, needs, gives, yields, hows, rules, gaps }: ActionRecord): boolean =>
+  !calls.length && !needs.length && !gives.length && !yields.length && !hows.length && (rules.length > 0 || gaps.length > 0) && gaps.every((gap) => gap.part === "rule");
 
 /** Whether every entry of a record says how, read or refused. */
 const hasOnlyHows = ({ needs, gives, yields, hows, gaps }: ActionRecord): boolean =>
@@ -407,6 +481,8 @@ const hasOnlyHows = ({ needs, gives, yields, hows, gaps }: ActionRecord): boolea
 /** The record's verb root and roles from its calls, and the act of each need and result checked against that root. */
 function settle(record: ActionRecord): void {
   if (record.name === "") return;
+  if (isRules(record)) return;
+  if (record.rules.length) record.gaps.push({ part: "rule", why: "a rule is no part of an act: give it a name that no act has", entry: record.rules[0]!.entry });
   for (const call of record.calls)
     if (verbRoot(call.reading) === undefined) record.gaps.push({ part: "call", why: "the call has no one verb, by which the act is named", entry: call.entry });
   const roots = new Set(record.calls.flatMap((call) => verbRoot(call.reading) ?? []));

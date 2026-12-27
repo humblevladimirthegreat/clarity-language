@@ -28,6 +28,9 @@ export const taskOf = (id: string): string => id.split(".")[0]!;
 /** A `<name>.plan` label: the entry says what could be done, and orders nothing (docs/meta/ageben-plan.md). */
 export const isPlan = (id: string): boolean => /^[^.]+\.plan(-|$)/.test(id);
 
+/** A `<name>.rule` label, in a text of action descriptions: the entry says what follows from how things are, and is no tool's. */
+export const isRule = (id: string): boolean => /^[^.]+\.rule(-|$)/.test(id);
+
 /** The standing of the claim at the end of a frame path, with the steps it is read from. */
 export function pathStanding(path: FramePath): EntryStanding & { steps: Step[] } {
   const steps = standingOf(path);

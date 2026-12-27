@@ -39,7 +39,23 @@ The planner keeps a **trial copy** of the facts. To try a step, it asks the solv
 - **Every need must be stated.** The game refuses to act on what isn't in sight (*You do not see the magnifier here*), and no description says so. A planner that reads only the descriptions would never think of walking to the other room first. Found on 2026-12-26 in `src/game/engine.ts`.
 - **What stops being true must be stated.** No line of the wizard's descriptions says that whoever gives a thing no longer holds it, or that whoever goes somewhere is no longer where they were. A few lines do say such things (*If A sleeps, that makes A not sit*). A planner that doesn't know this makes false plans: it would give one magnifier to two people.
 
-**The first story tries this on every verb of the wizard's world,** and measures its time and the size of its programs. If the copy can't be kept right, the story parks with what it found, and the choice is the user's: the other way is to number the steps and put time into the solver's own rules.
+**Built by `planner-look-ahead`** (2026-12-27), as [Plan planner](../../meta/plan-planner.md) says. The copy can be kept right, and is quick enough, so today's solver stays.
+
+- **What ends is said by rules, stated once,** and not by a line on each verb. A rule is a result whose cause is how things are: *if A holds O, that makes E not hold O*. A line on each verb would take about twelve more lines, and could not say where the contents of a carried box go. The planner works the rules out itself, since the solver has no row for a rule over three things, and asks the solver only about needs.
+- **It stays right** over every verb in the small worlds, and over sequences written out and drawn: after each act the copy and the game give the same answers. With half of the facts left out it says less, and denies nothing that is so.
+- **The first copy depends on the log.** The wizard's two queries say who holds what and where a thing is, and nothing of what is open, hidden or asleep. With the pack's facts as a closed log, the first copy is the whole world. Without `closed`, much can't be told, sight among it: nothing says that a thing is at no table.
+
+Measured on 2026-12-27 on the sandbox (18 things), for the six steps to *I hold the book*: say *book* to the guard, carry the magnifier, open the door, walk to the study, find the book, carry it. Each step asks 3 to 5 questions. The time is for all of a step's needs, and the size is that of its largest program:
+
+| The solver is given | First step | Sixth step | All six |
+|---------------------|-----------|------------|---------|
+| the copy's facts alone | 14 ms, 206 lines (13 KB) | 7 ms, 188 lines (13 KB) | 50 ms |
+| and the goal's slice, without its facts (108 entries) | 345 ms, 1,869 lines (243 KB) | 211 ms, 1,587 lines (209 KB) | 1.3 s |
+| and the whole pack with `core`, without its facts (198 entries) | 618 ms, 2,337 lines (318 KB) | 461 ms, 2,050 lines (284 KB) | 2.7 s |
+
+- **A later step costs no more than an early one,** since the solver gets one state and never the steps before it.
+- **Changing the copy is almost free:** under 4 ms a step, and about 30 ms for the first closed copy.
+- **For `planner-search`:** the answers were the same all three ways, so the search can ask on the facts alone. The slice is for a need that only a store's rule can answer.
 
 ## Finding the tools
 <a id="search"></a>

@@ -31,6 +31,11 @@ describe("loadManifest", () => {
     );
   });
 
+  it("takes the rules with the functions, and asks no binding for them", () => {
+    const { functions, rules } = loadManifest(`${files}\n@ hold.rule\nzwal dwol vohurol vul thewom thohem blarl zwel dwor vohurol.\n`, bindingOf("files"), tables);
+    assert.deepEqual([functions.length, rules.map((r) => r.entry.label)], [2, ["hold.rule"]]);
+  });
+
   it("refuses a binding with no record and a record with no binding, naming each", () => {
     const file = changed((f) => {
       f.functions["send"] = f.functions["burn"];

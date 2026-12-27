@@ -34,7 +34,7 @@ z-{lion} | g-guard
 |------|-----------|
 | fact | kind `fact`, with no `scoped` or `conditional` step |
 | rule | kind `fact` with a `scoped` step (an open universal, a *usually* claim) or a `conditional` one (an *if* claim) |
-| tool | a line of an entry file that has a binding file |
+| tool | a line of an entry file that has a binding file, unless its id is `<name>.rule`, which is read as any other entry |
 | method | an entry whose id is `<task>.how`: a result, with an act as its cause, or acts joined as [a method](ageben-plan.md#methods) joins them. Its task's `<task>.call` line, when the pack has one, is of this type too |
 | policy | kind `requirement` or `norm` |
 | plan | an entry whose id is `<name>.plan`, which the [plan reader](ageben-plan.md) takes |
@@ -196,7 +196,7 @@ The rule map records which rule's result feeds which rule's condition. It is a c
 | a tool, all its lines together | its act and its results | its conditions and its roles' kinds |
 
 - **A rule works both ways** because the solver runs it both ways: *every animal goes somewhere if it walks* also says that an animal that goes nowhere doesn't walk.
-- **A tool works one way.** Its roles are tags, which name no one in the store, so the solver concludes nothing about the world from a tool's line. The tools are in the slice for whoever plans with them.
+- **A tool works one way.** Its roles are tags, which name no one in the store, so the solver concludes nothing about the world from a tool's line. The tools are in the slice for whoever plans with them. The [rules](interpreter.md#action-descriptions) of a tools file are about such tags too, so they are no unit.
 - **Claims are compared by their roots**, with no sign and no details, and a compound counts as its heads too. So the map may link two claims that the matcher keeps apart, and it never misses two that the matcher fits.
 
 A slice starts from the goal's claims. It takes each unit that gives one of them, then looks for what that unit needs, and so on. Each step keeps who and what the goal names: a goal about money leads to who was paid money, and not to who carries a bell.

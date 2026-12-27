@@ -1,0 +1,242 @@
+/**
+ * The first trial copy (docs/meta/plan-planner.md#first-copy): what the applications answer now about some things, by the
+ * queries that the gate allows, and what a log says. Where the two differ, the application is right.
+ * Browser-safe: no Node APIs.
+ */
+import { invariant } from "../assert.js";
+import { isValue, type Entity } from "../generic-ui/described.js";
+import type { CallMade, Slots, UiHost } from "../generic-ui/host.js";
+import type { Slot, UiFunction } from "../generic-ui/manifest.js";
+import { about } from "../generic-ui/narrow.js";
+import { queryCall, queryFit, tagOf, type QueryFit } from "../generic-ui/query.js";
+import { askedSite, termAt } from "../generic-ui/sites.js";
+import { valueKey, written, type Value } from "../generic-ui/values.js";
+import type { Session } from "../interpret/host.js";
+import { inForce } from "../interpret/in-force.js";
+import { statementKind } from "../interpret/kinds.js";
+import type { Log, LogEntry } from "../interpret/log.js";
+import { throughAntecedent } from "../interpret/steps.js";
+import type { Claim, Reading, Term } from "../interpret/types.js";
+import { STORE_SPEAKER } from "../knowledge/pack.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { saidIn, wordingOf, type Said } from "./sayings.js";
+import { addsNothing, clausesOf, emptyCopy, revise, truthOf, type Clash, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
+
+/** A thing to ask the applications about, and the noun it is known by: a rule of the gate over a kind goes by that. */
+export type Known = { thing: Value; noun?: Term };
+
+export type FirstAsking = {
+  host: Pick<UiHost, "look" | "refer">;
+  /** The applications' functions; only their queries are called. */
+  functions: readonly UiFunction[];
+  /** The conversation, whose turns hold the gate's rules. */
+  session: Session<Entity>;
+  rules: Rules;
+  things: readonly Known[];
+  /** What is said of things: the conversation's log, or a store's. */
+  log?: Log;
+  /** What neither the log nor an application says is not so, since the log says all there is, as a closed pack does. */
+  closed?: boolean;
+};
+
+export type FirstCopy = {
+  copy: TrialCopy;
+  /** Each query that was called. */
+  calls: CallMade[];
+  /** Each query that gave no answer about a thing, and why: the gate held it back, or the application refused. */
+  untold: { application: string; name: string; inputs: Value[]; why: string }[];
+  /** Each reading of the log that is no plain fact about known things, so the copy leaves it out. */
+  beyond: Reading[];
+  /** What the log says and an application denies, which the copy leaves out. */
+  overruled: Fact[];
+  /** Facts that can't all be so, with nothing to say which is wrong, and what the log says that an answer may have ended: the copy can tell none of them. */
+  doubted: Fact[];
+};
+
+/** What an answer comes to: its facts, and the places it names. */
+type Answered = { facts: Fact[]; places: Value[] };
+
+/** Whether nothing but an act word or a call is on what a sentence says: not how one knows it, when it was, or in which case. */
+const isBare = ({ frames }: Reading): boolean => frames.every((f) => addsNothing(f) || f.family === "force" || f.family === "call");
+
+const isPlain = (reading: Reading): boolean => isBare(reading) && statementKind(reading).join() === "fact";
+
+/** Every way to take one of each list. */
+const oneOfEach = <T>(lists: readonly (readonly T[])[]): T[][] => lists.reduce<T[][]>((some, list) => some.flatMap((had) => list.map((one) => [...had, one])), [[]]);
+
+const keyOf = (v: Value): string => valueKey(v);
+
+/** The trial copy as things are now. Only queries are called, and each only on the gate's *allow*. */
+export async function firstCopy({ host, functions, session, rules, things, log, closed = false }: FirstAsking): Promise<FirstCopy> {
+  const { tables } = session;
+  const out: Omit<FirstCopy, "copy"> = { calls: [], untold: [], beyond: [], overruled: [], doubted: [] };
+  const known = new Map<string, { thing: Value; nouns: Map<string, Term> }>();
+  const kinds: Fact[] = [];
+  /** Take a thing in, and the noun it is found by: that says what it is. */
+  const know = (thing: Value, noun?: Term): void => {
+    const one = known.get(keyOf(thing)) ?? { thing, nouns: new Map<string, Term>() };
+    known.set(keyOf(thing), one);
+    const word = noun && throughAntecedent(noun);
+    if (word?.kind !== "thing" || word.named) return;
+    // *The red bell* is found by its noun as well.
+    const plain: Term = { ...word, details: [] };
+    const says = wordingOf(tables).kind(plain);
+    if (!says || one.nouns.has(says.key)) return;
+    one.nouns.set(says.key, plain);
+    kinds.push({ says, of: [thing], so: "yes" });
+  };
+  for (const { thing, noun } of things) know(thing, noun);
+
+  const said = log ? await saidInLog(log, { host, session, know, beyond: out.beyond }) : [];
+  const told: Fact[] = [...kinds];
+  for (const next = [...known.values()], asked = new Set<string>(); next.length; ) {
+    const of = next.splice(0);
+    for (const fn of functions)
+      if (fn.query)
+        for (const { facts, places } of await answersOf(fn, of, asked)) {
+          told.push(...facts);
+          // Where a thing is says nothing of where that place is.
+          for (const place of places)
+            if (!known.has(keyOf(place))) {
+              know(place);
+              next.push(known.get(keyOf(place))!);
+            }
+        }
+  }
+  const changes = new Set([...rules.results.keys(), ...functions.flatMap((fn) => fn.record.gives.flatMap(({ result }) => (clausesOf(result) ?? []).map((c) => c.says.key)))]);
+  return { copy: settled(told, said, { rules, closed, changes, out }), ...out };
+
+  /** What a query answers of some things, with every way to fill its inputs that nobody asked yet. */
+  async function answersOf(fn: UiFunction, some: readonly { thing: Value }[], asked: Set<string>): Promise<Answered[]> {
+    const params = Object.values(fn.binding.params);
+    const fits = (from: Slot, as: (typeof params)[number]["as"]) => [...known.values()].filter(({ thing }) => written(thing, as, fn.application) !== undefined).map((one) => [from, one] as const);
+    const answers: Answered[] = [];
+    for (const filled of oneOfEach(params.filter((p) => !p.optional).map((p) => fits(p.from, p.as)))) {
+      const slots: Slots = Object.fromEntries(filled.map(([slot, { thing }]) => [slot, thing]));
+      const id = JSON.stringify([fn.application, fn.name, ...filled.map(([slot, { thing }]) => [slot, keyOf(thing)])]);
+      if (asked.has(id) || !filled.some(([, { thing }]) => some.some((one) => one.thing === thing))) continue;
+      asked.add(id);
+      const lines = linesOf(fn, tables);
+      if (!lines.length) continue;
+      const looked = await host.look(fn, claimsOf(lines[0]!, filled), slots, session);
+      if ("why" in looked) {
+        out.untold.push({ application: fn.application, name: fn.name, inputs: filled.map(([, { thing }]) => thing), why: looked.why });
+        continue;
+      }
+      out.calls.push(looked.made);
+      for (const line of lines) answers.push(factsOf(line, slots, looked.values));
+    }
+    return answers;
+  }
+
+  /** The call as the gate is asked about it: once for each noun that each input is known by, or by its name or text when it is known by none. */
+  function claimsOf({ question, fit }: Line, filled: readonly (readonly [Slot, { thing: Value; nouns: ReadonlyMap<string, Term> }])[]): Claim[] {
+    const tagAt = (slot: Slot): string | undefined => {
+      const site = fit.inputs.get(slot);
+      return site && tagOf(termAt(question.claim, site)!, question);
+    };
+    const values = new Map(filled.map(([slot, { thing }]) => [tagAt(slot), thing]));
+    const named = wordingOf(tables).about(question.claim, (term) => values.get(tagOf(term, question)));
+    const nouns = filled.map(([slot, { nouns: by }]) => (by.size ? [...by.values()] : [termAt(named, fit.inputs.get(slot)!)!]).map((term) => [tagAt(slot)!, term] as const));
+    return oneOfEach(nouns).map((terms) => queryCall(fit, about(question, new Map(terms), true)!.claim));
+  }
+
+  /** What the values of an answer say. A list that leaves a known thing out denies it, but where a thing is, is told by the nearest place alone. */
+  function factsOf({ fit, question, says: { says, of } }: Line, slots: Slots, values: readonly Value[]): Answered {
+    const { application, binding } = fit.fn;
+    const blank = termAt(question.claim, fit.site);
+    const fact = (value: Value, so: Fact["so"]): Fact => ({
+      says,
+      of: of.map((term) => (term === blank ? value : slots[[...fit.inputs].find(([, site]) => termAt(question.claim, site) === term)![0]]!)),
+      so,
+    });
+    const listed = new Set(values.map(keyOf));
+    const could = (v: Value): boolean => (v.type === "handle" ? binding.returns === "handle" && v.application === application : v.type === binding.returns);
+    const left = fit.site === "place" ? [] : [...known.values()].map(({ thing }) => thing).filter((v) => could(v) && !listed.has(keyOf(v)));
+    return { facts: [...values.map((v) => fact(v, "yes")), ...left.map((v) => fact(v, "no"))], places: fit.site === "place" ? [...values] : [] };
+  }
+}
+
+/** A yields line whose answer facts can hold: what it says, and the query's fit to it. */
+type Line = { question: Reading; fit: QueryFit; says: Said<Term> };
+
+function linesOf(fn: UiFunction, tables: ClassifyTables): Line[] {
+  return fn.record.yields.flatMap((yielded) => {
+    const { question } = yielded;
+    const site = askedSite(yielded);
+    const fit = site && queryFit(fn, question.claim, site, tables);
+    const said = saidIn(question.claim, []);
+    const given = fit && Object.values(fn.binding.params).every((p) => p.optional || fit.inputs.has(p.from));
+    return given && said?.length === 1 && isBare(question) ? [{ question, fit, says: said[0]! }] : [];
+  });
+}
+
+/** The facts a log says of things that the host knows, each with what stands in it; `know` takes those things, and `beyond` every other reading. */
+async function saidInLog(log: Log, { host, session, know, beyond }: Pick<FirstAsking, "host" | "session"> & { know: (thing: Value, noun?: Term) => void; beyond: Reading[] }): Promise<Fact[]> {
+  const facts: Fact[] = [];
+  const stands = new Set(inForce(log, isPlain));
+  const thingOf = async (term: Term, reading: Reading, entry: LogEntry): Promise<Value | undefined> => {
+    const { kind } = throughAntecedent(term);
+    // *Every bell* and *no bell* are about a kind, and *I* is the person only where they say it, or a store that is theirs.
+    if (kind === "list" || ((kind === "speaker" || kind === "listener") && entry.speaker !== session.speaker && entry.speaker !== STORE_SPEAKER)) return undefined;
+    invariant(host.refer, "the generic host refers");
+    const to = await host.refer(term, { reading, session, side: "target", entry });
+    return to.kind === "one" && isValue(to.entity) ? to.entity : undefined;
+  };
+  for (const entry of log.entries)
+    for (const reading of entry.readings) {
+      const said = stands.has(reading) ? saidIn(reading.claim, []) : undefined;
+      if (!said) {
+        beyond.push(reading);
+        continue;
+      }
+      const here: Fact[] = [];
+      for (const { says, of, so } of said) {
+        const things: Value[] = [];
+        for (const term of of) {
+          const thing = await thingOf(term, reading, entry);
+          if (!thing) break;
+          know(thing, term);
+          things.push(thing);
+        }
+        if (things.length === of.length) here.push({ says, of: things, so: so ? "yes" : "no" });
+      }
+      if (here.length < said.length) beyond.push(reading);
+      facts.push(...here);
+    }
+  return facts;
+}
+
+/**
+ * The copy of what is told and said together, all of it at once, since it is one state and not a change. What clashes is
+ * taken out until nothing does: first a fact of the log that only the applications are against, and then each of the facts
+ * that can't all be so. What no act and no rule ever changes, such as that a thing is a room, is not the one at fault.
+ */
+function settled(told: readonly Fact[], said: readonly Fact[], { rules, closed, changes, out }: { rules: Rules; closed: boolean; changes: ReadonlySet<string>; out: Pick<FirstCopy, "overruled" | "doubted"> }): TrialCopy {
+  const heard = new Set(said);
+  let news = [...told, ...said];
+  for (;;) {
+    const { copy, clashes } = revise(emptyCopy(closed), [...news, ...out.doubted.map((f): Fact => ({ ...f, so: "unknown" }))], rules);
+    if (!clashes.length) {
+      // As news on top of what the log says, the answers may leave some of it in doubt.
+      const [answers, log] = [news.filter((f) => !heard.has(f)), news.filter((f) => heard.has(f))];
+      const after = revise(revise(emptyCopy(closed), log, rules).copy, answers, rules).copy;
+      const doubtful = new Set(log.filter((f) => truthOf(after, f.says, f.of) !== f.so));
+      if (!doubtful.size) return copy;
+      out.doubted.push(...doubtful);
+      news = news.filter((f) => !doubtful.has(f));
+      continue;
+    }
+    invariant(clashes.every((c) => c.news.length), "what clashes in a first copy comes from its news");
+    const some = (facts: readonly Fact[], test: (f: Fact) => boolean): readonly Fact[] => (facts.some(test) ? facts.filter(test) : facts);
+    /** What may be wrong in a clash: the log's word before an application's. */
+    const suspects = ({ news: behind }: Clash): readonly Fact[] => some(some(behind, (f) => changes.has(f.says.key)), (f) => heard.has(f));
+    const alone = clashes.filter((c) => {
+      const [first, ...others] = suspects(c);
+      return !others.length && heard.has(first!) && c.news.some((f) => !heard.has(f));
+    });
+    const wrong = new Set((alone.length ? alone : clashes).flatMap(suspects));
+    (alone.length ? out.overruled : out.doubted).push(...wrong);
+    news = news.filter((f) => !wrong.has(f));
+  }
+}

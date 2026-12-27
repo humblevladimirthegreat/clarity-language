@@ -136,6 +136,6 @@ export function needDenied(fn: UiFunction, claim: Claim, host: Term, log: Log, s
       const asked = about(r, terms);
       return asked && saidOf(asked, log, speaker);
     };
-    return (!when || says(when) === "so") && says(condition) === "not";
+    return (!when || when.every((w) => says(w) === "so")) && says(condition) === "not";
   });
 }

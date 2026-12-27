@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { allReadings } from "../interpret/read.js";
+import { isRule } from "../knowledge/entry-type.js";
 import { narrowLog, rootIndex } from "../knowledge/index-roots.js";
 import { entryById, liveEntries } from "../knowledge/pack.js";
 import { packFiles, packFolder, readPack } from "../knowledge/read-pack.js";
@@ -23,14 +24,14 @@ describe("the wizard pack", () => {
     assert.deepEqual(packFiles(packFolder(WIZARD_PACK)), wizardPack(buildApplicationData(), tables), "stale: run `npm run wizard-pack -- --write`");
   });
 
-  it("spells, parses and reads every entry, as a tool or a fact", () => {
+  it("spells, parses and reads every entry, as a tool, a rule of the tools or a fact", () => {
     // `loadPack` refuses a pack with an entry that does not: here each is one sentence, whole.
     for (const entry of pack.entries) {
       const spelled = spellGloss(entry.gloss, tables);
       assert.equal("text" in spelled && spelled.text, entry.text, entry.id);
       assert.equal(entry.readings.length, 1, entry.id);
       assert.deepEqual(allReadings(entry.readings).flatMap((r) => r.unread), [], entry.id);
-      assert.equal(entry.type, entry.file === "tools.gloss" ? "tool" : "fact", entry.id);
+      assert.equal(entry.type, entry.file !== "tools.gloss" ? "fact" : isRule(entry.id) ? "rule" : "tool", entry.id);
     }
     assert.equal(liveEntries(pack).length, pack.entries.length);
   });
@@ -54,7 +55,7 @@ describe("the wizard pack", () => {
     assert.ok("text" in spelled);
     const query = spelled.text;
     const found = (log: typeof pack.log) => search(query, [{ id: pack.declaration.name, log }], { tables }).headings.map((g) => [g.heading.title, g.matches.map((m) => pack.entries[m.turn]!.id)]);
-    assert.deepEqual(found(pack.log), [["Asserted", ["magnifier.at", "bell.at", "drink.at"]]]);
+    assert.deepEqual(found(pack.log), [["Asserted", ["magnifier.at", "bell.at", "drink.at"]], ["Not settled", ["lying.rule-at-room", "sight.rule-room"]]]);
     const narrow = narrowLog(pack, rootIndex(pack, tables), query, { tables, widen: true });
     assert.ok(narrow.entries.length < 10, `the index leaves ${narrow.entries.length} entries to match`);
     assert.deepEqual(found(narrow), found(pack.log));

@@ -22,7 +22,7 @@ import {
   visibleTo,
 } from "./world.js";
 import type { Reading } from "../interpret/types.js";
-import type { Act, EntityId, Outcome, Scope } from "./types.js";
+import type { Act, EntityId, Outcome, Scope, World } from "./types.js";
 import { knowsPlaceOf, onlookers, placeKnown, placesTold } from "./memory.js";
 import { invariant } from "../assert.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -66,6 +66,10 @@ function actOf(d: Doing, extra: Partial<Act> = {}): Act {
     ...extra,
   };
 }
+
+/** What an act is about that its doer does not see, a room apart; `search` finds hidden things too. The game refuses such an act. */
+export const outOfSight = (world: World, doer: EntityId, { patientScope }: Handler, { patient, recipient, place }: Pick<Doing, "patient" | "recipient" | "place">): EntityId | undefined =>
+  [patient, recipient, place?.landmark].find((id) => id !== undefined && !isRoom(entity(world, id)) && !sees(world, doer, id, { hidden: id === patient && patientScope === "search" }));
 
 /** Report the event as *who did what to whom*. `left` are those who had the doer in sight before a move. */
 function report(d: Doing, english: string, { left, ...extra }: Partial<Act> & { left?: readonly EntityId[] } = {}): "ok" {
@@ -422,7 +426,7 @@ export const HANDLERS: Record<string, Handler> = {
       const kept = protect(d, patient, `${capitalize(the(d, patient))} flickers, but stays: someone needs it.`);
       if (kept) return kept;
       const room = roomOf(ctx.world, patient);
-      for (const inside of contents(ctx.world, patient)) if (room) moveTo(ctx.world, inside.id, { rel: "room", room });
+      for (const left of [...contents(ctx.world, patient), ...heldBy(ctx.world, patient)]) if (room) moveTo(ctx.world, left.id, { rel: "room", room });
       const outcome = report(d, d.actor ? clause(who(d), ["unmake", "unmakes"], the(d, patient)) : `${capitalize(the(d, patient))} fades away.`);
       setState(ctx.world, patient, "gone");
       return outcome;
