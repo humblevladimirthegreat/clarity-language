@@ -373,7 +373,7 @@ Nothing is SHARED after an `/h/` or `/th/` join.
 
 #### Stance join before `blarl` {#stance-join-before-barl}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stance-join-before-barl | rows fb2ac7c300b5 | prose 60004d97dd2c | confirmed by agent 2026-12-24, prose unchanged
+stamp: #stance-join-before-barl | rows bcb593525c53 | prose 63cc460f5046 | confirmed by agent 2026-12-27, prose changed
 rows: 1 (src/grammar/joins/verbs.ts)
 row sentence.adverbCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
