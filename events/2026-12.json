@@ -209959,5 +209959,354 @@
       "id": "hygiene-test-cost-solver-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T05:13:25.912Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-27T05:13:25.888Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 72,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 10501,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:26.929Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:13:26.905Z",
+      "id": "planner-look-ahead",
+      "kind": "taken-up"
+    },
+    "seq": 10502,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:27.184Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:13:27.166Z",
+      "id": "host-sleep-and-the-runner",
+      "kind": "taken-up"
+    },
+    "seq": 10503,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:28.905Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10504,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:28.953Z",
+    "by": "runner",
+    "command": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10505,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:28.979Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "run-started"
+    },
+    "seq": 10506,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:13:29.016Z",
+    "by": "runner",
+    "command": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "run-started"
+    },
+    "seq": 10507,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:28:59.386Z",
+    "by": "runner",
+    "command": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "phase-started",
+      "session": "a2c33a5b-1c99-4bf6-b606-df093fd1aee3"
+    },
+    "seq": 10508,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:29:04.458Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.82
+      },
+      "finished": "1",
+      "id": "host-sleep-and-the-runner",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 3.82
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.82
+      }
+    },
+    "seq": 10509,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:29:04.858Z",
+    "by": "runner",
+    "command": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "finishing"
+    },
+    "seq": 10510,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:29:04.979Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:29:04.944Z",
+      "id": "host-sleep-and-the-runner",
+      "kind": "step-begun",
+      "main": "4ae1475faf4bc33621c9310156ff68dc118f67bd",
+      "step": "retro",
+      "tip": "ec49adbfb4c1f822fe567eec9ef144051b63554c"
+    },
+    "seq": 10511,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:32:42.387Z",
+    "by": "runner",
+    "command": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 0.86
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.86
+      }
+    },
+    "seq": 10512,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:32:42.431Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:32:42.412Z",
+      "id": "host-sleep-and-the-runner",
+      "kind": "step-begun",
+      "main": "4ae1475faf4bc33621c9310156ff68dc118f67bd",
+      "step": "rebase",
+      "tip": "438a14cd775bec2c8c334207c659e971344ff222"
+    },
+    "seq": 10513,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:32:42.591Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:32:42.573Z",
+      "id": "host-sleep-and-the-runner",
+      "kind": "step-begun",
+      "main": "4ae1475faf4bc33621c9310156ff68dc118f67bd",
+      "step": "merge",
+      "tip": "6534758852c225d3b75bbc89c56ec4d6eef45ca9"
+    },
+    "seq": 10514,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:32:42.888Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:32:42.866Z",
+      "id": "host-sleep-and-the-runner",
+      "kind": "step-begun",
+      "main": "2a5046e7b7b15de59bccd08e4775939f7178591a",
+      "step": "fold",
+      "tip": "6534758852c225d3b75bbc89c56ec4d6eef45ca9"
+    },
+    "seq": 10515,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:32:43.518Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:32:43.500Z",
+      "id": "host-sleep-and-the-runner",
+      "kind": "step-begun",
+      "main": "2a5046e7b7b15de59bccd08e4775939f7178591a",
+      "step": "cleanup",
+      "tip": "6534758852c225d3b75bbc89c56ec4d6eef45ca9"
+    },
+    "seq": 10516,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:32:43.943Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 22,
+        "lines": {
+          "backlog": {
+            "added": 154,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 133,
+            "moved": 2,
+            "removed": 43
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 9,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 24,
+            "moved": 0,
+            "removed": 14
+          },
+          "test": {
+            "added": 119,
+            "moved": 0,
+            "removed": 22
+          }
+        },
+        "lines_added": 439,
+        "lines_modified": 46,
+        "lines_removed": 81
+      },
+      "id": "host-sleep-and-the-runner",
+      "kind": "done"
+    },
+    "seq": 10517,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
   }
 ]
