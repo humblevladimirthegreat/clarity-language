@@ -36,6 +36,9 @@ function sampleRequest(id: string, start = new Date(T0).toISOString()): LaunchRe
   };
 }
 
+/** The files of the driver's heartbeat. */
+const HEARTBEAT = ["driver-beat.json", "driver.json"];
+
 /** The driver beats at `ms`, on the steady clock and by the date alike. */
 const beatAt = (dir: string, ms: number): void => beat(dir, new Date(ms), 7, machineAt(() => ms));
 
@@ -80,7 +83,7 @@ describe("launch requests", () => {
     });
     const outcome = await requestLaunch(dir, sampleRequest("alpha-p2-x1"), { clock });
     assert.deepEqual(outcome, { ok: true, response: { schema: 1, id: "alpha-p2-x1", agent: "a1b2c3", driverSession: "s-1", end: new Date(T0 + 2000).toISOString(), error: null } });
-    assert.deepEqual(readdirSync(dir), ["driver.json"]);
+    assert.deepEqual(readdirSync(dir), HEARTBEAT);
   });
 
   it("a request no driver takes is taken back after the take limit", async () => {
@@ -100,7 +103,7 @@ describe("launch requests", () => {
       ok: false,
       reason: "launch alpha-p2-x3 not written: the driver session's heartbeat is 11 min old (driver-session.md#the-driver-session)",
     });
-    assert.deepEqual(readdirSync(dir), ["driver.json"]);
+    assert.deepEqual(readdirSync(dir), HEARTBEAT);
 
     beatAt(dir, T0);
     // The driver claims the request at the first poll, then beats no more: its session has died.
@@ -109,7 +112,7 @@ describe("launch requests", () => {
     });
     const outcome = await requestLaunch(dir, sampleRequest("alpha-p2-x4"), { clock, pollMs: MIN, staleMs: 10 * MIN });
     assert.deepEqual(outcome, { ok: false, reason: "launch alpha-p2-x4 was claimed, but the driver session's heartbeat is 11 min old: its agent is taken to have ended with it" });
-    assert.deepEqual(readdirSync(dir), ["driver.json"]);
+    assert.deepEqual(readdirSync(dir), HEARTBEAT);
   });
 
   describe("the driver's heartbeat", () => {
@@ -123,7 +126,7 @@ describe("launch requests", () => {
 
     it("records the wait that beat, and its age is the steady clock's whichever way the date jumps", () => {
       const machine = beaten(3 * MIN);
-      assert.deepEqual(JSON.parse(readFileSync(join(dir, "driver.json"), "utf8")), { pid: 7, start: 500, boot: "boot-1", host: "here", at: new Date(T0).toISOString(), stamp: { at: 1_000_000, boot: "boot-1" } });
+      assert.deepEqual(JSON.parse(readFileSync(join(dir, "driver-beat.json"), "utf8")), { pid: 7, start: 500, boot: "boot-1", host: "here", at: new Date(T0).toISOString(), stamp: { at: 1_000_000, boot: "boot-1" } });
       for (const date of [T0 + 3 * MIN, T0 + 600 * MIN, T0 - 600 * MIN]) assert.equal(heartbeatAge(dir, date, machine), 3 * MIN);
       machine.now.ms += 8 * MIN;
       assert.equal(driverQuiet(dir, T0, undefined, machine), "the driver session's heartbeat is 11 min old");
@@ -146,14 +149,23 @@ describe("launch requests", () => {
     it("from another host is aged by its file's mtime", () => {
       const machine = beaten(600 * MIN);
       Object.assign(machine.now, { host: "there", boot: "boot-2" });
-      utimesSync(join(dir, "driver.json"), new Date(T0), new Date(T0));
+      utimesSync(join(dir, "driver-beat.json"), new Date(T0), new Date(T0));
       assert.equal(heartbeatAge(dir, T0 + 2 * MIN, machine), 2 * MIN);
       assert.equal(driverQuiet(dir, T0 + 11 * MIN, undefined, machine), "the driver session's heartbeat is 11 min old");
     });
 
-    it("of an older version, with no stamp, is aged by the date it holds", () => {
-      writeFileSync(join(dir, "driver.json"), JSON.stringify({ pid: 7, at: new Date(T0).toISOString() }));
+    it("keeps the file a runner loaded before this version reads as it was: the pid and the date, and no more", () => {
+      beaten(0);
+      assert.deepEqual(JSON.parse(readFileSync(join(dir, "driver.json"), "utf8")), { pid: 7, at: new Date(T0).toISOString() });
+    });
+
+    it("of an older version, with no stamp, is aged by the date it holds, also after a beat of this one", () => {
+      const old = (at: number): void => writeFileSync(join(dir, "driver.json"), JSON.stringify({ pid: 8, at: new Date(at).toISOString() }));
+      old(T0);
       assert.equal(heartbeatAge(dir, T0 + 2 * MIN, fakeMachine()), 2 * MIN);
+      const machine = beaten(30 * MIN);
+      old(T0 + 29 * MIN);
+      assert.equal(heartbeatAge(dir, T0 + 30 * MIN, machine), MIN);
     });
   });
 

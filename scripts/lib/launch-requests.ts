@@ -103,13 +103,18 @@ export const launchResponseSchema = z.strictObject({
 });
 export type LaunchResponse = z.infer<typeof launchResponseSchema>;
 
-/** The driver's heartbeat (`Beat`): the `wait` that beat, and when; one an older version left holds only `pid` and `at`. */
+/**
+ * The driver's heartbeat by the date alone: the `wait` that beat, and when. A runner or a `conduct` loaded before the
+ * steady clock came in reads this file by the same strict schema, so nothing may be added to it: the rest of the beat
+ * is in a file of its own (`beatSchema`).
+ */
+const datedBeatSchema = z.strictObject({ pid: z.number().int(), at: z.string().min(1) });
+/** The driver's whole heartbeat (`Beat`), with the holder's start and the steady clock's stamp. */
 const beatSchema: z.ZodType<Beat> = z.strictObject({
-  pid: z.number().int(),
+  ...datedBeatSchema.shape,
   start: z.number().int().optional(),
   boot: z.string().optional(),
   host: z.string().optional(),
-  at: z.string().min(1),
   stamp: z.strictObject({ at: z.number(), boot: z.string().optional() }).optional(),
 });
 
@@ -126,7 +131,9 @@ const requestFiles = (dir: string, id: string) => [requestFile(dir, id), promptP
 export function promptPath(dir: string, id: string): string {
   return join(dir, `${id}.prompt.md`);
 }
+/** The driver's heartbeat: its date (`datedBeatSchema`), and the whole of it (`beatSchema`). */
 const heartbeatFile = (dir: string) => join(dir, "driver.json");
+const wholeBeatFile = (dir: string) => join(dir, "driver-beat.json");
 const minutes = (ms: number): string => `${Math.round(ms / 60_000)} min`;
 
 /** Writes `value` as JSON to `file` whole: a reader never sees half of it. */
@@ -177,7 +184,9 @@ export function requestId(story: string, role: string, part: string | null, rand
 /** Records that the driver is alive now: `wait` calls it at each poll. */
 export function beat(dir: string, now: Date, pid = process.pid, machine: Machine = realMachine): void {
   mkdirSync(dir, { recursive: true });
-  writeAtomic(heartbeatFile(dir), newBeat(now, pid, machine));
+  const whole = newBeat(now, pid, machine);
+  writeAtomic(heartbeatFile(dir), { pid: whole.pid, at: whole.at });
+  writeAtomic(wholeBeatFile(dir), whole);
 }
 
 /**
@@ -188,8 +197,13 @@ export function beat(dir: string, now: Date, pid = process.pid, machine: Machine
 export function heartbeatAge(dir: string, now: number, machine: Machine = realMachine): number | "restarted" | null {
   const file = heartbeatFile(dir);
   if (!existsSync(file)) return null;
-  const last = readJson(file, beatSchema);
-  return beatAge(file, last, now, () => now - Date.parse(last.at), machine);
+  // The whole beat is written last and read first, so where the two differ the dated one is the newer: a `wait` of
+  // older code beat since, which writes no other, or this beat is between its two writes. Its date then says its age.
+  const wholeFile = wholeBeatFile(dir);
+  const whole = existsSync(wholeFile) ? readJson(wholeFile, beatSchema) : null;
+  const dated = readJson(file, datedBeatSchema);
+  const last: Beat = whole !== null && whole.pid === dated.pid && whole.at === dated.at ? whole : dated;
+  return beatAge(wholeFile, last, now, () => now - Date.parse(last.at), machine);
 }
 
 /**
