@@ -10,36 +10,6 @@
       }
     ],
     "finished": [],
-    "park": {
-      "at": "2026-12-27T01:21:53.401Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-27T01:40:40.615Z",
-            "text": "(a). `purpose.md#trap-certainty` names a wish \"treated as settled fact\" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so."
-          },
-          "confidence": "high",
-          "n": 1,
-          "recommendation": "(a). `purpose.md#trap-certainty` names a wish \"treated as settled fact\" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so.",
-          "text": "**Whether *Hopefully Azozon is walking* claims that he is.** (The story's decision 1.) `zazozon theguyom vowurol.` answers *is he walking?* with *yes* today, and so does *I doubt he's walking* (`thevemem`). `feelings.md#speaker-attitude` says that an attitude \"does not change what is claimed\", while its table says of *hopefully* \"you want it, and it is still open\".\n   - (a) No, for feelings about something still open, such as *hopefully* and *I doubt*: *is he walking?* is then *unknown*. *Luckily*, *worryingly* and *infuriatingly* still claim it. It follows that *No, hopefully* (`yuol theguyom.`) says you hope he isn't walking and leaves open whether he is, a case the story doesn't name.\n   - (b) Yes, as every attitude does today. The table's *still open* goes.\n   - (c) No attitude claims its sentence, *luckily* included.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a). `purpose.md#trap-certainty` names a wish \"treated as settled fact\" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so."
-        },
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-27T01:40:40.615Z",
-            "text": "(a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today."
-          },
-          "confidence": "medium",
-          "n": 2,
-          "recommendation": "(a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today.",
-          "text": "**What a question with a *should* asks.** (The story's decision 4.) `for-a-sake.md#whose-stake` says that every sake word on a clause is your own remark, so a question \"asks only about the act\". No page gives a form for *Should I?*, and the solver already takes `yel zazozon vowurol thawethem.` as asking about the *should*.\n   - (a) The *should*: *Should Azozon walk, for a good reason?* A learner builds *Should I walk, for my health?* (`yel zuwen vowurol thobathel.`) from the *should* they know. The *should* becomes the one sake word that is not a remark in a question.\n   - (b) The act alone: *Is Azozon walking? He should.* All sake words keep one rule, the solver changes to match, and *Should I?* still has no form.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today."
-        }
-      ],
-      "lifted": "2026-12-27T01:40:40.615Z",
-      "phase": "1"
-    },
     "phase": "1",
     "phases": [
       "1"
@@ -66,6 +36,20 @@
         "shared": true,
         "step": "phase 1",
         "usd": 2.58
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
       }
     ],
     "status": "running",
