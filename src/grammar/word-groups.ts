@@ -221,4 +221,6 @@ export const NO_GROUP = [
   "no `wa`", "no ones band", "no exponent digits",
   // a piece of a number word, and *all but a hair* (special-values.md)
   "no `yo` / `yu`", "no `ye`", "all but a hair",
+  // what a number from the end, a bound and a kin number lack (stacked-markers.md, generations.md)
+  "no place", "no digitless exponent", "no bound", "no other stacked marker", "no count from the end", "no farthest relative",
 ] as const satisfies readonly string[];
