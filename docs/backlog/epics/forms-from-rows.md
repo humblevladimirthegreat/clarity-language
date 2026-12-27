@@ -184,6 +184,8 @@ In priority order. Each cites its section above.
 | `forms-tree-trade-trial-4` | [Fragments](#fragments): the trial retie of the two word endings again, after the three stories above; area `tooling` |
 | `forms-trade-retie-gaps-4` | [Respelling closed forms everywhere](#retie): what the sixth run of the trial found the retie leaves: a word that is English too in a template with a payload gap, a literal all between `« »`, a two-letter hook alone in engine code, a test that holds both spellings; areas `tooling`, `engine` |
 | `forms-tree-trade-trial-5` | [Fragments](#fragments): the trial retie of the two word endings again, after the story above; area `tooling` |
+| `forms-trade-retie-gaps-5` | [Respelling closed forms everywhere](#retie): what the seventh run of the trial found the retie leaves without a word about it: an Ageben word that is English too, or a short one, in a text no grammar reads whole, and the hooks written bare in a row's message; area `tooling` |
+| `forms-tree-trade-trial-6` | [Fragments](#fragments): the trial retie of the two word endings again, after the story above; area `tooling` |
 | `forms-job-series` | The series and series-ending sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-job-role-letters-words` | The role letters named by their jobs, as `forms-fixed-codes` does the ending set: a word's role, typed as its job; areas `engine`, `tooling` |
 | `forms-job-role-letters-structure` | The role letters named by their jobs: the parse tree's unit kinds, fence levels and other fields that hold one; areas `engine`, `tooling` |
