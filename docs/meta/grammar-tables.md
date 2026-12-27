@@ -209,9 +209,10 @@ A row's witness proves one example. A **claim** proves the sentence around it: `
 | `refused` | the parser refuses the frame with every fill, each time with the rejection `by` names |
 | `worksIn`, `soWorksIn` | every fill the first frame accepts, the second accepts; a fill the first refuses is left out, since the sentence says nothing of it |
 | `given`, `follows` | the solver says `follows` follows from `given` with every fill |
+| `given`, `notFollows`, `answer`, `yesFrom` | with every fill, the solver gives `answer` to `notFollows` after `given`, and *yes* to it after `yesFrom` ([what does not follow](#claims-not-follow)) |
 | `untestable` | never run: the reason says what about the sentence no parser or solver can check ([when](#claims-untestable)) |
 
-A frame is Ageben text with one gap, `…`, which may stand inside a word: `x… zalazun vezuyol.` with words that have no letter of their own as its fill puts each under one role letter, so two frames compare a word under two.
+A frame is Ageben text with one gap, `…`, which may stand inside a word: `x… zalazun vezuyol.` with words that have no letter of their own as its fill puts each under one role letter, so two frames compare a word under two. A gap that stands twice in a claim's texts takes the same word each time.
 
 **What keeps a claim honest.** A claim that says less than its sentence would pass unseen, so a claim fails when:
 
@@ -225,6 +226,24 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 When a draft fails, first ask whether a reader of the sentence would try the words that break it. If they would, the claim is false, and [the sentence or the parser](#settling) is what changes, whatever rule refuses them.
 
 **`pending`.** A false claim whose fix is wording changes the sentence, and any row message that says the same. One whose fix would change what the parser accepts or how a form reads keeps its claim, with `pending` and the reason, until the user rules which side changes ([settling a difference](#settling)). When only some words of a group break a claim, a second claim beside the pending one guards those that hold. A pending claim that comes true fails until its mark is taken off.
+
+### What does not follow
+<a id="claims-not-follow"></a>
+
+A sentence may say what a form leaves open (*says nothing about who does it*) or what it rules out (*is not never*). For *Azozon wishes for sitting, whoever sits*:
+
+| Field | Holds | Here |
+|-------|-------|------|
+| `given` | what is said | `zazozon valom dorl ….` |
+| `notFollows` | what does not follow from it | `zazozon valom dorl zazozon ….` |
+| `answer` | `"unknown"` when it is left open, `"no"` when it is ruled out | `"unknown"` |
+| `yesFrom` | a text that it does follow from | `zazozon valom dorl zazozon ….` |
+
+- **`yesFrom` shows that the solver can read the question.** A question it can't read also gets no *yes*, so without this text a claim could hold for the wrong reason. Most often it is the question itself, said as a statement.
+- **No other answer passes:** not *beyond*, not a refusal, not the other of the two answers. An *unknown* fails too when the solver left out part of what `given` says, since that part might have said more.
+- **Ask what a reader might wrongly take from the sentence.** A wish is no act, so `zazozon ….` never follows from one, and asking it would show nothing about who sits. Asking whether Azozon wishes for *his own* sitting does.
+- `unanswered` leaves out a word that the solver can't answer for, and never one whose answer goes against the sentence.
+- The gap may stand in `notFollows` alone, as when `zeyen vowurol.` leaves open whether anyone named walks.
 
 ### Word groups
 <a id="claims-groups"></a>
@@ -242,7 +261,14 @@ A claim that covers less than its group says why, in one of three ways:
 
 - **The sentence says it.** A limit is a slot in the fill's `only`, and `said` quotes the words of the sentence that make it: `only: [{ said: "on `-n`", endings: ["named"] }]`. A limit that leaves only forms the sentence names in backticks needs no `said`. One that leaves no word out fails.
 - **A rule says it.** `leftOut` lists the rejection id of the rule, and every word the parser refuses for that id is left out. A word refused for any other reason breaks the claim, and an id that refuses no word fails. The words that the first of two frames refuses are listed the same way in `firstLeavesOut`.
-- **The solver can't answer.** In a `given` claim, `unanswered` is a list of slots, each with its reason (`why`), for words that the parser takes and the solver does not say *yes* for.
+- **The solver can't answer.** In a claim with `given`, `unanswered` is a list of slots, each with its reason (`why`), for words that the parser takes and the solver does not say *yes* for.
+
+### Rule sentences and claimed pages
+<a id="claimed-pages"></a>
+
+A **rule sentence** is a prose sentence of a stage page that names a form, that a row quotes, and that speaks of a whole group with *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists each one, beside the sentences that say one thing works like another (`claimSentences`, `src/lint/claim-sentences.ts`). One marked `NO CLAIM` stands with the rows that quote it: what each takes, and what it refuses by which rejection id, which a `refused` claim can start from. A sentence with a [`noise` verdict](#verdicts) states no rule and needs no claim.
+
+A page whose rule sentences all have one or the other is **claimed**: a grammar file lists it in `claimedPages`, beside its `claims`. `--check` then fails on a rule sentence of that page with neither, and prints what `--claims` prints for it.
 
 ### Reading and comparing a claim
 <a id="claims-reading"></a>
@@ -261,7 +287,6 @@ A claim that covers less than its group says why, in one of three ways:
 
 Claim every part of a sentence that a tool can check, and give `untestable` only for a part left over, beside those claims. A part is left over when it says:
 
-- what does **not** follow from a form (*says nothing about who does it*), since a claim says only what does
 - whose a stance or a want is, or how settled it is, which no question of the solver asks
 - how a word is said or printed, or who a sentence is said to
 - advice: a default order, a memory aid, what is odd to say though it is a sentence
@@ -274,7 +299,8 @@ Before you write that the solver cannot answer, ask it (`npm run -s reading -- p
 The words come from the word lists and the form tables, never from a page (`src/grammar/claim-words.ts`): every member of the closed sets, number words of each marker, digit count and tail, some with an exponent of its own digits, a few words of each open-ended shape (a compound, a role compound, a lateral, a holder, a reach word, a word with an ability vowel, a feeling word), the dictionary's roots, and each root a fill names, after a number body as a numeric prefix too when the fill has a `body`. A written span is no word of the lists, so a frame writes one, with the gap inside it or beside it (`zalazun d[…] varuyol.`). One word of each **kind** is tried: two words are of one kind when the parser's reading of them differs only in the letters of a root that no row names, is no sake and stands in no frame or fill of the claim. A word that breaks a rule on its own, such as a [retired root](#rows) in its old role, is no word, and a hooked join (`zaxar`) is tried only for a slot that names its seam or its hook's vowels, since it stands for a place an earlier phrase names. A frame that writes `-x` right after its gap (`…x`) is tried only on words with no `-x` of their own. So a new root needs no edit to a claim. A fill of several slots tries every row of words up to 2,000, and past that each word of a slot beside three words of every other.
 
 - **`npm run claims`**, the build's `claims` job, tries every claim the parser answers. It reads no page. It keeps each claim's last pass in `tmp/cache/claims.json`, keyed by the claim, the kinds it tried and what the parser is built from, so a changed claim runs alone and a change to the parser runs every claim. When the dictionary, the roots the rows name and the word groups are also unchanged, a claim is passed over before its words are found.
-- **`npm run claims -- --solver`**, the build's `claims for the solver` job, tries every claim the solver answers: what `given` says is one turn, and the claim holds when the solver answers *yes* to `follows`. It keeps its passes the same way, in `tmp/cache/claims-solver.json`, and a changed dictionary row of a word a claim says runs that claim too. The job splits the claims it has to try between two processes (`--jobs 2`), with the same output. With no pass kept it takes 1 to 2 minutes, so `npm run verify -- --changed` leaves it out, and `--since`, which `npm run land` runs, takes it in. A sentence that says two orders or two words mean the same takes two claims, one each way.
+- **`npm run claims -- --solver`**, the build's `claims for the solver` job, tries every claim the solver answers: what `given` says is one turn, asked back in the same turn, so that a *you* or *we* is the same people, and the claim holds when the solver answers *yes* to `follows`, or as [`notFollows`](#claims-not-follow) says. It keeps its passes the same way, in `tmp/cache/claims-solver.json`, and a changed dictionary row of a word a claim says runs that claim too. With no pass kept it takes 1 to 3 minutes, so `npm run verify -- --changed` leaves it out, and `--since`, which `npm run land` runs, takes it in. A sentence that says two orders or two words mean the same takes two claims, one each way.
+- **Both split the claims they have to try** into parts that run beside each other, each in a process of its own: one part for each 400 claims of the parser or 50 of the solver, up to the most the machine's memory allows (`SPLIT`, `scripts/lib/claims-shard.ts`). So more claims make more parts, and nobody keeps a list. The last line says how long each part took, and `--jobs N` sets their number for one run, with the same output.
 - **`npm run claims -- --every-word`** tries every word of a sample of the claims and fails when two words of one kind get different answers. Run it after a change to the kinds; otherwise only [`npm run full-check`](full-check.md) does.
 
 ## Tools
@@ -288,7 +314,7 @@ The words come from the word lists and the form tables, never from a page (`src/
 - `npm run grammar-rows -- --adopt-examples [FILE…] [--from TSV]`: for each cite `--teaching` lists, makes the first section example of more than one word whose parse uses the row (its id or a member row's) a teaching witness of the row. With `--from`, it writes only the file's tab-separated lines: `ROW<TAB>EXAMPLE` adds a teaching witness, and `ROW<TAB>noTeaching<TAB>ANCHOR<TAB>REASON` a reason for one quoted cite; ROW is the written row's id, a set row's own and never a member's. It rewrites grammar files only: commit its output alone, then run `--render --write` and `--confirm` the sections it lists as stale.
 - `npm run grammar-rows -- --add-verdicts [FILE…] --from TSV`: writes [cites](#verdicts) in bulk, one per line: `cite<TAB>ROW<TAB>ANCHOR<TAB>QUOTE` appends a cite to the row. Where two rows of a file share an id, the cite goes to the one that already cites its anchor, and the run is refused when none or both do. A cite already written is left, so a rerun writes nothing twice, and with files named only those are read.
 - `npm run grammar-rows -- --own-summaries [PAGE|BAND…] [--base REF]`: the coverage report of the agent summaries, never a failure: by section, each sentence at the base commit (by default the fork from `main`) beside the one the page has now, and each with no counterpart.
-- `npm run grammar-rows -- --claims [PAGE|BAND…]`: lists the prose sentences that name a form and say one thing works like another (*the same way*, *like any*), each with its [claims](#claims), and those with none: a report, counted per band. `--check` fails on a claim that does not quote whole sentences.
+- `npm run grammar-rows -- --claims [PAGE|BAND…]`: lists the prose sentences that name a form and say one thing works like another (*the same way*, *like any*), and the [rule sentences](#claimed-pages), each with its [claims](#claims), or with none, the rows that quote it: a report, counted per band. `--check` fails on a claim that does not quote whole sentences, and on a rule sentence of a claimed page with no claim.
 - `npm run unassigned-rows`: the generated entries of the unassigned page.
 - `npm run grammar-exceptions`: the generated list of [grammar exceptions](grammar-exceptions.md), each exception a row states to its own rule.
 - `npm run grammar-sets`: with `--write`, writes the data spellings by job (`src/grammar/data-forms.generated.ts`), then the sets the inventories hold (`src/grammar/sets.generated.ts`), which the rows expand against as they load, then what it reads from the rows and the parser (`src/grammar/ids.generated.ts` among it), each in a new process until nothing is stale; so a respelled data file settles in one command. Without `--write`, it fails when one is stale or a set breaks the [inventory](form-tables.md#inventories) rules.

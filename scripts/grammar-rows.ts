@@ -23,8 +23,7 @@ import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, 
 import { splitTagged } from "../src/lint/prose-sentences.js";
 import { headingSummaries } from "../src/lint/agent-summaries.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
-import { likenessSentences, quoteProblem, quotes } from "../src/lint/claim-sentences.js";
-import { confirmClaims, readingsWith, sentenceLines, stampLines } from "./lib/grammar-rows-claims.ts";
+import { claimFindings, confirmClaims, needsClaim, readingsWith, sentenceLines, sentencesOf, stampLines } from "./lib/grammar-rows-claims.ts";
 import { lineFindings, truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
@@ -86,7 +85,8 @@ const cli = defineCli({
       help:
         "check every row of the files src/grammar/index.ts lists (or only those named, by file or by a page their rows\n" +
         "cite; a file from the repo root or from src/grammar/, `hooks/discourse.ts`): witnesses, same/differ pairs, cites,\n" +
-        "solver placeholders (src/grammar/check.ts), and that each claim quotes whole sentences (src/lint/claim-sentences.ts), and that\n" +
+        "solver placeholders (src/grammar/check.ts), that each claim quotes whole sentences (src/lint/claim-sentences.ts), that each rule\n" +
+        "sentence of a claimed page (`claimedPages`) has a claim or a noise verdict, and that\n" +
         "each truth rule does, parses, and says something of every gap of its pattern (src/truth-check/row-check.ts)",
     },
     page: {
@@ -134,10 +134,12 @@ const cli = defineCli({
       value: "PAGE|BAND",
       gathers: true,
       help:
-        "the prose sentences that name a form and say one thing works like another (*the same way*, *like any*; src/lint/claim-sentences.ts),\n" +
-        "each with its claims in plain English, the words each leaves out by rule and how many it tries, and those with\n" +
-        "none, on the pages named (or every stage page), counted per band; a report, never a failure. The list goes to\n" +
-        "tmp/logs/grammar-rows-claims.txt; `npm run claims` tries the claims",
+        "the prose sentences that name a form and either say one thing works like another (*the same way*, *like any*) or are\n" +
+        "rule sentences: a row quotes them and they speak of a whole group (*every*, *never*; src/lint/claim-sentences.ts).\n" +
+        "Each stands with its claims in plain English, the words each leaves out by rule and how many it tries; one with\n" +
+        "none (NO CLAIM) with the rows that quote it, their witnesses and rejection ids; and one with a noise verdict with\n" +
+        "its reason. On the pages named (or every stage page), counted per band; a report, never a failure. The list goes\n" +
+        "to tmp/logs/grammar-rows-claims.txt; `npm run claims` tries the claims",
     },
     "confirm-claims": {
       type: "string",
@@ -407,13 +409,10 @@ function runCheck(names: string[]): boolean {
   const counts = [...byKind].map(([k, n]) => `${n} ${k}`).join(", ");
   console.log(`grammar-rows --check: ${files.length} files, ${rows} rows, ${findings.length} findings${counts ? ` (${counts})` : ""}`);
   printList("findings:", findings.map((f: Finding) => `${f.file} ${f.row} [${f.kind}] ${f.message}`));
-  const claims = claimsOf(files);
-  const quotesWrong = claims.flatMap(({ file, claim }) => {
-    const problem = quoteProblem(claim.cite, readPage);
-    return problem ? [`${file} ${problem}`] : [];
-  });
-  if (claims.length) console.log(`grammar-rows --check: ${claims.length} claim(s), ${quotesWrong.length} whose quote is wrong`);
-  printList("claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", quotesWrong);
+  const ofClaims = claimFindings(files, GRAMMAR_SOURCES, readPage);
+  const claims = claimsOf(files).length;
+  if (claims) console.log(`grammar-rows --check: ${claims} claim(s), ${ofClaims.reduce((n, { lines }) => n + lines.length, 0)} finding(s)`);
+  for (const { title, lines } of ofClaims) printList(title, lines);
   const unstamped = files.length === GRAMMAR_SOURCES.length ? stampLines(claimsOf(GRAMMAR_SOURCES)) : [];
   printList("claims and word groups to compare with what the pages say, by a reader that did not write them, then `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`:", unstamped);
   const own = GRAMMAR_SOURCES.filter(({ file }) => files.some((f) => f.file === file));
@@ -421,7 +420,7 @@ function runCheck(names: string[]): boolean {
   const truthsWrong = [...truthFindings(truths, parserOutcome(tables), readPage), ...lineFindings(own)];
   console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s)`);
   printList("truth rules that do not hold together, and solver lines with no rule and no reason (docs/meta/solver.md#truth-rules):", truthsWrong);
-  return findings.length === 0 && quotesWrong.length === 0 && unstamped.length === 0 && truthsWrong.length === 0;
+  return findings.length === 0 && ofClaims.every(({ lines }) => lines.length === 0) && unstamped.length === 0 && truthsWrong.length === 0;
 }
 
 /**
@@ -577,24 +576,27 @@ function runSummaries(names: string[]): void {
   console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
 }
 
-/** `--claims`: each sentence that says one thing works like another, on the pages named (or every stage page), with its claims. A report. */
+/** `--claims`: each sentence that a claim is for, on the pages named (or every stage page), with its claims. A report. */
 function runClaimsList(names: string[]): boolean {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
-  const claims = claimsOf(GRAMMAR_SOURCES);
+  const sentences = sentencesOf(GRAMMAR_FILES, claimsOf(GRAMMAR_SOURCES));
   const read = readingsWith(GRAMMAR_FILES, loadDefaultTables());
   const lines: string[] = [];
-  const bands = new Map<string, { sentences: number; none: number }>();
+  const bands = new Map<string, Record<"likeness" | "likenessLeft" | "rules" | "rulesLeft", number>>();
   for (const page of pages) {
-    const band = bands.get(bandOf(page)) ?? { sentences: 0, none: 0 };
+    const band = bands.get(bandOf(page)) ?? { likeness: 0, likenessLeft: 0, rules: 0, rulesLeft: 0 };
     bands.set(bandOf(page), band);
-    for (const sentence of likenessSentences(page, readFileSync(grammarPath(page)!, "utf8"))) {
-      const own = claims.filter(({ claim }) => quotes(claim, sentence));
-      band.sentences++;
-      if (own.length === 0) band.none++;
-      lines.push(sentenceLines(sentence, own, read));
+    for (const sentence of sentences(page, readFileSync(grammarPath(page)!, "utf8"))) {
+      const left = needsClaim(sentence);
+      if (sentence.likeness) band.likeness++;
+      if (sentence.likeness && left) band.likenessLeft++;
+      if (sentence.rule) band.rules++;
+      if (sentence.rule && left) band.rulesLeft++;
+      lines.push(sentenceLines(sentence, read));
     }
   }
-  for (const [band, n] of bands) console.log(`grammar-rows --claims ${band}: ${n.sentences} sentence(s) that say one thing works like another, ${n.none} with no claim`);
+  for (const [band, n] of bands)
+    console.log(`grammar-rows --claims ${band}: ${n.likeness} sentence(s) that say one thing works like another, ${n.likenessLeft} with no claim; ${n.rules} rule sentence(s), ${n.rulesLeft} with no claim`);
   const path = tmpPath("logs", ...CLAIMS_LOG);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${lines.join("\n")}\n`);

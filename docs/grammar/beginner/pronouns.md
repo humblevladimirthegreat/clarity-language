@@ -31,7 +31,7 @@ Sections named by data:
 - #a-new-one: 1 construction home, 2 rejections, 18 grammar row cites (src/grammar/)
 - #share: 1 construction home, 2 rejections, 14 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #generic-pronoun: 2 rejections, 1 closed word, 12 grammar row cites (src/grammar/)
+- #generic-pronoun: 2 rejections, 1 closed word, 15 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- pronouns.md
 -->

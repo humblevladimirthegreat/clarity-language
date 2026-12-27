@@ -558,6 +558,15 @@ Before shipping **Intermediate** or **Advanced**, check [later-stage shape](#lat
 
 Before shipping **any stage page or recipe page**, run the [newcomer tests](#newcomer) on each teaching H3. Check that each teaching H3 has exactly one [agent summary](#agent-summaries), stating only what the H3 teaches.
 
+## Rule sentences
+<a id="rule-sentences"></a>
+
+A sentence with *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each* speaks of a whole group, and a learner who trusts it builds sentences on every member. On a [claimed page](grammar-tables.md#claimed-pages) the build fails on such a sentence when it names a form, a row quotes it, and nothing checks it. So when you write or reword one there:
+
+- **Write its [claim](grammar-tables.md#claims)** in the grammar file whose rows cite the section, starting from the rows that `npm run grammar-rows -- --claims PAGE` prints for it. A reader that did not write the claim then [compares the two](grammar-tables.md#claims-stamps).
+- **When the claim fails, the sentence is false of some word.** Change the sentence, or [settle](grammar-tables.md#settling) which side is wrong. Never narrow the claim to make it pass.
+- **When it states no rule,** give it a [`noise` verdict](grammar-tables.md#verdicts) that says why, never because a claim is hard to write.
+
 ## Read-by blocks
 <a id="read-by-blocks"></a>
 <!-- when: task=change-page-shape; runs=page-readers -->

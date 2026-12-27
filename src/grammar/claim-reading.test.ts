@@ -29,5 +29,14 @@ test("a claim of each kind reads as plain English, with the words left out by ru
     read({ cite, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "adverb" }], unanswered: [{ root: "aburo", why: "no row" }] }),
     "Whoever says `zazozon … vowurol.` says that `zazozon vowurol.`, with every adverb. Left out: words the solver can't answer for (no row). N tried.",
   );
+  assert.equal(
+    read({ cite, given: "zazozon valom dorl ….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }], unanswered: [{ root: "alo", why: "no row" }] }),
+    "Whoever says `zazozon valom dorl ….` leaves open whether `zazozon ….`, which does follow from `zazozon ….`, with every verb. Left out: words the solver can't answer for (no row). N tried.",
+  );
+  // The gap may stand in what does not follow alone.
+  assert.equal(
+    read({ cite, given: "zeyen vowurol.", notFollows: "… vowurol.", answer: "no", yesFrom: "… vowurol.", fill: [{ group: "name", as: "subject" }] }),
+    "Whoever says `zeyen vowurol.` rules out that `… vowurol.`, which does follow from `… vowurol.`, with every name under `/z/`. N tried.",
+  );
   assert.equal(read({ cite, untestable: "It is advice." }), "Not tried: It is advice.");
 });

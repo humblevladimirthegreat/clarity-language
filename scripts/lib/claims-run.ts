@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 import { invariant } from "../../src/assert.js";
 import type { NamedRoots, PoolOptions } from "../../src/grammar/claim-words.js";
-import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, tryClaim, type ClaimRun, type Engine, type FiledClaim, type TriedClaim } from "../../src/grammar/claims.js";
+import { bySentence, claimInputs, fillTries, claimOptions, framesOf, filled, isSolved, isTried, runProblem, triesOf, tryClaim, type ClaimRun, type Engine, type FiledClaim, type FillTry, type TriedClaim } from "../../src/grammar/claims.js";
 import { sentenceProblems } from "../../src/grammar/claim-checks.js";
 import type { GrammarFile } from "../../src/grammar/types.js";
 import { NO_GROUP, WORD_GROUPS } from "../../src/grammar/word-groups.js";
@@ -29,7 +29,7 @@ const PARSER_ENTRIES = ["src/grammar/claims.ts", "src/parse/default-tables.ts"] 
 const WHOLE_LISTS = ["data/lexicon-overlays.csv", "data/closed-words.csv"] as const;
 
 /** The parts of a grammar file that no rule of the parser reads: what it says of the pages, and the claims. */
-const SAID = new Set(["claims", "prose", "summaries", "agentText", "cite", "truth", "noTruth"]);
+const SAID = new Set(["claims", "claimedPages", "prose", "summaries", "agentText", "cite", "truth", "noTruth"]);
 
 /** The rows as the parser reads them. */
 export const rowsKey = (files: readonly GrammarFile[]): string => hash(JSON.stringify(files, (key, value: unknown) => (SAID.has(key) ? undefined : value)));
@@ -67,13 +67,25 @@ export type ClaimFailure = { file: string; anchor: string; quote: string; proble
 
 export type ClaimsRun = { failures: ClaimFailure[]; passes: Passes["claims"]; ran: FiledClaim[]; kept: number; tried: number };
 
-/** Who answers claims: which ones it takes, how it tries one, and what its answer depends on beside its code (`key`). */
-export type Answerer = { takes: (claim: TriedClaim) => boolean; run: (claim: TriedClaim) => ClaimRun | Promise<ClaimRun>; inputs: (claim: TriedClaim) => string; key: string };
+/**
+ * Who answers claims: which ones it takes, the words one tries, how it tries it (on words found before, when `tries`
+ * holds them), and what its answer depends on (`inputs`) beside its code (`key`).
+ */
+export type Answerer = {
+  who: "parser" | "solver";
+  takes: (claim: TriedClaim) => boolean;
+  words: (claim: TriedClaim) => FillTry[][];
+  run: (claim: TriedClaim, tries?: readonly FillTry[][]) => ClaimRun | Promise<ClaimRun>;
+  inputs: (claim: TriedClaim) => string;
+  key: string;
+};
 
 /** The parser as the claims' answerer: it takes each claim the solver does not. */
 export const byParser = (options: PoolOptions, engine: Engine, key: string): Answerer => ({
+  who: "parser",
   takes: (claim) => !isSolved(claim),
-  run: (claim) => tryClaim(claim, options, engine),
+  words: (claim) => triesOf(claim, options),
+  run: (claim, tries) => tryClaim(claim, options, engine, tries),
   inputs: (claim) => claimInputs(claim, options),
   key,
 });
