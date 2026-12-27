@@ -161,7 +161,7 @@ export const NO_GROUP_NOUNS = [
 /** What stands after one of those words and names no group though its noun may, with that word: *no hinge*, where *any hinge* speaks of every hinge. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
 export const NO_GROUP = [
   "no one", "each of them", "all of them", "any of them", "each one", "no longer", "no hinge", "no act word", "no verb", "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`",
-  "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word", "each is", "each with its own", "each takes", "each placement", "each other", "every", "all", "any other",
+  "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word", "each is", "each with its own", "each takes", "each word takes its own ending", "each placement", "each other", "every", "all", "any other",
   "other", "no leaves", "any of these four words", "no noun", "no single verb", "no word for", "no other word has an `r`", "no more a word", "no pointer", "all right after",
   "all be watched", "any displaced `-r`", "each plain word", "no / false", "no `yel`", "no `xarl`", "no `-rl`", "no `/x/` word", "no `-r`", "every one of them",
   "every other one", "each belongs", "all of a noun's", "all the rest", "each only stands", "each of these", "each as a move", "all it takes", "each", "each other / one another", "each other only", "other forbids",
