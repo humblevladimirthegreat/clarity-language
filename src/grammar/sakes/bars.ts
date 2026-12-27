@@ -385,9 +385,17 @@ export const grammar = {
       },
     ],
   },
+  claimedPages: ["bars.md"],
   claims: [
     { cite: { anchor: "stance-bars.md#which-bar", quote: "The other channels work the same way, each with its own expectation: `thugem` *than it looks*, `thubom` *than usual*, `theyom` *than calculated*, `thebam` *than advertised*, `thabem` *than I expected*." }, works: "zanal … zuol gagebem.", fill: [{ group: "channel" }] },
     { cite: { anchor: "stance-bars.md#which-bar", quote: "The other channels work the same way, each with its own expectation: `thugem` *than it looks*, `thubom` *than usual*, `theyom` *than calculated*, `thebam` *than advertised*, `thabem` *than I expected*." }, works: "zanal thebam zuol ….", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "bars.md#sake-bars", quote: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." }, refused: "zedudal … zol gohamul.", by: "barKind", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`)", stanceVowel: ["close", "front", "back"] }] }] },
+    { cite: { anchor: "bars.md#sake-bars", quote: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." }, refused: "zedudal … zuol gral vuzuvem.", by: "barKind", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`)", stanceVowel: ["close", "front", "back"] }] }] },
+    { cite: { anchor: "bars.md#sake-bars", quote: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." }, refused: "zedudal … zoel gral vuzuvem.", by: "barKind", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`)", stanceVowel: ["close", "front", "back"] }] }] },
+    { cite: { anchor: "bars.md#sake-bars", quote: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." }, refused: "zedudal … blalazun zol gohamul.", by: "barKind", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`)", stanceVowel: ["close", "front", "back"] }] }] },
+    { cite: { anchor: "bars.md#sake-bars", quote: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." }, refused: "zazozon dodelx … doel gral vozedal.", by: "barKind", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`)", stanceVowel: ["close", "front", "back"] }] }] },
+    { cite: { anchor: "bars.md#sake-bars", quote: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." }, works: "zedudal … zol gohamul.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "none of them can be a bar", stanceVowel: ["open"] }] }] },
+    { cite: { anchor: "bars.md#sake-bars", quote: "An unmet word (`thu`), a word of advice (`the`) and a motive word (`tho`) set no level, so none of them can be a bar." }, untestable: "That these words set no level: why they are no bar, which no question of the solver asks." },
   ],
   summaries: {
     texts: [

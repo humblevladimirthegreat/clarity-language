@@ -287,7 +287,7 @@ export const grammar = {
     ],
     pending: [],
   },
-  claimedPages: ["intention.md", "try.md"],
+  claimedPages: ["intention.md", "try.md", "want-and-decide.md"],
   claims: [
     { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, worksIn: "zuwen thagom ….", soWorksIn: "zuwen ….", fill: [{ group: "verb" }] },
     { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, given: "zuwen thagom ….", notFollows: "zuwen ….", answer: "unknown", yesFrom: "zuwen ….", fill: [{ group: "verb" }] },
@@ -326,6 +326,12 @@ export const grammar = {
     { cite: { anchor: "want-and-decide.md#want", quote: "Like any `/th/` word with nothing else marked, the want is yours, the speaker's, and that holds here even though Azozon does the walking." }, untestable: "Whose the want is: no question of the solver asks it." },
     { cite: { anchor: "want-and-decide.md#endings-changeability", quote: "PLAN and DECISION endings run the same way, from `-l` the most settled to `-r` the most passing." }, works: "zuwen … vowurol.", fill: [{ group: "plan" }, { group: "decision" }] },
     { cite: { anchor: "want-and-decide.md#endings-changeability", quote: "PLAN and DECISION endings run the same way, from `-l` the most settled to `-r` the most passing." }, untestable: "Which ending is the more settled: no question of the solver asks how settled a plan is." },
+    { cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." }, refused: "zazozon … vowurol.", by: "hostedJob", fill: [[{ group: "decision" }, { group: "landmark" }]], leftOut: ["blNoHost", "standInHost"] },
+    { cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." }, refused: "zazozon … blugorum grugel vowurol.", by: "hostedJob", fill: [{ group: "decision" }] },
+    { cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." }, refused: "zazozon … blugorum gragel vowurol.", by: "hostedJob", fill: [{ group: "decision" }] },
+    { cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." }, refused: "zazozon … bl_#22,7 vowurol.", by: "hostedJob", fill: [{ group: "decision" }] },
+    { cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." }, works: "zazozon … vowurol.", fill: [{ group: "decision" }] },
+    { cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." }, untestable: "That DECISION carries no time: no question of the solver asks when a choice was made." },
   ],
   summaries: {
     texts: [
