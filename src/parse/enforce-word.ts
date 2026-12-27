@@ -350,12 +350,29 @@ function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): vo
   if (standIn.ending !== ENDING.standInOpen) throw new ConstructionError("unpickedEnding", pair);
 }
 
+// The words that passed `enforceWord` under one set of tables, by all it depends on: the spelling, the reading, which a
+// word's place can change (`mention`, `sameRole`), and `afterHook`. Cleared past the cap, as the parsed words are.
+const passed = new WeakMap<ClassifyTables, Set<string>>();
+const PASSED_CAP = 50_000;
+
 /**
  * Runs the checks one word takes on its own, whatever its place: plural, holder, tag, retired roots, number, span,
  * stand-in, sake, label-reach, role and ability rows. Throws a `ConstructionError` at the first rule it breaks.
- * `afterHook`: the word right before it is a hook.
+ * `afterHook`: the word right before it is a hook. A word that passed is not checked again: most words of a run come back
+ * in every sentence.
  */
 export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = false): void {
+  let words = passed.get(tables);
+  if (!words) passed.set(tables, (words = new Set()));
+  const key = `${afterHook ? "hook " : ""}${word.reading} ${word.raw}`;
+  if (words.has(key)) return;
+  checkWord(word, tables, afterHook);
+  if (words.size >= PASSED_CAP) words.clear();
+  words.add(key);
+}
+
+/** The checks of {@link enforceWord}. */
+function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): void {
   enforceHookedJoinWord(word, tables, afterHook);
   // A holder names people, so it takes -x like any noun (`thodumazawanx`, holder.md#naming-a-holder).
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";

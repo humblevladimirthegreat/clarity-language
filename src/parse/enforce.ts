@@ -112,6 +112,7 @@ export class ConstructionError extends SentenceParseError {
  * Runs on the text, before its words are read.
  */
 export function enforceSpanClosers(text: string, inventory: FormInventory): void {
+  if (!/[\])>]/.test(text)) return;
   for (const segment of segmentUtterance(text, inventory)) {
     if (segment.kind !== "word") continue;
     if (REVERSED_CLOSE_MARKS.test(segment.text.replace(/<[^>]*>/g, "<>"))) throw new ConstructionError("closeMarkOrder", `"${segment.text}"`);
@@ -133,6 +134,7 @@ const REVERSED_CLOSE_MARKS = /(?<![#|])\|#[\])]/;
  * words are read, at every depth; an opaque payload (`<…>`) keeps its spelling.
  */
 export function enforceCiteInsides(text: string, tables: ClassifyTables): void {
+  if (!/[[(]/.test(text)) return;
   for (const segment of segmentUtterance(text, tables.inventory)) {
     if (segment.kind === "word") enforceSpanInside(segment.text, tables);
   }
@@ -199,6 +201,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
  * `{ … }z`) is no word of its own. Runs on the text, before its words are read.
  */
 export function enforceIslandEdges(text: string, inventory: FormInventory): void {
+  if (!/[{}]/.test(text)) return;
   for (const segment of segmentUtterance(text, inventory)) {
     if (segment.kind === "islandEdge" && segment.letter) {
       throw new ConstructionError("islandEdgeLetter", segment.open ? `${segment.letter}{` : `}${segment.letter}`);

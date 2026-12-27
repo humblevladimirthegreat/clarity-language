@@ -1013,9 +1013,28 @@ export function markMentions(words: LexWord[], tables: ClassifyTables): LexWord[
   });
 }
 
+// Each word's reading under one set of tables, by the parsed word, which `parseWord` shares between callers: a word reads
+// the same in every sentence until its place is laid over it. Cleared past the cap, which is far under the parsed words':
+// the words that come back in every sentence are few, and a reading is large.
+const readings = new WeakMap<ClassifyTables, Map<MorphWord, LexWord>>();
+const READINGS_CAP = 5_000;
+
+/** {@link classify}, kept for the next sentence with the word: shared, so a caller must not mutate it. */
+function classifyOnce(word: MorphWord, tables: ClassifyTables): LexWord {
+  let kept = readings.get(tables);
+  if (!kept) readings.set(tables, (kept = new Map()));
+  let read = kept.get(word);
+  if (!read) {
+    read = classify(word, tables);
+    if (kept.size >= READINGS_CAP) kept.clear();
+    kept.set(word, read);
+  }
+  return read;
+}
+
 /** Classify a sentence's words, record each one's position (`at`), and mark mentions (`markMentions`). */
 export function classifyAll(words: MorphWord[], tables: ClassifyTables): LexWord[] {
-  return markMentions(words.map((word, at) => ({ ...classify(word, tables), at })), tables);
+  return markMentions(words.map((word, at) => ({ ...classifyOnce(word, tables), at })), tables);
 }
 
 /**

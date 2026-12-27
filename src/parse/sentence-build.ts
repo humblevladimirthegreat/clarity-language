@@ -1110,9 +1110,19 @@ function buildWReply(tokens: IToken[], trailingPunct?: IToken): BodyClause {
   };
 }
 
-/** The tokens under a CST node, in no particular order. */
-function cstTokens(cst: CstNode): IToken[] {
-  return Object.values(cst.children).flatMap((kids) => kids.flatMap((kid) => ("image" in kid ? [kid] : cstTokens(kid))));
+/** Widens `range` to the places (`position`) of the first and last token under a CST node, whose children are in no particular order. */
+function widen(range: { start: number; end: number }, cst: CstNode, position: ReadonlyMap<IToken, number>): void {
+  for (const key in cst.children) {
+    for (const kid of cst.children[key]!) {
+      if (!("image" in kid)) {
+        widen(range, kid, position);
+        continue;
+      }
+      const at = position.get(kid)!;
+      if (at < range.start) range.start = at;
+      if (at > range.end) range.end = at;
+    }
+  }
 }
 
 /**
@@ -1127,8 +1137,9 @@ function cstTokens(cst: CstNode): IToken[] {
 export function buildUtterances(cst: CstNode, tokens: IToken[], tables: ClassifyTables): Utterance[] {
   const position = new Map(tokens.map((token, i) => [token, i]));
   const sentences = childNodes(cst, "sentence").map((sentence) => {
-    const at = cstTokens(sentence).map((token) => position.get(token)!);
-    return { cst: sentence, start: Math.min(...at), end: Math.max(...at) };
+    const range = { start: Infinity, end: -Infinity };
+    widen(range, sentence, position);
+    return { cst: sentence, ...range };
   });
   const utterances: Utterance[] = [];
   for (const sentence of sentences) {
