@@ -344,6 +344,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["digit-strings.md", "numbers.md"],
   claims: [
     { cite: { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any adjective after a noun is:" }, works: "zogozelx ….", fill: [{ group: "count", as: "adjective" }, { group: "adjective", as: "adjective" }], leftOut: ["numberResumeUnbound"] },
     { cite: { anchor: "numbers.md#counts", quote: "In the same way *twelve* is `grabadol`, and *105* is `grabamozal`, with `mo` for the zero in the middle." }, given: "… grabadol.", follows: "… g+12l.", fill: [{ group: "noun", as: "subject" }] },

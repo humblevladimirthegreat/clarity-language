@@ -632,6 +632,7 @@ export const grammar = {
       { anchor: "spans.md#asides-th", quote: "Only a pronoun or other pointer reaches in: it may point back to the outer sentence or to the sentences before it.", why: "the aside box's traits (word-reach.md#boxes): the holder family's `aside` boundary cell (knowing/holder.ts) blocks the rest; no row field states what a box lets in" },
     ],
   },
+  claimedPages: ["spans.md"],
   claims: [
     { cite: { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." }, works: "zalazun d~[…] varuyol.", fill: [{ group: "noun", as: "bare" }] },
     { cite: { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." }, works: "zalazun d~[zazozon …] varuyol.", fill: [{ group: "verb" }] },

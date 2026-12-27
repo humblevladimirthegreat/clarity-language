@@ -694,6 +694,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["here-there.md"],
   claims: [
     { cite: { anchor: "here-there.md#place-indefinites", quote: "Outside a question, **`el blar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank." }, works: "zazozon vowurol el ….", fill: [{ set: "parser.JOIN_SERIES", root: "and", roles: ["extraNoun"], endings: ["resume"], bl: true, plural: false }] },
     { cite: { anchor: "here-there.md#place-indefinites", quote: "Outside a question, **`el blar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank." }, works: "yel el … zazozon vowurol.", fill: [{ set: "parser.JOIN_SERIES", root: "and", roles: ["extraNoun"], endings: ["resume"], bl: true, plural: false }] },

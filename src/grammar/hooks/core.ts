@@ -574,6 +574,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["extra-noun-hooks.md", "hooks.md"],
   claims: [
     { cite: { anchor: "hooks.md#hooks", quote: "Ageben does this with **hooks**: short words with no role letter (no `z` / `v` / `g` / …), only a vowel or two and an ending." }, works: "zuvayal … zazozon vowurol.", fill: [{ group: "hook" }], leftOut: ["hookResumeNoun", "hookSameRoleStack"] },
     { cite: { anchor: "hooks.md#hooks", quote: "Ageben does this with **hooks**: short words with no role letter (no `z` / `v` / `g` / …), only a vowel or two and an ending." }, works: "zodozel vezuvel … blohahal.", fill: [{ group: "hook" }], leftOut: ["hookResumeNoun", "genitiveHost"] },

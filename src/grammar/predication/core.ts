@@ -333,6 +333,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["predication.md"],
   claims: [
     { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun vudurul ….", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun … gadamul.", by: "predicateAfterVerb", fill: [{ group: "verb" }] },

@@ -432,6 +432,7 @@ export const grammar = {
       { anchor: "label-seams.md#reach-role", quote: "A role word takes no `th` seam after its stem: its reach is written once, at the front.", why: "the parser gives no word for `zwazuduyethel` and raises no id; the closed § Role compounds entry is the roles batch's" },
     ],
   },
+  claimedPages: ["label-seams.md"],
   claims: [
     // A reach vowel or a pair with `-n` is spelled as a hook is, so the `-n` hooks after these letters try every one.
     { cite: { anchor: "label-seams.md#reach-vowels", quote: "- A [special pronoun](pronouns.md#special-pronouns) with `-n`, such as `uwen` *I*, takes none, and neither does the [generic pronoun](pronouns.md#generic-pronoun) `eyen` *one*, because the seam (the mid-word `th` with its reach vowel) labels a content word." }, refused: "zuweth… vowurol.", by: "labelReachStem", fill: [{ group: "hook", only: [{ said: "with `-n`", endings: ["named"] }] }] },

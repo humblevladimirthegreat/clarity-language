@@ -523,6 +523,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["sakes.md", "thanks-and-sorry.md"],
   claims: [
     { cite: { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." }, works: "zuwen vudurol ….", fill: [{ group: "sakeWord", as: "stance" }] },
     { cite: { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." }, works: "… vezuvel.", fill: [{ group: "noun", as: "subject", only: [{ said: "The root", roots: ["una", "uwa", "owe", "uro", "awe", "ewa", "ode", "oba", "uda"] }] }] },

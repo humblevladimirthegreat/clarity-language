@@ -356,6 +356,7 @@ export const grammar = {
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it rains*, which leaves open whether it's raining.", why: "a reading the solver gives (row 6); no word row states a reading" },
     ],
   },
+  claimedPages: ["fault.md"],
   claims: [
     { cite: { anchor: "fault.md#fault", quote: "That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all." }, works: "zazozon vudurul thahul ….", fill: [{ group: "noun", as: "hosted", only: [{ said: "a thing noun", endings: ["concrete", "abstract"] }] }] },
     { cite: { anchor: "fault.md#fault", quote: "That is also why `thahul` with a thing noun contradicts itself: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all." }, given: "zazozon vudurul … blerulal.", follows: "zazozon vudurul thahum blerulal.", fill: [{ roles: ["stance"], root: "ahu", endings: ["concrete"], plural: false }] },

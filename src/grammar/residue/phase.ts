@@ -297,6 +297,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["already-still-yet.md"],
   claims: [
     { cite: { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." }, works: "zazozon … vowurol.", fill: [{ group: "stageWord", as: "adverb" }] },
     { cite: { anchor: "already-still-yet.md#stage-of-change", quote: "Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched." }, untestable: "Why they stand under `/h/`: what can be watched is a fact of the world, not of a sentence." },

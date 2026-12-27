@@ -420,6 +420,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["can-and-cant.md"],
   claims: [
     { cite: { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead." }, works: "zazozon ….", fill: [{ group: "abilityWord", as: "verb", only: [{ said: "the special word `oda`", leftRoots: ["oda"] }] }] },
     { cite: { anchor: "can-and-cant.md#can-xa", quote: "The first letter stays `/v/` for an action or `/ɡ/` for a quality, and no separate word for *can* is needed." }, works: "zazozon ….", fill: [{ group: "abilityWord", as: "verb", only: [{ said: "*can*", stanceVowel: ["open"] }] }, { group: "abilityWord", as: "adjective", only: [{ said: "*can*", stanceVowel: ["open"] }] }] },

@@ -161,6 +161,7 @@ export const grammar = {
       },
     ],
   },
+  claimedPages: ["comparatives.md"],
   claims: [
     { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Of the joins on this page, the marker goes only before `zoem`." }, works: "zazozon zalazun wohevem … gamahum.", fill: [{ set: "parser.JOIN_SERIES", root: "equalRank", roles: ["subject"], endings: ["abstract"], plural: false }] },
     { cite: { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "Of the joins on this page, the marker goes only before `zoem`." }, refused: "zazozon zalazun wohevem … gamahum.", by: "unpickedEnding", fill: [{ group: "joinWord", as: "subject", only: [{ said: "only before `zoem`", set: "parser.JOIN_SERIES", root: "equalRank", endings: ["concrete", "named", "resume"] }] }] },

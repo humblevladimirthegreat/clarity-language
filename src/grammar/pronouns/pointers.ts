@@ -535,6 +535,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["pronouns.md"],
   claims: [
     { cite: { anchor: "pronouns.md#role-pointers", quote: "`zwuzer` has five pieces, and every role pointer is built from the same five, in this order:" }, works: "zazozon dalazun vezuyol bahelan hadurom thobatham. xahom zahelan dazozon vezuyol balazun hagebem thevemem. xahom verulal. … dahelan vezuyol balazun.", fill: [{ group: "rolePointer", as: "subject" }], leftOut: ["pointerOwnSlot", "pointerShareSelf", "pointerSharePlural", "pointerNewUnsaid", "pointerOtherState", "pointerOtherExtent"] },
     { cite: { anchor: "pronouns.md#role-pointers", quote: "`zwuzer` has five pieces, and every role pointer is built from the same five, in this order:" }, works: "zazozon dalazun vezuyol bahelan hadurom thobatham. xahom zahelan dazozon vezuyol balazun hagebem thevemem. xahom verulal. zahelan … vezuyol balazun.", fill: [{ group: "rolePointer", as: "object" }], leftOut: ["pointerOwnSlot", "pointerShareSelf", "pointerSharePlural", "pointerNewUnsaid", "pointerOtherState", "pointerOtherExtent"] },

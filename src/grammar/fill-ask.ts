@@ -361,6 +361,7 @@ export const grammar = {
       { anchor: "fill-ask-jobs.md#short-replies", quote: "Every other word is added, and covers the whole sentence as if it were said first in it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
     ],
   },
+  claimedPages: ["fill-ask-jobs.md"],
   claims: [
     { cite: { anchor: "fill-ask-jobs.md#what-kind", quote: "It keeps its `g`: a [citation](questions.md#fill-ask) with no letter is a noun, so it answers only a blank that asks for a noun." }, works: "yel gar zodozel. ….", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "fill-ask-jobs.md#what-kind", quote: "It keeps its `g`: a [citation](questions.md#fill-ask) with no letter is a noun, so it answers only a blank that asks for a noun." }, refused: "yel gar zodozel. ….", by: "replyLetterMismatch", fill: [{ group: "noun", as: "subject" }, { group: "noun", as: "object" }, { group: "noun", as: "extraNoun" }, { group: "adverb" }] },

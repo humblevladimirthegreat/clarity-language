@@ -286,6 +286,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["dependents.md"],
   claims: [
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for." }, refused: "… vayebel.", by: "shortReplyNoSentence", fill: [{ group: "standIn", as: "subject" }, { group: "standIn", as: "object" }, { group: "standIn", as: "extraNoun" }] },
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for." }, refused: "thahum … vayebel.", by: "shortReplyNoSentence", fill: [{ kind: "standIn", root: "and", roles: ["extraNoun"], bl: true, endings: ["standInLocked"] }] },

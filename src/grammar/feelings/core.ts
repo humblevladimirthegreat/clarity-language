@@ -188,6 +188,7 @@ export const grammar = {
       { anchor: "thanks-and-sorry.md#saying-sorry", quote: "You saw with [advice for a sake](ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) that a sake word with no `/b/` is about *your* sake, and that holds here too.", why: "Whose stake a sake word serves is a reading no row states yet." },
     ],
   },
+  claimedPages: ["how-you-feel.md"],
   claims: [
     { cite: { anchor: "how-you-feel.md#feeling-label", quote: "Some of those nouns name the feeling itself: `evemul` *fear* gives `gevemul` *afraid*, and in the same way `ehamul` gives `gehamul` *heartbroken*, `ebumal` *passion* gives `gebumal` *excited*, `emel` gives `gemel` *surprised*, and `onomul` *nauseated* gives `gonomul` *disgusted*." }, works: "zazozon … vayebel.", fill: [{ group: "noun", as: "object", only: [{ roots: ["evemu", "ehamu", "ebuma", "eme", "onomu"], endings: ["concrete"] }] }] },
     { cite: { anchor: "how-you-feel.md#feeling-label", quote: "Some of those nouns name the feeling itself: `evemul` *fear* gives `gevemul` *afraid*, and in the same way `ehamul` gives `gehamul` *heartbroken*, `ebumal` *passion* gives `gebumal` *excited*, `emel` gives `gemel` *surprised*, and `onomul` *nauseated* gives `gonomul` *disgusted*." }, works: "zazozon ….", fill: [{ group: "adjective", as: "adjective", only: [{ roots: ["evemu", "ehamu", "ebuma", "eme", "onomu"], endings: ["concrete"] }] }] },

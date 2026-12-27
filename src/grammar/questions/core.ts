@@ -447,6 +447,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["questions.md"],
   claims: [
     { cite: { anchor: "questions.md#question", quote: "Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement." }, works: "… zazozon vowurol.", fill: [{ set: "closed.turn", root: "question", roles: ["act"], endings: ["concrete"] }] },
     { cite: { anchor: "questions.md#question", quote: "Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement." }, refused: "zazozon … vowurol.", by: "turnMidSentence", fill: [{ set: "closed.turn", root: "question", roles: ["act"], endings: ["concrete"] }] },

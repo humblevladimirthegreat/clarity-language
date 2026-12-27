@@ -260,6 +260,7 @@ export const grammar = {
       { anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it, and a remark is no cite, so no row backs the sentence yet." },
     ],
   },
+  claimedPages: ["ought-for-a-sake.md"],
   claims: [
     { cite: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "With `e` you have only the advice (a **prescription**) and not the act yet." }, works: "zazozon vezuyol ….", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "With `e`", stanceVowel: ["front"] }] }] },
     { cite: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "With `e` you have only the advice (a **prescription**) and not the act yet." }, given: "zazozon vezuyol ….", notFollows: "zazozon vezuyol.", answer: "unknown", yesFrom: "zazozon vezuyol.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "With `e`", stanceVowel: ["front"] }] }] },

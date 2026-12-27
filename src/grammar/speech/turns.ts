@@ -744,6 +744,7 @@ export const grammar = {
       { anchor: "speech-moves.md#vocative", quote: "If you have called no one and only two people are talking, it's the other one.", why: "the log's addressee rule (decision D16 of `solver-coverage.md`): no field states a default addressee" },
     ],
   },
+  claimedPages: ["firm-soft.md", "speech-moves.md"],
   claims: [
     { cite: { anchor: "speech-moves.md#turn-y", quote: "One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn." }, refused: "zodozel vowurol ….", by: "turnMidSentence", fill: [{ group: "yWord" }] },
     { cite: { anchor: "speech-moves.md#turn-y", quote: "One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn." }, works: "zodozel vowurol. … zogozel veruvol.", fill: [{ group: "yWord" }], leftOut: ["numberResumeUnbound", "turnSeriesCall"] },

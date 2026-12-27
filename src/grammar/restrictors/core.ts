@@ -426,6 +426,7 @@ export const grammar = {
       { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "Bare `hur` says only that some such other occasion exists.", why: "the solver has no row for an `-r` restrictor (`noRow`, translate.ts), so nothing states what bare `hur` claims (run-state R4, Fields)" },
     ],
   },
+  claimedPages: ["restrictors.md", "review.md"],
   claims: [
     { cite: { anchor: "restrictors.md#only-when-never-hal", quote: "In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**." }, works: "zazozon vowurol … hal.", fill: [{ group: "occasion", as: "adverb" }], leftOut: ["resumeSenseName"] },
     { cite: { anchor: "restrictors.md#only-when-never-hal", quote: "In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**." }, works: "zazozon vowurol herulal … hal.", fill: [{ group: "occasion", as: "adverb" }], leftOut: ["resumeSenseName"] },

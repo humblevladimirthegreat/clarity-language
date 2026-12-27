@@ -559,6 +559,7 @@ export const grammar = {
       { anchor: "roles.md#one-time-or-a-practice", quote: "There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
     ],
   },
+  claimedPages: ["roles.md"],
   claims: [
     { cite: { anchor: "roles.md#one-time-or-a-practice", quote: "With `u`, the word never claims a practice, so one fight is enough for the first sentence below." }, works: "zwuz… vezuvel.", fill: [{ roles: [], root: "uvuvu", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "roles.md#one-time-or-a-practice", quote: "With `u`, the word never claims a practice, so one fight is enough for the first sentence below." }, given: "zazozon gwuz….", notFollows: "zazozon gwoz….", answer: "unknown", yesFrom: "zazozon gwoz….", fill: [{ roles: [], root: "uvuvu", endings: ["concrete"], plural: false }, { roles: [], root: "eduyo", endings: ["concrete"], plural: false }] },

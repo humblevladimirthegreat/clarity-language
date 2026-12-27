@@ -594,6 +594,7 @@ export const grammar = {
       { anchor: "joins.md#clause-joins", quote: "Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too, or, with an `e` join, goes first.", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
     ],
   },
+  claimedPages: ["clause-sequence.md"],
   claims: [
     { cite: { anchor: "joins.md#everything-ua", quote: "A [new-one pointer](/pronouns#a-new-one), the pointer in `-l` that means a new one of the same kind, brings in a new member the same way, because it stands for the noun it copies, written out." }, given: "zazozon … vayebel. zahelan dwudel vayebel.", follows: "zahelan … vayebel.", fill: [{ group: "noun", as: "object" }], pending: "After a noun on a pronoun's root (`duwel` *a microphone*, `dawal`, `dayal`) the parser refuses the pointer (`pointerNewSpecial`), since it looks at the root alone. Pronouns speaks only of the special pronouns themselves (pronouns.md#a-new-one), so the parser looks wrong." },
     { cite: { anchor: "joins.md#everything-ua", quote: "A [new-one pointer](/pronouns#a-new-one), the pointer in `-l` that means a new one of the same kind, brings in a new member the same way, because it stands for the noun it copies, written out." }, given: "zazozon … vayebel. zahelan dwudel vayebel.", follows: "zahelan … vayebel.", fill: [{ group: "noun", as: "object" }], leftOut: ["pointerNewSpecial"] },

@@ -498,6 +498,7 @@ export const grammar = {
       },
     ],
   },
+  claimedPages: ["relations.md", "social-ties.md"],
   claims: [
     { cite: { anchor: "relations.md#likeness", quote: "The event or thing itself is real, and the `bl-` word only names what you compare it to." }, works: "zazozon hewem … vowurol.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "relations.md#likeness", quote: "The event or thing itself is real, and the `bl-` word only names what you compare it to." }, given: "zazozon … blalazun vowurol.", follows: "zazozon vowurol.", fill: [{ roles: ["adverb"], root: "ewe", endings: ["abstract"], plural: false }] },

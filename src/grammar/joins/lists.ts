@@ -11,6 +11,7 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/joins/lists.ts",
+  claimedPages: ["joins.md"],
   claims: [
     { cite: { anchor: "joins.md#joins", quote: "The join's vowel says how the items combine: `a` means all of them together (*and*), `e` means one of them (*or*), `u` means none of them (*not*), and `o` means the same items, ranked." }, given: "zazozon zalazun … vowurol.", follows: "zazozon vowurol. zalazun vowurol.", fill: [{ group: "joinWord", as: "subject", only: [{ said: "`a` means all of them together", set: "parser.JOIN_SERIES", root: "and", endings: ["concrete", "abstract", "named"] }] }] },
     { cite: { anchor: "joins.md#joins", quote: "The join's vowel says how the items combine: `a` means all of them together (*and*), `e` means one of them (*or*), `u` means none of them (*not*), and `o` means the same items, ranked." }, given: "zazozon zalazun … vowurol.", notFollows: "zazozon vowurol.", answer: "unknown", yesFrom: "zazozon vowurol.", fill: [{ set: "parser.JOIN_SERIES", root: "orExactlyOne", roles: ["subject"], endings: ["concrete"], plural: false }] },

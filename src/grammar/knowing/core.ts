@@ -601,6 +601,7 @@ export const grammar = {
     ],
     pending: [],
   },
+  claimedPages: ["knowing.md"],
   claims: [
     { cite: { anchor: "knowing.md#when-unsure", quote: "The `-m` word keeps its place, and its ending no longer says which member you mean." }, worksIn: "zahelan … vagamul.", soWorksIn: "zahelan wohevem … vagamul.", fill: [{ group: "word", as: "stance", only: [{ said: "The `-m` word", endings: ["abstract"] }] }, { group: "word", as: "adverb", only: [{ said: "The `-m` word", endings: ["abstract"] }] }], firstLeavesOut: ["bareRestrictor", "asOfIntroduceBound"], leftOut: ["unpickedContent", "unpickedJoin", "wNoHost"] },
     { cite: { anchor: "knowing.md#when-unsure", quote: "The `-m` word keeps its place, and its ending no longer says which member you mean." }, worksIn: "zahelan … gonumul.", soWorksIn: "zahelan wohevem … gonumul.", fill: [{ group: "wWord", only: [{ said: "The `-m` word", endings: ["abstract"] }] }], firstLeavesOut: ["bareRestrictor", "degreeNumber", "asOfIntroduceBound", "degreePlaceShape", "likenessIntroduceModel", "joinDetail", "unpickedEnding"], leftOut: ["unpickedContent", "unpickedJoin"] },
