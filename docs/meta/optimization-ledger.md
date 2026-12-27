@@ -1470,6 +1470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1724,6 +1725,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1973,6 +1975,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2473,6 +2476,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2705,6 +2709,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2936,6 +2941,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3235,6 +3241,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3462,6 +3469,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3754,6 +3762,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires over about 95 heredoc calls; the one that ran to its limit (P3 call 60, 500 s) hung on a loop in the test, not on stdin
   - claims-not-follow 2026-12-27: helped, 1 `deny-stdin-read` fire (P1 call 38) on a `grep` whose unquoted `$f` was empty, so it would have hung; the next call named the file; no heredoc call timed out
   - claims-reader-brief 2026-12-27: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; the probe matched about 12 heredoc calls, none hung or timed out
+  - planner-search 2026-12-27: no effect, 1 `diagnose-background` fire (P4, after call 65's lint round moved to the background), then one `sleep 150` and two reads of its output; 0 `deny-stdin-read` fires over about 100 heredoc calls, none hung
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4194,6 +4203,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, no follow-ups refill; an owner read `follow-ups.md` only to add an item
   - claims-not-follow 2026-12-27: not exercised, no follow-ups refill; the owners only read the head and tail of `follow-ups.md`
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4446,6 +4456,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4733,6 +4744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: helped, 2 fires in P2 (after calls 29 and 67); its later lookups came in parallel or chained calls, and no one-lookup chain of three turns followed either fire
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: helped, 1 fire (P2, call 54, after a three-turn chain of about 87k); no one-lookup chain of three turns followed it
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4950,6 +4962,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5250,6 +5263,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5489,6 +5503,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: helped, the second fire (P2, 08:39) came 38 calls after the first, and no one-lookup chain followed it
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, P2 made no later chain, so the second fire was never due
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5702,6 +5717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5915,6 +5931,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -6127,6 +6144,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6339,6 +6357,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6646,6 +6665,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -6855,6 +6875,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -7064,6 +7085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -7273,6 +7295,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, the guard stopped no job; the probe matched a scratch script that measured a build
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -7480,6 +7503,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7687,6 +7711,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -7894,6 +7919,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -8100,6 +8126,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -8307,6 +8334,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -8513,6 +8541,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -8718,6 +8747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -8977,6 +9007,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -9175,6 +9206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -9372,6 +9404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -9568,6 +9601,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -9760,6 +9794,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -9951,6 +9986,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, no leaves in any phase; the reports' *context threshold* lines are about the owners' own clusters
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, no leaves in any phase; the matched report line is about the owner's own context
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -10142,6 +10178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -10344,6 +10381,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, no parked handoff; the matched call wrote P1's ordinary handoff
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -10544,6 +10582,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -10727,6 +10766,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -10949,6 +10989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -11129,6 +11170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -11331,6 +11373,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -11510,6 +11553,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -11689,6 +11733,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -12098,6 +12143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -12326,6 +12372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -12514,6 +12561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, trigger not met: no owner past 150k made 10 one-search turns in a row
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, trigger not met: P2's longest one-search chain past 150k was three turns (calls 52 to 54, about 87k)
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -12684,6 +12732,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -12854,6 +12903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -13276,6 +13326,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -13441,6 +13492,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -13605,6 +13657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -13764,6 +13817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -14171,6 +14225,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -14480,6 +14535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -14700,6 +14756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -14938,6 +14995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -15069,6 +15127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -15199,6 +15258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, no *Machine stops* section, and the one lock wait was 1.1 min
   - claims-not-follow 2026-12-27: not exercised, no *Machine stops* section; the longest gap (8.0 min) was a timing script and the turn after it
   - claims-reader-brief 2026-12-27: not exercised, no *Machine stops* section; the longest gap (7.0 min) was the full `verify`, and the 2.2 min of waits were ordinary heavy-run waits, 42 s of them for memory
+  - planner-search 2026-12-27: not exercised, no *Machine stops* section, and the longest lock wait was 2.0 min
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -15330,6 +15390,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -15461,6 +15522,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: no effect, P3 (call 69, 32 s) and P4 (call 53, 55 s) ran `--changed --lints`, which passed first time and caught nothing; P1 and P2 went straight to the scoped check (182 s and 104 s), which passed; no scoped check failed on lint
   - claims-not-follow 2026-12-27: no effect, P2 ran `--changed --lints` (call 71), which passed first time and caught nothing, and the scoped check (call 72) then passed; P1 went straight to its full `verify`, which passed
   - claims-reader-brief 2026-12-27: no effect, P1 ran `--changed --lints` (call 43, 154 s after a 42 s wait for memory), which passed first time and caught nothing; the owner then ran its four test files, committed without the full scoped check, and the full `verify` passed
+  - planner-search 2026-12-27: helped, P2's `--changed --lints` (call 66, 36 s) caught two dead page cites before its scoped check; the rounds of P3 (43 s and 36 s) and P4 (93 s) passed first time and caught nothing, and P3 and P4 each committed a cluster on one with named tests, whose full `verify` then passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -15716,6 +15778,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, the files that got a cost row (P2, P4) had been timed alone first, at 16 s for `planner-search.test.ts`, and no full run named one over budget
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -15891,6 +15954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: all four phases recorded tests, and all four full verifies passed
   - claims-not-follow 2026-12-27: not exercised, trigger not met: the recording steps named no failing test, and both full verifies passed
   - claims-reader-brief 2026-12-27: not exercised, trigger not met: the recording step (call 43) named no failing test, and the full `verify` passed
+  - planner-search 2026-12-27: not exercised, trigger not met: no full `verify` failed; P2's scoped check failed on `actions.test.ts`, which no recording step had named
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -16022,6 +16086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -16459,6 +16524,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: helped, P1's probes of *we* and *you* gave *unknown*, one trial of the claims followed (call 34), and the fix (call 37) asked the question as a turn, in the form the warning gives
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -16682,6 +16748,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -16826,6 +16893,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -16924,6 +16992,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -17035,6 +17104,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -17130,6 +17200,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -17328,6 +17399,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -17412,6 +17484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -17562,6 +17635,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: no solver timing ran over 2 minutes after a smaller size had shown it slow; the 500 s run hung on a loop in the test's draw
   - claims-not-follow 2026-12-27: not exercised, trigger not met: P2 timed claims the solver already answered, not new solver code
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, trigger not met: P2 timed and profiled the planner's search, not solver code
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -17738,6 +17812,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: no owner printed a list of over 100 examples to sort by hand
   - claims-not-follow 2026-12-27: not exercised, trigger not met: no owner sorted a list of over 100 examples by hand
   - claims-reader-brief 2026-12-27: not exercised, trigger not met: no list of over 100 examples was sorted by hand; the probe matched mapping probes
+  - planner-search 2026-12-27: not exercised, trigger not met: scripts compared every goal of the sweeps, and none was sorted by hand
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -17749,7 +17824,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that commit and then run the full `verify`: whether they send it in the same message as the commit, and whether that commit failed or was refused
 - **Harm:** a turn added to phases whose commit would have passed, with no refused commit avoided
 - **Probe:** `phase-owner: bash /^npm run verify(?! -- )/`
-- **Status:** dormant (was deferred: a later retro finds a full `verify` sent in the same message as a commit that failed or was refused)
+- **Status:** deferred: a later retro finds a full `verify` sent in the same message as a commit that failed or was refused
 - **Runs:**
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: P2's commit (call 33) had returned before its full `verify` (call 37)
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
@@ -17816,6 +17891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: P4 sent its full `verify` (call 66) in the same message as the commit (call 65), and the commit passed
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: promote, P4 sent its full `verify` (call 75) in one message with a commit (call 74) that a hook refused, so it started on uncommitted work; it waited on the lock until the commit went through (call 77), so no rerun followed
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -17892,6 +17968,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -17968,6 +18045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -18044,6 +18122,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -18120,6 +18199,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -18235,6 +18315,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -18323,6 +18404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: helped, 1 reader compared the one changed group with 18 sentences for about 119k weighted tokens, and 1 round followed (about 50k)
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -18393,6 +18475,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -18463,6 +18546,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: harm, by its **Harm:** line: it fired in P2 (call 42) on a call whose later command only read a log; the cost was only the warning's text, and P2's later test runs (calls 69 and 71) were redirected and joined with `&&`
   - claims-reader-brief 2026-12-27: no effect, it fired once (call 39, `npm test … | tail` before a 40 s script); call 42 piped its test the same way before the same script, call 43 followed `test-doc-reads` with `;`, and only call 45 redirected its tests and joined with `&&`; no test failed ahead of a long check
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -18594,6 +18678,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, trigger not met: P2 (call 69) and P4 (call 69) joined a commit to a piped `npm test`, and both tests had passed
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -18723,6 +18808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -18788,6 +18874,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -18896,6 +18983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -18961,6 +19049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: P4 call 23 printed the summaries of two pages, one through `grep` and one through `head`
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, trigger not met: P3 (call 55) asked for the summaries of one page
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -19024,6 +19113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -19104,6 +19194,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -19164,6 +19255,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -19224,6 +19316,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -19282,6 +19375,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -19387,6 +19481,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -19398,7 +19493,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `engine-diff -- --forms`: whether the run goes to the background while other work is left, started before a retie in another worktree, and whether the owner waits for it in one foreground call before its turn ends
 - **Harm:** an oracle run whose tree was edited before it ended, an owner whose turn ended before it read the result, or a build held up longer behind the oracle than the background run saved
 - **Probe:** `phase-owner: bash /engine-diff -- --forms/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - one-bash-hook 2026-12-25: not exercised, probe matched nothing
   - solver-group-words 2026-12-25: not exercised, probe matched nothing
@@ -19443,6 +19538,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -19498,6 +19594,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: promote, P4 sized C5 at about 120k (call 5) with about 247k of room, and the context grew by 256k, past the threshold at C5's commit (302k); the list left out the new `first-copy.ts` and its test, but mostly existing files (90k tokens read against 37k listed), so the message that a list with no test and no new file is short matters more than `new:PATH`
   - claims-not-follow 2026-12-27: no effect, P1 sized C1 to C3 at 152k (call 5) and the context grew by 174k, past the threshold in C3; the list held tests, so no message came, and it left out the new `grammar-rows-claims.test.ts`
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: no effect, P1 sized its clusters with `new:PATH` (call 33), but P4 sized C5 at about 135k with no new file (call 6), the list held a test so no message came, and the context grew by 306k, past the threshold
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -19553,6 +19650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -19629,6 +19727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -19804,6 +19903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -19884,6 +19984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -19927,6 +20028,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: P3 profiled its own test (calls 36 to 39), and no change was judged by a build
   - claims-not-follow 2026-12-27: promote, P2 took a heap profile and swept a heap cap (calls 19 and 21, about 4.7 critical-path minutes) before any build measured the change; the cap was dropped and the build passed in 173 s; not applied: the sentence for `phase-owner.md` fails the envelope's carrier rule, since an edit-time warning on a command with `--max-old-space-size` or `--max-semi-space-size` can carry it, and no sketch names that edit
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, trigger not met: P2 profiled its own search, and no change was judged by a build
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -19969,6 +20071,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -20011,6 +20114,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -20080,6 +20184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -20119,6 +20224,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, each owner recorded its changed tests before its check, no warning printed, and the runner's gate refused no phase
   - claims-not-follow 2026-12-27: not exercised, both owners recorded their changed tests before the check, no warning printed, and the runner's gate refused no phase
   - claims-reader-brief 2026-12-27: not exercised, the owner recorded both changed tests (call 43) and ran no scoped check that prints the warning; no test changed after the recording
+  - planner-search 2026-12-27: not exercised, no scoped check printed the warning, and the runner's gate refused no phase
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -20191,6 +20297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, trigger not met: P4 wrote two probes for one fault (calls 45 and 46)
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, trigger not met: the four mapping probes (calls 22, 25, 28, 33) asked different questions, and one probe (call 41) chased the fault
+  - planner-search 2026-12-27: not exercised, trigger not met: P4 chased one fault (calls 57 to 60) by extending one probe file, with one more probe beside it
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -20227,6 +20334,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -20238,7 +20346,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose build fails with a cut `test` footer: whether they run the one `rerun:` line, and whether they still search `tmp/logs/build-last.log` for the failing tests
 - **Harm:** a rerun line of so many files that running it costs more than reading the log, or an owner that takes the count as whole though a shard ended before its totals
 - **Probe:** `phase-owner: bash /build-last\.log/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hygiene-refill-2026-12-25 2026-12-26: not exercised, probe matched nothing
   - hygiene-split-translate-read 2026-12-26: not exercised, probe matched nothing
@@ -20261,6 +20369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, no build failed
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -20295,6 +20404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -20329,6 +20439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -20360,6 +20471,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -20390,6 +20502,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -20418,6 +20531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, the one `--render --write` (call 45) followed no row edit, wrote 0 pages and named no cite
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -20446,6 +20560,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
@@ -20474,6 +20589,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: no effect, 4 fires, one a phase, each on a branch whose only files under `src/interpret/` were `actions.ts` and a text fixture, which no solver code reads; no owner ran a truth check for it, and P4 checked the diff to rule it out (call 67)
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: no effect, 3 fires (P2, P3, P4), on a branch whose only files under `src/interpret/` were a test and a text fixture, which no solver code reads; no owner ran a truth check for it
 
 ### OPT-257 Name the missing package in verify --wait
 
@@ -20501,6 +20617,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -20528,6 +20645,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, trigger not met: P2 settled the split by the command's timings and ran one whole build, which it kept
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-259 Nudge a recording of every test to the background
 
@@ -20552,6 +20670,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -20572,6 +20691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -20592,6 +20712,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - planner-look-ahead 2026-12-27: not exercised, probe matched nothing
   - claims-not-follow 2026-12-27: not exercised, trigger not met: `engine-diff` ran before the full `verify` and showed 0 differences
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-262 Warn when a call writes a git commit into a script
 
@@ -20607,6 +20728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-263 Have a one-off script check its own setup first
 
@@ -20622,6 +20744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - claims-not-follow 2026-12-27: helped, P2's five timing scripts ran on a right setup the first time; only the build measurement started again, after about 30 s, for a stale job row
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -20637,6 +20760,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, P2 added one need to `actions-wizard.txt` (call 40), whose order did not matter, and it worked at once
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -20652,6 +20776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -20667,6 +20792,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - claims-not-follow 2026-12-27: not exercised, probe matched nothing
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, trigger not met: no owner searched a page twice for one section
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -20681,6 +20807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-268 Leave out timing rounds an earlier run settled
 
@@ -20695,6 +20822,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that spent 3 minutes or more on timing rounds an earlier run had settled
 - **Runs:**
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
+  - planner-search 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-269 Nudge a scratch script started behind &
 
