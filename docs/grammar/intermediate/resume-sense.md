@@ -31,9 +31,9 @@ Page shape read by code:
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #resume-further: 1 grammar row cite (src/grammar/)
-- #how-english-approximates-r: 25 grammar row cites (src/grammar/)
-- #resume-sense: 2 rejections, 1 discourse slot cell, 19 grammar row cites (src/grammar/)
-- #resuming-in-a-different-role: 1 rejection, 21 grammar row cites (src/grammar/)
+- #how-english-approximates-r: 96 grammar row cites (src/grammar/)
+- #resume-sense: 2 rejections, 1 discourse slot cell, 237 grammar row cites (src/grammar/)
+- #resuming-in-a-different-role: 1 rejection, 70 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- resume-sense.md
 -->
 
