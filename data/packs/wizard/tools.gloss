@@ -516,9 +516,21 @@ z-tag.O | [in | bl-tag.A] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.O | 
 z-tag.O | [in | bl-tag.A] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.O | [in | bl-tag.E] | x-and.open | z-←tag.E | [in | bl-←tag.A]]
 = If O is in E and E is in A, that makes O be in A.
 
-@ place.rule-not-at
-z-tag.O | [v-exist | v-not] | [at | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-hold
-= If A holds O, that makes O not be at E.
+@ place.rule-in-room
+z-tag.O | [in | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.O | [at | bl-←tag.E] | x-and.open | z-←tag.E | g-room]
+= If O is at E, a room, that makes O be in E.
+
+@ place.rule-at-holder
+z-tag.O | [at | bl-tag.A] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-hold
+= If A holds O, that makes O be at A.
+
+@ place.rule-at-inside
+z-tag.O | [at | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.O | [in | bl-←tag.E] | x-and.open | z-←tag.E | [g-room | g-not]]
+= If O is in E, and E is not a room, that makes O be at E.
+
+@ place.rule-at-one
+z-tag.O | [v-exist | v-not] | [at | bl-tag.A] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.O | [at | bl-tag.E]
+= If O is at E, that makes O not be at A.
 
 @ place.rule-not-in
 z-tag.O | [v-exist | v-not] | [in | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-hold | x-and.open | z-tag.E | [g-room | g-not]]
@@ -529,8 +541,12 @@ z-tag.A | [v-exist | v-not] | [in | bl-tag.O] | th-CAUSE | [th-if | bl-that-clau
 = If A is in E, and E and O are rooms, and A is not a door, that makes A not be in O.
 
 @ place.rule-left-at
-z-tag.A | [v-exist | v-not] | [at | bl-tag.O] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | [in | bl-tag.E] | x-and.open | z-←tag.E | g-room | x-and.open | z-←tag.O | [v-exist | v-not] | [in | bl-←tag.E]]
-= If A is in E, a room, and O is not in E, that makes A not be at O.
+z-tag.A | [v-exist | v-not] | [at | bl-tag.O] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | [in | bl-tag.E] | x-and.open | z-←tag.E | g-room | x-and.open | z-←tag.O | [g-room | g-not] | x-and.open | z-←tag.O | [v-exist | v-not] | [in | bl-←tag.E]]
+= If A is in E, a room, and O is not a room and is not in E, that makes A not be at O.
+
+@ place.rule-left-room
+z-tag.O | [v-exist | v-not] | [at | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.O | [v-exist | v-not] | [in | bl-←tag.E] | x-and.open | z-←tag.E | g-room]
+= If O is not in E, a room, that makes O not be at E.
 
 @ place.rule-left-in
 z-tag.A | [v-exist | v-not] | [in | bl-tag.O] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | [in | bl-tag.E] | x-and.open | z-←tag.E | g-room | x-and.open | z-←tag.O | [g-room | g-not] | x-and.open | z-←tag.O | [v-exist | v-not] | [in | bl-←tag.E]]
@@ -539,6 +555,10 @@ z-tag.A | [v-exist | v-not] | [in | bl-tag.O] | th-CAUSE | [th-if | bl-that-clau
 @ held.rule-one
 z-tag.E | d-tag.O | [v-hold | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-hold
 = If A holds O, that makes E not hold O.
+
+@ held.rule-let-go
+z-tag.O | [v-exist | v-not] | [at | bl-tag.A] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-←tag.O | [v-hold | v-not] | x-and.open | z-←tag.A | g-animal]
+= If A, an animal, does not hold O, that makes O not be at A.
 
 @ held.rule-someone
 d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-hold
@@ -587,6 +607,10 @@ z-tag.O | [v-exist | v-not] | [in | bl-tag.E] | th-CAUSE | [th-if | bl-that-clau
 @ gone.rule-beside
 z-tag.O | [v-exist | v-not] | [at | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.E | [v-exist | v-not]
 = If E does not exist, that makes O not be at E.
+
+@ lying.rule-at-room
+z-tag.O | [at | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.O | [in | bl-←tag.E] | x-and.open | z-←tag.E | g-room | x-and.open | z-←tag.O | [g-iff.enough | g-not] | x-and.open | d-←tag.O | [v-hold | v-not] | x-and.open | z-←tag.O | [v-exist | v-not] | [at | bl-table] | x-and.open | z-←tag.O | [v-exist | v-not] | [in | bl-box]]
+= If O is in E, a room, and O is not a door, no one holds O, and O is not at a table nor in a box, that makes O be at E.
 
 @ state.rule-burning
 z-tag.O | g-fire | th-CAUSE | [th-if | bl-that-clause] | d-←tag.O | v-burn
@@ -649,12 +673,8 @@ z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | [z-�
 = If A does not see E, and O is in E, and E is not a room, that makes A not see O.
 
 @ sight.rule-unseen-at
-z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-tag.E | [v-see | v-not] | x-and.open | z-←tag.O | [at | bl-←tag.E]]
-= If A does not see E and O is at E, that makes A not see O.
-
-@ sight.rule-unseen-held
-z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-tag.E | [v-see | v-not] | x-and.open | z-←tag.E | d-←tag.O | v-hold]
-= If A does not see E and E holds O, that makes A not see O.
+z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-tag.E | [v-see | v-not] | x-and.open | z-←tag.O | [at | bl-←tag.E] | x-and.open | z-←tag.E | [g-room | g-not]]
+= If A does not see E, and O is at E, and E is not a room, that makes A not see O.
 
 @ sight.rule-room
 z-tag.A | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | g-animal | x-and.open | z-←tag.A | [in | bl-tag.E] | x-and.open | z-←tag.E | g-room | x-and.open | z-←tag.O | [in | bl-←tag.E] | x-and.open | z-←tag.O | [g-concealment | g-not] | x-and.open | d-←tag.O | [v-hold | v-not] | x-and.open | z-←tag.O | [v-exist | v-not] | [at | bl-table] | x-and.open | z-←tag.O | [v-exist | v-not] | [in | bl-box]]
@@ -668,13 +688,9 @@ z-tag.A | d-←tag.A | v-see | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A 
 z-tag.A | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-←tag.O | v-hold | x-and.open | z-←tag.O | [g-concealment | g-not]]
 = If A holds O and O is not hidden, that makes A see O.
 
-@ sight.rule-held
-z-tag.A | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-tag.E | v-see | x-and.open | z-←tag.E | d-←tag.O | v-hold | x-and.open | z-←tag.O | [g-concealment | g-not]]
-= If A sees E, E holds O, and O is not hidden, that makes A see O.
-
 @ sight.rule-at
-z-tag.A | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-tag.E | v-see | x-and.open | z-←tag.O | [at | bl-←tag.E] | x-and.open | z-←tag.O | [g-concealment | g-not]]
-= If A sees E, O is at E, and O is not hidden, that makes A see O.
+z-tag.A | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-tag.E | v-see | x-and.open | z-←tag.O | [at | bl-←tag.E] | x-and.open | z-←tag.O | [v-exist | v-not] | [in | bl-←tag.E] | x-and.open | z-←tag.O | [g-concealment | g-not]]
+= If A sees E, O is at E and not in E, and O is not hidden, that makes A see O.
 
 @ sight.rule-in
 z-tag.A | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-tag.E | v-see | x-and.open | z-←tag.O | [in | bl-←tag.E] | x-and.open | z-←tag.E | g-openness | x-and.open | z-←tag.O | [g-concealment | g-not]]
