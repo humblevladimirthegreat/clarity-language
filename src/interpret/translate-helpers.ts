@@ -3,8 +3,8 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
 import { type ListTerm, oneOf, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { boundRange, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
-import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
+import { boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -25,7 +25,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
-  "mark", "asof", "would", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint",
+  "mark", "asof", "would", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -186,6 +186,29 @@ export function over(reading: Reading, a: Frame, b: Frame): boolean {
   return reading.order.some((o) => o.over === a && o.under === b);
 }
 
+/** The hinges that claim two facts and a link between them: *because* and *although*. */
+const LINKING = /^(because(\.|$)|although$)/;
+
+/**
+ * The word that takes something back of a *because* or an *although* right after it (`waburom thahum`, *sort of
+ * because*), with the name its link goes by in `hedged(Name, Link)`. It holds back the link alone, and the two facts
+ * stand (longer-chains.md#complex-chaining). Undefined with no such word, or two.
+ */
+export function linkHedge(frame: Frame): { hedge: Detail; name: string } | undefined {
+  const own = LINKING.test(frame.values["gloss"] ?? "") ? (frame.details ?? []).filter(hedgeOf) : [];
+  return own.length === 1 ? { hedge: own[0]!, name: hedgeOf(own[0]!)! } : undefined;
+}
+
+/**
+ * Why a reading is left out for a word that takes something back of one of its frames (`waburom thebam`, `hedgedFrames`),
+ * naming that word: no row says what is left of the frame, and written without the word it would claim too much. `own`:
+ * the reading is written by itself, where the rows of *because* and *although* take a hedge on their link (`linkHedge`).
+ */
+export function heldBack(reading: Reading, own = false): Omit<LeftOut, "reading"> | undefined {
+  const first = hedgedFrames(reading).find(({ frame }) => !(own && reading.frames.includes(frame) && linkHedge(frame)));
+  return first && { construction: first.frame.construction, key: first.frame.key, reason: `hedged by ${str(raws(first.hedge.words))}` };
+}
+
 /** The one frame a `thul` stance list denies, when that list is the reading's one stance list and its one member is a frame. */
 function thulDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
@@ -196,12 +219,14 @@ function thulDenied(reading: Reading): Frame | undefined {
 
 /**
  * The accounting guard at a reading's end: leaves the reading on its first part no row used and returns false, else
- * records the reading's accounting and returns true. The caller then writes its own last lines.
+ * records the reading's accounting and returns true. The caller then writes its own last lines. A word no row used that
+ * takes something back of a frame is named first, as in `heldBack`.
  */
 export function accountReading(tr: Translator, reading: Reading, parts: Part[]): boolean {
   const unused = parts.filter((p) => !tr.used.has(p.of));
   if (unused.length) {
-    tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
+    const held = unused.some((p) => p.kind === "hedge") ? heldBack(reading) : undefined;
+    tr.leave(reading, held ?? { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
     return false;
   }
   tr.accounting.set(reading.id, { parts, used: tr.used });

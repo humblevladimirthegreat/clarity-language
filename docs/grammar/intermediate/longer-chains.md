@@ -20,14 +20,14 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #complex-chaining: 2 construction homes, 14 grammar row cites (src/grammar/)
+- #complex-chaining: 2 construction homes, 20 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- longer-chains.md
 -->
 
 # Longer chains {#longer-chains}
 
 ### Complex chaining {#complex-chaining}
-<!-- Agent summary: relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`). A plain adjective after the unit describes the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`). Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March). A second relation word after the unit attaches to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun → no two relation words after one noun: put one before the noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}, its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word still after it (`glorel blazozon zagayul gorel blebayol`), or use another sentence. A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (+ any `/w/` before the host) = one unit. Near miss: hook + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = a landmark (*in* / *at* / *for* it); a hook has no role letter, so it is no `/h/` unit. -->
+<!-- Agent summary: relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`). A `/w/` word that hedges, right before `thahum` or `thezem` → hedges only the link; both facts stay claimed (`zahelan vudurul waburom thahum blerulal.` = Ahelan left and it rained, and whether the rain is the reason is left open). A plain adjective after the unit describes the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`). Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March). A second relation word after the unit attaches to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun → no two relation words after one noun: put one before the noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}, its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word still after it (`glorel blazozon zagayul gorel blebayol`), or use another sentence. A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (+ any `/w/` before the host) = one unit. Near miss: hook + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = a landmark (*in* / *at* / *for* it); a hook has no role letter, so it is no `/h/` unit. -->
 
 A relation word and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that completes it stay side by side, as in `gorel blazozon` (*the same as Azozon*) from [Identity](/predication#identity). After a noun, the two work as one unit that describes it. You can add three kinds of word around that unit: a `/w/` word, an adjective, and a second relation word. (cue: same root as `orel` *coin*: two faces of one thing)
 
@@ -38,6 +38,14 @@ A `/w/` word that grades the relation goes right before the relation word, as us
 > z-guard | [[w-very | g-IDENTITY] | bl-Azozon]
 >
 > "a guard who is the very same person as Azozon"
+
+A `/w/` word can hedge the relation too, as `waburom` (*sort of*) does. Right before `thahum` (*because*) or `thezem` (*although*), it hedges only the link between the two facts. Here you still claim that Ahelan left and that it rained, and you leave open whether the rain is the reason:
+
+> `zahelan vudurul waburom thahum blerulal.`
+>
+> z-Ahelan | v-departure | [[w-sort-of | th-because] | bl-rain]
+>
+> "Ahelan left, sort of because of the rain."
 
 A plain adjective after the pair describes the extra noun, the one on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. Here *sleepy* comes after `blazozon`, so it describes Azozon:
 

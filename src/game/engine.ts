@@ -20,6 +20,7 @@ import type { Session } from "../interpret/host.js";
 import type { Reply } from "../interpret/reply.js";
 import { isStanding, withdraws, type Firing } from "../interpret/standing-orders.js";
 import type { Reading } from "../interpret/types.js";
+import { hedgedFrames } from "../interpret/value.js";
 import { capitalize, nameOf, narrate, newCtx, pushSpeech, refuse, speak, type Ctx } from "./context.js";
 import { createGenerator, type Generator } from "./generate.js";
 import { EVERYTHING, gate, type GateData, type Progress } from "./gating.js";
@@ -324,7 +325,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     const readings = unlessRejected(() => readQuestion(conversation(session), ageben, tables, { speaker: session.speaker }));
     if (!readings) return undefined;
     for (const reading of readings) {
-      if (reading.unread.length || reading.unordered.length || host.accepts!(reading).length) return undefined;
+      if (reading.unread.length || hedgedFrames(reading).length || reading.unordered.length || host.accepts!(reading).length) return undefined;
       if (!refer) continue;
       for (const role of CLAIM_ROLES) {
         const term = reading.claim.roles[role];

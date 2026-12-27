@@ -1016,6 +1016,7 @@ locative-relations.md d882d96ced zazozon vowurol uel blezahol.
 locative-relations.md d918ebdbeb zalazun vehohel hedam bledavol blezahol bal.
 locative-relations.md dc17513d73 zazozon vowurol em blohahal.
 locative-relations.md f3c3c390b6 zalazun veruvol herahom bledavol.
+longer-chains.md 0b959379ff zahelan vudurul waburom thahum blerulal.
 longer-chains.md 132e6006f3 zazozon vowurol thezem blozulul gelazem.
 longer-chains.md 21d139d560 zagayul guzemel gorel blazozon
 longer-chains.md 2e7c284c2d zazozon gadamul vezuvel hewem blodozel.

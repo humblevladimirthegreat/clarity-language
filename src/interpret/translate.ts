@@ -34,7 +34,7 @@ import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Fram
 import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
@@ -756,11 +756,13 @@ export class Translator {
    * Why a reading has no row, or undefined when every frame on it has one. `own`: the reading is written with row 61's
    * wrap, by itself or as `clauseAbility` says; any other clause (a condition, an item) has no row with an ability.
    */
-  unrowed(reading: Reading, own = false): { construction: string; key?: string | undefined; reason: string } | undefined {
+  unrowed(reading: Reading, own = false): Omit<LeftOut, "reading"> | undefined {
     if (reading.unread.length) {
       const u = reading.unread[0]!;
       return { construction: u.construction, key: u.key, reason: u.reason };
     }
+    const held = heldBack(reading, own);
+    if (held) return held;
     if (reading.claim.clauses) return { construction: "clauseJoin", reason: "noRow" };
     if (reading.stanceLists?.length && !mayDenied(reading) && !becauseDenied(reading) && !hingeDenied(reading)) return { construction: reading.stanceLists[0]!.construction, key: reading.stanceLists[0]!.key, reason: "noRow" };
     const terms = claimTerms(reading.claim);
@@ -844,6 +846,8 @@ export class Translator {
 
   /** The reading by the row that reads it: a noun hinge, a sake, a clause list, a reading of talk alone, or a claim. */
   rowed(reading: Reading): void {
+    const held = heldBack(reading, true);
+    if (held) return this.leave(reading, held);
     const g = nounHinge(reading);
     if (g) return sayNounHinge(this, reading, g);
     const sake = sakeOf(reading);

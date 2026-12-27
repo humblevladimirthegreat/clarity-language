@@ -13,6 +13,7 @@ import { framePath, readingTree, throughAntecedent, withListFrames, type Binding
 import { allReadings } from "../interpret/read.js";
 import { calledFor, commitment, replyTo, standingOf, type Step } from "../interpret/standing.js";
 import type { Claim, Frame, Reading, ReadingId, Term } from "../interpret/types.js";
+import { hedgedFrames } from "../interpret/value.js";
 import { exchangeLog, type Exchange } from "./exchange.js";
 
 /**
@@ -113,7 +114,7 @@ function standOf(reading: Reading, whole: FramePath, where: Said): Stand {
   const { claim, denial } = bareClaim(reading.claim);
   const path = withListFrames(whole, denial, reading);
   const steps = standingOf(path);
-  const placed = [...path.readings, ...(path.stoodFor?.path.readings ?? [])].every((r) => !r.unread.length);
+  const placed = [...path.readings, ...(path.stoodFor?.path.readings ?? [])].every((r) => !r.unread.length && !hedgedFrames(r).length);
   const judged = placed ? sideOf(steps) : { side: "not checked" as const };
   const sakes = path.frames.flatMap((pf) => (pf.frame.family === "sake" && pf.reading === reading ? [pf.frame] : []));
   return { ...where, ...judged, claim, reading, from: reading.id, steps, path, evidence: evidenceOf(path), sakes };

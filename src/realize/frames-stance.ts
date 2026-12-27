@@ -7,7 +7,7 @@ import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { isMemberJob } from "../forms/set-jobs.js";
 import { isPlainEnding, hostedUnit } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
+import type { MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
 import { leafOf, resumeLeaf, roleTerm, stemLabel, unit } from "./terms.js";
 import { builtLeaf } from "./built.js";
@@ -24,7 +24,7 @@ import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
-import { degreeSpan } from "./details-g-span.js";
+import { gradedWord, ungraded } from "./frame-degrees.js";
 import { frontLeaf, HOSTED, splitLeaf } from "../forms/leaf-front.js";
 
 /**
@@ -89,11 +89,11 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, front: typ
  * marker before it (knowing.md#when-unsure) is written with it (unpicked.ts).
  */
 export function isStanceWord(marked: MeaningFrame): boolean {
-  const frame = withoutUnpicked(marked);
+  const frame = ungraded(withoutUnpicked(marked));
   if (STANCE_WORDS[frame.key]?.[0] !== frame.family) return false;
   // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
   if (frame.family === "sake") return frame.values["pos"] === ROLE.stance && isSakeWord(frame);
-  if (frame.party || frame.content || frame.inner?.length || frame.details?.some((d) => !isWordAside(d)) || frame.occasions) return false;
+  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
   // A stance word on an ordinary root is that root on its ending (tone-marks.md#speech-manner).
   // One built with a numeric prefix (numeric-derivation.md) also keeps how it was built: its number and `mx` seam.
   if (frame.key === "slot:stance") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values["built"] === "numeric" && (key === "built" || key === "number" || key === "approx")));
@@ -133,29 +133,11 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
  * A MAY or channel word: `th-` and the reader's gloss of its sense, which holds its ending's meaning (`PATTERN.weak`,
  * `MAY-who-knows`, evidentiality.md#evidence-strength, knowing.md#follow-up-endings-may); a hosted source or offset is
  * its `bl-` word right after it (evidentiality.md#source, dated-channel.md#counting-from-now). The unpicked marker
- * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts). `asked` marks a fill-ask question, where a
+ * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts), and so do the words that grade it (frame-degrees.ts). `asked` marks a fill-ask question, where a
  * digitless stance number on **-r** is the blank (frames-number.ts).
  */
 export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters, holder?: MeaningFrame, grounds?: ClauseTerm, asked = false): string {
-  const asides = (frame.details ?? []).filter(isWordAside).map((d) => degreeSpan(d, tables)!);
-  return unit([...asides, ...unpickedPieces(frame, (own) => bareStanceWordGloss(asideless(own), tables, writers, holder, grounds, asked))]);
-}
-
-/**
- * A `w(…)` aside before the stance word (spans.md#asides-th: on "the next `/ɡ/`, `/h/`, or `/th/` word"), which the
- * reader keeps as an aside detail of its frame and {@link stanceWordGloss} writes right before the word, as an `/h/`
- * word's is written (terms.ts, `degreeSpan`).
- */
-function isWordAside(detail: MeaningDetail): boolean {
-  return detail.key === "unit:writingSpan" && detail.values["pos"] === ROLE.nextDescriber && detail.values["side"] === undefined && detail.kind === "aside";
-}
-
-/** The frame without its `w(…)` asides, which {@link stanceWordGloss} writes before the word. */
-function asideless(frame: MeaningFrame): MeaningFrame {
-  if (!frame.details?.some(isWordAside)) return frame;
-  const { details, ...rest } = frame;
-  const own = details.filter((d) => !isWordAside(d));
-  return own.length ? { ...rest, details: own } : rest;
+  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, writers, holder, grounds, asked)));
 }
 
 /** A MAY or channel word with no unpicked marker before it, as {@link stanceWordGloss} writes it. */
@@ -164,6 +146,17 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);
   }
+  // A word before a holder seam word is on the holder's frame, the two being one word (read-units.ts `readH`).
+  const word = gradedWord(holder?.details ? { ...frame, details: [...(frame.details ?? []), ...holder.details] } : frame, stanceLeaf(ungraded(frame), tables, holder, asked), tables);
+  if (!frame.hosted) return word;
+  const source = sourceOf(frame.hosted, tables, writers);
+  // A forecast's grounds follow its offset (evidentiality.md#evidence-clause: "keep the offset `blral` and put `blarl` after it").
+  if (!grounds) return unit([word, source]);
+  return unit([word, unit([source, groundsWord(grounds, writers)])]);
+}
+
+/** A stance word's own leaf, with its holder on its seam: nothing before it, and no `bl-` word after it. */
+function stanceLeaf(frame: MeaningFrame, tables: ClassifyTables, holder: MeaningFrame | undefined, asked: boolean): string {
   if (frame.key === "slot:stance") {
     const { root, ending } = frame.values;
     if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
@@ -195,12 +188,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
   if ((holder || frame.holderHost) && frame.family !== "stance") throw new Unrealized("noRule", `a holder on a ${frame.family} seam`);
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
   const front = STANCE_WORDS[frame.key]?.[1] ?? ROLE.stance;
-  const word = holder ? frontLeaf(front, `${gloss}-${holderLabel(holder, tables)}`) : frontLeaf(front, gloss);
-  if (!frame.hosted) return word;
-  const source = sourceOf(frame.hosted, tables, writers);
-  // A forecast's grounds follow its offset (evidentiality.md#evidence-clause: "keep the offset `blral` and put `blarl` after it").
-  if (!grounds) return unit([word, source]);
-  return unit([word, unit([source, groundsWord(grounds, writers)])]);
+  return holder ? frontLeaf(front, `${gloss}-${holderLabel(holder, tables)}`) : frontLeaf(front, gloss);
 }
 
 /** A stance word's grounds as its stand-in word on `bl-` (evidentiality.md#evidence-clause: `blarl`), its clause after the body. */

@@ -37,6 +37,27 @@ describe("stance word resumes", () => {
   });
 });
 
+describe("a degree word before a frame word (frame-degrees.ts)", () => {
+  it("is written back right before the word, whichever frame it is, a hedge like a plain degree (very-and-slightly.md#grading-a-quality)", () => {
+    const lines = [
+      "zazozon wuhuram thebam vowurol.",
+      "zazozon welazem thomam vowurol.",
+      "zazozon welazem theguyom vowurol.",
+      "zazozon wadowem thelom vowurol.",
+      "zahelan vudurul waburom thahum blerulal.",
+      "zazozon waburom thebam vowurol.",
+      "zazozon wruwul thebam vowurol.",
+      "zazozon vowurol wruwul hual.",
+      // Its `bl-` word stays right after the word: a source, a feeling's landmark.
+      "zazozon wuhuram thebam blalazun vowurol.",
+      "zazozon wamezem thawethumem blalazun vowurol.",
+      // Before a holder's channel, one word on its two frames.
+      "zazozon wuhuram thebamahelan vowurol.",
+    ];
+    for (const line of lines) assert.deepEqual(realized(line), [line]);
+  });
+});
+
 describe("stance word places", () => {
   it("write a channel the subject covers before what it covers, and a verb-first reply's /w/ answer bare", () => {
     // A channel the subject covers goes before a stance number and the hook's new member it covers

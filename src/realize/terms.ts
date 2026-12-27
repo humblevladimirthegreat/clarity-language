@@ -21,6 +21,7 @@ import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
 import { joinRelationGloss } from "../interpret/read.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingeLabel, hingePair, isAsOfResume, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
+import { frameDegrees, ungraded } from "./frame-degrees.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
 import { holderLabel, stanceWordGloss } from "./frames-stance.js";
 import { hostedWriters } from "./frames.js";
@@ -357,7 +358,7 @@ export function degreeLeaf(d: MeaningDetail, on: string, tables: ClassifyTables)
  */
 function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: LeafFront, tables: ClassifyTables): string[] {
   const [frame, ...more] = frames;
-  const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.hosted;
+  const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.hosted && !ungraded(frame!).details?.length;
   if (more.length || pos !== ROLE.adjective || !plain || !Object.keys(frame!.values).every((key) => key === "series" || key === "ending" || key === "ask")) {
     throw noRule(`a ${frame!.key} frame on an adjective`);
   }
@@ -365,7 +366,7 @@ function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: LeafFront, 
   if (occasions.length && frame!.details?.length) throw noRule("a graded restrictor on an adjective with occasions");
   const leaf = restrictorLeaf(frame!.values, ROLE.nextDescriber, occasions.length > 0, tables);
   if (!leaf) throw noRule(`a restrictor on an adjective of series ${frame!.values["series"] ?? "?"} on -${frame!.values["ending"] ?? "?"}`);
-  return [...[...(frame!.details ?? []), ...occasions].map((d) => degreeLeaf(d, frame!.key, tables)), leaf];
+  return [...frameDegrees(frame!, tables), ...occasions.map((d) => degreeLeaf(d, frame!.key, tables)), leaf];
 }
 
 /**

@@ -11,6 +11,7 @@ import { type RuleFill, type FillValues, filledHeads } from "./translate-rows.js
 import type { Frames, Why, MayOver, Literal, Part } from "./translate-types.js";
 import type { Head, HeadShape } from "./translate.js";
 import type { Reading, Link, Frame } from "./types.js";
+import { hedgedFrames } from "./value.js";
 
 // ── Reading steps ───────────────────────────────────────────────────────────
 
@@ -163,7 +164,7 @@ export function rowHead(row: number, i: number, values: FillValues): string {
 
 /**
  * The accounting guard's inventory of one reading: its frames (with the frames held inside them and a stance list's
- * own), its links, the SHARED details of its lists, its blanks, and (`members`, the reading itself rather than a
+ * own), the words that take something back of a frame, its links, the SHARED details of its lists, its blanks, and (`members`, the reading itself rather than a
  * condition or a clause it holds) each list the matcher reads members of, but a verb's place list, which a claim may
  * keep whole ({@link verbPlaceList}).
  */
@@ -177,6 +178,7 @@ export function readingParts(reading: Reading, members = true): Part[] {
     add("frame", f, f.key, f.words);
     f.inner?.forEach(frame);
   };
+  for (const { hedge } of hedgedFrames(reading)) add("hedge", hedge, hedge.key, hedge.words);
   reading.frames.forEach(frame);
   for (const list of reading.stanceLists ?? []) list.inner?.forEach(frame);
   for (const l of reading.links) add("link", l, l.key, l.words);

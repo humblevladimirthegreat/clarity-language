@@ -25,7 +25,7 @@ import { type KinNumber } from "../forms/number-body.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
-import type { Claim, Detail, Term } from "./types.js";
+import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
 import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
@@ -316,6 +316,19 @@ export function hedgeOf(detail: Detail): "almost" | "partly" | "bound" | "mentio
   if (detail.values["degree"] === "sortOf") return "partly";
   if (detail.key === "lexReading:mention") return "mention";
   return errorBound(detail) ? "bound" : undefined;
+}
+
+/**
+ * The frames of a reading that a word right before them takes something back of (`waburom thebam`, *sort of reportedly*),
+ * each with that word's detail. No caller may take such a frame as if the word were not there. *Almost* on a restrictor
+ * is left out, since it has a reading of its own (special-values.md#special-number-as-verb-and-adverb: *almost always*).
+ */
+export function hedgedFrames(reading: Reading): { frame: Frame; hedge: Detail }[] {
+  const within = (frame: Frame): { frame: Frame; hedge: Detail }[] => [
+    ...(frame.details ?? []).filter((d) => d.kind === "degree" && hedgeOf(d) && !(frame.family === "occasion" && hedgeOf(d) === "almost")).map((hedge) => ({ frame, hedge })),
+    ...(frame.inner ?? []).flatMap(within),
+  ];
+  return reading.frames.flatMap(within);
 }
 
 /** Where a value sits against one end: negative below, zero at, positive above; undefined when they do not order. */
