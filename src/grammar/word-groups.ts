@@ -162,6 +162,8 @@ export const NO_GROUP_NOUNS = [
   "published abstract", "fault", "room", "order", "group", "route", "separate word", "earlier word", "earlier match", "earlier sentence", "prior telling",
   "list", "earlier number", "likelihood", "mantissa", "frame", "source", "level", "date", "range", "ranking", "end", "side", "row", "further purpose", "model", "dependent clause", "evidence clause",
   "label reach vowel",
+  // what a written number has
+  "sign",
   // things in an example, not words
   "thing", "building", "earlier building", "cat", "farmer", "book", "box", "drink", "loyalty mentioned",
 ] as const satisfies readonly string[];
