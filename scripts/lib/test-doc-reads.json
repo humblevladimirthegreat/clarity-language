@@ -7505,7 +7505,7 @@
     "tracked": true
   },
   "src/game/application.test.ts": {
-    "hash": "307aaf899709",
+    "hash": "5dc8db1aed77",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7638,8 +7638,8 @@
       "src/interpret/fixtures/actions-wizard.txt",
       "tsconfig.json"
     ],
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/game/build.test.ts": {
     "hash": "267e06778d6c",
@@ -9408,7 +9408,7 @@
     "tracked": true
   },
   "src/generic-ui/manifest.test.ts": {
-    "hash": "07eea22289de",
+    "hash": "4647c752f960",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

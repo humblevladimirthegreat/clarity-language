@@ -31,9 +31,10 @@ export type LinesBinding = { kinds: Readonly<Record<string, ResourceKind>>; unde
 
 /**
  * One function's binding: the protocol, its tool, its parameters by name, and on a query what its values are. `repeat`:
- * making a call twice does no more than making it once.
+ * making a call twice does no more than making it once. `try`, on an act: a call that the application refuses does no harm,
+ * so the act may be tried without knowing that it will be taken.
  */
-export type FunctionBinding = { protocol: string; tool: string; params: Readonly<Record<string, ParamBinding>>; returns?: WrittenAs; lines?: LinesBinding; repeat?: true };
+export type FunctionBinding = { protocol: string; tool: string; params: Readonly<Record<string, ParamBinding>>; returns?: WrittenAs; lines?: LinesBinding; repeat?: true; try?: true };
 
 /** The sidecar file: the application's name word, and one binding per name of the manifest's labels. */
 export type BindingFile = { application: string; functions: Readonly<Record<string, FunctionBinding>> };
@@ -74,7 +75,7 @@ function shapeProblems(name: string, b: unknown): string[] {
     else if (p["word"] !== undefined && (p["word"] !== true || p["as"] !== "string")) out.push(`${name}: the parameter ${param}'s word is true, on a string, or is left out`);
     else if (p["resource"] !== undefined && !RESOURCES.has(p["resource"])) out.push(`${name}: the parameter ${param}'s resource is file, folder or command`);
     else if (p["act"] !== undefined && !isAct(p["act"])) out.push(`${name}: the parameter ${param}'s act gives a class (${[...CLASSES].join(", ")}) and a role (d or b)`);
-  if (b["repeat"] !== undefined && b["repeat"] !== true) out.push(`${name}: repeat is true, or is left out`);
+  for (const key of ["repeat", "try"]) if (b[key] !== undefined && b[key] !== true) out.push(`${name}: ${key} is true, or is left out`);
   const { lines } = b;
   if (lines === undefined) return out;
   if (!isObject(lines) || !isObject(lines["kinds"]) || !Object.values(lines["kinds"]).every((k) => RESOURCES.has(k))) out.push(`${name}: lines gives kinds, each file, folder or command`);
@@ -98,6 +99,7 @@ function functionProblems(record: ActionRecord, binding: FunctionBinding, query:
   // The permissions check is told a query's inputs by role, so one in a place would pass it unseen.
   if (query && taken.has("place")) out.push(`${name}: a query's call gives each input in a role, not in the place`);
   for (const [param, p] of Object.entries(binding.params)) if (!query && p.act) out.push(`${name}: the parameter ${param} names an act, and a command is asked about as its own`);
+  if (query && binding.try) out.push(`${name}: try is for an act, and this is a query`);
   if (query && !binding.returns) out.push(`${name}: a query's binding says what it returns`);
   if (!query && binding.returns) out.push(`${name}: only a query returns values, and this has ${record.yields.length ? "a gives line" : "no yields line"}`);
   return out;
