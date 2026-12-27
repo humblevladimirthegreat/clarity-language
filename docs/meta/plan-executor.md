@@ -263,6 +263,8 @@ A result that was not confirmed or was contradicted is not in the log. One that 
 ## The command
 <a id="command"></a>
 
+[`npm run plan -- make`](plan-planner.md#command) works out a plan for a goal, and `--out` writes it as a file for the two commands below.
+
 `npm run plan -- check FILE --app wizard` prints the rehearsal of the plan in `FILE`, in Ageben or morph gloss, on a new game of the [wizard's world](wizard-game.md#application), or with `--app files --folder DIR` on [a folder of files](#files). `--policy` gives a file of rules, one turn to a line. A text that is no plan prints each of the plan reader's [refusals](ageben-plan.md#refusals) and exits with an error.
 
 `npm run plan -- run FILE --app wizard --approve CODE` runs the plan on a new game, by the code that `check` printed. For the plan above, with leave to look up who holds what:

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** The `plan` command: what a plan would do, before anything runs, and a run of it (docs/meta/plan-executor.md#command). */
+/** The `plan` command: a plan for a goal (docs/meta/plan-planner.md#command), what a plan would do, before anything runs, and a run of it (docs/meta/plan-executor.md#command). */
 import { existsSync, mkdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -22,17 +22,22 @@ import type { Session } from "../src/interpret/host.js";
 import type { Turn } from "../src/interpret/log.js";
 import { spell } from "../src/interpret/reply.js";
 import { createSession } from "../src/interpret/run.js";
+import { readPack } from "../src/knowledge/read-pack.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { drive, runPlan, uiThings, type Clock, type RunBy } from "../src/plan/driver.js";
+import { formatPlanned, formatWhy } from "../src/plan/format-planned.js";
 import { formatRehearsal } from "../src/plan/format-rehearsal.js";
 import { formatAnswer, formatEnd, formatPut, formatRest, formatRunLine } from "../src/plan/format-run.js";
+import { makePlan } from "../src/plan/planner.js";
 import { planText, readPlanText } from "../src/plan/read-gloss.js";
 import { refusalText, type PlanSentence } from "../src/plan/read-plan.js";
 import { endOf, readRecord, restOf, startOf, wordsAt, type LineOf, type RecordLine, type RunState, type StartLine } from "../src/plan/record.js";
 import { rehearse } from "../src/plan/rehearse.js";
 import { runLog } from "../src/plan/run-log.js";
+import { MOST_CALLS } from "../src/plan/search.js";
+import { rulesOf } from "../src/plan/trial-copy.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
 import { newRecord, openRecord, RecordRefused, writeWhole, type RecordFile } from "./lib/plan-record-file.js";
@@ -52,9 +57,10 @@ type Opened = { application: Application; policy?: readonly Turn[]; close?: () =
 
 /**
  * An application that a plan can be for. `open` makes it anew, over `folder` when it `takesFolder`. One that `keeps` what
- * it holds in a file beside the record goes on from `kept`, what an earlier program of the run left.
+ * it holds in a file beside the record goes on from `kept`, what an earlier program of the run left. `pack`: the pack of
+ * the store that says all there is about its things at the start, which a plan can be made from.
  */
-type App = { takesFolder?: true; keeps?: true; manifest: (tables: ClassifyTables) => Manifest; open: (tables: ClassifyTables, on: { folder?: string; kept?: Kept }) => Promise<Opened> };
+type App = { takesFolder?: true; keeps?: true; pack?: string; manifest: (tables: ClassifyTables) => Manifest; open: (tables: ClassifyTables, on: { folder?: string; kept?: Kept }) => Promise<Opened> };
 
 /** What every game of the wizard's world shares: its data and its manifest, built once in a process. */
 let wizard: { data: EngineData; manifest: Manifest } | undefined;
@@ -63,6 +69,7 @@ const wizardOf = (tables: ClassifyTables): { data: EngineData; manifest: Manifes
 const APPS: Readonly<Record<string, App>> = {
   wizard: {
     keeps: true,
+    pack: "wizard",
     manifest: (tables) => wizardOf(tables).manifest,
     open: async (tables, { kept }) => {
       const { data, manifest } = wizardOf(tables);
@@ -99,9 +106,25 @@ const POLICY = { type: "string", value: "FILE", path: true, help: `the rules in 
 const RUN_EXITS = { 0: "the plan is done", 3: "the plan is not done, or the run was ended early", 4: "the run is not over: it waits for a time, an event or a reply" } as const;
 const FILE = { name: "file", path: true, help: "the plan, in Ageben or morph gloss; `#`, `=` and `@` lines are skipped" } as const;
 
+const POSITIVE = (value: string): true | string => /^[1-9]\d*$/.test(value) || "a whole number from 1";
+
 const cli = defineCli({
-  summary: "Plans in Ageben (docs/meta/plan-executor.md): what one would do, before anything runs, and a run of it.",
+  summary: "Plans in Ageben (docs/meta/plan-executor.md): one made for a goal, what one would do, before anything runs, and a run of it.",
   commands: {
+    make: {
+      summary: `Works out a plan that reaches a goal (docs/meta/plan-planner.md#command), and prints it with its English, why each step
+is there, and the most calls. It runs nothing and approves nothing. When no plan reaches the goal, it says what stands in the way.`,
+      flags: {
+        app: { ...APP, choices: Object.keys(APPS).filter((app) => APPS[app]!.pack) },
+        policy: POLICY,
+        limit: { type: "string", value: "N", check: POSITIVE, help: `the most calls that the plan may take (default: ${MOST_CALLS})` },
+        way: { type: "string", value: "N", check: POSITIVE, help: "of several ways that are level, the one to give, by its number in the list" },
+        why: { type: "boolean", help: "also name the tools that were looked at, and what each was for" },
+        out: { type: "string", value: "FILE", path: true, help: "write the plan to this file, for `check` and `run`; where several ways are level it takes --way" },
+      },
+      args: [{ name: "goal", help: "one plain statement that is to be so, in Ageben or morph gloss" }],
+      exits: { 0: "a plan, or the goal holds already", 1: "the goal is refused, or nothing was written to FILE (the reason printed)", 3: "no plan" },
+    },
     check: {
       summary: `Prints what a plan would do and does none of it (docs/meta/plan-executor.md#rehearsal): each step's call, whether it
 is allowed, and whether its result can be checked; then the waits, the questions, the most calls, and the code to
@@ -187,6 +210,42 @@ export async function check(file: string, app: string, policy: readonly Turn[] =
   }
 }
 
+/** A plan for a goal, as lines. With `out` it is written there too, where one way is best or `way` picks one. */
+export async function make(goal: string, { app, policy = [], limit, way, why = false, out, now = Date.now(), zone = here() }: { app: string; policy?: readonly Turn[]; limit?: number; way?: number; why?: boolean; out?: string; now?: number; zone?: string }): Promise<Left> {
+  const tables = loadDefaultTables();
+  const said = planText(goal, tables);
+  if ("why" in said) return refusal(NO_PLAN, [said.why]);
+  const { pack, manifest: manifestOf, open } = APPS[app]!;
+  if (pack === undefined) return refusal(NO_PLAN, [`nothing says what there is in --app ${app}`]);
+  const manifest = manifestOf(tables);
+  const { log, declaration } = readPack(pack, tables);
+  const opened = await open(tables, {});
+  try {
+    const planned = await makePlan({
+      goal: said.text,
+      session: sessionOn(opened, tables, policy),
+      agent: HOST,
+      functions: manifest.functions,
+      rules: rulesOf([manifest], tables, readPack("taxonomy", tables).entries),
+      store: { log, application: manifest.application, closed: declaration.closed },
+      ...(limit === undefined ? {} : { limit }),
+      ...(way === undefined ? {} : { way }),
+      when: { now, zone },
+    });
+    if (planned.kind === "refused") return refusal(NO_PLAN, planned.why);
+    const { found, way: given } = planned;
+    const lines = [...formatPlanned(planned), ...(why ? ["", ...formatWhy(planned)] : [])];
+    const holds = found.kind === "plans" && !found.plans[0]!.length;
+    if (!given) return { exit: holds ? 0 : 3, lines: [...lines, ...(out === undefined ? [] : [`Nothing was written to ${shown(out)}.`])] };
+    if (out === undefined) return { exit: 0, lines };
+    if (found.kind === "plans" && found.plans.length > 1 && way === undefined) return { exit: 1, lines: [...lines, `Nothing was written to ${shown(out)}: pick a way with --way.`] };
+    writeWhole(out, `# ${said.text}\n${given.plan.text}\n${given.plan.steps.map(({ step }) => `= ${planned.telling.step(step)}\n`).join("")}`);
+    return { exit: 0, lines: [...lines, `Written to ${shown(out)}. What it would do, and the code to approve it by: npm run plan -- check ${shellWord(shown(out))} --app ${app}`] };
+  } finally {
+    await opened.close?.();
+  }
+}
+
 /** Who starts a program of a run, and how it reaches them. */
 export type Starter = {
   /** Puts a question's lines to the person and gives their reply; undefined when nobody is there. `gone`: it is no longer asked. */
@@ -206,6 +265,7 @@ const CLOCK: Clock = {
 };
 
 const shown = (path: string): string => relative(process.cwd(), path);
+const NO_PLAN = "No plan was made:";
 const NOT_RUN = "Nothing was run:";
 const NOT_DONE = "Nothing was done:";
 const refusal = (head: string, refused: readonly string[]): Left => ({ exit: 1, lines: [head, ...refused.map((l) => `  ${l}`)] });
@@ -218,11 +278,10 @@ function besideOf(record: string): { kept: string; log: string } {
   return { kept: `${name}.world.json`, log: `${name}.log.gloss` };
 }
 
+const shellWord = (path: string): string => (/^[\w./-]+$/.test(path) ? path : `'${path.replace(/'/g, "'\\''")}'`);
+
 /** The command that goes on with a run, for a shell. */
-function resumeCommand(record: string): string {
-  const path = shown(record);
-  return `npm run plan -- resume ${/^[\w./-]+$/.test(path) ? path : `'${path.replace(/'/g, "'\\''")}'`}`;
-}
+const resumeCommand = (record: string): string => `npm run plan -- resume ${shellWord(shown(record))}`;
 
 /** Hold a record while `work` is done. One that can't be had is a refusal. */
 async function holding(open: () => RecordFile, head: string, work: (held: RecordFile) => Promise<Left>): Promise<Left> {
@@ -445,8 +504,13 @@ function leave({ exit, lines }: Left): void {
 async function main(argv: string[]): Promise<void> {
   const parsed = cli.parse(argv);
   if (parsed.command === "resume") return atTerminal((starter) => resumeRun(parsed.args.record, { ...starter, ...parsed.flags }));
-  const { app, folder, policy } = parsed.flags;
+  const { app, policy } = parsed.flags;
   if (!app) cli.refuse(`${parsed.command} takes --app`);
+  if (parsed.command === "make") {
+    const { limit, way, why, out } = parsed.flags;
+    return leave(await make(parsed.args.goal, { app: app!, ...(policy === undefined ? {} : { policy: turnsOf(readRequired(policy)) }), ...(limit === undefined ? {} : { limit: Number(limit) }), ...(way === undefined ? {} : { way: Number(way) }), why: !!why, ...(out === undefined ? {} : { out }) }));
+  }
+  const { folder } = parsed.flags;
   const file = readRequired(parsed.args.file);
   if (parsed.command === "run") {
     const { approve, record = tmpPath("state", "plan-runs", `${new Date().toISOString().replace(/[:.]/g, "-")}.jsonl`) } = parsed.flags;

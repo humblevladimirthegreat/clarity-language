@@ -8,6 +8,7 @@ import { invariant } from "../assert.js";
 import { inProcessAdapter, type Adapter, type Args, type CallResult, type Look, type RawValue } from "../generic-ui/adapter.js";
 import type { Application } from "../generic-ui/host.js";
 import { loadManifest, type BindingFile, type Manifest, type Slot, type UiFunction } from "../generic-ui/manifest.js";
+import { isNameWord } from "../generic-ui/values.js";
 import { readText } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -67,15 +68,23 @@ export const worldManifest = ({ descriptions, binding }: ApplicationData, tables
 /** The application over a game: a tool call and a typed line play in one world and one log. */
 export function worldApplication(engine: Engine, manifest: Manifest, tables: ClassifyTables): WorldApplication {
   const { lex, gen } = engine;
-  const describe = (e: Entity): Thing => ({
+  const nameWords = new Map<string, boolean>();
+  /** The name word of an entity. A player with no name of their own is called *I*, which names nobody. */
+  const nameOf = ({ name }: Entity): string | undefined => {
+    const word = name && onEnding(name, ENDING.named);
+    if (!word) return undefined;
+    if (!nameWords.has(word)) nameWords.set(word, isNameWord(word, tables));
+    return nameWords.get(word) ? word : undefined;
+  };
+  const describe = (e: Entity, name = nameOf(e)): Thing => ({
     handle: handleOf(e.id),
     label: gen.english(engine.world, e.id, { listener: engine.world.player }),
     noun: e.root,
     traits: e.props,
-    ...(e.name ? { name: onEnding(e.name, ENDING.named) } : {}),
+    ...(name === undefined ? {} : { name }),
   });
   const raw = ({ handle, label, name }: Thing): RawValue => ({ value: handle, label, ...(name === undefined ? {} : { name }) });
-  const things = (): Thing[] => engine.known().map(describe);
+  const things = (): Thing[] => engine.known().map((e) => describe(e));
 
   /** What the *make* handler reads its object from: a line that names the kind to make. */
   const making = (kind: string): Reading => {

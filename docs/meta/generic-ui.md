@@ -40,7 +40,7 @@ A question goes to a query by the yields line, whose verb need not be the call's
 | `functions` | one binding for each function, keyed by the name in the manifest's labels |
 | `protocol` | which of the application's [adapters](#adapters) makes the call; `pure` for a tool with no effect on the world, run in process |
 | `tool` | the tool's own name |
-| `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); `optional`; `resource`, what the value is to [the gate](#the-gate) (`file`, `folder` or `command`); and on a query's input `act`, a second act that the gate asks about, as its `class` (one of [the check's](agent-permissions.md#the-act)) and the `role` the value has in it (`d` or `b`) |
+| `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); `optional`; `word`, that the string is a word for a kind of thing (*book*), which [the planner](plan-planner.md#search) needs to know; `resource`, what the value is to [the gate](#the-gate) (`file`, `folder` or `command`); and on a query's input `act`, a second act that the gate asks about, as its `class` (one of [the check's](agent-permissions.md#the-act)) and the `role` the value has in it (`d` or `b`) |
 | `returns` | on a query only, what its values are: `handle`, `string` or `number` |
 | `lines` | on a query whose tool lists its values in one text, a line each: `kinds`, what a line starts with and the kind of resource that says the rest of it is; and `under`, the parameter that gave the folder each line's path is relative to. A line that starts with none of them refuses the call |
 | `repeat` | `true` when making a call twice does no more than making it once; otherwise left out |
@@ -183,6 +183,8 @@ The host can say what one step of a command would do without doing it (`foresee`
 - **Or why there is no call:** no application has the act or takes the value, two of them do, several things fit, or nothing is found now.
 
 The only tool it calls is the query that finds [a described role](#described) or [a set's members](#held-sets), and only on *allow*. Where the gate would ask *may I?*, it asks nobody and the thing stays unknown.
+
+`rulingOn` gives the gate's ruling alone, on a call whose function and values the caller names. [The planner](plan-planner.md#written) asks it about a step before any plan holds that step.
 
 ### What a step brought about
 <a id="results"></a>

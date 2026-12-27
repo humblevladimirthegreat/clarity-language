@@ -27,7 +27,7 @@ describe("readActions on the wizard's verbs", () => {
   // The verb root, the role each call gives, and the labels of its needs, gives and yields.
   const table: [string, string, string[], string[], string[], number][] = [
     ["see", "ayebe", ["z=a:anoza", "d=o"], ["see.needs-sight"], ["see.gives"], 2],
-    ["find", "umewe", ["z=a:anoza", "d=o"], ["find.needs-room", "find.needs-open", "find.needs-known", "find.needs-magnifier"], ["find.gives-known", "find.gives-seen"], 1],
+    ["find", "umewe", ["z=a:anoza", "d=o"], ["find.needs-thing", "find.needs-room", "find.needs-open", "find.needs-known", "find.needs-magnifier"], ["find.gives-known", "find.gives-seen"], 1],
     ["tell", "ezuyo", ["z=a", "b=e:anoza", "d", "d=o"], ["tell.needs-sight", "tell.needs-awake", "tell.needs-talk", "tell.needs-known"], ["tell.gives", "tell.gives-known"], 1],
     ["pay", "ara", ["z=a", "d:ara", "b=e:anoza"], ["pay.needs-sight", "pay.needs-money", "pay.needs-animate"], ["pay.gives"], 1],
     ["carry", "eloba", ["z=a", "d=o"], ["carry.needs-sight", "carry.needs-inanimate", "carry.needs-size", "carry.needs-able", "carry.needs-free"], ["carry.gives"], 0],

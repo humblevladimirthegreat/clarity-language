@@ -84,6 +84,7 @@ const CHANGED: Record<string, (now: World, was: World, fill: Fill) => boolean> =
 const NEVER_ALONE: Record<string, { why: string; fails: string }> = {
   "carry.needs-inanimate": { why: "nothing alive can be carried", fails: "carry.needs-able" },
   "carry.needs-size": { why: "nothing big can be carried", fails: "carry.needs-able" },
+  "find.needs-thing": { why: "the game says of no room that it is in one, itself least of all", fails: "find.needs-room" },
   "burn.needs-inanimate": { why: "nothing alive can burn", fails: "burn.needs-able" },
 };
 
@@ -114,6 +115,8 @@ const THINGS: Record<string, Omit<ThingSpec, "id" | "place"> & { held?: "doer" |
   "mute person": { thing: "teach" },
   "talking person": { thing: "teach", talks: true },
 };
+/** The room that the doer is in, which every act but a search takes for no thing at all. */
+const HERE = "the room";
 /** Who or what an act may go to; the doer too. */
 const RECEIVERS: Record<string, Omit<ThingSpec, "id" | "place">> = {
   "awake person": { thing: "guard", talks: true },
@@ -133,7 +136,7 @@ function build({ doer, thing, receiver, setting }: Case, toRoom: boolean): { wor
   const here = setting.elsewhere ? "hall" : "study";
   const holder = doer ?? PLAYER;
   const room = { room: here };
-  const o = thing === undefined ? undefined : THINGS[thing]!;
+  const o = thing === undefined || thing === HERE ? undefined : THINGS[thing]!;
   const there = { room: setting.elsewhere ? "study" : "hall" };
   const { held, shutIn, ...what } = o ?? { thing: "" };
   const at = setting.thingHere ? room : there;
@@ -151,7 +154,7 @@ function build({ doer, thing, receiver, setting }: Case, toRoom: boolean): { wor
   const world = buildWorld(scene, lex, lex.root("conjure"));
   if (setting.knows && thing) entity(world, PLAYER).knows = ["thing"];
   const goal = toRoom ? (setting.wayThere ? "study" : "attic") : receiver === "doer" ? holder : receiver && "receiver";
-  return { world, fill: { ...(doer ? { [A]: doer } : {}), ...(o ? { [O]: "thing" } : {}), ...(goal ? { [E]: goal } : {}) } };
+  return { world, fill: { ...(doer ? { [A]: doer } : {}), ...(o ? { [O]: "thing" } : thing ? { [O]: here } : {}), ...(goal ? { [E]: goal } : {}) } };
 }
 
 const ctxOf = (world: World): Ctx => newCtx({ world, lex, gen: engine.gen, gateData: data.gate, progress: engine.progress, tables, logged: () => emptyLog({ window: 0 }) });
@@ -228,7 +231,7 @@ function* casesOf(sense: string, call: ActionCall): Generator<{ at: string; ctx:
   const toRoom = !!role(E) && !("role" in role(E)!.place);
   const doers = !role(A) ? [undefined] : handler.spell ? [PLAYER] : [PLAYER, "someone", ...(handler.creature ? ["cat"] : [])];
   for (const doer of doers)
-    for (const thing of role(O) ? Object.keys(THINGS) : [undefined])
+    for (const thing of role(O) ? [...Object.keys(THINGS), ...(handler.patientScope === "search" ? [HERE] : [])] : [undefined])
       for (const receiver of role(E) && !toRoom ? [...Object.keys(RECEIVERS), "doer"] : [undefined])
         for (const setting of SETTINGS) {
           const { world, fill } = build({ doer, thing, receiver, setting }, toRoom);
@@ -329,6 +332,12 @@ describe("verb descriptions", () => {
       assert.deepEqual([...alone].sort(), record.needs.map((n) => n.entry.label).filter((label) => !NEVER_ALONE[label]).sort(), "each need fails alone in some world, or NEVER_ALONE says why not");
     });
   }
+
+  it("the room one is in is refused to a search", () => {
+    const call = records.find((r) => r.name === "find")!.calls[0]!;
+    const outcomes = [...casesOf("magnify", call)].flatMap(({ at, doing }) => (at.includes(HERE) ? [HANDLERS["magnify"]!.run(doing)] : []));
+    assert.deepEqual([...new Set(outcomes)], ["refused"]);
+  });
 
   it("what the test names as an exception is still one", () => {
     const labels = new Set(records.flatMap((r) => [...r.calls, ...r.needs, ...r.gives].map((x) => x.entry.label)));

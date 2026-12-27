@@ -5,6 +5,7 @@ import type { Analysis, HelperData, RoleSuggestion, RootSuggestion, SectionExamp
 import { COMPOUND_LINKS } from "./detectors.js";
 import { SAME_ROLE_POS } from "../parse/classify.js";
 import { memberText } from "../forms/set-jobs.js";
+import { thirdPerson } from "../english-verb.js";
 import type { ClauseFeatures } from "./tag.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { onEnding } from "../forms/word-endings.js";
@@ -13,13 +14,6 @@ import { onEnding } from "../forms/word-endings.js";
 export function leadNote(tier: string, lead: string, via: string | undefined): string {
   if (tier === "synonym") return via === "similar" ? `similar to *${lead}*` : via === "derived" ? `derived from *${lead}*` : `same meaning as *${lead}*`;
   return via ? `a kind of *${via}*, a kind of *${lead}*` : `a kind of *${lead}*`;
-}
-
-/** *teach* → *teaches*, *walk* → *walks*, *carry* → *carries*. */
-function thirdPerson(verb: string): string {
-  if (/(s|sh|ch|x|z|o)$/.test(verb)) return `${verb}es`;
-  if (/[^aeiou]y$/.test(verb)) return `${verb.slice(0, -1)}ies`;
-  return `${verb}s`;
 }
 
 /** *practiced role (a dog walker)* or *someone who walks dogs*. */

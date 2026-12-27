@@ -44,6 +44,10 @@ zwal havem dwol vayebel thewom thohem blarl zwar dwor vayebel.
 theyul zanozal zwal dwol vumewel.
 = Suppose an animal, A, finds O.
 
+@ find.needs-thing
+zwal dwol vumewel thebem blarl zwor gurahal gul.
+= A finds O only if O is not a room.
+
 @ find.needs-room
 zwal dwol vumewel thebem blarl zwor al blwel thohem blarl zwar al blwer.
 = If A is in E, A finds O only if O is in E.

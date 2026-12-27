@@ -23,7 +23,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import { PURE, type Adapter, type CallResult, type Look, type WrittenAs } from "./adapter.js";
 import { describedBy, isValue, type Described, type Description, type Entity, type Open } from "./described.js";
-import { foreseer, type CallTaken, type Foreseen, type HostParts, type Judged, type Lookup, type ResultFound, type StepAhead } from "./foresee.js";
+import { foreseer, rulingOf, type CallTaken, type Foreseen, type HostParts, type Judged, type Lookup, type ResultFound, type Ruling, type StepAhead } from "./foresee.js";
 import { heldSet } from "./held.js";
 import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
 import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
@@ -76,6 +76,8 @@ export type UiHost = Host<Entity> & {
   foresee: (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen>;
   /** What of a step no application takes, `later` holding the sites whose thing the run found itself. The loop asks `accepts` this of a whole turn; a step of a plan is asked when it comes. */
   stepBeyond: (step: Pick<StepAhead, "reading" | "sentence" | "later">, session: Session<Entity>) => string[];
+  /** The gate on a call that nobody has named yet, such as a step a planner tries: `claim` is its command's, and `slots` has its values. Nothing is called. */
+  rulingOn: (fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>) => Promise<Ruling>;
   /** What a query answers that nobody asked for, such as one that a planner needs the facts of. */
   look: Lookup;
   /** What each result that a call's tool claims comes to now, by the `data` of the call's effect. */
@@ -974,6 +976,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
   return {
     ...host,
     foresee,
+    rulingOn: async (fn, claim, slots, session) => rulingOf(await judge(fn, claim, Object.fromEntries(Object.entries(slots).map(([slot, v]) => [slot, intern(v)])), session)),
     look,
     stepBeyond: ({ reading, sentence, later = new Set() }, session) => stepBeyond(reading, sentence, session, later),
     resultsOf: (made, session) => {
