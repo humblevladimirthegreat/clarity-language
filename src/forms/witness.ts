@@ -66,6 +66,11 @@ function byShape(word: string, old: MorphWord | undefined, row: WordShapeRow, ct
   return undefined;
 }
 
+/** Whether `word` is a word as the text spells it, or a wrong form that some row's `wordShape` states; a word of English or of a test's own is neither. */
+export function isWordOrWrongForm(word: string, { source }: FormsRetieContext): boolean {
+  return tryParseWord(word, source) !== undefined || shapeRows().some((row) => !row.wordShapeMiss && matchWordShape(row.wordShape, word, { inventory: source.inventory }));
+}
+
 /** What the wrong forms of some witnesses moved to, gathered as they are respelled; a form that two witnesses move apart is one to leave. */
 export class WitnessRecord {
   private readonly forms = new Map<string, string | undefined>();
@@ -83,13 +88,15 @@ export class WitnessRecord {
   }
 }
 
-/** A reject witness of the row `id` respelled: a wrong form by its shape, the row's own before another's, and any other word as `respellWords` does. Each line names the row; `record` takes each wrong form, moved or left. */
-export function respellWitness(text: string, id: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[], record = new WitnessRecord()): string {
+/** A reject witness of the row `id` respelled: a wrong form by its shape, the row's own before another's, and any other word as `respellWords` does. Each line names the row; with no `id` the text is no row's (a test's, `written`), every row's shape stands alike, and a root no lexicon lists is one the test made up (`zululom`), unless it starts with a published three-letter root (`vanalul`). `record` takes each wrong form, moved or left. */
+export function respellWitness(text: string, id: string | undefined, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[], record = new WitnessRecord()): string {
   const rows = [...shapeRows()].sort((a, b) => Number(b.id === id) - Number(a.id === id));
   const own: FormsRetieLine[] = [];
   const respelled = respellWords(text, ctx, 0, changes, own, (word, index) => {
+    // A name in a gloss (`z-Azozon`), a sentence's first word or a name slot: no wrong form is written with a capital.
+    if (/[A-Z]/.test(text.slice(index, index + word.length))) return undefined;
     const old = tryParseWord(word, ctx.source);
-    const known = old?.family.kind === "content" && old.family.roots.every((root) => ctx.inventory.isRoot?.(root));
+    const known = old?.family.kind === "content" && old.family.roots.every((root) => ctx.inventory.isRoot?.(root) || (id === undefined && !ctx.inventory.isRoot?.(root.slice(0, 3))));
     if (!known) {
       // A shape of a word that parses is one of a lexicon miss (`wordShapeMiss`).
       for (const row of rows) {
@@ -106,6 +113,6 @@ export function respellWitness(text: string, id: string, ctx: FormsRetieContext,
     return word;
   });
   for (const line of own) record.add(line.text, undefined);
-  lines.push(...own.map((line) => ({ ...line, detail: `a reject witness of ${id}: ${line.detail}` })));
+  lines.push(...(id === undefined ? own : own.map((line) => ({ ...line, detail: `a reject witness of ${id}: ${line.detail}` }))));
   return respelled;
 }

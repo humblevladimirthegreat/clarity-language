@@ -11,6 +11,8 @@ import {
   type Lexicon,
 } from "./compound-fill.js";
 import { loadClosedWords } from "./closed-words.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { parseCompoundCsv } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "./lexicon-search.js";
 import { readData } from "./repo-paths.js";
@@ -88,7 +90,7 @@ describe("draftCompounds", () => {
   it("spells the stem from the published roots", () => {
     const [result] = draftCompounds([draft({})], lexicon);
     assert.deepEqual(result!.errors, []);
-    assert.equal(result!.compound!.stem, `${bySeed("🍕").root}l${bySeed("🧲").root}`);
+    assert.equal(result!.compound!.stem, `${onEnding(bySeed("🍕").root, ENDING.concrete)}${bySeed("🧲").root}`);
   });
 
   it("rejects a gloss that is already a compound sense", () => {

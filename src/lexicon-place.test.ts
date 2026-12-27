@@ -6,6 +6,8 @@ import { annealShortRoots, englishRank, parseFrequencyRanks, placePublishedRoots
 import type { OverlayRow } from "./lexicon-search.ts";
 import { shortRootCandidates } from "./word-converter.ts";
 import { asSpelling } from "./forms/spelling.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 
 const V = "aeou";
 const C = "bdghylmnrvwz";
@@ -193,15 +195,18 @@ describe("placement", () => {
       const placed = annealShortRoots(items, blocked, { restarts: 1, steps: 2_000, guards });
       return items.map((item) => placed.get(item));
     };
+    // The right root holds the join of the second split, and the kept root the join of the first.
+    const right = `${onEnding("a", ENDING.resume)}ewo`;
+    const kept = `${onEnding("awa", ENDING.concrete)}a`;
     // By echo alone, `awa` + `ewo` make `awalarewo` read `awala` + r + `ewo` too.
     assert.deepEqual(anneal(), ["awa", "ewo"]);
     const guards = shortRootGuards(items, blocked, {
-      staticRoots: new Set(["arewo", "awala"]),
-      keptLong: ["arewo", "awala"],
+      staticRoots: new Set([right, kept]),
+      keptLong: [right, kept],
       overlays: [],
-      compounds: [compound("eho", "concrete", "arewo")],
+      compounds: [compound("eho", "concrete", right)],
     });
-    assert.deepEqual(guards.conflicts, [{ item: 0, form: "awa", other: "ewo", stem: "awalarewo" }]);
+    assert.deepEqual(guards.conflicts, [{ item: 0, form: "awa", other: "ewo", stem: `${onEnding("awa", ENDING.concrete)}${right}` }]);
     assert.deepEqual(anneal(guards), ["awa", "ogo"]);
   });
 
