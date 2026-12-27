@@ -20245,3 +20245,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /tmp\/scratch\/\S*(?:measure|lit|bench|time)\S*\.(?:ts|mjs)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-264 Say in which order an action description's rules work
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `7151bfc7b`, `tips-from_planner-look-ahead.md` #3
+- **Cause:** in `planner-look-ahead` P4 the owner moved the line `place.rule-at-room` after the `gone` rules, and nothing changed, since `readActions` gathers the entries of one name into one record, placed where that name first comes up; a trace found it (calls 32 to 34, 104k weighted tokens, about 75k avoidable) (high confidence on the cause)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `action-rules` warning, on `src/interpret/fixtures/actions-*.txt`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 75k weighted tokens per run that puts a rule of an action description in another place
+- **Watch:** phase owners that add or move a rule in `src/interpret/fixtures/actions-*.txt`: whether they give a rule that must run later a first part of its own, and whether any moves a line past another group and then traces why nothing changed
+- **Harm:** a rule given a group of its own that needed none, or a warning that no longer fits how `readActions` orders the rules
+- **Probe:** `edit src/interpret/fixtures/actions-*.txt` or `phase-owner: bash /fixtures\/actions-\w+\.txt/`
+- **Status:** trial
+- **Runs:**
