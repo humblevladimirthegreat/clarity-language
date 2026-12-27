@@ -59,15 +59,17 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
   const { tables } = options;
   const parseOnce = lastParses(tables);
   const outcome = parserOutcome(tables, parseOnce);
-  // Trying a claim asks after each text up to three times: for the words its rules leave out, before the solver is asked, and to count.
-  let read = new Map<string, Outcome>();
-  const parse = (text: string): Outcome => {
-    const kept = read.get(text) ?? outcome(text);
-    read.set(text, kept);
-    return kept;
+  /** The parser for one claim, which asks after each text up to three times: for the words its rules leave out, before the solver is asked, and to count. */
+  const parser = (): ((text: string) => Outcome) => {
+    const read = new Map<string, Outcome>();
+    return (text) => {
+      const kept = read.get(text) ?? outcome(text);
+      read.set(text, kept);
+      return kept;
+    };
   };
   /** What the solver says of a sentence after a text said in one turn. The sentence is read after the text, so a pointer in it finds its noun there, and in the same turn, so its *you* and *we* are the text's. */
-  const solve = async (given: string, sentence: string): Promise<Answered> => {
+  const solver = (parse: (text: string) => Outcome) => async (given: string, sentence: string): Promise<Answered> => {
     const refused = [given, `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
     if (refused && !refused.ok) return refused;
     const log = buildLog([{ speaker: "speaker", at: 0, text: given }], tables, { parse: parseOnce });
@@ -80,8 +82,8 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
     words: (claim) => textsOf(claim, options),
     run: async (claim, tries) => {
       invariant(isSolved(claim), "the solver was given a claim the parser answers");
-      read = new Map();
-      return trySolved(claim, options, parse, solve, tries);
+      const parse = parser();
+      return trySolved(claim, options, parse, solver(parse), tries);
     },
     inputs: (claim) => solvedInputs(claim, options),
     key,

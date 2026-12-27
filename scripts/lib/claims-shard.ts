@@ -51,6 +51,24 @@ type Sent = { who: Answerer["who"]; part: SentClaim[] };
 /** A result for each claim of a part in order, and how long the part took, a fork's start included. */
 export type PartRun = { runs: ClaimRun[]; seconds: number };
 
+/** How many claims a process has under way at once: while the last answers of one come back from Clingo, the next one's texts are read. */
+const CLAIMS_AT_ONCE = 2;
+
+/** A part's claims tried in order by `run`, {@link CLAIMS_AT_ONCE} under way at once, each result in its claim's place. */
+async function runEach<T>(part: readonly T[], run: (item: T) => ClaimRun | Promise<ClaimRun>): Promise<ClaimRun[]> {
+  const runs: ClaimRun[] = [];
+  const left = part.entries();
+  const worker = async (): Promise<void> => {
+    for (const [at, item] of left) {
+      runs[at] = await run(item);
+      // A turn of the event loop: a part of the parser never rests, and only here sees that a fork has failed or its parent has gone.
+      await setImmediate();
+    }
+  };
+  await Promise.all(Array.from({ length: CLAIMS_AT_ONCE }, worker));
+  return runs;
+}
+
 /** Tries a part's claims in another process, and calls `sent` once they have all gone out to it. */
 export type TryPart = (part: SentClaim[], sent: () => void) => Promise<PartRun>;
 
@@ -76,12 +94,7 @@ export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { job
   return async (left) => {
     const tryHere = async (part: LeftClaim[]): Promise<PartRun> => {
       const started = performance.now();
-      const runs: ClaimRun[] = [];
-      for (const { claim } of part) {
-        runs.push(await by.run(claim));
-        // A turn of the event loop, so a fork that has failed ends the run here and not at this part's end.
-        await setImmediate();
-      }
+      const runs = await runEach(part, ({ claim }) => by.run(claim));
       return { runs, seconds: (performance.now() - started) / 1000 };
     };
     const parts = Math.max(1, Math.min(jobs ?? partsFor(by.who, left.length), left.length));
@@ -105,14 +118,11 @@ if (process.send && import.meta.url === pathToFileURL(process.argv[1] ?? "").hre
   const tryPart = async ({ who, part }: Sent): Promise<PartRun> => {
     // The key is for the passes, which only the parent reads.
     const by = who === "solver" ? bySolver(options, "") : byParser(options, { parse: parserOutcome(tables) }, "");
-    const runs: ClaimRun[] = [];
-    for (const { place, words } of part) {
+    const runs = await runEach(part, ({ place, words }) => {
       const claim = claims[place]?.claim;
       invariant(claim && isTried(claim) && by.takes(claim), () => `claim ${place} is not one the ${who} answers`);
-      runs.push(await by.run(claim, words));
-      // A turn of the event loop, so a parent that has gone is noticed here and not at the part's end.
-      await setImmediate();
-    }
+      return by.run(claim, words);
+    });
     return { runs, seconds: performance.now() / 1000 };
   };
   // `on`, not `once`: the listener keeps this process alive until its parent has the answer.
