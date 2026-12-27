@@ -10,25 +10,6 @@
       }
     ],
     "finished": [],
-    "park": {
-      "at": "2026-12-27T18:48:04.841Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-27T18:55:02.476Z",
-            "text": "(a). A learner needs the general form (`w#N` for any place, `bl` before any bracket), which one whole word would hide, and a sentence whose claims have no such word still fails."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(a). A learner needs the general form (`w#N` for any place, `bl` before any bracket), which one whole word would hide, and a sentence whose claims have no such word still fails.",
-          "text": "**How a claim may name `bl`, `w#N`, `th_N` and `th#N`.** Six sentences have claims that hold on every word tried, but the check that a claim holds each form its sentence names (`src/grammar/claim-checks.ts`) can't see these four forms. It knows `th` or one letter as part of a word, but not `bl`, so `bl@<Ann>` doesn't count as holding `bl`. It compares a number without its role letter, so `w#3` doesn't count as `w#N`. You settled the same question for `…thom` in `claims-intermediate-first`.\n   - (a) The check reads them: `bl` and `gl` as part of a word, as it reads `th`, and a number with its role letter, so that `w#3` is a `w#N`.\n   - (b) The pages name whole words in their place, such as `bl@<Ann>` and `w#3`.\n   - (c) The six sentences keep no claims, and `spans-as-words.md`, `number-roles.md` and `evidentiality.md` are not listed as claimed.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). A learner needs the general form (`w#N` for any place, `bl` before any bracket), which one whole word would hide, and a sentence whose claims have no such word still fails."
-        }
-      ],
-      "lifted": "2026-12-27T18:55:02.476Z",
-      "phase": "1"
-    },
     "phase": "1",
     "phases": [
       "1"
@@ -55,6 +36,20 @@
         "shared": true,
         "step": "phase 1",
         "usd": 50
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
       }
     ],
     "status": "running",
