@@ -21684,3 +21684,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /retie-docs\b[^\n]*--leftovers/` or `phase-owner: bash /retie-docs\b[^\n]*--forms[^\n]*--write/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-276 Say how to stop a call moved to the background
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `9947f7680`, `tips-from_planner-standing.md` #2
+- **Cause:** in `planner-standing` P3 and P4 a trial hit its Bash timeout and moved to the background; the owner ran `pkill -f`, which a hook refused, listed the pids, and killed them by pid in the next call (P3 calls 47 and 48, P4 calls 45 and 46), about 119k weighted tokens at 210k to 280k of context. The diagnosis of OPT-051 named `TaskStop` only for a process stuck on stdin (high confidence)
+- **Change:** `scripts/hooks/diagnose-background.mjs` (every diagnosis ends with *To stop it: TaskStop <id>, in the same message as your next call*, and that `pkill -f` is refused), `scripts/hooks/diagnose-background.test.ts`
+- **Expected:** about 60k weighted tokens per phase that stops its own timed-out call
+- **Watch:** agents the `diagnose-background` hook fired for that then stop the call: whether they send `TaskStop` beside their next call, or still run `pkill -f` or list pids
+- **Harm:** an agent that stops a call which was about to finish and whose result it needed
+- **Probe:** `hook diagnose-background`
+- **Status:** trial
+- **Runs:**
