@@ -34,6 +34,9 @@ export type ListedSentence = PageSentence & { claims: readonly FiledClaim[] };
 /** Whether a sentence needs a claim: it has none, and no `noise` verdict says that it states no rule. */
 export const needsClaim = ({ claims, noise }: Pick<ListedSentence, "claims" | "noise">): boolean => claims.length === 0 && noise === undefined;
 
+/** Whether a sentence is a rule sentence that needs a claim, which a claimed page may not have; `--claims --unclaimed` lists these. */
+export const lacksClaim = (sentence: Pick<ListedSentence, "claims" | "noise" | "rule">): boolean => sentence.rule && needsClaim(sentence);
+
 /** The sentences of a page that a claim is for, each with its claims, by what the files' rows quote. The rows are read once, for every page asked for. */
 export function sentencesOf(files: readonly GrammarFile[], claims: readonly FiledClaim[]): (page: string, markdown: string) => ListedSentence[] {
   const cites = rowCites(expandFiles(files));
@@ -94,7 +97,7 @@ export function claimFindings(files: readonly GrammarFile[], sources: readonly G
     const markdown = readPage(page);
     if (markdown === undefined) return [`${file} lists ${page}, which is no page`];
     // A sentence that needs a claim has none to read.
-    return sentences!(page, markdown).filter((s) => s.rule && needsClaim(s)).map((s) => sentenceLines(s, () => ""));
+    return sentences!(page, markdown).filter(lacksClaim).map((s) => sentenceLines(s, () => ""));
   });
   return [
     { title: "claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", lines: quoteLines },

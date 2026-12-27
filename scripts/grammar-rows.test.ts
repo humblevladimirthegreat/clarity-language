@@ -152,6 +152,13 @@ describe("grammar-rows --claims --brief", () => {
   });
 });
 
+describe("grammar-rows --claims --unclaimed", () => {
+  it("goes with --claims and not with --brief", () => {
+    assert.deepEqual(parseArgs(["--claims", "topic.md", "--unclaimed"]), { claims: ["topic.md"], unclaimed: true });
+    for (const argv of [["--unclaimed"], ["--claims", "--unclaimed", "--brief", "out"]]) assert.throws(() => parseArgs(argv), new ArgError("--unclaimed goes with --claims, and not with --brief"));
+  });
+});
+
 describe("grammar-rows summary flags", () => {
   it("reads --summaries and --form-triggers with or without names, and runs no --check beside them", () => {
     assert.deepEqual(parseArgs(["--summaries"]), { summaries: [] });

@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { claimsOf } from "../../src/grammar/claims.js";
 import type { Claim, GrammarFile } from "../../src/grammar/types.js";
-import { claimFindings, needsClaim, sentenceLines, sentencesOf } from "./grammar-rows-claims.ts";
+import { claimFindings, lacksClaim, needsClaim, sentenceLines, sentencesOf } from "./grammar-rows-claims.ts";
 
 const PAGE = `# Fixture
 
@@ -47,6 +47,8 @@ test("a rule sentence names a form, is quoted by a row and speaks of a whole gro
 test("a sentence with no claim is printed with the rows that quote it, and one with a claim or a noise verdict is not missing one", () => {
   const sentences = listed([{ ...ROWS, claims: [claimOn(ALL)] }]);
   assert.deepEqual(sentences.filter(needsClaim).map(({ text }) => text), [NEVER, "`el` works the same way."]);
+  // A likeness needs a claim, and is no rule sentence.
+  assert.deepEqual(sentences.filter(lacksClaim).map(({ text }) => text), [NEVER]);
   const lines = sentences.map((sentence) => sentenceLines(sentence, () => "READING"));
   assert.equal(lines[0], `fixture.md#hooks\n    ${ALL}\n    - (src/grammar/fixture.ts) READING`);
   assert.equal(lines[1], `fixture.md#hooks NO CLAIM\n    ${NEVER}\n    row hookNoAdjective\n      refuses by hookNoAdjective: \`b one.\`\n      refuses by otherRule: \`b two.\``);

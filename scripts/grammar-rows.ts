@@ -26,7 +26,7 @@ import { comparedNow, toCompare, unknownTargets } from "../src/grammar/claim-sta
 import { namedRoots } from "../src/grammar/claim-words.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
 import { briefFiles, writeBrief } from "./lib/claims-brief.ts";
-import { claimFindings, confirmClaims, needsClaim, readingsWith, readStamps, sentenceLines, sentencesOf, stampLines } from "./lib/grammar-rows-claims.ts";
+import { claimFindings, confirmClaims, lacksClaim, needsClaim, readingsWith, readStamps, sentenceLines, sentencesOf, stampLines } from "./lib/grammar-rows-claims.ts";
 import { lineFindings, truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
@@ -151,6 +151,10 @@ const cli = defineCli({
         "with --claims: in place of the list, write into DIR the files of a reader who compares the claims with the pages and\n" +
         "sees nothing else (docs/meta/grammar-tables.md#claims-stamps): sentences.md, groups.md and key.md. They hold every\n" +
         "sentence and word group whose stamp is missing or old; the names after --claims, here PAGE#ID or group:ID, narrow them",
+    },
+    unclaimed: {
+      type: "boolean",
+      help: "with --claims: list only the rule sentences with neither a claim nor a noise verdict, and try no claim, so it takes seconds",
     },
     "confirm-claims": {
       type: "string",
@@ -307,6 +311,7 @@ export type Args = {
   summaries?: string[];
   claims?: string[];
   brief?: string;
+  unclaimed?: true;
   formTriggers?: string[];
   teaching?: string[];
   markTeaching?: string[];
@@ -332,6 +337,8 @@ export function parseArgs(argv: string[]): Args {
   for (const name of ["check", "lint", "prose", "render", "confirm", "claims"] as const) if (flags[name]) args[name] = flags[name];
   if (flags.brief !== undefined) args.brief = flags.brief;
   if (args.brief !== undefined && !args.claims) throw new ArgError("--brief goes with --claims");
+  if (flags.unclaimed) args.unclaimed = true;
+  if (args.unclaimed && (!args.claims || args.brief !== undefined)) throw new ArgError("--unclaimed goes with --claims, and not with --brief");
   if (flags.summaries) args.summaries = flags.summaries;
   if (flags["form-triggers"]) args.formTriggers = flags["form-triggers"];
   if (flags.teaching) args.teaching = flags.teaching;
@@ -602,8 +609,8 @@ function runClaimsBrief(dir: string, targets: string[]): void {
   for (const line of writeBrief(dir, files)) console.log(line);
 }
 
-/** `--claims`: each sentence that a claim is for, on the pages named (or every stage page), with its claims. A report. */
-function runClaimsList(names: string[]): boolean {
+/** `--claims`: each sentence that a claim is for, on the pages named (or every stage page), with its claims; with `unclaimed`, only the rule sentences that need one, trying none. A report. */
+function runClaimsList(names: string[], unclaimed = false): boolean {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
   const sentences = sentencesOf(GRAMMAR_FILES, claimsOf(GRAMMAR_SOURCES));
   const read = readingsWith(GRAMMAR_FILES, loadDefaultTables());
@@ -618,7 +625,7 @@ function runClaimsList(names: string[]): boolean {
       if (sentence.likeness && left) band.likenessLeft++;
       if (sentence.rule) band.rules++;
       if (sentence.rule && left) band.rulesLeft++;
-      lines.push(sentenceLines(sentence, read));
+      if (!unclaimed || lacksClaim(sentence)) lines.push(sentenceLines(sentence, read));
     }
   }
   for (const [band, n] of bands)
@@ -1223,7 +1230,7 @@ function runArgs(args: Args): void {
   if (args.prose) ok = runProse(args.prose) && ok;
   if (args.summaries) runSummaries(args.summaries);
   if (args.claims && args.brief !== undefined) runClaimsBrief(args.brief, args.claims);
-  else if (args.claims) ok = runClaimsList(args.claims) && ok;
+  else if (args.claims) ok = runClaimsList(args.claims, args.unclaimed) && ok;
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.teaching) ok = runTeaching(args.teaching) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;
