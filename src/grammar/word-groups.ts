@@ -29,7 +29,7 @@ export const WORD_GROUPS = {
   citation: { phrases: ["citation", "citations"], places: ["bare"], pick: { family: ["content", "x", "number"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] } },
 
   // ---- every word ----
-  word: { phrases: ["word", "words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "verb", "adjective", "adverb", "stance", "nextDescriber", "bare"], pick: {} },
+  word: { phrases: ["word", "words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "verb", "adjective", "beforeNoun", "adverb", "stance", "nextDescriber", "bare"], pick: {} },
 
   // ---- every word after one letter ----
   hWord: { phrases: ["`/h/` word", "`/h/` words", "`/h/`"], places: ["adverb"], pick: {} },

@@ -234,7 +234,7 @@ Doubling a mark makes it stronger, and combining two marks mixes their tones:
 | `%;` | teasing but fond |
 | `&!` | *this* one, and you feel strongly about it |
 
-Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same. Each mark can appear at most twice, so `!!!` isn't a mark. Marks in a row with a space between them (`! !`) aren't one either.
+Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same. Each mark can appear at most twice in a stack, so `!!!` isn't a mark. Marks in a row with a space between them (`! !`) aren't one either.
 
 A stack goes wherever a single mark goes. Here is each mark doubled. After the first, each sentence is one from above with its mark doubled, so compare the two translations:
 
