@@ -5,7 +5,7 @@ import type { FormsMap } from "../../src/forms/map.js";
 import { onEnding } from "../../src/forms/word-endings.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
-import { FORMS_REGENERATE, headingIdMoves, pageQuotes, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
+import { FORMS_REGENERATE, formsLeftovers, headingIdMoves, pageQuotes, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
 
 describe("retie-forms", () => {
   it("runs the set files, the job tables and the word parser first, and the row blocks and the row check that may stop on a stamp after everything else", () => {
@@ -86,6 +86,18 @@ describe("retie-forms", () => {
     assert.equal(quotes("joins.md", `Closed \`-${concrete}\`, as [always](#always-${old}) says`), `Closed \`-${named}\`, as [always](#always-${next}) says`);
     assert.equal(quotes("cheat-sheets/joins.md", `a sheet, \`-${concrete}\``), `a sheet, \`-${named}\``);
     assert.equal(quotes("joins.md", `In an idea, \`-${concrete}\`.`), undefined);
+  });
+
+  it("lists a line where an old word still stands, and none for a word with a review line, a swap, a comment or a name in code", () => {
+    const changes = [{ from: "zuba", to: "zubo" }, { from: "zubo", to: "zuba" }, { from: "hal", to: "han" }];
+    const page = { file: `${REPO_ROOT}/docs/a.md`, before: "`zuba` zubo\nzuba left\nzuba named\n<!-- zuba -->\n`zuba` and zuba\nhal", after: "`zubo` zuba\nzuba left\nzuba named\n<!-- zuba -->\n`zubo` and zuba\nhal", changes, named: new Set([3]) };
+    const code = 'const zuba = 1; // zuba\nsay("\\nzuba", zuba);\n';
+    const source = { file: `${REPO_ROOT}/src/a.ts`, before: code, after: code, changes: [], named: new Set<number>() };
+    assert.deepEqual(formsLeftovers([page, source], new Set(["hal"])), {
+      changed: ["docs/a.md:5  zuba  `zubo` and zuba"],
+      whole: ["docs/a.md:2  zuba  zuba left", 'src/a.ts:2  zuba  say("\\nzuba", zuba);'],
+      english: ["docs/a.md:6  hal  hal"],
+    });
   });
 
   it("moves the id of a heading that spells a moved form, never a pinned one, keyed by page", () => {

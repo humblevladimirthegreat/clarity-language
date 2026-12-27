@@ -63,6 +63,12 @@ const cli = defineCli({
       path: true,
       help: "the closed-form retie: applies the forms map npm run forms -- --map REV wrote (tmp/state/forms-map.json)",
     },
+    leftovers: {
+      type: "boolean",
+      help:
+        "with --forms, a dry run that prints only how many lines still hold an old word that no review line names, and\n" +
+        "the files with the most; saves each line to tmp/logs/retie-leftovers.txt",
+    },
     write: {
       type: "boolean",
       help:
@@ -82,7 +88,7 @@ const cli = defineCli({
   exits: {
     0: ["the dry run printed, or the reties written", "a dry run on a map already applied (nothing to retie)"],
     1: [
-      "the map was not found",
+      "the map was not found, or --leftovers without --forms or with --write",
       "--write on a map already applied, or with a blocking finding (without --force)",
       "a step after the write failed (with --forms, a section stamp to confirm included)",
     ],
@@ -94,20 +100,22 @@ type CliOptions = {
   forms: string | undefined;
   write: boolean;
   force: boolean;
+  leftovers: boolean;
 };
 
 function parseArgs(argv: string[]): CliOptions {
   const { flags } = cli.parse(argv);
-  return { mapPath: flags.map ?? join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH), forms: flags.forms, write: flags.write, force: flags.force };
+  return { mapPath: flags.map ?? join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH), forms: flags.forms, write: flags.write, force: flags.force, leftovers: flags.leftovers };
 }
 
 type MapFileState = { appliedAt?: string };
 
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
+  if (options.leftovers && (options.forms === undefined || options.write)) throw new Error("--leftovers is a dry run of --forms MAP: pass it with --forms and without --write.");
   if (options.forms !== undefined) {
     if (!existsSync(options.forms)) throw new Error(`Forms map not found: ${options.forms}\nRun npm run forms -- --map REV first.`);
-    await retieForms({ mapPath: options.forms, write: options.write, force: options.force }, formsRetieInputs());
+    await retieForms({ mapPath: options.forms, write: options.write, force: options.force, leftovers: options.leftovers }, formsRetieInputs());
     return;
   }
   if (!existsSync(options.mapPath)) {
