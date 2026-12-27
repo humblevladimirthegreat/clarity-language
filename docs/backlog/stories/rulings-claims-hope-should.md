@@ -124,3 +124,24 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run verify -- --changed`
 
 **Audit:** moved to review: decision 1 is settled as review later, but it touches a psychological theme of `purpose.md` (`#trap-certainty`, *a wish gets treated as settled fact*, which its own reason quotes), so it is of the blocking class (`decisions.md#decision-classes`), the user's at any confidence in this epic; decision 4, on what a *should* asks, touches `purpose.md#sakes-gratitude-and-oughts` in the same way. Its probes reproduce, and its effort fits.
+
+## Open decisions
+
+1. **Whether *Hopefully Azozon is walking* claims that he is.** (The story's decision 1.) `zazozon theguyom vowurol.` answers *is he walking?* with *yes* today, and so does *I doubt he's walking* (`thevemem`). `feelings.md#speaker-attitude` says that an attitude "does not change what is claimed", while its table says of *hopefully* "you want it, and it is still open".
+   - (a) No, for feelings about something still open, such as *hopefully* and *I doubt*: *is he walking?* is then *unknown*. *Luckily*, *worryingly* and *infuriatingly* still claim it. It follows that *No, hopefully* (`yuol theguyom.`) says you hope he isn't walking and leaves open whether he is, a case the story doesn't name.
+   - (b) Yes, as every attitude does today. The table's *still open* goes.
+   - (c) No attitude claims its sentence, *luckily* included.
+
+   **Class:** blocking, Language goals.
+   **Recommendation (high):** (a). `purpose.md#trap-certainty` names a wish "treated as settled fact" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so.
+
+   **User decision (2026-12-27):** (a). `purpose.md#trap-certainty` names a wish "treated as settled fact" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so.
+
+2. **What a question with a *should* asks.** (The story's decision 4.) `for-a-sake.md#whose-stake` says that every sake word on a clause is your own remark, so a question "asks only about the act". No page gives a form for *Should I?*, and the solver already takes `yel zazozon vowurol thawethem.` as asking about the *should*.
+   - (a) The *should*: *Should Azozon walk, for a good reason?* A learner builds *Should I walk, for my health?* (`yel zuwen vowurol thobathel.`) from the *should* they know. The *should* becomes the one sake word that is not a remark in a question.
+   - (b) The act alone: *Is Azozon walking? He should.* All sake words keep one rule, the solver changes to match, and *Should I?* still has no form.
+
+   **Class:** blocking, Language goals.
+   **Recommendation (medium):** (a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today.
+
+   **User decision (2026-12-27):** (a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today.
