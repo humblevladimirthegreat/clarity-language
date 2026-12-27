@@ -10,6 +10,14 @@ already-still-yet.md#stage-of-change,a51059358360,agent,2026-12-27,"On *not yet*
 because-and-iff.md#choosing-a-hinge,2db1fcdbc2b8,agent,2026-12-27,"This sentence has no verb, so `gahum` and its condition are "
 because-and-iff.md#choosing-a-hinge,3ac113c9a3d8,agent,2026-12-27,A name right after the hinge is a named event or place (a st
 because-and-iff.md#choosing-a-hinge,b60aac2d0a37,agent,2026-12-27,"Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azo"
+because-and-iff.md#closed-hinges,03862f457724,agent,2026-12-27,You met it under [fault](/fault#fault) as *because* where th
+because-and-iff.md#closed-hinges,732dd99374f4,agent,2026-12-27,"`thohel` and `thebel` make the same claim as `thewum`, so yo"
+because-and-iff.md#closed-hinges,90b7055459c8,agent,2026-12-27,`thohel` says B is enough and no other route leads there:
+because-and-iff.md#closed-hinges,ac651725fb80,agent,2026-12-27,"Closing *if* gives *if and only if*, because `thohel` still "
+because-and-iff.md#closed-hinges,d94239f0f135,agent,2026-12-27,A closed hinge keeps its own reading and adds *and B is the 
+because-and-iff.md#closed-hinges,ee2e42964e60,agent,2026-12-27,"With `herol`, the walk happens during the storm and at no ot"
+because-and-iff.md#closed-hinges,f37c05a66df9,agent,2026-12-27,"Each closed hinge also has its `/ɡ/` form, which attaches th"
+because-and-iff.md#closed-hinges,f93d80fd5e68,agent,2026-12-27,"`thebel` says B is the only requirement, which English puts "
 can-and-cant.md#ability-fallback,1ac2c8752a17,agent,2026-12-27,Like a [mood word on `/w/`](/already-still-yet#stage-of-chan
 can-and-cant.md#ability-fallback,84480a530281,agent,2026-12-27,"With no single root to put `x` into, write the special word "
 can-and-cant.md#ability-fallback,bc0c823aa638,agent,2026-12-27,"The special word takes only these three letters, `/h/`, `/w/"
@@ -125,11 +133,16 @@ firm-soft.md#act-for-now,7dff9bdacbd8,agent,2026-12-27,`-r` goes on all four act
 firm-soft.md#act-for-now,e15a1d9c565a,agent,2026-12-27,"With no body, `yer.` asks about what was just said, as `yel."
 firm-soft.md#firm-or-soft-act,9b7bb07b3af1,agent,2026-12-27,"Every turn with a body states, asks, commands, or forbids, a"
 firm-soft.md#firm-or-soft-act,ffee35f058ee,agent,2026-12-25,"In the same way, `yul vowurol.` (*Don't walk.*) forbids the "
+for-a-sake.md#attachment-sites,37355d851c90,agent,2026-12-27,"For several sakes, write several `/ɡ/` or `/th/` words (`guw"
 for-a-sake.md#attachment-sites,92562e1789d6,agent,2026-12-25,"Before any other adjective, the `/w/` sake word is about tha"
 for-a-sake.md#attachment-sites,c2f644bc89ed,agent,2026-12-25,"Before `goyom` *as stimulus*, it takes the same stances on a"
+for-a-sake.md#attachment-sites,e0d559cb5039,agent,2026-12-27,"Prescription `the` goes on `/th/` only: it is about an act, "
+for-a-sake.md#whose-stake,01be1ab4c0f4,agent,2026-12-27,"In a command, even a *should* is only your remark: `yol vowu"
 for-a-sake.md#whose-stake,78a558a79a86,agent,2026-12-25,"In the same way, the motive `zazozon vezuyol thawethom` is a"
+for-a-sake.md#whose-stake,8b0a771b264c,agent,2026-12-27,"A met or unmet sake word on the clause, or a motive, with or"
+for-a-sake.md#whose-stake,f0b8795104c2,agent,2026-12-27,A sake word with no `/b/` is about your sake.
 generations.md#generation-counting,4a26ea962309,agent,2026-12-25,"On `/h/`, `/v/`, and `/y/`, generations work the same way wh"
-group:abilityWord,1d7665a4dd79,agent,2026-12-27,"ability word, ability words, word about the whole claim"
+group:abilityWord,731b04bf3a63,agent,2026-12-27,"ability word, ability words, intention adverb, intention adv"
 group:actWord,557960332e47,agent,2026-12-27,"act word, act words"
 group:adjective,75c468573441,agent,2026-12-27,"adjective, adjectives"
 group:adverb,af34afb55fd8,agent,2026-12-25,"adverb, adverbs"
@@ -186,7 +199,7 @@ group:restrictor,009a80dcda05,agent,2026-12-25,"restrictor, restrictors"
 group:roleCompound,2ad385342834,agent,2026-12-25,"role compound, role compounds"
 group:rolePointer,1bb82967c691,agent,2026-12-27,"role pointer, role pointers"
 group:sakeWord,507b5d8bb0fe,agent,2026-12-25,"sake word, sake words, sake root, sake roots, comment of you"
-group:sayWord,808225d80c1a,agent,2026-12-25,"say word, say words, letters and answers, word about the who"
+group:sayWord,e4e4826e106f,agent,2026-12-27,"say word, say words, intention adverb, intention adverbs, le"
 group:shoutedNumber,2df2489364d9,agent,2026-12-25,"`/y/` number, `/y/` numbers"
 group:signedNumber,31453b830035,agent,2026-12-25,signed number
 group:stackedHook,e896c6fc1e2c,agent,2026-12-25,"two-vowel hook, two-vowel hooks, stacked hook, stacked hooks"
@@ -264,6 +277,8 @@ knowing.md#when-unsure,42f50a88270e,agent,2026-12-27,It never goes before an ord
 knowing.md#when-unsure,77b5c997bdaf,agent,2026-12-27,"Only the follow-up is left open, so here the `-m` doesn't sa"
 knowing.md#when-unsure,9ef813240132,agent,2026-12-27,"The `-m` word keeps its place, and its ending no longer says"
 label-reach.md#how-firmly-a-kind-holds,baae6428d56a,agent,2026-12-25,"`hual` is an `/h/` word, free like any other, so it can also"
+label-reach.md#identity-endings,25e2f93c3b58,agent,2026-12-27,"Identity is `gorel` / `gorem` plus a following `bl-` label, "
+label-reach.md#identity-endings,9b9891a9a353,agent,2026-12-27,"With no `bl-` word after it, `gorem` points back the way `go"
 label-seams.md#reach-relative,a55d2c89a576,agent,2026-12-27,"With no `bl-` word, the party is unstated:"
 label-seams.md#reach-role,6de37e522c64,agent,2026-12-25,A [role compound](roles.md#role-compounds) takes the same fo
 label-seams.md#reach-stacks,7a2fbebc4c71,agent,2026-12-27,A pair that starts with `u` reads like a join's *everything 
@@ -279,9 +294,17 @@ list-structure.md#a-word-for-the-whole-list,6c051bd463c0,agent,2026-12-25,A hook
 list-structure.md#a-word-for-the-whole-list,9b4d915415e6,agent,2026-12-25,"A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `"
 list-structure.md#a-word-for-the-whole-list,bfcd71a6b533,agent,2026-12-25,"After nouns, any other `/h/` is an ordinary adverb on the ve"
 list-structure.md#respectively,63def4b389b9,agent,2026-12-25,A list of adjectives or verbs pairs with the subject list th
+list-verbs.md#list-verbs,139de5a2df83,agent,2026-12-27,"The four single vowels are the four join vowels, and the cue"
+list-verbs.md#list-verbs,4c1a4d569b9b,agent,2026-12-27,"A list verb's stem is only its join vowel, so `-r` can't poi"
+list-verbs.md#list-verbs,629f96823fa9,agent,2026-12-27,"List verbs are ordinary content verbs, with one difference: "
+list-verbs.md#list-verbs,a717f3b67ff8,agent,2026-12-27,"Ageben makes each of these moves a verb: first letter `v`, t"
+list-verbs.md#list-verbs,a8af29f8ff94,agent,2026-12-27,After `ven` the peanuts are the only pick.
 locative-relations.md#locative-relations,ae0486376087,agent,2026-12-26,"A hook and a relation root take their landmark the same way,"
 locative-relations.md#locative-relations,d44e636b43b9,agent,2026-12-25,"Like any [adverb](/clause#adverbs-h), it may go anywhere in "
 locative-relations.md#path-and-far-side,67dfe5aa7dda,agent,2026-12-25,"Each is a relation root too, and takes one landmark in a `bl"
+longer-chains.md#complex-chaining,15da1b935b86,agent,2026-12-27,"Right before `thahum` (*because*) or `thezem` (*although*), "
+longer-chains.md#complex-chaining,50170e46ac36,agent,2026-12-27,"In this phrase the second `gorel` is about Azozon, and the g"
+longer-chains.md#complex-chaining,711d54c6ebb5,agent,2026-12-27,"Each plain word counts as one unit, and so does a host with "
 measures-and-percent.md#measure-phrases,f2f0cf4eb240,agent,2026-12-25,"To say how much of a unit you mean (*two meters*, *three hou"
 measures-and-percent.md#percent-and-percentage-points,deaa888e049a,agent,2026-12-25,"The unit root is `oduru` *percentage point*, and the phrase "
 mood-on-one-adjective.md#mood-on-one-adjective,50e2029d0491,agent,2026-12-25,"Don't move one of them the same way, because on `/w/` the sa"
@@ -312,7 +335,11 @@ permission-consent.md#consent,6ddd9a5f89ad,agent,2026-12-27,"Write `v`, give it 
 permission-consent.md#consent,a2c15709ea9f,agent,2026-12-27,"They are already in the clause, so the say word needs no `bl"
 permission-consent.md#consent,e098b57831fb,agent,2026-12-27,"Put `v` in the second sentence, and the yes is no longer Ala"
 permission-consent.md#permission,2fdc1654fa92,agent,2026-12-27,"When the speaker is in the clause, the speaker's own say is "
+permission-consent.md#say-reach,15349d6217cf,agent,2026-12-27,Two say words about the same act contradict each other only 
+permission-consent.md#say-reach,15f70331b66b,agent,2026-12-27,"A different person, part, ending, or reach never clashes, so"
 permission-consent.md#say-reach,32e268e39cf2,agent,2026-12-25,"When a say word covers a list or an *every*, it applies to e"
+permission-consent.md#say-reach,a9a9bcc399f5,agent,2026-12-27,Only `v` and pair reach `e` take a `bl-` word.
+permission-consent.md#say-reach,ed9e518e43a1,agent,2026-12-27,"- On `d` or `b`, it is a yes given to that party alone, and "
 permission-consent.md#say-reach,ef83e1ded565,agent,2026-12-25,The other letters and answers take `o` the same way: `hwovam
 permission-consent.md#say-words,4fe7467e50e8,agent,2026-12-27,"Under *ask*, a say word asks for a say and gives none: `yem "
 phonotactics.md#number-word-exception,13ff4e5e7cb9,agent,2026-12-27,"Ordinary words never have that cluster, because their roots "
