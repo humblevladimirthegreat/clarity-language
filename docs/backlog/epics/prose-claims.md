@@ -83,7 +83,7 @@ The claims are two build jobs: the parser's (`npm run claims`) and the solver's 
 - **An edit that changes no claim runs none,** the solver's included, and a changed claim runs alone ([when claims run](../../meta/grammar-tables.md#claims-words)).
 - **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, one part for each 400 claims of the parser or 50 of the solver, so that no part takes longer than the build's slowest other job. Memory allows 2 parts for the parser and 4 for the solver, and past that each part takes more claims.
 
-With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, and the three after them from after `claims-intermediate-first`:
+With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, and the four after them from after `claims-intermediate-first`:
 
 | Job | Claims | Parts | Time |
 |---|---|---|---|
@@ -95,9 +95,10 @@ With nothing kept, on 2026-12-27. The first two rows are from a build with anoth
 | the parser's, alone on the machine | 2,300 | 2 | 85 and 128 s |
 | the solver's, alone on the machine | 1,197 | 4 | 468, 492, 515 and 516 s |
 | the solver's, once a question cost less, with another story's full tests beside it | 1,200 | 4 | 134, 144, 145 and 145 s |
+| the same, alone on the machine | 1,200 | 4 | 83, 92, 93 and 94 s |
 | `docs:publish`, the slowest other job | | | 157 s |
 
-A claim costs by the words it tries, 5 ms each for the solver, and a claim about one form tries one. That is why `claims-beginner` brought four times the claims in no more time.
+A claim costs by the words it tries, 3 to 5 ms each for the solver, and a claim about one form tries one. That is why `claims-beginner` brought four times the claims in no more time.
 
 `claims-intermediate-first` wrote 13 claims a sentence, where `claims-beginner` wrote five, and most ask about a whole group of words. The solver's went from 27,300 words to about 116,000, and its parts took three times as long as the build's slowest other job. Memory allows no more parts, so the story made a question cost a third of what it did, with every answer the same:
 
