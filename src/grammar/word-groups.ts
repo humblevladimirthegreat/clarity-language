@@ -88,7 +88,7 @@ export const WORD_GROUPS = {
   feelingRoot: {
     phrases: ["feeling root", "feeling roots", "comment of yours"],
     places: ["stance", "object", "adjective"],
-    pick: { family: ["content"], roots: ["oleze", "ewemu", "onumu", "evemu", "odebe", "ubamo", "ehamu", "adamu", "ugoma", "ureme", "ebuma", "eme", "onomu"] },
+    pick: { family: ["content"], roots: ["oleze", "ewemu", "onumu", "evemu", "odebe", "ubamo", "ehamu", "adamu", "ugoma", "ureme", "ebuma", "eme", "onomu", "alama", "uzamo", "agame", "amame", "ezomo", "unumu", "ubemu", "avamu", "ogamu", "omume", "uvamu", "anomu", "agamu", "ozumu", "udemu", "ezomu", "anemu", "avemu", "olama", "ozemo", "edeme"] },
     // `themem` is *it turns out* (mirative.md), not a surprised attitude.
     except: [{ roles: ["stance"], root: "eme" }],
   },

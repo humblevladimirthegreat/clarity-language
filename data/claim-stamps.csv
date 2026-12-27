@@ -13,7 +13,7 @@ compound-families.md#which-family-is-this,7f12834b37a6,agent,2026-12-25,"- After
 compound-families.md#which-family-is-this,e7ff01f0be99,agent,2026-12-25,"- After a direction root, a root says whose facing the direc"
 compounds.md#two-roots-one-word,a19682ba57f4,agent,2026-12-25,"Two names join the same way: `zazozoxalazun` is one person, "
 contrary-to.md#channel-zone,71c21348d9d9,agent,2026-12-25,"Put the channel after the hook `uom` (*contrary to*), the sa"
-contrary-to.md#contrary-to-stance,a11edb6fe1e6,agent,2026-12-25,Any other comment of yours on the whole claim works the same
+contrary-to.md#contrary-to-stance,aa268b48630a,agent,2026-12-27,Any other comment of yours on the whole claim works the same
 contrary-to.md#contrary-to-stance,b0500e0c0301,agent,2026-12-25,"A [plan](/intention#plan) after `uom` is your own, like any "
 dated-channel.md#counting-from-now,33e4133130d6,agent,2026-12-25,Any other noun in that `/b/` is the [source](/evidentiality#
 dated-channel.md#counting-from-now,50c5f1722f18,agent,2026-12-25,"A signed measure in that `/b/` counts from now, the same way"
@@ -29,7 +29,7 @@ discourse-hooks.md#discourse-placements,20c22c69990e,agent,2026-12-25,"A hook ri
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,0b033f037426,agent,2026-12-25,"As a memory aid, all six two-vowel hooks follow the stack ru"
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,71de03675d68,agent,2026-12-25,"In the same way, `oem blohahal` is *in the direction of a ho"
 feelings.md#feeling-strength,1eefeeccdf64,agent,2026-12-25,A feeling word on `/th/` takes the degree word the same way:
-feelings.md#speaker-attitude,18ef2fcfd6b8,agent,2026-12-25,"Any feeling root works the same way, including the roots of "
+feelings.md#speaker-attitude,a948d704b786,agent,2026-12-27,"Any feeling root works the same way, including the roots of "
 fill-ask-jobs.md#short-replies,b4f82944667d,agent,2026-12-25,"In the same way, it corrects the user that the sentence befo"
 fill-ask-jobs.md#short-replies,dce8824f4713,agent,2026-12-25,"In the same way, `yel zodozel gelazem. wamezem.` means *Is t"
 fill-ask-jobs.md#why,a05b6c96fbe0,agent,2026-12-25,The third row asks for a condition in the same way: `yel tho
@@ -54,7 +54,7 @@ group:degreeWord,f4e0f6b076f5,agent,2026-12-25,"degree word, degree words"
 group:discourseHook,b77273f2a92f,agent,2026-12-25,"discourse hook, discourse hooks"
 group:emptyNumber,3e6d52abeb95,agent,2026-12-25,number with no digits
 group:errorBound,06be7d90565c,agent,2026-12-25,"error bound, error bounds"
-group:feelingRoot,b9ef6aea8009,agent,2026-12-25,"feeling root, feeling roots, comment of yours"
+group:feelingRoot,efb000cc8937,agent,2026-12-27,"feeling root, feeling roots, comment of yours"
 group:feelingWord,6e1831ed04d8,agent,2026-12-25,"feeling word, feeling words"
 group:firmAct,8c659b71ad67,agent,2026-12-25,"firm act word, firm act words"
 group:fixedStance,af5dc8d36115,agent,2026-12-25,"`/th/` stance, `/th/` stances"
@@ -78,6 +78,7 @@ group:noun,5126d9c21e2d,agent,2026-12-25,"noun, nouns"
 group:number,89fb89aab083,agent,2026-12-25,"number, numbers, number word, number words"
 group:occasion,0ad574fcd94d,agent,2026-12-25,"listed occasion, listed occasions"
 group:ofRelation,04637746e971,agent,2026-12-25,"of-relation, of-relations"
+group:openFeeling,382743fe63aa,agent,2026-12-27,"feeling root, feeling roots, comment of yours"
 group:ordinal,33346132170b,agent,2026-12-25,"ordinal, ordinals"
 group:personPronoun,ba416d3abfde,agent,2026-12-25,person pronoun
 group:plan,1d3e039b5570,agent,2026-12-25,"plan, plans"

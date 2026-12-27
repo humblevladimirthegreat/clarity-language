@@ -18,7 +18,7 @@ import { speakerId, turnPersons } from "./log.js";
 import { match, type TermSite } from "./match.js";
 import { carriedOf } from "./reply-record.js";
 import { termDetails, claimTerms, isEmptyClaim, negativeBody, replaceTerm } from "./translate-helpers.js";
-import { openAttitude } from "./translate-holder.js";
+import { openAttitude } from "./standing.js";
 import { talkOf } from "./translate-links.js";
 import type { Frames, Talk } from "./translate-types.js";
 import type { Translator } from "./translate.js";
