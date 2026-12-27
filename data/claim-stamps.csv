@@ -128,6 +128,7 @@ for-a-sake.md#attachment-sites,c2f644bc89ed,agent,2026-12-25,"Before `goyom` *as
 for-a-sake.md#whose-stake,78a558a79a86,agent,2026-12-25,"In the same way, the motive `zazozon vezuyol thawethom` is a"
 generations.md#generation-counting,4a26ea962309,agent,2026-12-25,"On `/h/`, `/v/`, and `/y/`, generations work the same way wh"
 group:abilityWord,1d7665a4dd79,agent,2026-12-27,"ability word, ability words, word about the whole claim"
+group:actWord,557960332e47,agent,2026-12-27,"act word, act words"
 group:adjective,75c468573441,agent,2026-12-27,"adjective, adjectives"
 group:adverb,af34afb55fd8,agent,2026-12-25,"adverb, adverbs"
 group:arrowRoot,c60ca33e5139,agent,2026-12-25,"arrow root, arrow roots"
@@ -287,7 +288,9 @@ more-hinges.md#result-hinge,f1291d1a1c26,agent,2026-12-27,"Without one, `hahom` 
 more-hinges.md#time-hinge-on-noun,2c2c39059752,agent,2026-12-25,"Two more Beginner hinges go after a noun the same way, with "
 more-occasions.md#occasions-vs-a-dependent-when,b36e969c6571,agent,2026-12-25,A time hinge on `/h/` takes its sentence the same way.
 more-occasions.md#ranked-with-listed-occasions,a6ca29ba8241,agent,2026-12-25,On `/w/` the same words limit the next adjective (`wuol` / `
+more-turn-words.md#doubled-act,02bf23f8fc32,agent,2026-12-27,"With no body, a doubled question word presses about what was"
 more-turn-words.md#doubled-act,5eb1b1ccfab4,agent,2026-12-25,Both words take the same ending: **`yom yom`** is an insiste
+more-turn-words.md#every-pair,7004568acf42,agent,2026-12-27,"`yul yel` puts the prohibition first, so it forbids and only"
 no-subject.md#no-subject,52f5f3b9eb2b,agent,2026-12-25,"A plain `/b/` word, the one who receives what the verb passe"
 number-markers.md#number-endings,3c5ba66f3192,agent,2026-12-25,A number word takes the same four ending letters as any othe
 numbers.md#counts,014a94eb436c,agent,2026-12-25,"Without it, the count is what the sentence says about the se"
@@ -318,9 +321,11 @@ plurality.md#associative,e5a1c593ace4,agent,2026-12-27,"With `-x` added, they in
 plurality.md#person-role-x,2293044de3bb,agent,2026-12-27,"In Ageben you put `-x` on the speaker and listener roots, `u"
 plurality.md#person-role-x,96d214d5346e,agent,2026-12-27,"If they aren't, use `uwenx`, which leaves the listener out i"
 plurality.md#person-role-x,af6c259aeec5,agent,2026-12-27,"English *you and yours* looks like a case for `awanx`, but `"
+polar-inventory.md#answer-command,92e0e11a7b76,agent,2026-12-27,"After a polar word plus a body, continue with `/x/`, and wri"
 polar-inventory.md#check-backs,531905cfc605,agent,2026-12-25,Every polar word works as a check-back the same way: finish 
 polar-inventory.md#check-backs,d69f43a218a3,agent,2026-12-25,Soft `yem` asks more gently (`yom vowurol zayan. yem yael.` 
 polar-inventory.md#polar-endings,002389f13aed,agent,2026-12-25,"The `ua` words reject what the question assumes, and they ta"
+polar-inventory.md#polar-pairs,f4759e78210b,agent,2026-12-27,"Each word takes its own ending, so the answer in `yel zazozo"
 predication.md#classification,db9c49fe76b9,agent,2026-12-27,A kind word followed by a quality is the case above: the las
 predication.md#classification,e25da78070bb,agent,2026-12-27,"It's the same pattern as a quality, again with no word for *"
 predication.md#existence,1af317b57490,agent,2026-12-27,"A new noun, such as a common noun on `-l`, also introduces i"
@@ -505,7 +510,9 @@ topic.md#topic-return,02ea34d3df5a,agent,2026-12-27,"On a linker's stem, `-r` is
 topic.md#topic-return,0deb8cfcf209,agent,2026-12-27,"In the next run no topic is set before the return, so withou"
 topic.md#topic-return,1d1e8b02a4ab,agent,2026-12-27,They differ as any displaced `-r` differs from a first menti
 topic.md#topic-return,fb841b2bbd3c,agent,2026-12-27,"A return makes no claim by itself, but it does set the topic"
+try.md#fallback,7aff0d2c8664,agent,2026-12-27,"To name them, chain the clauses with `xen`, first choice fir"
 try.md#trying,6ec5e385b080,agent,2026-12-27,"Take `howam` out, and the same words report the writing itse"
+try.md#trying,72f82526790e,agent,2026-12-27,"In Ageben the attempt is the `/h/` word, and `varuyol` is st"
 universals-domains.md#bound-tags,04bb076c67da,agent,2026-12-27,"In `zual gogozel zul` (*not every cat*), the denial leaves n"
 universals-domains.md#bound-tags,551b087a0dbd,agent,2026-12-27,It also holds through every sentence that a [stand-in](/depe
 universals-domains.md#bound-tags,7c897329cb8a,agent,2026-12-27,"*If*, *only if*, and *iff* are [condition hinges](/causation"

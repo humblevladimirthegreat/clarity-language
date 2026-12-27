@@ -123,7 +123,7 @@ row toneTarget | predicate | allowed | rejects toneTarget
 row toneStack | predicate | closed | rejects toneStack
   predicate: enforceTones (kept as code)
   decision: D-23
-  advice: Write a mark at most twice.
+  advice: Write a mark at most twice in a stack.
   also cites: tone-marks.md#showing-your-tone
   accept: zazozon !!vowurol.
   teach: zazozon !!vowurol. ; ?! zalazun dodozel vayebel.
