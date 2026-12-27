@@ -22135,3 +22135,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another timing run again because its passes shared a process
 - **Runs:**
   - runner-recordings 2026-12-27: not exercised, probe matched nothing
+
+### OPT-281 Count the claims not compared yet on one line of a check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `1544ebb1c`, `tips-from_claims-intermediate-rest.md` #1
+- **Cause:** a leaf that writes claims gets one new key per sentence, `… is not compared as it stands`, since the reader comes after it, and these fill the capped list of new keys; in `claims-intermediate-rest` 13 leaves ran `verify -- --last` or searched the log with a `grep -v` for those lines, about 280k weighted tokens where about 50k would do (high confidence on the cause, medium on the total)
+- **Change:** `scripts/verify.ts` (the printed list counts these keys, and drops the title they stand under, in one line after the other keys; the count of new keys, the exit code and the closing list of the log are unchanged), `scripts/verify.test.ts`
+- **Expected:** about 230k weighted tokens per run whose leaves write claims
+- **Watch:** leaves that write claims: whether they still run `verify -- --last` or search the log with a `grep -v` for uncompared claims after a scoped check
+- **Harm:** a leaf that reads the one line as a failure of its own and tries to stamp its claims, or a real finding hidden by the fold
+- **Probe:** `worker: bash /verify -- --last[^\n]*grep -v/`
+- **Status:** trial
+- **Runs:**
