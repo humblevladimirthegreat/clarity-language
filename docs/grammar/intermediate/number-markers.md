@@ -29,14 +29,14 @@ Sections named by data:
 - #parts-of-speech-on-numbers: 5 grammar row cites (src/grammar/)
 - #marker-vowel-referential-identity: 1 construction home, 13 grammar row cites (src/grammar/)
 - #sign: 1 grammar row cite (src/grammar/)
-- #number-endings: 4 construction homes, 1 rejection, 26 grammar row cites (src/grammar/)
+- #number-endings: 4 construction homes, 1 rejection, 53 grammar row cites (src/grammar/)
 - #writing-preferred-shorthand: 21 grammar row cites (src/grammar/)
-- #ending-marks-second-slot-after-pos: 1 rejection, 4 grammar row cites (src/grammar/)
-- #marker-not-written-as-r-v: 3 grammar row cites (src/grammar/)
-- #body: 3 grammar row cites (src/grammar/)
+- #ending-marks-second-slot-after-pos: 1 rejection, 64 grammar row cites (src/grammar/)
+- #marker-not-written-as-r-v: 8 grammar row cites (src/grammar/)
+- #body: 46 grammar row cites (src/grammar/)
 - #starter-examples: 1 grammar row cite (src/grammar/)
-- #writing-style: 1 grammar row cite (src/grammar/)
-- #letter-codes: 1 construction home, 21 grammar row cites (src/grammar/)
+- #writing-style: 12 grammar row cites (src/grammar/)
+- #letter-codes: 1 construction home, 70 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- number-markers.md
 -->
 
