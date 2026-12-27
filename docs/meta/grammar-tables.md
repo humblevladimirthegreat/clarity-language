@@ -275,6 +275,12 @@ A page whose rule sentences all have one or the other is **claimed**: a grammar 
 
 `npm run grammar-rows -- --claims [PAGE]` prints each claim in plain English under its sentence (`src/grammar/claim-reading.ts`), written from the claim alone, with the words each rule leaves out, an example of each, and how many words it tries. A solver's claim is read by the parser alone there.
 
+**Before a reader compares them**, the writer reads its claims back against each sentence, and asks:
+
+- Does each *any*, *every*, *only* or *no* try every letter, ending and member it speaks of?
+- Does a claim show what *only*, *one of* or *in place of* rules out, as well as what follows?
+- Does each clause left, a reason or an aside too, have a claim or an [`untestable`](#claims-untestable) line?
+
 #### Stamps
 <a id="claims-stamps"></a>
 
