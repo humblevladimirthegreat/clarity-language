@@ -556,9 +556,21 @@ z-tag.A | d-tag.O | v-carry | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A |
 z-tag.A | d-tag.O | [v-carry | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | [v-hold | v-not]
 = If A does not hold O, that makes A not carry O.
 
+@ held.rule-someone-carries
+d-tag.O | v-carry | th-CAUSE | [th-if | bl-that-clause] | d-←tag.O | v-hold
+= If someone holds O, that makes someone carry O.
+
+@ held.rule-no-one-carries
+d-tag.O | [v-carry | v-not] | th-CAUSE | [th-if | bl-that-clause] | d-←tag.O | [v-hold | v-not]
+= If no one holds O, that makes no one carry O.
+
 @ gone.rule-held
 d-tag.O | [v-hold | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.O | [v-exist | v-not]
 = If O does not exist, that makes no one hold O.
+
+@ gone.rule-holder
+d-tag.O | [v-hold | v-not] | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-hold | x-and.open | z-←tag.A | [v-exist | v-not]]
+= If A holds O and A does not exist, that makes no one hold O.
 
 @ gone.rule-in
 z-tag.O | [v-exist | v-not] | [in | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.O | [v-exist | v-not]
@@ -619,6 +631,10 @@ z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-�
 @ sight.rule-gone
 z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.O | [v-exist | v-not]
 = If O does not exist, that makes A not see O.
+
+@ sight.rule-gone-viewer
+z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | [v-exist | v-not]
+= If A does not exist, that makes A not see O.
 
 @ sight.rule-elsewhere
 z-tag.A | d-tag.O | [v-see | v-not] | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | [in | bl-tag.E] | x-and.open | z-←tag.E | g-room | x-and.open | z-←tag.O | [v-exist | v-not] | [in | bl-←tag.E]]
