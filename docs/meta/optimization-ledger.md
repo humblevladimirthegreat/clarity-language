@@ -406,6 +406,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### new-rule-checked-on-some-cases
+
+- **Cause:** an owner that writes a rule to sort a known list looks at its output on cases it picked, so the case that matters most shows its fault only after further changes; in `claims-reader-brief` P1 (calls 36 to 43) the first look at which roots a closed group leaves out printed six groups without `closedRoot`, the largest group whose slot lists its roots, and two more changes and a probe followed, each look also building the brief of all 164 sentences though only the 66 groups had changed (medium confidence); kept apart from `prototype-run-over-all-cases`, which is a slow script run over everything too early, where this is a fast function never run over everything
+- **Estimate:** about 75k weighted tokens and 3 critical-path minutes per run that writes such a rule, 1 retro, about 75k weighted tokens and 3 critical-path minutes in total
+- **Fix size:** small, a sentence in `.claude/agents/phase-owner.md`: when a new rule sorts a known list, run the rule's own function over the whole list first, print one line of counts per item, and compare them with what the mapping probe found (low confidence, since the rule there on running a one-off script on a few cases first pulls the other way when each case is slow)
+- **Source:** `tips-from_claims-reader-brief.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
