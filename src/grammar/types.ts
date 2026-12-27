@@ -999,7 +999,7 @@ export type ConstructionRow = {
   /** What the solver writes for the row: one field, or a list when several rows of the translation table sit on it. */
   solve?: SolverField | SolverField[];
   /**
-   * When sentences of the row are true in a small world (solver.md#truth-check), each written from the page sentences it
+   * When sentences of the row are true in a small world (truth-check.md#truth-check), each written from the page sentences it
    * quotes and never from `solve`: `npm run truth-check` holds the solver's answers to it. No parser or reader reads it.
    */
   truth?: TruthRule[];

@@ -1,4 +1,4 @@
-// The truth check (docs/meta/solver.md#truth-check): its counting, what the row check refuses, the solver asked, and that the
+// The truth check (docs/meta/truth-check.md#truth-check): its counting, what the row check refuses, the solver asked, and that the
 // checker is built from nothing of the solver.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";

@@ -1,4 +1,4 @@
-// Pairs of truth rules (docs/meta/solver.md#truth-pairs): every two rules, one inside the other or one sentence after the
+// Pairs of truth rules (docs/meta/truth-check.md#truth-pairs): every two rules, one inside the other or one sentence after the
 // other, with the truth the two give together. No parser, reader or solver has a part in a truth.
 import { invariant } from "../assert.js";
 import { memberText } from "../forms/set-jobs.js";

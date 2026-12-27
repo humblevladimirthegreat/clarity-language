@@ -15,7 +15,7 @@
   ]
 }
 ---
-Runs plans on the first real application: the reference file server, held to its reading tools ([the filesystem server](../../meta/generic-ui.md#filesystem)), as `plan-executor.md#stories` says.
+Runs plans on the first real application: the reference file server, held to its reading tools ([the filesystem server](../../meta/generic-ui-adapters.md#filesystem)), as `plan-executor.md#stories` says.
 
 ## Definition of Done
 

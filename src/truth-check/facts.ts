@@ -1,4 +1,4 @@
-// The named facts of a small world (docs/meta/solver.md#truth-facts): what a sentence claims beside who does what. A world
+// The named facts of a small world (docs/meta/truth-check.md#truth-facts): what a sentence claims beside who does what. A world
 // holds each of them or not for each person and claim it is about, and nothing follows from one but itself.
 
 /** What a named fact may be about: `who` it is of, whom it is `to`, the `claim` it is about, and the claim it goes `from`. */

@@ -1,4 +1,4 @@
-// The truth check's calls to the solver (docs/meta/solver.md#truth-check): what follows from a statement, and whether it
+// The truth check's calls to the solver (docs/meta/truth-check.md#truth-check): what follows from a statement, and whether it
 // clashes with itself. No other file of the check imports it.
 import { buildLog, readQuestion, type Log } from "../interpret/log.js";
 import { clashes } from "../interpret/solve.js";

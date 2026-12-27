@@ -294,7 +294,7 @@ If it gives none then, nothing is done for it, and the goal holds.
 ## A folder of files
 <a id="files"></a>
 
-`npm run plan -- make "GOAL" --app files --folder DIR` makes a plan for the [filesystem server](generic-ui.md#filesystem), started without its writing tools. For *Ezuyon has read a file that notes holds*, with a rule that lets it list (`zezuyon vovonal hwuval.`):
+`npm run plan -- make "GOAL" --app files --folder DIR` makes a plan for the [filesystem server](generic-ui-adapters.md#filesystem), started without its writing tools. For *Ezuyon has read a file that notes holds*, with a rule that lets it list (`zezuyon vovonal hwuval.`):
 
 ```
 yol d<notes/today.txt> vanalayebel.

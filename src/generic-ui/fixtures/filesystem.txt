@@ -1,4 +1,4 @@
-# The manifest of the MCP project's reference filesystem server, held to its reading functions (docs/meta/generic-ui.md#filesystem).
+# The manifest of the MCP project's reference filesystem server, held to its reading functions (docs/meta/generic-ui-adapters.md#filesystem).
 
 # read: gives a file's text. Its verb is the permission check's for the class *read*.
 # It ends nothing: the file stays as it was. That O has to be a file is a need, so that a plan's answer can name it.

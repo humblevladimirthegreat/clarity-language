@@ -212,7 +212,7 @@ describe("solve: what a question asks beside a held claim", () => {
 });
 
 describe("solve: two statements that differ in a detail alone", () => {
-  it("holds both, in either order (docs/meta/solver.md#laws)", async () => {
+  it("holds both, in either order (docs/meta/truth-check.md#laws)", async () => {
     for (const [a, b] of [
       ["zazozon gluzemel dahelan vayebel.", "zazozon guzemel dahelan vayebel."],
       ["zazozon vozuyel thahum blarl zalazun vowurol.", "zazozon vozuyel herom blarl zalazun vowurol."],

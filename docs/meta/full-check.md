@@ -20,8 +20,8 @@ A lint does not belong here, since what it finds is most often the edit just mad
 
 | Check | Its own page | What stays in a build or a story |
 |-------|--------------|----------------------------------|
-| `truth-check` | [the truth check](solver.md#truth-run) | the default run, in a story that changes the solver; one question a rule in `npm test` |
-| `solver-laws` | [the laws](solver.md#laws) | a few cases of each law in `npm test`; a story that changes the solver may still run them all |
+| `truth-check` | [the truth check](truth-check.md#truth-run) | the default run, in a story that changes the solver; one question a rule in `npm test` |
+| `solver-laws` | [the laws](truth-check.md#laws) | a few cases of each law in `npm test`; a story that changes the solver may still run them all |
 | `claims-every-word` | [claims](grammar-tables.md#claims-words) | the build's claims jobs, on one word of each kind |
 | `grammar-check` | [one tree per sentence](procedures/read-ageben.md#grammar-check) | its quick part in `npm test`; a story that changes the sentence grammar runs it all |
 | `cheat-sheet-print` | [print breaks](procedures/cheat-sheets.md#print-breaks) | a story that changes a sheet's layout runs it |

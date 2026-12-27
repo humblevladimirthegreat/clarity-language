@@ -1,5 +1,5 @@
 /**
- * Two stub applications behind stub MCP servers (docs/meta/generic-ui.md#stubs): the wizard's game, a
+ * Two stub applications behind stub MCP servers (docs/meta/generic-ui-adapters.md#stubs): the wizard's game, a
  * wrapper over the world's own application (src/game/application.ts), and a file store that shares the root of *burn* with it.
  */
 import { worldApplication, worldManifest, type Thing } from "../game/application.js";

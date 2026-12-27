@@ -1,4 +1,4 @@
-// The truth rules of the grammar rows (docs/meta/solver.md#truth-check): the words that fill a pattern's gaps, the members a
+// The truth rules of the grammar rows (docs/meta/truth-check.md#truth-check): the words that fill a pattern's gaps, the members a
 // question asks about, and what is wrong with a rule as written (`npm run grammar-rows -- --check`).
 import type { GrammarFile } from "../grammar/types.js";
 import { invariant } from "../assert.js";

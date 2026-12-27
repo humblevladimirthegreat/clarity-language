@@ -1,4 +1,4 @@
-// The short part of the truth check (docs/meta/solver.md#truth-check): one sentence of each truth rule, and the line of each
+// The short part of the truth check (docs/meta/truth-check.md#truth-check): one sentence of each truth rule, and the line of each
 // mark of a known wrong answer. `npm run truth-check -- --full` asks every question of every rule.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";

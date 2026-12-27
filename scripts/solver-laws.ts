@@ -1,5 +1,5 @@
 /**
- * Holds the solver to the laws of docs/meta/solver.md#laws: what is true of any answer, whatever the words mean, over the
+ * Holds the solver to the laws of docs/meta/truth-check.md#laws: what is true of any answer, whatever the words mean, over the
  * example sentences of the grammar pages and the rows' `same` and `differ` pairs. No build job runs it: a story that
  * changes the solver does.
  */
@@ -34,7 +34,7 @@ const MAX_PRINTED = 20;
 
 const cli = defineCli({
   summary:
-    "Holds the solver's answers to the laws: what is true of any answer, whatever the words mean (docs/meta/solver.md#laws).\n" +
+    "Holds the solver's answers to the laws: what is true of any answer, whatever the words mean (docs/meta/truth-check.md#laws).\n" +
     "Prints each break that src/solver-laws/lists.ts does not cover, and each entry of its lists that covers nothing.\n" +
     `${tmpRel("logs", ...LOG)} has the covered breaks and the gaps too. Asks the solver only what\n` +
     `${ANSWERS_FILE} does not hold.`,

@@ -1,4 +1,4 @@
-// The wrong answers of the solver that the truth check has found and nobody has fixed yet (docs/meta/solver.md#truth-check).
+// The wrong answers of the solver that the truth check has found and nobody has fixed yet (docs/meta/truth-check.md#truth-check).
 // A mark covers the wrong answers of one rule's sentences, said or asked, and no others: a difference no mark covers fails
 // the check. So does a mark whose line comes right, until it is taken off, and one whose number of wrong answers changed.
 import { casesOf, type Case, type Found, type Verdict } from "./compare.js";

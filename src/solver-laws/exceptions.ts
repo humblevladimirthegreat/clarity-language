@@ -1,5 +1,5 @@
 /**
- * Which breaks of a law the lists of lists.ts cover (docs/meta/solver.md#laws), and what fails: a break nothing covers, an
+ * Which breaks of a law the lists of lists.ts cover (docs/meta/truth-check.md#laws), and what fails: a break nothing covers, an
  * entry that covers nothing, and a known break whose line has come right.
  */
 import { CORPUS_PARSER, parseExample } from "../find/examples.js";

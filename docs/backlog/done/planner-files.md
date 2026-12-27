@@ -11,7 +11,7 @@
   "cloud": true
 }
 ---
-Plans for a second application, the reference file server held to its reading tools ([the filesystem server](../../meta/generic-ui.md#filesystem)), and for goals about every one of a set, as `plan-planner.md#stories` says.
+Plans for a second application, the reference file server held to its reading tools ([the filesystem server](../../meta/generic-ui-adapters.md#filesystem)), and for goals about every one of a set, as `plan-planner.md#stories` says.
 
 ## Definition of Done
 
