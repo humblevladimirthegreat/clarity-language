@@ -2516,7 +2516,7 @@
     "tracked": true
   },
   "scripts/lib/guess-test/ask.test.ts": {
-    "hash": "24fc26d71b95",
+    "hash": "139e61fb9507",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -2647,18 +2647,18 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "513d8a34 a63c0d0c f68f78cc 486623ac 84621be4 832b7319 142c4ed6 d2ea3d3d 3d71c78e 066b2668 5dd24b2c 33d9277b 400db26f 85b05840 31c6c956 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d",
-    "tracked": true
+    "tracked": true,
+    "unread": "513d8a34 a63c0d0c f68f78cc 486623ac 84621be4 832b7319 142c4ed6 d2ea3d3d 3d71c78e 066b2668 5dd24b2c 33d9277b 400db26f 85b05840 31c6c956 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d"
   },
   "scripts/lib/guess-test/items.test.ts": {
-    "hash": "c576e42cf290",
+    "hash": "a040f23d8b06",
     "reads": [
       "docs/backlog/ideas/unassigned-audit/",
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "645d6817",
-    "tracked": true
+    "tracked": true,
+    "unread": "645d6817"
   },
   "scripts/lib/guess-test/judge.test.ts": {
     "hash": "103002fceacd",
@@ -2683,7 +2683,7 @@
     "tracked": true
   },
   "scripts/lib/guess-test/run.test.ts": {
-    "hash": "620466536d28",
+    "hash": "1afaeba873be",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -2691,16 +2691,17 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "513d8a34 a63c0d0c f68f78cc 486623ac 84621be4 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 066b2668 5dd24b2c 33d9277b 400db26f 31c6c956 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 bfba92c6 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d f1754ef1",
-    "tracked": true
+    "tracked": true,
+    "unread": "513d8a34 a63c0d0c f68f78cc 486623ac 84621be4 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 066b2668 5dd24b2c 33d9277b 400db26f 31c6c956 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 bfba92c6 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d f1754ef1"
   },
   "scripts/lib/guess-test/sets.test.ts": {
-    "hash": "ffe2ea695efe",
+    "hash": "eb580363e7fa",
     "reads": [
+      "package.json",
       "tsconfig.json"
     ],
-    "unread": "115caad2",
-    "tracked": true
+    "tracked": true,
+    "unread": "f68f78cc"
   },
   "scripts/lib/guess-test/taught.test.ts": {
     "hash": "9a0299b096d1",

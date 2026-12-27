@@ -1,6 +1,6 @@
 /** Which forms a run of the guess test asks about (docs/meta/procedures/fresh-reader.md). */
 import { BANDS, type Band } from "../../../src/lint/learning-order.ts";
-import type { GuessItem } from "./items.ts";
+import { elsewhereOf, type GuessItem } from "./items.ts";
 
 export const SET_NAMES = ["shortlist", "strong", "possible", "taught"] as const;
 export type SetName = (typeof SET_NAMES)[number];
@@ -36,7 +36,7 @@ export type Fits = { askable: (item: GuessItem) => boolean; fair: (item: GuessIt
 
 /**
  * The items of a run. The shortlist takes as many taught forms as it has ideas that can be asked, from those that can
- * be asked and are fair. A form that no item of the run has throws.
+ * be asked and are fair; an idea marked as taught elsewhere has no bar, so it adds none. A form that no item of the run has throws.
  */
 export function pickItems(wanted: Wanted, taught: readonly GuessItem[], proposed: readonly GuessItem[], { askable, fair }: Fits): GuessItem[] {
   const rated = (rating: string): GuessItem[] => proposed.filter((i) => i.from.kind === "proposed" && i.from.rating === rating);
@@ -45,7 +45,7 @@ export function pickItems(wanted: Wanted, taught: readonly GuessItem[], proposed
     if (wanted.set === "taught") return [...taught];
     if (wanted.set === undefined) return [...proposed, ...taught];
     const ideas = proposed.filter((i) => i.from.kind === "proposed" && i.from.shortlist);
-    return [...ideas, ...fairSpread(taught.filter(askable), fair, ideas.filter(askable).length)];
+    return [...ideas, ...fairSpread(taught.filter(askable), fair, ideas.filter((i) => elsewhereOf(i) === undefined && askable(i)).length)];
   };
   const items = ofSet().filter((i) => wanted.band === undefined || (i.from.kind === "taught" && i.from.band === wanted.band));
   if (wanted.forms.length === 0) return items;

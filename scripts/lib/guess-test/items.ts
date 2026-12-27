@@ -12,10 +12,13 @@ import { REPO_ROOT } from "../../../src/repo-paths.ts";
 /** How a report rates an idea. An idea with no good meaning (`none` in the tables) is never an item. */
 export type Rating = "strong" | "possible" | "weak";
 
-/** Where an item comes from: the row and section that teach a form, or the report and table row that propose it. */
+/**
+ * Where an item comes from: the row and section that teach a form, or the report and table row that propose it.
+ * `taughtElsewhere` is the section that teaches a proposed form's word in another place, with another meaning.
+ */
 export type Origin =
   | { kind: "taught"; row: string; anchor: string; band: Band; wordKind: string }
-  | { kind: "proposed"; report: string; row: string; rating: Rating; shortlist: boolean };
+  | { kind: "proposed"; report: string; row: string; rating: Rating; shortlist: boolean; taughtElsewhere?: string };
 
 /** One form in one sentence. */
 export type GuessItem = {
@@ -34,6 +37,9 @@ export type GuessItem = {
 /** A reading of an item's origin as one string, unique among the items: what the replies and the report name it by. */
 export const itemId = (item: GuessItem): string =>
   item.from.kind === "taught" ? `${item.from.row} ${item.form}` : `${item.from.report} ${item.from.row}`;
+
+/** The section that teaches a proposed form's word in another place, for an item that its file marks so. */
+export const elsewhereOf = ({ from }: GuessItem): string | undefined => (from.kind === "proposed" ? from.taughtElsewhere : undefined);
 
 /** The section or the report an item comes from: two items of one source explain each other, so they never share a call. */
 export const itemSource = (item: GuessItem): string => (item.from.kind === "taught" ? item.from.anchor : item.from.report);
@@ -71,13 +77,16 @@ export const AUDIT_ITEMS = `${AUDIT_DIR}/guess-items.json`;
 /** An idea as the file names it: its report, the form cell of its table row word for word, and its rating. */
 export type IdeaRef = { report: string; row: string; rating: Rating };
 
-/** An items file: the items, and each idea that has none with the reason. */
+/**
+ * An items file: the items, and each idea that has none with the reason. `taughtElsewhere` is a person's word that the
+ * summaries give the form another meaning than the one asked about, in the `section` (`page.md#id`) beside it.
+ */
 export type ItemsFile = {
-  items: (IdeaRef & { shortlist?: true; form: string; sentence: string; english: string; meaning: string; spellings: string[] })[];
+  items: (IdeaRef & { shortlist?: true; taughtElsewhere?: true; section?: string; form: string; sentence: string; english: string; meaning: string; spellings: string[] })[];
   none: (IdeaRef & { reason: string })[];
 };
 
-/** What is wrong with an items file on its own: an empty field, a form its sentence does not hold, a form its own spellings leave out. */
+/** What is wrong with an items file on its own: an empty field, a form its sentence does not hold, a form its own spellings leave out, a mark with no section or a section with no mark. */
 export function itemsFileProblems(file: ItemsFile): string[] {
   const out: string[] = [];
   for (const i of file.items) {
@@ -85,6 +94,8 @@ export function itemsFileProblems(file: ItemsFile): string[] {
     for (const field of ["form", "sentence", "english", "meaning"] as const) if (!i[field]?.trim()) out.push(`${at}: no ${field}`);
     if (formRuns(i.sentence, i.form).length === 0) out.push(`${at}: its sentence does not hold \`${i.form}\``);
     if (!i.spellings?.includes(i.form)) out.push(`${at}: its spellings leave out \`${i.form}\``);
+    if (i.taughtElsewhere && !/^[\w-]+\.md#[\w-]+$/.test(i.section ?? "")) out.push(`${at}: marked \`taughtElsewhere\` with no \`section\` (page.md#id)`);
+    if (i.section !== undefined && !i.taughtElsewhere) out.push(`${at}: a \`section\` with no \`taughtElsewhere\``);
   }
   for (const n of file.none) if (!n.reason?.trim()) out.push(`${n.report} ${n.row}: no item and no reason`);
   return out;
@@ -95,8 +106,8 @@ export function readItems(path: string): GuessItem[] {
   const file = JSON.parse(readFileSync(path, "utf8")) as ItemsFile;
   const problems = itemsFileProblems(file);
   if (problems.length) throw new Error(`${path}:\n${problems.join("\n")}`);
-  return file.items.map(({ report, row, rating, shortlist, form, sentence, english, meaning, spellings }) => ({
-    form, sentence, english, meaning, spellings, from: { kind: "proposed", report, row, rating, shortlist: shortlist === true },
+  return file.items.map(({ report, row, rating, shortlist, taughtElsewhere, section, form, sentence, english, meaning, spellings }) => ({
+    form, sentence, english, meaning, spellings, from: { kind: "proposed", report, row, rating, shortlist: shortlist === true, ...(taughtElsewhere ? { taughtElsewhere: section! } : {}) },
   }));
 }
 

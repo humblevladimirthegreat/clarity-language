@@ -24,6 +24,9 @@ describe("the taught forms of a shortlist", () => {
     const got = pick({ set: "shortlist" });
     assert.deepEqual(forms(got).slice(0, 3), ["s1", "w1", "held"]);
     assert.equal(got.length, 3 + 2);
+    const marked: GuessItem = item("e1", { kind: "proposed", report: "a.md", row: "e1", rating: "strong", shortlist: true, taughtElsewhere: "x.md#one" });
+    const more = pickItems({ set: "shortlist", forms: [] }, taught, [...ideas, marked], { askable: (i) => i.form !== "held", fair: () => true });
+    assert.deepEqual([forms(more).includes("e1"), more.length], [true, 4 + 2], "a marked idea is asked about and adds no taught form");
   });
 
   it("keep each fair form of the whole spread, and replace only the unfair ones", () => {
