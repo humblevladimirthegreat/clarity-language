@@ -21,11 +21,12 @@
           "cwd": "<root>/wt",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/cloud.log\ndocs/plans/run-state/w/record.json",
+          "out": "docs/plans/run-state/w/cloud.log\u0000docs/plans/run-state/w/record.json\u0000",
           "tree": "03f5711db4039938"
         },
         {
@@ -87,6 +88,7 @@
           "cwd": "<root>/wt",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
@@ -124,11 +126,12 @@
           "cwd": "<root>/wt",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "afc4bbf6f428aaf3"
         },
         {
@@ -239,11 +242,12 @@
           "cwd": "<tmp>/run-story-land-side-XXXXXX/wt",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/cloud.log\ndocs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/cloud.log\u0000docs/plans/run-state/w/record.json\u0000",
           "tree": "c0e242339050dd5a"
         },
         {
@@ -732,11 +736,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -1059,11 +1064,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -1242,11 +1248,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -1483,11 +1490,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/cloud.log\ndocs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/cloud.log\u0000docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -1655,11 +1663,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -1771,11 +1780,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -2145,11 +2155,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -2410,11 +2421,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -2728,11 +2740,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -2868,6 +2881,7 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
@@ -3047,11 +3061,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -3242,11 +3257,12 @@
           "cwd": "<root>/.claude/worktrees/w",
           "args": [
             "ls-files",
+            "-z",
             "--",
             "docs/plans/run-state/w"
           ],
           "ok": true,
-          "out": "docs/plans/run-state/w/record.json\n",
+          "out": "docs/plans/run-state/w/record.json\u0000",
           "tree": "6bbee306e5f988ba"
         },
         {

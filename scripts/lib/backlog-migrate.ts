@@ -22,6 +22,7 @@ import { clip } from "./build-output.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, OLD_EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
+import { trackedFiles } from "./git-files.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
 
@@ -253,9 +254,7 @@ function oldPaths(root: Checkout, git: GitRun): { stories: string[]; epics: stri
     const folder = join(root, dir);
     for (const name of existsSync(folder) ? readdirSync(folder) : []) if (name.endsWith(".state.json")) states.add(`${dir}/${name}`);
   }
-  const tracked = git(root, "ls-files", "-z", "--", STATE_FILES);
-  if (!tracked.ok) throw new Error(`git ls-files failed in ${root} (${tracked.reason}): ${tracked.out}`);
-  for (const path of tracked.out.split("\0")) if (path.trim()) states.add(path.trim());
+  for (const path of trackedFiles(root, git, STATE_FILES)) states.add(path);
   return { stories: within(STORY_DIRS), epics: oldEpicPaths(root), states: [...states].sort() };
 }
 
@@ -433,9 +432,7 @@ function move(root: Checkout, file: string, dry: Survey, paths: { stories: strin
       ...paths.epics.map((path) => ({ path, text: readFileSync(join(root, path), "utf8").replace(PRIORITY_LINE, "") })),
     ];
     // A state file git never held is only deleted on disk: git refuses to stage a path it neither has nor sees.
-    const held = paths.states.length ? git(root, "ls-files", "-z", "--", ...paths.states) : ({ ok: true, out: "" } as const);
-    if (!held.ok) throw new Error(`git ls-files failed (${held.reason}): ${held.out}`);
-    const tracked = new Set(held.out.split("\0").map((p) => p.trim()).filter((p) => p !== ""));
+    const tracked = new Set(paths.states.length ? trackedFiles(root, git, ...paths.states) : []);
     for (const path of paths.states) if (!tracked.has(path)) rmSync(join(root, path), { force: true });
     step = "committing the files";
     const committed = commitFiles(git, mainCheckout(root), { writes, deletes: paths.states.filter((path) => tracked.has(path)), message: COMMIT_MESSAGE });

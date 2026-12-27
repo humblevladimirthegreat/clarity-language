@@ -100,6 +100,15 @@ export function thrown(f: () => unknown): string {
   throw new Error("expected a throw");
 }
 
+/** A setup's step: leaves the committed file `path` in conflict in the index, `main` and a branch `theirs` having each changed it, with no merge under way. */
+export function leaveConflict({ git, commit }: SceneSetup, path: string): void {
+  git("switch", "-q", "-c", "theirs");
+  commit({ [path]: "theirs\n" });
+  git("switch", "-q", "main");
+  commit({ [path]: "ours\n" });
+  git("read-tree", "-m", "main~1", "main", "theirs");
+}
+
 /** The scenes of `module`, the base name of its scene file in `scripts/lib/git-scenes/`. */
 export function defineScenes<S extends Record<string, Scene<any>>>(module: string, scenes: S): SceneSet<S> {
   return { module, scenes };

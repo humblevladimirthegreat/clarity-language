@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "565bc9165c137625",
+  "sceneHash": "dcc74adb46bf5b45",
   "scenes": {
     "commits": {
       "tree": {
@@ -51,12 +51,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "b.md"
           ],
           "ok": true,
-          "out": "b.md\n",
+          "out": "b.md\u0000",
           "tree": "a7e726fef71efb16"
         },
         {
@@ -78,13 +78,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "loose.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'loose.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "c8514c18e8e2fca2"
         },
         {
@@ -117,12 +116,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "a.md"
           ],
           "ok": true,
-          "out": "a.md\n",
+          "out": "a.md\u0000",
           "tree": "6a8e6fd0fbba93c0"
         },
         {
@@ -244,13 +243,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "b.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'b.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "6a8e6fd0fbba93c0"
         },
         {
@@ -258,13 +256,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "loose.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'loose.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "6a8e6fd0fbba93c0"
         },
         {
@@ -284,13 +281,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "dir/c.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'dir/c.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "6a8e6fd0fbba93c0"
         },
         {
@@ -310,13 +306,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "a.md"
           ],
-          "ok": false,
-          "out": "error: pathspec 'a.md' did not match any file(s) known to git\nDid you forget to 'git add'?",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "6a8e6fd0fbba93c0"
         },
         {
@@ -520,12 +515,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "b.md"
           ],
           "ok": true,
-          "out": "b.md\n",
+          "out": "b.md\u0000",
           "tree": "5cf70f6bf8fa77fa"
         },
         {
@@ -704,12 +699,12 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "b.md"
           ],
           "ok": true,
-          "out": "b.md\n",
+          "out": "b.md\u0000",
           "tree": "63554e1f55d482e8"
         },
         {
@@ -767,6 +762,54 @@
           "out": "fatal: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
           "reason": "busy",
           "tree": "63554e1f55d482e8"
+        }
+      ]
+    },
+    "conflict": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.md": "ours\n",
+          "b.md": "b\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 1\ta.md\n100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\n100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\n100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\n",
+          "tree": "6aa184344fc3b1ce"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z",
+            "--",
+            "b.md",
+            "a.md"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 1\ta.md\u0000100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\u0000100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000",
+          "tree": "6aa184344fc3b1ce"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 1\ta.md\n100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\n100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\n100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\n",
+          "tree": "6aa184344fc3b1ce"
         }
       ]
     },

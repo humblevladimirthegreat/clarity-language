@@ -1,12 +1,12 @@
 /**
  * The git scenes of `run-queue-branch-files.ts` (`git-scene.ts`): `commitChanges` writing, deleting and moving paths in
  * one commit and nothing on a second call, a commit another commit beat to it, a commit a hook refuses, a failed step
- * whose paths cannot be put back while the index is locked, and an index git cannot read.
+ * whose paths cannot be put back while the index is locked, a path in conflict, and an index git cannot read.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { defineScenes, must } from "../git-scene.ts";
+import { defineScenes, leaveConflict, must } from "../git-scene.ts";
 import { type GitRun } from "../git-run.ts";
 import { type BranchChange, commitChanges } from "../run-queue-branch-files.ts";
 
@@ -114,6 +114,17 @@ export const SCENES = defineScenes("run-queue-branch-files", {
       const result = commitChanges(logged(gitRaw, [], locking), root, changes, "fails");
       rmSync(lock, { force: true });
       return { result, b: read(root, "b.md") };
+    },
+  },
+  /** `b.md` deleted and `a.md`, in conflict, written over: the index and both files before and after. */
+  conflict: {
+    repo: { files: { "a.md": "a\n", "b.md": "b\n" } },
+    setup: (s) => leaveConflict(s, "a.md"),
+    run: ({ root, gitRaw }) => {
+      const state = () => ({ index: gitRaw(root, "ls-files", "-s").out.trim(), files: ["a.md", "b.md"].map((p) => read(root, p)) });
+      const before = state();
+      const result = commitChanges(gitRaw, root, [{ kind: "delete", path: "b.md" }, { kind: "write", path: "a.md", content: "a2\n" }], "x");
+      return { result, before, after: state() };
     },
   },
   /** An index git cannot read. */

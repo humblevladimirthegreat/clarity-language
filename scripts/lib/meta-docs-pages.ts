@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { checkoutFiles } from "./git-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import type { MetaPage } from "./meta-docs-types.ts";
 
@@ -31,11 +32,8 @@ export function isMetaPage(file: string): boolean {
  * sorted: a new page is checked before its first commit.
  */
 export function metaPageFiles(root: string, run: GitRun = gitRaw): string[] {
-  const listed = run(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...PAGE_SPECS);
-  if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
-  return listed.out
-    .split("\0")
-    .filter((file) => file && isMetaPage(file) && existsSync(join(root, file)))
+  return checkoutFiles(root, run, ...PAGE_SPECS)
+    .filter((file) => isMetaPage(file) && existsSync(join(root, file)))
     .sort();
 }
 

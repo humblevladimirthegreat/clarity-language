@@ -16,15 +16,17 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--cached",
             "--others",
             "--exclude-standard",
+            "--",
             "src",
             "scripts",
             "docs"
           ],
           "ok": true,
-          "out": "scripts/a.ts\n",
+          "out": "scripts/a.ts\u0000",
           "tree": "1f3bfcfc74831fbc"
         },
         {
@@ -32,6 +34,7 @@
           "cwd": "<root>",
           "args": [
             "ls-files",
+            "-z",
             "--cached",
             "--others",
             "--exclude-standard",

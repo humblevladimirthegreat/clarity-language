@@ -329,12 +329,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "7912eaba488fb72f"
         },
         {
@@ -1064,12 +1064,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "7912eaba488fb72f"
         },
         {
@@ -1799,12 +1799,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "7912eaba488fb72f"
         },
         {
@@ -2551,12 +2551,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "ce31e4f3c4ea96e4"
         },
         {
@@ -3147,12 +3147,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "ce31e4f3c4ea96e4"
         },
         {
@@ -3898,12 +3898,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "6d1cd725e070f0d0"
         },
         {
@@ -4856,12 +4856,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "6d1cd725e070f0d0"
         },
         {
@@ -5741,12 +5741,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "ce31e4f3c4ea96e4"
         },
         {
@@ -6969,12 +6969,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "ce31e4f3c4ea96e4"
         },
         {
@@ -7722,12 +7722,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "255f80abd3de0295"
         },
         {
@@ -8473,12 +8473,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "7912eaba488fb72f"
         },
         {
@@ -9197,12 +9197,12 @@
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
-            "--error-unmatch",
+            "-z",
             "--",
             "docs/backlog/epics/alpha-epic.md"
           ],
           "ok": true,
-          "out": "docs/backlog/epics/alpha-epic.md",
+          "out": "docs/backlog/epics/alpha-epic.md\u0000",
           "tree": "7912eaba488fb72f"
         },
         {

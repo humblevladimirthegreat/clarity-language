@@ -15,6 +15,7 @@ import type { Command } from "./backlog-commands.ts";
 import { ABORT_THENS, type AbortMark, type AbortThen, type Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
+import { readTracked } from "./git-files.ts";
 import type { GitRun } from "./git-run.ts";
 import { commitFiles } from "./main-commit.ts";
 import { IDEAS_DIR, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyId } from "./plan-paths.ts";
@@ -94,8 +95,10 @@ export function abortRun(root: Checkout, id: string, mark: AbortMark, git: GitRu
     out.push(`  deleted branch ${branch}`);
   }
   const handoff = `${PLANS_ACTIVE_DIR}/${id}.md`;
-  const listed = git(root, "ls-files", "--", `${RUN_STATE_DIR}/${id}`);
-  const runState = listed.ok ? listed.out.split("\n").filter(Boolean) : [];
+  const runStateDir = `${RUN_STATE_DIR}/${id}`;
+  const listed = readTracked(root, git, runStateDir);
+  if (!listed.ok) throw new Error(`${out.length ? `${out.join("; ").trim()}, but ` : ""}git ls-files of ${runStateDir} failed: ${firstLine(listed.out)}`);
+  const runState = listed.paths;
   const deletes = [...(existsSync(join(root, handoff)) ? [handoff] : []), ...runState];
   if (deletes.length) {
     const parts = [...(deletes.includes(handoff) ? ["its handoff"] : []), ...(runState.length ? ["its run state"] : [])];

@@ -10,6 +10,7 @@ import ts from "typescript";
 
 import { githubSlug, pageIds } from "../lint-anchors.ts";
 import { grammarHeadings } from "../../src/lint/grammar-anchors.ts";
+import { checkoutFiles } from "./git-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
@@ -393,15 +394,11 @@ export function backlogNamesOf(tracked: readonly string[]): Set<string> {
 
 /** The rule's inputs from the files of the checkout at `root`, tracked or untracked but not ignored. */
 export function loadCodeCites(root: string, run: GitRun = gitRaw): { sources: MetaPage[]; targets: CodeCiteTargets } {
-  const lsFiles = (...args: string[]): string[] => {
-    const listed = run(root, "ls-files", "--cached", "--others", "--exclude-standard", ...args);
-    if (!listed.ok) throw new Error(`git ls-files failed in ${root} (${listed.reason}): ${listed.out}`);
-    // Untracked files are listed too, so a scoped verify checks a new file before its first commit; a tracked file the
-    // working tree has deleted is dropped.
-    return listed.out.split("\n").filter(Boolean).filter((file) => existsSync(join(root, file)));
-  };
-  const tracked = lsFiles("src", "scripts", "docs");
-  const allMd = lsFiles("--", "*.md");
+  // Untracked files are listed too, so a scoped verify checks a new file before its first commit; a tracked file the
+  // working tree has deleted is dropped.
+  const onDisk = (...paths: string[]): string[] => checkoutFiles(root, run, ...paths).filter((file) => existsSync(join(root, file)));
+  const tracked = onDisk("src", "scripts", "docs");
+  const allMd = onDisk("*.md");
   const page = (file: string): MetaPage => ({ file, text: readFileSync(join(root, file), "utf8") });
   const pages = tracked.filter((f) => /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/.test(f)).map(page);
   const names = new Set(pages.map((p) => baseName(p.file)));

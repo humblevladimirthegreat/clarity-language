@@ -38,7 +38,7 @@ describe("backlog: done", () => {
     assert.deepEqual(r.a, ["story a is done, by user: built by hand", `  committed ${commitOf(r.a[1]!)}: ${FROM} → ${TO}, deleted ${HANDOFF}, ledger opportunity slow-scan set to done`]);
     assert.match(r.ledger, /- \*\*Status:\*\* done\n/);
     assert.deepEqual(r.aCalls, [
-      "ls-files -- docs/plans/run-state/a",
+      "ls-files -z -- docs/plans/run-state/a",
       ...committed([TO, LEDGER_REL, FROM, HANDOFF], `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted and its ledger opportunity slow-scan set to done`),
       "rev-parse --verify --quiet refs/heads/run/a",
     ]);
@@ -54,7 +54,7 @@ describe("backlog: done", () => {
       errors: [],
       code: 0,
     });
-    assert.deepEqual(r.calls, ["ls-files -- docs/plans/run-state/e1", "rev-parse --verify --quiet refs/heads/run/e1"]);
+    assert.deepEqual(r.calls, ["ls-files -z -- docs/plans/run-state/e1", "rev-parse --verify --quiet refs/heads/run/e1"]);
     assert.equal(r.status, "done");
   });
 
@@ -88,7 +88,7 @@ describe("backlog: done", () => {
     assert.deepEqual(r.out, { lines: ["story a is done, by user: built and merged by hand", `  committed ${commitOf(r.out.lines[1]!)}: ${FROM} → ${TO}, deleted ${HANDOFF}`], errors: [], code: 0 });
     assert.deepEqual(r.files, [true, false, false]);
     assert.deepEqual(r.calls, [
-      "ls-files -- docs/plans/run-state/a",
+      "ls-files -z -- docs/plans/run-state/a",
       ...committed([TO, FROM, HANDOFF], `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted`),
       "rev-parse --verify --quiet refs/heads/run/a",
     ]);
@@ -277,6 +277,14 @@ describe("backlog: abort", () => {
       `commit --only --quiet -m a: aborted (wrong design), its handoff and its run state deleted -- ${HANDOFF} ${RUN_STATE}`,
     ]);
     assert.deepEqual([r.left, r.record, r.events], [[false, false], { status: "todo", priority: 3 }, [["agent", { kind: "aborted", id: "a" }]]]);
+  });
+
+  it("is refused, as `done` is, when git cannot say which run state it tracks, and the store is unchanged", () => {
+    const { result: r, root: at } = replay(SCENES, "noIndex");
+    const git = "fatal: not a git repository (or any of the parent directories): .git";
+    assert.deepEqual(r.done, refused([`backlog: git ls-files failed in ${at} (other): ${git}`], 2));
+    assert.deepEqual(r.abort, refused([`backlog: git ls-files of docs/plans/run-state/b failed: ${git}`], 2));
+    assert.deepEqual(r.statuses, ["todo", "running"]);
   });
 
   it("with --to-idea, cuts the story back to an idea in its own commit and removes its record", () => {

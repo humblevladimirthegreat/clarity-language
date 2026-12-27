@@ -283,11 +283,11 @@ describe("run-story landing", () => {
     const message = "w: the run's record and log removed before the merge";
     assert.deepEqual(r.tracked, {
       result: { ok: true, out: `removed ${dir} from run/w` },
-      calls: [`ls-files -- ${dir}`, `rm -r -q -- ${dir}`, `commit -q -m ${message} -- ${dir}`],
+      calls: [`ls-files -z -- ${dir}`, `rm -r -q -- ${dir}`, `commit -q -m ${message} -- ${dir}`],
       committed: `${message}\n\nD\t${dir}/cloud.log\nD\t${dir}/record.json`,
       left: "",
     });
-    assert.deepEqual(r.none, { result: { ok: true, out: "run/w holds no run-state folder" }, calls: [`ls-files -- ${dir}`] });
+    assert.deepEqual(r.none, { result: { ok: true, out: "run/w holds no run-state folder" }, calls: [`ls-files -z -- ${dir}`] });
     assert.ok(!r.busy.ok);
     assert.equal(r.busy.reason, "busy");
     assert.match(r.busy.out, new RegExp(`^git rm of ${dir} on run/w refused: fatal: Unable to create '.*/index\\.lock': File exists\\.`));

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { commandPlaces } from "./lib/command-readers.ts";
+import { COMMAND_OWNERS, commandPlaces } from "./lib/command-readers.ts";
 import { commandReaders, commandReadersOutput } from "./lint-command-readers.ts";
 
 const root = mkdtempSync(join(tmpdir(), "lint-command-readers-"));
@@ -32,10 +32,11 @@ for (const [path, text] of Object.entries(FILES)) {
 
 describe("lint command readers", () => {
   const places = commandPlaces(root);
+  const owners = { "git status": COMMAND_OWNERS["git status"]! };
 
   it("fails on a file that runs an owned command, straight or through a wrapper of its own, and passes one that calls the owner", () => {
     const owned = "command-reader: `git status` is read only by scripts/lib/git-status.ts: call statusEntries, changedPaths or treeIsClean";
-    assert.deepEqual(commandReadersOutput(commandReaders(places)), { lines: [`scripts/direct.ts:2: ${owned}`, `scripts/wrapped.ts:3: ${owned}`], code: 1 });
+    assert.deepEqual(commandReadersOutput(commandReaders(places, owners)), { lines: [`scripts/direct.ts:2: ${owned}`, `scripts/wrapped.ts:3: ${owned}`], code: 1 });
   });
 
   it("fails on a row whose module does not run its command", () => {
@@ -46,6 +47,6 @@ describe("lint command readers", () => {
 
   it("passes when only the owner runs its command", () => {
     const kept = places.filter((place) => place.file === "scripts/lib/git-status.ts");
-    assert.equal(commandReadersOutput(commandReaders(kept)).code, 0);
+    assert.equal(commandReadersOutput(commandReaders(kept, owners)).code, 0);
   });
 });

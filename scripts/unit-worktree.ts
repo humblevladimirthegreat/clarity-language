@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
+import { readUntracked } from "./lib/git-files.ts";
 import { cleanGit, endTrimmed, type GitResult, type GitRun } from "./lib/git-run.ts";
 import { readStatus, type StatusEntry, statusLines } from "./lib/git-status.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
@@ -341,7 +342,9 @@ export type GeneratorStep =
 
 /** Untracked files git does not ignore, outside `tmp/`. */
 function untrackedFiles(checkout: string, gitRun: GitRun): string[] {
-  return lines(git(checkout, ["ls-files", "--others", "--exclude-standard"], gitRun)).filter((file) => !file.startsWith("tmp/"));
+  const untracked = readUntracked(checkout, started(gitRun));
+  if (!untracked.ok) throw new UnitWorktreeError(`git ls-files --others --exclude-standard failed in ${checkout}:\n${untracked.out}`);
+  return untracked.paths.filter((file) => !file.startsWith("tmp/"));
 }
 
 /**

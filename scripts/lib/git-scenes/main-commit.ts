@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { join } from "node:path";
 
 import { mainCheckout } from "../checkouts.ts";
-import { defineScenes } from "../git-scene.ts";
+import { defineScenes, leaveConflict } from "../git-scene.ts";
 import { commitFiles } from "../main-commit.ts";
 
 const noPause = (): void => {};
@@ -44,6 +44,17 @@ export const SCENES = defineScenes("main-commit", {
         if (pauses.push(ms) === 2) rmSync(join(root, ".git/index.lock"), { force: true });
       };
       return { result: commitFiles(git, mainCheckout(root), { writes: [{ path: "a.md", text: "a new\n" }], message: "answer", pause }), pauses };
+    },
+  },
+  /** `gone.md` deleted and `a.md`, in conflict, written over: the index and both files before and after. */
+  conflict: {
+    repo: { files: { "a.md": "a.md old\n", "gone.md": "gone.md old\n" } },
+    setup: (s) => leaveConflict(s, "a.md"),
+    run: ({ root, git }) => {
+      const state = () => ({ index: git(root, "ls-files", "-s").out, files: texts(root, ["a.md", "gone.md"]) });
+      const before = state();
+      const result = commitFiles(git, mainCheckout(root), { writes: [{ path: "a.md", text: "a new\n" }], deletes: ["gone.md"], message: "answer", pause: noPause });
+      return { result, before, after: state() };
     },
   },
   /**

@@ -21,6 +21,7 @@ import { dirname, join } from "node:path";
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { pathMark, readsCover, recorded, sourceHash, type DocReads } from "./doc-reads.ts";
 import { EVERY_CASE_ENV } from "./every-case.ts";
+import { readIndex } from "./git-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
 import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
@@ -37,6 +38,7 @@ export const SHARED_INPUTS = [
   "scripts/lib/test-shards.ts",
   "scripts/lib/test-times-reporter.mjs",
   "scripts/lib/test-cache.ts",
+  "scripts/lib/git-files.ts",
   "scripts/lib/git-status.ts",
   // Loaded into every one-process shard with --import (scripts/test.mjs), and the one file it imports.
   "scripts/lib/lookahead-preload.ts",
@@ -73,18 +75,6 @@ export function blobHash(bytes: Buffer | string): string {
   return createHash("sha1").update(`blob ${body.length}\0`).update(body).digest("hex");
 }
 
-/** Path → blob hash, from `git ls-files -s -z`. */
-export function parseLsFiles(out: string): Map<string, string> {
-  const tree = new Map<string, string>();
-  for (const entry of out.split("\0")) {
-    if (!entry) continue;
-    const match = /^\d+ ([0-9a-f]+) \d+\t(.+)$/s.exec(entry);
-    if (!match) throw new Error(`git ls-files -s printed a line it never prints: ${JSON.stringify(entry)}`);
-    tree.set(match[2]!, match[1]!);
-  }
-  return tree;
-}
-
 /** The blob hash of the file at `path` on disk (a link hashes as its target, as git stores it), or undefined when there is none. */
 function diskHash(root: string, path: string): string | undefined {
   const full = join(root, path);
@@ -105,11 +95,13 @@ function diskHash(root: string, path: string): string | undefined {
  * not be read, so the caller runs everything.
  */
 export function readTree(root: string, git: GitRun = gitRaw): { tree: Map<string, string> } | { error: string } {
-  const listed = git(root, "ls-files", "-s", "-z");
-  if (!listed.ok) return { error: `git ls-files failed: ${listed.out}` };
-  const tree = parseLsFiles(listed.out);
+  let tree: Map<string, string>;
   let named: string[];
   try {
+    const index = readIndex(root, git);
+    if (!index.ok) return { error: `git ls-files failed: ${index.out}` };
+    // A path in conflict has an entry for each side, and git's status names it, so the disk's hash replaces them below.
+    tree = new Map(index.entries.map((e) => [e.path, e.hash]));
     named = changedPaths(statusEntries(root, git, "--untracked-files=all"));
     // fallback: with no tree there is no key, so every check runs, and the caller prints why
   } catch (error) {

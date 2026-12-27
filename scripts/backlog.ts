@@ -39,6 +39,7 @@ import { commitFiles } from "./lib/main-commit.ts";
 import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, epicFile, findEpic, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
+import { trackedFiles } from "./lib/git-files.ts";
 import { git as realGit, gitInput, type GitInputRun, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { doneAreasLines, setStoryAreas, storyAreasLines } from "./lib/backlog-areas.ts";
 import { AREAS } from "./lib/story-areas.ts";
@@ -508,8 +509,7 @@ function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogAr
   const from = `${STORIES_DIR}/${s.id}.md`;
   const to = `${DONE_STORIES_DIR}/${s.id}.md`;
   const handoff = `${PLANS_ACTIVE_DIR}/${s.id}.md`;
-  const listed = git(root, "ls-files", "--", `${RUN_STATE_DIR}/${s.id}`);
-  const runState = listed.ok ? listed.out.split("\n").filter(Boolean) : [];
+  const runState = trackedFiles(root, git, `${RUN_STATE_DIR}/${s.id}`);
   const ledger = closingLedger(root, s);
   const writes = [...(existsSync(join(root, from)) ? [{ path: to, text: readFileSync(join(root, from), "utf8") }] : []), ...(ledger.write ? [ledger.write] : [])];
   const moved = writes.some((w) => w.path === to);

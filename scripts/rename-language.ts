@@ -13,6 +13,7 @@ import { endsOn } from "../src/forms/word-endings.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { movedFromSpan } from "../src/lint/moved-from.js";
+import { trackedFiles } from "./lib/git-files.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { treeIsClean } from "./lib/git-status.ts";
 
@@ -104,7 +105,7 @@ const newRoot = endsOn(to, [ENDING.named]) ? to.slice(0, -1) : undefined;
 const nameRe = new RegExp(escapeRe(from), "gi");
 const rootRe = oldRoot && newRoot ? new RegExp(`\\b${escapeRe(oldRoot)}\\b`, "g") : undefined;
 
-const tracked = git("ls-files", "-z").split("\0").filter(Boolean);
+const tracked = trackedFiles(REPO_ROOT, gitRaw);
 const texts = new Map<string, string>();
 for (const file of tracked) {
   let buffer: Buffer;

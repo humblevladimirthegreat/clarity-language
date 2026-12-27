@@ -638,6 +638,16 @@ export const SCENES = defineScenes("cli-backlog", {
     true,
     () => new Date(ABORT_AT),
   ),
+  /** `done` on lone story `a` and `abort` of running story `b` in a folder whose index git cannot read, and each one's status after. */
+  noIndex: {
+    ...NO_REPO,
+    run: ({ root, git }) =>
+      cases(root, (lay) => {
+        const at = lay([lone("a"), story("b", { status: "running" })]);
+        const { agentCli } = clis(root, git);
+        return { done: agentCli("done", "a", "built by hand"), abort: agentCli("abort", "b", "no"), statuses: ["a", "b"].map((id) => storeFor(at).story(storyId(id))?.life.status) };
+      }),
+  },
   /** `abort --to-idea` of running story `a`, with its run worktree: the idea file it writes, whether the story file is left, and its record. */
   abortToIdea: doneScene(
     [story("a", { status: "running" })],

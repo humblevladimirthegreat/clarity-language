@@ -11,6 +11,7 @@ import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { hasSnapshot, originHasSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreOptions, storePath, StoreUpgradeStepError, StoreVersionError, type UpgradeResult, type UpgradeSteps } from "./backlog-store.ts";
 import { pause } from "./run-queue-procs.ts";
+import { trackedFiles } from "./git-files.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
 
@@ -117,9 +118,7 @@ function oldFormat(root: string, git: SnapshotGit): boolean {
       if (name.endsWith(".md") && hasStatus(readFileSync(join(dir, name), "utf8"))) return true;
     }
   }
-  const tracked = git.run(root, "ls-files", "-z", "--", STATE_FILES);
-  if (!tracked.ok) throw new Error(`git ls-files failed in ${root} (${tracked.reason}): ${tracked.out}`);
-  return tracked.out.length > 0;
+  return trackedFiles(root, git.run, STATE_FILES).length > 0;
 }
 
 /**

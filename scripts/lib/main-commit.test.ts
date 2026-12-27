@@ -30,6 +30,13 @@ describe("commitFiles", () => {
     assert.deepEqual(result.pauses, [COMMIT_BUSY_PAUSE_MS, COMMIT_BUSY_PAUSE_MS]);
   });
 
+  it("refuses a path in a merge conflict before it writes, with the conflict and the other paths left as they were", () => {
+    const { result } = replay(SCENES, "conflict");
+    assert.deepEqual(result.result, { ok: false, reason: "a.md is in a merge conflict: resolve it first" });
+    assert.deepEqual(result.after, result.before);
+    assert.equal(result.before.index.split("\n").length, 4, "a side each of a.md, and gone.md");
+  });
+
   it("puts every path back, its text and its index entry, when the commit is refused", () => {
     const { result } = replay(SCENES, "refused");
     assert.deepEqual(result.result, { ok: false, reason: "git commit failed (other): hook refused" });

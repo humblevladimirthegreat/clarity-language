@@ -5,18 +5,11 @@ import { pathMark, sourceHash, type DocReads } from "./doc-reads.ts";
 import { replay } from "./git-replay.ts";
 import type { GitRun } from "./git-run.ts";
 import { KINDS, SCENES } from "./git-scenes/test-cache.ts";
-import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, parseLsFiles, readTree, scanModule, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
+import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, readTree, scanModule, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
 
 describe("the tree", () => {
-  it("hashes as git does, and reads ls-files output", () => {
+  it("hashes as git does", () => {
     assert.equal(blobHash("hello\n"), "ce013625030ba8dba906f756967f9e9ca394464a");
-    assert.deepEqual(
-      [...parseLsFiles(["100644 aaa 0\tsrc/a b.ts", "120000 bbb 0\tlink", ""].join("\0"))],
-      [
-        ["src/a b.ts", "aaa"],
-        ["link", "bbb"],
-      ],
-    );
   });
 
   it("holds what is on disk, whichever kind of change git reports", () => {
@@ -26,9 +19,11 @@ describe("the tree", () => {
     }
   });
 
-  it("is an error, so every check runs, when git's status cannot be read", () => {
+  it("is an error, so every check runs, when git's status or its index cannot be read", () => {
     const cut: GitRun = (_cwd, ...args) => ({ ok: true, out: args[0] === "status" ? "M src/m.ts\0" : "" });
     assert.deepEqual(readTree("/r", cut), { error: 'git status --porcelain=v1 -z printed an entry it never prints: "M src/m.ts"' });
+    const cutIndex: GitRun = (_cwd, ...args) => ({ ok: true, out: args[0] === "ls-files" ? "100644 aaa 0\tsrc/m.ts" : "" });
+    assert.deepEqual(readTree("/r", cutIndex), { error: 'git ls-files -z printed an entry it never prints: "100644 aaa 0\\tsrc/m.ts"' });
   });
 });
 
