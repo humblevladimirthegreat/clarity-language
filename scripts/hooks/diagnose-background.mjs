@@ -9,7 +9,7 @@
  * (a parent only waits for its children): blocked reading a stdin that nothing in the command writes (it never ends:
  * stop the task and rerun without the reader), reading the output of another of its processes, waiting for a file
  * lock and who holds it, sleeping, using CPU, or else the kernel's wait channel. Syscall numbers are per
- * architecture (SYSCALLS); on another one, or off Linux, it says nothing.
+ * architecture (SYSCALLS); on another one, or off Linux, it says nothing. Its last line says how to stop the task.
  *
  * Returns the text as PostToolUse `additionalContext`; prints nothing for a call that finished.
  * A crash prints its error and exits 2 (`failClosed`).
@@ -192,7 +192,8 @@ export function diagnose(taskId, outputPath, timedOutAfterMs, calls = SYSCALLS[p
   const stuck = described.some((d) => d.stuck)
     ? `\nA process blocked on stdin never finishes: stop the task with TaskStop ${taskId} and rerun the command without that reader.`
     : "";
-  return `${head}\n${lines.join("\n")}${stuck}`;
+  const stop = `\nTo stop it: TaskStop ${taskId}, in the same message as your next call; \`pkill -f\` is refused here.`;
+  return `${head}\n${lines.join("\n")}${stuck}${stop}`;
 }
 
 /**

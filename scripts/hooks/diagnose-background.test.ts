@@ -56,7 +56,7 @@ describe("diagnose-background", { skip }, () => {
     const text = await diagnoseUntil(output, /blocked reading stdin/);
     assert.match(text ?? "", /^Background task t1, moved to the background after its 3s timeout/);
     assert.match(text ?? "", /`cat`: blocked reading stdin \((?:pipe|socket):\[\d+\]\)/);
-    assert.match(text ?? "", /TaskStop t1/);
+    assert.match(text ?? "", /never finishes: stop the task with TaskStop t1/);
   });
 
   it("reads a pipeline as one process feeding another, and a sleep as sleeping", async () => {
@@ -64,7 +64,7 @@ describe("diagnose-background", { skip }, () => {
     const text = await diagnoseUntil(output, /reading the output of pid \d+ `sleep 30`/);
     assert.match(text ?? "", /`cat`: reading the output of pid \d+ `sleep 30`\./);
     assert.match(text ?? "", /`sleep 30`: sleeping\./);
-    assert.doesNotMatch(text ?? "", /TaskStop/);
+    assert.doesNotMatch(text ?? "", /never finishes/);
   });
 
   it("reads a stdin as fed when a process of the command holds its writer on another fd: a socket's peer, a pipe on fd 3", async () => {
@@ -72,11 +72,19 @@ describe("diagnose-background", { skip }, () => {
     const node = `${JSON.stringify(process.execPath)} -e 'require("child_process").spawn("cat", [], { stdio: ["pipe", "inherit", "inherit"] }); setInterval(() => {}, 1000)'`;
     const socket = await diagnoseUntil(startShell("socket", node), /reading the output of pid \d+/);
     assert.match(socket ?? "", /`cat`: reading the output of pid \d+ `\S*node -e/);
-    assert.doesNotMatch(socket ?? "", /TaskStop/);
+    assert.doesNotMatch(socket ?? "", /never finishes/);
     // bash runs its last command in its own process, so `sleep 30` holds the pipe's write end on fd 3.
     const fd3 = await diagnoseUntil(startShell("fd3", `bash -c 'exec 3> >(cat); sleep 30'`), /reading the output of pid \d+/);
     assert.match(fd3 ?? "", /`cat`: reading the output of pid \d+ `sleep 30`/);
-    assert.doesNotMatch(fd3 ?? "", /TaskStop/);
+    assert.doesNotMatch(fd3 ?? "", /never finishes/);
+  });
+
+  it("ends with how to stop a script behind a grep, though none of its processes is stuck", async () => {
+    const script = `${JSON.stringify(process.execPath)} -e 'setInterval(() => {}, 1000)' 2>&1 | grep -v "^$"; echo done`;
+    const text = await diagnoseUntil(startShell("grep", script), /`grep -v[^`]*`: reading the output of pid \d+/);
+    assert.match(text ?? "", /`grep -v[^`]*`: reading the output of pid \d+/);
+    assert.match(text ?? "", /\nTo stop it: TaskStop t1, in the same message as your next call; `pkill -f` is refused here\.$/);
+    assert.doesNotMatch(text ?? "", /never finishes/);
   });
 
   it("names the holder of a lock a process waits for", { skip: !hasFlock && "needs flock" }, async () => {

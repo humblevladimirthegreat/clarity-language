@@ -569,7 +569,7 @@
     "tracked": true
   },
   "scripts/hooks/diagnose-background.test.ts": {
-    "hash": "c79a3bdbc3e2",
+    "hash": "7d5e3f81235d",
     "reads": [
       "package.json",
       "tsconfig.json"
