@@ -1455,6 +1455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1703,6 +1704,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1946,6 +1948,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2440,6 +2443,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2666,6 +2670,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, P1 call 162 built a worktree at an earlier commit, but to compare 1 probe file, not round-trip runs
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2891,6 +2896,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3184,6 +3190,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3405,6 +3412,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3691,6 +3699,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: helped, 1 `diagnose-background` fire (P1, a call moved to the background at 120 s): the owner went on with C2 and started no second copy; 0 `deny-stdin-read` fires
   - lock-drift-checks-folders 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 5 heredoc calls by the owner, none hung or ran to its timeout
   - host-sleep-and-the-runner 2026-12-27: not exercised, about 12 heredoc calls by the owner, none hung or ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires (call 48 was sent to the background on purpose)
+  - guess-test-taught-elsewhere 2026-12-27: helped, 1 `diagnose-background` fire (P1 call 22, a three-set dry run moved to the background at 120 s): the owner went on with the edits, started no second copy, and read the saved results once after the notice (call 26); 0 `deny-stdin-read` fires, and no heredoc call hung
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4125,6 +4134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, no follow-ups refill; the owners only added items to `follow-ups.md`
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, no follow-ups refill; the owner read `follow-ups.md` to settle one item and add one
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4371,6 +4381,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4652,6 +4663,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: no effect, 1 `lookup-chain` fire (P1 call 26, after the lookup turns of calls 24 to 26, 57k where one turn would have cost about 24k); the 3 calls left held no lookup, so nothing shows a changed habit
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4863,6 +4875,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5157,6 +5170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5390,6 +5404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, no chain of three or more turns came after the one fire, so no second nudge was due
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5597,6 +5612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5804,6 +5820,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -6010,6 +6027,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6216,6 +6234,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6517,6 +6536,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -6720,6 +6740,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -6923,6 +6944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -7126,6 +7148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -7327,6 +7350,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7528,6 +7552,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -7729,6 +7754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -7929,6 +7955,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -8130,6 +8157,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -8330,6 +8358,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -8529,6 +8558,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -8782,6 +8812,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -8974,6 +9005,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -9165,6 +9197,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -9355,6 +9388,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -9541,6 +9575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -9726,6 +9761,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -9911,6 +9947,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -10107,6 +10144,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, no parked handoff; the probe matched a grep of `package.json` for the script's name
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -10301,6 +10339,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -10478,6 +10517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -10694,6 +10734,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -10868,6 +10909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -11064,6 +11106,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -11237,6 +11280,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -11410,6 +11454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -11813,6 +11858,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -12035,6 +12081,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -12217,6 +12264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, trigger not met: the one lookup chain near 150k context was 3 turns (calls 24 to 26, 57k), under 10 turns and 200k
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -12381,6 +12429,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -12545,6 +12594,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -12961,6 +13011,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -13120,6 +13171,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -13278,6 +13330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -13431,6 +13484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -13832,6 +13886,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -14135,6 +14190,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -14349,6 +14405,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -14581,6 +14638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -14706,6 +14764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -14830,6 +14889,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, the pack has no *Machine stops* section, and the long waits have the heavy lock or a running check behind them
   - lock-drift-checks-folders 2026-12-26: not exercised, the pack has no *Machine stops* section, and the heavy lock was waited on for 0 minutes
   - host-sleep-and-the-runner 2026-12-27: not exercised, the pack has no *Machine stops* section, and the heavy lock was waited on for 0 minutes; this story changed the section's code (`scripts/lib/machine-stops.ts`), so a restart of the runner now shows as a stop too
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, no *Machine stops* section; the two gaps (2.7 and 4.1 min) were a dry run with the writing of the edit script, and two dry runs beside the full `verify`
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -14955,6 +15015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, no owner wrote a foreign-word fence; the match is text of a command
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -15080,6 +15141,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: no effect, P2 ran the whole scoped check without `--lints` first (call 47), and it failed after 233 s only on one long paragraph; P1 ran `--lints` (call 157)
   - lock-drift-checks-folders 2026-12-26: no effect, the owner ran `--changed --lints` (call 21, 62 s) and it passed, so it caught nothing; the one lint failure came from `lint:fallbacks` run by name (call 20); C1 was committed on that pass and on named tests (calls 17 and 21) with no full scoped check, and the full `verify` then passed
   - host-sleep-and-the-runner 2026-12-27: no effect, the owner ran `--changed --lints` (call 47, 60 s) and it passed, so it caught nothing; both clusters were committed on that pass and on named tests (calls 42 and 43) with no full scoped check, and the full `verify` then passed
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, the owner ran no `verify -- --changed`; the probe matched the handoff's text. C1 edited a page, and its lints and tests, run by name, passed, as did the full `verify`
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -15329,6 +15391,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -15498,6 +15561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, no full `verify` failed on a test the recording step had named
   - lock-drift-checks-folders 2026-12-26: not exercised, trigger not met: `test-doc-reads -- --write` (call 18) named no failing test, and the full `verify` passed
   - host-sleep-and-the-runner 2026-12-27: not exercised, trigger not met: `test-doc-reads -- --write` (call 44) was followed by a full `verify` that passed
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: the recording step (call 29) named no failing test, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -15623,6 +15687,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -16054,6 +16119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, no question with *we*; the match is the general `asker: { turn` of the *should* tests
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -16271,6 +16337,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -16409,6 +16476,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -16501,6 +16569,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -16606,6 +16675,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -16695,6 +16765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -16887,6 +16958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -16965,6 +17037,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -17109,6 +17182,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, no solver code; the probe matched a 7 ms timing of `lockDrift` (call 18)
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -17279,6 +17353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, no list of over 100 examples printed to sort by hand
   - lock-drift-checks-folders 2026-12-26: not exercised, no list of examples to sort; the probe matched edit scripts in `tmp/scratch/`
   - host-sleep-and-the-runner 2026-12-27: not exercised, trigger not met: no list of examples to sort; the probe matched a scratch script that printed the gaps between load samples
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: the list was of 89 withheld forms, and whether a page teaches their meaning is not a question the engine can judge
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -17351,6 +17426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, P2 sent its full `verify` in one message with a commit (calls 56 and 57), but the commit passed
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -17421,6 +17497,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -17491,6 +17568,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -17561,6 +17639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -17631,6 +17710,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -17740,6 +17820,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -17822,6 +17903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: helped, 2 group readers cost $0.32 together, against about 200k weighted tokens expected for each; the first named 21 roots left out, and 1 round followed
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -17886,6 +17968,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -17950,6 +18033,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: no effect, the warning reached P1, and call 106 still followed each long check with `;`, `echo` and `tail`, so a failed truth check read as exit 0 (about 300k weighted tokens and 7 minutes); its pattern does not cover `truth-check`
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -18075,6 +18159,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -18198,6 +18283,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -18257,6 +18343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -18359,6 +18446,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -18418,6 +18506,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, P3 printed the summaries of 1 page to find a section (calls 14 and 17), not of 3
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: call 20 printed the summaries of one page through a grep
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -18475,6 +18564,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -18549,6 +18639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -18603,6 +18694,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -18657,6 +18749,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -18709,6 +18802,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -18808,6 +18902,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, P1 read the last 20 lines of a run on 2 sentences (call 65)
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -18858,6 +18953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -18907,6 +19003,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, C1 and C4 fitted the room left and then passed the threshold, but by reading existing files outside their lists, not by writing new ones
   - lock-drift-checks-folders 2026-12-26: not exercised, the owner sized no cluster with `outline --cluster`, and the phase ended at 157k of 300k
   - host-sleep-and-the-runner 2026-12-27: not exercised, trigger not met: the cluster was sized at 77k with 117k left (call 31, its new module and test not listed), and the context grew by about 57k, to 242k of 300k
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: the context ended at 198k, under the 300k threshold
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -18956,6 +19053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -19026,6 +19124,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -19195,6 +19294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -19269,6 +19369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: helped, P1 and P3 edited `src/solver-laws/lists.ts`, and no full `verify` failed on a quote
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -19306,6 +19407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -19342,6 +19444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -19378,6 +19481,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, 2 owners were compacted; P1 ran C2's truth check only after its full `verify`, against `solver-long-checks`, but it had followed that warning after the compaction (call 90), so the text was not lost
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -19441,6 +19545,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -19474,6 +19579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: helped, all 3 phases recorded the tests they changed, and the gate refused none
   - lock-drift-checks-folders 2026-12-26: not exercised, the owner recorded its changed tests (call 18) before its `--changed --lints` run, and ran no full scoped check
   - host-sleep-and-the-runner 2026-12-27: not exercised, the owner recorded its six changed tests (call 44) before its `--changed --lints` run, and ran no full scoped check
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, the owner recorded its four edited tests (call 29) and ran no scoped check, so the warning had no chance to show
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -19505,6 +19611,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-247 Probe one fault with one script over every stage and role
 
@@ -19536,6 +19643,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -19566,6 +19674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -19594,6 +19703,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -19622,6 +19732,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -19650,6 +19761,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, no `nudge-broken-baseline` fire and no leaves; the probe matched `npm-ci.mjs` in text the owner wrote
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -19661,7 +19773,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose start baseline stopped at `tsc` for want of a package: whether they read the line and run `node scripts/npm-ci.mjs` without searching for the cause, and before their first `typecheck`
 - **Harm:** the line on a baseline that stopped for another cause, or an owner that reinstalls packages that were not missing
 - **Probe:** `phase-owner: bash /npm-ci\.mjs/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hygiene-reword-editor-pages 2026-12-26: not exercised, no start baseline ran, so none stopped at `tsc`; the missing package showed in `lint:meta-docs`
   - rulings-lists-before-instead 2026-12-26: helped, P1 read the hint in the baseline's output (call 47) and ran its repair in the next turn (call 49), though only after its own `typecheck` had failed (call 46)
@@ -19675,6 +19787,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, the baseline did not stop at `tsc` (0 error keys); the probe matched text the owner wrote
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -19699,6 +19812,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -19710,7 +19824,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `grammar-rows -- --render --write` after a row edit: whether they fix a cite it names before their next `verify`, and whether a `verify` still fails on a cite the render did not name
 - **Harm:** a cite named that `--check` accepts, or an owner that takes a render with no such list for a passed row check
 - **Probe:** `phase-owner: bash /grammar-rows -- --render --write/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, no render named a cite, and no `verify` failed on one
@@ -19721,6 +19835,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, no render named a cite, and no `verify` failed on one
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -19743,6 +19858,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: helped, P1 started the word test (calls 74 and 106) before C2's scoped check, P3 ran the accounting test (call 67), and no scoped check failed on either
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
@@ -19765,6 +19881,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: promote, P1 ran C2's truth check only after its full `verify` had passed (calls 178 and 179) and had to fix 2 sets of differences, with 2 more full verifies (7 minutes); the last truth check, on C1, was older than C2's commit, so the nudge would have fired
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-257 Name the missing package in verify --wait
 
@@ -19786,6 +19903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, the same: `verify -- --wait` (call 20) reported a baseline with 0 error keys
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -19807,6 +19925,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-259 Nudge a recording of every test to the background
 
@@ -19825,6 +19944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-claims-hope-should 2026-12-26: not exercised, probe matched nothing
   - lock-drift-checks-folders 2026-12-26: not exercised, probe matched nothing
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -19839,6 +19959,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -19853,3 +19974,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another phase owner that ran the solver's long checks again because `engine-diff` showed a change it then took back
 - **Runs:**
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
+  - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
