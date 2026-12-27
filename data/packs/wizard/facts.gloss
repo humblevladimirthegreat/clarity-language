@@ -4,6 +4,10 @@
 z-school | g-big
 = A school is big.
 
+@ hall.room
+z-school | g-room
+= A school is a room.
+
 @ hall.can-grow
 d-school | v-seedling-able
 = It is possible to grow a school.
@@ -111,6 +115,10 @@ z-door | g-big
 @ door.in
 z-door | [in | bl-school]
 = A door is in a school.
+
+@ door.in-study
+z-door | [in | bl-room]
+= A door is in a room.
 
 @ door.joins
 z-door | [g-between | [bl-school | bl-room | b-and]]
