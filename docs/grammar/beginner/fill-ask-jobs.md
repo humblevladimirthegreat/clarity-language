@@ -362,7 +362,7 @@ After your own *no*, a reply of `/th/` words alone is about the *no*. It says th
 >
 > "Is Azozon walking?" "No, luckily."
 
-If the sentence before is itself a denial, your *no* takes that denial away: after `yel zazozon vowurol vul.` (*Isn't Azozon walking?*), the same reply says that he is walking, luckily. Only [`thelom`](already-still-yet.md) *not yet* keeps to the sentence before, because it has a *not* of its own: `yel zazozon vowurol. yuol thelom.` means *Is Azozon walking? No, not yet.*
+If the sentence before is itself a denial, your *no* takes that denial away: after `yel zazozon vowurol vul.` (*Isn't Azozon walking?*), the same reply says that he is walking, luckily. Only [`thelom`](already-still-yet.md) *not yet*, whatever its ending, keeps to the sentence before, because it has a *not* of its own: `yel zazozon vowurol. yuol thelom.` means *Is Azozon walking? No, not yet.*
 
 A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*
 
