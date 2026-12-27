@@ -6,7 +6,7 @@ import type { Ordered } from "./order.js";
 import type { Planned, Unwritten, Way } from "./planner.js";
 import type { Reason } from "./reasons.js";
 import { wantedKey, type Wanted } from "./relevance.js";
-import type { Unmet } from "./search.js";
+import type { Held, Unmet } from "./search.js";
 import { doerName, isTrack } from "./specific.js";
 import type { Telling } from "./telling.js";
 import type { Asked, How, Open } from "./unknowns.js";
@@ -97,6 +97,15 @@ function unwrittenText({ number, why }: Unwritten, telling: Telling): string {
 const unmetLines = (unmet: readonly Unmet[], { fact, line }: Telling): string[] =>
   shortened([...new Set(unmet.map(({ wanted, for: by }) => `  ${by ? line(by.need, by.step.step.things) : fact(wanted!)}`))]);
 
+/** What an instruction asks for at a step of a way that would break it, and what is against that. */
+function heldLines({ of, step, bars, or, ends }: Held, { telling, instructions }: Found): string[] {
+  const text = quoted(instructions[of]!.text);
+  if (bars) return [`  ${telling.step(step)} Forbidden there by ${text}`];
+  if (or) return [`  ${telling.step(step)} Or else: ${telling.step(or)} ${text} comes true at one of them alone, and nothing tells which it was`];
+  const why = !ends ? "which can't be done along with it" : ends.bans.length ? "which a rule bans:" : ends.unmet.length ? "which has a need that stays unmet:" : "which no tool here does";
+  return [`  ${telling.step(step)} ${text} asks for an act with it, ${why}`, ...[...new Set(ends?.bans.map(({ step: act, ban }) => `    ${telling.step(act)} Banned by ${quoted(ban)}`))], ...unmetLines(ends?.unmet ?? [], telling).map((l) => `  ${l}`)];
+}
+
 /** The planner's answer: the plan with why each step is there, or what stands in the way, the methods that can't be used too. */
 export const formatPlanned = (planned: Found): string[] => [...answerLines(planned), ...(planned.way ? [] : leftOutLines(planned))];
 
@@ -125,6 +134,14 @@ function answerLines(planned: Found): string[] {
     }
     case "banned":
       return [`No plan: every way to the goal takes a step that a rule bans. ${goalText(planned)}.`, ...shortened([...new Set(found.bans.map(({ step, ban }) => `  ${telling.step(step)} Banned by ${quoted(ban)}`))])];
+    case "held":
+      return [
+        `No plan: every way to the goal would break a standing instruction. ${goalText(planned)}.`,
+        ...shortened(found.by.flatMap((held) => heldLines(held, planned))),
+        ...(found.bans.length ? ["It would also take a step that a rule bans:", ...shortened([...new Set(found.bans.map(({ step, ban }) => `  ${telling.step(step)} Banned by ${quoted(ban)}`))])] : []),
+        ...(found.unmet.length ? ["These would have to be known to hold too:", ...unmetLines(found.unmet, telling)] : []),
+        ...(found.within === undefined ? [] : [`A longer plan may keep it: --limit takes more calls than ${limit}.`]),
+      ];
     case "untold":
       return [`No plan: nobody can tell whether the goal can be reached. ${goalText(planned)}.`, "It could be, if these were known to hold:", ...unmetLines(found.unmet, telling), ...(found.behind.length ? ["What isn't known, and nothing here finds out:", ...shortened([...new Set(found.behind.map((w) => `  ${doubtText(w, planned)}`))])] : [])];
     default:

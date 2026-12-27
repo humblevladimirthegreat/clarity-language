@@ -3,28 +3,16 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import type { Tagged } from "../interpret/actions.js";
-import { buildLog } from "../interpret/log.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import type { Value } from "../generic-ui/values.js";
 import { hasComeTrue, played, type Step } from "./look-ahead.js";
 import { isClear } from "./owed.js";
-import { standingIn, withThings } from "./standing.js";
-import { ASLEEP, bell, ben, BIG, door, fact, HANDS, HOLDS, IF, me, ONE_HOLDER, open, opener, PERSON, table, tables, thing, told } from "./test-tools.js";
+import { ann, ASLEEP, bell, ben, BIG, door, fact, HANDS, heldTo, HOLDS, me, ONE_HOLDER, open, opener, PERSON, SLEEPING, table, tables, TELLING, told } from "./test-tools.js";
 import { emptyCopy, revise, stateKey, type Fact, type Rules, type Time, type TrialCopy } from "./trial-copy.js";
 
 before(warmSolver);
 
-const ann = thing("ann");
-const PEOPLE: Record<string, Value> = { ezuyo: me, alazu: ben, ahela: ann };
-const LINES = [
-  ...HANDS,
-  ONE_HOLDER,
-  ...opener("open"),
-  "tell.call: th-NOTIONAL-rehearse | z-tag.A | v-tell | b-tag.E",
-  `tell.gives: z-tag.E | v-hear | ${IF} | z-tag.A | v-tell | b-←tag.E`,
-  "sleep.call: th-NOTIONAL-rehearse | z-tag.A | v-sleep",
-  `sleep.gives: ${ASLEEP} | ${IF} | z-←tag.A | v-sleep`,
-];
+const LINES = [...HANDS, ONE_HOLDER, ...opener("open"), ...TELLING, ...SLEEPING];
 const { tools, rules: plain } = told(LINES);
 const step = (name: string, things: Tagged<Value>): Step => ({ act: tools.find((t) => t.name === name)!.record, things: { open: me, ...things } });
 const give = (o: Value, e: Value): Step => step("give", { back: o, front: e });
@@ -34,17 +22,11 @@ const opens = (o: Value): Step => step("open", { back: o });
 const sleep = step("sleep", {});
 
 const PEOPLE_HERE = [me, ben, ann].map((v) => fact(PERSON, v));
-async function rulesOf(texts: readonly string[]): Promise<Rules> {
-  const { instructions, unread } = standingIn(buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables));
-  assert.deepEqual([instructions.length, unread], [texts.length, []]);
-  const bound = await Promise.all(instructions.map((i) => withThings(i, ({ term }) => Promise.resolve(term.kind === "thing" ? PEOPLE[term.root] : undefined))));
-  return { ...plain, instructions: bound.map((b) => (assert.ok("deed" in b), b)) };
-}
 
 type After = { said: string[]; copy: TrialCopy; at: { copy: TrialCopy; step: Step; set: readonly Time[] }[]; rules: Rules };
 /** What each step comes to, as one line each: what it sets off, what had to be done before it, and what forbids it. */
 async function walk(texts: readonly string[], steps: readonly Step[], facts: readonly Fact[] = [], closed = true): Promise<After> {
-  const rules = await rulesOf(texts);
+  const rules = await heldTo(texts, plain);
   let { copy } = revise(emptyCopy(closed), [...PEOPLE_HERE, fact(HOLDS, me, bell), ...facts], rules);
   const at: After["at"] = [];
   const said = steps.map((one) => {
@@ -124,6 +106,10 @@ describe("what an instruction asks for", () => {
     const WHO = "hwuvol zezuyon vezuyol beyer habam blarl zezuyon dar vewal beyel.";
     assert.deepEqual(await saidBy([WHO], [tell(ann), give(bell, ben)]), ["nothing", "lacks 0"]);
     assert.deepEqual(await saidBy([WHO], [tell(ben), give(bell, ben)]), ["nothing", "nothing"]);
+    // Telling somebody who may be no person is not known to be what it asks for.
+    const SOMEBODY = "hwuvol zezuyon vezuyol beyel habam blarl zezuyon dar vewal.";
+    assert.deepEqual(await saidBy([SOMEBODY], [tell(door), give(bell, ben)], [open(PERSON, door)]), ["nothing", "lacks 0"]);
+    assert.deepEqual(await saidBy([SOMEBODY], [tell(ann), give(bell, ben)]), ["nothing", "nothing"]);
   });
 
   it("sets off nothing itself, so that two instructions never go on without end", async () => {

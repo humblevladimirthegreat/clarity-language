@@ -12,8 +12,9 @@ import { tagsIn, type ActionCall, type ActionEntry, type ActionGive, type Action
 import type { Reading, Term } from "../interpret/types.js";
 import type { Step } from "./look-ahead.js";
 import type { Fitted, Methods, Name, Use } from "./methods.js";
+import { filledBy, namedIn } from "./owed.js";
 import { kindOf, saidIn, type Saying } from "./sayings.js";
-import { saidFrames, tagIn, truthOf, type Clause, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
+import { saidFrames, tagIn, truthOf, type Clause, type Fact, type Rules, type Time, type TrialCopy } from "./trial-copy.js";
 
 /** Something wanted: that it is so of these things, or that it isn't. */
 export type Wanted = { says: Saying; of: readonly Value[]; so: boolean };
@@ -49,8 +50,8 @@ export function isMet(copy: TrialCopy, { says, of, so }: Wanted, lenient: boolea
   return truth === "unknown" ? lenient : truth === (so ? "yes" : "no");
 }
 
-/** A node of the links: something wanted, or a point that several ways meet at. `by`: the links that lead to it. `part`: a step of a method is done as the method has it, or all of them are. */
-export type Point = { at: number; wanted?: Wanted; by: Link[]; opened: boolean; ended: Ended[]; for?: ActionEntry; part?: { track: Track; at: number | "all" } };
+/** A node of the links: something wanted, or a point that several ways meet at. `by`: the links that lead to it. `part`: a step of a method is done as the method has it, or all of them are; `duty`: the act that an instruction asks for is done. */
+export type Point = { at: number; wanted?: Wanted; duty?: Time; by: Link[]; opened: boolean; ended: Ended[]; for?: ActionEntry; part?: { track: Track; at: number | "all" } };
 /**
  * Once every one of `from` is so, `to` can be; `step` is the call that this takes, and without one it costs nothing. A
  * `guess` stands for what nobody looked for yet: some call at least, until the point is opened.
@@ -131,9 +132,10 @@ function callsFor(tool: UiFunction, { act }: Pick<ActionGive, "act">): CallShape
     }
     return wanted.every((t) => tags.has(t)) ? [{ call: { entry, reading, roles }, tags, kinds, slots }] : [];
   });
-  // *Pours O on E* says more than the result of *pours O* asks for.
-  return shapes.filter((s) => !shapes.some((other) => other !== s && other.tags.size < s.tags.size && [...other.tags].every((t) => s.tags.has(t))));
+  return leastOf(shapes);
 }
+/** The ways to call a tool that say no more than another of them: *pours O on E* says more than *pours O*. */
+const leastOf = (shapes: readonly CallShape[]): CallShape[] => shapes.filter((s) => !shapes.some((other) => other !== s && other.tags.size < s.tags.size && [...other.tags].every((t) => s.tags.has(t))));
 
 /** Every way to call a tool that names all that some result of it, or the call itself, is about. */
 export function shapesOf(tool: UiFunction): CallShape[] {
@@ -193,12 +195,14 @@ export type Relevance = {
   needsFor: (step: Ground) => readonly Point[];
   /** The steps that can bring a point about, by themselves or as a cause of a rule. */
   bringing: (point: Point) => Ground[];
-  /** Each tool with a step among the links of some ways, and what they take it for. */
+  /** Each tool with a step among the links of some ways, and what they take it for: nothing where only an instruction asks for it. */
   lookedAt: (ways: ReadonlySet<Link>) => ReadonlyMap<UiFunction, readonly Wanted[]>;
   /** Each other tool with a result that says something wanted, and a need that ended a step of it. */
   turned: (looked: ReadonlyMap<UiFunction, unknown>) => Ended[];
   /** The point of something wanted. */
   pointOf: (wanted: Wanted) => Point;
+  /** The point of an act that an instruction asks for. */
+  dutyOf: (time: Time) => Point;
   /** Find what could bring a point about: each step and each rule, with what they need. */
   open: (point: Point) => void;
   /** What had to be otherwise for this to stay as it was: what the rules that ended it, between the two copies, went by. */
@@ -227,6 +231,12 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
   const pointOf = (wanted: Wanted): Point => {
     const id = wantedKey(wanted);
     const point = byId.get(id) ?? newPoint({ wanted });
+    byId.set(id, point);
+    return point;
+  };
+  const dutyOf = (time: Time): Point => {
+    const id = `duty ${time.of} ${JSON.stringify(Object.entries(time.tags).map(([tag, v]) => [tag, valueKey(v)]).sort())}`;
+    const point = byId.get(id) ?? newPoint({ duty: time });
     byId.set(id, point);
     return point;
   };
@@ -497,9 +507,33 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     return [...failed.values()].filter(({ method }) => !usable.has(method.label));
   };
 
+  /** Each call that is the act an instruction asks for. */
+  function openDuty(point: Point, { of, tags }: Time): void {
+    const { deed } = rules.instructions![of]!;
+    for (const tool of tools) {
+      const self = doer(tool.application);
+      const named = namedIn(deed, tool.record, tags);
+      if (!self || !named || tool.query) continue;
+      const bound = [...named].reduce<Bound>((all, [tag, thing]) => (thing ? { ...all, [tag]: thing } : all), { [DOER]: self });
+      if (valueKey(bound[DOER]!) !== valueKey(self)) continue;
+      for (const shape of leastOf(shapesOf(tool).filter((s) => [...named.keys()].every((tag) => s.tags.has(tag)))))
+        for (const all of fillsOf(tool, shape, bound)) {
+          if (!filledBy(first, deed, { act: tool.record, things: all as Tagged<Value> }, tags, true)) continue;
+          const { done, ended } = grounded(tool, shape, all);
+          if (done) link([done], point);
+          else noteEnd(point, tool, ended!);
+        }
+    }
+  }
+  const noteEnd = (point: Point, tool: UiFunction, ended: Ended): void => {
+    point.ended.push(ended);
+    if (!endedAt.has(tool)) endedAt.set(tool, ended);
+  };
+
   function openPoint(point: Point): void {
     point.opened = true;
-    const { wanted } = point;
+    const { wanted, duty } = point;
+    if (duty) openDuty(point, duty);
     if (!wanted) return;
     for (const { tool, line, calls } of bringers.get(keyOf(wanted.says, wanted.so)) ?? []) {
       const self = doer(tool.application);
@@ -508,12 +542,8 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
       for (const shape of calls)
         for (const all of fillsOf(tool, shape, tags)) {
           const one = grounded(tool, shape, all);
-          if (one.ended) {
-            point.ended.push(one.ended);
-            if (!endedAt.has(tool)) endedAt.set(tool, one.ended);
-            continue;
-          }
-          helped(point, one);
+          if (one.ended) noteEnd(point, tool, one.ended);
+          else helped(point, one);
         }
     }
     findTracks(wanted);
@@ -573,9 +603,11 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     const out = new Map<UiFunction, Wanted[]>();
     const used = new Map([...ways].flatMap((l) => (l.step ? [[l.to, l.step.tool] as const] : [])));
     for (const l of ways) for (const at of l.from) {
-      const { wanted, part } = points[l.to]!;
+      const { wanted, part, duty } = points[l.to]!;
       const to = wanted ?? part?.track.wanted;
-      if (used.has(at) && to) add(out, used.get(at)!, to);
+      const tool = used.get(at);
+      if (tool && to) add(out, tool, to);
+      if (tool && duty && !out.has(tool)) out.set(tool, []);
     }
     return new Map([...out].map(([tool, wanted]) => [tool, [...new Set(wanted)]]));
   };
@@ -587,5 +619,5 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     return [...new Map([...later, ...endedAt])].flatMap(([tool, ended]) => (looked.has(tool) ? [] : [ended]));
   };
 
-  return { points, links, steps, taken, get tracks() { return [...tracks.values()]; }, live, enliven, tracksTo, leftOut, needsFor, bringing: (point) => bringing(point), lookedAt, turned, pointOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
+  return { points, links, steps, taken, get tracks() { return [...tracks.values()]; }, live, enliven, tracksTo, leftOut, needsFor, bringing: (point) => bringing(point), lookedAt, turned, pointOf, dutyOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
 }

@@ -16,6 +16,7 @@ import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { firstCopy, type Known, type Unsure } from "./first-copy.js";
 import type { Methods } from "./methods.js";
+import type { Instruction } from "./standing.js";
 import { reasonsForked, reasonsOf, type Reason } from "./reasons.js";
 import { madeBy, type Wanted } from "./relevance.js";
 import { MOST_CALLS, type SearchAsking } from "./search.js";
@@ -68,6 +69,8 @@ export type Planned =
       way?: Way;
       unwritten: Unwritten[];
       telling: Telling;
+      /** The standing instructions that the plan was held to. */
+      instructions: readonly Instruction<Value>[];
       /** The tools that act, all of them. */
       tools: readonly UiFunction[];
       limit: number;
@@ -116,7 +119,7 @@ export async function makePlan({ goal: text, session, agent, functions, rules, m
   const tells = tellsOf({ functions, session, things: first.things, isUnseen });
   const found = await searchForked({ ...asking, banned: bansIn(asking), tells });
   const telling = tellingOf({ tools, rules, names: namesFor(asking), tables });
-  const out = { kind: "searched", goal, found, unsure: first.unsure, telling, tools, limit } as const;
+  const out = { kind: "searched", goal, found, unsure: first.unsure, telling, instructions: rules.instructions ?? [], tools, limit } as const;
 
   type Writing = { write: () => Promise<WrittenPlan>; reasons: (plan: Written) => Promise<Reason[][]> };
   const waysOf = (): Writing[] => {

@@ -9,9 +9,10 @@ import type { ActionEntry } from "../interpret/actions.js";
 import { invariant } from "../assert.js";
 import { needsOf, played, type Asking } from "./look-ahead.js";
 import { following, type Followed } from "./follow.js";
+import { isClear, lifting, owedIn, type Obeyed } from "./owed.js";
 import { comparing, isTrack, type Doer } from "./specific.js";
 import { isMet, relevanceOf, wantedKey, type Ended, type Ground, type Link, type Point, type LeftOut, type Relevance, type RelevanceAsking, type Track, type Wanted } from "./relevance.js";
-import { revise, stateKey, type TrialCopy } from "./trial-copy.js";
+import { stateKey, type Fact, type Time, type TrialCopy } from "./trial-copy.js";
 
 /** The most calls that a plan may take, unless the caller says otherwise. */
 export const MOST_CALLS = 8;
@@ -30,6 +31,12 @@ export type SearchAsking = Omit<RelevanceAsking, "lenient" | "through"> & {
 /** Something that stayed unmet, and the step that needs it; without `wanted`, no fact of a copy can hold what the need says. */
 export type Unmet = { wanted?: Wanted; for?: { step: Ground; need: ActionEntry } };
 export type Ban = { step: Ground; ban: string };
+/**
+ * An instruction, by its place in the rules, that a way without it would break: at `step` it asks for an act, or forbids
+ * the step itself (`bars`). `ends`: what is against the act, nothing at all where no tool does such a thing; unset where the act can be
+ * done by itself. `or`: the step has this backup, and the instruction comes true at one of the two alone, so no plan can tell whether the act is owed.
+ */
+export type Held = { of: number; step: Ground; bars?: true; or?: Ground; ends?: { bans: Ban[]; unmet: Unmet[] } };
 /** A step or a method that does something (`wanted`) which each of `by`, more specific than it, could do in its place. */
 export type Outdone = { step: Doer; wanted: Wanted; by: readonly Doer[] };
 
@@ -51,6 +58,8 @@ export type Searched = {
   | { kind: "untold"; unmet: Unmet[]; ways: Ground[][] }
   /** There would be a way without these bans. */
   | { kind: "banned"; bans: Ban[] }
+  /** There would be a way without these instructions, if `bans` were not there either and the needs of `unmet` were known to hold; with `within`, one may also be longer than so many calls. */
+  | { kind: "held"; by: Held[]; bans: Ban[]; unmet: Unmet[]; within?: number }
   /** No way at all, or with `within` none of so many calls or fewer. */
   | { kind: "none"; within?: number; unmet: Unmet[] }
 );
@@ -219,7 +228,7 @@ class Estimate {
 /** Which step could be done by a more specific one, and `over`: each step to leave out so that one of those does it. */
 type Rivalry = Outdone & { over: readonly Doer[] };
 
-type Ran = Pick<Searched, "looked" | "turned" | "states" | "leftOut"> & { plans: Ground[][]; followed: Followed[][]; doubts: Unmet[]; doubtful: Ground[][]; within?: number; unmet: Unmet[]; bans: Ban[]; rivalries: Rivalry[] };
+type Ran = Pick<Searched, "looked" | "turned" | "states" | "leftOut"> & { plans: Ground[][]; followed: Followed[][]; doubts: Unmet[]; doubtful: Ground[][]; within?: number; unmet: Unmet[]; bans: Ban[]; rivalries: Rivalry[]; endOf: (time: Time) => Promise<Held["ends"]>; uneven: Held[] };
 
 type How = {
   /** What can't be told counts as it is wanted. */
@@ -266,22 +275,41 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
   };
   const root: Node = { copy: first, calls: 0, left: 0, tried: 0, from: [] };
   const nodes = new Map<string, Node>([["", root]]);
-  const isOver = ({ copy }: Node): boolean => goal.every((w) => met(copy, w)) && through.every((_, i) => isTaken(copy, i));
+  const isOver = ({ copy }: Node): boolean => isClear(copy) && goal.every((w) => met(copy, w)) && through.every((_, i) => isTaken(copy, i));
+  /** What has to come about from a copy on: the goal, and each act that an instruction asks for there. */
+  const goalsAt = (copy: TrialCopy): Point[] => [...goals, ...owedIn(copy).map(relevance.dutyOf)];
+  /** The estimate for a state. One act does for one time of an instruction, and what was done before something may have to be followed by it. */
+  const leastFrom = (node: Node): number => {
+    if (isOver(node)) return 0;
+    const times = new Map<number, number>();
+    for (const { of } of owedIn(node.copy)) times.set(of, (times.get(of) ?? 0) + 1);
+    return Math.max(1, ...times.values(), estimate.least(goalsAt(node.copy), node.copy));
+  };
 
-  /** What would keep a step from ending something, and the state it would have to be so in. */
-  const kept = new Map<string, { point: Point; node: Node }>();
+  /** What would let a step be taken, or keep it from ending something, and the state it would have to be so in; `more`: the calls after it at least. */
+  const kept = new Map<string, { point: Point; node: Node; more: number }>();
+  const keep = (point: Point, node: Node, more = 1): void => void kept.set(`${point.at} ${ids.get(node)}`, { point, node, more });
+  /** A step that the instructions don't let be taken in a state: an act has to be done before it, or what forbids it has to end. */
+  const hold = (node: Node, { lacks, barred }: Pick<Obeyed, "lacks" | "barred">): void => {
+    for (const time of lacks) keep(relevance.dutyOf(time), node);
+    for (const time of barred) for (const w of lifting(node.copy, asking.rules.instructions![time.of]!, time)) if (!met(node.copy, w)) keep(relevance.pointOf(w), node);
+  };
+  /** An act that was done before something, and what it asks for by itself where that doesn't follow. */
+  const holdDone = (before: Node, node: Node): void => {
+    for (const due of node.copy.dues) if (due.kind === "did") due.owes.forEach((time) => keep(relevance.dutyOf(time), node, 0)), hold(before, { lacks: due.lacks, barred: [] });
+  };
   /** Each step tried: the state it was taken in, and the state it led to. */
   const trials: { node: Node; after: TrialCopy }[] = [];
   /** What would keep a step from ending something is wanted too, where a way that could still follow needs that. */
   const spare = ({ node, after }: { node: Node; after: TrialCopy }): void => {
     const [before, now] = [estimate.soIn(node.copy), estimate.soIn(after)];
-    const needed = estimate.within(goals, (p) => before(p) || now(p), bound - node.calls - 1).links.flatMap((l) => l.from.map((at) => points[at]!));
+    const needed = estimate.within(goalsAt(after), (p) => before(p) || now(p), bound - node.calls - 1).links.flatMap((l) => l.from.map((at) => points[at]!));
     for (const p of new Set([...goals, ...needed]))
-      if (before(p) && !now(p)) for (const w of relevance.keepers(p.wanted!, node.copy, after)) if (!met(node.copy, w)) kept.set(`${wantedKey(w)} ${ids.get(node)}`, { point: relevance.pointOf(w), node });
+      if (before(p) && !now(p)) for (const w of relevance.keepers(p.wanted!, node.copy, after)) if (!met(node.copy, w)) keep(relevance.pointOf(w), node);
   };
   const ids = new Map<Node, number>([[root, 0]]);
   /** The least calls of a way that sees to one of them first, and then takes the step. */
-  const callsOf = ({ point, node }: { point: Point; node: Node }): number => node.calls + 1 + estimate.least([point], node.copy);
+  const callsOf = ({ point, node, more }: { point: Point; node: Node; more: number }): number => node.calls + more + estimate.least([point], node.copy);
   /** The most calls that the ways under trial take: raised by one when none of so many is left. */
   let bound = 0;
   const isNear = (node: Node): boolean => node.calls + node.left <= bound;
@@ -292,9 +320,9 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     for (let now = ""; (now = [bound, steps.length, off.size, kept.size, trials.length, relevance.tracks.length, relevance.live.size].join()) !== known; ) {
       known = now;
       // What a state is from the goal only grows as more is known, so one that is too far already is let be.
-      for (const node of nodes.values()) if (isNear(node)) estimate.open(goals, node.copy, bound - node.calls);
+      for (const node of nodes.values()) if (isNear(node)) estimate.open(goalsAt(node.copy), node.copy, bound - node.calls);
       for (const trial of trials) if (isNear(trial.node)) spare(trial);
-      for (const { point, node } of kept.values()) estimate.open([point], node.copy, bound - node.calls - 1);
+      for (const { point, node, more } of kept.values()) estimate.open([point], node.copy, bound - node.calls - more);
       if (relevance.enliven()) {
         // The steps taken so far were not counted for it.
         Object.assign(root, { left: 0, tried: 0 });
@@ -307,7 +335,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       }
       for (const at of estimate.hopeless(first)) never.add(at);
       estimate.prune();
-      for (const node of nodes.values()) if (isNear(node)) node.left = estimate.least(goals, node.copy);
+      for (const node of nodes.values()) if (isNear(node)) node.left = leastFrom(node);
     }
   };
   const isReady = ({ from }: Link, copy: TrialCopy): boolean =>
@@ -316,13 +344,13 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       return wanted ? met(copy, wanted) : by.some((l) => isReady(l, copy));
     });
   const isSo = (point: Point, copy: TrialCopy): boolean => (point.wanted ? met(copy, point.wanted) : point.by.some((l) => isReady(l, copy)));
-  /** The copy after a step, with what the methods say of it: how far each one is then, and what comes about once it is done. None where a method that is done says not to take it. */
-  const counted = async (step: Ground, before: TrialCopy, after: TrialCopy): Promise<TrialCopy | undefined> => {
+  /** What the methods say of a step: how far each one is then, and what comes about once it is done. Nothing where a method that is done says not to take it. */
+  const counted = async (step: Ground, before: TrialCopy): Promise<{ progress: Progress; news: Fact[] } | undefined> => {
     const was = progressOf(before);
     const done = new Map(was.done);
     let { taken: marks } = was;
     const mark = (id: string): void => by.forEach((ids, i) => ids.has(id) && (marks |= 1 << i));
-    const news = [];
+    const news: Fact[] = [];
     for (const track of relevance.live) {
       const had = done.get(track) ?? 0;
       if (had < 0 || without?.has(track.id)) continue;
@@ -332,21 +360,29 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
         continue;
       }
       const at = track.steps.findIndex((s, i) => s.step.id === step.id && !hasAll(had, [i]) && hasAll(had, s.before));
-      if (at < 0 || !(await areGood(track.steps[at]!.backups, before))) continue;
+      if (at < 0 || !(await areGood(track.steps[at]!, before))) continue;
       const now = had | (1 << at);
       done.set(track, now);
       news.push(...track.gives.flatMap(({ facts, after: places }) => (hasAll(now, places) && !hasAll(had, places) ? facts : [])));
       if (now === wholeOf(track)) mark(track.id);
     }
     mark(step.id);
-    const { copy, clashes } = news.length ? revise(after, news, asking.rules) : { copy: { ...after }, clashes: [] };
-    if (clashes.length) return undefined;
-    progress.set(copy, { taken: marks, done });
-    return copy;
+    return { progress: { taken: marks, done }, news };
   };
-  /** Whether each backup could be taken here. */
-  const areGood = async (backups: readonly Ground[], copy: TrialCopy): Promise<boolean> => {
-    for (const step of backups) if (!relevance.needsFor(step).every((p) => isSo(p, copy)) || (await banOn(step)) !== undefined) return false;
+  const uneven = new Map<string, Held>();
+  /** Whether the instructions ask for the same once either of two steps is taken, and are against neither. */
+  const areEven = (step: Ground, or: Ground, before: TrialCopy): boolean => {
+    const [a, b] = [step, or].map((s) => {
+      const { copy, set, lacks, barred } = played(before, s.step, asking.rules);
+      return { key: stateKey({ ...before, dues: copy.dues }, before), of: new Set([...set, ...lacks, ...barred].map((t) => t.of)), isLet: !lacks.length && !barred.length };
+    });
+    if (a!.isLet && b!.isLet && a!.key === b!.key) return true;
+    for (const of of [...a!.of, ...b!.of]) if (!(a!.of.has(of) && b!.of.has(of))) uneven.set(`${of} ${step.id} ${or.id}`, { of, step, or });
+    return false;
+  };
+  /** Whether each backup of a step could be taken here, and asks for the same as the step by the instructions: nothing in a plan can tell which of them it was. */
+  const areGood = async ({ step, backups }: Track["steps"][number], copy: TrialCopy): Promise<boolean> => {
+    for (const other of backups) if (!relevance.needsFor(other).every((p) => isSo(p, copy)) || (await banOn(other)) !== undefined || !areEven(step, other, copy)) return false;
     return true;
   };
   /** The key of a state, with how far the methods are there. */
@@ -383,9 +419,15 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
         off.add(link);
         continue;
       }
-      const { copy: then, clashes } = played(copy, step.step, asking.rules);
-      const after = clashes.length ? undefined : await counted(step, copy, then);
-      if (!after) continue;
+      const as = await counted(step, copy);
+      if (!as) continue;
+      const { copy: after, clashes, ...obeyed } = played(copy, step.step, asking.rules, as.news);
+      if (clashes.length) continue;
+      if (obeyed.lacks.length || obeyed.barred.length) {
+        hold(next, obeyed);
+        continue;
+      }
+      progress.set(after, as.progress);
       trials.push({ node: next, after });
       const key = keyOf(after);
       const had = nodes.get(key);
@@ -395,8 +437,9 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
         const node: Node = { copy: after, calls: calls + 1, left: 0, tried: 0, from: [{ node: next, step }] };
         nodes.set(key, node);
         ids.set(node, ids.size);
-        estimate.open(goals, after, bound - node.calls);
-        node.left = estimate.least(goals, after);
+        estimate.open(goalsAt(after), after, bound - node.calls);
+        node.left = leastFrom(node);
+        holdDone(next, node);
         found ||= isOver(node);
       }
     }
@@ -405,7 +448,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
   const least = Math.min(...over.map((n) => n.calls));
   const all = waysTo(over.filter((n) => n.calls === least));
   const nearest = [...nodes.values()].reduce((a, b) => (b.left < a.left ? b : a));
-  const ways = [...[...nodes.values()].map((n) => estimate.within(goals, estimate.soIn(n.copy), bound - n.calls)), ...[...kept.values()].map(({ point, node }) => estimate.within([point], estimate.soIn(node.copy), bound - node.calls - 1))];
+  const ways = [...[...nodes.values()].map((n) => estimate.within(goalsAt(n.copy), estimate.soIn(n.copy), bound - n.calls)), ...[...kept.values()].map(({ point, node, more }) => estimate.within([point], estimate.soIn(node.copy), bound - node.calls - more))];
   const looked = relevance.lookedAt(new Set(ways.flatMap((w) => w.links)));
 
   const usable: Track[] = [];
@@ -438,8 +481,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     const copies = [first];
     plan.forEach(({ step }, i) => {
       const news = followed.flatMap(({ track, at }) => track.gives.flatMap(({ facts, after }) => (after.some((j) => at[j] === i) && after.every((j) => at[j]! <= i) ? facts : [])));
-      const { copy } = played(copies.at(-1)!, step, asking.rules);
-      copies.push(news.length ? revise(copy, news, asking.rules).copy : copy);
+      copies.push(played(copies.at(-1)!, step, asking.rules, news).copy);
     });
     const linkOf = new Map(steps.map(({ step, link }) => [step.id, link]));
     // Of the ways to meet a need, those that were met.
@@ -465,7 +507,21 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       const better = able.filter((s) => narrower!(s, step));
       return better.length ? [{ step, wanted, by: better, over: [step, ...able.filter((s) => s.id !== step.id && !better.includes(s) && better.some((b) => narrower!(b, s)))] }] : [];
     });
-  return { looked, turned: relevance.turned(looked), leftOut: relevance.leftOut(), states: nodes.size, plans, followed: confirmed.map((k) => k.followed), doubts, doubtful, rivalries, bans, ...(isCut ? { within: limit } : {}), unmet: all.length ? [] : isCut ? await lackingIn(relevance, goals, nearest.copy, { met, rules: asking.rules, asking: asking.asking }) : unmetIn(relevance, goals, nearest.copy, met) };
+  /** What keeps the act that an instruction asks for from being done at all; nothing where it could be. */
+  const endOf = async (time: Time): Promise<Held["ends"]> => {
+    const point = relevance.dutyOf(time);
+    estimate.open([point], first, limit);
+    for (const at of estimate.hopeless(first)) never.add(at);
+    const able = relevance.bringing(point);
+    const bansOn: Ban[] = [];
+    for (const step of able) {
+      const ban = await banOn(step);
+      if (ban !== undefined) bansOn.push({ step, ban });
+    }
+    if (able.some((step) => !bansOn.some((b) => b.step === step) && !relevance.needsFor(step).some((p) => never.has(p.at)))) return undefined;
+    return { bans: bansOn, unmet: unmetIn(relevance, [point], first, met) };
+  };
+  return { endOf, uneven: [...uneven.values()], looked, turned: relevance.turned(looked), leftOut: relevance.leftOut(), states: nodes.size, plans, followed: confirmed.map((k) => k.followed), doubts, doubtful, rivalries, bans, ...(isCut ? { within: limit } : {}), unmet: all.length ? [] : isCut ? await lackingIn(relevance, goalsAt(nearest.copy), nearest.copy, { met, rules: asking.rules, asking: asking.asking }) : unmetIn(relevance, goals, nearest.copy, met) };
 }
 
 /** Every way to some states, one for each choice of steps: the same steps in another order are the same way. */
@@ -502,7 +558,7 @@ function unmetIn({ points, never }: Relevance, goals: readonly Point[], copy: Tr
     if (p.wanted && !p.by.length && !p.ended.length) out.set(wantedKey(p.wanted), { wanted: p.wanted });
     next.push(...back);
   }
-  return out.size ? [...out.values()] : goals.filter(missing).map((p) => ({ wanted: p.wanted! }));
+  return out.size ? [...out.values()] : goals.filter(missing).flatMap(({ wanted }) => (wanted ? [{ wanted }] : []));
 }
 
 /** Where the calls ran out: what the steps that bring the goal about still lack in the state nearest to it, or the goal itself where they lack nothing. */
@@ -529,7 +585,7 @@ export async function unconfirmed(first: TrialCopy, plan: readonly Ground[], { r
  * steps are left out one after the other, and one stays where no way does without it.
  */
 async function chosen(asking: SearchAsking): Promise<{ ways: Ran[]; ran: Ran[]; outdone: Outdone[] }> {
-  const narrower = comparing(asking.rules);
+  const narrower = comparing(freed(asking).rules);
   const ran: Ran[] = [];
   const run = async (how: How): Promise<Ran> => {
     const found = await searched(asking, { ...how, narrower });
@@ -581,6 +637,27 @@ async function chosen(asking: SearchAsking): Promise<{ ways: Ran[]; ran: Ran[]; 
   return { ways, ran, outdone: [...outdone.values()] };
 }
 
+/** The same search without the instructions. */
+const freed = (asking: SearchAsking): SearchAsking => ({ ...asking, rules: { ...asking.rules, instructions: [] } });
+
+/** The instructions that a way found without them would break, with what is against the act that each asks for: all of them where nothing is against any. */
+async function heldOn(way: readonly Ground[], { copy: first, rules }: SearchAsking, { endOf, uneven }: Ran): Promise<Held[]> {
+  const out = new Map<string, Held>();
+  let copy = first;
+  for (const step of way) {
+    const { copy: after, set, lacks, barred } = played(copy, step.step, rules);
+    for (const time of [...set, ...lacks]) {
+      const ends = await endOf(time);
+      out.set(`${time.of} ${step.id}`, { of: time.of, step, ...(ends ? { ends } : {}) });
+    }
+    for (const { of } of barred) out.set(`${of} ${step.id}`, { of, step, bars: true });
+    copy = after;
+  }
+  const all = [...out.values()];
+  const against = all.filter((h) => h.ends ?? h.bars);
+  return against.length ? against : [...all, ...uneven];
+}
+
 const idOfWay = (plan: readonly Ground[]): string => plan.map((s) => s.id).sort().join("\n");
 
 /**
@@ -605,15 +682,30 @@ export async function search(asking: SearchAsking): Promise<Searched> {
   }
   if (first!.doubts.length) return { kind: "untold", unmet: ways.flatMap((w) => w.doubts), ways: ways.flatMap((w) => w.doubtful), ...about };
   const { banned: _, ...free } = asking;
-  if (first!.bans.length) {
-    const [way] = (await searched(free, {})).plans;
-    const bans = first!.bans.filter(({ step }) => way?.some((s) => s.id === step.id));
-    if (bans.length) return { kind: "banned", bans, ...about };
+  const bansOn = (way: readonly Ground[] | undefined): Ban[] => first!.bans.filter(({ step }) => way?.some((s) => s.id === step.id));
+  const hasAsked = !!asking.rules.instructions?.length;
+  const within = first!.within === undefined ? {} : { within: first!.within };
+  if (hasAsked) {
+    const [way] = (await searched(freed(asking), {})).plans;
+    if (way) return { kind: "held", by: await heldOn(way, asking, first!), bans: [], unmet: [], ...within, ...about };
   }
-  if (asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"))) return { kind: "none", ...(first!.within === undefined ? {} : { within: first!.within }), unmet: first!.unmet, ...about };
+  if (first!.bans.length) {
+    const [way] = hasAsked ? (await searched(freed(free), {})).plans : [];
+    const by = way ? await heldOn(way, asking, first!) : [];
+    const held: Searched = { kind: "held", by, bans: bansOn(way), unmet: [], ...within, ...about };
+    if (by.some((h) => h.ends ?? h.bars)) return held;
+    const bans = bansOn((await searched(free, {})).plans[0]);
+    if (bans.length) return { kind: "banned", bans, ...about };
+    if (way) return held;
+  }
+  if (asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"))) return { kind: "none", ...within, unmet: first!.unmet, ...about };
   const hoped = await searched(asking, { lenient: true });
   const [way] = hoped.plans;
   if (way) return { kind: "untold", unmet: await unconfirmed(asking.copy, way, asking), ways: hoped.plans, ...about };
+  if (hasAsked) {
+    const [other] = (await searched(freed(asking), { lenient: true })).plans;
+    if (other) return { kind: "held", by: await heldOn(other, asking, first!), bans: [], unmet: await unconfirmed(asking.copy, other, asking), ...within, ...about };
+  }
   // Nothing brings the goal about, and it may be so already.
   const unsure = asking.goal.filter((w) => !isMet(asking.copy, w, false) && isMet(asking.copy, w, true));
   if (unsure.length) return { kind: "untold", unmet: unsure.map((wanted) => ({ wanted })), ways: [], ...about };

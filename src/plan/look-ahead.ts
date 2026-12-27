@@ -132,10 +132,10 @@ function openThings(copy: TrialCopy, step: Step, { result, act }: ActionGive): {
 }
 
 /** `beyond`: each result that no fact of a copy can hold, so the copy says nothing of it. The rest is what the standing instructions make of the step. */
-export type Played = Revised & { beyond: readonly ActionEntry[] } & Pick<Obeyed, "set" | "lacks" | "barred">;
+export type Played = Revised & { beyond: readonly ActionEntry[] } & Omit<Obeyed, "dues">;
 
-/** The copy as it is after the step: its results are news to it, and the rules say what follows and what ends. It does not ask whether the step's needs hold. */
-export function played(copy: TrialCopy, step: Step, rules: Rules): Played {
+/** The copy as it is after the step: its results are news to it, and the rules say what follows and what ends. It does not ask whether the step's needs hold. `more`: what else comes about with it, as a method has it. */
+export function played(copy: TrialCopy, step: Step, rules: Rules, more: readonly Fact[] = []): Played {
   const news: Fact[] = [];
   const beyond: ActionEntry[] = [];
   for (const give of step.act.gives) {
@@ -158,8 +158,9 @@ export function played(copy: TrialCopy, step: Step, rules: Rules): Played {
         else if (truthOf(copy, clause.says, of) !== made) news.push({ says: clause.says, of, so: "unknown" });
       }
   }
-  const { copy: after, clashes } = revise(copy, news, rules);
-  const { dues, ...obeyed } = rules.instructions?.length ? obeying(copy, after, step, rules.instructions) : { dues: after.dues, set: [], lacks: [], barred: [] };
+  const once = revise(copy, news, rules);
+  const { copy: after, clashes } = more.length && !once.clashes.length ? revise(once.copy, more, rules) : once;
+  const { dues, ...obeyed } = rules.instructions?.length ? obeying(copy, after, step, rules.instructions) : { dues: after.dues, set: [], does: [], as: [], after: [], lacks: [], barred: [] };
   return { copy: { ...after, dues }, clashes, beyond, ...obeyed };
 }
 
