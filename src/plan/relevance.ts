@@ -6,7 +6,7 @@
  */
 import type { UiFunction } from "../generic-ui/manifest.js";
 import { slotOf } from "../generic-ui/manifest.js";
-import { valueKey, type Value } from "../generic-ui/values.js";
+import { valueKey, written, type Value } from "../generic-ui/values.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
 import { tagsIn, type ActionCall, type ActionEntry, type ActionGive, type ActionTag, type Tagged } from "../interpret/actions.js";
 import type { Reading, Term } from "../interpret/types.js";
@@ -104,11 +104,12 @@ function callsFor(tool: UiFunction, { act }: ActionGive): CallShape[] {
     const slots = new Map<ActionTag, ReturnType<typeof slotOf>>();
     const spare = wanted.filter((t) => !tags.has(t));
     for (const role of roles) {
-      const tag = role.tag ?? spare.shift();
-      if (!tag) continue;
+      const kind = kindOf(role.term);
+      // *That Azozon walks* is no thing.
+      const tag = role.tag ?? (kind === undefined ? undefined : spare.shift());
+      if (!tag) return [];
       tags.add(tag);
       slots.set(tag, slotOf(role));
-      const kind = kindOf(role.term);
       if (kind !== undefined) kinds.set(tag, kind);
     }
     return wanted.every((t) => tags.has(t)) ? [{ call: { entry, reading, roles }, tags, kinds, slots }] : [];
@@ -117,13 +118,24 @@ function callsFor(tool: UiFunction, { act }: ActionGive): CallShape[] {
   return shapes.filter((s) => !shapes.some((other) => other !== s && other.tags.size < s.tags.size && [...other.tags].every((t) => s.tags.has(t))));
 }
 
+/** Whether a call of a tool can be given a thing: by its own value, or where the tool takes a word, by the word of its kind. */
+export function takesThing({ application, binding }: UiFunction, slot: ReturnType<typeof slotOf>, thing: Value): boolean {
+  const param = Object.values(binding.params).find((p) => p.from === slot);
+  return !param || !!param.word || written(thing, param.as, application) !== undefined;
+}
+
+/** The tags of what a tool brings into being by the word of its kind: each is a new thing, and never one that was there. */
+const madeBy = ({ record, binding }: UiFunction, { exists }: Rules): ActionTag[] =>
+  record.gives.flatMap(({ result }) => (shapeOf([result])?.lines ?? []).flatMap(({ says, of, so }) => (so && says.key === exists.key ? of.map((name) => name as ActionTag) : []))).filter((tag) => {
+    const role = record.roles.find((r) => r.tag === tag);
+    return !!role && Object.values(binding.params).some((p) => p.word && p.from === slotOf(role));
+  });
+
 export type RelevanceAsking = {
   tools: readonly UiFunction[];
   rules: Rules;
   /** Who acts when a tool of this application is called. */
   doer: (application: string) => Value | undefined;
-  /** Whether a call of a tool can be given this thing there. */
-  takes: (tool: UiFunction, slot: ReturnType<typeof slotOf>, thing: Value) => boolean;
   lenient: boolean;
 };
 
@@ -132,10 +144,10 @@ export type Relevance = {
   links: readonly Link[];
   /** Each step that could help, in the order they were found. */
   steps: readonly { step: Ground; link: Link }[];
-  /** Each tool looked at, with what it was looked at for: a step of it could help, by all that no tool can change. */
-  looked: ReadonlyMap<UiFunction, readonly Wanted[]>;
-  /** Each tool with a result that says something wanted, whose every step a need ended at once. */
-  turned: () => Ended[];
+  /** Each tool with a step among the links of some ways, and what they take it for. */
+  lookedAt: (ways: ReadonlySet<Link>) => ReadonlyMap<UiFunction, readonly Wanted[]>;
+  /** Each other tool with a result that says something wanted, and a need that ended a step of it. */
+  turned: (looked: ReadonlyMap<UiFunction, unknown>) => Ended[];
   /** The point of something wanted. */
   pointOf: (wanted: Wanted) => Point;
   /** Find what could bring a point about: each step and each rule, with what they need. */
@@ -146,13 +158,15 @@ export type Relevance = {
   never: Set<number>;
 };
 
-export function relevanceOf(first: TrialCopy, { tools, rules, doer, takes, lenient }: RelevanceAsking): Relevance {
+/** A step with the point where its needs are met, and each need's own; or the need that ended it. */
+type Grounded = { step: Ground; done?: Point; needs?: readonly { need: ActionEntry; point: Point }[]; ended?: Ended };
+
+export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient }: RelevanceAsking): Relevance {
   const points: Point[] = [];
   const links: Link[] = [];
   const steps: { step: Ground; link: Link }[] = [];
   const byId = new Map<string, Point>();
-  const grounds = new Map<string, { step: Ground; done?: Point; ended?: Ended }>();
-  const looked = new Map<UiFunction, Wanted[]>();
+  const grounds = new Map<string, Grounded>();
   const never = new Set<number>();
   const endedAt = new Map<UiFunction, Ended>();
   const newPoint = (rest: Partial<Point> = {}): Point => {
@@ -176,7 +190,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, takes, lenie
 
   const bringers = new Map<string, Bringer[]>();
   const keyOf = (says: Saying, so: boolean): string => `${so ? "+" : "-"}${says.key}`;
-  const add = <T>(to: Map<string, T[]>, key: string, one: T): void => void (to.get(key)?.push(one) ?? to.set(key, [one]));
+  const add = <K, T>(to: Map<K, T[]>, key: K, one: T): void => void (to.get(key)?.push(one) ?? to.set(key, [one]));
   for (const tool of tools)
     if (!tool.query)
       for (const give of tool.record.gives) {
@@ -266,14 +280,14 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, takes, lenie
   const isSettled = (options: readonly Instance[] | undefined): boolean => !options || options.some((i) => !i.options.length);
 
   /** A step with its needs, asked once: a need that no tool can meet ends it before any other is worked back from. */
-  function grounded(tool: UiFunction, shape: CallShape, filled: Bound): { step: Ground; done?: Point; ended?: Ended } {
+  function grounded(tool: UiFunction, shape: CallShape, filled: Bound): Grounded {
     const { call, tags, kinds } = shape;
     const own = Object.fromEntries([...tags].map((tag) => [tag, filled[tag]!])) as Tagged<Value>;
     const id = JSON.stringify([tool.application, tool.name, call.entry.label, [...tags].sort().map((tag) => [tag, valueKey(own[tag]!)])]);
     const known = grounds.get(id);
     if (known) return known;
     const step: Ground = { id, tool, call, step: { act: tool.record, things: own } };
-    const out: { step: Ground; done?: Point; ended?: Ended } = { step };
+    const out: Grounded = { step };
     grounds.set(id, out);
     for (const [tag, kind] of kinds) if (!ofKind(kind).some((v) => valueKey(v) === valueKey(own[tag]!))) {
       out.ended = { step, need: call.entry };
@@ -291,15 +305,15 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, takes, lenie
       instances.push(...found!.map(({ options }) => ({ need: need.entry, options })));
     }
     const done = newPoint({ opened: true });
-    const from = instances.map(({ need, options }) => {
+    out.needs = instances.map(({ need, options }) => {
       const [only] = options;
-      if (options.length === 1 && only!.length === 1) return pointOf(only![0]!);
+      if (options.length === 1 && only!.length === 1) return { need, point: pointOf(only![0]!) };
       const either = newPoint({ opened: true, for: need });
       for (const all of options) link(all.map(pointOf), either);
-      return either;
+      return { need, point: either };
     });
     out.done = done;
-    steps.push({ step, link: link(from, done, step) });
+    steps.push({ step, link: link(out.needs.map((n) => n.point), done, step) });
     return out;
   }
 
@@ -324,6 +338,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, takes, lenie
     if (!wanted) return;
     for (const { tool, line, calls } of bringers.get(keyOf(wanted.says, wanted.so)) ?? []) {
       const self = doer(tool.application);
+      const made = madeBy(tool, rules);
       const tags = self && matched(line, wanted.of, { [DOER]: self });
       if (!tags) continue;
       for (const shape of calls) {
@@ -335,16 +350,14 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, takes, lenie
           for (const all of everyFill(some, [...shape.tags])) {
             // A thing of another kind, or one that the call can't be given, is not looked at.
             if (![...shape.kinds].every(([tag, kind]) => ofKind(kind).some((v) => valueKey(v) === valueKey(all[tag]!)))) continue;
-            if (![...shape.slots].every(([tag, slot]) => tag === DOER || takes(tool, slot, all[tag]!))) continue;
+            if (![...shape.slots].every(([tag, slot]) => tag === DOER || takesThing(tool, slot, all[tag]!))) continue;
+            if (made.some((tag) => all[tag] && truthOf(first, rules.exists, [all[tag]!]) === "yes")) continue;
             const one = grounded(tool, shape, all);
             if (one.ended) {
               point.ended.push(one.ended);
               if (!endedAt.has(tool)) endedAt.set(tool, one.ended);
               continue;
             }
-            const reasons = looked.get(tool) ?? [];
-            looked.set(tool, reasons);
-            if (!reasons.some((w) => wantedKey(w) === wantedKey(wanted))) reasons.push(wanted);
             helped(point, one);
           }
       }
@@ -385,5 +398,19 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, takes, lenie
     });
   };
 
-  return { points, links, steps, looked, turned: () => [...endedAt].flatMap(([tool, ended]) => (looked.has(tool) ? [] : [ended])), pointOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
+  const lookedAt = (ways: ReadonlySet<Link>): Map<UiFunction, Wanted[]> => {
+    const out = new Map<UiFunction, Wanted[]>();
+    const used = new Map([...ways].flatMap((l) => (l.step ? [[l.to, l.step.tool] as const] : [])));
+    for (const l of ways) for (const at of l.from) if (used.has(at)) add(out, used.get(at)!, points[l.to]!.wanted!);
+    return new Map([...out].map(([tool, wanted]) => [tool, [...new Set(wanted)]]));
+  };
+  const turned = (looked: ReadonlyMap<UiFunction, unknown>): Ended[] => {
+    const later = [...grounds.values()].flatMap(({ step, needs = [] }): [UiFunction, Ended][] => {
+      const no = needs.find(({ point }) => never.has(point.at));
+      return no ? [[step.tool, { step, need: no.need, ...(no.point.wanted ? { wanted: no.point.wanted } : {}) }]] : [];
+    });
+    return [...new Map([...later, ...endedAt])].flatMap(([tool, ended]) => (looked.has(tool) ? [] : [ended]));
+  };
+
+  return { points, links, steps, lookedAt, turned, pointOf, open, keepers: (w, before, after) => keepers(w, before, after), never };
 }

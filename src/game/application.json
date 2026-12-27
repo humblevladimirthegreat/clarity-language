@@ -3,7 +3,7 @@
   "functions": {
     "see": { "protocol": "game", "tool": "look", "params": { "what": { "from": "d", "as": "handle", "optional": true } } },
     "find": { "protocol": "game", "tool": "find", "params": { "what": { "from": "d", "as": "handle" } } },
-    "tell": { "protocol": "game", "tool": "talk", "params": { "to": { "from": "b", "as": "handle" }, "what": { "from": "d", "as": "string", "optional": true } } },
+    "tell": { "protocol": "game", "tool": "talk", "params": { "to": { "from": "b", "as": "handle" }, "what": { "from": "d", "as": "string", "word": true, "optional": true } } },
     "pay": { "protocol": "game", "tool": "pay", "params": { "to": { "from": "b", "as": "handle" }, "what": { "from": "d", "as": "handle", "optional": true } } },
     "carry": { "protocol": "game", "tool": "take", "params": { "what": { "from": "d", "as": "handle" } } },
     "go": { "protocol": "game", "tool": "go", "params": { "where": { "from": "place", "as": "handle" } } },
@@ -20,7 +20,7 @@
     "drink": { "protocol": "game", "tool": "drink", "params": { "what": { "from": "d", "as": "handle" } } },
     "pour": { "protocol": "game", "tool": "pour", "params": { "what": { "from": "d", "as": "handle" }, "to": { "from": "b", "as": "handle", "optional": true } } },
     "grow": { "protocol": "game", "tool": "grow", "params": { "what": { "from": "d", "as": "handle" } } },
-    "make": { "protocol": "game", "tool": "make", "params": { "what": { "from": "d", "as": "string" } } },
+    "make": { "protocol": "game", "tool": "make", "params": { "what": { "from": "d", "as": "string", "word": true } } },
     "unmake": { "protocol": "game", "tool": "unmake", "params": { "what": { "from": "d", "as": "handle" } } },
     "hold": { "protocol": "game", "tool": "held", "params": { "who": { "from": "z", "as": "handle" } }, "returns": "handle" },
     "point": { "protocol": "game", "tool": "where", "params": { "what": { "from": "d", "as": "handle" } }, "returns": "handle" }

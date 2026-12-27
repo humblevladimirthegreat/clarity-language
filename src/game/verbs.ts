@@ -187,6 +187,7 @@ export const HANDLERS: Record<string, Handler> = {
       const { ctx } = d;
       const actor = d.actor!;
       const patient = d.patient!;
+      if (isRoom(entity(ctx.world, patient))) return refuse(ctx, `${capitalize(the(d, patient))} is a room: nobody finds one by a search.`);
       if (!has(ctx.world, patient, "hidden")) return report(d, clause(who(d), ["find", "finds"], the(d, patient)));
       if (!knowsPlaceOf(ctx, actor, patient)) return refuse(ctx, `${capitalize(who(d))} search${who(d) === "you" ? "" : "es"}, but without knowing where to look, nothing turns up. Someone might know.`);
       if (traitsOf(ctx, patient).size === "small" && !holdsKind(d, actor, "magnify")) {

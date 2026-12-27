@@ -63,7 +63,7 @@ const fact = (gloss: string, ...of: Value[]): Fact => ({ ...wanted(gloss, of), s
 const find = (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], more: Partial<SearchAsking> & { closed?: boolean } = {}): Promise<Searched> => {
   const { closed = true, ...rest } = more;
   const at = told(lines);
-  return search({ ...at, copy: revise(emptyCopy(closed), facts, at.rules).copy, goal, doer: () => me, takes: () => true, asking: { tables }, ...rest });
+  return search({ ...at, copy: revise(emptyCopy(closed), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, ...rest });
 };
 const plansOf = (found: Searched): string[] => {
   assert.equal(found.kind, "plans");

@@ -59,8 +59,12 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 
 - **It works back from the goal** (`src/plan/relevance.ts`). A tool is taken in only when one of its results says something that is wanted and not so, directly or through a rule. A need that isn't so and that no tool brings about ends the step at once, before anything else of it is worked back from.
 - **A need can be met from either side.** *If A is in O, A goes to E only if the door between them is open* is met by opening the door, and by not being in O.
+- **One need at a time.** Nothing is asked about a step's next need before the one at hand is known to have a way.
 - **It plays forward, one call more at a time.** Each state is a trial copy. What is missing there is worked back from too, since a step may have ended what held at the start. A way that can't fit in the calls left is not looked into, so the first way found is a shortest one.
-- **What keeps a step harmless is wanted too.** When a step ends something through a rule, what would stop that rule is worked back from as well: shut the door, and then sleep.
+- **What keeps a step harmless is wanted too.** When a step ends something through a rule, and a way that could still follow needs that, what would stop the rule is worked back from as well: shut the door, and then sleep.
+- **A tool may take only a word.** Where the binding says [`word`](generic-ui.md#manifests), a call can be about any thing of the kind: say *book* to somebody. What a tool makes from a word alone is a new thing, so a thing that is there already is never made again.
+- **A tool counts as looked at** (`looked`) when a step of it could be part of a way of the length that was reached. `turned` has the others whose results say something wanted, each with the need that ended a step.
+- **A plan has 8 calls at most** (`MOST_CALLS`) unless the caller gives another limit. In the sandbox, the longest shortest plan is one of seven, and takes about 5 s to find; most goals take well under a second, and one that nothing brings about under a third of one.
 - **Needs are read off the copy.** The solver is asked about each need of a plan that was found, and a plan it doesn't say yes to is not given.
 
 | The answer (`kind`) | Means |
@@ -77,4 +81,5 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 
 - **One act,** in every small world: [`descriptions.test.ts`](../../src/game/descriptions.test.ts). It also asks the solver each need, where it holds and where it fails; with `TEST_EVERY_CASE=1`, in every case.
 - **Sequences of acts,** written out and drawn, and copies with half of the facts left out, which may say less than the world but never deny it: [`trial-copy.test.ts`](../../src/game/trial-copy.test.ts). What an act changes that no line can say is in its `NO_LINE`, each with why.
+- **Plans,** in small worlds: `walk` (`src/game/test-walk.ts`) tries every sequence of the player's calls in the game itself, and [`planner-search.test.ts`](../../src/game/planner-search.test.ts) holds the search to it. It finds a plan exactly where the walk does, and none shorter. The same test holds the number of tools looked at to 4 for each kind of result that a tool states, and to 8 where the other room has to be reached, since *go*, *walk* and *run* are three tools there.
 - **The first copy,** at the start and after acts, with the pack's facts as the log: [`first-copy.test.ts`](../../src/plan/first-copy.test.ts).

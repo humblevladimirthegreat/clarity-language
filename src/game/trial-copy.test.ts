@@ -4,81 +4,24 @@
  * of fact the host can answer. One act at a time, in every small world, is descriptions.test.ts's.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { before, describe, it } from "node:test";
 
-import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
-import { isRules, readActions, type ActionRecord, type Tagged } from "../interpret/actions.js";
-import { emptyLog } from "../interpret/log.js";
-import { readText } from "../interpret/read.js";
 import { warmSolver } from "../interpret/solve-warm.js";
-import { spellGloss } from "../knowledge/spell.js";
-import { loadDefaultTables } from "../parse/default-tables.js";
 import { needsOf, played } from "../plan/look-ahead.js";
-import { emptyCopy, revise, rulesOf } from "../plan/trial-copy.js";
-import { buildGameData } from "./build.js";
-import { newCtx, type Ctx } from "./context.js";
-import { createEngine } from "./engine.js";
-import { placeHook } from "./generate.js";
-import { gameLexicon } from "./lexicon.js";
-import { buildWorld, PLAYER, SANDBOX } from "./scene.js";
-import { copyOf, differences, factsOf, introduced, kindsOf, thingOf } from "./test-copy.js";
-import type { EntityId, World } from "./types.js";
+import { emptyCopy, revise } from "../plan/trial-copy.js";
 import { isSo, ROOM } from "./live.js";
+import { buildWorld, PLAYER, SANDBOX } from "./scene.js";
+import { copyOf, differences, factsOf, introduced, kindsOf } from "./test-copy.js";
+import { A, act, acts, done, E, lex, O, rules, show, stepOf, tables, type Act } from "./test-walk.js";
+import type { World } from "./types.js";
+import { HANDLERS } from "./verbs.js";
 import { absent, addEntity, entity, isRoom } from "./world.js";
-import { HANDLERS, outOfSight, type Doing } from "./verbs.js";
 
-const tables = loadDefaultTables();
-const lex = gameLexicon(tables);
-const described = readActions(readFileSync(new URL("../interpret/fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
-const acts = new Map(described.filter((r) => !isRules(r) && r.gives.length && HANDLERS[lex.concrete(r.verb!)]).map((r) => [r.name, r]));
-const rules = rulesOf(described, tables);
-let engine: ReturnType<typeof createEngine>;
-let gate: ReturnType<typeof buildGameData>["gate"];
-before(async () => {
-  const data = buildGameData(tables);
-  gate = data.gate;
-  engine = createEngine(tables, data);
-  await warmSolver();
-});
+before(warmSolver);
 
-const [A, O, E] = [VOWEL.open, VOWEL.back, VOWEL.front];
 /** What can be made here, by its noun. */
 const MADE = "bell";
 const kinds = kindsOf(lex, [...SANDBOX.rooms.map((r) => r.thing), ...SANDBOX.things.map((t) => t.thing), MADE, "cat", "conjure"].map((concrete) => lex.root(concrete)), tables);
-
-const ctxOf = (world: World): Ctx => newCtx({ world, lex, gen: engine.gen, gateData: gate, progress: engine.progress, tables, logged: () => emptyLog({ window: 0 }) });
-const makes = (): Doing["reading"] => {
-  const spelled = spellGloss(`z-speaker | d-${MADE} | v-construct`, tables);
-  assert.ok("text" in spelled);
-  return readText(spelled.text, tables)[0]!;
-};
-
-/** An act and who and what is in it, by the tags of its description. */
-type Act = { name: string; fill: Tagged<EntityId> };
-const show = ({ name, fill }: Act): string => `${name}(${Object.values(fill).join(", ")})`;
-
-/** The act done in a world: how it came out, and what it made or paid with. */
-function done({ name, fill }: Act, world: World): { outcome: string; object: EntityId | undefined } {
-  const verb = acts.get(name)!.verb!;
-  const handler = HANDLERS[lex.concrete(verb)]!;
-  const toRoom = acts.get(name)!.roles.some((r) => r.tag === E && !("role" in r.place));
-  const ctx = ctxOf(world);
-  const doing: Doing = {
-    ctx,
-    verb,
-    actor: fill[A]!,
-    ...(name === "make" ? { reading: makes()! } : fill[O] ? { patient: fill[O] } : {}),
-    ...(fill[E] ? (toRoom ? { place: { hook: placeHook("toward"), landmark: fill[E] } } : { recipient: fill[E] }) : {}),
-  };
-  const outcome = name !== "make" && outOfSight(world, fill[A]!, handler, doing) !== undefined ? "refused" : handler.run(doing);
-  return { outcome, object: [...ctx.told.values()][0]?.referents?.roles[ROLE.object] };
-}
-
-const stepOf = ({ name, fill }: Act): { act: ActionRecord; things: Record<string, ReturnType<typeof thingOf>> } => ({
-  act: acts.get(name)!,
-  things: Object.fromEntries(Object.entries(fill).map(([tag, id]) => [tag, thingOf(id)])),
-});
 
 /** Play acts on a world and on a copy of it, and hold one to the other after each. */
 async function playBoth(world: World, sequence: Iterable<Act>): Promise<string[]> {
@@ -101,7 +44,6 @@ async function playBoth(world: World, sequence: Iterable<Act>): Promise<string[]
 }
 
 const sandbox = (): World => buildWorld(SANDBOX, lex, lex.root("conjure"));
-const act = (name: string, a: EntityId, o?: EntityId, e?: EntityId): Act => ({ name, fill: { [A]: a, ...(o ? { [O]: o } : {}), ...(e ? { [E]: e } : {}) } });
 
 /** The same draws every time, from a seed. */
 function* draws(seed: number): Generator<number, never> {
@@ -152,7 +94,8 @@ function* drawn(world: World, seed: number, length: number): Generator<Act> {
       const ids = Object.values(world.entities).flatMap((e) => (isRoom(e) === (call.roles.find((r) => r.tag === E)?.kind === lex.root(ROOM)) ? [e.id] : []));
       const fill = Object.fromEntries(call.roles.flatMap(({ tag }) => (!tag || (tag === O && name === "make") ? [] : [[tag, tag !== A ? pick(ids) : handler.spell ? PLAYER : pick(["player", "guard", "teacher", "dog"].filter((id) => !absent(world, id)))]])));
       if (!call.roles.every((r) => !r.tag || !fill[r.tag] || !r.kind || isSo({ world, lex }, fill[r.tag]!, r.term) === "yes")) continue;
-      if (!unlined(world, { name, fill }) && done({ name, fill }, structuredClone(world)).outcome === "ok") return { name, fill };
+      const one: Act = { name, fill, ...(name === "make" ? { word: MADE } : {}) };
+      if (!unlined(world, one) && done(one, structuredClone(world)).outcome === "ok") return one;
     }
     return undefined;
   };

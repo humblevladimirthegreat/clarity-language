@@ -18,8 +18,9 @@ export type Slot = "z" | "d" | "b" | "place";
  * `resource` says what the value is to the permissions check: the path of a file or a folder, or a command. `act`, on a
  * query's input, names a second act that the query amounts to, with this value in `role`: listing a folder reads it. The
  * check is asked about that act too, since the query's own has the host on `/z/` and may have no place for the input.
+ * `word`: the text is a word for a kind of thing, so a call can be about a thing that nothing else names to the tool.
  */
-export type ParamBinding = { from: Slot; as: WrittenAs; optional?: boolean; resource?: ResourceKind; act?: ActBinding };
+export type ParamBinding = { from: Slot; as: WrittenAs; optional?: boolean; word?: true; resource?: ResourceKind; act?: ActBinding };
 export type ActBinding = { class: ActionClass; role: "d" | "b" };
 
 /**
@@ -70,6 +71,7 @@ function shapeProblems(name: string, b: unknown): string[] {
   const out = b["returns"] === undefined || WRITTEN.has(b["returns"]) ? [] : [`${name}: returns is handle, string or number`];
   for (const [param, p] of Object.entries(b["params"]))
     if (!isObject(p) || !SLOTS.has(p["from"]) || !WRITTEN.has(p["as"])) out.push(`${name}: the parameter ${param} gives from (z, d, b or place) and as (handle, string or number)`);
+    else if (p["word"] !== undefined && (p["word"] !== true || p["as"] !== "string")) out.push(`${name}: the parameter ${param}'s word is true, on a string, or is left out`);
     else if (p["resource"] !== undefined && !RESOURCES.has(p["resource"])) out.push(`${name}: the parameter ${param}'s resource is file, folder or command`);
     else if (p["act"] !== undefined && !isAct(p["act"])) out.push(`${name}: the parameter ${param}'s act gives a class (${[...CLASSES].join(", ")}) and a role (d or b)`);
   if (b["repeat"] !== undefined && b["repeat"] !== true) out.push(`${name}: repeat is true, or is left out`);
