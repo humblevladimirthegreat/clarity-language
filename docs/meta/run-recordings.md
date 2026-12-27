@@ -22,12 +22,12 @@ A recording is a JSON Lines file, one object a line. [`schema.json`](../../scrip
 | `answered` | A call that took time has ended: its `call` is the act's. `result` is what it came to, and `files` what was written meanwhile, such as a phase's report. |
 | `git-answered` | How the git command just before ended, when that was not a plain success. |
 | `git-says`, `usage`, `costs`, `driver`, `code-changed`, `time` | What the runner will read from here on when it asks git that question, how full the usage window is, what a story's sessions cost, whether an agent can be started, which files changed on `main`, and the clock. |
-| `command`, `files` | Someone else, such as the user, changes the store or writes files. |
+| `command`, `files` | Someone else, such as the user, changes the store or writes files. `by` says who; a cloud launch the runner waits for writes under the name `runner`. |
 | `signal`, `poll-due` | The runner is asked to stop; a wait it began is over. |
 
 | Act | Does |
 |-----|------|
-| `record` | Changes a story's record or a setting. |
+| `record` | Changes a story's record or a setting. `by` names the person whose order it carries out, when it writes under that name. |
 | `worktree`, `git` | Makes a run worktree; runs a git command that changes something. |
 | `phase`, `agent`, `check`, `install`, `process`, `cloud` | Starts a phase owner, another agent, a check, a package install, another process or a cloud session. Each has a `call`, and ends with the `answered` that has the same one. |
 | `end-step` | Ends the step a story has under way. |
@@ -59,9 +59,44 @@ Where the runner does the wrong thing today, a line before it, written by hand, 
 
 The recordings under `scripts/lib/run-recordings/scenes/` come from the runner's test world, where the agents, git and the checks are stand-ins. `scripts/lib/run-recording-scenes.ts` has each scene. After a change that is meant to change what the runner does, record the scenes again with `npm run record-runs -- --all` and read the diff: each changed line is a changed behavior. `--all` leaves a recording that marks a fault as it is.
 
-Two scenes mark a fault: when the runner dies while a phase owner runs (`restart-phase`, `restart-phase-2`), the next one starts the phase as if it had never run.
+Seven scenes mark a [fault](#faults):
+
+| Scene | What today's runner does |
+|-------|--------------------------|
+| `restart-phase`, `restart-phase-2` | It died while a phase owner ran, and starts the phase as if it had never run. |
+| `restart-gate-fix`, `restart-handoff-fix` | It died while a fix session ran, and starts the rest of the phase without saying that a session was cut off. |
+| `restart-install`, `stop-install` | The packages were not installed, and the next phase starts without them. |
+| `stop-abort` | An abort that fails is tried again at once, and its second failure stops the whole runner, not the story alone. |
+
+### What no scene covers
+<a id="gaps"></a>
+
+| Not covered | Why |
+|-------------|-----|
+| A restart halfway through a git command, such as a rebase with some commits applied | The stand-in git does each command whole. |
+| A wait for the merge lock, or a git command tried again while another process holds the index | It happens inside one call, where the runner decides nothing else. |
+| What runs before the loop: the launch's checks, its package install in the main checkout, clearing old worktrees | The launcher does it, not the runner. |
+| A story's run inside a cloud session, the landing of a cloud story, a session build | Other programs do these. The scene `cloud` ends once the story is launched. |
+| A record that does not read, or a store at another version at launch | The runner ends with an error and does nothing else. |
+| New errors of the gate's `verify` | The runner reads them from that check's own log, which no stand-in writes. The scenes fail the gate by its tests. |
+| Each order in which `prioritize` ranks stories, and each reason one may not run beside another | They only choose the story. The tests of `next` and of the slots cover them. |
+| A pause now, or a driver session that goes, in each other step | Every step ends, or waits, by the same code as the ones shown. |
+| A phase owner that exits with an error or writes no report | It stops the story at the same check as `stop-phase-exit`. |
+| A cut whose rest becomes an idea or is dropped, an abort that also removes the story or makes it an idea | They differ from the ones shown only in the files written. |
+| The commits a take-up or a merge adds for a missing price, a refill's source file or a ledger entry | Each is one more commit, with no choice after it. |
 
 ## Real runs
 <a id="real-runs"></a>
 
-The recordings under `scripts/lib/run-recordings/real/` are runs of this repo's own queue, taken from the [store](procedures/backlog-store.md#story-state-files), which logs each change of a story's record.
+The recordings under `scripts/lib/run-recordings/real/` are runs of this repo's own queue. The [store](procedures/backlog-store.md#story-state-files) logs each change of a story's record, with its time and writer, and nothing else of a run. So a real run is played again in the test world, which takes from the log how each phase, rebase and verify ended, when, how full the usage window was, and what the user or an agent changed meanwhile. The recording is written only when today's runner makes the same changes to the record in the same order.
+
+| Recording | The run |
+|-----------|---------|
+| `parked` | A phase parks the story, and the user answers. |
+| `stopped-resumed` | `main` moves in each round of the merge, which stops the story, and the user resumes it. |
+| `refill` | A refill with its audit. |
+| `merge-conflict` | The merge's rebase meets a conflict. |
+
+The first line's `left_out` says what is not the real run's. The names of stories, all wording, and every session and commit id are made up, and the costs are left out, so a recording holds no prompt, transcript, code or personal detail. `scripts/lib/run-replay.test.ts` checks each one for that.
+
+`npm run record-runs -- --real` records them all again. It works only in a clone whose store holds the runs. `scripts/lib/run-recording-real.ts` names the story of each. When a changed runner no longer repeats a run, the command names the first change that differs, and a newer run takes its place.
