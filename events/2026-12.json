@@ -217075,5 +217075,609 @@
       "id": "planner-standing",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T18:42:16.750Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-standing",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10820,
+    "subject": {
+      "id": "planner-standing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:42:18.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T18:42:18.467Z",
+      "id": "planner-files",
+      "kind": "taken-up"
+    },
+    "seq": 10821,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:42:19.462Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-files",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10822,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:42:19.516Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-files",
+      "kind": "run-started"
+    },
+    "seq": 10823,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:48:03.248Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-intermediate-rest",
+      "kind": "phase-started",
+      "session": "e07a091b-7ff6-4c6c-990b-2a97805011db"
+    },
+    "seq": 10824,
+    "subject": {
+      "id": "claims-intermediate-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:48:04.832Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 50
+      },
+      "id": "claims-intermediate-rest",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 72
+        },
+        "cells": {
+          "opus/process": 50
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 50
+      }
+    },
+    "seq": 10825,
+    "subject": {
+      "id": "claims-intermediate-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:48:04.918Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-27T18:48:04.841Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). A learner needs the general form (`w#N` for any place, `bl` before any bracket), which one whole word would hide, and a sentence whose claims have no such word still fails.",
+            "text": "**How a claim may name `bl`, `w#N`, `th_N` and `th#N`.** Six sentences have claims that hold on every word tried, but the check that a claim holds each form its sentence names (`src/grammar/claim-checks.ts`) can't see these four forms. It knows `th` or one letter as part of a word, but not `bl`, so `bl@<Ann>` doesn't count as holding `bl`. It compares a number without its role letter, so `w#3` doesn't count as `w#N`. You settled the same question for `…thom` in `claims-intermediate-first`.\n   - (a) The check reads them: `bl` and `gl` as part of a word, as it reads `th`, and a number with its role letter, so that `w#3` is a `w#N`.\n   - (b) The pages name whole words in their place, such as `bl@<Ann>` and `w#3`.\n   - (c) The six sentences keep no claims, and `spans-as-words.md`, `number-roles.md` and `evidentiality.md` are not listed as claimed.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). A learner needs the general form (`w#N` for any place, `bl` before any bracket), which one whole word would hide, and a sentence whose claims have no such word still fails."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "claims-intermediate-rest",
+        "kind": "story"
+      }
+    },
+    "seq": 10826,
+    "subject": {
+      "id": "claims-intermediate-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:48:07.117Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T18:48:07.097Z",
+      "id": "solver-keeps-clingo-runs",
+      "kind": "taken-up"
+    },
+    "seq": 10827,
+    "subject": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:48:08.141Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10828,
+    "subject": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:48:08.192Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "run-started"
+    },
+    "seq": 10829,
+    "subject": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:55:02.559Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-27T18:55:02.476Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "claims-intermediate-rest",
+        "kind": "story"
+      },
+      "text": "(a). A learner needs the general form (`w#N` for any place, `bl` before any bracket), which one whole word would hide, and a sentence whose claims have no such word still fails."
+    },
+    "seq": 10830,
+    "subject": {
+      "id": "claims-intermediate-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:55:03.602Z",
+    "by": "session",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-retie-gaps-6",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 10831,
+    "subject": {
+      "id": "forms-trade-retie-gaps-6",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T18:55:04.753Z",
+    "by": "session",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-7",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 10832,
+    "subject": {
+      "id": "forms-tree-trade-trial-7",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:16:03.380Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "phase-started",
+      "session": "d7a84fb6-bde1-4f7b-bcc1-f559e4ea6cdb"
+    },
+    "seq": 10833,
+    "subject": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:16:05.488Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.21
+      },
+      "finished": "1",
+      "id": "solver-keeps-clingo-runs",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "cells": {
+          "opus/process": 2.21
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.21
+      }
+    },
+    "seq": 10834,
+    "subject": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:16:05.871Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "finishing"
+    },
+    "seq": 10835,
+    "subject": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:16:05.940Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T19:16:05.913Z",
+      "id": "solver-keeps-clingo-runs",
+      "kind": "step-begun",
+      "main": "0af5562c11be22fff2edd1a22edd865171f6cb89",
+      "step": "retro",
+      "tip": "c3931b6421cd4cfa40cd9bf85f850ecd3714ace6"
+    },
+    "seq": 10836,
+    "subject": {
+      "id": "solver-keeps-clingo-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:16.442Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-files",
+      "kind": "phase-started",
+      "session": "42a33b20-e1b2-44ca-927f-ae32a16d4ff7"
+    },
+    "seq": 10837,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:18.042Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.75
+      },
+      "finished": "1",
+      "id": "planner-files",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "cells": {
+          "opus/process": 5.75
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.75
+      }
+    },
+    "seq": 10838,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:18.691Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-files",
+      "kind": "finishing"
+    },
+    "seq": 10839,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:18.742Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T19:19:18.721Z",
+      "id": "planner-files",
+      "kind": "step-begun",
+      "main": "0af5562c11be22fff2edd1a22edd865171f6cb89",
+      "step": "retro",
+      "tip": "7163f21002ca0d0a41d6e78e552833d94bd6b8bd"
+    },
+    "seq": 10840,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:18.806Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-files",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 10841,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:18.845Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T19:19:18.828Z",
+      "id": "planner-files",
+      "kind": "step-begun",
+      "main": "0af5562c11be22fff2edd1a22edd865171f6cb89",
+      "step": "rebase",
+      "tip": "7163f21002ca0d0a41d6e78e552833d94bd6b8bd"
+    },
+    "seq": 10842,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:19.031Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T19:19:19.014Z",
+      "id": "planner-files",
+      "kind": "step-begun",
+      "main": "0af5562c11be22fff2edd1a22edd865171f6cb89",
+      "step": "rebase",
+      "tip": "b74abefd2875c356dd7d5483afc50467411c9339"
+    },
+    "seq": 10843,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:21.693Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-files",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 73
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10844,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:21.758Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T19:19:21.742Z",
+      "id": "planner-files",
+      "kind": "step-begun",
+      "main": "0af5562c11be22fff2edd1a22edd865171f6cb89",
+      "step": "merge",
+      "tip": "c55814847b61e39c90eef750642ab0b086180c0b"
+    },
+    "seq": 10845,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:21.948Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T19:19:21.931Z",
+      "id": "planner-files",
+      "kind": "step-begun",
+      "main": "849a4e5a73d6e5b7ae1f677ed3663de7fc0cd955",
+      "step": "fold",
+      "tip": "c55814847b61e39c90eef750642ab0b086180c0b"
+    },
+    "seq": 10846,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:22.558Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T19:19:22.541Z",
+      "id": "planner-files",
+      "kind": "step-begun",
+      "main": "849a4e5a73d6e5b7ae1f677ed3663de7fc0cd955",
+      "step": "cleanup",
+      "tip": "c55814847b61e39c90eef750642ab0b086180c0b"
+    },
+    "seq": 10847,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T19:19:22.995Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 22,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 182
+          },
+          "code": {
+            "added": 444,
+            "moved": 12,
+            "removed": 72
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 53,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 30,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 214,
+            "moved": 0,
+            "removed": 3
+          }
+        },
+        "lines_added": 741,
+        "lines_modified": 63,
+        "lines_removed": 260
+      },
+      "id": "planner-files",
+      "kind": "done"
+    },
+    "seq": 10848,
+    "subject": {
+      "id": "planner-files",
+      "kind": "story"
+    }
   }
 ]
