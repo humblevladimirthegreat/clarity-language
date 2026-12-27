@@ -21,7 +21,7 @@
 
 Clusters. C2 to C9 are leaves: each writes the claims of its pages into the grammar files named, and no two share a file. `src/grammar/word-groups.ts` and `data/claim-stamps.csv` are the owner's. Each of them ends with its own reader, its fixes and its stamps, so each is landable alone and a phase can end after any.
 
-- C1 (part of D1): landable. A phrase that names no word group is listed by its noun, not once for each word before it, and a quoted *no* is no group (`no-group-by-its-noun.md`).
+- C1 (part of D1): not landable (the groups `wWord` and `hinge` gained a phrase, and no reader has compared them yet; C9's reader does). A phrase that names no word group is listed by its noun, not once for each word before it, and a quoted *no* is no group (`no-group-by-its-noun.md`).
 - C2 (D1, D2, D3, D4, D5): landable once compared and stamped. 20 sentences: `phonotactics` 2, `proper-names` 5, `place-name-roots` 1, `conversation-length` 3, `longer-chains` 3, `label-reach` 2, `more-hinges` 2, `fill-ask-roles` 2.
 - C3 (D1, D2, D3, D4, D5): landable once compared and stamped. 18 sentences: `more-turn-words` 3, `tone-marks` 4, `polar-inventory` 4, `sentence-linkers` 3, `feelings` 2, `try` 2.
 - C4 (D1, D2, D3, D4, D5): landable once compared and stamped. 19 sentences: `stand-in-vowels` 10, `topic` 9.
