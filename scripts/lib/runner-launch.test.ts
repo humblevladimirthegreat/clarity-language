@@ -121,7 +121,7 @@ describe("launchRunner", () => {
   it("adds the npm ci note to a start when node_modules is out of step with the lockfile", () => {
     const stub = stubSpawn();
     const drifts: string[] = [];
-    const lockDrift = (checkout: string) => (drifts.push(checkout), { stale: true, changed: ["esbuild"] });
+    const lockDrift = (checkout: string) => (drifts.push(checkout), { stale: true, changed: ["esbuild"], missing: [] });
     seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
     assert.deepEqual(out, {

@@ -14,7 +14,7 @@ import { parseStoryFile, type StoryFile } from "./backlog-files.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { openBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, forgetStore, provideStore, versionFor } from "./backlog-store-for.ts";
-import { lockDrift } from "./node-modules-sync.ts";
+import { lockDrift } from "./lock-drift.ts";
 import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
 import { queueDeps, ownSettings } from "./run-queue-deps.ts";
 import type { GitResult, GitRun } from "./git-run.ts";

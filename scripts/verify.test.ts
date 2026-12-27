@@ -1,7 +1,7 @@
 import { after, before, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
 import { UNRECORDED_MARK, verifyIssues } from "./lib/phase-gate.ts";
-import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, missingPackageHint, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -172,6 +172,25 @@ describe("verify's new keys", () => {
     assert.match(line!, /^warning: .*: xstate, @scope\/pkg\. .*unlink node_modules.*node scripts\/npm-ci\.mjs.*without --reuse$/);
     assert.deepEqual(rest, []);
     for (const [jobs, missed] of [[tsc(false, "./gone.ts", "unlisted"), ["test"]], [tsc(false, "xstate"), []], [tsc(true, "xstate"), ["test"]]] as const) assert.deepEqual(missingPackageHint(jobs, missed, listed), []);
+  });
+
+  it("--baseline: refuses a checkout that lacks a package before it takes a lock or files a record, and names it with the repair", async (t) => {
+    const root = mkdtempSync(join(tmpdir(), "verify-missing-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const packages = Object.fromEntries(["a", "b", "@s/c"].map((name) => [`node_modules/${name}`, { version: "1.0.0" }]));
+    for (const key of Object.keys(packages)) mkdirSync(join(root, key), { recursive: true });
+    writeFileSync(join(root, "package-lock.json"), JSON.stringify({ packages: { "": {}, ...packages, "node_modules/b": { version: "1.0.1" } } }));
+    writeFileSync(join(root, "node_modules", ".package-lock.json"), JSON.stringify({ packages }));
+    assert.equal(missingPackageRefusal(root), null, "a package at another version builds");
+    rmSync(join(root, "node_modules/@s/c"), { recursive: true });
+    const errors = t.mock.method(console, "error", () => {});
+    let worked = 0;
+    for (const argv of [["--baseline"], ["--baseline", "--reuse", "--snapshot"]]) assert.equal(await start(readOptions(argv, {}), root, async () => void worked++), 1);
+    assert.equal(worked, 0, "nothing is built, reused or filed");
+    assert.equal(existsSync(join(root, "tmp")), false, "nothing is saved");
+    const [line] = errors.mock.calls.map((call) => String(call.arguments[0]));
+    assert.match(line!, /^verify --baseline: refused, no baseline saved: .* @s\/c, which .*unlink node_modules.*node scripts\/npm-ci\.mjs.*without --reuse$/);
+    assert.equal(errors.mock.callCount(), 2);
   });
 
   it("--since --reuse: refuses a full run while a changed test file has no current doc-reads record, and takes it once each has one", () => {

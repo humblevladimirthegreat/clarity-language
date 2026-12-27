@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { replayAsync } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/reload-commands.ts";
-import { lockDrift, npmCiLog } from "./node-modules-sync.ts";
+import { lockDrift } from "./lock-drift.ts";
+import { npmCiLog } from "./node-modules-sync.ts";
 import { type AtReload, beforeReload, commandEnv, removeWaitingCommand, runWaitingCommands, setWaitingCommand, waitingCommands, waitingFolder, waitingLine } from "./reload-commands.ts";
 import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import type { StoryStanding } from "./run-queue-settings.ts";
@@ -164,9 +165,9 @@ describe("the packages at a reload", () => {
   const PACKAGES = { "node_modules/a": { version: "1.0.0" } };
   const GAINED = { ...PACKAGES, "node_modules/b": { version: "2.0.0" } };
 
-  /** `packages` as npm's record of its install in `at`, as `npm ci` leaves it. */
+  /** `packages` installed in `at`, each with its folder and npm's record of them, as `npm ci` leaves it. */
   function install(at: string, packages: object): void {
-    mkdirSync(join(at, "node_modules"), { recursive: true });
+    for (const key of Object.keys(packages)) mkdirSync(join(at, key), { recursive: true });
     writeFileSync(join(at, "node_modules", ".package-lock.json"), JSON.stringify({ packages }));
   }
 
@@ -189,7 +190,7 @@ describe("the packages at a reload", () => {
     assert.deepEqual(await end(), { code: RELOAD_EXIT, why: null });
     assert.deepEqual(w.npmCis, [{ checkout: w.root, log: npmCiLog(w.root, null) }]);
     assert.ok(w.lines.includes("run-queue: session builds under way lose the main checkout's packages while npm ci runs: built-here"));
-    assert.deepEqual(lockDrift(w.root), { stale: false, changed: [] }, "the new child finds the package");
+    assert.deepEqual(lockDrift(w.root), { stale: false, changed: [], missing: [] }, "the new child finds the package");
   });
 
   it("run no npm ci when they are in step", async () => {

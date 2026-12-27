@@ -25,6 +25,7 @@ import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { changedPaths, statusEntries } from "./lib/git-status.ts";
 import { isSceneFile } from "./lib/git-scene.ts";
+import { firstNames, lockDrift } from "./lib/lock-drift.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
@@ -39,7 +40,7 @@ import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, re
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
-import { buildCrashed, jobsNotRun, missingPackageLines, waitLines, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { buildCrashed, jobsNotRun, missingPackageLines, PACKAGE_REPAIR, waitLines, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -99,7 +100,8 @@ export const cli = defineCli({
         "save the current errors to tmp/state/verify-baseline.json, with `head` and `ran`, the jobs its build reached: it\n" +
         "names the ones it did not, and a later verify notes the new keys from those jobs, which may predate the change\n" +
         "(it still fails on them). Its tests run every file and its build every job, with no result cache (TEST_NO_CACHE=1,\n" +
-        "BUILD_NO_CACHE=1)",
+        "BUILD_NO_CACHE=1). It refuses to start, and saves nothing, while a package of package-lock.json has no folder in\n" +
+        "node_modules (scripts/lib/lock-drift.ts)",
     },
     reuse: {
       type: "boolean",
@@ -219,6 +221,7 @@ export const cli = defineCli({
       "the build never reached its jobs (no baseline saved)",
       "--last found no list of new keys in the last run's log",
       "a full run asked for in a unit worktree",
+      "a baseline asked for while node_modules lacks a package",
       "a step failed with an error, printed on stderr",
     ],
     2: ["a bad argument", "flags that do not combine", "a flag npm took for itself (give it after `--`)"],
@@ -437,6 +440,15 @@ export function missingPackageHint(jobs: readonly JobResult[], missed: readonly 
   const tsc = jobs.find((job) => job.label === "tsc" && !job.ok);
   if (!tsc || missed.length === 0) return [];
   return missingPackageLines(tsc.lines, listed);
+}
+
+/**
+ * --baseline: why none may be taken in the checkout at `root`, or null when one may: node_modules has no folder for a
+ * package of its lockfile, so the build's errors would be the missing package's. A package at another version builds.
+ */
+export function missingPackageRefusal(root: string): string | null {
+  const { missing } = lockDrift(root);
+  return missing.length === 0 ? null : `verify --baseline: refused, no baseline saved: node_modules has no folder for ${firstNames(missing)}, which package-lock.json lists. ${PACKAGE_REPAIR}`;
 }
 
 /** The packages package.json lists. */
@@ -998,6 +1010,28 @@ async function main(options: VerifyOptions): Promise<void> {
   process.exit(pass ? 0 : 1);
 }
 
+/**
+ * Runs what `options` ask for in the checkout at `root`: a refusal first, before any lock or record, printed on stderr
+ * with exit code 1; else the locks, then `work`, which exits by itself on a failed check, and 0.
+ */
+export async function start(options: VerifyOptions, root: string = REPO_ROOT, work: (options: VerifyOptions) => Promise<void> = main): Promise<number> {
+  const scoped = options.changed;
+  const refusal = scoped || options.last || options.wait ? null : (fullRunRefusal(root, "A full verify") ?? (options.baseline ? missingPackageRefusal(root) : null));
+  if (refusal !== null) {
+    console.error(refusal);
+    return 1;
+  }
+  // The guard stops the verify, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+  // A scoped check's peak is logged too, with its size (noteGuardedJob in runChanged), to size checks run side by side.
+  if (!options.last) guardJob(scoped ? "npm run verify --changed" : "npm run verify", { peaks: !options.wait });
+  if (scoped || options.wait) await holdHeavyLock(root, { shared: true });
+  // Every job inherits TMPDIR. --last and --wait start none, and the verify that --snapshot starts makes its own
+  // folder, for the snapshot's checkout (scripts/lib/test-tmpdir.ts).
+  if (!options.last && !options.wait && !options.snapshot) holdRunTmp(root);
+  await work(options);
+  return 0;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   let options: VerifyOptions;
   try {
@@ -1007,17 +1041,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     throw error;
   }
   try {
-    const scoped = options.changed;
-    const refusal = scoped || options.last || options.wait ? null : fullRunRefusal(REPO_ROOT, "A full verify");
-    if (refusal) throw new Error(refusal);
-    // The guard stops the verify, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
-    // A scoped check's peak is logged too, with its size (noteGuardedJob in runChanged), to size checks run side by side.
-    if (!options.last) guardJob(scoped ? "npm run verify --changed" : "npm run verify", { peaks: !options.wait });
-    if (scoped || options.wait) await holdHeavyLock(REPO_ROOT, { shared: true });
-    // Every job inherits TMPDIR. --last and --wait start none, and the verify that --snapshot starts makes its own
-    // folder, for the snapshot's checkout (scripts/lib/test-tmpdir.ts).
-    if (!options.last && !options.wait && !options.snapshot) holdRunTmp(REPO_ROOT);
-    await main(options);
+    const code = await start(options);
+    if (code !== 0) process.exit(code);
   } catch (err) {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);
