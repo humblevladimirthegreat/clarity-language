@@ -73,7 +73,7 @@ export function framedReading(tr: Translator, reading: Reading, acts: Frame[], t
   }
   // Row 99: with a hook between two phrases the reading makes the first of its claims, and the others beside it.
   const said = reading.claim;
-  const no = wrapped ? undefined : underNo(tr, reading, talk, frames);
+  const no = wrapped && wrapped.kind !== "attitude" ? undefined : underNo(tr, reading, talk, frames);
   if (no?.deny) Object.assign(ctx, { deny: true, asserted: false });
   reading.claim = no?.claim ?? exceptAnchor(tr, reading, ctx) ?? said;
   const [first, ...hooked] = hookedClaims(tr, reading, frames, ctx) ?? [];

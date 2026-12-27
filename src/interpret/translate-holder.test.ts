@@ -94,6 +94,19 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
       const log = buildLog([{ speaker: "a", at: 0, text: "yel zazozon vowurol." }, { speaker: "b", at: 1, text: reply }], tables);
       assert.equal((await follows(log, readText("zazozon vowurol.", tables)[0]!, { lexicon: tables })).verdict, verdict, reply);
     }
+    // After *no* the feeling is about the *no*: you hope he isn't walking, and nothing says you hope he is.
+    const [walks, not] = ["owuro(z(azozo))", "neg(owuro(z(azozo)))"];
+    for (const [asked, reply, root, felt] of [
+      ["yel zazozon vowurol.", "yuol theguyom.", "eguyo", not],
+      ["yel zazozon vowurol.", "yuol. theguyom.", "eguyo", not],
+      ["yel zazozon vowurol.", "yuol thevemem.", "eveme", not],
+      ["yel zazozon vowurol.", "yaol theguyom.", "eguyo", walks],
+      ["yel zazozon vowurol vul.", "yuol theguyom.", "eguyo", walks],
+    ] as const) {
+      const { program } = translate(logOf(asked, reply), { lexicon: tables });
+      const terms = [...program.matchAll(/^holds\(feels\((\w+),(.*)\)\) :- /gm)].map((m) => `${m[1]} ${m[2]}`);
+      assert.deepEqual([...new Set(terms)], [`${root} ${felt}`], `${asked} ${reply}`);
+    }
   });
 
   it("over a holder, in either word order: the holder's view, your attitude in the notes", async () => {
