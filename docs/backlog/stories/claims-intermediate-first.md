@@ -34,3 +34,14 @@ A sentence that a rejection row quotes starts from that row. One that is false i
 - `npm run engine-diff -- --diff` shows no text whose reading changed.
 - `npm run build` passes.
 - `npm run verify -- --since origin/main` passes.
+
+## Open decisions
+
+1. **How a claim may name `…thom`.** The one sentence left without a claim (`for-a-sake.md#motive-tho-time-horizon`) names the motive ending as `…thom`. The check that a claim holds each form its sentence names (`holds` in `src/grammar/claim-checks.ts`) knows `-thom` but not `…thom`, so it refuses claims that a reader found right. A worker's edit of `holds` was refused by the permission check as weakening oversight; the phase owner did not make it in its place, nor reword the page to get past the check.
+   - (a) `holds` reads a form that starts with `…` as it reads one that starts with `-`: a word tried must end in it.
+   - (b) The page names a whole word, `thawethom`, in place of `…thom`.
+
+   **Class:** blocking, Weaker checks.
+   **Recommendation (medium):** (a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`.
+
+   **User decision (2026-12-27):** (a). The page writes `…thom` because the ending goes on every motive word, which one whole word would hide from a learner, and the check stays as strict as it is for `-thom`.
