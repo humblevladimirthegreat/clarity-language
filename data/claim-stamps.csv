@@ -209,6 +209,7 @@ group:standIn,7f00ed839390,agent,2026-12-25,"stand-in, stand-ins"
 group:tag,ad12c31ea2fd,agent,2026-12-27,"tag, tags"
 group:thWord,460257c7c5af,agent,2026-12-25,"`/th/` word, `/th/` words, word about the whole claim"
 group:timeHinge,15e7a59404a1,agent,2026-12-25,"time hinge, time hinges"
+group:topicWord,e48446879957,agent,2026-12-27,"topic word, topic words"
 group:tryWord,1cf52f738a9c,agent,2026-12-27,"intention adverb, intention adverbs, word about the whole cl"
 group:verb,f69cca786126,agent,2026-12-25,"verb, verbs, act, acts"
 group:wWord,9f22edb6f98c,agent,2026-12-27,"`/w/` word, `/w/` words, `/w/`"
@@ -300,6 +301,7 @@ list-structure.md#a-word-for-the-whole-list,d2cfc418f84f,agent,2026-12-27,"After
 list-structure.md#a-word-for-the-whole-list,e64e43d2e3ca,agent,2026-12-27,"With `om` after it, *heavy* is still the scale, and `om` sti"
 list-structure.md#a-word-for-the-whole-list,ee30334db191,agent,2026-12-27,"An `om` after that SHARED pair belongs to every item, as it "
 list-structure.md#respectively,63def4b389b9,agent,2026-12-25,A list of adjectives or verbs pairs with the subject list th
+list-structure.md#respectively,973b19de47b1,agent,2026-12-27,"`wubam` goes nowhere else, and no other `/w/` word goes befo"
 list-verbs.md#list-verbs,139de5a2df83,agent,2026-12-27,"The four single vowels are the four join vowels, and the cue"
 list-verbs.md#list-verbs,4c1a4d569b9b,agent,2026-12-27,"A list verb's stem is only its join vowel, so `-r` can't poi"
 list-verbs.md#list-verbs,629f96823fa9,agent,2026-12-27,"List verbs are ordinary content verbs, with one difference: "
@@ -322,6 +324,8 @@ more-occasions.md#ranked-with-listed-occasions,a6ca29ba8241,agent,2026-12-25,On 
 more-turn-words.md#doubled-act,02bf23f8fc32,agent,2026-12-27,"With no body, a doubled question word presses about what was"
 more-turn-words.md#doubled-act,5eb1b1ccfab4,agent,2026-12-25,Both words take the same ending: **`yom yom`** is an insiste
 more-turn-words.md#every-pair,7004568acf42,agent,2026-12-27,"`yul yel` puts the prohibition first, so it forbids and only"
+more-turn-words.md#stacked-acts,1cee1f300f07,agent,2026-12-27,"A pair whose first word states, commands or forbids needs a "
+more-turn-words.md#stacked-acts,2ab941357fe0,agent,2026-12-27,"When its first word asks, a pair with no body asks about wha"
 no-subject.md#no-subject,52f5f3b9eb2b,agent,2026-12-25,"A plain `/b/` word, the one who receives what the verb passe"
 number-markers.md#number-endings,3c5ba66f3192,agent,2026-12-25,A number word takes the same four ending letters as any othe
 numbers.md#counts,014a94eb436c,agent,2026-12-25,"Without it, the count is what the sentence says about the se"
@@ -450,6 +454,10 @@ restrictors.md#time-after-restrictor,d9c74ecf6037,agent,2026-12-27,The closed `-
 resume-sense.md#how-english-approximates-r,2787ff639d40,agent,2026-12-25,Every other closed root resumes with `-r` like any content r
 resume-sense.md#how-english-approximates-r,5dc2e1656a3c,agent,2026-12-27,"The noun roles `/z/`, `/d/` and `/b/` count as one kind, and"
 resume-sense.md#how-english-approximates-r,a5fd8e3249e7,agent,2026-12-27,"Like every resume on plain `-r`, it takes the most recent wo"
+resume-sense.md#resume-sense,754d60656f3d,agent,2026-12-27,"So after a name, a pin on its stem with no earlier word of i"
+resume-sense.md#resume-sense,be1ba25727fa,agent,2026-12-27,"Unless an earlier word with its stem is a name, a pinned res"
+resume-sense.md#resume-sense,d07df90633c5,agent,2026-12-27,"They have no earlier word to pin, so `thagorl` is not a word"
+resume-sense.md#resume-sense,f615d5a664aa,agent,2026-12-27,Only a content word or a compound takes `-rl` / `-rm`; a nam
 resume-sense.md#resuming-in-a-different-role,edb6ae903c75,agent,2026-12-27,"To recast it, change only the first letter to the new role l"
 review.md#beginner-pick-one,7c2e8bbdfef5,agent,2026-12-27,Closed **`hal`** says night is the only time; open **`ham`**
 review.md#beginner-pick-one,d31b7185d374,agent,2026-12-27,**`-l`** says the speaking broke a rule Alazun could have ke
@@ -476,7 +484,10 @@ sentence-linkers.md#continue-x-overview,e0a7e6e81054,agent,2026-12-25,Any other 
 sentence-linkers.md#continue-x-overview,e4c14249f44a,agent,2026-12-25,The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xe
 sentence-linkers.md#past-a-period,06bc09d9ec4e,agent,2026-12-25,A *yes* or *no* and an interjection stop at the period in th
 sentence-linkers.md#past-a-period,25dd16a76270,agent,2026-12-25,A stand-in with no hinge works the same way: in `zazozon vez
+sentence-linkers.md#sentence-linkers,3dc718d4cd0b,agent,2026-12-27,"Ageben has six **sentence linkers** for this job, all of the"
 sentence-linkers.md#sentence-linkers,9e57d5762441,agent,2026-12-25,"Any other `/x/` content word is a topic word, as the overvie"
+sentence-linkers.md#sentence-linkers,b625ca0fb6b1,agent,2026-12-27,"Inside one sentence, `xul` denies [every clause it joins](/j"
+sentence-linkers.md#sentence-linkers,ba71d427d730,agent,2026-12-27,Linkers and topic words come only at the start of a sentence
 set-joins.md#and-or-and-denying-a-whole-list,c247230406a3,agent,2026-12-27,"When the verbs come straight before it, `vul` denies each ve"
 set-joins.md#set-joins-with-one-item-or-none,7a86c68419e0,agent,2026-12-27,"Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and"
 set-joins.md#set-joins-with-one-item-or-none,96e472c261a2,agent,2026-12-27,"The kind word takes no `-x`, because *any cat* offers the ca"
@@ -544,10 +555,19 @@ tag-pronouns.md#naming-with-a-tag,b3451a6f7ffc,agent,2026-12-27,"A role pointer 
 tag-pronouns.md#naming-with-a-tag,cf3c86770d23,agent,2026-12-27,"With no phrase before it, `zwalx` brings in a group as a pla"
 tag-pronouns.md#naming-with-a-tag,ebcafc031626,agent,2026-12-27,A tag with `-r` or `-m` and no assignment earlier in the con
 tag-pronouns.md#tag-pairs,5636e45003ad,agent,2026-12-27,"A pair never names a phrase: to tag two things, tag each one"
+tone-marks.md#showing-your-tone,22ab92a21040,agent,2026-12-27,"Each mark can appear at most twice in a stack, so `!!!` isn'"
+tone-marks.md#showing-your-tone,4717fee2bbeb,agent,2026-12-27,"Moving a word adds no stress, so `&` is the only way to sing"
+tone-marks.md#showing-your-tone,7d94483c1841,agent,2026-12-27,"A mark can go on any word, including an act word, and the ac"
+tone-marks.md#showing-your-tone,81a275c76fec,agent,2026-12-27,Marks written together with no space between them are a stac
 topic.md#topic,1212ca59172c,agent,2026-12-25,Any [compound](/compounds) works the same way: a hyphenated 
 topic.md#topic,1931a3ca9b9a,agent,2026-12-25,"`/x/` takes the speaker, listener, interlocutors, or people "
 topic.md#topic,bd3a674dd23c,agent,2026-12-25,A topic word takes the same adjectives and hooks as any noun
 topic.md#topic-pronoun,197f5739adc9,agent,2026-12-25,"A thing works as a topic the same way, here with `dalen`:"
+topic.md#topic-pronoun,78cc492616c1,agent,2026-12-27,"Quoted words follow from that, and a later page covers them:"
+topic.md#topic-pronoun,81cc211173aa,agent,2026-12-27,"With Azozon as the topic, *Azozon sees themself* is `xazozon"
+topic.md#topic-pronoun,8e229bf72659,agent,2026-12-27,Only the role letter changes: `zalen` is the topic as subjec
+topic.md#topic-pronoun,969d27d3789a,agent,2026-12-27,Only an `/x/` word or a goodbye does.
+topic.md#topic-pronoun,f211dac5c0c5,agent,2026-12-27,"The topic pronoun means the topic itself, so it is never a t"
 topic.md#topic-question,ea789184f337,agent,2026-12-27,Only `/x/` sets the topic:
 topic.md#topic-return,02ea34d3df5a,agent,2026-12-27,"On a linker's stem, `-r` is an ordinary resume of the latest"
 topic.md#topic-return,0deb8cfcf209,agent,2026-12-27,"In the next run no topic is set before the return, so withou"
