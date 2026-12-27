@@ -19246,14 +19246,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-228 Count files not yet written in outline --cluster
 
 - **Tier:** unattended
-- **Applied:** 2026-12-25, `9c085ca41`, `tips-from_event-roots-walking-walks.md` #1
+- **Applied:** 2026-12-27, `44b9b7580`, `tips-from_event-roots-walking-walks.md` #1
 - **Cause:** in `event-roots-walking-walks` `outline --cluster` gave C2 a size of 52k (call 32) and the hook said 57k was left (call 44), but C2 grew the context by 92k, to 335k; its list left out the new module and its test, since `--cluster` refuses a path that does not exist yet, and existing files C2 turned out to need (medium confidence on the cause, low on the saving)
-- **Change:** none yet; `outline --cluster` (`scripts/outline.ts`, `scripts/lib/cluster-size.ts`) takes a path that does not exist yet as `new:PATH`, counts it at a set size (such as 3k), and says in its output that a list with no test file and no new file is probably short
+- **Change:** `scripts/lib/cluster-size.ts`, `scripts/outline.ts` (`outline --cluster` takes a file not yet written as `new:PATH`, counts it as 3k tokens, and says that a list with no test file and no new file is probably short), `scripts/lib/cluster-size.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 250k weighted tokens per run whose last cluster outgrows its size, for about 5 more critical-path minutes
 - **Watch:** phase owners that size a cluster with `outline --cluster`: whether a cluster that fitted the room left by its size then passed the context threshold, and once applied, whether they list new files as `new:PATH`
 - **Harm:** a phase that ends early because the set size made a cluster that would have fitted look too large
 - **Probe:** `phase-owner: bash /outline -- --cluster/`
-- **Status:** deferred: a later retro finds another cluster that fitted the room left by its size and then passed the context threshold
+- **Status:** trial
 - **Runs:**
   - solver-group-words 2026-12-25: not exercised, probe matched nothing
   - forms-trade-inner-endings 2026-12-25: not exercised, probe matched nothing
