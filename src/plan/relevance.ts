@@ -118,14 +118,15 @@ function callsFor(tool: UiFunction, { act }: ActionGive): CallShape[] {
   return shapes.filter((s) => !shapes.some((other) => other !== s && other.tags.size < s.tags.size && [...other.tags].every((t) => s.tags.has(t))));
 }
 
-/** Whether a call of a tool can be given a thing: by its own value, or where the tool takes a word, by the word of its kind. */
-export function takesThing({ application, binding }: UiFunction, slot: ReturnType<typeof slotOf>, thing: Value): boolean {
+/** Whether a call of a tool can be given a thing: by its own value, or where the tool takes a word, by the word of its kind, if it `hasWord`. */
+export function takesThing({ application, binding }: UiFunction, slot: ReturnType<typeof slotOf>, thing: Value, hasWord: (thing: Value) => boolean = () => true): boolean {
   const param = Object.values(binding.params).find((p) => p.from === slot);
-  return !param || !!param.word || written(thing, param.as, application) !== undefined;
+  if (param?.word) return hasWord(thing);
+  return !param || written(thing, param.as, application) !== undefined;
 }
 
 /** The tags of what a tool brings into being by the word of its kind: each is a new thing, and never one that was there. */
-const madeBy = ({ record, binding }: UiFunction, { exists }: Rules): ActionTag[] =>
+export const madeBy = ({ record, binding }: UiFunction, { exists }: Rules): ActionTag[] =>
   record.gives.flatMap(({ result }) => (shapeOf([result])?.lines ?? []).flatMap(({ says, of, so }) => (so && says.key === exists.key ? of.map((name) => name as ActionTag) : []))).filter((tag) => {
     const role = record.roles.find((r) => r.tag === tag);
     return !!role && Object.values(binding.params).some((p) => p.word && p.from === slotOf(role));
@@ -136,6 +137,8 @@ export type RelevanceAsking = {
   rules: Rules;
   /** Who acts when a tool of this application is called. */
   doer: (application: string) => Value | undefined;
+  /** Whether the kind of a thing has a word, for a tool that takes one; without it, every thing's does. */
+  hasWord?: (thing: Value) => boolean;
   lenient: boolean;
   /** Steps by their ids, one of which has to be taken. */
   through?: ReadonlySet<string>;
@@ -167,7 +170,7 @@ export type Relevance = {
 /** A step with the point where its needs are met, and each need's own; or the need that ended it. */
 type Grounded = { step: Ground; done?: Point; needs?: readonly { need: ActionEntry; point: Point }[]; ended?: Ended };
 
-export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, through }: RelevanceAsking): Relevance {
+export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, through, hasWord }: RelevanceAsking): Relevance {
   const points: Point[] = [];
   const links: Link[] = [];
   const steps: { step: Ground; link: Link }[] = [];
@@ -359,7 +362,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
           for (const all of everyFill(some, [...shape.tags])) {
             // A thing of another kind, or one that the call can't be given, is not looked at.
             if (![...shape.kinds].every(([tag, kind]) => ofKind(kind).some((v) => valueKey(v) === valueKey(all[tag]!)))) continue;
-            if (![...shape.slots].every(([tag, slot]) => tag === DOER || takesThing(tool, slot, all[tag]!))) continue;
+            if (![...shape.slots].every(([tag, slot]) => tag === DOER || takesThing(tool, slot, all[tag]!, hasWord))) continue;
             if (made.some((tag) => all[tag] && truthOf(first, rules.exists, [all[tag]!]) === "yes")) continue;
             const one = grounded(tool, shape, all);
             if (one.ended) {

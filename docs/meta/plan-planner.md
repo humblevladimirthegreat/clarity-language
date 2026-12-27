@@ -2,10 +2,50 @@
 
 <!-- retie: skip -->
 
-**Status:** looking ahead is in `src/plan/` (`look-ahead.ts`, `first-copy.ts`, `trial-copy.ts`, `sayings.ts`), and is tested on the wizard's world; the search for the steps is there too (`relevance.ts`, `search.ts`), and nothing writes a plan from them yet  
+**Status:** in `src/plan/` (`planner.ts` puts it together), with the command `npm run plan -- make` (`scripts/plan.ts`) for the wizard's world  
 **Design authority:** none. What an act needs, brings about and ends is said by its [description](interpreter.md#action-descriptions); this page teaches no form and decides no reading.
 
-The planner will work out a [plan](ageben-plan.md#plans) from a goal. What is here is how it finds the steps, and what that stands on: trying a step on a copy of the facts, with nothing called and nothing changed outside the copy.
+The planner works out a [plan](ageben-plan.md#plans) from a goal in Ageben, for the [plan executor](plan-executor.md) to rehearse and run. It tries each step on a copy of the facts. While it plans, it calls no tool that acts, and only the queries that [the gate](generic-ui.md#the-gate) allows.
+
+It doesn't guess. A plan is given only when the descriptions say that each step can be done in its turn and that the goal holds at the end. So a plan is only as right as the descriptions are.
+
+## The command
+<a id="command"></a>
+
+`npm run plan -- make "GOAL" --app wizard` prints a plan for the goal, from the start of a new game. For *Alazun holds a magnifier*:
+
+```
+yol dumewel velobal. yol xan dumewel vewal balazun.
+
+  1  Ezuyon carries the magnifier.
+       for step 2: Ezuyon gives the magnifier to Alazun only if Ezuyon holds the magnifier.
+  2  Ezuyon gives the magnifier to Alazun.
+       for the goal: Alazun holds the magnifier.
+Order: 1, then 2.
+At most 2 calls.
+```
+
+- **The goal** is one plain statement that is to be so (or not so), in Ageben or morph gloss. *I* and *you* both mean whoever acts, unless the application knows the person. A goal that may be about several things is refused, and so is one about something that nothing here is known as.
+- **Why a step is there:** what would no longer hold if that step alone were left out. The English is the descriptions' own, with the things in place of the tags (`src/plan/telling.ts`).
+- **When several ways are level,** one is written out and each has a line of its own. `--way N` gives another.
+- **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
+- **`--why`** adds the tools that were looked at, with what each was for, and the need that turned each other tool away.
+- **`--limit N`** sets the most calls, and `--policy FILE` the rules in force.
+
+### No plan
+<a id="no-plan"></a>
+
+The exit code is 3, and the answer says what stands in the way:
+
+| The answer | Means |
+|------------|-------|
+| no plan of any length | every way back from the goal ends in a need that no tool can meet; those needs are named. More calls would not help |
+| no plan of N calls or fewer | the calls ran out first. It names what the last steps to the goal still lacked. A longer plan may exist |
+| every way takes a banned step | there would be a plan without the rules it names |
+| nobody can tell | there would be a plan if the needs it names were known to hold. It is never taken as *no plan* |
+| no text can say it | there is a way, but [its text](#written) would not come back as the same plan, as with two bells that nothing tells apart |
+
+A goal that holds already is no failure: there are no steps, and the answer says so.
 
 ## Looking ahead
 <a id="looking-ahead"></a>
@@ -19,7 +59,7 @@ A **step** (`Step`) is an act's description and what stands for each of its tags
 
 **Who acts has to exist.** No description says so, and no need asks it. Whoever picks the steps has to see to it.
 
-**A thing to be made** is put in the copy first, by `revise`: what it is like, and that it doesn't exist.
+**A thing to be made** is put in the copy first, by `revise`: what it is like, and that it doesn't exist. The planner puts in one of each kind that a need or the goal names by a noun, when some tool makes things from a word. Its kind is all that is known of it. Whether it can be made or carried can't be told, so a way that needs it ends in *nobody can tell*, and never in *no plan of any length*.
 
 ## The trial copy
 <a id="trial-copy"></a>
@@ -47,6 +87,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 
 - **It asks about the things it is given,** those the log names, and each place that an answer names. Every query whose inputs those things can fill is called through the host's `look`, which runs a query only when [the gate](generic-ui.md#the-gate) says *allow* and asks nobody. A thing is asked about by each noun it is known by, so a ban over bells holds. `untold` names each query that gave no answer, with why.
 - **What an answer says** is its yields line with the values put in. A list that leaves a known thing out denies it, as it does for [a question](generic-ui.md#kinds). A place that isn't named is not denied.
+- **A thing that no application finds yet** may still be in the log, such as a book in the other room. The caller's `unseen` gives a value to stand for it. No query is asked about it, and an answer that leaves it out doesn't deny it. The planner has one for each noun or name that its store uses, so a store has to call each thing by one word.
 - **What the log says** is each plain statement that stands and is about things the applications know. One with *if*, *I heard* or *no longer* on it, or about every bell, is in `beyond`.
 - **Where they differ, the application is right.** The log's fact is in `overruled`, and nothing follows from it. When several of the log's facts can't all be so, or an answer may have ended one, nothing says which is wrong: each is in `doubted`, and the copy can't tell it. A fact that no act or rule changes (*the hall is a room*) is never the one at fault.
 - **An old word stands where no query can check it.** The pack says that the door is shut, and the copy says so after someone opened it. So the log has to hold what was done since.
@@ -72,7 +113,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 | `plans` | every way that [the choice](#which-way) leaves, each once whatever its order; one with no steps where the goal is so already |
 | `untold` | there would be a way if the needs it names were known to hold |
 | `banned` | there would be a way without the bans it names |
-| `none` | no way of any length, or with `within` none of so many calls or fewer; `unmet` names the needs in the way |
+| `none` | no way of any length, or with `within` none of so many calls or fewer; `unmet` names the needs in the way, and with `within`, what the last steps to the goal lack in the state nearest to it |
 
 ## Which way when several work
 <a id="which-way"></a>
@@ -105,6 +146,8 @@ Only ways that reach the goal are compared, in this order:
 `writePlan` (`src/plan/write-plan.ts`) puts a way into Ageben, and gives it only once it has come back as the same plan.
 
 - **A thing is called by its name word,** or by its noun when no other thing has that noun. Otherwise its adjectives tell it apart, as few as will do. Only what no act changes counts, so a bell is called red and never hidden.
+- **Whoever acts is *you*** where a step is about them.
+- **A thing with a name has a word for its kind** only where one thing said of it fits it alone. Without one, no tool that takes a word is given it.
 - **When nothing said of a thing tells it from another,** the answer is `alike`, with the others, and there is no plan. What can't be told of the other one doesn't tell them apart. Where a thing is, or who holds it, is not used.
 - **A tool that takes a word** gets the English word of the thing's kind, as a span: `yol d<book> vezuyol balazun.` (*say book to Alazun*).
 - **It is read back.** The text goes through the [plan reader](ageben-plan.md#plans) and the [rehearsal](plan-executor.md#rehearsal). Its steps must have the same order, and each must come to the call that was meant, with the same things. Otherwise the answer is `misread`, with why. A thing that can be found only after an earlier step can't be looked up yet, so there the facts of the copy alone say that its words fit nothing else.
@@ -119,4 +162,5 @@ Only ways that reach the goal are compared, in this order:
 - **One act,** in every small world: [`descriptions.test.ts`](../../src/game/descriptions.test.ts). It also asks the solver each need, where it holds and where it fails; with `TEST_EVERY_CASE=1`, in every case.
 - **Sequences of acts,** written out and drawn, and copies with half of the facts left out, which may say less than the world but never deny it: [`trial-copy.test.ts`](../../src/game/trial-copy.test.ts). What an act changes that no line can say is in its `NO_LINE`, each with why.
 - **Plans,** in small worlds: `walk` (`src/game/test-walk.ts`) tries every sequence of the player's calls in the game itself, and [`planner-search.test.ts`](../../src/game/planner-search.test.ts) holds the search to it. It finds a plan exactly where the walk does, and none shorter. The same test holds the number of tools looked at to 4 for each kind of result that a tool states, and to 8 where the other room has to be reached, since *go*, *walk* and *run* are three tools there.
+- **Runs of plans:** [`planner-run.test.ts`](../../src/game/planner-run.test.ts) runs every plan found for the same goals in a new game through the executor. The goal holds then, by the game's own queries. The test lists each goal that they can't tell from where the player ends up, and the game itself is asked about those. What burns is ash by the next act, which is the game's clock and no line of a description.
 - **The first copy,** at the start and after acts, with the pack's facts as the log: [`first-copy.test.ts`](../../src/plan/first-copy.test.ts).

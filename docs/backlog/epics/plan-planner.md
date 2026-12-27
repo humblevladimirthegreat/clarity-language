@@ -81,6 +81,12 @@ The planner doesn't try tools out to see what they do. What each one needs and b
 - **Steps with no order between them** are joined as steps in either order. A step comes before another only when the second needs what the first brings about, or when the first would undo what the second needs.
 - **The plan is read back.** Its text goes through the plan reader and the rehearsal, and each step must name the very things the planner meant. When a noun would fit two things, the plan describes the one it means, and where nothing tells them apart, the planner says so and gives no plan.
 
+**Built by `planner-search`** (2026-12-27), with [which way](#most-specific) among tools and [the command](#command), as [Plan planner](../../meta/plan-planner.md) says. Over 46 goals in small worlds it finds a plan exactly where a walk over every call does, and none shorter, and each plan runs. For the stories after it:
+
+- **A plan is 8 calls at most** unless `--limit` says otherwise. The longest shortest plan in the sandbox has 7 and takes about 6 s to find.
+- **For `planner-unknowns`:** `search` answers `untold` with the needs that can't be told (`Unmet`), and a thing to be made is one whose qualities are all unknown.
+- **For `planner-methods`:** a way is a list of calls (`Ground`), and which is more specific is judged by what each tool needs (`src/plan/specific.ts`).
+
 ## Which way when several work
 <a id="most-specific"></a>
 

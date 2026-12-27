@@ -37,10 +37,14 @@ export type FirstAsking = {
   log?: Log;
   /** What neither the log nor an application says is not so, since the log says all there is, as a closed pack does. */
   closed?: boolean;
+  /** What stands for a thing that the log names and no application finds now; without it, or where it gives nothing, what the log says of the thing is in `beyond`. */
+  unseen?: (term: Term) => Value | undefined;
 };
 
 export type FirstCopy = {
   copy: TrialCopy;
+  /** Every thing that the copy knows of, with the first noun it was named by. */
+  things: Known[];
   /** Each query that was called. */
   calls: CallMade[];
   /** Each query that gave no answer about a thing, and why: the gate held it back, or the application refused. */
@@ -59,7 +63,8 @@ type Answered = { facts: Fact[]; places: Value[] };
 /** Whether nothing but an act word or a call is on what a sentence says: not how one knows it, when it was, or in which case. */
 const isBare = ({ frames }: Reading): boolean => frames.every((f) => addsNothing(f) || f.family === "force" || f.family === "call");
 
-const isPlain = (reading: Reading): boolean => isBare(reading) && statementKind(reading).join() === "fact";
+/** Whether a sentence says plainly that something is so, or isn't. */
+export const isPlain = (reading: Reading): boolean => isBare(reading) && statementKind(reading).join() === "fact";
 
 /** Every way to take one of each list. */
 const oneOfEach = <T>(lists: readonly (readonly T[])[]): T[][] => lists.reduce<T[][]>((some, list) => some.flatMap((had) => list.map((one) => [...had, one])), [[]]);
@@ -67,10 +72,12 @@ const oneOfEach = <T>(lists: readonly (readonly T[])[]): T[][] => lists.reduce<T
 const keyOf = (v: Value): string => valueKey(v);
 
 /** The trial copy as things are now. Only queries are called, and each only on the gate's *allow*. */
-export async function firstCopy({ host, functions, session, rules, things, log, closed = false }: FirstAsking): Promise<FirstCopy> {
+export async function firstCopy({ host, functions, session, rules, things, log, closed = false, unseen }: FirstAsking): Promise<FirstCopy> {
   const { tables } = session;
-  const out: Omit<FirstCopy, "copy"> = { calls: [], untold: [], beyond: [], overruled: [], doubted: [] };
+  const out: Omit<FirstCopy, "copy" | "things"> = { calls: [], untold: [], beyond: [], overruled: [], doubted: [] };
   const known = new Map<string, { thing: Value; nouns: Map<string, Term> }>();
+  /** The keys of what `unseen` stands in for: no application is asked about one, and an answer that leaves it out doesn't deny it. */
+  const hidden = new Set<string>();
   const kinds: Fact[] = [];
   /** Take a thing in, and the noun it is found by: that says what it is. */
   const know = (thing: Value, noun?: Term): void => {
@@ -87,13 +94,19 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
   };
   for (const { thing, noun } of things) know(thing, noun);
 
-  const said = log ? await saidInLog(log, { host, session, know, beyond: out.beyond }) : [];
+  const standIn = (term: Term): Value | undefined => {
+    const thing = unseen?.(term);
+    if (thing) hidden.add(keyOf(thing));
+    return thing;
+  };
+  const seen = () => [...known.values()].filter(({ thing }) => !hidden.has(keyOf(thing)));
+  const said = log ? await saidInLog(log, { host, session, know, beyond: out.beyond, unseen: standIn }) : [];
   const told: Fact[] = [...kinds];
   for (const next = [...known.values()], asked = new Set<string>(); next.length; ) {
     const of = next.splice(0);
     for (const fn of functions)
       if (fn.query)
-        for (const { facts, places } of await answersOf(fn, of, asked)) {
+        for (const { facts, places } of await answersOf(fn, of.filter(({ thing }) => !hidden.has(keyOf(thing))), asked)) {
           told.push(...facts);
           // Where a thing is says nothing of where that place is.
           for (const place of places)
@@ -104,12 +117,13 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
         }
   }
   const changes = new Set([...rules.results.keys(), ...functions.flatMap((fn) => fn.record.gives.flatMap(({ result }) => (clausesOf(result) ?? []).map((c) => c.says.key)))]);
-  return { copy: settled(told, said, { rules, closed, changes, out }), ...out };
+  const copy = settled(told, said, { rules, closed, changes, out });
+  return { copy, things: [...known.values()].map(({ thing, nouns: [noun] }) => ({ thing, ...(noun ? { noun: noun[1] } : {}) })), ...out };
 
   /** What a query answers of some things, with every way to fill its inputs that nobody asked yet. */
   async function answersOf(fn: UiFunction, some: readonly { thing: Value }[], asked: Set<string>): Promise<Answered[]> {
     const params = Object.values(fn.binding.params);
-    const fits = (from: Slot, as: (typeof params)[number]["as"]) => [...known.values()].filter(({ thing }) => written(thing, as, fn.application) !== undefined).map((one) => [from, one] as const);
+    const fits = (from: Slot, as: (typeof params)[number]["as"]) => seen().filter(({ thing }) => written(thing, as, fn.application) !== undefined).map((one) => [from, one] as const);
     const answers: Answered[] = [];
     for (const filled of oneOfEach(params.filter((p) => !p.optional).map((p) => fits(p.from, p.as)))) {
       const slots: Slots = Object.fromEntries(filled.map(([slot, { thing }]) => [slot, thing]));
@@ -152,7 +166,7 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
     });
     const listed = new Set(values.map(keyOf));
     const could = (v: Value): boolean => (v.type === "handle" ? binding.returns === "handle" && v.application === application : v.type === binding.returns);
-    const left = fit.site === "place" ? [] : [...known.values()].map(({ thing }) => thing).filter((v) => could(v) && !listed.has(keyOf(v)));
+    const left = fit.site === "place" ? [] : seen().map(({ thing }) => thing).filter((v) => could(v) && !listed.has(keyOf(v)));
     return { facts: [...values.map((v) => fact(v, "yes")), ...left.map((v) => fact(v, "no"))], places: fit.site === "place" ? [...values] : [] };
   }
 }
@@ -171,8 +185,8 @@ function linesOf(fn: UiFunction, tables: ClassifyTables): Line[] {
   });
 }
 
-/** The facts a log says of things that the host knows, each with what stands in it; `know` takes those things, and `beyond` every other reading. */
-async function saidInLog(log: Log, { host, session, know, beyond }: Pick<FirstAsking, "host" | "session"> & { know: (thing: Value, noun?: Term) => void; beyond: Reading[] }): Promise<Fact[]> {
+/** The facts a log says of things that the host knows, or that `unseen` stands in for; `know` takes those things, and `beyond` every other reading. */
+async function saidInLog(log: Log, { host, session, know, beyond, unseen }: Pick<FirstAsking, "host" | "session" | "unseen"> & { know: (thing: Value, noun?: Term) => void; beyond: Reading[] }): Promise<Fact[]> {
   const facts: Fact[] = [];
   const stands = new Set(inForce(log, isPlain));
   const thingOf = async (term: Term, reading: Reading, entry: LogEntry): Promise<Value | undefined> => {
@@ -181,6 +195,7 @@ async function saidInLog(log: Log, { host, session, know, beyond }: Pick<FirstAs
     if (kind === "list" || ((kind === "speaker" || kind === "listener") && entry.speaker !== session.speaker && entry.speaker !== STORE_SPEAKER)) return undefined;
     invariant(host.refer, "the generic host refers");
     const to = await host.refer(term, { reading, session, side: "target", entry });
+    if (to.kind === "none") return unseen?.(term);
     return to.kind === "one" && isValue(to.entity) ? to.entity : undefined;
   };
   for (const entry of log.entries)

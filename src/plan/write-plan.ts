@@ -5,7 +5,7 @@
  */
 import { invariant } from "../assert.js";
 import { span } from "../agent/permissions/act.js";
-import { HOSTED, frontLeaf, type LeafFront } from "../forms/leaf-front.js";
+import { HOSTED, frontLeaf, leafLabel, type LeafFront } from "../forms/leaf-front.js";
 import type { Entity } from "../generic-ui/described.js";
 import type { Ruling } from "../generic-ui/foresee.js";
 import type { Slots, UiHost } from "../generic-ui/host.js";
@@ -15,7 +15,7 @@ import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import type { ActionRole, ActionTag } from "../interpret/actions.js";
 import type { Session } from "../interpret/host.js";
 import { readText } from "../interpret/read.js";
-import type { Reading } from "../interpret/types.js";
+import type { Reading, Term } from "../interpret/types.js";
 import { spellGloss } from "../knowledge/spell.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { Pos } from "../parse/types.js";
@@ -29,14 +29,16 @@ import { refusalText, type PlanSentence } from "./read-plan.js";
 import { rehearse, type Rehearsal, type StepRow } from "./rehearse.js";
 import type { Ground } from "./relevance.js";
 import type { SearchAsking } from "./search.js";
-import type { Saying } from "./sayings.js";
+import { wordingOf, type Saying } from "./sayings.js";
 import { clausesOf, truthOf } from "./trial-copy.js";
 import type { PlanTree } from "./tree.js";
 
 /** What writing a plan asks of the search it came from, and of whoever calls. */
 export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking" | "tools"> & {
-  /** Every thing there is, with its noun: what one of them is called must fit no other. */
+  /** Every thing there is, with its noun, or for whoever acts, the word *you*: what one of them is called must fit no other. */
   things: readonly Known[];
+  /** Things that a tool could make, each with its noun: a name has to tell a thing from one of these only where the plan makes it. */
+  made?: readonly Known[];
   session: Session<Entity> & { host: UiHost };
   /** When the rehearsal starts, and the person's time zone. */
   when: { now: number; zone: string };
@@ -53,19 +55,20 @@ export type WrittenPlan =
   | { kind: "misread"; step?: Ground; why: string };
 
 /** Something said of a thing, with the adjective for it. */
-type Trait = { word: string; says: Saying };
+type Trait = { word: string; english: string; says: Saying };
 
 /** The words for a thing under each front. */
 type Words = (front: LeafFront) => string;
 
 /**
  * What the things of a first copy are called: `of` by words that fit nothing else, or the things that they fit too;
- * `kind` by the name or the noun alone; `word` is the English word of its kind, for a tool that takes one.
+ * `kind` by the name or the noun alone; `word` is the English word of its kind, for a tool that takes one. `english` is
+ * for a person to read, with the thing's own key where no word tells it from another.
  */
-export type Names = { of: (thing: Value) => { words: Words } | { others: Value[] }; kind: (thing: Value) => Words; word: (thing: Value) => string };
+export type Names = { of: (thing: Value) => { words: Words; english: string } | { others: Value[] }; kind: (thing: Value) => Words; word: (thing: Value) => string; english: (thing: Value) => string };
 
 /** What some act may change, by its saying's key, through the rules too. */
-function changedBy({ tools, rules }: Pick<WriteAsking, "tools" | "rules">): Set<string> {
+export function changedBy({ tools, rules }: Pick<WriteAsking, "tools" | "rules">): Set<string> {
   const out = new Set(tools.flatMap((t) => (t.query ? [] : t.record.gives.flatMap(({ result }) => (clausesOf(result) ?? []).map((c) => c.says.key)))));
   for (let size = -1; size !== out.size; ) {
     size = out.size;
@@ -74,12 +77,25 @@ function changedBy({ tools, rules }: Pick<WriteAsking, "tools" | "rules">): Set<
   return out;
 }
 
-export function namesFor({ copy, rules, tools, things, asking: { tables } }: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "asking">): Names {
-  const nouns = new Map(things.flatMap(({ thing, noun }) => (noun?.kind === "thing" ? [[valueKey(thing), noun.root] as const] : [])));
-  const nounOf = (thing: Value): string => {
-    const root = nouns.get(valueKey(thing));
-    invariant(root !== undefined, () => `nothing says what kind of thing ${valueKey(thing)} is`);
-    return root;
+const LISTENER = "listener";
+const capitalized = (name: string): string => `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+
+/** `plan`: the steps that the names are for. */
+export function namesFor({ copy, rules, tools, things: there, made = [], asking: { tables } }: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "made" | "asking">, plan: readonly Ground[] = []): Names {
+  const used = new Set(plan.flatMap(({ step }) => Object.values(step.things).map(valueKey)));
+  const things = [...there, ...made.filter(({ thing }) => used.has(valueKey(thing)))];
+  const doers = new Set(things.flatMap(({ thing, noun }) => (noun?.kind === LISTENER ? [valueKey(thing)] : [])));
+  const nouns = new Map([...there, ...made].flatMap(({ thing, noun }) => (noun?.kind === "thing" ? [[valueKey(thing), noun] as const] : [])));
+  const termOf = (thing: Value): Term & { kind: "thing" } => {
+    const noun = nouns.get(valueKey(thing));
+    invariant(noun, () => `nothing says what kind of thing ${valueKey(thing)} is`);
+    return noun;
+  };
+  const nounOf = (thing: Value): string => termOf(thing).root;
+  const englishFor = (root: string): string => {
+    const word = tables.published.get(root)?.concrete ?? tables.compounds.get(root)?.concrete;
+    invariant(word, () => `the root ${root} has no English word`);
+    return word;
   };
   const names = new Map(things.flatMap(({ thing }) => (thing.name === undefined ? [] : [[valueKey(thing), thing.name] as const])));
   const changed = changedBy({ tools, rules });
@@ -89,7 +105,7 @@ export function namesFor({ copy, rules, tools, things, asking: { tables } }: Pic
       const fact = of.get(valueKey(thing));
       const quality = fact?.so === "yes" && fact.of.length === 1 && !changed.has(fact.says.key) ? fact.says.claim.predicate[0] : undefined;
       const word = quality?.kind === "thing" && quality.root !== nounOf(thing) ? leaf(ROLE.adjective, quality.root, ENDING.concrete, tables) : undefined;
-      return word === undefined ? [] : [{ word, says: fact!.says }];
+      return word === undefined ? [] : [{ word, english: leafLabel(word), says: fact!.says }];
     });
   const wordsOf = (root: string, traits: readonly Trait[]): Words => (front) => {
     const noun = leaf(front, root, ENDING.concrete, tables);
@@ -97,6 +113,7 @@ export function namesFor({ copy, rules, tools, things, asking: { tables } }: Pic
     return traits.length ? `[${[noun, ...traits.map((t) => t.word)].join(" | ")}]` : noun;
   };
   const kind: Names["kind"] = (thing) => {
+    if (doers.has(valueKey(thing))) return (front) => frontLeaf(front, LISTENER);
     const name = names.get(valueKey(thing));
     if (name === undefined) return wordsOf(nounOf(thing), []);
     return (front) => {
@@ -105,28 +122,41 @@ export function namesFor({ copy, rules, tools, things, asking: { tables } }: Pic
       return word;
     };
   };
-  return {
+  const isNew = new Set(made.map(({ thing }) => valueKey(thing)));
+  /** What an application calls a thing is better English than the word of its root. */
+  const the = (thing: Value, traits: readonly Trait[]): string => {
+    const own = /^(?:an?|some|the) (.+)$/.exec(thing.label ?? "")?.[1];
+    return [isNew.has(valueKey(thing)) ? "a new" : "the", ...(own && !traits.length ? [own] : [...traits.map((t) => t.english), englishFor(nounOf(thing))])].join(" ");
+  };
+  const out: Names = {
     kind,
-    word: (thing) => {
-      const root = nounOf(thing);
-      const word = tables.published.get(root)?.concrete ?? tables.compounds.get(root)?.concrete;
-      invariant(word, () => `the root ${root} has no English word`);
-      return word;
+    word: (thing) => englishFor(nounOf(thing)),
+    english: (thing) => {
+      const called = out.of(thing);
+      const name = names.get(valueKey(thing));
+      return "english" in called ? called.english : `${name === undefined ? the(thing, []) : capitalized(name)} (${valueKey(thing)})`;
     },
     of: (thing) => {
       const own = valueKey(thing);
       const name = names.get(own);
-      const isLike = (v: Value): boolean => valueKey(v) !== own && (name === undefined ? nouns.get(valueKey(v)) === nounOf(thing) : v.name === name);
+      if (doers.has(own)) return { words: kind(thing), english: name === undefined ? "you" : capitalized(name) };
+      /** A thing with a name may have no noun; then what is said of it tells whether it is one. */
+      const isOne = (v: Value, noun: Term & { kind: "thing" }): boolean => {
+        const said = nouns.has(valueKey(v)) ? undefined : wordingOf(tables).kind(noun);
+        return said ? truthOf(copy, said, [v]) === "yes" : nouns.get(valueKey(v))?.root === noun.root;
+      };
+      const isLike = (v: Value): boolean => valueKey(v) !== own && (name === undefined ? isOne(v, termOf(thing)) : v.name === name);
       const like = things.map((k) => k.thing).filter(isLike);
       /** The others that may be all of this too: what can't be told of one doesn't rule it out. */
       const fitting = (some: readonly Trait[]): Value[] => like.filter((v) => some.every(({ says }) => truthOf(copy, says, [v]) !== "no"));
-      if (!like.length || name !== undefined) return like.length ? { others: like } : { words: kind(thing) };
+      if (!like.length || name !== undefined) return like.length ? { others: like } : { words: kind(thing), english: name === undefined ? the(thing, []) : capitalized(name) };
       const traits = traitsOf(thing).filter((t) => fitting([t]).length < like.length);
       const some = traits.reduce<Trait[][]>((all, t) => [...all, ...all.map((had) => [...had, t])], [[]]).sort((a, b) => a.length - b.length);
       const found = some.find((s) => !fitting(s).length);
-      return found ? { words: wordsOf(nounOf(thing), found) } : { others: fitting(traits) };
+      return found ? { words: wordsOf(nounOf(thing), found), english: the(thing, found) } : { others: fitting(traits) };
     },
   };
+  return out;
 }
 
 /** Each role of a step's call but the doer's, with its thing: a role with only a noun has the tag that the call leaves out. */
@@ -209,7 +239,7 @@ function wrongIn({ ahead }: StepRow, step: Ground, names: Names): string | undef
 }
 
 /** The gate's word on the steps of a search, as {@link SearchAsking.banned} asks for it: the rules that ban a step. */
-export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "asking" | "session">): (step: Ground) => Promise<string | undefined> {
+export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "things" | "made" | "asking" | "session">): (step: Ground) => Promise<string | undefined> {
   const { tables } = asking.asking;
   const { session } = asking;
   const names = namesFor(asking);
@@ -227,7 +257,7 @@ export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "t
 /** A way to the goal, given in an order that works, as a plan that was read back and rehearsed. Nothing that acts is called. */
 export async function writePlan(plan: readonly Ground[], asking: WriteAsking): Promise<WrittenPlan> {
   const { session, when, asking: { tables } } = asking;
-  const names = namesFor(asking);
+  const names = namesFor(asking, plan);
   for (const { thing } of plan.flatMap((step) => rolesOf(step).filter(({ role }) => !takesWord(step, role)))) {
     const called = names.of(thing);
     if ("others" in called) return { kind: "alike", thing, others: called.others };

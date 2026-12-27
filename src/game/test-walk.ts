@@ -79,7 +79,7 @@ export function done(one: Act, world: World): { outcome: string; object: EntityI
 /** Something to be so, or not: a kind of fact, and who and what it is asked of. */
 export type Goal = { kind: Kind; of: readonly EntityId[]; so: boolean };
 /** Whether it is so; of a thing not made yet, nothing is. */
-const holds = (world: World, { kind, of, so }: Goal): boolean => (of.every((id) => world.entities[id]) ? clauseTruth({ world, lex, gameView: kind.own }, kind.claim, Object.fromEntries(kind.tags.map((tag, i) => [tag, of[i]]))) : "no") === (so ? "yes" : "no");
+export const holds = (world: World, { kind, of, so }: Goal): boolean => (of.every((id) => world.entities[id]) ? clauseTruth({ world, lex, gameView: kind.own }, kind.claim, Object.fromEntries(kind.tags.map((tag, i) => [tag, of[i]]))) : "no") === (so ? "yes" : "no");
 
 /** Every call that the player could make in a world, whatever a description needs. `made`: the noun of a thing that can be made here, once. */
 function* callsIn(world: World, made?: string): Generator<Act> {

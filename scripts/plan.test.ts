@@ -1,7 +1,7 @@
 /** The `plan` command: a report and a run of a plan in either writing, and every reason a text is no plan or is not run (docs/meta/plan-executor.md#command). */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { PassThrough } from "node:stream";
@@ -14,7 +14,7 @@ import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { formatClock } from "../src/plan/clock.js";
 import { readLines } from "../src/plan/record.js";
-import { check, resumeRun, startRun, terminal, type Left, type Starter } from "./plan.js";
+import { check, make, resumeRun, startRun, terminal, type Left, type Starter } from "./plan.js";
 
 before(warmSolver);
 
@@ -267,4 +267,37 @@ it("a reply on the terminal goes to the question it was typed for, or to none wh
   await setImmediate();
   assert.equal(await ask(["four?"], second.signal), undefined);
   close();
+});
+
+describe("a plan made for a goal", () => {
+  let dir: string;
+  beforeEach(() => void (dir = mkdtempSync(join(tmpdir(), "plan-"))));
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  const quiet: Starter = { env: {}, tell: () => {}, ask: async () => undefined, clock: { now: () => NOON, sleep: async () => {} } };
+
+  it("is written as a file that is checked and run as it is", async () => {
+    const out = join(dir, "gift.plan");
+    const made = await make("z-Alazun | d-magnify | v-hold", { app: "wizard", out });
+    assert.equal(made.exit, 0, made.lines.join("\n"));
+    assert.match(made.lines.at(-1)!, /^Written to .*gift\.plan\. .*npm run plan -- check .*gift\.plan --app wizard$/);
+    const file = readFileSync(out, "utf8");
+    assert.deepEqual(file.split("\n"), ["# zalazun dumewel vohurol.", "yol dumewel velobal. yol xan dumewel vewal balazun.", "= Ezuyon carries the magnifier.", "= Ezuyon gives the magnifier to Alazun.", ""]);
+    const checked = await check(file, "wizard");
+    assert.ok("lines" in checked, JSON.stringify(checked));
+    const code = checked.lines.at(-1)!.replace("Approval code: ", "");
+    const run = await startRun(file, { app: "wizard", record: join(dir, "run.jsonl"), approve: code, ...quiet });
+    assert.deepEqual([run.exit, run.lines[0]], [0, "Done, with 2 calls that act."]);
+  });
+
+  it("is not written while several ways are level and none is picked, nor where there is nothing to do or no plan", async () => {
+    const out = join(dir, "away.plan");
+    const exits = async (goal: string, more: { way?: number } = {}): Promise<unknown[]> => {
+      const { exit, lines } = await make(goal, { app: "wizard", out, ...more });
+      return [exit, existsSync(out), lines.at(-1)!.replace(/^(Nothing was written|Written to).*?(: .*)?$/, "$1$2")];
+    };
+    assert.deepEqual(await exits("zuwen al blurahal."), [1, false, "Nothing was written: pick a way with --way."]);
+    assert.deepEqual(await exits("zohel gowobam gul."), [0, false, "Nothing was written"]);
+    assert.deepEqual(await exits("zalazun dahelan vohurol."), [3, false, "Nothing was written"]);
+    assert.deepEqual((await exits("zuwen al blurahal.", { way: 2 })).slice(0, 2), [0, true]);
+  });
 });

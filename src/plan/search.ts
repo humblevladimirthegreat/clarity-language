@@ -377,7 +377,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       const better = able.filter((s) => narrower!(s, step));
       return better.length ? [{ step, wanted, by: better, over: [step, ...able.filter((s) => s.id !== step.id && !better.includes(s) && better.some((b) => narrower!(b, s)))] }] : [];
     });
-  return { looked, turned: relevance.turned(looked), states: nodes.size, plans, rivalries, bans, ...(isCut ? { within: limit } : {}), unmet: plans.length ? [] : unmetIn(relevance, goals, nearest.copy, met) };
+  return { looked, turned: relevance.turned(looked), states: nodes.size, plans, rivalries, bans, ...(isCut ? { within: limit } : {}), unmet: plans.length ? [] : isCut ? await lackingIn(relevance, goals, nearest.copy, { met, rules: asking.rules, asking: asking.asking }) : unmetIn(relevance, goals, nearest.copy, met) };
 }
 
 /** Every way to some states, one for each choice of steps: the same steps in another order are the same way. */
@@ -415,6 +415,14 @@ function unmetIn({ points, never }: Relevance, goals: readonly Point[], copy: Tr
     next.push(...back);
   }
   return out.size ? [...out.values()] : goals.filter(missing).map((p) => ({ wanted: p.wanted! }));
+}
+
+/** Where the calls ran out: what the steps that bring the goal about still lack in the state nearest to it, or the goal itself where they lack nothing. */
+async function lackingIn({ bringing }: Relevance, goals: readonly Point[], copy: TrialCopy, { met, ...given }: Pick<SearchAsking, "rules" | "asking"> & { met: Met }): Promise<Unmet[]> {
+  const missing = goals.filter((p) => !p.wanted || !met(copy, p.wanted));
+  const steps = new Map(missing.flatMap(bringing).map((s) => [s.id, s]));
+  const out = (await Promise.all([...steps.values()].map((step) => unconfirmed(copy, [step], given)))).flat();
+  return out.length ? out : missing.flatMap(({ wanted }) => (wanted ? [{ wanted }] : []));
 }
 
 /** Each need of a plan that the solver does not say yes to, asked of the copy at the step's turn. */
