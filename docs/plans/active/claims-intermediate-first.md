@@ -14,7 +14,7 @@
 - D5 (every false claim is fixed in the wording, with the row messages, or `pending`): C2 to C9, holds
 - D6 (`prose-claims.md#found` lists each false sentence and the counts): C10, holds; C10 adds that sentence to the counts
 - D7 (the pages are in `claimedPages`): C10, holds but for `for-a-sake.md`
-- D8 (no part of the claims takes longer than the build's slowest other job): C11, open: the parser\'s hold, the solver\'s take three times as long
+- D8 (no part of the claims takes longer than the build's slowest other job): C11, open: the parser's hold, the solver's take three times as long
 - D9 (`engine-diff --diff` shows no changed reading): C10, held at the end of phase 1 (0 differences); checked again after C11
 - D10 (`npm run build` passes): C11, checked at the end
 - D11 (`verify --since origin/main` passes): C11, checked at the end
