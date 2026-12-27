@@ -28,10 +28,11 @@ import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { drive, runPlan, uiThings, type Clock, type RunBy } from "../src/plan/driver.js";
-import { formatPlanned, formatWhy, stepLine } from "../src/plan/format-planned.js";
+import { askedLine, formatPlanned, formatWhy, stepLine } from "../src/plan/format-planned.js";
 import { formatRehearsal } from "../src/plan/format-rehearsal.js";
 import { formatAnswer, formatEnd, formatPut, formatRest, formatRunLine } from "../src/plan/format-run.js";
-import { changedSince, madeFrom, madeFromLines, readMadeFrom } from "../src/plan/made-from.js";
+import { goalNow, goalOf } from "../src/plan/goal.js";
+import { changedSince, madeForLine, madeFrom, madeFromLines, readMadeFor, readMadeFrom } from "../src/plan/made-from.js";
 import { methodsFor } from "../src/plan/methods.js";
 import { makePlan } from "../src/plan/planner.js";
 import { planText, readPlanText } from "../src/plan/read-gloss.js";
@@ -40,7 +41,7 @@ import { endOf, readRecord, restOf, startOf, wordsAt, type LineOf, type RecordLi
 import { rehearse } from "../src/plan/rehearse.js";
 import { runLog } from "../src/plan/run-log.js";
 import { MOST_CALLS } from "../src/plan/search.js";
-import { rulesOf } from "../src/plan/trial-copy.js";
+import { rulesOf, type Rules } from "../src/plan/trial-copy.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
 import { newRecord, openRecord, RecordRefused, writeWhole, type RecordFile } from "./lib/plan-record-file.js";
@@ -123,7 +124,7 @@ is there, and the most calls. It runs nothing and approves nothing. When no plan
         limit: { type: "string", value: "N", check: POSITIVE, help: `the most calls that the plan may take (default: ${MOST_CALLS})` },
         way: { type: "string", value: "N", check: POSITIVE, help: "of several ways that are level, the one to give, by its number in the list" },
         why: { type: "boolean", help: "also name the tools that were looked at, what each was for, and the methods that can't be used" },
-        out: { type: "string", value: "FILE", path: true, help: "write the plan to this file, for `check` and `run`, with each tool and method it was made from; where several ways are level it takes --way" },
+        out: { type: "string", value: "FILE", path: true, help: "write the plan to this file, for `check` and `run`, with its goal and each tool and method it was made from; where several ways are level it takes --way" },
       },
       args: [{ name: "goal", help: "one plain statement that is to be so, in Ageben or morph gloss" }],
       exits: { 0: "a plan, or the goal holds already", 1: "the goal is refused, or nothing was written to FILE (the reason printed)", 3: "no plan" },
@@ -176,16 +177,30 @@ function planOf(file: string): string {
   return text;
 }
 
-type PlanText = { text: string; sentences: readonly PlanSentence[] };
+/** `goal`: what the plan was made for, in Ageben, when its file says so. */
+type PlanText = { text: string; sentences: readonly PlanSentence[]; goal?: string };
 
-/** The plan of a file's text, or in `refused` why it is none. */
+/** The goal of a plan's file, or why what it says there is none. */
+function goalIn(file: string, tables: ClassifyTables): { goal?: string } | { refused: string[] } {
+  const [goal, ...more] = readMadeFor(file);
+  if (goal === undefined) return {};
+  if (more.length) return { refused: ["the file says more than one goal: one `# made for` line at most"] };
+  const none = (why: string): { refused: string[] } => ({ refused: [`«${madeForLine(goal)}» says no goal: ${why}`] });
+  const said = planText(goal, tables);
+  if ("why" in said) return none(said.why);
+  const read = goalOf(said.text, tables);
+  return "why" in read ? none(read.why) : { goal: said.text };
+}
+
+/** The plan of a file's text and its goal, or in `refused` why it is none. */
 function readFile(file: string, tables: ClassifyTables): PlanText | { refused: string[] } {
   const plan = planText(planOf(file), tables);
   if ("why" in plan) return { refused: [plan.why] };
   const read = readPlanText(plan.text, tables);
   if ("why" in read) return { refused: [read.why] };
   if ("refusals" in read) return { refused: read.refusals.map(refusalText) };
-  return { text: plan.text, sentences: read.sentences };
+  const goal = goalIn(file, tables);
+  return "refused" in goal ? goal : { text: plan.text, sentences: read.sentences, ...goal };
 }
 
 /** Why a plan's file can't be used for what it was made from: each tool and method of it that has changed since. A plan written by hand names none. */
@@ -199,6 +214,9 @@ async function outOfDate(file: string, app: string, tables: ClassifyTables): Pro
 
 /** The stored methods. */
 const methodsIn = (tables: ClassifyTables): ReturnType<typeof methodRecords> => methodRecords(readPack("methods", tables).entries, tables);
+
+/** What an application's descriptions and the taxonomy say holds of its things. */
+const rulesIn = (manifest: Manifest, tables: ClassifyTables): Rules => rulesOf([manifest], tables, readPack("taxonomy", tables).entries);
 
 function sessionOn({ application, policy: own = [] }: Opened, tables: ClassifyTables, policy: readonly Turn[]): Session<Entity> & { host: UiHost } {
   const host = createUiHost({ applications: [application], tables, name: HOST, person: PERSON, policy: [...own, ...policy] });
@@ -219,7 +237,8 @@ export async function check(file: string, app: string, policy: readonly Turn[] =
   const opened = await APPS[app]!.open(tables, on);
   try {
     const rehearsal = await rehearse(plan.sentences, sessionOn(opened, tables, policy), { now, zone });
-    return { lines: [...formatRehearsal(rehearsal), `Approval code: ${await approvalCode(plan.text)}`] };
+    const goal = plan.goal === undefined ? [] : [`At its end the run looks whether the goal is so, as far as the rules allow: «${plan.goal}»`];
+    return { lines: [...formatRehearsal(rehearsal), ...goal, `Approval code: ${await approvalCode(plan.text)}`] };
   } finally {
     await opened.close?.();
   }
@@ -241,7 +260,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
       session: sessionOn(opened, tables, policy),
       agent: HOST,
       functions: manifest.functions,
-      rules: rulesOf([manifest], tables, readPack("taxonomy", tables).entries),
+      rules: rulesIn(manifest, tables),
       methods: methodsFor(methodsIn(tables), { tools: manifest.functions, tables }),
       store: { log, application: manifest.application, closed: declaration.closed },
       ...(limit === undefined ? {} : { limit }),
@@ -256,7 +275,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
     if (out === undefined) return { exit: 0, lines };
     if (found.kind === "plans" && found.plans.length > 1 && way === undefined) return { exit: 1, lines: [...lines, `Nothing was written to ${shown(out)}: pick a way with --way.`] };
     const from = madeFromLines(await madeFrom(given.plan, tables));
-    writeWhole(out, `# ${said.text}\n${from.map((l) => `${l}\n`).join("")}${given.plan.text}\n${given.plan.steps.map((one) => `= ${stepLine(one, planned.telling)}\n`).join("")}`);
+    writeWhole(out, `${madeForLine(said.text)}\n${from.map((l) => `${l}\n`).join("")}${given.plan.text}\n${given.plan.asked ? `= ${askedLine(given.plan.asked, planned.telling)}\n` : ""}${given.plan.steps.map((one) => `= ${stepLine(one, planned.telling)}\n`).join("")}`);
     return { exit: 0, lines: [...lines, `Written to ${shown(out)}. What it would do, and the code to approve it by: npm run plan -- check ${shellWord(shown(out))} --app ${app}`] };
   } finally {
     await opened.close?.();
@@ -376,6 +395,7 @@ async function goOn({ held, record, begun, setup, answered, go }: Program, opene
       clock,
       things: uiThings(session.host),
       agent: HOST,
+      goalNow: (goal, on) => goalNow(goal, { session: { ...on, host: session.host }, agent: HOST, functions: opened.application.manifest.functions, rules: rulesIn(opened.application.manifest, tables) }),
     });
   } catch (error) {
     const last = lines.at(-1);
@@ -409,7 +429,7 @@ export async function startRun(file: string, { app, folder, policy, approve, rec
     const beside = besideOf(record);
     const taken = Object.values(beside).filter((path) => existsSync(path));
     if (taken.length) return refusal(NOT_RUN, taken.map((path) => `${shown(path)} is there already, and a record is for one run`));
-    const begun = startOf({ kind: "run", plan: plan.text, zone: here(), setup, ...(approve === undefined ? {} : { approval: approve }) }, tables);
+    const begun = startOf({ kind: "run", plan: plan.text, ...(plan.goal === undefined ? {} : { goal: plan.goal }), zone: here(), setup, ...(approve === undefined ? {} : { approval: approve }) }, tables);
     try {
       return await programOf({ held, record, begun, setup, go: (by) => runPlan(begun.start, by) }, starter, tables);
     } finally {

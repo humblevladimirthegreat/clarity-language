@@ -24,7 +24,7 @@ A plan is one paragraph of commands. Each row uses a form the grammar teaches, a
 | A backup or an unordered group for a step after the first | the group in braces, one pair to a sentence | [scope islands](/scope-islands#scope-islands) |
 | A retry with a count | a chain of `xen`, as long as its text | [clause sequence](/clause-sequence#clause-sequence) |
 | Doing it for every one | a bound tag, which reaches to the end of its sentence, so what is done once afterwards starts a new sentence | [bound tags](/universals-domains#bound-tags) |
-| A condition | `thohem blarl`, last in its sentence | [if](/causation#if) |
+| A condition | `thohem blarl`, last in its sentence, over the step before it alone | [if](/causation#if) |
 | A wait for a time | `harum` and a time | [until and by](/dependents#time-hinges) |
 | A wait for an event | `huvahum` and the deadline, then `harum blarl` and the event, last in the sentence | [until and by](/dependents#time-hinges) |
 | Making sure of a step | *see whether*, then a condition on the next | [dependents](/dependents) |
@@ -117,7 +117,7 @@ A plan written out in full order needs no planner: its state machine is read off
 | *And then*, a backup | a move on success, a move on failure |
 | Steps in either order | regions side by side |
 | A set | one nested machine, run for each member in turn, around every step the set reaches; the set is fixed on entry, and one the text lists is refused when nothing is found for one of its items, as is one said by [what holds its things](generic-ui.md#held-sets) when the lookup may not run or fails |
-| A condition | a state with four ways out: yes, no, can't tell, and refused when its lookup may not run or fails |
+| A condition | a state with four ways out: yes, no, can't tell, and refused when its lookup may not run or fails; *if A and B* is two, one inside the other |
 | A wait | a state with a timed move: a success for a time, a failure at an event's deadline |
 | A hole | a state that waits for the answer |
 | A step that can't be done, with no backup | a move to the next sentence that doesn't start with `xan` or `xun`, or to the end |

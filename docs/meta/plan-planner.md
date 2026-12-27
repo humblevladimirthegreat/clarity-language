@@ -28,8 +28,9 @@ At most 2 calls.
 - **The goal** is one plain statement that is to be so (or not so), in Ageben or morph gloss. *I* and *you* both mean whoever acts, unless the application knows the person. A goal that may be about several things is refused, and so is one about something that nothing here is known as.
 - **It uses the methods** of the pack `data/packs/methods/` [beside the tools](#methods). A line names each method that the plan follows, with its steps. A backup is *If that can't be done*, and a step not to take is *Not after that*; both are numbered as `check` numbers them.
 - **Why a step is there:** what would no longer hold if that step alone were left out, or the method, when that is all that asks for it. The English is the descriptions' own, with the things in place of the tags (`src/plan/telling.ts`).
+- **What isn't known** is named below the steps, each with [what the plan does about it](#unknown): it looks, tries, asks, or works either way. A step under a condition is told as *If Alazun does not hold the magnifier: Ezuyon carries the magnifier*. A question comes before the steps. Where the goal may not be reached, the answer says so.
 - **When several ways are level,** one is written out and each has a line of its own. `--way N` gives another.
-- **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
+- **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [the goal](plan-executor.md#goal), which the run looks for at its end, and [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
 - **`--why`** adds the tools that were looked at, with what each was for, the need that turned each other tool away, and each method that can't be used.
 - **`--limit N`** sets the most calls, and `--policy FILE` the rules in force.
 
@@ -43,7 +44,7 @@ The exit code is 3, and the answer says what stands in the way:
 | no plan of any length | every way back from the goal ends in a need that no tool can meet; those needs are named. More calls would not help |
 | no plan of N calls or fewer | the calls ran out first. It names what the last steps to the goal still lacked. A longer plan may exist |
 | every way takes a banned step | there would be a plan without the rules it names |
-| nobody can tell | there would be a plan if the needs it names were known to hold. It is never taken as *no plan* |
+| nobody can tell | there would be a plan if the needs it names were known to hold, and [nothing here finds that out](#unknown). What isn't known is named after them, with whether it was only heard or only may be so. It is never taken as *no plan* |
 | no text can say it | there is a way, but [its text](#written) would not come back as the same plan, as with two bells that nothing tells apart |
 
 Below that, *Methods that can't be used* names each method that would bring something wanted about and [was left out](#methods), with the reason.
@@ -55,7 +56,7 @@ A goal that holds already is no failure: there are no steps, and the answer says
 
 A **step** (`Step`) is an act's description and what stands for each of its tags. Two functions take a copy and a step:
 
-- **`needsOf`** says of each need whether it is so in the copy, isn't, or can't be told. The [solver](solver.md) answers, one question for each thing the need says, from what the copy holds of the things it names and from what else the caller gives it (`log`, such as a store's rules). Its *refused*, *beyond* and *both* are *can't be told*.
+- **`needsOf`** says of each need whether it is so in the copy, isn't, or can't be told. The [solver](solver.md) answers, one question for each thing the need says, from what the copy holds of the things it names and from what else the caller gives it (`log`, such as a store's rules). Its *refused*, *beyond* and *both* are *can't be told*, and never a yes or a no.
 - **`played`** gives the copy as it is after the step. It doesn't ask whether the needs hold. A result that no fact can hold is in `beyond`, and the copy says nothing of it.
 
 **Which one is it?** *A pays E money* doesn't say which money. It is what meets the need in the same words (*A holds money*). When several things do, each of them may have changed hands, and none is known to have.
@@ -71,7 +72,7 @@ A **step** (`Step`) is an act's description and what stands for each of its tags
 
 - **In the rules' order, from what is new.** After each change it starts again from the first rule. So the order counts: where things are comes before who sees them.
 - **What a rule made stays when its cause ends,** as what an act made does, until a rule or an act says it is over. So the rules have to say both ways (*if A holds O*, *if A does not hold O*). Only within one change is a result taken back when its cause goes, unless the result is what ended it.
-- **A doubt spreads.** When a cause can't be told, what the rule would end can't be told from then on. Something known for certain is never weakened by a doubt. Two facts that only make each other so (*in the hall*, *at the hall*) don't make each other certain.
+- **A doubt spreads.** When a cause can't be told, what the rule would end can't be told from then on. Something known for certain is never weakened by a doubt. Two facts that only make each other so (*in the hall*, *at the hall*) don't make each other certain. The copy keeps what each doubt rests on (`doubts`), and `learned` takes the doubt back once that is known. When an act changes it instead, the doubt stays: *I had the bell unless the guard did* isn't settled by the guard letting go of it.
 - **A clash** is a rule that denies what is news. The step can't be played, and `clashes` names the fact, the rule and the news on both sides.
 
 ### Facts
@@ -91,7 +92,8 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 - **It asks about the things it is given,** those the log names, and each place that an answer names. Every query whose inputs those things can fill is called through the host's `look`, which runs a query only when [the gate](generic-ui.md#the-gate) says *allow* and asks nobody. A thing is asked about by each noun it is known by, so a ban over bells holds. `untold` names each query that gave no answer, with why.
 - **What an answer says** is its yields line with the values put in. A list that leaves a known thing out denies it, as it does for [a question](generic-ui.md#kinds). A place that isn't named is not denied.
 - **A thing that no application finds yet** may still be in the log, such as a book in the other room. The caller's `unseen` gives a value to stand for it. No query is asked about it, and an answer that leaves it out doesn't deny it. The planner has one for each noun or name that its store uses, so a store has to call each thing by one word.
-- **What the log says** is each plain statement that stands and is about things the applications know. One with *if*, *I heard* or *no longer* on it, or about every bell, is in `beyond`.
+- **What the log says** is each plain statement that stands and is about things the applications know. One with *if* or *no longer* on it, or about every bell, is in `beyond`.
+- **What only may be so, or was only heard,** is no fact: the copy can't tell it, also where the log is `closed`. The same goes for all that is said with how one knows it, such as *I worked it out*. It is in `unsure`, with which of the two it is. An application's answer or a plain statement of the log settles it, and since the thing is named, each query that the gate allows is asked about it.
 - **Where they differ, the application is right.** The log's fact is in `overruled`, and nothing follows from it. When several of the log's facts can't all be so, or an answer may have ended one, nothing says which is wrong: each is in `doubted`, and the copy can't tell it. A fact that no act or rule changes (*the hall is a room*) is never the one at fault.
 - **An old word stands where no query can check it.** The pack says that the door is shut, and the copy says so after someone opened it. So the log has to hold what was done since.
 - **`closed`** is for a log that says all there is, as [a closed pack](knowledge-store.md#packs) does. Without it, much can't be told: nothing says that the player isn't a door, which alone is in two rooms.
@@ -114,7 +116,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 | The answer (`kind`) | Means |
 |---------------------|-------|
 | `plans` | every way that [the choice](#which-way) leaves, each once whatever its order; one with no steps where the goal is so already |
-| `untold` | there would be a way if the needs it names were known to hold |
+| `untold` | there would be a way if the needs it names were known to hold. `ways` has the shortest of those, which [what isn't known](#unknown) starts from |
 | `banned` | there would be a way without the bans it names |
 | `none` | no way of any length, or with `within` none of so many calls or fewer; `unmet` names the needs in the way, and with `within`, what the last steps to the goal lack in the state nearest to it |
 
@@ -152,6 +154,32 @@ A [method](ageben-plan.md#methods) is one more thing that brings a result about.
 
 **Which way.** A method is compared with a single call, and with another method, by [the same rule](#which-way). What it takes is the kinds of its things and what its steps need, less what its own steps before them bring about. So a method for boxes comes before one for things, though it has more steps. A tool that does in one call what a method does in three wins, unless the method is the more specific.
 
+## What isn't known
+<a id="unknown"></a>
+
+`searchForked` (`src/plan/unknowns.ts`) runs the search, and where every way it finds rests on something that can't be told, looks for a plan that deals with that. It takes the first of these that can be:
+
+| The plan | Where |
+|----------|-------|
+| works either way (`anyway`) | the same steps reach the goal whether it is so or not |
+| finds out first (`looks`) | a query can tell. Each way then stands under its condition: *carry the bell if it isn't big*. What both ways begin with or end in is said once, with no condition |
+| tries (`tries`) | nothing can tell, the step's binding says that [a refusal does no harm](generic-ui.md#manifests), and there is a way that works where it is refused. That way is its backup |
+| asks (`asks`) | only the person can say, and the plan works with every thing that the answer may name: *who knows of the bell?*, then the step that uses the answer |
+
+Where none can be, the answer stays `untold` and names what isn't known. It is never *no plan*, which says that no way there is would do.
+
+- **A plan that reaches the goal either way comes before one that may not.** A look may show that there is no way. Then no step that rests on it is taken, `full` is false, and the run ends [*not done*](plan-executor.md#goal).
+- **Every plan is played in every world** that its unknown facts leave open (`endsOf`), by the rules of [looking ahead](#looking-ahead). In each one, every step's needs are known to hold at its turn, unless the step is on trial. A condition is known at its turn, and only one of two opposite ways is taken. A world that the rules deny is left out.
+- **A doubt that a rule spread goes with its cause.** *Somebody holds the bell* can't be told while the guard may hold it. In the world where he doesn't, nobody does. When it is said of its own that somebody may hold it, that stays open.
+- **Which query can tell** is read off its yields line and the gate (`tellsOf`, `src/plan/tells.ts`), and no query is called for it. One that the gate held back for want of leave can tell `now`, since the run of an approved plan may ask it. A banned one can tell nothing.
+- **A query that was asked and could not tell** is asked `later`, after at least one step. It may tell more from another room. So is one about a thing that no application finds yet.
+- **What a tool does may turn on something unknown too.** Then no way is known to reach the goal at all, and the same is tried with each case of a result or a rule that can't be told.
+- **A condition is said of one step** ([clause joins](/verb-and-stance-joins)), so each step of a way asks it again. Once a step has ended it, the next ones get a need of their own that a query can tell: *carry the bell if nobody holds it*, and then *give it to Alazun if you hold it*. A way for which there is none is left out, and so is a step under a condition that has a backup (`isSayable`).
+- **A query may tell only the one or the other:** where a thing is gets a *yes* and never a *no*. Then only the way for that one is taken. In the other world the run can't tell, and leaves the step undone.
+- **The search is kept small:** a plan turns on at most two unknown facts, one inside the other, at each point three ways and five facts are gone into, and in no world does the plan take more than two calls more than the shortest way that rests on what isn't known. A plan that deals with what isn't known is looked for before a sure one that is longer than that, since trying every way of eight calls takes minutes in a world of many things. A fact that nothing can tell ends the look at a way at once when there is no way without it. So `untold` doesn't say that no longer plan would do.
+
+A fact that only may be so and one that was only heard are both unknown, [in the first copy](#first-copy).
+
 ## The order of the steps
 <a id="order"></a>
 
@@ -174,7 +202,8 @@ A [method](ageben-plan.md#methods) is one more thing that brings a result about.
 - **When nothing said of a thing tells it from another,** the answer is `alike`, with the others, and there is no plan. What can't be told of the other one doesn't tell them apart. Where a thing is, or who holds it, is not used.
 - **No thing gets a tag,** so a plan may have more things than there are tags, one method may be used twice, and two may share a thing. A plan has only the things of its steps, and nothing of a method's own tags.
 - **A tool that takes a word** gets the English word of the thing's kind, as a span: `yol d<book> vezuyol balazun.` (*say book to Alazun*).
-- **It is read back.** The text goes through the [plan reader](ageben-plan.md#plans) and the [rehearsal](plan-executor.md#rehearsal). Its steps must have the same order, each backup and each step not to take in its place, and each must come to the call that was meant, with the same things. Otherwise the answer is `misread`, with why. A thing that can be found only after an earlier step can't be looked up yet, so there the facts of the copy alone say that its words fit nothing else.
+- **Where [something isn't known](#unknown),** each step of a way has its condition after it, two of them joined by *and*. A trial and its backup are one sentence, with a scope around a backup of several steps, and what follows both is the next one. A question comes first, and a later step points back to its answer: `yel zar zwel danal vanam. yol d<book> vezuyol bwer.` (*Who knows of the book? Say book to them.*) Such a plan (`writeForked`) keeps the order that it was found in, since every world was played in that one.
+- **It is read back.** The text goes through the [plan reader](ageben-plan.md#plans) and the [rehearsal](plan-executor.md#rehearsal). Its steps must have the same order, each backup and each step not to take in its place, and each must come to the call that was meant, with the same things, under the conditions that were meant. Otherwise the answer is `misread`, with why. A thing that can be found only after an earlier step can't be looked up yet, so there the facts of the copy alone say that its words fit nothing else.
 
 **The gate** is asked about each step once, when the search first could take it (`bansIn`, over the host's [`rulingOn`](generic-ui.md#foresee)). The step is put as the command it would be in the plan, so a ban over one kind of thing holds too.
 
@@ -188,4 +217,5 @@ A [method](ageben-plan.md#methods) is one more thing that brings a result about.
 - **Plans,** in small worlds: `walk` (`src/game/test-walk.ts`) tries every sequence of the player's calls in the game itself, and [`planner-search.test.ts`](../../src/game/planner-search.test.ts) holds the search to it. It finds a plan exactly where the walk does, and none shorter. The same test holds the number of tools looked at to 4 for each kind of result that a tool states, and to 8 where the other room has to be reached, since *go*, *walk* and *run* are three tools there.
 - **Runs of plans:** [`planner-run.test.ts`](../../src/game/planner-run.test.ts) runs every plan found for the same goals in a new game through the executor. The goal holds then, by the game's own queries. The test lists each goal that they can't tell from where the player ends up, and the game itself is asked about those. What burns is ash by the next act, which is the game's clock and no line of a description.
 - **Methods:** [`planner-methods.test.ts`](../../src/game/planner-methods.test.ts) has a goal for each method of the pack that the world can do, and lists the others, each with the reason. Its plans run in the game too.
+- **What isn't known:** [`planner-unknowns.test.ts`](../../src/game/planner-unknowns.test.ts) makes a plan once for each kind above, from a store that leaves something open. It runs the plan in a game where that is so and in one where it isn't, with leave to look things up and in silence. The goal is reached, or the run ends *not done* and [says why](plan-executor.md#goal). The test names each act, so no step runs once its need is known not to hold.
 - **The first copy,** at the start and after acts, with the pack's facts as the log: [`first-copy.test.ts`](../../src/plan/first-copy.test.ts).

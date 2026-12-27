@@ -47,8 +47,8 @@ export type Searched = {
 } & (
   /** The shortest ways that take no step where a more specific one can be taken, each in an order that works; one of no steps where the goal is so already. `followed` has the methods that each of them follows. */
   | { kind: "plans"; plans: Ground[][]; followed: Followed[][] }
-  /** There would be a way if these needs were known to hold. */
-  | { kind: "untold"; unmet: Unmet[] }
+  /** There would be a way if these needs were known to hold. `ways`: the shortest ones that rest on them, none where nothing brings the goal about and it may be so already. */
+  | { kind: "untold"; unmet: Unmet[]; ways: Ground[][] }
   /** There would be a way without these bans. */
   | { kind: "banned"; bans: Ban[] }
   /** No way at all, or with `within` none of so many calls or fewer. */
@@ -219,7 +219,7 @@ class Estimate {
 /** Which step could be done by a more specific one, and `over`: each step to leave out so that one of those does it. */
 type Rivalry = Outdone & { over: readonly Doer[] };
 
-type Ran = Pick<Searched, "looked" | "turned" | "states" | "leftOut"> & { plans: Ground[][]; followed: Followed[][]; doubts: Unmet[]; within?: number; unmet: Unmet[]; bans: Ban[]; rivalries: Rivalry[] };
+type Ran = Pick<Searched, "looked" | "turned" | "states" | "leftOut"> & { plans: Ground[][]; followed: Followed[][]; doubts: Unmet[]; doubtful: Ground[][]; within?: number; unmet: Unmet[]; bans: Ban[]; rivalries: Rivalry[] };
 
 type How = {
   /** What can't be told counts as it is wanted. */
@@ -416,6 +416,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       if (!without?.has(track.id) && bansOn.every((b) => b === undefined) && !calls.some((step) => relevance.needsFor(step).some((p) => never.has(p.at)))) usable.push(track);
     }
   const doubts: Unmet[] = [];
+  const doubtful: Ground[][] = [];
   const confirmed: { plan: Ground[]; followed: Followed[] }[] = [];
   for (const plan of all) {
     const forced = by.flatMap((ids) => usable.filter((t) => ids.has(t.id)));
@@ -427,6 +428,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     }
     const own = narrower ? await unconfirmed(first, plan, asking) : [];
     doubts.push(...own);
+    if (own.length) doubtful.push(plan);
     if (!own.length && (isThrough || !narrower)) confirmed.push({ plan, followed: [] });
   }
   const plans = confirmed.map((k) => k.plan);
@@ -463,7 +465,7 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       const better = able.filter((s) => narrower!(s, step));
       return better.length ? [{ step, wanted, by: better, over: [step, ...able.filter((s) => s.id !== step.id && !better.includes(s) && better.some((b) => narrower!(b, s)))] }] : [];
     });
-  return { looked, turned: relevance.turned(looked), leftOut: relevance.leftOut(), states: nodes.size, plans, followed: confirmed.map((k) => k.followed), doubts, rivalries, bans, ...(isCut ? { within: limit } : {}), unmet: all.length ? [] : isCut ? await lackingIn(relevance, goals, nearest.copy, { met, rules: asking.rules, asking: asking.asking }) : unmetIn(relevance, goals, nearest.copy, met) };
+  return { looked, turned: relevance.turned(looked), leftOut: relevance.leftOut(), states: nodes.size, plans, followed: confirmed.map((k) => k.followed), doubts, doubtful, rivalries, bans, ...(isCut ? { within: limit } : {}), unmet: all.length ? [] : isCut ? await lackingIn(relevance, goals, nearest.copy, { met, rules: asking.rules, asking: asking.asking }) : unmetIn(relevance, goals, nearest.copy, met) };
 }
 
 /** Every way to some states, one for each choice of steps: the same steps in another order are the same way. */
@@ -601,7 +603,7 @@ export async function search(asking: SearchAsking): Promise<Searched> {
     for (const one of plans) if (one.plan.length === least && (each.get(idOfWay(one.plan))?.followed.length ?? -1) < one.followed.length) each.set(idOfWay(one.plan), one);
     return { kind: "plans", plans: [...each.values()].map((e) => e.plan), followed: [...each.values()].map((e) => e.followed), ...about };
   }
-  if (first!.doubts.length) return { kind: "untold", unmet: ways.flatMap((w) => w.doubts), ...about };
+  if (first!.doubts.length) return { kind: "untold", unmet: ways.flatMap((w) => w.doubts), ways: ways.flatMap((w) => w.doubtful), ...about };
   const { banned: _, ...free } = asking;
   if (first!.bans.length) {
     const [way] = (await searched(free, {})).plans;
@@ -611,10 +613,10 @@ export async function search(asking: SearchAsking): Promise<Searched> {
   if (asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"))) return { kind: "none", ...(first!.within === undefined ? {} : { within: first!.within }), unmet: first!.unmet, ...about };
   const hoped = await searched(asking, { lenient: true });
   const [way] = hoped.plans;
-  if (way) return { kind: "untold", unmet: await unconfirmed(asking.copy, way, asking), ...about };
+  if (way) return { kind: "untold", unmet: await unconfirmed(asking.copy, way, asking), ways: hoped.plans, ...about };
   // Nothing brings the goal about, and it may be so already.
   const unsure = asking.goal.filter((w) => !isMet(asking.copy, w, false) && isMet(asking.copy, w, true));
-  if (unsure.length) return { kind: "untold", unmet: unsure.map((wanted) => ({ wanted })), ...about };
+  if (unsure.length) return { kind: "untold", unmet: unsure.map((wanted) => ({ wanted })), ways: [], ...about };
   return { kind: "none", ...(hoped.within === undefined ? {} : { within: hoped.within }), unmet: hoped.unmet, ...about };
 }
 

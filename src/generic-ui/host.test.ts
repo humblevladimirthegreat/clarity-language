@@ -84,6 +84,9 @@ describe("the generic UI host: each statement kind", () => {
     const answers = [];
     for (const q of ["yel zalazun davonal vewal buwen.", "yel zahelan davonal vewal buwen.", "yel zazozon davonal vobohal balazun."]) answers.push((await t.say(q)).replies[0]!.shape);
     assert.deepEqual(answers, ["yes", "no", "cannotSay"]);
+    const denied = [];
+    for (const q of ["yel zalazun davonal vewal vul buwen.", "yel zahelan davonal vewal vul buwen.", "yel zazozon davonal vobohal vul balazun."]) denied.push((await t.say(q)).replies[0]!.shape);
+    assert.deepEqual(denied, ["no", "yes", "cannotSay"], "a question that denies gets the other answer");
   });
 
   it("norm and requirement: logged, and run nothing; a rule the check cannot read is named on the call it did not hold back", async () => {

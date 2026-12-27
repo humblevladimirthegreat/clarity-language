@@ -3,10 +3,14 @@ import { assertNever } from "../assert.js";
 import { show, valueKey } from "../generic-ui/values.js";
 import { count, list, quoted } from "./format-rehearsal.js";
 import type { Ordered } from "./order.js";
-import type { Planned, Reason, Unwritten, Way } from "./planner.js";
+import type { Planned, Unwritten, Way } from "./planner.js";
+import type { Reason } from "./reasons.js";
+import { wantedKey, type Wanted } from "./relevance.js";
 import type { Unmet } from "./search.js";
 import { doerName, isTrack } from "./specific.js";
 import type { Telling } from "./telling.js";
+import type { Asked, How, Open } from "./unknowns.js";
+import { NAMED } from "./write-plan.js";
 
 type Found = Extract<Planned, { kind: "searched" }>;
 
@@ -38,8 +42,30 @@ function levelLines({ found, telling, way }: Found): string[] {
   return [`${found.plans.length} ways are level, and nothing says which is best. ${way ? `Above is way ${way.number}; ` : ""}--way N gives another:`, ...shortened(found.plans.map((plan, i) => `  ${i + 1}  ${calls(plan)}`), 2 * MOST_LINES)];
 }
 
-/** A step in English, with what it is when it is a backup or a step not to take. */
-export const stepLine = ({ step, at }: Way["plan"]["steps"][number], telling: Telling): string => `${at === "backup" ? "If that can't be done: " : at === "not" ? "Not after that: " : ""}${telling.step(step)}`;
+/** A step in English, with its conditions, or what it is when it is a backup or a step not to take. */
+export const stepLine = ({ step, at, more, if: given = [] }: Way["plan"]["steps"][number], telling: Telling): string =>
+  `${at === "backup" ? (more ? "And then: " : "If that can't be done: ") : at === "not" ? "Not after that: " : given.length ? `If ${list(given.map(telling.fact))}: ` : ""}${telling.step(step)}`;
+
+/** The question that a plan asks first, in English. */
+export const askedLine = ({ asks, at, answer }: Asked, { fact }: Telling): string => `It asks you: ${fact({ ...asks, of: asks.of.map((v, i) => (i === at ? answer : v)) }).replace(NAMED, "which one")}?`;
+
+const DOES: Record<How, string> = {
+  anyway: "the plan works either way",
+  looks: "it looks before each step that this decides",
+  tries: "it tries, and does something else where that is refused",
+  asks: "it asks you which one it is",
+};
+/** What isn't known, said without a word on whether it is so, with how it came to be in doubt. */
+function doubtText(fact: Wanted, { unsure, telling }: Pick<Found, "unsure" | "telling">): string {
+  const said = unsure.find((u) => wantedKey({ ...u.fact, so: true }) === wantedKey({ ...fact, so: true }));
+  return `whether ${telling.fact({ ...fact, so: true })}${said ? (said.how === "may" ? ", which only may be so" : ", which was only heard or worked out") : ""}`;
+}
+/** What isn't known, each with what the plan does about it. */
+const openLines = (open: readonly Open[], full: boolean, planned: Found): string[] => [
+  "What isn't known:",
+  ...open.map(({ fact, how }) => `  ${doubtText(fact, planned)}: ${DOES[how]}`),
+  ...(full ? [] : ["Where that leaves no way to the goal, it takes no step that rests on it, and the goal is not reached."]),
+];
 
 /** The methods that a plan follows, each with its steps. */
 const methodLines = ({ plan: { followed } }: Way, { line }: Telling): string[] =>
@@ -54,6 +80,7 @@ function wayLines(way: Way, { telling }: Found): string[] {
   return [
     plan.text,
     "",
+    ...(plan.asked ? [`     ${askedLine(plan.asked, telling)}`] : []),
     ...plan.steps.flatMap((one, i) => [`${String(i + 1).padStart(3)}  ${stepLine(one, telling)}`, ...reasons[i]!.map((r) => `       ${reasonText(r, way, telling)}`)]),
     ...(plan.steps.length > 1 ? [`Order: ${orderText(plan.ordered)}.`] : []),
     ...methodLines(way, telling),
@@ -81,6 +108,11 @@ function answerLines(planned: Found): string[] {
       if (!found.plans[0]!.length) return [`The goal holds already, so there is nothing to do: ${goalText(planned)}.`];
       if (!way) return ["No plan: there is a way to the goal, and no text can say it.", ...shortened(failed), ...levelLines(planned)];
       return [...wayLines(way, planned), ...(failed.length ? ["Left out:", ...shortened(failed)] : []), ...levelLines(planned)];
+    case "forked": {
+      const { open, full } = found.forked;
+      if (!way) return ["No plan: there is a way to the goal that deals with what isn't known, and no text can say it.", ...shortened(failed), ...openLines(open, full, planned)];
+      return [...wayLines(way, planned), ...openLines(open, full, planned)];
+    }
     case "none": {
       const head = found.within === undefined ? "No plan of any length reaches the goal" : `No plan of ${count(found.within, "call")} or fewer reaches the goal`;
       const own = found.unmet.every((u) => !u.for);
@@ -94,7 +126,7 @@ function answerLines(planned: Found): string[] {
     case "banned":
       return [`No plan: every way to the goal takes a step that a rule bans. ${goalText(planned)}.`, ...shortened([...new Set(found.bans.map(({ step, ban }) => `  ${telling.step(step)} Banned by ${quoted(ban)}`))])];
     case "untold":
-      return [`No plan: nobody can tell whether the goal can be reached. ${goalText(planned)}.`, "It could be, if these were known to hold:", ...unmetLines(found.unmet, telling)];
+      return [`No plan: nobody can tell whether the goal can be reached. ${goalText(planned)}.`, "It could be, if these were known to hold:", ...unmetLines(found.unmet, telling), ...(found.behind.length ? ["What isn't known, and nothing here finds out:", ...shortened([...new Set(found.behind.map((w) => `  ${doubtText(w, planned)}`))])] : [])];
     default:
       return assertNever(found, "answer of a search");
   }

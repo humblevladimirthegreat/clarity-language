@@ -5,6 +5,7 @@
 import type { ActionYield } from "../interpret/actions.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 import { firstPlace } from "../interpret/host.js";
+import { isExistenceVerb } from "../interpret/translate-helpers.js";
 import type { Claim, Term } from "../interpret/types.js";
 
 /** A role of a claim, or the landmark of its place detail. */
@@ -16,10 +17,14 @@ export const sitesOf = (claim: Claim): Site[] => [...(Object.keys(claim.roles) a
 
 export const sameValues = (a: Record<string, string>, b: Record<string, string>): boolean => Object.keys({ ...a, ...b }).every((k) => a[k] === b[k]);
 
+/** A claim's verb. *Exists at a place* says what *is at a place* says with no verb, so it counts as none. */
+const verbOf = (claim: Claim): Term | undefined => (isExistenceVerb(claim.verb) && firstPlace(claim) ? undefined : claim.verb);
+
 /** Whether two claims have one verb root, or both no verb at all. A denied verb or a blank one is the same as no other. */
 export function sameVerb(a: Claim, b: Claim): boolean {
-  if (!a.verb || !b.verb) return !a.verb && !b.verb;
-  return a.verb.kind === "thing" && b.verb.kind === "thing" && a.verb.root === b.verb.root;
+  const [x, y] = [verbOf(a), verbOf(b)];
+  if (!x || !y) return !x && !y;
+  return x.kind === "thing" && y.kind === "thing" && x.root === y.root;
 }
 
 /** Whether two claims have a place of one hook: *in what?* is not *where at?*. */

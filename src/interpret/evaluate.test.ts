@@ -77,6 +77,16 @@ describe("evaluate: a condition (causation.md#if)", () => {
     assert.equal(t.calls.length, 1);
   });
 
+  it("two conditions in one *if* are asked in turn, and the first *no* ends it", async () => {
+    const BOTH = "yol vowurol thohem blarl zalazun vehohel xam zalazun vewuhol.";
+    for (const [answers, ran] of [[["yes", "yes"], 1], [["yes", "no"], 0], [["no"], 0]] as const) {
+      const left: string[] = [...answers];
+      const t = toy({ verdict: async () => ({ kind: left.shift() as "yes" | "no", because: [] }) });
+      const r = await turns(t, BOTH);
+      assert.deepEqual([r.outcome, t.calls.length, left], ["ok", ran, []], answers.join());
+    }
+  });
+
   it("a condition given as the next sentence is asked, not told", async () => {
     const t = toy({ verdict: async () => ({ kind: "yes", because: [] }) });
     const r = await turns(t, "yol vowurol thohem blarl. zalazun vehohel.");

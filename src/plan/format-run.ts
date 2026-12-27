@@ -4,7 +4,7 @@ import { count, list, quoted } from "./format-rehearsal.js";
 import type { Put } from "./driver.js";
 import { formatClock } from "./clock.js";
 import type { StateId } from "./machine.js";
-import { restOf, stopsAll, wordsAt, type LeftUndone, type RecordLine, type RunEnd, type RunState } from "./record.js";
+import { restOf, stopsAll, wordsAt, type GoalEnd, type LeftUndone, type RecordLine, type RunEnd, type RunState } from "./record.js";
 
 /** How a wait was left. */
 const WAIT_ENDS = { until: "its time has come", happened: "it has happened", by: "its time was up" } as const;
@@ -43,6 +43,7 @@ export function formatRunLine(line: RecordLine, words: (at: StateId) => string, 
     case "answer":
       return line.lost ? [`  no answer, so it may still have happened: ${plain(line.text ?? "")}`] : [];
     case "found":
+    case "goal":
     case "question":
     case "reply":
     case "ended":
@@ -113,9 +114,17 @@ export function formatRest(state: RunState, resume: string, still = false): { is
 
 const ENDS = { done: "Done", "not-done": "Not done", ended: "Ended early" } as const;
 
-/** How a run ended: each sentence left undone with why, and what its results came to. */
-export const formatEnd = ({ end, undone, acts, notConfirmed, contradicted }: RunEnd): string[] => [
+const GOAL_IS = { yes: "The goal is so", no: "The goal is not so", "cannot-tell": "Nobody can tell whether the goal is so" } as const;
+
+const formatGoal = ({ text, so, noWay }: GoalEnd): string[] => [
+  `${GOAL_IS[so]}: ${quoted(plain(text))}`,
+  ...noWay.map(({ number, words }) => `  sentence ${number}: ${quoted(words)} was not so, and the plan has no other way`),
+];
+
+/** How a run ended: whether the goal is so, each sentence left undone with why, and what its results came to. */
+export const formatEnd = ({ end, undone, acts, notConfirmed, contradicted, goal }: RunEnd): string[] => [
   `${ENDS[end]}, with ${count(acts, "call")} that act${acts === 1 ? "s" : ""}.`,
+  ...(goal ? formatGoal(goal) : []),
   ...undone.map((u) => `  sentence ${u.number} ${quoted(u.words)}: ${whyUndone(u)}`),
   `Results not confirmed: ${notConfirmed}.${contradicted ? ` Contradicted: ${contradicted}.` : ""}`,
 ];

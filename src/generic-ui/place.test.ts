@@ -101,6 +101,8 @@ describe("a query for a place", () => {
     const elsewhere = await english("yel zalazun el blohahal.");
     assert.equal(elsewhere, await english("yel zalazun vewal."), "as with no query at all");
     assert.equal(t.calls.length, 2);
+    // *Exists at a place* says the same as *is at a place*.
+    assert.deepEqual([await english("yel zalazun vuzuvem el blehohel."), await english("yel zalazun vuzuvem el blohahal."), t.calls.length], ["Yes.", elsewhere, 4]);
   });
 
   it("another place, another verb or a part the line lacks fits no query, and calls nothing", async () => {

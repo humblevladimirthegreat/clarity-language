@@ -4,32 +4,28 @@
  * Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";
-import { frontLeaf } from "../forms/leaf-front.js";
-import { isValue, sentenceWords, type Entity } from "../generic-ui/described.js";
+import { isValue, type Entity } from "../generic-ui/described.js";
 import type { UiHost } from "../generic-ui/host.js";
 import type { UiFunction } from "../generic-ui/manifest.js";
 import type { Names } from "../generic-ui/narrow.js";
 import { soughtBy } from "../generic-ui/terms.js";
 import { show, valueKey, type Value } from "../generic-ui/values.js";
-import { ROLE } from "../grammar/jobs.generated.js";
-import type { ActionEntry } from "../interpret/actions.js";
-import type { Referent, ReferCtx, Session } from "../interpret/host.js";
+import type { Session } from "../interpret/host.js";
 import type { Log } from "../interpret/log.js";
-import { readText } from "../interpret/read.js";
-import type { Reading, Term } from "../interpret/types.js";
-import { spellGloss } from "../knowledge/spell.js";
+import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { unlessRejected } from "../parse/try-parse.js";
-import { firstCopy, isPlain, type Known } from "./first-copy.js";
-import type { Followed } from "./follow.js";
-import { needsOf, played } from "./look-ahead.js";
+import { firstCopy, type Known, type Unsure } from "./first-copy.js";
 import type { Methods } from "./methods.js";
-import { isMet, madeBy, type Track, type Wanted } from "./relevance.js";
-import { MOST_CALLS, search, type Searched, type SearchAsking } from "./search.js";
+import { reasonsForked, reasonsOf, type Reason } from "./reasons.js";
+import { madeBy, type Wanted } from "./relevance.js";
+import { MOST_CALLS, type SearchAsking } from "./search.js";
 import { kindOf, saidIn, wordingOf, type Saying } from "./sayings.js";
 import { tellingOf, type Telling } from "./telling.js";
+import { tellsOf } from "./tells.js";
 import { clausesOf, revise, saidFrames, tagIn, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
-import { bansIn, changedBy, namesFor, writePlan, type WriteAsking, type WrittenPlan, type WrittenStep } from "./write-plan.js";
+import { searchForked, type Found } from "./unknowns.js";
+import { bansIn, changedBy, namesFor, writeForked, writePlan, type WriteAsking, type WrittenPlan } from "./write-plan.js";
+import { goalOf, actingIn, termFor } from "./goal.js";
 
 /** What is said of the things of one application; `closed`: all there is to say, as it is now. */
 export type Store = { log: Log; application: string; closed?: boolean };
@@ -53,9 +49,6 @@ export type PlannerAsking = {
   when: WriteAsking["when"];
 };
 
-/** Why a step is there: without it, a later step's need would not hold, by its place in the text, or something of the goal; or only because a method has it. */
-export type Reason = { step: number; need: ActionEntry } | { goal: Wanted } | { method: Track };
-
 type Written = Extract<WrittenPlan, { kind: "written" }>;
 /** One of the ways written out. `number` is its place among them, from 1; `reasons` has those of each step, as the text has them: none for a backup or a step not to take. */
 export type Way = { number: number; plan: Written; reasons: Reason[][] };
@@ -68,7 +61,9 @@ export type Planned =
   | {
       kind: "searched";
       goal: readonly Wanted[];
-      found: Searched;
+      found: Found;
+      /** What was only heard, or only may be so, and no application settled. */
+      unsure: readonly Unsure[];
       /** Unset when there is no way, or none that can be written, or nothing to do. */
       way?: Way;
       unwritten: Unwritten[];
@@ -118,17 +113,25 @@ export async function makePlan({ goal: text, session, agent, functions, rules, m
   const nouns = new Set([...things, ...made].flatMap(({ thing, noun }) => (noun?.kind === "thing" ? [valueKey(thing)] : [])));
   const goal = said.of.map(({ says, of, so }): Wanted => ({ says, so, of: of.map((term) => terms.get(term)!) }));
   const asking: WriteAsking & SearchAsking = { copy, goal, rules, tools, asking: { tables }, doer: acting.doer, hasWord: (v) => nouns.has(valueKey(v)), things, made, session, when, limit, ...(methods ? { methods } : {}) };
-  const found = await search({ ...asking, banned: bansIn(asking) });
+  const tells = tellsOf({ functions, session, things: first.things, isUnseen });
+  const found = await searchForked({ ...asking, banned: bansIn(asking), tells });
   const telling = tellingOf({ tools, rules, names: namesFor(asking), tables });
-  const out = { kind: "searched", goal, found, telling, tools, limit } as const;
+  const out = { kind: "searched", goal, found, unsure: first.unsure, telling, tools, limit } as const;
 
-  const [ways, followed] = found.kind === "plans" ? [found.plans, found.followed] : [[], []];
+  type Writing = { write: () => Promise<WrittenPlan>; reasons: (plan: Written) => Promise<Reason[][]> };
+  const waysOf = (): Writing[] => {
+    if (found.kind === "forked") return [{ write: () => writeForked(found.forked.parts, asking), reasons: (plan) => reasonsForked(found.forked, plan, asking) }];
+    return found.kind === "plans" ? found.plans.map((plan, i) => ({ write: () => writePlan(plan, asking, found.followed[i]), reasons: (written) => reasonsOf(written, asking) })) : [];
+  };
+  const ways = waysOf();
+  const isDone = found.kind === "plans" && !found.plans[0]!.length;
   if (picked !== undefined && !ways[picked - 1]) return { kind: "refused", why: [ways.length ? `there is no way ${picked}: ${ways.length === 1 ? "there is only one" : `they are 1 to ${ways.length}`}` : `there is no way ${picked}, since there is no plan`] };
   const unwritten: Unwritten[] = [];
-  if (ways[0]?.length)
+  if (!isDone)
     for (const number of picked === undefined ? ways.map((_, i) => i + 1) : [picked]) {
-      const plan = await writePlan(ways[number - 1]!, asking, followed[number - 1]);
-      if (plan.kind === "written") return { ...out, unwritten, way: { number, plan, reasons: await reasonsOf(plan, asking) } };
+      const { write, reasons } = ways[number - 1]!;
+      const plan = await write();
+      if (plan.kind === "written") return { ...out, unwritten, way: { number, plan, reasons: await reasons(plan) } };
       unwritten.push({ number, why: plan });
     }
   return { ...out, unwritten };
@@ -136,58 +139,15 @@ export async function makePlan({ goal: text, session, agent, functions, rules, m
 
 const wordsOf = (term: Term): string => (term.kind === "thing" ? term.head.raw : term.kind);
 
-/** What a goal says, each a saying of its own; or why it is no goal. */
-function goalOf(text: string, tables: ClassifyTables): { reading: Reading; of: NonNullable<ReturnType<typeof saidIn>> } | { why: string } {
-  // fallback: the goal is the person's own words, and the answer says what is wrong with them
-  const readings = unlessRejected(() => readText(text, tables));
-  if (!readings) return { why: `«${text}» is no Ageben` };
-  const [reading] = readings;
-  if (!reading) return { why: "the goal says nothing" };
-  if (readings.length > 1) return { why: `the goal is one sentence, and this is ${readings.length}` };
-  const strange = reading.frames.find((f) => f.key === "lexReading:unknown");
-  if (strange) return { why: `«${strange.words.map((w) => w.raw).join(" ") || text}» has a word with no reading` };
-  const of = isPlain(reading) ? saidIn(reading.claim, []) : undefined;
-  return of ? { reading, of } : { why: `«${sentenceWords(reading)}» is no plain statement that something is so of some things, such as that somebody holds a thing or that a door is open` };
-}
-
-/** Who acts: in each application, what the host acts as there. *I*, *you* and the host's name all mean that, unless an application knows the person. */
-async function actingIn({ host, tables, ...session }: Session<Entity> & { host: UiHost }, agent: string) {
-  const listener = termFor("listener", tables);
-  const self: Value = { type: "string", value: agent, name: agent };
-  const refer = async (term: Term, ctx: ReferCtx<Entity>): Promise<Referent<Entity>> => {
-    invariant(host.refer, "the generic host refers");
-    return host.refer(term, ctx);
-  };
-  const to = await refer(listener.term, { reading: listener.reading, session: { host, tables, ...session }, side: "target" });
-  const handles = (to.kind === "one" ? [to.entity] : to.kind === "several" ? to.entities : []).filter(isValue).filter((v) => v.type === "handle");
-  const doer = (application: string): Value => handles.find((v) => v.application === application) ?? self;
-  return {
-    all: handles.length ? handles : [self],
-    doer,
-    refer: async (term: Term, ctx: ReferCtx<Entity>): Promise<Referent<Entity>> => {
-      const found = await refer(term, ctx);
-      const isActor = term.kind === "speaker" || term.kind === "listener" || (found.kind === "one" && isValue(found.entity) && valueKey(found.entity) === valueKey(self));
-      return isActor && handles.length === 1 && !(found.kind === "one" && isValue(found.entity) && found.entity.type === "handle") ? { kind: "one", entity: handles[0]! } : found;
-    },
-  };
-}
-
-/** The word *you*, or a noun, as a term. */
-function termFor(label: string, tables: ClassifyTables): { term: Term; reading: Reading } {
-  const gloss = `${frontLeaf(ROLE.subject, label)} | v-exist`;
-  const spelled = spellGloss(gloss, tables);
-  invariant("text" in spelled, () => `${gloss} does not spell`);
-  const reading = readText(spelled.text, tables)[0]!;
-  return { reading, term: reading.claim.roles.subject! };
-}
-
+const UNSEEN = "unseen:";
+const isUnseen = (v: Value): boolean => v.type === "handle" && v.id.startsWith(UNSEEN);
 /** What stands for a thing that a store names and no application finds now, by the noun or the name it has there. */
 function standIn(term: Term, application: string, names: Names): Value | undefined {
   const sought = soughtBy(term, names);
   if ("unread" in sought || sought.kind !== "look") return undefined;
   const { look } = sought;
-  if ("name" in look) return { type: "handle", application, id: `unseen:${look.name}`, name: look.name };
-  return look.noun === undefined || look.traits.length ? undefined : { type: "handle", application, id: `unseen:${look.noun}` };
+  if ("name" in look) return { type: "handle", application, id: `${UNSEEN}${look.name}`, name: look.name };
+  return look.noun === undefined || look.traits.length ? undefined : { type: "handle", application, id: `${UNSEEN}${look.noun}` };
 }
 
 /** A noun without what is said of it. */
@@ -236,28 +196,4 @@ function knownIn(copy: TrialCopy, things: readonly Known[], { acting, agent, cha
     const noun = known && kindOf(known) !== undefined ? known : ownKind(thing);
     return { thing, ...(noun ? { noun } : {}) };
   });
-}
-
-/** Why each step is there: what would no longer hold if it alone were left out, and a method not done with it. */
-async function reasonsOf({ steps, followed }: Written, { copy: first, goal, rules, asking }: Pick<SearchAsking, "copy" | "goal" | "rules" | "asking">): Promise<Reason[][]> {
-  const isTaken = ({ at }: WrittenStep): boolean => typeof at === "number";
-  /** What the methods say comes about once `step` is done too. */
-  const newsOf = ({ track, at }: Followed, step: number, done: ReadonlySet<number>): Fact[] =>
-    track.gives.flatMap(({ facts, after }) => (after.some((j) => at[j] === step) && after.every((j) => done.has(at[j]!)) ? facts : []));
-  return Promise.all(steps.map(async (left, i) => {
-    if (!isTaken(left)) return [];
-    let copy = first;
-    const out: Reason[] = [];
-    const done = new Set<number>();
-    for (const [at, one] of steps.entries()) {
-      if (one === left || !isTaken(one)) continue;
-      if (at > i) for (const { need, so } of await needsOf(copy, one.step.step, asking)) if (so !== "yes") out.push({ step: at, need: need.entry });
-      done.add(at);
-      const news = followed.flatMap((f) => newsOf(f, at, done));
-      copy = played(copy, one.step.step, rules).copy;
-      if (news.length) copy = revise(copy, news, rules).copy;
-    }
-    out.push(...goal.filter((w) => !isMet(copy, w, false)).map((w) => ({ goal: w })));
-    return out.length ? out : followed.filter((f) => f.at.includes(i)).map(({ track }) => ({ method: track }));
-  }));
 }

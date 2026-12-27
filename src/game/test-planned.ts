@@ -11,7 +11,8 @@ import { spellGloss } from "../knowledge/spell.js";
 import { approvalCode } from "../plan/approval.js";
 import { runPlan, uiThings } from "../plan/driver.js";
 import { firstCopy, type Known } from "../plan/first-copy.js";
-import { endOf, type RunEnd } from "../plan/record.js";
+import { goalNow } from "../plan/goal.js";
+import { endOf, type RecordLine, type RunEnd } from "../plan/record.js";
 import type { Followed } from "../plan/follow.js";
 import type { TrialCopy } from "../plan/trial-copy.js";
 import { search, type Searched, type SearchAsking } from "../plan/search.js";
@@ -61,16 +62,42 @@ export function hosted(engine: Engine, policy: readonly string[], calls: string[
 /** The host may ask who holds what, and where a thing is. */
 export const LEAVE = ["hold", "point"].map((sense) => `zezuyon ${onEnding(`v${lex.root(sense)}`, ENDING.concrete)} hwuval.`);
 
-/** Run a plan's text through the executor in a game, approved. `told`: what the application's own queries say after it. */
-export async function ranIn(engine: Engine, plan: string, rules: SearchAsking["rules"]): Promise<{ end: RunEnd["end"] | undefined; told: TrialCopy }> {
-  const session = hosted(engine, LEAVE, []);
-  const state = await runPlan({ plan, zone: "UTC", approval: await approvalCode(plan) }, { session, write: () => {}, ask: async () => undefined, clock: { now: () => 0, sleep: async () => {} }, things: uiThings(session.host), agent: "ezuyon" });
+export type RunAsking = {
+  /** What the plan was made for, which the run then looks for at its end. */
+  goal?: string;
+  /** What the gate goes by; without it, leave for both queries. */
+  policy?: readonly string[];
+  /** The person's replies, in order; with none left, nobody is there. */
+  replies?: readonly string[];
+};
+
+/**
+ * Run a plan's text through the executor in a game, approved. `told`: what the application's own queries say after it,
+ * whatever the policy; `ending`: how it ended, whole; `calls`: each tool that the run called; `lines`: its record.
+ */
+export async function ranIn(engine: Engine, plan: string, rules: SearchAsking["rules"], { goal, policy = LEAVE, replies = [] }: RunAsking = {}): Promise<{ end: RunEnd["end"] | undefined; ending?: RunEnd; told: TrialCopy; calls: string[]; lines: RecordLine[] }> {
+  const calls: string[] = [];
+  const lines: RecordLine[] = [];
+  const left = [...replies];
+  const own = hosted(engine, policy, calls);
+  const state = await runPlan({ plan, zone: "UTC", approval: await approvalCode(plan), ...(goal === undefined ? {} : { goal }) }, {
+    session: own,
+    write: (line) => void lines.push(line),
+    ask: async () => left.shift(),
+    clock: { now: () => 0, sleep: async () => {} },
+    things: uiThings(own.host),
+    agent: "ezuyon",
+    goalNow: (text, on) => goalNow(text, { session: { ...on, host: own.host }, agent: "ezuyon", functions: manifest.functions, rules }),
+  });
   invariant(!("refused" in state), () => `the plan is refused: ${JSON.stringify(state)}`);
+  const session = hosted(engine, LEAVE, []);
   const { copy } = await firstCopy({ host: session.host, functions: manifest.functions, session, rules, things: engine.known().map(({ id, root }) => ({ thing: thingOf(id), noun: nounOf(root) })) });
-  return { end: endOf(state)?.end, told: copy };
+  const ending = endOf(state);
+  return { end: ending?.end, ...(ending ? { ending } : {}), told: copy, calls, lines };
 }
 
-export const gameOf = (things?: readonly ThingSpec[]): Engine => createEngine(tables, data, things ? { scene: { ...SANDBOX, things: [...things] } } : {});
+/** A new game of the sandbox, with other things in it or with the player in another room. */
+export const gameOf = (things: readonly ThingSpec[] = SANDBOX.things, start: string = SANDBOX.start): Engine => createEngine(tables, data, things === SANDBOX.things && start === SANDBOX.start ? {} : { scene: { ...SANDBOX, start, things: [...things] } });
 
 /** `policy`: what the gate goes by, each a sentence of Ageben. */
 export async function planned(things: readonly ThingSpec[], rulesOf: (records: readonly (typeof manifest)[]) => SearchAsking["rules"], ...policy: string[]): Promise<Planned> {

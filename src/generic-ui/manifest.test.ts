@@ -73,10 +73,11 @@ describe("loadManifest", () => {
     assert.deepEqual(give({ params: { from: { from: "z", as: "string", act: { class: "list", role: "z" } }, to: { from: "b", as: "string" } } }), ["give: the parameter from's act gives a class (read, write, run, send) and a role (d or b)"]);
   });
 
-  it("a binding's repeat is true or left out", () => {
-    const repeat = (value: unknown): readonly string[] => problems(files, changed((f) => Object.assign(f.functions["burn"] as object, { repeat: value })));
-    assert.deepEqual(repeat(true), []);
-    for (const value of [false, "true", 1, null]) assert.deepEqual(repeat(value), ["burn: repeat is true, or is left out"]);
+  it("a binding's repeat, and an act's try, is true or left out", () => {
+    const given = (name: string, more: object): readonly string[] => problems(files, changed((f) => Object.assign(f.functions[name] as object, more)));
+    assert.deepEqual(given("burn", { repeat: true, try: true }), []);
+    for (const value of [false, "true", 1, null]) assert.deepEqual(given("burn", { repeat: value, try: value }), ["burn: repeat is true, or is left out", "burn: try is true, or is left out"]);
+    assert.deepEqual(given("give", { try: true }), ["give: try is for an act, and this is a query"]);
   });
 
   it("only a query's input names a second act", () => {

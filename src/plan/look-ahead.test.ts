@@ -74,10 +74,26 @@ describe("looking ahead", () => {
   });
 
   it("can't tell what the solver refuses", async () => {
-    const copy = made(false, [fact(HOLDS, [ana, bell])], rules);
     const huge = buildLog(Array.from({ length: 12 }, (_, at) => ({ speaker: "a", at, text: `z<${"x".repeat(100_000)}${at}> vowurol.` })), tables);
-    const [found] = await needsOf(copy, step, { tables, log: huge });
-    assert.deepEqual([found!.asked[0]!.answer.verdict, found!.so], ["refused", "unknown"]);
+    // Neither where the need is so nor where it isn't.
+    for (const so of ["yes", "no"] as const) {
+      const copy = made(false, [fact(HOLDS, [ana, bell], so)], rules);
+      assert.equal(await need(copy), so);
+      const [found] = await needsOf(copy, step, { tables, log: huge });
+      assert.deepEqual([found!.asked[0]!.answer.verdict, found!.so], ["refused", "unknown"]);
+    }
+  });
+
+  it("can't tell what the solver has no row for", async () => {
+    // No line of a description says such a thing yet, so the frame is put on the need by hand.
+    const [quoting] = readText("zazozon d[zuwen vowurol] vezuyol.", tables);
+    const [own] = step.act.needs;
+    const strange = { ...own!, condition: { ...own!.condition, frames: [...own!.condition.frames, ...quoting!.frames] } };
+    for (const so of ["yes", "no"] as const) {
+      const copy = made(false, [fact(HOLDS, [ana, bell], so)], rules);
+      const [found] = await needsOf(copy, { ...step, act: { ...step.act, needs: [strange] } }, { tables });
+      assert.deepEqual([found!.asked[0]!.answer.verdict, found!.so], ["beyond", "unknown"]);
+    }
   });
 
   it("reads a rule the log adds", async () => {

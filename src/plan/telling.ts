@@ -3,17 +3,15 @@
  * a step in place of their tags. Browser-safe: no Node APIs.
  */
 import { thirdPerson } from "../english-verb.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 import { memberText } from "../forms/set-jobs.js";
 import { slotOf, type UiFunction } from "../generic-ui/manifest.js";
-import { valueKey, type Value } from "../generic-ui/values.js";
+import type { Value } from "../generic-ui/values.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
 import type { ActionEntry, ActionTag, Tagged } from "../interpret/actions.js";
-import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { project } from "../realize/meaning.js";
-import { realize } from "../realize/realize.js";
 import type { Ground, Track, Wanted } from "./relevance.js";
-import { wordingOf } from "./sayings.js";
+import { glossOfSaid } from "./sayings.js";
 import { clausesOf, type Clause, type Rules } from "./trial-copy.js";
 import type { Names } from "./write-plan.js";
 
@@ -89,11 +87,7 @@ export function tellingOf({ tools, rules, names, tables }: { tools: readonly UiF
     return sentence(filled(english.replace(/^Suppose (?:that )?/, "").replace(NAMED_FIRST, "$1"), by));
   };
   /** The claim's morph gloss, for what no line says by itself. */
-  const glossed = ({ says, of, so }: Wanted): string => {
-    const reading: Reading = { id: "said:0.0", source: undefined as never, frames: [...says.frames], order: [], unordered: [], claim: wordingOf(tables).claim(says, of, so), links: [], unread: [] };
-    const said = realize(project([reading], tables)[0]!, tables);
-    return "gloss" in said ? of.reduce((text, v) => text.replaceAll(`OPAQUE["${valueKey(v)}"]`, `{${thing(v)}}`), said.gloss) : says.key;
-  };
+  const glossed = (wanted: Wanted): string => glossOfSaid(wanted, tables, (v, front) => frontLeaf(front, `{${thing(v)}}`)) ?? wanted.says.key;
   return {
     thing,
     line: (entry, things) => line(entry, things),

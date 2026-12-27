@@ -77,3 +77,10 @@ export function stepsIn(tree: PlanTree, conditions: Reading[] = [], repeats: Ter
   if (tree.kind === "each") return stepsIn(tree.body, conditions, [...repeats, tree.each.list]);
   return [{ ...tree, conditions, repeats }];
 }
+
+/** The conditions of a tree, in text order, one inside another too. */
+export function conditionsIn(tree: PlanTree): Extract<PlanTree, { kind: "condition" }>[] {
+  if (tree.kind === "condition") return [tree, ...conditionsIn(tree.yes)];
+  if (tree.kind === "join") return tree.members.flatMap(conditionsIn);
+  return tree.kind === "each" ? conditionsIn(tree.body) : [];
+}

@@ -243,6 +243,13 @@ export type Shape =
 
 const under = (path: string, seg: string): string => (path ? `${path}/${seg}` : seg);
 
+/** *If A and B* is two conditions, each asked for itself; any other join of clauses is one, which nothing answers. */
+function eachCondition(condition: Reading): Reading[] {
+  const joined = !condition.frames.length && condition.claim.clauses ? joinMembers(condition.claim.clauses) : undefined;
+  const all = joined?.run === "anyOrder" ? joined.members.flatMap((m) => ("run" in m ? [undefined] : eachCondition(m))) : [undefined];
+  return all.every((c) => c !== undefined) ? all : [condition];
+}
+
 /**
  * The walk's tree, with no host call: conditions outermost, then the clause join or the step. An *every* or and-list
  * whose binder the reader orders over a condition wraps it (the condition is asked per member); any other wraps the step.
@@ -258,7 +265,7 @@ export function shape(reading: Reading, turn: readonly Reading[], sentence: Read
   const overHinge = (e: Each): boolean => !!e.binder && hinges.some((h) => reading.order.some((o) => o.over === e.binder && o.under === h.frame));
   const inner = eaches.filter((e) => !overHinge(e));
   for (const each of [...inner].reverse()) s = { kind: "each", reading, sentence, each, body: s };
-  for (const hinge of [...hinges].reverse()) s = { kind: "condition", reading, hinge, condition: hinge.condition!, yes: s };
+  for (const { hinge, condition } of hinges.flatMap((h) => eachCondition(h.condition!).map((c) => ({ hinge: h, condition: c }))).reverse()) s = { kind: "condition", reading, hinge, condition, yes: s };
   for (const each of eaches.filter(overHinge).reverse()) s = { kind: "each", reading, sentence, each, body: s };
   return s;
 }

@@ -8,7 +8,7 @@ import type { UiFunction } from "../generic-ui/manifest.js";
 import { slotOf } from "../generic-ui/manifest.js";
 import { valueKey, written, type Value } from "../generic-ui/values.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
-import { tagsIn, type ActionCall, type ActionEntry, type ActionGive, type ActionTag, type Tagged } from "../interpret/actions.js";
+import { tagsIn, type ActionCall, type ActionEntry, type ActionGive, type ActionRole, type ActionTag, type Tagged } from "../interpret/actions.js";
 import type { Reading, Term } from "../interpret/types.js";
 import type { Step } from "./look-ahead.js";
 import type { Fitted, Methods, Name, Use } from "./methods.js";
@@ -148,11 +148,14 @@ export function takesThing({ application, binding }: UiFunction, slot: ReturnTyp
   return !param || written(thing, param.as, application) !== undefined;
 }
 
+/** Whether a tool is given the word of a role's thing, and not the thing. */
+export const takesWord = ({ binding }: UiFunction, role: ActionRole): boolean => Object.values(binding.params).some((p) => p.word && p.from === slotOf(role));
+
 /** The tags of what a tool brings into being by the word of its kind: each is a new thing, and never one that was there. */
-export const madeBy = ({ record, binding }: UiFunction, { exists }: Rules): ActionTag[] =>
-  record.gives.flatMap(({ result }) => (shapeOf([result])?.lines ?? []).flatMap(({ says, of, so }) => (so && says.key === exists.key ? of.map((name) => name as ActionTag) : []))).filter((tag) => {
-    const role = record.roles.find((r) => r.tag === tag);
-    return !!role && Object.values(binding.params).some((p) => p.word && p.from === slotOf(role));
+export const madeBy = (tool: UiFunction, { exists }: Rules): ActionTag[] =>
+  tool.record.gives.flatMap(({ result }) => (shapeOf([result])?.lines ?? []).flatMap(({ says, of, so }) => (so && says.key === exists.key ? of.map((name) => name as ActionTag) : []))).filter((tag) => {
+    const role = tool.record.roles.find((r) => r.tag === tag);
+    return !!role && takesWord(tool, role);
   });
 
 export type RelevanceAsking = {

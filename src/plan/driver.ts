@@ -26,10 +26,11 @@ import { approvalCode } from "./approval.js";
 import { waitEnds } from "./clock.js";
 import { idOf, type StateId } from "./machine.js";
 import { termKeys, termsIn, termsNamed, type PlanSentence, type PlanStep } from "./read-plan.js";
-import { isOver, lastCall, openQuestion, restOf, startOf, stopsAll, takeIn, triesOf, waitTimes, type Asks, type LineOf, type RecordLine, type RunState, type StartLine } from "./record.js";
+import { GOAL, isOver, lastCall, openQuestion, restOf, seeksGoal, startOf, stopsAll, takeIn, triesOf, waitTimes, type Asks, type LineOf, type RecordLine, type RunState, type StartLine } from "./record.js";
 import { answeredSites } from "./rehearse.js";
 import { seenGloss } from "./run-log.js";
 import type { PlanTree } from "./tree.js";
+import type { Truth } from "./trial-copy.js";
 
 type Node<K extends PlanTree["kind"]> = Extract<PlanTree, { kind: K }>;
 
@@ -55,6 +56,8 @@ export type RunBy<E> = {
   things: Things<E>;
   /** The host's own name word, which the record's glosses say as *I*. */
   agent?: string;
+  /** Whether the goal of the run's first line is so now, by lookups that `session` hears of. A run whose first line has a goal needs it. */
+  goalNow?: (goal: string, session: Session<E>) => Promise<Truth>;
 };
 
 /** The time now, in milliseconds since the epoch, and a sleep that ends early when `gone` says so. */
@@ -100,6 +103,8 @@ function placesOf(sentences: readonly PlanSentence[]): Map<StateId, Place> {
   }
   return out;
 }
+
+const GOAL_SO = { yes: "yes", no: "no", unknown: "cannot-tell" } as const satisfies Record<Truth, LineOf<"goal">["so"]>;
 
 /** Why a state was left, as its line says it; `ended` when the run stops there, and undefined when the state waits. */
 type Left = Omit<LineOf<"went">, "kind" | "at"> | { ended: string } | undefined;
@@ -161,7 +166,7 @@ export async function drive<E>(start: RunState, by: RunBy<E>, answer?: string): 
   let used = new Set<RecordLine>();
   /** The lookup that this try needed and that has no answer. */
   let lostLookup: Omit<CallMade, "text"> | undefined;
-  /** What a lookup is for: a step or a condition, a result, which is then not confirmed, or an event, which is asked about anew. */
+  /** What a lookup is for: a step or a condition, a result or the goal, which nobody can then tell, or an event, which is asked about anew. */
   let looking: "step" | "result" | "event" = "step";
 
   const linesHere = (): readonly RecordLine[] => state.open.get(at) ?? [];
@@ -500,6 +505,15 @@ export async function drive<E>(start: RunState, by: RunBy<E>, answer?: string): 
     });
   }
 
+  /** Look whether the goal is so, once nothing of the plan is left. */
+  async function goalSought(goal: string): Promise<void> {
+    invariant(by.goalNow, "a run with a goal says how to look for it");
+    at = GOAL;
+    looking = "result";
+    used = new Set();
+    await note({ kind: "goal", at: GOAL, so: GOAL_SO[await by.goalNow(goal, session)] });
+  }
+
   /** The question that stops the whole run: nobody knows what an act came to, and no other act may rest on it. */
   const stopping = (): LineOf<"question"> | undefined => restOf(state).questions.find(stopsAll);
 
@@ -543,7 +557,7 @@ export async function drive<E>(start: RunState, by: RunBy<E>, answer?: string): 
   let asking: { of: LineOf<"question">; gone: AbortController; reply: Promise<string | undefined> } | undefined;
   /** Nobody is there to answer. */
   let away = false;
-  while (!isOver(state)) {
+  while (!isOver(state) && !seeksGoal(state)) {
     const id = next();
     if (id !== undefined) {
       at = id;
@@ -580,5 +594,6 @@ export async function drive<E>(start: RunState, by: RunBy<E>, answer?: string): 
     else replies.set(question!.at, came.text.trim());
   }
   asking?.gone.abort();
+  if (seeksGoal(state)) await goalSought(state.start.goal!);
   return state;
 }

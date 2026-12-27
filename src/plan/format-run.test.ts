@@ -18,6 +18,13 @@ it("a rule that could not be read is named with the call that it may ban", () =>
   assert.deepEqual(lines, ["wizard open", "  a rule could not be read, and may ban this: «zezuyon vohel.» (it is no rule)"]);
 });
 
+it("the end says whether the goal is so, and which condition left the plan with no way to it", () => {
+  const over = { undone: [], acts: 1, notConfirmed: 0, contradicted: 0 };
+  assert.deepEqual(formatEnd({ ...over, end: "done", goal: { text: "g.", so: "yes", noWay: [] } }), ["Done, with 1 call that acts.", "The goal is so: «g.»", "Results not confirmed: 0."]);
+  assert.deepEqual(formatEnd({ ...over, end: "not-done", acts: 0, goal: { text: "g.", so: "no", noWay: [] } })[1], "The goal is not so: «g.»");
+  assert.deepEqual(formatEnd({ ...over, end: "not-done", acts: 0, goal: { text: "g.", so: "cannot-tell", noWay: [{ number: 2, words: "a" }] } }).slice(1, 3), ["Nobody can tell whether the goal is so: «g.»", "  sentence 2: «a» was not so, and the plan has no other way"]);
+});
+
 it("the end gives each sentence left undone its own reason, and counts what nobody could confirm", () => {
   const end = formatEnd({
     end: "ended",
