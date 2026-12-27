@@ -16,7 +16,7 @@ export const WORD_GROUPS = {
   },
   name: { phrases: ["name", "names"], places: ["subject", "object", "extraNoun", "hosted", "adjective", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["named"] }, except: [{ root: { pronoun: "generic" }, plural: true }, { root: { pronoun: "topic" } }] },
   verb: { phrases: ["verb", "verbs", "act", "acts"], places: ["verb"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] } },
-  adjective: { phrases: ["adjective", "adjectives"], places: ["adjective", "beforeNoun"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] } },
+  adjective: { phrases: ["adjective", "adjectives"], places: ["adjective", "beforeNoun", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] } },
   adverb: { phrases: ["adverb", "adverbs"], places: ["adverb"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"], plural: false } },
   contentWord: {
     phrases: ["content word", "content words", "content root", "content roots", "`/x/` content word", "first mention"],
