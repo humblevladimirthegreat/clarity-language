@@ -50,7 +50,7 @@ function mergedAlone(w: World, id: string, others: string[]): void {
   const own = w.store.events().flatMap((e) => (e.subject.id === id ? [e.command] : []));
   const from_ = own.findIndex((c) => c.kind === "step-begun" && c.step === "rebase");
   const steps = own.slice(from_).map((c) => (c.kind === "step-begun" ? c.step : c.kind));
-  assert.deepEqual(steps.filter((s) => s !== "merge-waited"), ["rebase", "merge", "fold", "cleanup", "done", "spend-recorded"]);
+  assert.deepEqual(steps.filter((s) => s !== "merge-waited" && s !== "moved"), ["rebase", "merge", "fold", "cleanup", "done", "spend-recorded"]);
 }
 
 /** Puts story `id` in the cloud in the world's store, as a launch that fired would. */

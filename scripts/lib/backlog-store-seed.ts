@@ -186,14 +186,16 @@ export const seededClaim = (id: string): SessionBuild => ({ sessions: [`session_
 
 /**
  * Sets story `id`'s `sessionBuild` part in the store seeded for `root`, with no event, as `seedCloud` sets `cloud`: `null`
- * takes it away, and `claim` becomes its fields over `seededClaim`. A story with no record gets one; its lifecycle is
+ * takes it away, and `claim` becomes its fields over `seededClaim`, a running story then in its session's hands, as a
+ * claim leaves it. A story with no record gets one; its lifecycle is
  * `seedState`'s to set. Throws for a part the record's schema refuses, and for a root with no seeded store.
  */
 export function seedSessionBuild(root: Checkout, id: string, claim: Partial<SessionBuild> | null = {}): void {
   const store = seeded(root, "seedSessionBuild");
   const dump = store.dump();
   const { sessionBuild: _had, ...record } = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
-  const next = claim === null ? record : { ...record, sessionBuild: { ...seededClaim(id), ...claim } };
+  const life = record.life.status === "running" ? { ...record.life, place: "in-session" } : record.life;
+  const next = claim === null ? record : { ...record, life, sessionBuild: { ...seededClaim(id), ...claim } };
   store.refill({ ...dump, stories: { ...dump.stories, [id]: parseStory(id, next) } });
 }
 

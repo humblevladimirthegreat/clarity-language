@@ -9,6 +9,7 @@ import type { QueueRun } from "../run-queue.ts";
 import type { NewPark } from "./backlog-schemas.ts";
 import { loadBacklog, type StoryStatus } from "./backlog.ts";
 import { gitPatient, type GitResult } from "./git-run.ts";
+import { storeFor } from "./backlog-store-for.ts";
 import { notePending } from "./missing-prices.ts";
 import { annotateStep, stepMissingPrices } from "./run-queue-lines.ts";
 import { type StopScope, SlotEnd } from "./run-queue-modes.ts";
@@ -19,6 +20,7 @@ import type { Reading } from "./run-queue-procs.ts";
 import { dollars, duration, stepCost, stepReading, type NewStepCost } from "./run-queue-state.ts";
 import { finishMarks } from "./run-queue-stop-now.ts";
 import { addUsd, storyReport } from "./run-usage.ts";
+import { type ImpossibleEvent, placeOf, rowOf } from "./story-states.ts";
 
 /**
  * The order story `id` was first taken up: its record's `takenUp`, in milliseconds, kept across a reload and
@@ -122,6 +124,41 @@ export async function halt(tr: QueueRun, id: string, next: string): Promise<neve
 }
 
 /**
+ * Story `id`, taken on by a slot, moved from the step its record names to where the table sends a restart
+ * (`story-states.json`): a crash or a stop ended that step, and nothing of it runs any more. A story between steps
+ * stays where it is.
+ */
+export function restarted(tr: QueueRun, id: string): void {
+  const at = placeOf(tr.get(id).life);
+  if (rowOf(at, "restart").next === "same") return;
+  tr.moved(id, "restart");
+  tr.deps.log(`run-queue: ${id} was at \`${at}\` when the runner left it; it goes on at \`${placeOf(tr.get(id).life)}\``);
+}
+
+/**
+ * Ends story `id`'s slot on an event that can't come where the story is (`e`, which names the pair): a stop of that
+ * story alone, or for one done meanwhile, by a user's `backlog done`, no more than a line. The other slots go on.
+ */
+export async function impossible(tr: QueueRun, id: string, e: ImpossibleEvent): Promise<never> {
+  if (tr.get(id).life.status !== "done") return stop(tr, id, e.message, "story");
+  tr.open.delete(id);
+  tr.deps.log(`run-queue: ${id} is done, so its slot ends: ${e.message}`);
+  throw new SlotEnd("yielded");
+}
+
+/**
+ * At a launch: each story whose optimize the last runner left under way (`optimizing`) is done again as the table's
+ * restart says, with a line for what waits. No slot takes a done story on, so nothing else would say it.
+ */
+export function optimizesCutOff(tr: QueueRun): void {
+  for (const [id, { life }] of Object.entries(storeFor(tr.deps.root).all().stories)) {
+    if (placeOf(life) !== "optimizing") continue;
+    tr.moved(id, "restart");
+    tr.deps.log(`run-queue: ${id}'s optimize ended partway with the last runner; its tips file waits for \`npm run optimize -- ${id}\``);
+  }
+}
+
+/**
  * Carries story `id` on from its status, a step per status, each moving it on to the next, until it is `done` or a step
  * leaves its status as it was (a cloud run's `finishing`, which the landing merges).
  */
@@ -136,6 +173,7 @@ export async function advance(tr: QueueRun, id: string, resumed: boolean): Promi
         await startRun(tr, id, resumed);
         break;
       case "running":
+        restarted(tr, id);
         restoreReports(tr.deps.worktree(id), id);
         await runPhases(tr, id);
         break;

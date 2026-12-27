@@ -12,7 +12,7 @@ import type { Command } from "./backlog-commands.ts";
 import { seedDump } from "./backlog-store-seed.ts";
 import type { GitResult } from "./git-run.ts";
 import { sendCommand } from "./run-queue-store.ts";
-import { world } from "./run-queue-world.ts";
+import { installPackages, world } from "./run-queue-world.ts";
 import type { AgentRun, PhaseRun, Reading } from "./run-queue-procs.ts";
 import { settled } from "./run-recorder.ts";
 import { type Act, type Event, linesOf, type RunRecording, type Step } from "./run-recording-schema.ts";
@@ -139,7 +139,7 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
   w.store.apply = (command, by) => {
     if (dying) throw new Died();
     const applied = apply(command, by);
-    if (applied.ok && !given) now(recordAct(command, by));
+    if (applied.ok && !given && command.kind !== "moved") now(recordAct(command, by));
     return applied;
   };
   w.gitHook = (cwd, args) => {
@@ -180,7 +180,11 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
       timed({ act: "phase", call: 1, story: id, phase, launch: launchFields(launch) }, (e) => ({ ...(e.result as Omit<PhaseRun, "report" | "line">), report: e.result["report"] === true ? report(cwd, id, phase) : null, line: `conduct: ${e.result["ok"] === true ? "ok" : "FAIL"}` })),
     npmExit: (cwd, script, ...args) => timed({ act: "check", call: 1, in: checkoutName(root, cwd), script, args }, (e) => e.result["exit"] as number),
     npm: async (cwd, script, ...args) => (await deps.npmExit(cwd, script, ...args)) === 0,
-    npmCi: (checkout) => timed({ act: "install", call: 1, in: checkoutName(root, checkout) }, (e) => e.result["ok"] === true),
+    npmCi: (checkout) =>
+      timed({ act: "install", call: 1, in: checkoutName(root, checkout) }, (e) => {
+        if (e.result["ok"] === true) installPackages(checkout);
+        return e.result["ok"] === true;
+      }),
     runLogged: (cwd, _log, command, args) => timed({ act: "process", call: 1, in: checkoutName(root, cwd), command: [command, ...args] }, (e) => e.result["exit"] as number | null),
     capture: (cwd, command, args) => timed({ act: "process", call: 1, in: checkoutName(root, cwd), command: [command, ...args] }, (e) => unmarked(root, e.result) as { code: number | null; stdout: string; stderr: string }),
     tick: () => wait("slots"),

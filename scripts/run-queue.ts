@@ -97,7 +97,7 @@ import { passedOverLines } from "./lib/run-queue-slots.ts";
 import { parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
 import type { SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
-import type { Command } from "./lib/backlog-commands.ts";
+import { type Command, eventOf, subjectOf } from "./lib/backlog-commands.ts";
 import { autoReloadLine, changedSinceLaunch, storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings, type Transport } from "./lib/run-queue-settings.ts";
@@ -120,14 +120,15 @@ import { runReloadCommand } from "./lib/reload-command.ts";
 import { askAtReload, beforeReload } from "./lib/reload-commands.ts";
 import { runnerLine, runnerStatus, stopLine } from "./lib/runner-status.ts";
 import { countMerge, type PhaseLaunch } from "./lib/run-queue-phases.ts";
-import { endOwedNow } from "./lib/run-queue-stop-now.ts";
+import { abortFailed, endOwedNow } from "./lib/run-queue-stop-now.ts";
 import { readAbort } from "./lib/story-abort.ts";
 import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { carryDecision, clearParkedStops, openPark, parkLine } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { loadTracking, startTracking, trackingPath } from "./lib/run-usage.ts";
-import { advance, resumable, seqOf, usageReport } from "./lib/run-queue-taken-up.ts";
+import { advance, impossible, optimizesCutOff, resumable, seqOf, usageReport } from "./lib/run-queue-taken-up.ts";
+import { ImpossibleEvent, placeOf, rowOf } from "./lib/story-states.ts";
 import { CloudFill, type CloudFillDeps } from "./lib/run-queue-cloud-fill.ts";
 import { runnerLaunch } from "./lib/run-story-launch.ts";
 import { launchDeps } from "./run-story.ts";
@@ -518,10 +519,22 @@ export class QueueRun {
 
   /**
    * Sends `command` to the backlog's store as this run's `writer`. Returns the record, after it, of the story the
-   * command names by `id` (null for one about a `subject`). Throws a `RunError` on a refusal, which changes nothing.
+   * command names by `id` (null for one about a `subject`). Throws an `ImpossibleEvent` for one that can't come where
+   * the story is (`story-states.json`), and a `RunError` on any other refusal; neither changes anything.
    */
   apply(command: Command): StoryRecord | null {
+    const subject = subjectOf(command);
+    if (subject.kind === "story") {
+      const life = storeFor(this.deps.root).story(subject.id)?.life ?? { status: "todo" as const };
+      const event = eventOf(life, command);
+      if (event !== null) rowOf(placeOf(life), event);
+    }
     return sendWithLog(this.deps.root, command, this.writer);
+  }
+
+  /** Tells the store that story `id` moves on `event`, a step of its run that leaves nothing else on its record: sent just before the step. */
+  moved(id: string, event: Extract<Command, { kind: "moved" }>["event"]): void {
+    this.apply({ kind: "moved", id, event });
   }
 
   /** Adds the cloud story's log lines since its last write to its log file in the run tree, before each push and where the story ends its slot. */
@@ -601,6 +614,7 @@ export class QueueRun {
     let exit: number | null = null;
     /** Whether the end logs the backlog's use so far, as a stop and the stories limit do. */
     let spent = false;
+    optimizesCutOff(this);
     for (;;) {
       if (exit === null) exit = await this.fill();
       if (!this.busy.length && exit === null) {
@@ -971,8 +985,13 @@ export class QueueRun {
     this.deps.stories(this.busy.map((s) => s.id));
     slot.done = this.slot
       .run(id, async () => {
-        if (unblocked) await carryDecision(this, id);
-        await advance(this, id, resumed);
+        try {
+          if (unblocked) await carryDecision(this, id);
+          await advance(this, id, resumed);
+        } catch (e) {
+          if (!(e instanceof ImpossibleEvent)) throw e;
+          await impossible(this, id, e);
+        }
       })
       .then(
         () => ({ slot, ok: true, error: undefined }),
@@ -1021,7 +1040,8 @@ export class QueueRun {
       cloudCap,
       resumable: (s) => resumable(this, s.id),
       resume: this.resume,
-      aborted: (s) => readAbort(this.deps.root, s.id) !== null,
+      // An abort that failed waits, stopped, for the user's resume, or it would fail again at each pick.
+      aborted: (s) => readAbort(this.deps.root, s.id) !== null && (!stopOf(this.get(s.id).life)?.reason.startsWith(abortFailed(s.id)) || resumable(this, s.id)),
     };
   }
 

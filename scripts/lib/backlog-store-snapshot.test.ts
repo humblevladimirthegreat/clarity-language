@@ -34,6 +34,7 @@ describe("a store's snapshot files, rebuilt into a second store", () => {
     land(first, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui");
     land(first, { kind: "taken-up", id: "walk", at: "2026-11-28T09:00:00.000Z" });
     land(first, { kind: "run-started", id: "walk" });
+    land(first, { kind: "moved", id: "walk", event: "phase-launched" });
     land(first, { kind: "phase-started", id: "walk", session: "sess-1" });
     land(first, { kind: "phase-ended", id: "walk", spent, cost: { phase: phaseName("1"), units: 3, delta: 1.5, model: "opus" }, finished: phaseName("1"), next: phaseName("2") });
     land(first, { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 }, "agent");
@@ -48,7 +49,7 @@ describe("a store's snapshot files, rebuilt into a second store", () => {
     try {
       assert.deepEqual(second.dump(), first.dump());
 
-      const result = second.apply({ kind: "phase-started", id: "walk", session: "sess-2" }, "runner");
+      const result = second.apply({ kind: "session-added", id: "walk", session: "sess-2" }, "runner");
       assert.ok(result.ok, result.ok ? "" : result.refusal);
       assert.deepEqual([result.event.seq, result.event.at], [first.events().at(-1)!.seq + 1, "2026-12-20T09:00:00.000Z"]);
       assert.deepEqual(second.story(storyId("walk"))?.life.sessions, ["sess-1", "sess-2"]);

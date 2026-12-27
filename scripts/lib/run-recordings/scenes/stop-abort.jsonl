@@ -21,11 +21,11 @@
 {"act":"git","in":"main","args":["tag","aborted/alpha/2026-12-05","refs/heads/run/alpha"]}
 {"event":"git-answered","ok":false,"out":"fatal: refused","reason":"other"}
 {"act":"record","command":{"kind":"stopped","id":"alpha","reason":"the abort of alpha failed: could not tag run/alpha's tip aborted/alpha/2026-12-05, so nothing is removed: fatal: refused"}}
-{"fault":"An abort that fails is meant to stop its story alone. The abort's mark stays, so the runner takes the stopped story up again at once to abort it, fails again, and the second stop ends the whole runner. It should leave the story stopped until the user resumes it.","today":4,"should":[{"act":"waiting","for":"idle","on":true},{"event":"signal"},{"event":"poll-due","of":"slots"},{"act":"waiting","for":"idle","on":false},{"act":"exit","code":0}]}
-{"act":"git","in":"main","args":["tag","aborted/alpha/2026-12-05","refs/heads/run/alpha"]}
-{"event":"git-answered","ok":false,"out":"fatal: refused","reason":"other"}
-{"act":"record","command":{"kind":"stopped","id":"alpha","reason":"the abort of alpha failed: could not tag run/alpha's tip aborted/alpha/2026-12-05, so nothing is removed: fatal: refused"}}
-{"act":"exit","code":3}
+{"act":"waiting","for":"idle","on":true}
+{"event":"signal"}
+{"event":"poll-due","of":"slots"}
+{"act":"waiting","for":"idle","on":false}
+{"act":"exit","code":0}
 {"event":"launch","resume":true}
 {"act":"git","in":"main","args":["tag","aborted/alpha/2026-12-05","refs/heads/run/alpha"]}
 {"act":"git","in":"main","args":["branch","-D","run/alpha"]}

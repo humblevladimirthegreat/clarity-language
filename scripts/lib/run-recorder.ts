@@ -88,7 +88,8 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
   w.store.apply = (command, by) => {
     if (dying) throw new Died();
     const result = apply(command, by);
-    if (!result.ok) return result;
+    // A `moved` is no act of its own: the place follows from the acts around it, by the table (`story-states.json`).
+    if (!result.ok || command.kind === "moved") return result;
     if (!others) now(recordAct(command, by));
     else event({ event: "command", by, command });
     return result;

@@ -12,13 +12,14 @@ import { quietRun, world } from "./run-queue-world.ts";
 import { storyId } from "./plan-paths.ts";
 
 describe("the events of a story's run", () => {
-  it("every state the event log passed through parses, and one phase added exactly two events", async () => {
+  it("every state the event log passed through parses, and one phase added exactly two events but for its steps", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     const events = w.store.events();
-    const kinds = events.map((event) => event.command.kind);
+    // A step of the runner that leaves nothing else on the record is a `moved`; the rest is what the run did.
+    const kinds = events.map((event) => event.command.kind).filter((kind) => kind !== "moved");
     // The optimize after the merge records its spend on the done story.
     assert.deepEqual(kinds.slice(-2), ["done", "spend-recorded"]);
 
@@ -40,7 +41,7 @@ describe("the events of a story's run", () => {
     assert.deepEqual(records.stories[storyId("alpha")]?.life, w.store.story(storyId("alpha"))?.life, "the replay ends where the store is");
 
     // A phase is its start and its end and nothing between: from the first phase's start to the last one's end the
-    // log holds two events a phase.
+    // log holds two events a phase, its steps apart.
     const first = kinds.indexOf("phase-started");
     const last = kinds.lastIndexOf("phase-ended");
     assert.deepEqual(kinds.slice(first, last + 1), ["phase-started", "phase-ended", "phase-started", "phase-ended"]);
@@ -68,7 +69,7 @@ describe("the events of a story's run", () => {
     // The lifecycle, as the commands the store took, all about the story itself.
     const events = w.store.events();
     assert.deepEqual(events.map((event) => event.subject), events.map(() => ({ kind: "story", id: "alpha" })));
-    const lifecycle = events.map((event) => event.command.kind).filter((kind) => kind !== "session-added" && kind !== "spend-recorded" && kind !== "step-begun");
+    const lifecycle = events.map((event) => event.command.kind).filter((kind) => !["session-added", "spend-recorded", "step-begun", "moved"].includes(kind));
     assert.deepEqual(lifecycle, ["taken-up", "planned", "run-started", "phase-started", "phase-ended", "finishing", "done"]);
     const begun = events.flatMap((event) => (event.command.kind === "step-begun" ? [event.command.step] : []));
     assert.deepEqual(begun, ["retro", "rebase", "merge", "fold", "cleanup"], "the end's steps, each begun ahead: the retro gate skips the retro of a quiet one-phase story, and the optimize with it");

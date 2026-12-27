@@ -38,6 +38,7 @@ export function filled(): BacklogStore {
   land(store, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui");
   land(store, { kind: "taken-up", id: "walk", at: "2026-11-28T09:00:00.000Z" });
   land(store, { kind: "run-started", id: "walk" });
+  land(store, { kind: "moved", id: "walk", event: "phase-launched" });
   land(store, { kind: "phase-started", id: "walk", session: "sess-1" });
   land(store, { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 }, "agent");
   land(store, { kind: "skip-retro-set", id: "tidy-up", on: true }, "user");

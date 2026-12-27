@@ -208,6 +208,9 @@ export async function finishMarks(tr: QueueRun, id: string): Promise<void> {
   if (narrow(tr.get(id), "finishing").life.end === undefined) await pauseHold(tr, id, "its end steps");
 }
 
+/** How the reason of a stop begins that an abort of story `id` which failed recorded. */
+export const abortFailed = (id: string): string => `the abort of ${id} failed: `;
+
 /**
  * Carries out story `id`'s abort `mark` once no phase of it runs: with `retro`, its retro first (`abortRetro`); then
  * `finishAbort` in the main checkout's lock, which tags and removes the run and leaves the story as the mark says.
@@ -223,7 +226,7 @@ export async function carryOutAbort(tr: QueueRun, id: string, mark: AbortMark): 
   try {
     lines = await tr.onMain(() => finishAbort(tr.deps.root, id, tr.deps.git, () => tr.deps.now(), mark));
   } catch (e) { // fallback: a git or store refusal that is reported: the story stops with what is done and what finishes it
-    return stop(tr, id, `the abort of ${id} failed: ${(e as Error).message}`, "story");
+    return stop(tr, id, `${abortFailed(id)}${(e as Error).message}`, "story");
   }
   for (const line of lines) tr.deps.log(`run-queue: ${id}: ${line.trim()}`);
   throw new SlotEnd("yielded");
@@ -349,6 +352,7 @@ export async function cutNow(tr: QueueRun, id: string, cwd: RunCheckout, phase: 
   tr.deps.log(`run-queue: ${id} is cut now (${mark.reason}): ${runBranch(id)} reset to ${commit.slice(0, 12)}, ${cluster}'s last commit`);
   const written = writeRest(tr, id, cwd, { phase, mark, cluster, handoff });
   if (typeof written === "string") return stop(tr, id, written, "story");
+  tr.moved(id, "gate-started");
   tr.deps.step(id, "gate");
   const issues = await phaseGate(tr, id, cwd);
   tr.deps.step(id, null);

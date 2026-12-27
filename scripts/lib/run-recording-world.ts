@@ -59,8 +59,8 @@ export function launchFields(launch: PhaseLaunch | AgentLaunch): Record<string, 
   return { ...rest, ...(typeof ended === "boolean" ? { ended } : {}) };
 }
 
-/** Paths under a world's root no recording holds: git's own, and the locks, which name this machine's processes. */
-const skipped = (root: string, path: string): boolean => basename(path) === ".git" || path === mergeLockPath(root);
+/** Paths under a world's root no recording holds: git's own, the packages an install makes, and the locks, which name this machine's processes. */
+const skipped = (root: string, path: string): boolean => [".git", "node_modules"].includes(basename(path)) || path === mergeLockPath(root);
 
 /** Every text file under the world at `root`, by its absolute path. */
 export function filesUnder(root: string): Map<string, string> {

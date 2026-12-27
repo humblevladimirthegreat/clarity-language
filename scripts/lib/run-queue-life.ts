@@ -74,13 +74,23 @@ const plannedSchema = z.strictObject({
 });
 
 /**
+ * The places of a running story that no other field of its life says, so that a runner started after a crash knows the
+ * step the last one was in (`story-states.json`, where they are `written`). Only `moveLife` writes them.
+ */
+const RUNNING_PLACES = ["cut-off", "rebasing", "phase", "phase-over", "gate", "fix", "gate-again", "in-session"] as const;
+/** A place a life names in its `place` field. */
+export type WrittenPlace = (typeof RUNNING_PLACES)[number] | "optimizing";
+
+/**
  * Its phases under way: the phases begun so far, the phase to run, whether it was started before (`rest`), and the
  * phases finished. `gateOwed` says the phase's owner handed off but a pause now ended its gate, so the next pass runs
- * the handoff check and the gate again with no owner session.
+ * the handoff check and the gate again with no owner session. `place` is the step it is in (`RUNNING_PLACES`), and
+ * missing between steps.
  */
 const runningSchema = z.strictObject({
   status: z.literal("running"),
   ...history,
+  place: z.enum(RUNNING_PLACES).optional(),
   phases: z.array(phaseNameSchema),
   phase: phaseNameSchema,
   rest: z.boolean().default(false),
@@ -123,11 +133,12 @@ const finishingSchema = z.strictObject({
  * Merged: the history refinement and the forecasts read. No phase, merge step, journal entry, stop, park or hold is
  * left on it. A story the runner merged keeps what its merge changed on `main` (`changes`, missing when git could not
  * say) and how long it waited for the merge lock (`mergeWaitMs`); a story merged before they were recorded, or marked
- * done (`markDone`), has neither.
+ * done (`markDone`), has neither. `place` is there while its optimize runs.
  */
 const doneSchema = z.strictObject({
   status: z.literal("done"),
   ...history,
+  place: z.literal("optimizing").optional(),
   phases: z.array(phaseNameSchema).optional(),
   finished: z.array(phaseNameSchema).optional(),
   small: z.boolean().optional(),
@@ -301,7 +312,7 @@ export function toRunning(run: StoryRun<Planned>): StoryRun<Running> {
 
 /** A running story whose phases are done, to merge: a drift hold lifts, since merging first costs the other story only a rebase. */
 export function toFinishing(run: StoryRun<Running>): StoryRun<Finishing> {
-  const { status: _status, held, ...kept } = run.life;
+  const { status: _status, place: _place, gateOwed: _gateOwed, held, ...kept } = run.life;
   return withLife(run, { ...kept, status: "finishing", ...(held && held.why !== "drift" ? { held: { ...held, why: held.why } } : {}) });
 }
 
@@ -408,6 +419,14 @@ export function toPhase(run: StoryRun<Running>, name: PhaseName): StoryRun<Runni
 export function withGateOwed(run: StoryRun<Running>, on: boolean): StoryRun<Running> {
   const { gateOwed: _gateOwed, ...life } = run.life;
   return withLife(run, on ? { ...life, gateOwed: true } : life);
+}
+
+/** Story `run`, claimed by a session build that runs its phase (`on`), or let go by it; one past its phases stays as it is. */
+export function inSession(run: StoryRun<Open>, on: boolean): StoryRun<Open> {
+  if (run.life.status !== "running" || (on && run.life.finished.includes(run.life.phase))) return run;
+  const { place: _place, gateOwed: _gateOwed, ...life } = run.life;
+  if (!on) return run.life.place === "in-session" ? withLife(run, life) : run;
+  return withLife(run, { ...life, place: "in-session" });
 }
 
 /** Story `run`'s phase started, so a later pass resumes it (`--rest`) rather than starting it fresh. */

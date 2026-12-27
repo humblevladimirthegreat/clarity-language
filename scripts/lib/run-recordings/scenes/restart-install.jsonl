@@ -28,21 +28,22 @@
 {"event":"launch","resume":false}
 {"event":"git-says","in":"main","asked":["merge-base","--is-ancestor","main","run/alpha"]}
 {"act":"step","story":"alpha","step":null}
-{"fault":"The install was under way when the runner died, so the worktree's packages do not match its lockfile, but the next phase starts all the same, since the runner checks them only after a rebase. It should install them first.","today":1,"should":[{"act":"install","call":1000,"in":"run/alpha"},{"event":"answered","call":1000,"result":{"ok":true}},{"act":"phase","call":5,"story":"alpha","phase":"2","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}]}
-{"act":"phase","call":5,"story":"alpha","phase":"2","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
-{"event":"answered","call":5,"result":{"ok":true,"exit":0,"session":"p-2","report":true},"files":[{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-2.md","text":"DONE\n\n- Inefficient: none\n"},{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":null}]}
+{"act":"install","call":5,"in":"run/alpha"}
+{"event":"answered","call":5,"result":{"ok":true}}
+{"act":"phase","call":6,"story":"alpha","phase":"2","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"event":"answered","call":6,"result":{"ok":true,"exit":0,"session":"p-2","report":true},"files":[{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-2.md","text":"DONE\n\n- Inefficient: none\n"},{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":null}]}
 {"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-2"}}
 {"act":"step","story":"alpha","step":null}
 {"act":"record","command":{"kind":"phase-ended","id":"alpha","spent":{"step":"phase 2","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"model":"opus"},"cost":{"phase":"2","units":0,"usd":0,"model":"opus"},"finished":"2","next":null}}
 {"act":"record","command":{"kind":"finishing","id":"alpha"}}
 {"act":"record","command":{"kind":"step-begun","id":"alpha","step":"retro","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
 {"act":"step","story":"alpha","step":"retro"}
-{"act":"process","call":6,"in":"run/alpha","command":["npm","run","-s","token-report","--","--story","alpha","--retro"]}
-{"event":"answered","call":6,"result":{"code":0,"stdout":"output of npm run -s token-report -- --story alpha --retro\n","stderr":""}}
-{"act":"process","call":7,"in":"run/alpha","command":["npm","run","-s","optimization-ledger","--","--triage","alpha"]}
-{"event":"answered","call":7,"result":{"code":0,"stdout":"output of npm run -s optimization-ledger -- --triage alpha\n","stderr":""}}
-{"act":"agent","call":8,"story":"alpha","role":"retro","in":"run/alpha","launch":{"model":"opus","effort":"medium"}}
-{"event":"answered","call":8,"result":{"session":"s-1","exit":0,"result":null}}
+{"act":"process","call":7,"in":"run/alpha","command":["npm","run","-s","token-report","--","--story","alpha","--retro"]}
+{"event":"answered","call":7,"result":{"code":0,"stdout":"output of npm run -s token-report -- --story alpha --retro\n","stderr":""}}
+{"act":"process","call":8,"in":"run/alpha","command":["npm","run","-s","optimization-ledger","--","--triage","alpha"]}
+{"event":"answered","call":8,"result":{"code":0,"stdout":"output of npm run -s optimization-ledger -- --triage alpha\n","stderr":""}}
+{"act":"agent","call":9,"story":"alpha","role":"retro","in":"run/alpha","launch":{"model":"opus","effort":"medium"}}
+{"event":"answered","call":9,"result":{"session":"s-1","exit":0,"result":null}}
 {"act":"record","command":{"kind":"spend-recorded","id":"alpha","spent":{"step":"retro","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"exit":0}}}
 {"act":"record","command":{"kind":"step-begun","id":"alpha","step":"rebase","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
 {"act":"step","story":"alpha","step":"merge"}
@@ -52,16 +53,16 @@
 {"act":"record","command":{"kind":"step-begun","id":"alpha","step":"merge","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
 {"act":"git","in":"main","args":["merge","--no-ff","--no-edit","-m","alpha: merge run/alpha","run/alpha"]}
 {"act":"record","command":{"kind":"step-begun","id":"alpha","step":"fold","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
-{"act":"check","call":9,"in":"main","script":"fold-run-state","args":["wt/alpha","--caches"]}
-{"event":"answered","call":9,"result":{"exit":0}}
+{"act":"check","call":10,"in":"main","script":"fold-run-state","args":["wt/alpha","--caches"]}
+{"event":"answered","call":10,"result":{"exit":0}}
 {"act":"record","command":{"kind":"step-begun","id":"alpha","step":"cleanup","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
 {"act":"git","in":"main","args":["worktree","remove","{runs}/alpha"]}
 {"act":"git","in":"main","args":["branch","-d","run/alpha"]}
 {"act":"record","command":{"kind":"done","id":"alpha"}}
 {"act":"git","in":"main","args":["fetch","origin","main"]}
 {"act":"step","story":"alpha","step":"optimize"}
-{"act":"process","call":10,"in":"main","command":["npm","run","-s","optimize","--","--model","opus","alpha"]}
-{"event":"answered","call":10,"result":{"exit":0}}
+{"act":"process","call":11,"in":"main","command":["npm","run","-s","optimize","--","--model","opus","alpha"]}
+{"event":"answered","call":11,"result":{"exit":0}}
 {"act":"record","command":{"kind":"spend-recorded","id":"alpha","spent":{"step":"optimize","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0}}}
 {"act":"waiting","for":"idle","on":true}
 {"event":"signal"}

@@ -69,7 +69,7 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       return result.ok ? "" : result.refusal;
     }
 
-    it("walks a story from no record to done, one event per command, two for a phase", () => {
+    it("walks a story from no record to done, one event per command, three for a phase", () => {
       const at = "2026-12-10T12:00:00.000Z";
       const spent1 = { step: phaseStep(phaseName("1")), points: 1.5, before: { used: 10, resets_at: at }, after: { used: 11.5, resets_at: at }, usd: 2, model: "opus", exit: 0 };
       // An entry as the runner wrote it before it kept readings: points alone, null when unmeasured.
@@ -93,21 +93,25 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       step({ kind: "run-started", id: "s" }, { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, finished: [] });
 
       const beforePhase = store.events().length;
-      step({ kind: "phase-started", id: "s", session: "sess-1" }, { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: true, finished: [], sessions: ["sess-1"] });
+      step({ kind: "moved", id: "s", event: "phase-launched" }, { status: "running", place: "phase", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, finished: [] });
+      step({ kind: "phase-started", id: "s", session: "sess-1" }, { status: "running", place: "phase-over", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: true, finished: [], sessions: ["sess-1"] });
       // The record gives each entry an id by its writer and its place among that writer's; the command sent has none.
       const afterOne = { phases: [phaseName("1"), phaseName("2")], finished: [phaseName("1")], sessions: ["sess-1"], spent: [{ ...spent1, id: "runner-1" }], costs: [cost1] };
       step({ kind: "phase-ended", id: "s", spent: spent1, cost: cost1, finished: phaseName("1"), next: phaseName("2") }, { status: "running", ...afterOne, phase: phaseName("2"), rest: false });
-      assert.deepEqual(store.events().slice(beforePhase).map((e) => e.command.kind), ["phase-started", "phase-ended"], "one phase is exactly two events");
+      assert.deepEqual(store.events().slice(beforePhase).map((e) => e.command.kind), ["moved", "phase-started", "phase-ended"], "one phase is exactly three events");
 
-      step({ kind: "phase-started", id: "s" }, { status: "running", ...afterOne, phase: phaseName("2"), rest: true });
+      step({ kind: "moved", id: "s", event: "phase-launched" }, { status: "running", place: "phase", ...afterOne, phase: phaseName("2"), rest: false });
+      step({ kind: "phase-started", id: "s" }, { status: "running", place: "phase-over", ...afterOne, phase: phaseName("2"), rest: true });
       const history = { ...afterOne, finished: [phaseName("1"), phaseName("2")], spent: [{ ...spent1, id: "runner-1" }, { ...spent2, id: "runner-2" }] };
       step({ kind: "phase-ended", id: "s", spent: spent2, finished: phaseName("2"), next: phaseName("2") }, { status: "running", ...history, phase: phaseName("2"), rest: false });
       step({ kind: "finishing", id: "s" }, { status: "finishing", ...history, phase: phaseName("2"), rest: false });
       step({ kind: "merge-waited", id: "s", ms: 800 }, { status: "finishing", ...history, phase: phaseName("2"), rest: false, mergeWaitMs: 800 });
+      const cleanup = { step: "cleanup" as const, main: "m", tip: "t", at };
+      step({ kind: "step-begun", id: "s", ...cleanup }, { status: "finishing", ...history, phase: phaseName("2"), rest: false, end: cleanup, mergeWaitMs: 800 });
       const changes = { files_changed: 3, lines_added: 12, lines_removed: 4, lines_modified: 4, commits: 2, lines: { code: { added: 9, removed: 4, moved: 2 }, test: { added: 3, removed: 0, moved: 0 } } };
       step({ kind: "done", id: "s", changes }, { status: "done", ...history, changes, mergeWaitMs: 800 });
 
-      assert.equal(sent.length, 9);
+      assert.equal(sent.length, 12);
       assert.deepEqual(store.events().map((e) => e.command), sent, "the log is the commands sent, in order");
       assert.equal(created, given[0], "`created` stays the first write's time");
     });
@@ -118,9 +122,9 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       land({ kind: "priority-set", subject: epic("big.md"), value: 1.5 }, "ui");
       assert.equal(store.events().length, 3);
 
-      assert.equal(refusal({ kind: "done", id: "s" }), "story s: done refused: s is planned, not finishing");
-      assert.equal(refusal({ kind: "phase-started", id: "s" }), "story s: phase-started refused: s is planned, not running");
-      assert.equal(refusal({ kind: "run-started", id: "t" }), "story t: run-started refused: t is todo, not planned");
+      assert.equal(refusal({ kind: "done", id: "s" }), "story s: done refused: `merged` can't come at `ready`: the story's phases are not over");
+      assert.equal(refusal({ kind: "phase-started", id: "s" }), "story s: phase-started refused: `owner-returned` can't come at `ready`: the story's run has not started");
+      assert.equal(refusal({ kind: "run-started", id: "t" }), "story t: run-started refused: `run-started` can't come at `waiting`: the story has no phase yet");
       assert.equal(store.story(storyId("t")), null, "a refused command makes no record");
       assert.match(refusal({ kind: "run-started", id: "s" }, "planner"), /^story s: run-started refused: by "planner" is not one of /);
       assert.equal(store.events().length, 3);
@@ -199,7 +203,7 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       const a: Command[] = [
         { kind: "planned", id: "a", phases: [phaseName("1")], small: false },
         { kind: "run-started", id: "a" },
-        { kind: "phase-started", id: "a" },
+        { kind: "hold-lifted", id: "a" },
       ];
       const b: Command[] = [
         { kind: "priority-set", subject: story("b"), value: 4 },

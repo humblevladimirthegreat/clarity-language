@@ -12,8 +12,7 @@
 {"event":"died"}
 {"event":"launch","resume":false}
 {"act":"step","story":"alpha","step":null}
-{"fault":"The phase was under way when the runner died, and its worktree may hold unfinished work, but the runner starts it as if it had never run. It should go on as the rest of a phase that ended partway.","today":1,"should":[{"act":"phase","call":2,"story":"alpha","phase":"1","launch":{"rest":true,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000,"ended":true}}]}
-{"act":"phase","call":2,"story":"alpha","phase":"1","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"act":"phase","call":2,"story":"alpha","phase":"1","launch":{"rest":true,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000,"ended":true}}
 {"event":"answered","call":2,"result":{"ok":true,"exit":0,"session":"p-1","report":true},"files":[{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":"# alpha: handoff\n\nPhase 1 handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n## Work map\n\n- none\n\n## Done items that hold\n\n- none\n\n## Closed files\n\n- none\n\n## Clusters left\n\n1. D1, the rest\n\n## Open files\n\n- none\n\n## Facts\n\n- none\n\n## Decisions settled\n\n- none\n"},{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-1.md","text":"HANDOFF\n\n- Inefficient: none\n"}]}
 {"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-1"}}
 {"act":"step","story":"alpha","step":"gate"}

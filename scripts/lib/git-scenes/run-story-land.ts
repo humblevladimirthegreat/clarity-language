@@ -218,7 +218,7 @@ export type Claim = WatchWorld & { costs: number; packs: string[]; backups: numb
 export const PACK = join("tmp", "state", "full-runs", "w-retro-pack.md");
 
 /**
- * `world` for a claimed story: its merge does as the runner's would (`done`, sent as `session`, and the retro pack
+ * `world` for a claimed story: its merge does as the runner's would (its last step and `done`, sent as `session`, and the retro pack
  * folded to `main` when the worktree has one), `cost` sends the build's `session-spent` entry, `retroPack` writes the
  * pack in the run worktree, and `backup` counts its calls.
  */
@@ -233,8 +233,10 @@ function claimWorld(l: Land, o: FakeOptions = {}): Claim {
     mergeFn: async (run) => {
       await o.mergeFn?.(run);
       if (existsSync(join(wt, PACK))) writePack(join(l.root, PACK));
-      const sent = storeFor(l.root).apply({ kind: "done", id: "w" }, "session");
-      if (!sent.ok) throw new Error(sent.refusal);
+      for (const command of [{ kind: "step-begun", id: "w", step: "cleanup", main: "m", tip: "t", at: BEGUN_AT }, { kind: "done", id: "w" }] as const) {
+        const sent = storeFor(l.root).apply(command, "session");
+        if (!sent.ok) throw new Error(sent.refusal);
+      }
     },
   });
   const claim: Claim = { ...w, costs: 0, packs: [], backups: 0, writers: [] };

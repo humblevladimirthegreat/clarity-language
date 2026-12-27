@@ -24,6 +24,7 @@ const COMMANDS: readonly Command[] = [
   { kind: "planned", id: "s", phases: [phaseName("1"), phaseName("2")], small: false },
   { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 2 },
   { kind: "run-started", id: "s" },
+  { kind: "moved", id: "s", event: "phase-launched" },
   { kind: "phase-started", id: "s", session: "sess-1" },
 ];
 
@@ -103,7 +104,7 @@ describe("the backlog store on a branch file", () => {
       const before = text();
       const inode = statSync(file).ino;
       const refused = store.apply({ kind: "done", id: "s" }, "runner");
-      assert.deepEqual(refused, { ok: false, refusal: "story s: done refused: s is running, not finishing" });
+      assert.deepEqual(refused, { ok: false, refusal: "story s: done refused: `merged` can't come at `phase-over`: the story's phases are not over" });
       assert.equal(text(), before);
       // A write puts a new file in the old one's place, so the same file means no write.
       assert.equal(statSync(file).ino, inode);

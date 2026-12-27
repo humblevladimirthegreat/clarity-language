@@ -25,8 +25,9 @@ import { seqOf, spend } from "./lib/run-queue-taken-up.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
 import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
 import { seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
-import { parkOf, RunError } from "./lib/run-queue-life.ts";
+import { parkOf } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
+import { ImpossibleEvent } from "./lib/story-states.ts";
 import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith, until, writeStoryFileOf } from "./lib/run-queue-world.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
@@ -1150,7 +1151,7 @@ describe("run-queue commands", () => {
       assert.equal(record?.life.takenUp, AT);
       assert.equal(new QueueRun(w.deps, { resume: false, writer: "watcher" }).apply({ kind: "priority-set", subject: { kind: "story", id: "alpha" }, value: 4 }), null);
       assert.deepEqual(store.events().map((e) => [e.by, e.command.kind]), [["runner", "taken-up"], ["watcher", "priority-set"]]);
-      assert.throws(() => new QueueRun(w.deps, { resume: false }).apply({ kind: "run-started", id: "alpha" }), (e: unknown) => e instanceof RunError && /run-started refused/.test(e.message));
+      assert.throws(() => new QueueRun(w.deps, { resume: false }).apply({ kind: "run-started", id: "alpha" }), (e: unknown) => e instanceof ImpossibleEvent && /`run-started` can't come at `taking-up`/.test(e.message));
       assert.equal(store.events().length, 2);
     } finally {
       forgetStore(w.root);
