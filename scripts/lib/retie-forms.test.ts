@@ -73,16 +73,19 @@ describe("retie-forms", () => {
   });
 
   it("moves a quote with the page its cite names, whichever other file shares that page's name, and a link in it with the heading", () => {
+    const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
+    /** The heading's word before the trade and after it. */
+    const [old, next] = [onEnding("ha", ENDING.concrete), onEnding("ha", ENDING.named)];
     const page = (word: string, said: string) => `# Page\n\n### Always (\`${word}\`)\n\nClosed ${said}, as [always](#always-${word}) says.\n`;
     const pages = [
-      { file: `${GRAMMAR_DIR}/beginner/joins.md`, before: page("hal", "`-l`"), after: page("han", "`-n`").replace("(#always-han)", "(#always-hal)") },
-      { file: `${GRAMMAR_DIR}/cheat-sheets/joins.md`, before: "On a sheet, `-l`.", after: "On a sheet, `-n`." },
-      { file: `${REPO_ROOT}/docs/backlog/ideas/joins.md`, before: "In an idea, `-l`.", after: "In an idea, `-n`." },
+      { file: `${GRAMMAR_DIR}/beginner/joins.md`, before: page(old, `\`-${concrete}\``), after: page(next, `\`-${named}\``).replace(`(#always-${next})`, `(#always-${old})`) },
+      { file: `${GRAMMAR_DIR}/cheat-sheets/joins.md`, before: `On a sheet, \`-${concrete}\`.`, after: `On a sheet, \`-${named}\`.` },
+      { file: `${REPO_ROOT}/docs/backlog/ideas/joins.md`, before: `In an idea, \`-${concrete}\`.`, after: `In an idea, \`-${named}\`.` },
     ];
     const quotes = pageQuotes(pages, headingIdMoves(pages.slice(0, 1)));
-    assert.equal(quotes("joins.md", "Closed `-l`, as [always](#always-hal) says"), "Closed `-n`, as [always](#always-han) says");
-    assert.equal(quotes("cheat-sheets/joins.md", "a sheet, `-l`"), "a sheet, `-n`");
-    assert.equal(quotes("joins.md", "In an idea, `-l`."), undefined);
+    assert.equal(quotes("joins.md", `Closed \`-${concrete}\`, as [always](#always-${old}) says`), `Closed \`-${named}\`, as [always](#always-${next}) says`);
+    assert.equal(quotes("cheat-sheets/joins.md", `a sheet, \`-${concrete}\``), `a sheet, \`-${named}\``);
+    assert.equal(quotes("joins.md", `In an idea, \`-${concrete}\`.`), undefined);
   });
 
   it("moves the id of a heading that spells a moved form, never a pinned one, keyed by page", () => {

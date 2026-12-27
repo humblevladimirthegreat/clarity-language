@@ -6,6 +6,8 @@ import { parsePublishedCsv } from "./lexicon-search.ts";
 import { classifyAll } from "./parse/classify.js";
 import { defaultFormInventory } from "./forms/inventory.js";
 import { DEFAULT_WORD_PARSER, parseWords } from "./forms/word.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { readData } from "./repo-paths.ts";
 
@@ -57,7 +59,7 @@ describe("digit pegs", () => {
   });
 
   it("counts a dictionary compound's join letter and reads x compounds left to right", () => {
-    assert.equal((digitsOf("zuzahalanal")[0] as { digits: string }).digits, "5489");
+    assert.equal((digitsOf("zuzahalanal")[0] as { digits: string }).digits, `54${rootPayload(onEnding("", ENDING.concrete))}9`);
     assert.equal((digitsOf("zodozexagebel")[0] as { digits: string }).digits, "2531");
   });
 

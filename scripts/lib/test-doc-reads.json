@@ -3481,7 +3481,7 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "d7b8fb7d4375",
+    "hash": "a73362531a1b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -6267,7 +6267,7 @@
     "tracked": true
   },
   "src/compound-fill.test.ts": {
-    "hash": "0d68b8b4f571",
+    "hash": "c75048290953",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6276,8 +6276,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "33d9277b",
-    "tracked": true
+    "tracked": true,
+    "unread": "33d9277b"
   },
   "src/core-vocabulary.test.ts": {
     "hash": "d406dcabba55",
@@ -6401,7 +6401,7 @@
     "tracked": true
   },
   "src/digit-pegs.test.ts": {
-    "hash": "32db00a14c8e",
+    "hash": "b91f3b689740",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6409,8 +6409,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 d4356634",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 d4356634"
   },
   "src/echo-metric.test.ts": {
     "hash": "0857b634d078",
@@ -6972,7 +6972,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "c14093a764b3",
+    "hash": "e4e042455e3d",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -7141,7 +7141,7 @@
     "tracked": true
   },
   "src/forms/retie-committed.test.ts": {
-    "hash": "2e3611a930c6",
+    "hash": "561a733fa756",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -7291,6 +7291,22 @@
     "unread": "1a51fa62 51a1911f ad6fd6e1 bced124c a3d91861 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
     "tracked": true
   },
+  "src/forms/test-spelling.test.ts": {
+    "hash": "c44a545c5d69",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/forms/test-spelling.json",
+      "src/forms/word.peggy",
+      "src/grammar/forms/",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "bced124c a3d91861 832b7319 142c4ed6 3d71c78e 33d9277b aade01ff d3b48cfc 76e6d370 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+  },
   "src/forms/vowel-trade.test.ts": {
     "hash": "1213e73eb89a",
     "reads": [
@@ -7319,7 +7335,7 @@
     "tracked": true
   },
   "src/forms/word-codes.test.ts": {
-    "hash": "507af4ebbc05",
+    "hash": "a685c37e50ef",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -7328,8 +7344,8 @@
       "src/grammar/forms/",
       "tsconfig.json"
     ],
-    "unread": "1a51fa62 ad6fd6e1 bced124c a3d91861 832b7319 142c4ed6 3d71c78e 33d9277b 545bec45 aade01ff d3b48cfc 76e6d370 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "1a51fa62 ad6fd6e1 bced124c a3d91861 832b7319 142c4ed6 3d71c78e 33d9277b 545bec45 aade01ff d3b48cfc 76e6d370 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/forms/word-diff.test.ts": {
     "hash": "f1bc2392735b",
@@ -10960,13 +10976,13 @@
     "tracked": true
   },
   "src/lexicon-place.test.ts": {
-    "hash": "7da2fb976d35",
+    "hash": "f744367dc0fb",
     "reads": [
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "1a51fa62 51a1911f ad6fd6e1 bafb2a53 a781cc79 33d9277b",
-    "tracked": true
+    "tracked": true,
+    "unread": "1a51fa62 51a1911f ad6fd6e1 bafb2a53 a781cc79 33d9277b"
   },
   "src/lexicon-published-lint.test.ts": {
     "hash": "a1884bdf98d6",
