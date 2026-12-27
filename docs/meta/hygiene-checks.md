@@ -33,6 +33,13 @@ A check belongs here when its finding only makes code or notes harder to read or
 
 `npm run hygiene` prints each check's count with its first few findings, and writes every finding to `tmp/logs/hygiene.txt`, one `check: file:line: message` line each; `--json` also writes `tmp/logs/hygiene.json` for a refill, and `--check NAME` runs one check. It exits 0 whatever it finds, and fails only when a check cannot read what it checks.
 
+## Findings that are none
+<a id="allowed"></a>
+
+`scripts/lib/hygiene-allow.tsv` holds the findings somebody read and found to be none, so that nobody reads the same code again: a file vendored unchanged, two stretches that only look alike, a rule that misreads a line. A finding that is real but not worth its fix now gets no row: it stays in the list.
+
+A row allows one finding, by its check, its file and its key, which `tmp/logs/hygiene.json` gives with each finding that can take a row (`dead-exports`, `smells` and `copies`), and says why it is none. `npm run hygiene` leaves that finding out and counts it on the check's line. When a file has more findings under one key than rows, all of them are listed, since a new one may be among them. A row that matches nothing or gives no reason is a finding of its check, so a row goes when its code does.
+
 ## Adding a check
 <a id="adding-a-check"></a>
 

@@ -34,6 +34,11 @@ describe("costFindings", () => {
     const tests = map([["quick.test.ts :: t", 0.2], ["one-slow.test.ts :: t", 0.4]]);
     assert.deepEqual(costFindings(measured, tests, new Map(), allow), [{ kind: "stale", path: "quick.test.ts", seconds: 0.5, recorded: undefined }]);
   });
+  it("finds no stale row for a file that failed to load, whose one test is the file itself", () => {
+    const measured = map([["unloaded.test.ts", 0.0005]]);
+    const tests = map([["unloaded.test.ts :: unloaded.test.ts", 0.0005]]);
+    assert.deepEqual(costFindings(measured, tests, new Map(), map([["unloaded.test.ts", "r"]])), []);
+  });
 });
 
 describe("confirmAlone", () => {

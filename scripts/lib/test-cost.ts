@@ -65,9 +65,10 @@ const byLikelyNew = (a: CostFinding, b: CostFinding) => Number(likelyNew(b)) - N
 
 /**
  * The findings for one run's `measured` seconds per file and `tests` seconds per test key, given the `recorded` rows
- * of test-times.tsv and the `allow` rows. The files over the budget come first, then the tests: in each, the likely
- * new ones first, since the change being checked most likely made them slow, then the rest, slowest first. The stale
- * rows come last.
+ * of test-times.tsv and the `allow` rows. A file that failed to load leaves one test under its own name and none of its
+ * tests, so its seconds say nothing of its cost and its row is not stale. The files over the budget come first, then
+ * the tests: in each, the likely new ones first, since the change being checked most likely made them slow, then the
+ * rest, slowest first. The stale rows come last.
  */
 export function costFindings(
   measured: ReadonlyMap<string, number>,
@@ -79,15 +80,17 @@ export function costFindings(
   const slowTests: CostFinding[] = [];
   const stale: CostFinding[] = [];
   const slowest = new Map<string, number>();
+  const loaded = new Set<string>();
   for (const [key, seconds] of tests) {
     const file = fileOfTest(key);
+    if (key !== `${file} :: ${file}`) loaded.add(file);
     slowest.set(file, Math.max(slowest.get(file) ?? 0, seconds));
     if (seconds > TEST_BUDGET && !allow.has(file)) slowTests.push({ kind: "test", path: key, seconds, recorded: recorded.get(file) });
   }
   for (const [path, seconds] of measured) {
     const finding = { path, seconds, recorded: recorded.get(path) };
     if (seconds > TEST_FILE_BUDGET && !allow.has(path)) over.push({ kind: "over", ...finding });
-    else if (allow.has(path) && seconds < TEST_FILE_BUDGET * STALE_SHARE && (slowest.get(path) ?? 0) < TEST_BUDGET * STALE_SHARE) stale.push({ kind: "stale", ...finding });
+    else if (allow.has(path) && loaded.has(path) && seconds < TEST_FILE_BUDGET * STALE_SHARE && (slowest.get(path) ?? 0) < TEST_BUDGET * STALE_SHARE) stale.push({ kind: "stale", ...finding });
   }
   stale.sort((a, b) => (a.path < b.path ? -1 : 1));
   return [...over.sort(byLikelyNew), ...slowTests.sort(byLikelyNew), ...stale];

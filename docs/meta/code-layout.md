@@ -13,7 +13,7 @@ Editors only. How large hand-written source files stay small, and how to split o
 <!-- when: task=split-file -->
 
 - **Soft target: about 800 lines** for hand-written source. Past it, a file marks its sections with `// ── Title ──` banners, so `outline` and `deps` see the seams.
-- **Ceiling: 1500 lines** for hand-written `.ts` and `.mjs` under `src/` and `scripts/`, tests included. `src/generated/` is exempt.
+- **Ceiling: 1500 lines** for hand-written `.ts` and `.mjs` under `src/` and `scripts/`, tests included. Generated files (`src/generated/`, `*.generated.ts`) are exempt.
 - **The check** is `npm run hygiene` (`source-size` and `soft-target`), which nothing runs on its own and which fails nothing ([hygiene checks](hygiene-checks.md)). There is no allowlist.
 - **Past the ceiling**, a story of the hygiene epic splits the file at the next clean point ([splitting a file](#splitting-a-file)); a session working on something else leaves it. Never squeeze code (joined lines, dropped blanks or banners) and never put code in an unrelated file to stay under: new code goes where it belongs (a new realizer or gloss-leaf family in a file of its own, [the realizer's code](realizer.md#code)), and the finding stays until the split.
 
