@@ -191,6 +191,8 @@ export type Relevance = {
   tracksTo: (point: Point) => Track[];
   /** Each method that says something wanted and can't be used, with one reason. */
   leftOut: () => LeftOut[];
+  /** The acts that a step does for the instructions, by the points of those that were asked about; nothing where something else takes it too. */
+  onlyFor: (step: Link) => ReadonlySet<Point> | undefined;
   /** What a step that was looked at needs. */
   needsFor: (step: Ground) => readonly Point[];
   /** The steps that can bring a point about, by themselves or as a cause of a rule. */
@@ -203,8 +205,8 @@ export type Relevance = {
   pointOf: (wanted: Wanted) => Point;
   /** The point of an act that an instruction asks for. */
   dutyOf: (time: Time) => Point;
-  /** By their places, the instructions that a step found so far sets off whatever the state: the links of those steps, and a point that is so once one of the acts asked for then is done. */
-  setters: () => ReadonlyMap<number, { links: ReadonlySet<Link>; point: Point }>;
+  /** By their places, the instructions that a step found so far sets off whatever the state: the links of those steps, and a point that is so once one of the acts asked for then is done. `acts`: the links of all steps that may be such an act. */
+  setters: () => ReadonlyMap<number, { links: ReadonlySet<Link>; point: Point; acts: ReadonlySet<Link> }>;
   /** Find what could bring a point about: each step and each rule, with what they need. */
   open: (point: Point) => void;
   /** What had to be otherwise for this to stay as it was: what the rules that ended it, between the two copies, went by. */
@@ -242,8 +244,11 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     byId.set(id, point);
     return point;
   };
+  /** By a point, those that some link leads to from it. */
+  const onward: Set<Point>[] = [];
   const link = (from: readonly Point[], to: Point, step?: Ground): Link => {
     const one: Link = { from: [...new Set(from.map((p) => p.at))], to: to.at, ...(step ? { step } : {}) };
+    for (const at of one.from) (onward[at] ??= new Set()).add(to);
     links.push(one);
     to.by.push(one);
     return one;
@@ -527,18 +532,28 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
         }
     }
   }
-  const setBy = new Map<number, { links: Set<Link>; point: Point }>();
+  const onlyFor = ({ to }: Link): ReadonlySet<Point> | undefined => {
+    const on = onward[to];
+    return on && [...on].every((p) => p.duty) ? on : undefined;
+  };
+  const setBy = new Map<number, { links: Set<Link>; point: Point; acts: Set<Link> }>();
+  const actsOf = (rules.instructions ?? []).map(() => new Set<Link>());
+  /** Whether a step is an act that an instruction asks for, or may be later on, where what a thing is can change. */
+  const mayDo = ({ requires, deed, condition: { named } }: NonNullable<Rules["instructions"]>[number], step: Step): boolean =>
+    requires && (!!filledBy(first, deed, step, named) || (deed.places.some(({ by }) => "kind" in by && by.kind !== undefined && changes.has(`+${by.kind}`)) && !!namedIn(deed, step.act, named)));
   let looked = 0;
   function setters(): typeof setBy {
     const asked = rules.instructions ?? [];
     for (; looked < steps.length; looked++) {
       const { step: { step }, link: own } = steps[looked]!;
       // An act that some instruction asks for may be there for that one, and then sets nothing off.
-      if (asked.some((i) => i.requires && filledBy(first, i.deed, step, i.condition.named))) continue;
+      const does = asked.flatMap((i, of) => (mayDo(i, step) ? [of] : []));
+      does.forEach((of) => actsOf[of]!.add(own));
+      if (does.length) continue;
       asked.forEach((one, of) => {
         const tags = one.requires && !Object.values(one.condition.kinds).some((key) => changes.has(`-${key}`)) ? setAlone(first, one, step) : undefined;
         if (!tags) return;
-        const had = setBy.get(of) ?? { links: new Set(), point: newPoint({ opened: true }) };
+        const had = setBy.get(of) ?? { links: new Set(), point: newPoint({ opened: true }), acts: actsOf[of]! };
         setBy.set(of, had);
         had.links.add(own);
         link([dutyOf({ of, tags, so: "yes" })], had.point);
@@ -641,5 +656,5 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     return [...new Map([...later, ...endedAt])].flatMap(([tool, ended]) => (looked.has(tool) ? [] : [ended]));
   };
 
-  return { points, links, steps, taken, get tracks() { return [...tracks.values()]; }, live, enliven, tracksTo, leftOut, needsFor, bringing: (point) => bringing(point), lookedAt, turned, pointOf, dutyOf, setters, open, keepers: (w, before, after) => keepers(w, before, after), never };
+  return { points, links, steps, taken, get tracks() { return [...tracks.values()]; }, live, enliven, tracksTo, leftOut, onlyFor, needsFor, bringing: (point) => bringing(point), lookedAt, turned, pointOf, dutyOf, setters, open, keepers: (w, before, after) => keepers(w, before, after), never };
 }

@@ -16,7 +16,7 @@ import { searchForked, type Found, type Part, type Tells } from "./unknowns.js";
 import { clausesOf, emptyCopy, revise, rulesOf, type Fact, type Rules } from "./trial-copy.js";
 
 export const tables = loadDefaultTables();
-const spelled = (gloss: string): string => {
+export const spelled = (gloss: string): string => {
   const line = spellGloss(gloss, tables);
   assert.ok("text" in line, gloss);
   return line.text;
@@ -79,9 +79,10 @@ export const find = (lines: readonly string[], facts: readonly Fact[], goal: rea
   const at = told(lines, kinds);
   return search({ ...at, copy: revise(emptyCopy(closed), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, ...rest });
 };
-/** {@link find}, with what to do about what isn't known. `tries`: the tools whose refusal does no harm; `tells`: when a query can tell each of these, by its gloss. */
-export const findForked = (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], { tries = [], tells = {}, limit }: { tries?: readonly string[]; tells?: Readonly<Record<string, ReturnType<Tells>>>; limit?: number } = {}): Promise<Found> => {
-  const at = told(lines);
+/** {@link find}, with what to do about what isn't known. `tries`: the tools whose refusal does no harm; `tells`: when a query can tell each of these, by its gloss; `keeps`: the standing instructions, as {@link heldTo} has them. */
+export const findForked = async (lines: readonly string[], facts: readonly Fact[], goal: readonly Wanted[], { tries = [], tells = {}, keeps = [], limit }: { tries?: readonly string[]; tells?: Readonly<Record<string, ReturnType<Tells>>>; keeps?: readonly string[]; limit?: number } = {}): Promise<Found> => {
+  const own = told(lines);
+  const at = { ...own, rules: await heldTo(keeps, own.rules) };
   const tools = at.tools.map((t) => (tries.includes(t.name) ? { ...t, binding: { ...t.binding, try: true as const } } : t));
   const by = new Map(Object.entries(tells).map(([gloss, when]) => [wanted(gloss, []).says.key, when]));
   return searchForked({ ...at, tools, copy: revise(emptyCopy(true), facts, at.rules).copy, goal, doer: () => me, asking: { tables }, tells: ({ says }) => by.get(says.key), ...(limit === undefined ? {} : { limit }) });

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import type { Value } from "../generic-ui/values.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { heededIn } from "./heeding.js";
 import { orderOf, type Ordered } from "./order.js";
@@ -19,11 +20,11 @@ const SENDS = ["send.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-post-box
 const TELL = "hwuvol zezuyon vezuyol bahelan";
 const [GIVE_IT, HAVE_IT] = [[wanted(HOLDS, [ben, bell])], [wanted(HOLDS, [me, bell])]];
 
-type With = { facts?: readonly Fact[]; more?: readonly string[] } & Pick<Partial<SearchAsking>, "banned" | "limit">;
-async function kept(texts: readonly string[], goal: readonly Wanted[], { facts = [], more = [], ...rest }: With = {}): Promise<{ found: Searched; asking: Pick<SearchAsking, "copy" | "goal" | "rules" | "asking"> }> {
+type With = { facts?: readonly Fact[]; more?: readonly string[]; people?: readonly Value[] } & Pick<Partial<SearchAsking>, "banned" | "limit">;
+async function kept(texts: readonly string[], goal: readonly Wanted[], { facts = [], more = [], people, ...rest }: With = {}): Promise<{ found: Searched; asking: Pick<SearchAsking, "copy" | "goal" | "rules" | "asking"> }> {
   const lines = [...TOOLS, ...more];
   const rules = await heldTo(texts, told(lines).rules);
-  const at = [...PEOPLE, ...facts];
+  const at = people ? [...facts, ...people.map((v) => fact(PERSON, v))] : [...PEOPLE, ...facts];
   return { found: await find(lines, at, goal, { rules, ...rest }), asking: { copy: revise(emptyCopy(true), at, rules).copy, goal, rules, asking: { tables } } };
 }
 const shape = (one: Ordered): string => (one.kind === "step" ? stepText(one.step) : `${one.kind}[${one.members.map(shape).join("; ")}]`);
@@ -76,6 +77,21 @@ describe("a plan with a standing instruction", () => {
     assert.deepEqual([other.plans, other.spared], [["carry(me, bell), give(me, bell, ben), tell(me, ann)"], ["2 by tell(me, ann)"]]);
     const first = await planned([`${TELL} habam blarl zezuyon dar vewal.`, "hwuvol zezuyon vezuyol balazun thohem blarl zezuyon vezuyol bahelan."], GIVE_IT);
     assert.deepEqual([first.order, first.spared], ["order[anyOrder[tell(me, ann); carry(me, bell)]; give(me, bell, ben)]", ["1 by tell(me, ann)"]]);
+  });
+
+  it("has one of the acts that would do where any would, another where that one is banned or undoes the goal, and tries few states", async () => {
+    const ANYONE = "hwuvol zezuyon vezuyol bar thohem blarl zezuyon dar vewal.";
+    assert.deepEqual((await planned([ANYONE], GIVE_IT)).plans, ["carry(me, bell), give(me, bell, ben), tell(me, ben)"]);
+    const notBen = await planned([ANYONE], GIVE_IT, { banned: (step) => (stepText(step) === "tell(me, ben)" ? "not to him" : undefined) });
+    assert.deepEqual(notBen.plans, ["carry(me, bell), give(me, bell, ben), tell(me, ann)"]);
+    const shut = ["shut.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-burn", `shut.gives: z-tag.O | [g-openness | g-not] | ${IF} | z-tag.A | d-←tag.O | v-burn`];
+    const SHUT = "hwuvol zezuyon dar vavulul thohem blarl zezuyon dar vohel.";
+    const find = (...things: Value[]): ReturnType<typeof kept> => kept([SHUT], [wanted(OPEN, [door])], { more: shut, facts: things.map((v) => fact(BIG, v)), people: [me] });
+    assert.deepEqual(plansOf((await find(door, bell)).found), ["open(me, door), shut(me, bell)"]);
+    assert.equal((await find(door)).found.kind, "held", "it can shut the door alone");
+    // Two gifts, and an act for each of the four steps.
+    const { found } = await kept(["hwuvol zezuyon vezuyol bar thohem blarl zezuyon var."], [...GIVE_IT, wanted(HOLDS, [ben, table])]);
+    assert.ok(found.kind === "plans" && found.plans.length === 1 && found.plans[0]!.length === 8 && found.states < 100, `${found.kind}, ${found.states} states`);
   });
 
   it("goes round a step whose act is banned, has an unmet need or no tool, and names the instruction where nothing does", async () => {

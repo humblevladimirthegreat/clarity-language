@@ -121,6 +121,29 @@ describe("a plan under standing instructions", () => {
     assert.deepEqual([both[0], both.slice(-2)], ["yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun.", ["Not set off by a step that is only there for another instruction:", `  «${SLEEP}», by step 3`]]);
   });
 
+  it("is held to what was said in the conversation as well, and to a withdrawal there", async () => {
+    const LINE = `${TELL} thohem blarl ${GIVES}.`;
+    const after = async (policy: readonly string[], said: string): Promise<string | undefined> => {
+      const session = hosted(gameOf(), [...LEAVE, ...policy], []);
+      session.log = buildLog([{ speaker: "azozon", at: 0, text: said }], tables);
+      return (await linesOf(GIFT, { session }))[0];
+    };
+    assert.deepEqual([await after([], LINE), await after([LINE], `huvum ${LINE}`)], ["yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun.", GIFT_LINES[0]]);
+  });
+
+  it("writes where one names what to write on, and tells of one that nothing here makes come true", async () => {
+    const [WRITE, DANCE] = [`hwuvol dumewel varuyol thohem blarl ${GIVES}`, `${TELL} thohem blarl zezuyon vudurol`];
+    assert.deepEqual(about(await under(`${WRITE}.`, `${DANCE}.`)), [
+      "yol dumewel velobal. yol xan dumewel vewal balazun. yol xan dumewel varuyol.",
+      "Order: 1, then 2, then 3.",
+      "At most 3 calls.",
+      "Standing instructions that nothing here can make come true:",
+      `  «${DANCE}»`,
+    ]);
+    // Anything will do to write on, each time that anything is done.
+    assert.equal((await under("hwuvol zezuyon dar varuyol thohem blarl zezuyon var."))[0], "yol dumewel velobal. yol xan dumewel vewal balazun xan dumewel varuyol xam dumewel varuyol.");
+  });
+
   it("goes for somebody far away too, without trying everything on the way", async () => {
     const [text] = await under(`hwuvol vezuyol bahelan thohem blarl ${GIVES}.`);
     assert.equal(text, "yol dumewel velobal xan dumewel vewal balazun xam dohel vohel. yol xan vavobol oel blurahal. yol xan vezuyol bahelan.");
@@ -210,6 +233,16 @@ describe("a plan where something isn't known", () => {
     ]);
     // With leave to ask, the first copy has the answer.
     assert.equal((await linesOf(MINE, { store: HEARD, functions: tools("carry") }))[0], "yol dumewel velobal.");
+  });
+
+  it("keeps a standing instruction where it looks first, and counts one that only may come true as if it does", async () => {
+    const TELL = "hwuvol vezuyol balazun thohem blarl zezuyon dar velobal";
+    const looks = await linesOf(MINE, { store: HEARD, policy: [`${TELL}.`], functions: tools("carry", "tell") });
+    const IF = "thohem blarl zalazun dumewel vohurol vul.";
+    assert.deepEqual([looks[0], ...looks.slice(4, 6)], [`yol dumewel velobal ${IF} yol xan vezuyol balazun ${IF}`, "  2  If Alazun does not hold the magnifier: Ezuyon talks to Alazun.", `       for «${TELL}», which comes true at step 1.`]);
+    const KNOWS = "hwuvol vezuyol bodozel thohem blarl zezuyon dar vewal balazun xam zalazun danal vanam";
+    const maybe = await linesOf(GIFT, { store: store("zalazun danal vanam thomam.", "zalazun danal vanam."), policy: [...LEAVE, `${KNOWS}.`] });
+    assert.deepEqual(maybe.slice(6, 8), ["  3  Ezuyon talks to the dog.", `       for «${KNOWS}», which may come true at step 2: only the run can tell, so it counts as if it does.`]);
   });
 
   it("tries what nothing can tell, with the other way as its backup", async () => {

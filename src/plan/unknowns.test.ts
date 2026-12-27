@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { warmSolver } from "../interpret/solve-warm.js";
-import { bell, ben, BIG, door, fact, findForked, HANDS, HELD, HERE, HOLDS, IF, KNOWS, me, namesOf, ONE_HOLDER, ONLY, OPEN, open, partText, PERSON, RED, table, told, wanted, wantedText } from "./test-tools.js";
+import { ann, bell, ben, BIG, door, fact, findForked, HANDS, HELD, HERE, HOLDS, IF, KNOWS, me, namesOf, ONE_HOLDER, ONLY, OPEN, open, partText, PERSON, RED, spelled, table, TELLING, told, wanted, wantedText } from "./test-tools.js";
 import { emptyCopy, learned, revise, truthOf } from "./trial-copy.js";
 import type { Found } from "./unknowns.js";
 
@@ -113,6 +113,24 @@ describe("a plan where something isn't known", () => {
     assert.ok(found.kind === "untold");
     // A look comes before a question.
     assert.deepEqual(forkedOf(await findForked(SAYS, [...HERE, BELL, open(KNOWS, ben, bell)], mineToKnow, { tells: { [KNOWS]: "now" } })), [["knows ben bell: say(me, bell, ben)"], "looks", false]);
+  });
+
+  it("keeps a standing instruction however it turns out, with its act under a condition only where one way alone asks for it", async () => {
+    const TELL = "hwuvol zezuyon vezuyol bahelan";
+    const facts = [...maybeBig, fact(PERSON, ann)];
+    const lines = [...HANDS, ...HAUL, ONE_HOLDER, ...TELLING];
+    const under = async (when: string, goal: typeof mine, how: Parameters<typeof findForked>[3], tools: readonly string[] = lines): Promise<string[]> => forkedOf(await findForked(tools, facts, goal, { ...how, keeps: [`${TELL} ${when}.`] }))[0];
+    const [HAULS, PAINT] = ["v-monkey", "v-burn"].map((verb) => spelled(`z-tag.A | d-tag.O | ${verb}`).replace(/^\S+ \S+ |\.$/g, ""));
+    const looks = { tells: { [BIG]: "now" } } as const;
+    assert.deepEqual(await under("thohem blarl zezuyon dar vewal", bens, looks), ["not big bell: carry(me, bell)", "big bell: haul(me, bell)", "give(me, bell, ben), tell(me, ann)"]);
+    assert.deepEqual(await under(`thohem blarl zezuyon dar ${HAULS}`, bens, looks), ["not big bell: carry(me, bell), give(me, bell, ben)", "big bell: haul(me, bell), give(me, bell, ben), tell(me, ann)"]);
+    assert.deepEqual(await under(`habam blarl zezuyon dar ${HAULS}`, bens, looks), ["not big bell: carry(me, bell)", "big bell: tell(me, ann), haul(me, bell)", "give(me, bell, ben)"]);
+    // Where it tries, the act stands in the way that asks for it, or before both.
+    assert.deepEqual(await under("thohem blarl zezuyon dar velobal", mine, { tries: ["carry"] }), ["try carry(me, bell), tell(me, ann) or else haul(me, bell)"]);
+    assert.deepEqual(await under("habam blarl zezuyon var", mine, { tries: ["carry"] }), ["tell(me, ann)", "try carry(me, bell) or else haul(me, bell)"]);
+    const either = ["g-big", "[g-big | g-not]"].map((size, i) => `paint.gives-${i ? "small" : "big"}: ${RED} | ${IF} | z-tag.A | d-←tag.O | v-burn | [th-if | bl-that-clause] | z-←tag.O | ${size}`);
+    const paints = await findForked(["paint.call: th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-burn", ...either, ...TELLING], [fact(PERSON, me), fact(PERSON, ann), open(BIG, door)], [wanted(RED, [door])], { keeps: [`${TELL} thohem blarl zezuyon dar ${PAINT}.`] });
+    assert.deepEqual(forkedOf(paints), [["paint(me, door), tell(me, ann)"], "anyway", true]);
   });
 
   it("takes back a doubt that a rule spread once its cause is known, and none that the facts have on their own", async () => {
