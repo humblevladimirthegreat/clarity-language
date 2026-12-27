@@ -1206,6 +1206,8 @@ export type MemberRow = {
   roots?: string[];
   /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
   feeling?: true;
+  /** The stance vowel that makes a sake word this member: `front`, the prescription (`thawethem`, ought-for-a-sake.md). */
+  stanceVowel?: VowelJob;
   /** What the member stays outside of because it stays the speaker's: a holder's view, a frame carried from an earlier statement. */
   escapes?: ("holder" | "carried")[];
   /**
@@ -1224,6 +1226,13 @@ export type MemberRow = {
   cases?: { with: FrameFamily; member?: FrameMember; order: "commutes" | "over"; cites: AnchorCite[] }[];
   /** The cite of each case the member's traits derive (traits.ts `groundCases`), by the family the case is against. */
   caseCites?: Partial<Record<FrameFamily, AnchorCite[]>>;
+  /**
+   * The cite of the member's own `layer: claim` where its family is a remark: the page that says a question asks about
+   * it. The act word then covers it, and beside another remark it keeps text order (scope-profiles.ts `claimCases`).
+   */
+  layerCite?: AnchorCite;
+  /** The act under which a member with a `layerCite` is a remark again, as its family is, with the page that says so. */
+  remarkUnder?: { act: "command"; cite: AnchorCite };
   /** The page section that teaches the member, `page.md#id`. */
   anchor: string;
   /** How this member wraps what is under it, where it differs from its family's `wrap` (MAY in `stance`). */

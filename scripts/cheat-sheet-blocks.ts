@@ -218,6 +218,7 @@ const MEMBER_NAMES: Record<string, string> = {
   "speaker-attitude": "your attitude",
   "open-attitude": "*hopefully* or *I doubt*",
   feeling: "a feeling word",
+  prescription: "a *should* for a sake",
   aim: "a want, plan, or decision",
   former: "FORMER",
 };
@@ -269,6 +270,7 @@ function memberRules(m: MemberProfile): RuleRow[] {
     const inside = m.insideCarried?.map((kind) => CARRY_NAMES[kind]);
     rows.push({ rule: inside?.length ? `Stays yours, outside a carried frame, except a carried ${orList(inside)}, which covers it` : "Stays yours, outside a carried frame", anchors: [m.anchor] });
   }
+  if (m.claimed) rows.push({ rule: `Part of the claim: a question asks about it${m.remarkUnder ? `, and in a ${m.remarkUnder} it is only a remark` : ""}`, anchors: [m.claimed] });
   const groups: { order: "commutes" | "over"; anchors: string[]; with: string[] }[] = [];
   for (const c of m.cases ?? []) {
     const same = groups.find((g) => g.order === c.order && g.anchors.join() === c.anchors.join());

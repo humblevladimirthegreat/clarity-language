@@ -17,7 +17,7 @@ import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { VOWEL } from "../grammar/jobs.generated.js";
+import { ENDING, VOWEL } from "../grammar/jobs.generated.js";
 import { type MemberRule, anyOneOf, bodyOf, itemCount, itemRules, itemShapes, keyReading, listKeys, memberRule, memberTerms, programLines, within } from "./list-rules.js";
 
 // ── Questions ───────────────────────────────────────────────────────────────
@@ -542,12 +542,27 @@ function shapeHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined
     const atom = wrap ? unwrapText(wrap, held) : held;
     if (atom === undefined) continue;
     const inner = negOf(atom);
-    const same = sameTerm(p, asked, inner ?? atom);
+    const same = sameTerm(p, asked, asAsked(asked, inner ?? atom));
     if (!same) continue;
     (inner === undefined ? out.yes : out.no).push(held);
     out.switches.push(...same);
   }
   return out;
+}
+
+/** The endings of a prescription that say the same *should*: invited and unasked. A tryout (`-r`) is less than either. */
+const SHOULD_ENDINGS: readonly string[] = [ENDING.concrete, ENDING.abstract];
+
+/**
+ * A prescription said, on the ending of the one asked (row 77): the ending says why the advice is welcome, which is the
+ * speaker's own remark and nothing the question asks (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake),
+ * so a *should* on `-l` answers one on `-m`. Any other atom is itself.
+ */
+function asAsked(asked: string, said: string): string {
+  if (!asked.startsWith("sake(") || !said.startsWith("sake(")) return said;
+  const [q, s] = [splitAtom(asked).args, splitAtom(said).args];
+  const same = [q, s].every((args) => args.length === 5 && args[3] === VOWEL.front && SHOULD_ENDINGS.includes(args[4]!));
+  return same ? `sake(${[...s.slice(0, 4), q[4]].join(",")})` : said;
 }
 
 /** Whether two claims say the same: each fits the other. */

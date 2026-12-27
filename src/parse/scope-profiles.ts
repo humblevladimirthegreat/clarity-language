@@ -11,12 +11,14 @@
  * A profile's `seat`, `order`, `remark`, `escapes.holder` and its members' ground cases come from the family row's
  * traits (src/grammar/traits.ts `deriveFamilyRow`): `seat` from `reach` (`sentence` is the edge), `order` from `order`
  * (`free` commutes; `none` is text), `remark` from `layer: remark`, `escapes.holder` from `owner: speaker` on a body
- * word, and a member's own `layer: ground` gives it a commuting case with each remark and an over case with the hinge.
+ * word, and a member's own `layer: ground` gives it a commuting case with each remark and an over case with the hinge. A
+ * member's own `layer: claim` in a remark family (a prescription) takes back what the remark escapes: `claimCases`.
  * Each anchor is the cite beside the traits (`orderCite`, `layerCite`, `ownerCite`, `caseCites`).
  */
 import type { FrameFamily, FrameMember } from "./scope.js";
 import { fillProfiles, type FamilyRowIn, type ProfileFromRows } from "./scope-rows.js";
 import { ENDING } from "../grammar/jobs.generated.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 
 /** The decided rule: the earlier in the text covers the later. */
 export const TEXT_ORDER = "clause.md#which-covers-which";
@@ -73,6 +75,12 @@ export type MemberProfile = {
   roots?: string[];
   /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
   feeling?: true;
+  /** The stance vowel that makes a sake word this member (`MemberRow.stanceVowel`); {@link pairMember} reads it. */
+  stanceVowel?: VowelJob;
+  /** Part of the claim in a family of remarks: the anchor that says a question asks about it (`MemberRow.layerCite`). */
+  claimed?: string;
+  /** The act under which it is a remark again (`MemberRow.remarkUnder`). */
+  remarkUnder?: "command";
   /** What this member stays outside of because it stays the speaker's (`Escape`). */
   escapes?: Escape[];
   /** The carried frames, by carry kind, it stays inside though it escapes `carried` (`MemberRow.insideCarried`). */
@@ -321,10 +329,39 @@ function pairKey(a: FrameFamily, b: FrameFamily): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
 
+/**
+ * The cases of the members that are part of the claim though their family is a remark (a prescription among the sake
+ * words), before the pair's own: the act word covers one, as it covers the rest of the claim, and beside another remark
+ * it keeps text order. Against any other family it orders as its family does.
+ */
+function claimCases(a: FamilyProfile, b: FamilyProfile, profiles: readonly FamilyProfile[]): PairCase[] {
+  const cases: PairCase[] = [];
+  for (const [self, other] of [
+    [a, b],
+    [b, a],
+  ] as const) {
+    if (!self.remark) continue;
+    for (const m of self.members ?? []) {
+      if (!m.claimed || !m.member) continue;
+      const when: When = { [self.family]: [m.member] };
+      if (other.seat === "edge" && other.order !== "commutes") cases.push({ ...over(other.family, m.claimed), when });
+      else if (other.remark) cases.push({ ...textCase(a, b, profiles), when });
+    }
+  }
+  return cases;
+}
+
+/** A pair's derived row with its {@link claimCases} first; a row that commuted has a rule once one of its cases orders it. */
+function deriveWithMembers(a: FamilyProfile, b: FamilyProfile, profiles: readonly FamilyProfile[]): Derived {
+  const { rule, row } = derive(a, b, profiles);
+  const cases = claimCases(a, b, profiles);
+  return cases.length === 0 ? { rule, row } : { rule, row: { ...row, kind: row.kind === "commutes" ? "rule" : row.kind, cases: [...cases, ...row.cases] } };
+}
+
 function deriveAll(profiles: readonly FamilyProfile[]): Map<string, Derived> {
   const out = new Map<string, Derived>();
   profiles.forEach((a, i) => {
-    for (const b of profiles.slice(i + 1)) out.set(pairKey(a.family, b.family), derive(a, b, profiles));
+    for (const b of profiles.slice(i + 1)) out.set(pairKey(a.family, b.family), deriveWithMembers(a, b, profiles));
   });
   for (const p of profiles) if (p.self) out.set(pairKey(p.family, p.family), derive(p, p, profiles));
   return out;
@@ -361,6 +398,17 @@ export function explainPair(a: FrameFamily | PairSide, b: FrameFamily | PairSide
     return `member:${member?.id ?? "?"}`;
   }
   return derived.rule;
+}
+
+/**
+ * The member of its family a frame is for the pair table: the resolve stage's tag, else the one its stance vowel picks
+ * (a prescription, `thawethem`), unless the turn's act is the one that leaves it a remark: under a command the *should*
+ * stays yours, and the command asks only for the act (for-a-sake.md#whose-stake).
+ */
+export function pairMember(family: FrameFamily, tag: string | undefined, stanceVowel: string | undefined, act?: "command"): string | undefined {
+  if (tag || !stanceVowel) return tag;
+  const picked = PROFILE.get(family)?.members?.find((m) => m.stanceVowel === stanceVowel);
+  return picked && !(act && picked.remarkUnder === act) ? picked.member : undefined;
 }
 
 /** The members of each family that satisfy `test`. */

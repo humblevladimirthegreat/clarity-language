@@ -357,7 +357,7 @@ export const PASS_THROUGH: readonly PassThroughRow[] = [
     family: "sake",
     when: (frame) => FRAME_KEYS[frame.key]?.reach === "clause",
     anchors: ["for-a-sake.md#whose-stake", "how-you-feel.md#feeling-word"],
-    why: "A sake word on the clause (met, unmet, prescription or motive, with or without a `bl-` stake holder) is your own remark on what the act serves, and a feeling word says how you feel; either way the command asks only for the act, as a question asks only about it.",
+    why: "A sake word on the clause (met, unmet, prescription or motive, with or without a `bl-` stake holder) is your own remark on what the act serves, and a feeling word says how you feel; either way the command asks only for the act. A question asks about a prescription's *should*, and a command does not.",
   },
   {
     family: "contrary",

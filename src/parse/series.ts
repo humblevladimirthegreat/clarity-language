@@ -5,6 +5,7 @@
 import { isMemberJob } from "../forms/set-jobs.js";
 import type { LexWord, NumberStem, Series } from "./types.js";
 import type { HookMembers } from "../forms/hook-members.js";
+import { SERIES } from "../grammar/jobs.generated.js";
 
 /** Each join series' names: `english` in word cards, `label` in morph glosses. */
 const JOIN_SERIES_NAMES: Readonly<Record<Series, { english: string; label: string }>> = {
@@ -47,3 +48,7 @@ export type StackKind = "emphatic" | "rhetorical" | "quiz" | "stack";
 export function actWord(left: { leadForce?: LexWord; force?: LexWord }): LexWord | undefined {
   return left.leadForce ?? left.force;
 }
+
+/** Whether an act word commands or forbids (`yol`, `yul`, on any ending). */
+export const isCommandAct = (word: LexWord | undefined): boolean =>
+  word?.family.kind === "joinMarker" && (word.family.series === SERIES.rankMore || word.family.series === SERIES.not);

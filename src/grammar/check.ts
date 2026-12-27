@@ -37,7 +37,7 @@ import { pairName, summaryTextProblems } from "./summary-text.js";
 import { templateProblem } from "./summary-templates.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows, rowSite, sideRefs, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
-import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
+import { claimsApart, effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources, promptNote } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
@@ -791,7 +791,7 @@ function checkBoundaryCells(f: FamilyRow, add: Add): void {
 
 /**
  * The cites beside a family row's traits each cite a field the traits derive (traits.ts `deriveFamilyRow`): `layerCite`
- * a remark, `ownerCite` a body word that stays yours, a member's `caseCites` one case its `groundCases` give, `carryCite`
+ * a remark, a member's a claim among remarks, `ownerCite` a body word that stays yours, a member's `caseCites` one case its `groundCases` give, `carryCite`
  * and `carrySlot` the carried frame of `layer: ground` with `carry: frame`. A derived field with no cite fails where the
  * profiles load; this fails a cite with no derived field, and a `shortReply` override that its layer already gives.
  */
@@ -801,6 +801,7 @@ function checkTraitCites(f: FamilyRow, families: readonly FamilyRow[], add: Add)
   if (f.layerCite && f.traits.layer !== "remark") add(row, "field", `layerCite cites a remark, but traits.layer is ${f.traits.layer}`);
   if (f.ownerCite && !(f.traits.owner === "speaker" && seatOf(f.traits) === "body")) add(row, "field", `ownerCite cites a body word that stays yours, but traits.owner is ${f.traits.owner} and traits.reach ${f.traits.reach}`);
   for (const m of f.members ?? []) {
+    if ((m.layerCite || m.remarkUnder) && !claimsApart(f, m)) add(`${row} member ${m.id}`, "field", "layerCite and remarkUnder go with a member's own layer claim in a family whose layer is remark");
     const derived = new Set(groundCases(f, m, families).map((c) => c.with));
     for (const other of Object.keys(m.caseCites ?? {})) {
       if (!derived.has(other as FrameFamily)) add(`${row} member ${m.id}`, "field", `caseCites cites a case with ${other}, which its traits derive no case with`);

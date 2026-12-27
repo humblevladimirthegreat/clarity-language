@@ -136,7 +136,7 @@ The laws (`src/solver-laws/`, `npm run solver-laws`) say what holds of any answe
 - **An exception** (`LAW_EXCEPTIONS` in `src/solver-laws/lists.ts`) is a rule of the grammar that breaks a law: the rows, pairs or words it covers, a reason, and whole sentences of the page. `npm test` holds each quote to its page. Only `differ` has any, for pairs that differ in what no question asks, or only in their word order:
   - how you know a claim: the channel, how strong it is, and whose view a bare claim goes on giving;
   - what an ending says beside the claim: what you will do about a guess, and what an imagined scene is for;
-  - what stays yours in a question: an attitude and whether it covers a new noun, a surprise, what the event goes against, and a sake word on the clause;
+  - what stays yours in a question: an attitude and whether it covers a new noun, a surprise, what the event goes against, and a met, unmet or motive sake word on the clause (a prescription is what the question asks, row 77);
   - how a sentence goes with the talk: a hook at its front, a point's number and its topic;
   - what no short question can name: which word a denial sits on, which dog is meant, whether a list pointed back to is taken as one group, the listener's part in a soft *we*, and the part of an act a pointer picks once the statement is said;
   - *from X to Y* before the verb or with a half on each side of it, which the page gives one meaning.

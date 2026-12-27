@@ -5,8 +5,9 @@
  */
 import { BOUNDARY_COLUMNS, boundaryCell, cellLabel, type BoundaryColumn, type NestedKind } from "../parse/boundaries.js";
 import { slotOfLink } from "../parse/discourse-slots.js";
-import type { FrameFamily } from "../parse/scope.js";
-import { explainPair, type PairSide } from "../parse/scope-profiles.js";
+import { isActFrameKey, type FrameFamily } from "../parse/scope.js";
+import { explainPair, pairMember, type PairSide } from "../parse/scope-profiles.js";
+import { isCommandAct } from "../parse/series.js";
 import type { Frame, Reading, StanceList } from "./types.js";
 
 /** One reading, as plain strings so a record compares and diffs as text. */
@@ -16,8 +17,8 @@ export type ReadingRecord = {
   /** The kind of nested reading, from the last path step: `member`, `dependent`, `island`, `quote`, `aside`. Absent at top level. */
   nested?: string;
   /**
-   * Each frame's family, `family/member` where the resolve stage tags a member, and `@seam` after it on the frame the
-   * holder seam sits on (holder.md#naming-a-holder), in text order.
+   * Each frame's family, `family/member` where the pair table tells a member apart (`pairMember`), and `@seam` after it
+   * on the frame the holder seam sits on (holder.md#naming-a-holder), in text order.
    */
   families: string[];
   /** `over > under kind anchor,…`. */
@@ -43,8 +44,12 @@ const NESTED: Record<string, string> = { m: "member", d: "dependent", i: "island
 
 /** The suffix on the frame the holder seam sits on, so `explainPair` sees the seam word. */
 const SEAM = "@seam";
-const family = (f: Frame): string => `${f.member ? `${f.family}/${f.member}` : f.family}${f.holderHost ? SEAM : ""}`;
-const stanceMember = (m: Frame | StanceList): string => ("family" in m ? family(m) : "list");
+const family = (f: Frame, act?: "command"): string => {
+  const member = pairMember(f.family, f.member, f.values["stanceVowel"], act);
+  return `${member ? `${f.family}/${member}` : f.family}${f.holderHost ? SEAM : ""}`;
+};
+/** The act a reading's frames name, where the pair table reads it. */
+const actOf = (r: Reading): "command" | undefined => (isCommandAct(r.frames.find((f) => isActFrameKey(f.key))?.words[0]) ? "command" : undefined);
 
 /** Records for an example's readings: sentence positions are offsets from the first sentence any of them names. */
 export function recordReadings(all: Reading[]): ReadingRecord[] {
@@ -63,6 +68,8 @@ export function recordReadings(all: Reading[]): ReadingRecord[] {
     return w ? { at: order.indexOf(w.sentence), path: w.path } : undefined;
   };
   return all.map((r) => {
+    const act = actOf(r);
+    const name = (f: Frame): string => family(f, act);
     const self = index(r.id);
     const last = self?.path.split("/").pop()?.[0];
     const target = (to: string): string => {
@@ -73,10 +80,10 @@ export function recordReadings(all: Reading[]): ReadingRecord[] {
     };
     const record: ReadingRecord = {
       at: self ? `s${self.at}${self.path}` : r.id,
-      families: r.frames.map(family),
-      order: r.order.map((o) => `${family(o.over)} > ${family(o.under)} ${o.kind} ${o.anchors.join(",")}`.trimEnd()),
-      unordered: r.unordered.map(([a, b]) => `${family(a)} ~ ${family(b)}`),
-      stanceLists: (r.stanceLists ?? []).map((l) => `${l.key}: ${l.members.map(stanceMember).join(", ")}`),
+      families: r.frames.map(name),
+      order: r.order.map((o) => `${name(o.over)} > ${name(o.under)} ${o.kind} ${o.anchors.join(",")}`.trimEnd()),
+      unordered: r.unordered.map(([a, b]) => `${name(a)} ~ ${name(b)}`),
+      stanceLists: (r.stanceLists ?? []).map((l) => `${l.key}: ${l.members.map((m: Frame | StanceList) => ("family" in m ? name(m) : "list")).join(", ")}`),
       links: r.links.map((l) => `${l.kind} ${l.key}${l.to ? ` -> ${target(l.to)}` : ""}`),
     };
     if (last && NESTED[last]) record.nested = NESTED[last];

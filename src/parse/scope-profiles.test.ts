@@ -1,7 +1,7 @@
 /**
  * Family profiles: the derived pair table equals the hand-written table it replaced (frozen below as it stood before
  * the profiles, with the rows a decision changed since: `force` × `contrary` (contrary-to.md#contrary-to-stance) and the
- * channel's cases (evidentiality.md#evidence-clause; with a sake on the clause since the channel commutes with it; over a hinge also cited at word-reach.md#boxes), and the seam word over every family the holder owns (holder.md#what-the-holder-covers), NOTIONAL being no seam host (the parser takes no holder seam on it, `holderHost`)), case by case and anchor by anchor, and `explainPair` names the
+ * channel's cases (evidentiality.md#evidence-clause; with a sake on the clause since the channel commutes with it; over a hinge also cited at word-reach.md#boxes), and the prescription, part of the claim among the sake remarks (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake), and the seam word over every family the holder owns (holder.md#what-the-holder-covers), NOTIONAL being no seam host (the parser takes no holder seam on it, `holderHost`)), case by case and anchor by anchor, and `explainPair` names the
  * rule that decided a pair.
  */
 import assert from "node:assert/strict";
@@ -13,7 +13,7 @@ import { derivePairRows, EXCEPTIONS, explainPair, membersWhere, openAttitudeRoot
 /** The pair table before the profiles, one row per pair. */
 const FROZEN: readonly PairRow[] = [
   {"pair":["force","say"],"kind":"rule","cases":[{"order":"over","over":"force","anchors":["speech-moves.md#speech-act-statement-question-command"]}]},
-  {"pair":["force","sake"],"kind":"rule","cases":[{"order":"over","over":"sake","anchors":["for-a-sake.md#whose-stake"]}]},
+  {"pair":["force","sake"],"kind":"rule","cases":[{"order":"over","over":"force","anchors":["ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake"],"when":{"sake":["prescription"]}},{"order":"over","over":"sake","anchors":["for-a-sake.md#whose-stake"]}]},
   {"pair":["force","attitude"],"kind":"rule","cases":[{"order":"over","over":"attitude","anchors":["feelings.md#speaker-attitude"]}]},
   {"pair":["force","binder"],"kind":"rule","cases":[{"order":"over","over":"force","anchors":["speech-moves.md#speech-act-statement-question-command"]}]},
   {"pair":["force","hinge"],"kind":"rule","cases":[{"order":"over","over":"force","anchors":["causation.md#if"]}]},
@@ -42,7 +42,7 @@ const FROZEN: readonly PairRow[] = [
   {"pair":["say","contrary"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["say","occasion"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["say","say"],"kind":"commutes","cases":[{"order":"commutes","anchors":["permission-consent.md#say-reach"]}]},
-  {"pair":["sake","attitude"],"kind":"commutes","cases":[{"order":"commutes","anchors":["mirative.md#mirative","feelings.md#speaker-attitude","for-a-sake.md#whose-stake","contrary-to.md#contrary-to-stance"]}]},
+  {"pair":["sake","attitude"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"],"when":{"sake":["prescription"]}},{"order":"commutes","anchors":["mirative.md#mirative","feelings.md#speaker-attitude","for-a-sake.md#whose-stake","contrary-to.md#contrary-to-stance"]}]},
   {"pair":["sake","binder"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["sake","hinge"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","dependents.md#hinges","stand-in-vowels.md#stand-in-back"]}]},
   {"pair":["sake","stance"],"kind":"rule","cases":[{"order":"over","over":"stance","anchors":["holder.md#what-the-holder-covers"],"seam":true},{"order":"commutes","anchors":["evidentiality.md#evidence-clause"],"when":{"stance":["channel"]}},{"order":"textOrder","anchors":["clause.md#which-covers-which","already-still-yet.md#stage-of-change"]}]},
@@ -52,8 +52,8 @@ const FROZEN: readonly PairRow[] = [
   {"pair":["sake","phase"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["sake","residue"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["sake","notional"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","notional.md#follow-up-endings-notional"]}]},
-  {"pair":["sake","mirative"],"kind":"commutes","cases":[{"order":"commutes","anchors":["mirative.md#mirative","feelings.md#speaker-attitude","for-a-sake.md#whose-stake","contrary-to.md#contrary-to-stance"]}]},
-  {"pair":["sake","contrary"],"kind":"commutes","cases":[{"order":"commutes","anchors":["mirative.md#mirative","feelings.md#speaker-attitude","for-a-sake.md#whose-stake","contrary-to.md#contrary-to-stance"]}]},
+  {"pair":["sake","mirative"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"],"when":{"sake":["prescription"]}},{"order":"commutes","anchors":["mirative.md#mirative","feelings.md#speaker-attitude","for-a-sake.md#whose-stake","contrary-to.md#contrary-to-stance"]}]},
+  {"pair":["sake","contrary"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"],"when":{"sake":["prescription"]}},{"order":"commutes","anchors":["mirative.md#mirative","feelings.md#speaker-attitude","for-a-sake.md#whose-stake","contrary-to.md#contrary-to-stance"]}]},
   {"pair":["sake","occasion"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["attitude","binder"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which"]}]},
   {"pair":["attitude","hinge"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","dependents.md#hinges","stand-in-vowels.md#stand-in-back"]}]},
@@ -190,6 +190,9 @@ describe("family profiles", () => {
       ["force", "say", "edge"],
       ["say", "say", "self:say"],
       ["force", "sake", "escape:force"],
+      ["force", { family: "sake", member: "prescription" }, "member:prescription"],
+      ["mirative", { family: "sake", member: "prescription" }, "member:prescription"],
+      [channel, { family: "sake", member: "prescription" }, "member:channel"],
       ["holder", "attitude", "escape:holder"],
       ["mirative", "contrary", "escape:each-other"],
       ["holder", "occasion", "covers:holder"],

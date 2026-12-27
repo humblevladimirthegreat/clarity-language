@@ -9,6 +9,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { pairRow } from "../parse/scope.js";
+import { pairMember } from "../parse/scope-profiles.js";
 import type { LexWord } from "../parse/types.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isNounFirstMention, project, type MeaningDetail, type MeaningFrame, type MeaningLink, type MeaningReading, type MeaningStanceList, type MeaningTerm } from "../realize/meaning.js";
@@ -676,7 +677,8 @@ function actOrder(frame: MeaningFrame): "over" | "under" | "unsettled" | undefin
   const row = pairRow("force", frame.family);
   // No row: the decided rule, text order; the act word is on the turn's left edge, so it is earlier.
   if (!row) return "over";
-  const found = row.cases.find((c) => !c.when || Object.entries(c.when).some(([family, members]) => frame.family === family && frame.member !== undefined && (members as string[]).includes(frame.member)));
+  const member = pairMember(frame.family, frame.member, frame.values["stanceVowel"]);
+  const found = row.cases.find((c) => !c.when || Object.entries(c.when).some(([family, members]) => frame.family === family && member !== undefined && (members as string[]).includes(member)));
   if (!found || found.order === "commutes") return undefined;
   if (found.order === "unsettled") return "unsettled";
   if (found.order === "over") return found.over === "force" ? "over" : "under";

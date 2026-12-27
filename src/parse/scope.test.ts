@@ -98,6 +98,15 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(attitude!), ["attitude>force feelings.md#speaker-attitude"]);
   });
 
+  it("a question or a statement covers a *should*, and a command leaves it a remark (ought-for-a-sake.md, for-a-sake.md#whose-stake)", () => {
+    const ought = "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake";
+    for (const act of ["question", "statement"]) assert.deepEqual(orders(scopeOf(`y-${act} | z-Azozon | v-walk | th-physical-ought-invited`)[0]!), [`force>sake ${ought}`], act);
+    for (const act of ["command", "prohibition"]) assert.deepEqual(orders(scopeOf(`y-${act} | v-walk | th-physical-ought-unasked`)[0]!), ["sake>force for-a-sake.md#whose-stake"], act);
+    // Beside a remark it keeps text order, where a met sake commutes.
+    assert.deepEqual(orders(scopeOf("th-luck | z-Azozon | v-walk | th-physical-ought-invited")[0]!), ["attitude>sake clause.md#which-covers-which"]);
+    assert.deepEqual(orders(scopeOf("th-luck | z-Azozon | v-walk | th-physical-met-for-a-while")[0]!), []);
+  });
+
   it("force covers a stance; MAY covers the hinge kept last", () => {
     const [scope] = scopeOf("y-question | th-MAY | z-Azozon | v-walk | [th-if | bl-that-clause] . z-Alazun | v-tell");
     assert.deepEqual(orders(scope!), [

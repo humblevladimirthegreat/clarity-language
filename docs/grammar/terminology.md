@@ -876,7 +876,7 @@ Identify a noun with two sentences (then [resume](#resume)), a hosted `/ɡ/` + `
 
 ### Remark
 
-Your attitude, MIRATIVE, a sake word on the clause, or `uom` with its stance. A remark stays yours and stays outside what a question asks.
+Your attitude, MIRATIVE, a met, unmet or motive sake word on the clause, or `uom` with its stance. A remark stays yours and stays outside what a question asks.
 
 [How far a word reaches](/word-reach#whose-it-is)
 

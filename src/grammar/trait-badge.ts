@@ -61,8 +61,13 @@ export const BADGE_OMIT: readonly { anchor: string; traits: (keyof Traits)[]; wh
   },
   {
     anchor: "for-a-sake.md#whose-stake",
+    traits: ["layer", "doubling"],
+    why: "the section teaches whose stake a sake word names on the clause, on /ɡ/ and on /w/, a prescription too, which a question asks about where it leaves the others out, so no one layer is true of its words; and it never puts two sake words together, so a doubling has nothing to stand on",
+  },
+  {
+    anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
     traits: ["doubling"],
-    why: "the section teaches whose stake a sake word names on the clause, on /ɡ/ and on /w/, and never puts two sake words together, so a doubling has nothing to stand on",
+    why: "the section never puts two sake words together, so a doubling has nothing to stand on",
   },
 ];
 

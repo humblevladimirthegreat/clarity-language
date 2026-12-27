@@ -67,6 +67,9 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }
 
+/** The links row 77 reads: a pronoun's, and an *I* or a *you* in the act or its `bl-` party (`yel zuwen vowurol thobathel.`). */
+const PRESCRIPTION_LINKS: ReadonlySet<Link["kind"]> = new Set(["anaphor", "speaker", "listener"]);
+
 /**
  * Row 77 (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake): prescription
  * `the` on a clause alone, the act that ought to happen for a sake. The sake frame it takes, or undefined: a reading
@@ -79,7 +82,7 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
   const f = sakes.length === 1 ? sakes[0] : undefined;
   if (!f || f.key !== "lexReading:sake" || seamVowelOf(f, "stanceVowel") !== VOWEL.front || !f.values["root"] || !f.values["ending"]) return undefined;
   if (!Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) || f.content?.length || f.hosted || f.inner?.length) return undefined;
-  if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => l.kind !== "anaphor")) return undefined;
+  if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => !PRESCRIPTION_LINKS.has(l.kind))) return undefined;
   if (!claim.verb || claim.clauses || isEmptyClaim(claim) || claimTerms(claim).some((t) => t.kind === "list")) return undefined;
   return f;
 }

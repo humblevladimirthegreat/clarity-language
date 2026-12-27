@@ -5,9 +5,9 @@ import { isClauseAdverb } from "./classify.js";
 import { endsAt } from "./discourse-slots.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { isTopicCompound, isTopicSpan, linkerEnglish } from "./linkers.js";
-import { actWord } from "./series.js";
+import { actWord, isCommandAct } from "./series.js";
 import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
 function hasVerb(units: Unit[]): boolean {
@@ -232,9 +232,7 @@ export function verblessKind(
   if (bodyIndex === 0 && isReactionTarget(utterance)) return "kept";
   if (verblessClaim(clause, context.shared) || joinsClaims(clause, context.shared)) return "claim";
   const before = sentenceBeforeReply(utterances, context.goodbyes, utteranceIndex, bodyIndex);
-  // A command or prohibition word (`yol`, `yul`).
-  const command = (word: LexWord | undefined): boolean => word?.family.kind === "joinMarker" && (word.family.series === SERIES.rankMore || word.family.series === SERIES.not);
-  if (command(actWord(utterance.left)) && !(before && command(actWord(utterances[before.utteranceIndex]!.left)))) return "kept";
+  if (isCommandAct(actWord(utterance.left)) && !(before && isCommandAct(actWord(utterances[before.utteranceIndex]!.left)))) return "kept";
   // A bare *can't*: a subject and intention adverbs, in either order (can-and-cant.md#intention-adverbs). Beside the ability
   // word, any word about the whole claim may stand, as it may beside `oda` on `/v/` (`zazozon havem hodaxol.`).
   const subjects = clause.units.filter((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);

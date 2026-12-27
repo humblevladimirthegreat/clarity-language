@@ -12,8 +12,9 @@ export const grammar = {
       agentText: [
         { anchor: "how-you-feel.md#feeling-word", says: "In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`)." },
       ],
-      // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception.
-      layerCite: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
+      // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception; the
+      // prescription member's own layer puts the act word over it (`claimCases`).
+      layerCite: { anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
       textCites: [
         { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] },
         // A feeling word beside NOTIONAL: notional.md states the pair in each order.
@@ -29,6 +30,16 @@ export const grammar = {
           escapes: ["carried"],
           insideCarried: { kinds: ["notional"], cite: { anchor: "notional.md#follow-up-endings-notional", quote: "A NOTIONAL carried from an earlier sentence comes before everything in the later one, so it covers a feeling word there too." } },
           anchor: "how-you-feel.md#feeling-word",
+        },
+        // A prescription does not claim its act, so the *should* is what is claimed and asked; a command asks only for the act.
+        {
+          id: "prescription",
+          member: "prescription",
+          stanceVowel: "front",
+          traits: { layer: "claim" },
+          layerCite: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "The *should* is then what you ask about:" },
+          remarkUnder: { act: "command", cite: { anchor: "for-a-sake.md#whose-stake", quote: "In a command, even a *should* is only your remark: `yol vowurol thobathem blawan.` is *Walk! You should, for your health*, and it asks only for the act." } },
+          anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
         },
         // #whose-stake teaches the sake word on the clause and on `/w/` as well as on `/ɡ/`: its badge shares the
         // family's traits with the `/ɡ/` form's.
@@ -181,7 +192,7 @@ export const grammar = {
         { anchor: "sakes.md#met", quote: "The sake word on `/ɡ/` already says the house is yours." },
         { anchor: "social-ties.md#genitive", quote: "A [sake](sakes.md) word on `/ɡ/` also marks the noun as yours, together with how it serves you: `zanal guwatham.` is *My book serves competence.*" },
         { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." },
-        { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
+        { anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
       ],
       agentText: [
         { anchor: "sakes.md#sake-inventory", says: "Sake reading only with mid-word `th`{data-form=form.wordMark.reachSeam} + stance vowel; without it the root is its everyday object: `zunal` ballot, `gunal` ballot-like." },
@@ -191,7 +202,7 @@ export const grammar = {
         { anchor: "sakes.md#personal-possession", says: "A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`." },
         { anchor: "social-ties.md#genitive", says: "A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`)." },
         { anchor: "for-a-sake.md#attachment-sites", says: "Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract)." },
-        { anchor: "for-a-sake.md#whose-stake", says: "A sake word on the clause, with or without `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, is your own remark and stays yours: a question or command asks only about the act, `yel zazozon vowurol thobatham.` (Is Azozon walking?" },
+        { anchor: "for-a-sake.md#whose-stake", says: "A met or unmet sake word on the clause, or a motive, with or without `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, is your own remark and stays yours: a question or command asks only about the act, `yel zazozon vowurol thobatham.` (Is Azozon walking?" },
         { anchor: "sakes.md#which-sake", says: "Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense); novelty for its own sake → pleasure, novelty that fits → understanding; relatedness (the bond, both ways) vs beneficence (the effect of your act on someone, bond or not); being helped is not your beneficence, it serves whichever sake of yours the help met; purpose (an aim that matters to you) vs beneficence (someone actually better off); autonomy (chose it) vs purpose (it matters).", name: "near-pairs-competence" },
       ],
       noTeaching: {

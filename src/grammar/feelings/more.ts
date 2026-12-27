@@ -11,7 +11,7 @@ export const grammar = {
       traits: { reach: "clause", order: "text", layer: "remark", owner: "speaker", doubling: "free" },
       agentText: [
         { anchor: "word-reach.md#doubling", says: "**free**: the two commute: calls, and remarks with each other." },
-        { anchor: "word-reach.md#layer", says: "**remark**: your comment on the claim, yours and outside what is asked, though the act word comes first: an attitude, MIRATIVE, a sake word on the clause, `uom` with its stance (`yel zazozon vowurol thobatham.` asks only about the walking)." },
+        { anchor: "word-reach.md#layer", says: "**remark**: your comment on the claim, yours and outside what is asked, though the act word comes first: an attitude, MIRATIVE, a met, unmet or motive sake word on the clause, `uom` with its stance (`yel zazozon vowurol thobatham.` asks only about the walking)." },
         { anchor: "feelings.md#speaker-attitude", says: "So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim." },
       ],
       // `attitude × force` is derived from this remark (`derive`, scope-profiles.ts), not a pair exception.
