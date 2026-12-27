@@ -206249,5 +206249,598 @@
       "id": "degree-word-any-frame",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T01:13:14.717Z",
+    "by": "runner",
+    "command": {
+      "id": "degree-word-any-frame",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10328,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:13:16.515Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:13:16.496Z",
+      "id": "rulings-claims-hope-should",
+      "kind": "taken-up"
+    },
+    "seq": 10329,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:13:17.418Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-claims-hope-should",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10330,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:13:17.459Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-claims-hope-should",
+      "kind": "run-started"
+    },
+    "seq": 10331,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:21:51.524Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-claims-hope-should",
+      "kind": "phase-started",
+      "session": "71c6bd4c-cafa-4ed7-a6eb-1f4eb2c22053"
+    },
+    "seq": 10332,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:21:53.392Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.58
+      },
+      "id": "rulings-claims-hope-should",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "cells": {
+          "opus/process": 2.58
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.58
+      }
+    },
+    "seq": 10333,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:21:53.460Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-27T01:21:53.401Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "high",
+            "n": 1,
+            "recommendation": "(a). `purpose.md#trap-certainty` names a wish \"treated as settled fact\" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so.",
+            "text": "**Whether *Hopefully Azozon is walking* claims that he is.** (The story's decision 1.) `zazozon theguyom vowurol.` answers *is he walking?* with *yes* today, and so does *I doubt he's walking* (`thevemem`). `feelings.md#speaker-attitude` says that an attitude \"does not change what is claimed\", while its table says of *hopefully* \"you want it, and it is still open\".\n   - (a) No, for feelings about something still open, such as *hopefully* and *I doubt*: *is he walking?* is then *unknown*. *Luckily*, *worryingly* and *infuriatingly* still claim it. It follows that *No, hopefully* (`yuol theguyom.`) says you hope he isn't walking and leaves open whether he is, a case the story doesn't name.\n   - (b) Yes, as every attitude does today. The table's *still open* goes.\n   - (c) No attitude claims its sentence, *luckily* included.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a). `purpose.md#trap-certainty` names a wish \"treated as settled fact\" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so."
+          },
+          {
+            "confidence": "medium",
+            "n": 2,
+            "recommendation": "(a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today.",
+            "text": "**What a question with a *should* asks.** (The story's decision 4.) `for-a-sake.md#whose-stake` says that every sake word on a clause is your own remark, so a question \"asks only about the act\". No page gives a form for *Should I?*, and the solver already takes `yel zazozon vowurol thawethem.` as asking about the *should*.\n   - (a) The *should*: *Should Azozon walk, for a good reason?* A learner builds *Should I walk, for my health?* (`yel zuwen vowurol thobathel.`) from the *should* they know. The *should* becomes the one sake word that is not a remark in a question.\n   - (b) The act alone: *Is Azozon walking? He should.* All sake words keep one rule, the solver changes to match, and *Should I?* still has no form.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "rulings-claims-hope-should",
+        "kind": "story"
+      }
+    },
+    "seq": 10334,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:21:55.064Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:21:55.045Z",
+      "id": "solver-fits-site-table",
+      "kind": "taken-up"
+    },
+    "seq": 10335,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:21:56.224Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-fits-site-table",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10336,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:21:56.265Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-fits-site-table",
+      "kind": "run-started"
+    },
+    "seq": 10337,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:40:40.726Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-27T01:40:40.615Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-claims-hope-should",
+        "kind": "story"
+      },
+      "text": "(a). `purpose.md#trap-certainty` names a wish \"treated as settled fact\" as a trap, and under (b) Ageben's own tools fall into it. (c) loses *luckily*, which people say only of what is so."
+    },
+    "seq": 10338,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:40:40.772Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-27T01:40:40.615Z",
+      "kind": "decision-answered",
+      "n": 2,
+      "subject": {
+        "id": "rulings-claims-hope-should",
+        "kind": "story"
+      },
+      "text": "(a). *Should I?* is an everyday question, and a *should* does not claim its act, so it is what the sentence has to ask about. (b) is defensible: it keeps the rule the page states today."
+    },
+    "seq": 10339,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:02.931Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-fits-site-table",
+      "kind": "phase-started",
+      "session": "1cf4a3f0-c302-4d96-9d14-23b8e985a788"
+    },
+    "seq": 10340,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:04.860Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.15
+      },
+      "finished": "1",
+      "id": "solver-fits-site-table",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "cells": {
+          "opus/process": 1.15
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.15
+      }
+    },
+    "seq": 10341,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:05.194Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-fits-site-table",
+      "kind": "finishing"
+    },
+    "seq": 10342,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:05.276Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:43:05.251Z",
+      "id": "solver-fits-site-table",
+      "kind": "step-begun",
+      "main": "702e1bea284021840a4d5f349dad4e73010a516d",
+      "step": "retro",
+      "tip": "f6d1bdba0a1d4e30971587d59dc13a0f003091a7"
+    },
+    "seq": 10343,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:38.741Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "guess-test-taught-elsewhere",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 10344,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:40.092Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "host-sleep-and-the-runner",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 10345,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:41.403Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-4",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 10346,
+    "subject": {
+      "id": "forms-tree-trade-trial-4",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:43:42.682Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-reader-brief",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 10347,
+    "subject": {
+      "id": "claims-reader-brief",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:08.083Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-fits-site-table",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "cells": {
+          "opus/process": 0.66
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.66
+      }
+    },
+    "seq": 10348,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:08.180Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:50:08.151Z",
+      "id": "solver-fits-site-table",
+      "kind": "step-begun",
+      "main": "c0c4c7b19e19cb0f5f6a03b82dda662d3fa13c5a",
+      "step": "rebase",
+      "tip": "00cd3bec7ef84cbffad16480f12b4ad0ed21f225"
+    },
+    "seq": 10349,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:08.433Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:50:08.404Z",
+      "id": "solver-fits-site-table",
+      "kind": "step-begun",
+      "main": "c0c4c7b19e19cb0f5f6a03b82dda662d3fa13c5a",
+      "step": "rebase",
+      "tip": "a02863a7503120c120b9e177f30051c663d90992"
+    },
+    "seq": 10350,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:12.266Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-fits-site-table",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10351,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:12.370Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:50:12.348Z",
+      "id": "solver-fits-site-table",
+      "kind": "step-begun",
+      "main": "c0c4c7b19e19cb0f5f6a03b82dda662d3fa13c5a",
+      "step": "merge",
+      "tip": "5273b2be3596f5407eaa0742a6eed5a814f471f8"
+    },
+    "seq": 10352,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:12.627Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:50:12.601Z",
+      "id": "solver-fits-site-table",
+      "kind": "step-begun",
+      "main": "c7ac86c85a9d68e12d2d6af8282b13bc93a7268f",
+      "step": "fold",
+      "tip": "5273b2be3596f5407eaa0742a6eed5a814f471f8"
+    },
+    "seq": 10353,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:13.449Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:50:13.427Z",
+      "id": "solver-fits-site-table",
+      "kind": "step-begun",
+      "main": "c7ac86c85a9d68e12d2d6af8282b13bc93a7268f",
+      "step": "cleanup",
+      "tip": "5273b2be3596f5407eaa0742a6eed5a814f471f8"
+    },
+    "seq": 10354,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:50:14.052Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 5,
+        "lines": {
+          "backlog": {
+            "added": 149,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 50,
+            "moved": 0,
+            "removed": 28
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 199,
+        "lines_modified": 28,
+        "lines_removed": 28
+      },
+      "id": "solver-fits-site-table",
+      "kind": "done"
+    },
+    "seq": 10355,
+    "subject": {
+      "id": "solver-fits-site-table",
+      "kind": "story"
+    }
   }
 ]
