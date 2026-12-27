@@ -94,7 +94,10 @@ digitless-exponents.md#bare-oom,53904d40babe,agent,2026-12-25,"These work the sa
 digitless-exponents.md#how-big,23b7adcc5ad5,agent,2026-12-25,Other role letters take the same blank: the marker with no d
 digitless-exponents.md#how-many,14111c9a91a5,agent,2026-12-25,"That empty number is the blank, the same way `zar` is the bl"
 discourse-hooks.md#discourse,ab2e0f962ba5,agent,2026-12-25,The other three vowels take `-m` the same way.
+discourse-hooks.md#discourse,acb735a663b0,agent,2026-12-27,"With no `bl-` word right after it, a hook on `-n` (`an`, `on"
 discourse-hooks.md#discourse-placements,20c22c69990e,agent,2026-12-25,"A hook right after the linker is a discourse hook too, insid"
+discourse-hooks.md#discourse-placements,6bec8d19fadc,agent,2026-12-27,"As at the front, a later clause can take a run of discourse "
+discourse-hooks.md#stacked-discourse,dcee14b54844,agent,2026-12-27,"At the front of a sentence, with no `bl-` word right after i"
 extra-noun-hooks.md#abstract-landmarks,485058891b4d,agent,2026-12-27,"Use one of the hooks above, such as `ual` *out of*, and give"
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,0b033f037426,agent,2026-12-25,"As a memory aid, all six two-vowel hooks follow the stack ru"
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,523967817f8d,agent,2026-12-27,A hook and its `bl-` word right after a `/b/` noun (another 
@@ -242,10 +245,19 @@ how-you-feel.md#urge-landmark,58c34a0a716a,agent,2026-12-27,"`a` has no landmark
 how-you-feel.md#urge-landmark,9ce745594758,agent,2026-12-27,"After `a`, which has no landmark, a `bl-` word keeps that pl"
 how-you-feel.md#urges,431aacefce6d,agent,2026-12-25,"An unmet sake works the same way, here with `o` and then wit"
 in-clause-hooks.md#hook-resume,1c948b6c2129,agent,2026-12-25,`ar` and `or` point back the same way:
+in-clause-hooks.md#hook-resume,440e814e448f,agent,2026-12-27,Each vowel keeps the meaning it has before a `bl-` word: `al
 in-clause-hooks.md#hook-resume,5f270555426b,agent,2026-12-25,"A stacked extra-noun hook, one with two vowels, points back "
+in-clause-hooks.md#hook-resume,6bfe4bd5a2c5,agent,2026-12-27,"A sentence with no verb that has a subject, a predicate and "
+in-clause-hooks.md#hook-resume,82ec16fc7282,agent,2026-12-27,"With no landmark in play, a hook with `-r` means the place y"
+in-clause-hooks.md#hook-resume,a5129f95acba,agent,2026-12-27,"A hook that points back with `-r` has no noun on its right, "
 in-clause-hooks.md#hook-resume,e079b1ee051c,agent,2026-12-25,"A landmark is the `bl-` word after an extra-noun hook, or an"
+in-clause-hooks.md#hook-resume,f0d8f6b5fb8f,agent,2026-12-27,"In short, a one-vowel hook with `-r` looks for a landmark, w"
 in-clause-hooks.md#hook-w,56cd766f1e40,agent,2026-12-25,A discourse hook (a hook at the front of a sentence that tie
 in-clause-hooks.md#hook-w,95e0748fe46e,agent,2026-12-25,"A `/w/` word always describes the word *right after* it, and"
+in-clause-hooks.md#hook-w,c716031e1116,agent,2026-12-27,"To add detail to the hook itself (*hesitantly excepting*, *n"
+in-clause-hooks.md#in-clause,3ef59aec7fc7,agent,2026-12-27,"The hook `ul`, with no role letter, always takes a B out of "
+in-clause-hooks.md#in-clause,6e69a29012c0,agent,2026-12-27,"These are the **same-role hooks**, and each follows the one "
+in-clause-hooks.md#parallel-chains,ebe228f660ec,agent,2026-12-27,"In Ageben, C never applies to B alone: here `ul zalazun` tak"
 intention.md#endings-how-much-of-the-plan-is-worked-out,93bc850fa76c,agent,2026-12-27,The ending on PLAN says how fully you have planned it: `-l` 
 intention.md#plan,31b7feadede3,agent,2026-12-27,"Take `thagom` out, and the same words report the walk as hap"
 intention.md#plan,c7d9c5028eb1,agent,2026-12-27,"Don't put the map root on `/h/`, as if *plan* were an adverb"
@@ -314,21 +326,52 @@ locative-relations.md#path-and-far-side,67dfe5aa7dda,agent,2026-12-25,"Each is a
 longer-chains.md#complex-chaining,15da1b935b86,agent,2026-12-27,"Right before `thahum` (*because*) or `thezem` (*although*), "
 longer-chains.md#complex-chaining,50170e46ac36,agent,2026-12-27,"In this phrase the second `gorel` is about Azozon, and the g"
 longer-chains.md#complex-chaining,711d54c6ebb5,agent,2026-12-27,"Each plain word counts as one unit, and so does a host with "
+measures-and-percent.md#measure-phrases,974f196c664c,agent,2026-12-27,"The amount itself hosts nothing, so no `bl-` word comes afte"
 measures-and-percent.md#measure-phrases,f2f0cf4eb240,agent,2026-12-25,"To say how much of a unit you mean (*two meters*, *three hou"
+measures-and-percent.md#percent-and-percentage-points,11f4f48c59fd,agent,2026-12-27,Only a `ra` or `ru` number takes `yo` or `yu`.
+measures-and-percent.md#percent-and-percentage-points,d6db0dc3e275,agent,2026-12-27,Inside the number word the order is fixed: the integer digit
 measures-and-percent.md#percent-and-percentage-points,deaa888e049a,agent,2026-12-25,"The unit root is `oduru` *percentage point*, and the phrase "
 mood-on-one-adjective.md#mood-on-one-adjective,50e2029d0491,agent,2026-12-25,"Don't move one of them the same way, because on `/w/` the sa"
 more-hinges.md#result-hinge,c28a15d7fdb0,agent,2026-12-27,A `bl-` noun in place of `blarl` names the result as one eve
 more-hinges.md#result-hinge,f1291d1a1c26,agent,2026-12-27,"Without one, `hahom` is a plain result in the same sentence:"
 more-hinges.md#time-hinge-on-noun,2c2c39059752,agent,2026-12-25,"Two more Beginner hinges go after a noun the same way, with "
+more-occasions.md#more-occasions,107846af81ca,agent,2026-12-27,"Each row pairs a closed `-l` word with an open `-m` word, an"
+more-occasions.md#more-occasions,1b5e50a049a5,agent,2026-12-27,Open `hem` also allows *or never*.
+more-occasions.md#more-occasions,1c2268827e46,agent,2026-12-27,"`hul`, `hual` and `huel` start with `u`, and the listed time"
+more-occasions.md#more-occasions,7f7ab5fe5bbf,agent,2026-12-27,"`hual` you know: it's *always except when…*, every time minu"
+more-occasions.md#more-occasions,83d42dc4beb2,agent,2026-12-27,"With no occasion to list, use `hal`, `hual` or one of the `-"
+more-occasions.md#more-occasions,8f5612e153cd,agent,2026-12-27,"`hal`, `hel` and `hael` list times when the claim holds: all"
+more-occasions.md#more-occasions,a906602206ee,agent,2026-12-27,The *anytime* is the one you know from `her`: any one time w
+more-occasions.md#more-occasions,bfa5c4b2b4e1,agent,2026-12-27,`/w/` uses that same map on the next adjective or prefix-les
+more-occasions.md#occasions-vs-a-dependent-when,9ee7e7be8d1c,agent,2026-12-27,"A restrictor comes after a list of occasions, and each occas"
 more-occasions.md#occasions-vs-a-dependent-when,b36e969c6571,agent,2026-12-25,A time hinge on `/h/` takes its sentence the same way.
+more-occasions.md#ranked-with-listed-occasions,1d9c3bf082b6,agent,2026-12-27,"Plain `hal` means *only when* these times, with no ranking a"
+more-occasions.md#ranked-with-listed-occasions,4807c4111932,agent,2026-12-27,"Each of the eight ranks the occasions before it, so it needs"
+more-occasions.md#ranked-with-listed-occasions,8fd2117f4884,agent,2026-12-27,One occasion before `huol` is the last resort: the claim cou
 more-occasions.md#ranked-with-listed-occasions,a6ca29ba8241,agent,2026-12-25,On `/w/` the same words limit the next adjective (`wuol` / `
+more-occasions.md#unspecified-member-r,04bab57c5a7c,agent,2026-12-27,"`-r` goes only on a restrictor with one vowel, so a two-vowe"
 more-turn-words.md#doubled-act,02bf23f8fc32,agent,2026-12-27,"With no body, a doubled question word presses about what was"
 more-turn-words.md#doubled-act,5eb1b1ccfab4,agent,2026-12-25,Both words take the same ending: **`yom yom`** is an insiste
 more-turn-words.md#every-pair,7004568acf42,agent,2026-12-27,"`yul yel` puts the prohibition first, so it forbids and only"
 more-turn-words.md#stacked-acts,1cee1f300f07,agent,2026-12-27,"A pair whose first word states, commands or forbids needs a "
 more-turn-words.md#stacked-acts,2ab941357fe0,agent,2026-12-27,"When its first word asks, a pair with no body asks about wha"
 no-subject.md#no-subject,52f5f3b9eb2b,agent,2026-12-25,"A plain `/b/` word, the one who receives what the verb passe"
+number-markers.md#body,17fa2b042d3d,agent,2026-12-27,It takes no ending letter after the symbol: the mark alone s
+number-markers.md#body,97130826bb92,agent,2026-12-27,A long amount may be written as one run of digits (`g+5860`)
+number-markers.md#ending-marks-second-slot-after-pos,1817f60e2187,agent,2026-12-27,"In the `=` row, a word with a digit is a resume (`g=+3` *tha"
+number-markers.md#ending-marks-second-slot-after-pos,1899d5a5b45a,agent,2026-12-27,"A number shows its ending once, so a word with a mark takes "
+number-markers.md#ending-marks-second-slot-after-pos,93741483fd47,agent,2026-12-27,A hedged named number (both `@` and `~`) is written with `@`
+number-markers.md#ending-marks-second-slot-after-pos,b87e320ba677,agent,2026-12-27,`=` is never combined with another mark.
+number-markers.md#letter-codes,5f54ae21b02a,agent,2026-12-27,"- Only the `_` marker takes letters: a count, a rank, a sign"
+number-markers.md#letter-codes,6a203308628c,agent,2026-12-27,"- In a code, `e` is always the vowel letter, never an expone"
+number-markers.md#letter-codes,84b66cc2c6e0,agent,2026-12-27,"- No comma between a letter and a digit, in either order: th"
+number-markers.md#letter-codes,8c773f08b56d,agent,2026-12-27,"A code with a letter always shows its ending by a mark, and "
+number-markers.md#letter-codes,ce42c00d1393,agent,2026-12-27,"- `x` is never a character, so a code before `x` is always a"
+number-markers.md#marker-not-written-as-r-v,6a5fa20e182c,agent,2026-12-27,"At this stage, a `_` label takes no sign ([Sign](#sign))."
 number-markers.md#number-endings,3c5ba66f3192,agent,2026-12-25,A number word takes the same four ending letters as any othe
+number-markers.md#number-endings,3e1620425585,agent,2026-12-27,"With no digits, `-r` is not a resume."
+number-markers.md#number-endings,6e01c96677ae,agent,2026-12-27,A number in `-r` with no earlier number to match is not a wo
+number-markers.md#writing-style,6f4a565c83f9,agent,2026-12-27,"A numeric prefix, a number built onto a content root, is alw"
 numbers.md#counts,014a94eb436c,agent,2026-12-25,"Without it, the count is what the sentence says about the se"
 numbers.md#counts,536cf1dc4aff,agent,2026-12-25,"In the same way *twelve* is `grabadol`, and *105* is `grabam"
 numbers.md#counts,7b24b4010287,agent,2026-12-25,"On its own, outside a sentence (in a list, or as a reply), a"
@@ -413,7 +456,16 @@ questions.md#fill-ask,fce276d16ed6,agent,2026-12-25,A `/b/` blank takes a reply 
 questions.md#question,e1f3a67e6c42,agent,2026-12-27,"Ageben puts the act word **`yel`** at the start of the turn,"
 questions.md#question-tone,ab958b38dde0,agent,2026-12-27,"You never need it, because the act word `yel` or `yem` alrea"
 quote-contents.md#quote-acts,6c8520c58ba0,agent,2026-12-25,So a quoted question or command keeps its own [act word](/sp
+ranges.md#number-ranges,18a3e6e3e1f3,agent,2026-12-27,"Two ordinals are on one line, so `zrogel oel zrozal` is *3rd"
+ranges.md#number-ranges,576df4be4d04,agent,2026-12-27,`-m` on the hook keeps what its vowel says about each end an
+ranges.md#number-ranges,7ef95d20321f,agent,2026-12-27,"`al` is the ordinary [*including* hook](/hooks#including), w"
+ranges.md#number-ranges,e5d6c85a9977,agent,2026-12-27,A name pairs with any number: `zazozon oel zrogel` is *from 
 ranges.md#number-ranges,f3376fc0f310,agent,2026-12-25,A count works the same on a landmark (`al blurahal gragel oe
+ranges.md#ranges,07cdd582bf63,agent,2026-12-27,"Azozon and Ahelan are still in, as with `oel`: `-m` blurs on"
+ranges.md#ranges,4fd53031d37d,agent,2026-12-27,"When you aren't sure exactly where a range stops, soften it "
+ranges.md#ranges,5ec9c433aed3,agent,2026-12-27,Only `uel` and `aol` depend on which end you say first.
+ranges.md#ranges,8ce396118bf7,agent,2026-12-27,A hook and its `bl-` word right after a landmark describe th
+ranges.md#ranges,e9fad57c9a7a,agent,2026-12-27,A range hook on `-r` always has a word on each side.
 rank-joins.md#intermediate-pick-one,b1338b87518d,agent,2026-12-25,*Anything but beer.* (any other drink is fine) `zobudal zuel
 rank-joins.md#invert-u-stacks,377c83ab02fd,agent,2026-12-27,"**Compare with:** plain `u` is *not* / *none of* the listed,"
 rank-joins.md#invert-u-stacks,9d1e6a465520,agent,2026-12-27,"`ua` then takes all the rest, and `ue` offers the rest as a "
@@ -481,6 +533,12 @@ sakes.md#word-shape,166f3df29ade,agent,2026-12-27,"The stance is one vowel, so t
 sakes.md#word-shape,21789827af83,agent,2026-12-27,"The ending is `-l`, `-m`, or `-r`, on the one scale of how l"
 sakes.md#word-shape,f429accbb369,agent,2026-12-27,"Every sake word has the same four parts: a sake root, mid-wo"
 sakes.md#word-shape,fcacd05f2b87,agent,2026-12-25,Every sake root works the same way on `/th/`:
+scope-islands.md#clause-groups,fa67b3687538,agent,2026-12-27,"Here `xel` joins only the two clauses inside the braces, and"
+scope-islands.md#scope-islands,392be69d0d6b,agent,2026-12-27,"Here only *not small* is grouped, so `gul` denies *small* al"
+scope-islands.md#scope-islands,7cb158a6870d,agent,2026-12-27,- Empty `{ }` has no reading.
+scope-islands.md#scope-islands,9c23acd22fdb,agent,2026-12-27,"Here `hogugem` reaches only *a red dog*, not the seeing."
+scope-islands.md#scope-islands,9eafe30d9d29,agent,2026-12-27,"`zal` is inside, so it joins only what the island holds, and"
+scope-islands.md#scope-islands,f55d0395f1b5,agent,2026-12-27,"An `/h/` word is a binder, never the phrase."
 sentence-linkers.md#continue-x-overview,07e7983df9ae,agent,2026-12-25,"Join the clauses in one sentence with `xel`, `xem` or `xen` "
 sentence-linkers.md#continue-x-overview,e0a7e6e81054,agent,2026-12-25,Any other content word under `/x/` is a topic word: it names
 sentence-linkers.md#continue-x-overview,e4c14249f44a,agent,2026-12-25,The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xe
@@ -499,9 +557,14 @@ social-ties.md#genitive,b1156123eed3,agent,2026-12-27,`om` always needs a noun o
 social-ties.md#genitive,f3bfd5746448,agent,2026-12-25,`gegunum` after a person is odd in the same way: `zazozon ge
 spans-as-words.md#gl-spans,0c4df3e59b08,agent,2026-12-25,"A span on `/ɡ/` follows its noun, like any adjective."
 spans-as-words.md#gl-spans,44b79310e993,agent,2026-12-25,"A cite goes before the noun the same way, and so does a noun"
+spans-as-words.md#mention,02ed30796679,agent,2026-12-27,"A `/w/` word is never a marker either, because `/w/` grades "
 spans-as-words.md#mention,8197d577da04,agent,2026-12-25,Before any other noun the same spelling is the ordinary adje
 spans-as-words.md#mention,9fbaa367b11e,agent,2026-12-27,`glegon` works the same way for a name: on a span it can onl
+spans-as-words.md#mention,cc28ee981a15,agent,2026-12-27,"The reason is its root: `ego` is *letters*, and a span is al"
+spans-as-words.md#mention,fb3f6fd93a64,agent,2026-12-27,`glegon d[onuren]` is only the name:
 spans-as-words.md#one-of-a-title,744acb3814b0,agent,2026-12-25,"A cite takes `^@` the same way, for one copy or one performa"
+spans-as-words.md#one-of-a-title,8b811474393c,agent,2026-12-27,"`~`, the mark for wording you recall only roughly, can go be"
+spans-as-words.md#span-noun,c76007e0cbb6,agent,2026-12-27,"A span with plain `b` there is an error, as a plain `/b/` no"
 spans-as-words.md#written-only,ec953f3ba76f,agent,2026-12-25,`[…]` and <code>&lt;…&gt;</code> take the same role letters 
 spans.md#asides-th,6fc5403083c3,agent,2026-12-27,"It doesn’t call anyone or react, so it never goes under `/y/"
 spans.md#exact-approximate-proper,33a99e6ec3ae,agent,2026-12-27,The two marks are `~` for wording you recall only roughly an
@@ -616,4 +679,8 @@ want-and-decide.md#want,8208388c25f5,agent,2026-12-25,"Like any `/th/` word with
 word-endings.md#abstract-m,0954bcb2222c,agent,2026-12-27,"`oveme`, the face root, gives `ovemel` *face* and nothing on"
 word-endings.md#abstract-m,217b38b19bb1,agent,2026-12-27,A root with no published abstract has no `-m` word at all.
 word-endings.md#greeting,f0e7443cd311,agent,2026-12-25,"Since the greeting doesn't name the other person, it works t"
+word-reach.md#boxes,ae7e76ac5c98,agent,2026-12-27,What stops at the braces is the binder inside them: in `zazo
+word-reach.md#past-the-period,97fe6740585e,agent,2026-12-27,"In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second"
 word-reach.md#reach-sizes,0e44bb18b375,agent,2026-12-25,"In the same way a `u` list join works on its list, `/w/` on "
+word-reach.md#reach-sizes,323219f3ed41,agent,2026-12-27,"Here `blarl` points to the next sentence, so the *every* phr"
+word-reach.md#reach-sizes,dd5f6c3c57ca,agent,2026-12-27,"Here `hogugem` *possibly* reaches only *a red dog*, not the "
