@@ -38,7 +38,7 @@ Clusters:
 - `src/grammar/fill-ask.ts`, `src/grammar/questions/polar.ts`, `src/grammar/word-groups.ts`, `src/grammar/types.ts`, `src/grammar/render.ts`, `src/grammar/clause/core.ts`, `src/grammar/clause/modifiers.ts`, `src/grammar/feelings/core.ts`, `src/grammar/knowing/channels.ts`, `src/grammar/knowing/core.ts`, `src/grammar/residue/contrary.ts`
 - `src/parse/carry.ts`, `src/parse/scope-profiles.ts`, `src/parse/scope-rows.ts`
 - `src/interpret/read-reply.ts`, `src/interpret/reply-clause.ts`, `src/interpret/reply-record.ts`, `src/interpret/read-clauses.ts`, `src/interpret/normalize.ts`, `src/interpret/translate-answers.ts`, `src/interpret/translate-holder.ts`, `src/interpret/translate-say.ts`, `src/interpret/translate-cover.ts`, `src/interpret/translate-links.ts`, `src/interpret/translate-reading.ts`, `src/interpret/translate-body.ts`, `src/interpret/translate-types.ts`
-- `src/solver-laws/lists.ts`, `src/truth-check/facts.ts`, `scripts/cheat-sheet-blocks.ts`
+- `src/solver-laws/lists.ts`, `src/truth-check/facts.ts`, `src/truth-check/pairs.ts`, `scripts/cheat-sheet-blocks.ts`
 
 Not closed, since C4 edits them too: `docs/grammar/beginner/clause.md`, `docs/grammar/cheat-sheets/word-reach.md` (generated), `docs/meta/solver.md`, `src/grammar/feelings/more.ts`, `src/interpret/standing.ts` and its test.
 
@@ -72,6 +72,8 @@ For C3:
 - `solve-existence.test.ts` pins that *is there a dog?* stays *unknown* after *everyone walks*, which the pick keeps.
 - `export function rightAnswer(statement: Said, question: Said): RightAnswer`, with `type Said = { truth: Truth; seats: Seats }` and `type RightAnswer = { verdict: "yes" | "no" | "unknown" | "clash"; shows: { true?: World; false?: World } }`. It tries worlds with no one of the kind; the pick has them hold one, unless the talk says there is none.
 - The three marks of `known.ts` are `{K:z} {P}.`, `{K:z} zwal {P}.` and `{K:z}x gradol {P}.`, each `where: "asked"`, `count: "unknown"`, `solver: "yes"` (7, 7 and 8 cases of the `--full` run, which is not for this story).
+- `npm run truth-check` is no job of the build, so the full `verify` does not run it: run it in C3 and C4 after each change to a `truth` rule or the solver, and read its own exit code. It passes on C2 with the 3 marks (under a minute with its kept answers).
+- A `truth` rule's question asks for all the rule claims unless the rule has `asks: { truth, cite }`. The prescription has no `truth` rule today. If C4 writes one, a *should* asks for its own truth, so it needs no `asks`.
 - Decision 3 is review later, confidence medium. Its commit is `rulings-claims-hope-should: decide <topic> (agent, medium)`, with a line `rulings-claims-hope-should-2` appended to `docs/backlog/agent-decisions.tsv` (13 tab-separated cells; `-1` is C2's).
 
 For C4:
