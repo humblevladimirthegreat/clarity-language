@@ -22,7 +22,7 @@ Editors only. How large hand-written source files stay small, and how to split o
 
 - **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
-- **A dropped promise** under `scripts/` or `src/` is a finding of the same lint (not ESLint's `no-floating-promises`): a statement whose value is a promise that is not awaited, not assigned, and not handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`. A deliberate discard is written `void promise`, with no comment needed; node's test runner calls (`it`, `describe`) pass.
+- **A dropped promise** under `scripts/` or `src/` is a finding of the same lint: a statement whose value is a promise that is not awaited, not assigned, and not handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`. A deliberate discard is written `void promise`, with no comment needed; node's test runner calls (`it`, `describe`) pass.
 - **The run-queue rule** in the same lint: outside tests a call of `stop`, `halt`, `giveUpSlot` or `blocked` is returned (`return stop(tr, ...)`), since each ends the step.
 
 ## Fail loudly
@@ -62,6 +62,7 @@ Two pieces of code that each take one command's output apart come to disagree, a
 
 ## The hooks' launcher
 <a id="hook-launcher"></a>
+<!-- when: edits=scripts/hooks/**, .claude/settings.json -->
 
 `.claude/settings.json` starts every hook, on every event, as `launch.mjs NAME` (`scripts/hooks/launch.mjs`), and a test fails on one wired another way. The launcher imports nothing but Node's own modules. When the hook cannot load (a merge marker, a syntax error, a missing import), it blocks as a crash does and names the file at fault. Until that file loads, `Read`, `Edit` and `Write` pass on it and on any file under `scripts/hooks/`, so the session that meets the break can repair it.
 
@@ -69,6 +70,7 @@ A Bash call starts one hook, `scripts/hooks/bash.mjs`, which asks each rule in i
 
 ## One reader for shell text
 <a id="shell-reader"></a>
+<!-- when: edits=scripts/hooks/** -->
 
 A hook under `scripts/hooks/` that judges a Bash call asks `scripts/hooks/shell-read.mjs` for the call's commands and applies its own rule to them. A hook that refuses a command it cannot read asks `readCommand`, whose reading holds the error; one that lets it through asks `commandsIn`, which then gives no commands. No hook splits the text. A regex over the whole text reads quoted text and a heredoc's body as commands, so a hook has one only where its rule means that text too (a URL, the code of an inline script), and says so beside it.
 
@@ -81,13 +83,13 @@ The reader parses with the package `unbash`. While that is not installed, the ho
 
 Every script reads its arguments with `defineCli` from `src/define-cli.mjs`. One spec drives parsing, refusal and help; `src/define-cli.d.mts` documents its fields. The helper is plain JavaScript, so every script and bundled CLI imports it, and it loads Node's builtins only when a function of it runs, so the agent bundle may import it; no browser entry calls it.
 
-- **Help.** `--help` or `-h` prints the help and exits 0 before any work. `--help=json` prints the spec as JSON, and `<command> --help` prints a command's own help.
+- **Help.** `--help` or `-h` prints the help and exits 0 before any work. `<command> --help` prints a command's own help.
 - **Refusal.** A bad flag, command, argument or value is refused in one line on stderr that names it and what it wanted, with exit 2. A refusal found after parsing, such as two flags that do not combine, goes through `cli.refuse(message)`; `cli.refuse(message, io, command)` prefixes the subcommand, as `reading ask: …`.
 - **Output.** After the parse, all that a script prints reaches its reader, even through a pipe and right before a `process.exit`.
 - **Bundled CLIs.** A CLI that `scripts/lib/run-bundled.mjs` runs keeps its spec in `src/<name>/cli-args.ts`, exported as `cli`, importing only `src/define-cli.mjs` and leaf modules by their `.ts` name, so its help never builds the bundle.
 - **Paths.** A flag or argument marked `path` resolves against `INIT_CWD`, the folder npm was run from, or else the working directory.
 - **The header comment** says what the script is for, not its flags, which the spec holds.
-- **The CLI entry lint** (`npm run lint:cli-entries`, `scripts/lib/cli-entry-lint.ts`) fails on a `package.json` script whose entry does not call `defineCli`, but for the few that run third-party tools or test files, and on one whose entry does work before its `defineCli` parse: move such work after the parse. An entry may keep its spec in a module it imports by name, which exports `cli = defineCli(…)`; the lint reads that module whole, as it reads a bundled `cli-args.ts`, and the entry up to its parse of `cli`. A module's top level holds declarations, not work. Help, refusals and their exit codes are the helper's alone: `src/define-cli.test.ts` covers them, and no other test checks them, but a CLI's own test may assert the lines its `cli.refuse` calls print ([lean tests](testing.md#lean-tests)).
+- **The CLI entry lint** (`npm run lint:cli-entries`, `scripts/lib/cli-entry-lint.ts`) fails on a `package.json` script whose entry does not call `defineCli`, but for the few that run third-party tools or test files, and on one whose entry does work before its `defineCli` parse: move such work after the parse. An entry may keep its spec in a module it imports by name, which exports `cli = defineCli(…)`; the lint reads that module whole, as it reads a bundled `cli-args.ts`, and the entry up to its parse of `cli`. A module's top level holds declarations, not work. No test but the helper's own checks help, refusals and their exit codes, though a CLI's test may assert the lines its `cli.refuse` calls print ([lean tests](testing.md#lean-tests)).
 
 ## Script output
 <!-- when: task=write-script -->

@@ -13,13 +13,13 @@ For whoever runs one of the two paid tests in which a model stands in for a lear
 ## Running the fresh-reader test
 <!-- when: task=run-test; runs=fresh-reader -->
 
-**When.** Only when the user asks for it: after a section's prose is rewritten, or when a section seems to teach more or less than its rows check. Name the sections, `npm run fresh-reader -- clause.md#adjective-detail-w`, or take those changed since a revision with `--changed REV` (the sections `npm run changed-sections` lists). Start with a few sections and widen only when the findings call for it.
+**When.** Only when the user asks for it: after a section's prose is rewritten, or when a section seems to teach more or less than its rows check. Name the sections, or take those changed since a revision with `--changed REV`. Start with a few sections and widen only when the findings call for it.
 
-**Who pays.** Each section is at least one `claude -p` call on the user's account, so the user decides each run and its size. The command refuses to run inside a run or under `npm run verify`, and nothing in the build or `npm test` calls it; an agent never starts it unasked. `--dry-run` prints each prompt and makes no call: run it first to see what the model reads. Replies are recorded by model and prompt under `tmp/state/fresh-reader/`, so a rerun after a change to the scoring costs nothing; `--fresh` calls again. The report ends with the calls made and what they cost, and the reply to the user gives that cost.
+**Who pays.** Each section is at least one `claude -p` call on the user's account, so the user decides each run and its size. The command refuses to run inside a run or under `npm run verify`, and nothing in the build or `npm test` calls it; an agent never starts it unasked. Run `--dry-run` first, to see what the model reads. Replies are recorded, so a rerun after a change to the scoring costs nothing. The report ends with the calls made and what they cost, and the reply to the user gives that cost.
 
-**What the model sees.** The agent summaries of the reading path up to the section, as [`outline --summaries`](../grammar-docs.md#agent-summaries) gives them, then the section's prose, tables and examples. It never sees the section's own summary or row block. A section on a page off the reading path has no such path, so the command refuses a named one and skips a listed one.
+**What the model sees.** The agent summaries of the reading path up to the section, as [`outline --summaries`](../grammar-docs.md#agent-summaries) gives them, then the section's prose, tables and examples. A section on a page off the reading path has no such path, so the command refuses a named one and skips a listed one.
 
-**Scoring.** The parser accepts or rejects each predicted sentence. A prediction that uses a word the lexicon lacks is dropped and asked for again, at most `--retries` times. The report, `tmp/state/fresh-reader/report.md`, lists each mismatch with the section sentence it rests on, and prints the English the model expected beside the parser's reading, for a person to compare; that comparison is not scored.
+**Scoring.** The parser accepts or rejects each predicted sentence. A prediction that uses a word the lexicon lacks is dropped and asked for again. The report lists each mismatch with the section sentence it rests on, and prints the English the model expected beside the parser's reading, for a person to compare; that comparison is not scored.
 
 ## What a fresh-reader finding means
 <!-- when: task=run-test -->
@@ -36,7 +36,7 @@ A finding that changes what the grammar accepts or rejects is a design question 
 <a id="guess-test"></a>
 <!-- when: task=run-guess-test; runs=guess-test -->
 
-**Who pays.** The user decides each run. Start with `--dry-run`, which makes no call: it prints the estimate, each prompt with a line in place of its summaries, and the file that holds the prompts whole. Then give the user the estimate and wait for their word. An estimate over the spending cap also needs `--over-cap`.
+**Who pays.** The user decides each run. Start with `--dry-run`, then give the user its estimate and wait for their word. An estimate over the spending cap also needs `--over-cap`.
 
 **Inside a run.** A phase owner may run it only for a story that the user authorized, with `--story ID`, on that story's own branch. The command reads the story's file from `main` and needs a line there that starts with `**Paid runs:**` and holds these words:
 
@@ -46,7 +46,7 @@ A finding that changes what the grammar accepts or rejects is a design question 
 
 The user writes that line, or tells a session to. No phase owner writes one for its own story.
 
-**What is asked.** `--set` takes `shortlist` (the audit's shortlist, some ideas it rated weak, and as many taught forms as there are ideas to ask without a mark, each made only of parts that its summaries show), `strong`, `possible` or `taught`; `--band` and `--form` narrow it. Taught forms are made from the grammar rows at each run, and the command prints how many rows gave none and why. Proposed forms come from the audit's items file, or from `--items FILE`.
+**What is asked.** `--set` names the forms. Beside the audit's shortlist, `shortlist` holds some ideas the audit rated weak, and as many taught forms as there are ideas to ask without a mark, each made only of parts that its summaries show. Taught forms are made from the grammar rows at each run, and the command prints how many rows gave none and why. Proposed forms come from the audit's items file.
 
 **Forms whose word is taught elsewhere.** Some ideas give a taught word another meaning in a new place, such as `yol.` alone. The items file marks such an item with `"taughtElsewhere": true` and `"section": "page.md#id"`, the section that teaches the word. The test then asks about it with the summaries as they are, tells the reader that they may have met the form in another place, and names it with its section before the estimate.
 
@@ -54,9 +54,9 @@ Write the mark only when the summaries give the word another meaning than the on
 
 **Forms not asked.** The command names every other form that its summaries already hold, and asks nobody about it: they give its meaning, or say that it is no word. Such an idea has not failed; it is untested.
 
-**Cost.** The summaries are nearly all of it; the judge's three rounds are a small part. Proposed forms share a call, up to 15 of them, since each is read with the whole path's summaries. A taught form can't share one: its summaries stop before the section that teaches it, and two forms of one section never go together. So the taught forms are most of what `shortlist` costs, and `taught` costs several times the other sets. For a set of over 100 calls, pass `--at-once 8`: the calls go out faster and cost the same.
+**Cost.** The summaries are nearly all of it; the judge's three rounds are a small part. Proposed forms share a call, up to 15 of them, since each is read with the whole path's summaries. A taught form can't share one: its summaries stop before the section that teaches it, and two forms of one section never go together. So the taught forms are most of what `shortlist` costs, and `taught` costs several times the other sets. For a set of over 100 calls, pass `--at-once 8`.
 
-**When it stops.** Give the same command again. It takes the recorded replies in `tmp/state/guess-test/` and pays only for the rest, and a rerun of a finished run costs nothing. `--fresh` pays for all of them again.
+**When it stops.** Give the same command again. It pays only for the replies not yet recorded, and a rerun of a finished run costs nothing.
 
 ## Reading the guess test's report
 <!-- when: task=run-guess-test -->

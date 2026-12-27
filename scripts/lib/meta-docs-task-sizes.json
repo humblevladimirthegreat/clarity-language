@@ -67,6 +67,13 @@
       "log-decision": 2050,
       "settle-decision": 4150
     },
+    "docs/meta/procedures/design-search.md": {
+      "(core)": 200,
+      "run-audit": 800,
+      "run-dossier": 750,
+      "run-feature": 850,
+      "run-frequency": 650
+    },
     "docs/meta/procedures/drill-generation.md": {
       "(core)": 400,
       "edit-allowlist": 1050,
@@ -95,7 +102,8 @@
       "cap-cut": 1450
     },
     "docs/meta/procedures/fresh-reader.md": {
-      "(core)": 100,
+      "(core)": 250,
+      "run-guess-test": 1700,
       "run-test": 900
     },
     "docs/meta/procedures/ideas.md": {
@@ -204,9 +212,9 @@
     },
     "docs/meta/procedures/standing-epics.md": {
       "(core)": 400,
-      "audit-story": 1050,
+      "audit-story": 1300,
       "write-refill": 950,
-      "write-refill-plan": 1600,
+      "write-refill-plan": 1950,
       "write-standing-epic": 1150
     },
     "docs/meta/procedures/stops.md": {
