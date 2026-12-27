@@ -20097,3 +20097,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+
+### OPT-262 Warn when a call writes a git commit into a script
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `c3659f4c0`, `tips-from_hygiene-one-reader-ls-files.md` #1
+- **Cause:** in `hygiene-one-reader-ls-files` P1 the owner moved a helper that calls `git("commit", …)` from a scene file into `scripts/lib/git-scene.ts` (call 27), which is not in the `COMMITTERS` list of `scripts/lib/main-commit-scan.test.ts`; its hand-picked tests and `verify -- --changed --lints` did not run that test, so only the full `verify` failed on it (call 42) (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `git-commit` warning, on the text a Bash command or an edit tool writes to a file under `scripts/` that the test scans), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 90k weighted tokens and 2.3 critical-path minutes per run that adds such a call outside the list
+- **Watch:** phase owners and workers that write a git `commit` or `add` call into a script: whether they use the setup's own `commit` or run `main-commit-scan.test.ts` before the commit, and whether a full `verify` still fails on that test
+- **Harm:** an agent that adds its file to `COMMITTERS` only to pass the test, or a warning on a command that writes no such call
+- **Probe:** `phase-owner: bash /\bgit\w*\([^)\n]*["'](?:commit|add)["']/` or `worker: bash /\bgit\w*\([^)\n]*["'](?:commit|add)["']/`
+- **Status:** trial
+- **Runs:**
