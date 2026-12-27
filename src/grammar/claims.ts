@@ -11,7 +11,7 @@ import { plainParse } from "../parse/corpus-parse.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
-import type { LexWord } from "../parse/types.js";
+import type { LexWord, ParseResult } from "../parse/types.js";
 import { frameWord, kindOf, kindsFor, matchesSlot, pickRoots, type KindOptions, type PoolOptions, type PoolWord } from "./claim-words.js";
 import type { Claim, Fill, GrammarFile, WordPick } from "./types.js";
 
@@ -35,11 +35,11 @@ export const isSolved = (claim: Claim): claim is SolvedClaim => "given" in claim
 /** What an engine says of a text: it holds, or why not (`by`, the rejection id the parser gives). */
 export type Outcome = { ok: true } | { ok: false; by?: string; why: string };
 
-/** Whether the parser accepts a text, every word of it in the dictionary; a crash is thrown on. */
-export function parserOutcome(tables: ClassifyTables): (text: string) => Outcome {
+/** Whether the parser accepts a text, every word of it in the dictionary; a crash is thrown on. `parse` is how the text is parsed, for a caller that reads the parse too. */
+export function parserOutcome(tables: ClassifyTables, parse: (text: string, tables: ClassifyTables) => ParseResult = plainParse): (text: string) => Outcome {
   return (text) => {
     try {
-      const unknown = unknownWordsWith(plainParse(text, tables), tables);
+      const unknown = unknownWordsWith(parse(text, tables), tables);
       return unknown.length ? { ok: false, why: "a word the dictionary lacks" } : { ok: true };
     } catch (error) {
       if (!isParseRejection(error)) throw error;
@@ -238,14 +238,30 @@ export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine
   return run;
 }
 
+/** How many questions of a claim are asked at once: Clingo runs in a worker, so one question's texts are read while it solves another's. */
+const ASKED_AT_ONCE = 8;
+
 /** Tries a claim the solver answers: the solver is asynchronous, so each answer is awaited first, then read as a parser's. */
 export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], solve: (given: string, sentence: string) => Promise<Answered>, tries: readonly FillTry[][] = triesOf(claim, options)): Promise<ClaimRun> {
   const answers = new Map<string, Answered>();
+  const asked = new Set<string>();
+  const open = new Set<Promise<void>>();
   for (const { text } of tries.flat()) {
     const questions = questionsOf(claim, text);
     if (!questions.every((question) => parse(question.join(" ")).ok)) continue;
-    for (const question of questions) if (!answers.has(question.join("\n"))) answers.set(question.join("\n"), await solve(...question));
+    for (const question of questions) {
+      const key = question.join("\n");
+      if (asked.has(key)) continue;
+      asked.add(key);
+      const asking = solve(...question).then((answer) => {
+        answers.set(key, answer);
+        open.delete(asking);
+      });
+      open.add(asking);
+      if (open.size >= ASKED_AT_ONCE) await Promise.race(open);
+    }
   }
+  await Promise.all(open);
   return tryClaim(claim, options, { parse, solve: (...question) => answers.get(question.join("\n"))! }, tries);
 }
 

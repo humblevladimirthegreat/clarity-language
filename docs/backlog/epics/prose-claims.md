@@ -1,6 +1,6 @@
 # Claims for the rule sentences
 
-**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27.
+**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27.
 
 **Related:** [claims](../../meta/grammar-tables.md#claims), [cites and verdicts](../../meta/grammar-tables.md#verdicts), `src/grammar/claims.ts`, `src/lint/claim-sentences.ts`, `src/lint/grammar-absolutes.ts`, `npm run grammar-rows -- --claims`, `npm run claims`.
 
@@ -83,7 +83,7 @@ The claims are two build jobs: the parser's (`npm run claims`) and the solver's 
 - **An edit that changes no claim runs none,** the solver's included, and a changed claim runs alone ([when claims run](../../meta/grammar-tables.md#claims-words)).
 - **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, one part for each 400 claims of the parser or 50 of the solver, so that no part takes longer than the build's slowest other job. Memory allows 2 parts for the parser and 4 for the solver, and past that each part takes more claims.
 
-With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, and the two after them from after `claims-intermediate-first`:
+With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, and the three after them from after `claims-intermediate-first`:
 
 | Job | Claims | Parts | Time |
 |---|---|---|---|
@@ -94,11 +94,19 @@ With nothing kept, on 2026-12-27. The first two rows are from a build with anoth
 | the solver's, with four other workers beside it | 466 | 4 | 104, 115, 119 and 132 s |
 | the parser's, alone on the machine | 2,300 | 2 | 85 and 128 s |
 | the solver's, alone on the machine | 1,197 | 4 | 468, 492, 515 and 516 s |
+| the solver's, once a question cost less, with another story's full tests beside it | 1,200 | 4 | 134, 144, 145 and 145 s |
 | `docs:publish`, the slowest other job | | | 157 s |
 
-A claim costs by the words it tries, 13 to 17 ms each for the solver, and a claim about one form tries one. That is why `claims-beginner` brought four times the claims in no more time.
+A claim costs by the words it tries, 5 ms each for the solver, and a claim about one form tries one. That is why `claims-beginner` brought four times the claims in no more time.
 
-`claims-intermediate-first` wrote 13 claims a sentence, where `claims-beginner` wrote five, and most ask about a whole group of words. The solver's went from 27,300 words to about 120,000, and no few claims hold them: 400 ask about 200 words each. So **the solver's claims now take three times as long as the build's slowest other job,** and neither more parts, which memory rules out, nor evener ones can bring them under it: a question has to cost less. The idea `solver-claims-cost.md` says how. The two stories left have 221 sentences, so it comes before them.
+`claims-intermediate-first` wrote 13 claims a sentence, where `claims-beginner` wrote five, and most ask about a whole group of words. The solver's went from 27,300 words to about 116,000, and its parts took three times as long as the build's slowest other job. Memory allows no more parts, so the story made a question cost a third of what it did, with every answer the same:
+
+- **Clingo gets only the rules that can fire** (`liveProgram`, `src/interpret/live-rules.ts`). Reading the others was most of a call: 1 ms in place of 4.5.
+- **One call finds the clash-free worlds and what holds in them** (`inWorlds`, `src/interpret/solve-clingo.ts`), where it took two.
+- **A text that one person says is parsed once,** where the claims, the log and the question parsed it three times (`saidBy`, `src/interpret/log.ts`).
+- **The next question is read while Clingo works on the last** (`trySolved`, `src/grammar/claims.ts`).
+
+The two stories left have 220 sentences. At 13 claims a sentence, the solver's parts would pass that job again, at about twice as long. A second Clingo worker in each process is one way left to try.
 
 The parser's claims stay under that job. Their second part had started only once the first was done, since the parent gave its message no time to go out (94 and 199 s). It now starts at once.
 

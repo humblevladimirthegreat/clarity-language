@@ -28,7 +28,8 @@ export const FEWEST_TO_FORK = 12;
  * How each answerer's claims are split: into one part for each `perPart` claims, so that no part takes longer than the
  * build's longest other job, `docs:publish`, and at least `fewest` once a fork pays. In a build with nothing cached and
  * another checkout's tests beside it (2026-12-27), the solver's 124 claims in 3 parts took 136 to 144 s each, the parser's
- * 360 in one part 75 s, and `docs:publish` 157 s. There are never more than `most` parts, and past that each takes more
+ * 360 in one part 75 s, and `docs:publish` 157 s. With the solver at its most parts and 1,200 claims, with other tests
+ * beside it, a part took 134 to 145 s (2026-12-27). There are never more than `most` parts, and past that each takes more
  * claims: a fork holds about 0.7 GB (its parent finds its words, so it builds no word pool), and with both at their most,
  * that build, which peaked at 14.6 GB, stays at the 16 GB that a heavy run starts with (scripts/lib/heavy-lock.mjs).
  */

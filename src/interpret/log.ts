@@ -159,6 +159,17 @@ export const textBefore = (log: Log): string => transcript(windowOf(log.entries,
 /** How many word segments a turn adds to the transcript: the words `LexWord.at` counts (a writing span is one). */
 const wordCount = (turn: Turn, tables: ClassifyTables): number => segmentUtterance(closed(turn.text), tables.inventory).filter((s) => s.kind === "word").length;
 
+/**
+ * A text's parse with who says each of its sentences, from its parse with no options (`plain`). When one person says them
+ * all, `resolve.speakers` is the only field that differs, since `speakers` only keeps one speaker's carried frames, calls
+ * and sentences apart from another's (`src/parse/carry.ts`, `scope.ts`, `enforce-structure.ts`), so nothing is parsed again.
+ */
+export function saidBy(text: string, plain: ParseResult, speakers: readonly string[], tables: ClassifyTables, parse: LogParse = parseWithTables): ParseResult {
+  if (new Set(speakers).size > 1) return parse(text, tables, { speakers });
+  invariant(plain.resolve, "a parse has its resolve stage");
+  return { ...plain, resolve: { ...plain.resolve, speakers } };
+}
+
 /** The sentence index of each (utterance, body) in a parse: a bodiless utterance is one sentence, as in the reader. */
 function sentenceIndex(parse: ParseResult): Map<string, number> {
   const out = new Map<string, number>();
@@ -238,7 +249,7 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
   const count = (turn.text.trim() ? sentenceIndex(parsed).size : 0) - before;
   if (count < 1) return { ...log, rejected: [...log.rejected, { ...turn, error: "the turn holds no sentence" }] };
   const lean = log.options.window !== undefined && log.entries.length > 0 && leans(log, turn, tables);
-  return reread(log, [...entries, { ...turn, ...(lean ? { leans: true } : {}), readings: [] }], count, tables);
+  return reread(log, [...entries, { ...turn, ...(lean ? { leans: true } : {}), readings: [] }], count, parsed, tables);
 }
 
 /** Name who said each person term a short reply carries (`Reading.saidBy`), from the parse's readings and their speakers. */
@@ -255,13 +266,13 @@ function nameSpeakers(replies: readonly Reading[], all: readonly Reading[], spea
   }
 }
 
-/** Read the window again, with the new turn last, and hand each turn in it its readings. */
-function reread(log: Log, entries: LogEntry[], lastCount: number, tables: ClassifyTables): Log {
+/** Read the window again, with the new turn last, and hand each turn in it its readings. `parsed` is its text's parse with no options. */
+function reread(log: Log, entries: LogEntry[], lastCount: number, parsed: ParseResult, tables: ClassifyTables): Log {
   const window = log.options.window;
   const inWindow = parsedTurns(entries, window);
   const counts = inWindow.map((e) => (e === entries[entries.length - 1] ? lastCount : sentencesOf(e).count));
   const speakers = inWindow.flatMap((e, i) => Array<string>(counts[i]!).fill(e.speaker));
-  const parse = (log.options.parse ?? parseWithTables)(transcript(inWindow), tables, { speakers });
+  const parse = saidBy(transcript(inWindow), parsed, speakers, tables, log.options.parse);
   const read = readParse(parse, { tables, text: log.options.text ?? "t" });
   const readings = log.options.asWritten ? read : normalize(read);
   const index = sentenceIndex(parse);
@@ -351,13 +362,14 @@ export type QuestionOptions = {
  */
 export function readQuestion(log: Log, text: string, tables: ClassifyTables, options: QuestionOptions = {}): Reading[] {
   let context = windowOf(log.entries, log.options.window);
-  const sized = parseWithTables(transcript([...context, { speaker: "", at: 0, text }]), tables);
+  const whole = transcript([...context, { speaker: "", at: 0, text }]);
+  const sized = (log.options.parse ?? parseWithTables)(whole, tables);
   if (text.trim() && absorbsCall(log, context, sized, tables)) context = handOn(context);
   const before = context.reduce((n, e) => n + sentencesOf(e).count, 0);
   const count = sentenceIndex(sized).size - before;
   if (count < 1) return [];
   const speakers = [...context.flatMap((e) => Array<string>(sentencesOf(e).count).fill(e.speaker)), ...Array<string>(count).fill(options.speaker ?? "\u0000question")];
-  const parse = parseWithTables(transcript([...context, { speaker: "", at: 0, text }]), tables, { speakers });
+  const parse = saidBy(whole, sized, speakers, tables, log.options.parse);
   const index = sentenceIndex(parse);
   const loggedId = logIdOf(log, index, before, context[0]);
   let byId: Map<ReadingId, Reading> | undefined;

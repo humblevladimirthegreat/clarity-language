@@ -117,6 +117,9 @@ const GENERIC = [
   ...SAY_RANK,
 ];
 
+/** The rules that stand in a program whatever its log says: the generic ones, and the say rules inside a holder's view. */
+export const SHARED_RULES: readonly string[] = [...GENERIC, ...VIEW_SAY];
+
 /**
  * A program's own lines: the text without what every program shares (the generic rules, and the holder's-view say
  * rules when a reading holds a say word in a view), for probing one case. A text that does not start with the

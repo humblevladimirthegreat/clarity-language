@@ -4,7 +4,7 @@ import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
-import { filled, parserOutcome, runProblem, tryClaim, type Answered, type ClaimRun, type TriedClaim } from "./claims.js";
+import { filled, parserOutcome, runProblem, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
 import { WORD_GROUPS } from "./word-groups.js";
@@ -145,6 +145,26 @@ test("a pending claim fails once it holds", () => {
   const ran: ClaimRun = { tried: 3, words: [], broken: [{ fill: "a", text: "b", why: "c" }], empty: [], leftOut: {}, first: {}, unanswered: {} };
   assert.equal(runProblem(claim, ran), undefined);
   assert.match(runProblem(claim, { ...ran, broken: [] })!, /take its `pending` off/);
+});
+
+test("a claim's questions are asked several at once, each once, and one that throws stops the claim", async () => {
+  const claim: SolvedClaim = { cite: cite("Any noun."), given: "… vowurol.", follows: "… vowurol.", fill: nouns("subject") };
+  let [open, most] = [0, 0];
+  const asked: string[] = [];
+  const parse = () => ({ ok: true }) as const;
+  const solve = async (given: string, sentence: string) => {
+    const fifth = asked.push(given) === 5;
+    assert.equal(sentence, given);
+    most = Math.max(most, ++open);
+    await new Promise((resolve) => setTimeout(resolve, asked.length % 3));
+    open--;
+    return { verdict: fifth ? "unknown" : "yes", left: [] } as const;
+  };
+  const ran = await trySolved(claim, options, parse, solve);
+  assert.ok(ran.tried > 20);
+  assert.deepEqual([asked.length, new Set(asked).size, ran.broken.map(({ text }) => text)], [ran.tried, ran.tried, [asked[4]]]);
+  assert.ok(most > 1 && most <= 8, `${most} at once`);
+  await assert.rejects(trySolved(claim, options, parse, async () => { throw new Error("no solver"); }), /no solver/);
 });
 
 test("a sentence's forms are tried or in a frame, and what it says of a group has a fill of that group", () => {
