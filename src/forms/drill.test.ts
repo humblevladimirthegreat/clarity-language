@@ -16,7 +16,7 @@ import { brokenPrefixStem, compareLines, drillContext, drillSet, forward, movedT
 import { defaultFormInventory, jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
-import { written, type JobTrade } from "./test-spelling.js";
+import { twoWayCompounds, written, type JobTrade } from "./test-spelling.js";
 import { onEnding } from "./word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
@@ -354,9 +354,15 @@ describe("forms drill", () => {
 
   it("moves a dictionary compound's stem with its join under an ending trade, in the text and in the tables, and names the stems that then split two ways", async () => {
     const ctx = contextOf([{ kind: "doc", text: "zazozon vanalayebel.", page: "p.md", line: 1 }]);
-    const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx, true);
+    const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
+    const twoWay = twoWayCompounds(concrete, named);
+    // The dictionary's own such stems are `ahuloraho` and `urolonona` until the tree makes this trade, then none: one more row splits on either tree.
+    const added = twoWay.find(({ stem }) => ctx.compounds.every((row) => row.stem !== stem))!;
+    const compounds = [...ctx.compounds, { ...added, concrete: "two-way", abstract: "", mnemonic: "", core: "" }];
+    const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", { ...ctx, compounds }, true);
     assert.deepEqual([result.texts, result.first], [1, []]);
-    assert.match(resultLine(result), /: row-driven \(1 texts\); 2 stems split two ways \(ahuloraho as ahunoraho, urolonona as urononona\); held back/);
+    const split = compounds.filter((row) => twoWay.some(({ stem }) => stem === row.stem)).map(({ stem, left, right }) => `${stem} as ${left}${named}${right}`);
+    assert.ok(resultLine(result).includes(`: row-driven (1 texts); ${split.length} ${split.length === 1 ? "stem splits" : "stems split"} two ways (${split.join(", ")}); held back`), resultLine(result));
   });
 
   it("drills the number markers: a label spelled as the start of another marker, a numeric prefix, and the glossers' spoken numbers", async () => {

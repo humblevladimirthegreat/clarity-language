@@ -30,10 +30,17 @@ const { loadDefaultTables } = await import("../parse/default-tables.js");
 const { compoundStem, parseCompoundCsv, validateCompoundRows } = await import("../lexicon-compounds.js");
 const { tryParseWord } = await import("../parse/try-parse.js");
 const { readData } = await import("../repo-paths.js");
-const { written } = await import("./test-spelling.js");
+const { twoWayCompounds, written } = await import("./test-spelling.js");
+const { stemMoves } = await import("./moved-stems.js");
 
 /** A text as it reads after the trade. */
 const traded = (text: string): string => written(text, ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"]);
+
+/**
+ * A wrong form of `numeric.rootFirst` that no trade of `concrete` and `named` keeps wrong: with `n` in place of its `l` its
+ * letters spell a root. It is written by its letters, since it is about those and not about what an ending is spelled as.
+ */
+const ROOT_FIRST = "zolamalrawal";
 
 const CORPUS = ["zazozon dezahol vowurol.", "yel zalazun vehohel.", "zazozon vowurol ul blohahal.", "zual hwuval zexual dazozoln."].map((text) => written(text));
 const from = readSpellingInventory();
@@ -86,13 +93,20 @@ describe("the closed-form retie of a trade committed to the tree", () => {
   });
 
   it("respells each dictionary compound's stem at its join, on the row and where a text cites the stem bare", () => {
-    const { text, lines } = respellCompoundsCsv(readData("lexicon-compounds.csv"), ctx);
+    const published = new Set(loadDefaultTables().published.keys());
+    const listed = readData("lexicon-compounds.csv");
+    const twoWay = twoWayCompounds(CONCRETE, NAMED).find(({ stem }) => !listed.includes(`\n${stem},`));
+    assert.ok(twoWay);
+    // The context as a dictionary that lists the row gives it: the respeller takes the stems that move from the tree's rows.
+    const stems = new Map([...ctx.inventory.stems!, ...stemMoves(ctx.inventory.slots.ending, ctx.source.inventory, [twoWay])]);
+    const { text, lines } = respellCompoundsCsv(`${listed.trimEnd()}\n${twoWay.stem},${twoWay.left},concrete,${twoWay.right},two-way,,note,\n`, { ...ctx, inventory: { ...ctx.inventory, stems } });
     const rows = parseCompoundCsv(text);
     assert.deepEqual(rows.filter((row) => row.stem !== compoundStem(row)), []);
     assert.ok(rows.some((row) => row.stem === `erula${NAMED}ogoba`));
     // The stems that split a second way after the trade are the ones the build's own check then stops on.
-    const stopped = validateCompoundRows(rows, new Set(loadDefaultTables().published.keys()));
+    const stopped = validateCompoundRows(rows, published);
     assert.ok(stopped.length > 0 && stopped.every(({ reason }) => reason.startsWith("ambiguous factorization")), JSON.stringify(stopped));
+    assert.ok(stopped.some(({ row }) => row === rows.length + 1), "the two-way compound, the last row, is stopped");
     assert.deepEqual(lines.map(({ level, line }) => [level, line]), stopped.map(({ row }) => ["warning", row]));
     const bare = (stem: string) => [`The stem \`${stem}\`.`, `const stems = ["${stem}"];\n`] as const;
     const [before, after] = [bare(`erula${CONCRETE}ogoba`), bare(`erula${NAMED}ogoba`)];
@@ -143,14 +157,13 @@ describe("the closed-form retie of a trade committed to the tree", () => {
       assert.deepEqual([text, lines], [row(id, traded(after)), []]);
     }
     // Its shape's new spelling is a root with a cluster, so it stays as it is.
-    const order = written("zolamalrawal");
-    const kept = respellSourceForms(row("numeric.rootFirst", order), "src/grammar/x.ts", ctx);
-    assert.equal(kept.text, row("numeric.rootFirst", order));
+    const kept = respellSourceForms(row("numeric.rootFirst", ROOT_FIRST), "src/grammar/x.ts", ctx);
+    assert.equal(kept.text, row("numeric.rootFirst", ROOT_FIRST));
     assert.match(kept.lines[0]!.detail, /^a reject witness of numeric\.rootFirst/);
   });
 
   it("respells a wrong form that a test's message or bare literal repeats as its row's witness, and lists one whose witness was left", () => {
-    const [say, order] = ["hwuvan", "zolamalrawal"].map((word) => written(word)) as [string, string];
+    const [say, order] = [written("hwuvan"), ROOT_FIRST];
     const moved = traded("hwuval");
     const fixture = (word: string, other: string) => `const row = { id: "reserved.sayN", reject: [{ text: "${other} ${word}." }] };`;
     const uses = (word: string, other: string) => [

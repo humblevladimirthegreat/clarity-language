@@ -10,6 +10,7 @@ import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS } from "./hook-members.js";
 import { asSetForms, asSpelling } from "./spelling.js";
 import { inventoryTraded, written, type JobTrade } from "./test-spelling.js";
+import { onEnding } from "./word-endings.js";
 
 const ENDINGS = ["parser.WORD_ENDING_CONSTRUCTIONS", "abstract", "named"] as const satisfies JobTrade;
 
@@ -22,7 +23,8 @@ function moved(set: string, moves: Readonly<Record<string, string>>): FormInvent
 describe("a holder's host", () => {
   it("is split where the given inventory spells a graded ending", () => {
     const splits = (root: string, inventory: FormInventory) => hostSplits(root, inventory).map(({ host, grade, holder }) => [host, grade, holder]);
-    const [clues, name] = [written("eyomazozo"), written("eyonazozo")];
+    // A bare stem, with no role letter: no rule of `written` spells it, so its host's ending is named by its job.
+    const [clues, name] = [ENDING.abstract, ENDING.named].map((ending) => `${onEnding("eyo", ending)}azozo`) as [string, string];
     assert.deepEqual(splits(clues, defaultFormInventory()), [["eyo", ENDING.abstract, "azozo"]]);
     assert.deepEqual(splits(name, defaultFormInventory()), []);
     const traded = inventoryTraded(defaultFormInventory(), ENDINGS);
