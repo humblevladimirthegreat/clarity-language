@@ -24,17 +24,17 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #hooks: 2 grammar row cites (src/grammar/)
+- #hooks: 14 grammar row cites (src/grammar/)
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 12 grammar row cites (src/grammar/)
 - #including: 1 grammar row cite (src/grammar/)
 - #rather-ol: 1 construction home, 5 grammar row cites (src/grammar/)
 - #rather: 1 word test quote (word-test-lists.ts)
-- #instead-el: 1 construction home, 12 grammar row cites (src/grammar/)
+- #instead-el: 1 construction home, 16 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 29 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
-- #extra-noun: 1 rejection, 26 grammar row cites (src/grammar/)
-- #since: 1 rejection, 13 grammar row cites (src/grammar/)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 33 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
+- #extra-noun: 1 rejection, 63 grammar row cites (src/grammar/)
+- #since: 1 rejection, 21 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->
@@ -561,7 +561,7 @@ To deny a place claim, put `blul` right after its landmark. `blul` is the [`u`{d
 >
 > "Azozon isn't at the house."
 
-With two landmarks before `blul`, you deny both, as with any `u`{data-form=parser.JOIN_SERIES.not} join: `zazozon el blohahal blezahol blul.` is *Azozon is neither at the house nor at the station*. To say that Azozon is somewhere else, not at the house, use `blur` *something else* instead: `zazozon el blohahal blur.` is *Azozon is somewhere other than the house*.
+With two landmarks before `blul`, you deny both, as with any `u`{data-form=parser.JOIN_SERIES.not} join except on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `zazozon el blohahal blezahol blul.` is *Azozon is neither at the house nor at the station*. To say that Azozon is somewhere else, not at the house, use `blur` *something else* instead: `zazozon el blohahal blur.` is *Azozon is somewhere other than the house*.
 
 **Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. In `al zazozon vowurol` (*Additionally, Azozon walks*), the next word is *not* a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, so the hook is glue.
 

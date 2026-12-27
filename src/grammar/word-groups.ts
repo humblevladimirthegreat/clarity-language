@@ -16,7 +16,7 @@ export const WORD_GROUPS = {
   },
   name: { phrases: ["name", "names"], places: ["subject", "object", "extraNoun", "hosted", "adjective", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["named"] }, except: [{ root: { pronoun: "generic" }, plural: true }, { root: { pronoun: "topic" } }] },
   verb: { phrases: ["verb", "verbs", "act", "acts"], places: ["verb"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] } },
-  adjective: { phrases: ["adjective", "adjectives"], places: ["adjective", "beforeNoun"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] } },
+  adjective: { phrases: ["adjective", "adjectives"], places: ["adjective", "beforeNoun", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] } },
   adverb: { phrases: ["adverb", "adverbs"], places: ["adverb"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"], plural: false } },
   contentWord: {
     phrases: ["content word", "content words", "content root", "content roots", "`/x/` content word"],
@@ -44,7 +44,7 @@ export const WORD_GROUPS = {
   discourseHook: { phrases: ["discourse hook", "discourse hooks"], places: ["bare"], pick: { set: "closed.discourseHook" } },
   pointBackHook: { phrases: ["hook on `-r`"], places: ["bare"], pick: { set: "closed.pointBackHook" } },
   joinWord: {
-    phrases: ["join", "joins", "join word", "join words"],
+    phrases: ["join", "joins", "join word", "join words", "clause join", "clause joins", "`u` join", "`u` joins"],
     places: ["subject", "object", "extraNoun", "hosted", "joiner", "verb", "adjective", "stance"],
     pick: { set: "parser.JOIN_SERIES", reading: ["join"] },
   },
@@ -52,7 +52,7 @@ export const WORD_GROUPS = {
   restrictor: { phrases: ["restrictor", "restrictors"], places: ["adverb", "nextDescriber"], pick: { reading: ["restrictor"] } },
   standIn: { phrases: ["stand-in", "stand-ins"], places: ["subject", "object", "extraNoun", "hosted"], pick: { kind: "standIn" } },
   linker: { phrases: ["linker", "linkers", "sentence linker", "sentence linkers"], places: ["joiner"], pick: { kind: "linker", roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["concrete", "abstract", "resume"] }, except: [{ roots: ["ugoro", "evewo", "aveda"], endings: ["concrete"] }, { plural: true }] },
-  firmAct: { phrases: ["firm act word", "firm act words"], places: ["act"], pick: { set: "closed.turn" } },
+  firmAct: { phrases: ["firm act word", "firm act words", "act word on this page"], places: ["act"], pick: { set: "closed.turn" } },
   polarWord: { phrases: ["polar word", "polar words"], places: ["act"], pick: { set: "closed.polar" }, except: [{ set: "closed.polar", root: "wonder" }] },
   personPronoun: { phrases: ["person pronoun"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "bare"], pick: { set: "closed.pronoun" }, except: [{ set: "closed.pronoun", root: "topic" }] },
   sayWord: { phrases: ["say word", "say words", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
@@ -108,7 +108,9 @@ export const WORD_GROUPS = {
   lateral: { phrases: ["viewpoint lateral", "viewpoint laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted"], pick: { seam: "th", leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho", "abuho", "oduho"] }, except: [{ landmark: true }] },
   compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act"], pick: { family: ["content"], endings: ["nameInstance"] } },
-  abilityWord: { phrases: ["ability word", "ability words", "word about the whole claim"], places: ["verb", "adjective", "adverb", "nextDescriber"], pick: { reading: ["ability"] } },
+  // Any that is well formed on its own; most need someone an earlier sentence names, so a claim's frame names one first.
+  rolePointer: { phrases: ["role pointer", "role pointers"], places: ["subject", "object", "extraNoun"], pick: { pointerVowel: ["open", "front", "back", "close"] } },
+  abilityWord: { phrases: ["ability word", "ability words", "word about the whole claim"], places: ["verb", "adjective", "adverb", "nextDescriber", "bare"], pick: { reading: ["ability"] } },
   prefixedWord: { phrases: ["numeric prefix", "numeric prefixes"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "adverb", "nextDescriber", "stance", "act", "joiner"], pick: { family: ["x"], body: {} } },
 
   // ---- numbers ----
@@ -128,13 +130,20 @@ export const WORD_GROUPS = {
 /** What stands after *any*, *every*, *all*, *each*, *no* or *other* on a page and names no group of words, with that word. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
 export const NO_GROUP = [
   // times, cases, sentences and people
-  "any time", "all times", "every other case", "any sentence", "any other sentence", "other person", "any other particular individual", "each of them", "each member",
+  "any time", "all times", "every time", "each time", "every night", "every day", "each day", "other times", "other time", "every occasion", "any occasion", "each of those times", "all the times", "any one particular time",
+  "every other case", "every case", "every scene", "any sentence", "any other sentence", "any statement", "every turn", "any yes/no question", "other person", "any other particular individual", "no one", "each of them", "all of them", "any of them", "each one",
+  "each member", "other members", "any such participant",
+  // what a list holds, whose words the claims name
+  "every item", "each item", "no item", "any item", "every pairing", "every role", "all four act vowels",
   // letters, vowels, endings and digits, whose words the claims name
-  "other two vowels", "other three vowels", "other vowel", "any other pair", "other two endings", "other digits", "other role letters",
-  // what a sentence lacks
-  "no longer", "no reading", "no say", "no claim", "no digits", "no name joined on", "no occasion words", "no single root", "no `/z/` word", "no plain `/b/`", "no hinge",
-  // *each* for the words just named, and a mention of the word itself
-  "each is", "each with its own", "each takes", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`",
+  "other two vowels", "other three vowels", "other vowel", "any other pair", "other two endings", "other digits", "other role letters", "every letter", "every part consonant", "each digit", "each comma",
+  // what a sentence or a word lacks
+  "no longer", "no reading", "no time reading", "no say", "no claim", "no digits", "no name joined on", "no occasion", "no single root", "no hinge", "no part", "no host", "no relation", "no gap", "no sequence", "no role letter", "no letter", "no clause", "no verb", "no blank", "no sentence", "no body", "no event",
+  "no job", "no anchor", "no associates", "no doer", "no kind to copy", "no quality", "no sake", "no role of the verb", "no span", "no mark", "no slot", "no call", "no published abstract", "no fault", "no room", "no time when", "no thing", "no separate word", "no earlier sentence", "no earlier building", "no prior telling",
+  "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`", "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word",
+  // *each* and *other* for what was just named, and a mention of the word itself
+  "each is", "each with its own", "each takes", "each placement", "each root's place", "each other", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`", "no, like", "no), a call", "no, or with how often", "no takes that denial away", "no corrects the sentence", "no, not yet", "no, at night", "other", "no leaves",
+  "any of these four words", "no noun", "no single verb", "no word for", "no act word", "no other word has an `r`", "any first mention", "any order", "no more a word", "no pointer", "all right after", "all be watched",
   // things, not words
   "any one of the options", "any other drink",
   // a comparison with no claim of its own

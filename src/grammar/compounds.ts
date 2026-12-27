@@ -239,6 +239,7 @@ export const grammar = {
       { anchor: "tail-suffixes.md#tail-suffixes", quote: "you never add a tail to a root on the spot", why: "only the lexicon's rows are words (`zodozehal` is not in the lexicon); no field states it" },
     ],
   },
+  claimedPages: ["compounds.md", "root-tails.md"],
   claims: [
     { cite: { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*." }, works: "… vowurol.", fill: [{ group: "compound", as: "subject", only: [{ said: "Two names", endings: ["named"] }] }, { group: "compound", as: "subject", only: [{ leftRoots: ["azozo"], rightRoots: ["alazu"], endings: ["named"], plural: false }] }] },
     { cite: { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*." }, untestable: "That the two names are one person's: the solver counts nobody." },

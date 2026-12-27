@@ -23,15 +23,15 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #resume-r: 3 construction homes, 4 interpreter classes, 8 discourse slot cells, 27 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
-- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 8 discourse slot cells, 35 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
-- #themself: 1 construction home, 1 rejection, 6 grammar row cites (src/grammar/)
+- #resume-r: 3 construction homes, 4 interpreter classes, 8 discourse slot cells, 30 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 8 discourse slot cells, 59 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #themself: 1 construction home, 1 rejection, 9 grammar row cites (src/grammar/)
 - #the-other-one: 1 construction home, 6 grammar row cites (src/grammar/)
-- #whoever-it-was: 1 construction home, 13 grammar row cites (src/grammar/)
-- #a-new-one: 1 construction home, 2 rejections, 18 grammar row cites (src/grammar/)
-- #share: 1 construction home, 2 rejections, 14 grammar row cites (src/grammar/)
+- #whoever-it-was: 1 construction home, 16 grammar row cites (src/grammar/)
+- #a-new-one: 1 construction home, 2 rejections, 47 grammar row cites (src/grammar/)
+- #share: 1 construction home, 2 rejections, 23 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #generic-pronoun: 2 rejections, 1 closed word, 15 grammar row cites (src/grammar/)
+- #generic-pronoun: 2 rejections, 1 closed word, 25 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- pronouns.md
 -->
@@ -640,9 +640,9 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 **Compare with:** *I and my people* / *you all* / *Azozon and associates* use `-x`{data-form=form.pluralMark.plural}. Inclusive *you and I* is `aya`.
 
 ### Generic pronoun {#generic-pronoun}
-<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
+<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number except a kin number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #generic-pronoun | rows 4a2062418359 | prose 0f1451362348 | confirmed by agent 2026-12-24, prose changed
+stamp: #generic-pronoun | rows 70e64c7587c2 | prose ef7717cbc4c4 | confirmed by agent 2026-12-27, prose changed
 rows: 2 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural
@@ -688,7 +688,7 @@ The ending matters here. **`eyel`** *a person* and **`eyem`** *humanity* keep th
 >
 > "A person sleeps."
 
-The generic pronoun takes no number and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large. To say how many people, use `eyel` *a person* instead.
+The generic pronoun takes no number that counts or ranks, and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large. To say how many people, use `eyel` *a person* instead.
 
 ### Practice {#beginner-practice}
 

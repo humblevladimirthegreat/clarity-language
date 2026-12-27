@@ -24,19 +24,19 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #joins: 5 grammar row cites (src/grammar/)
-- #and-lists-a: 13 construction homes, 1 interpreter class, 23 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
-- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 42 grammar row cites (src/grammar/)
-- #choice-e: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #joins: 23 grammar row cites (src/grammar/)
+- #and-lists-a: 13 construction homes, 1 interpreter class, 31 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 56 grammar row cites (src/grammar/)
+- #choice-e: 1 construction home, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 17 grammar row cites (src/grammar/)
-- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 26 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 33 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 28 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
-- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 25 grammar row cites (src/grammar/)
+- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 44 grammar row cites (src/grammar/)
 - #join-endings: 3 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
-- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 36 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 58 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -330,7 +330,7 @@ Whenever one role holds more than one word, the join is required. Two nouns in t
 >
 > "A challenging dog and a challenging cat walk."
 
-A `/ɡ/` word right after the join describes every item before the join: both the dog and the cat are challenging.
+A plain `/ɡ/` word right after `zal` describes every item before it: both the dog and the cat are challenging.
 
 Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`.
 
@@ -806,7 +806,7 @@ row stackedJoinResume | word | open | rejects stackedJoinResume
   reject: zazozon vowurol thaer.
 -->
 
-When English says *something* or *someone*, or *one of these* without saying which, put the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the join. The join then stands for one member of its list that you aren't naming. The vowel keeps its meaning, so each row of the table is a different *something*. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} goes only on a join with one vowel (`a`{data-form=parser.JOIN_SERIES.and} / `o`{data-form=parser.JOIN_SERIES.rankMore} / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `u`{data-form=parser.JOIN_SERIES.not}), so a two-vowel join such as `ua`{data-form=parser.JOIN_SERIES.everythingBut} can't take it.
+When English says *something* or *someone*, or *one of these* without saying which, put the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the join. The join then stands for one member of its list that you aren't naming. The vowel keeps its meaning, so each row of the table is a different *something*. Here `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} goes only on a join with one vowel (`a`{data-form=parser.JOIN_SERIES.and} / `o`{data-form=parser.JOIN_SERIES.rankMore} / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `u`{data-form=parser.JOIN_SERIES.not}), so a two-vowel join such as `ua`{data-form=parser.JOIN_SERIES.everythingBut} can't take it.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

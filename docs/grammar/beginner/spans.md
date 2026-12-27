@@ -24,11 +24,11 @@ Page shape read by code:
 Sections named by data:
 - #spans: 2 grammar row cites (src/grammar/)
 - #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 17 grammar row cites (src/grammar/)
-- #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 20 grammar row cites (src/grammar/)
-- #loans: 1 construction home, 1 interpreter class, 20 grammar row cites (src/grammar/)
-- #y-spans: 2 rejections, 9 grammar row cites (src/grammar/)
-- #asides-th: 1 construction home, 1 rejection, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 28 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #pos: 1 rejection, 20 grammar row cites (src/grammar/)
+- #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 44 grammar row cites (src/grammar/)
+- #loans: 1 construction home, 1 interpreter class, 25 grammar row cites (src/grammar/)
+- #y-spans: 2 rejections, 20 grammar row cites (src/grammar/)
+- #asides-th: 1 construction home, 1 rejection, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 38 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #pos: 1 rejection, 66 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
 -->

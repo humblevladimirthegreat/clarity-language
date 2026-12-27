@@ -12,11 +12,11 @@ import type { LexWord } from "../parse/types.js";
 import type { Claim, GroupId, GroupPick, WordGroup, WordPick } from "./types.js";
 import { NO_GROUP, WORD_GROUPS } from "./word-groups.js";
 
-/** The forms a sentence names in backticks, by word, a sound between slashes (`/z/`) by its letter; a span of marks alone names none. */
+/** The forms a sentence names in backticks, by word, a sound between slashes (`/z/`) by its letter; a span of marks alone names none, nor does the capital that stands for any item of a pattern (`A xel B`), since Ageben has no capitals. */
 function formsNamed(sentence: string): string[] {
   const spans = [...sentence.replace(/\{data-form=[^}]*\}/g, "").matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
   const forms = spans.flatMap(wordsIn).map((form) => form.replace(/^\/(.+)\/$/, (_, sound: string) => sound.replace("ɡ", "g")));
-  return [...new Set(forms)].filter((form) => /[\p{L}\d]/u.test(form));
+  return [...new Set(forms)].filter((form) => /[\p{Ll}\d]/u.test(form));
 }
 
 /** Part of a word written alone: a vowel run (`ua`), or a letter with or without one (`x`, `mo`, `the`). */
@@ -71,8 +71,8 @@ function unheldForms(tried: readonly TriedClaim[], options: PoolOptions): string
   return missing;
 }
 
-/** The words that say a sentence speaks of a whole group. */
-const SAYS_GROUP = /\b(?:any|every|all|each|no|other)\b/gi;
+/** The words that say a sentence speaks of a whole group; the *no* of *yes/no* and *yes-or-no* is a word it mentions. */
+const SAYS_GROUP = /(?<![/-])\b(?:any|every|all|each|no|other)\b/gi;
 /** What may stand between one of {@link SAYS_GROUP} and the name of the group: another of them, a count, or *of the*. */
 const BETWEEN = /^(?:\s+(?:any|every|all|each|no|other|one|single|two|three|four|five|six|seven|eight|nine|ten|such|of|the|these|those))*\s+/i;
 

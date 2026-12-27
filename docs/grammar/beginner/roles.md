@@ -20,13 +20,13 @@ Page shape read by code:
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
 - #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 13 grammar row cites (src/grammar/)
-- #one-time-or-a-practice: 1 construction home, 12 grammar row cites (src/grammar/)
-- #this-instance-r: 1 construction home, 7 grammar row cites (src/grammar/)
+- #one-time-or-a-practice: 1 construction home, 17 grammar row cites (src/grammar/)
+- #this-instance-r: 1 construction home, 11 grammar row cites (src/grammar/)
 - #the-undergoer-d: 1 construction home, 6 grammar row cites (src/grammar/)
-- #the-extra-b-party-b: 1 construction home, 24 grammar row cites (src/grammar/)
+- #the-extra-b-party-b: 1 construction home, 37 grammar row cites (src/grammar/)
 - #the-event-itself: 8 grammar row cites (src/grammar/)
-- #saying-someone-does-it: 16 grammar row cites (src/grammar/)
-- #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #saying-someone-does-it: 21 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- roles.md
 -->
 
@@ -137,7 +137,7 @@ With `u`{data-form=form.vowelSeries.close}, the word never claims a practice, so
 
 To remember which vowel is which, think of `u`{data-form=form.vowelSeries.close} as a speck of time and of `o`{data-form=form.vowelSeries.back} as a life the person inhabits. `u`{data-form=form.vowelSeries.close} is the vowel that [means none](phonology.md#opposite-vowels) wherever the four vowels carry four meanings, so it doesn't claim a practice.
 
-A role compound always has one of these vowels, at the front, right after `w`{data-form=form.wordMark.roleMarker}. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
+A role compound always has a reach vowel at the front, right after `w`{data-form=form.wordMark.roleMarker}. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
 
 | Ageben | Reach | English | Cue |
 |--------|-------|---------|-----|

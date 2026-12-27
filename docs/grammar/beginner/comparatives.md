@@ -21,7 +21,7 @@ Sections named by data:
 - #comparatives: 8 grammar row cites (src/grammar/)
 - #superlatives-zol-one-name: 9 grammar row cites (src/grammar/)
 - #degree-much-slightly: 4 grammar row cites (src/grammar/)
-- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 13 grammar row cites (src/grammar/)
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 21 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
@@ -167,7 +167,7 @@ If you can't tell whether the match is exact, say `zoem`, as with any ending set
 >
 > "Azozon is as challenging as Alazun; I'm not saying how closely."
 
-The marker goes only before `zoem`. With `zoel` you have picked an exact match, so there is nothing to leave open.
+Of the joins on this page, the marker goes only before `zoem`. With `zoel` you have picked an exact match, so there is nothing to leave open.
 
 A tie says only that the two match. It doesn't say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
 

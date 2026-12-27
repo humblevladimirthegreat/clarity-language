@@ -24,13 +24,13 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #turn-y: 2 rejections, 12 grammar row cites (src/grammar/)
-- #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 33 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
-- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 21 grammar row cites (src/grammar/)
-- #turn-edge: 5 grammar row cites (src/grammar/)
+- #turn-y: 2 rejections, 14 grammar row cites (src/grammar/)
+- #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 51 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 19 grammar row cites (src/grammar/)
+- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 29 grammar row cites (src/grammar/)
+- #turn-edge: 11 grammar row cites (src/grammar/)
 - #act-word-order: 14 grammar row cites (src/grammar/)
-- #continue-x: 2 construction homes, 11 grammar row cites (src/grammar/)
+- #continue-x: 2 construction homes, 16 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- speech-moves.md
 -->
@@ -319,7 +319,7 @@ family force | seat edge | order text | forms edge:force/clause, ask:yesNo/claus
 *Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker can take it up](clause.md#which-covers-which) · Doubling: stronger*
 <!-- /trait-badge -->
 
-Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. Every act word is `y`{data-form=form.roleLetter.act}, a vowel, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and you put it immediately before the body:
+Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. Every act word on this page is `y`{data-form=form.roleLetter.act}, a vowel, and `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, and you put it immediately before the body:
 
 > `yol vowurol.`
 >

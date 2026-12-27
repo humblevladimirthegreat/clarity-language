@@ -14,16 +14,16 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #what-kind: 1 construction home, 8 grammar row cites (src/grammar/)
-- #when: 10 grammar row cites (src/grammar/)
+- #what-kind: 1 construction home, 13 grammar row cites (src/grammar/)
+- #when: 14 grammar row cites (src/grammar/)
 - #where: 12 grammar row cites (src/grammar/)
 - #whose: 1 rejection, 9 grammar row cites (src/grammar/)
 - #how: 10 grammar row cites (src/grammar/)
 - #why: 10 grammar row cites (src/grammar/)
-- #short-replies: 2 construction homes, 3 rejections, 1 interpreter class, 61 grammar row cites (src/grammar/)
+- #short-replies: 2 construction homes, 3 rejections, 1 interpreter class, 118 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
-- #beginner-fix-it: 2 grammar row cites (src/grammar/)
+- #beginner-fix-it: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- fill-ask-jobs.md
 -->
 
@@ -362,7 +362,7 @@ After your own *no*, a reply of `/th/` words alone is about the *no*. It says th
 >
 > "Is Azozon walking?" "No, luckily."
 
-If the sentence before is itself a denial, your *no* takes that denial away: after `yel zazozon vowurol vul.` (*Isn't Azozon walking?*), the same reply says that he is walking, luckily. Only [`thelom`](already-still-yet.md) *not yet* keeps to the sentence before, because it has a *not* of its own: `yel zazozon vowurol. yuol thelom.` means *Is Azozon walking? No, not yet.*
+If the sentence before is itself a denial, your *no* takes that denial away: after `yel zazozon vowurol vul.` (*Isn't Azozon walking?*), the same reply says that he is walking, luckily. Only [`thelom`](already-still-yet.md) *not yet*, whatever its ending, keeps to the sentence before, because it has a *not* of its own: `yel zazozon vowurol. yuol thelom.` means *Is Azozon walking? No, not yet.*
 
 A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*
 

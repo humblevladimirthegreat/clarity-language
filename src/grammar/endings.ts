@@ -581,7 +581,11 @@ export const grammar = {
       { anchor: "place-name-roots.md#place-name-roots", quote: "A name with no cluster is at least seven letters and ends in `n` plus its last vowel, so `azabana`, from *Japan*, ends in `na`.", why: "a root-shape rule (`convert-word`); no field states a root's shape" },
     ],
   },
+  claimedPages: ["word-endings.md"],
   claims: [
+    { cite: { anchor: "word-endings.md#abstract-m", quote: "A root with no published abstract has no `-m` word at all." }, untestable: "That such a root has no `-m` word: the dictionary refuses the word, as it does one on a root that it lacks, and gives no rejection id that a claim could name." },
+    { cite: { anchor: "word-endings.md#abstract-m", quote: "`oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have." }, works: "… gelazem.", fill: [{ roles: ["subject"], root: "oveme", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "word-endings.md#abstract-m", quote: "`oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have." }, untestable: "That the `-m` form is no word: the dictionary refuses it, as it does a word on a root that it lacks, and gives no rejection id that a claim could name." },
     { cite: { anchor: "word-endings.md#greeting", quote: "Since the greeting doesn't name the other person, it works the same for a stranger whose name you don't know and for a whole room: `SELFn.` said to a group is *hi, all*." }, untestable: "Whether a greeting is said to a stranger, a friend or a room is no part of the text." },
     { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any name on `/y/`; only `-l` and `-m` under `/y/` give a reaction." }, works: "… zalazun vezuyol.", fill: [{ group: "nameInstance", as: "act" }, { group: "name", as: "act" }] },
     { cite: { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any name on `/y/`; only `-l` and `-m` under `/y/` give a reaction." }, refused: "…x zalazun vezuyol.", by: "pluralInterjection", fill: [{ group: "noun", as: "act", only: [{ said: "only `-l` and `-m` under `/y/` give a reaction", endings: ["concrete", "abstract"] }] }] },

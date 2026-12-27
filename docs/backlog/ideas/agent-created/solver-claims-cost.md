@@ -6,9 +6,9 @@
 
 ## Problem
 
-The solver's claims are tried in up to 4 parts beside each other, and memory allows no more. That is enough for about 200 claims. There are 124, and the epic `prose-claims.md` may bring them to about 400. The job would then be the slowest of a build after a change to the solver, and `test` waits for it.
+The solver's claims are tried in up to 4 parts beside each other, and memory allows no more. There are 487, which ask about 27,300 words and take 94 s in the longest part, alone on the machine. The epic `prose-claims.md` may bring them to about 1,100, over 200 s a part. The job would then be the slowest of a build after a change to the solver, and `test` waits for it.
 
-What a claim costs, measured on 2026-12-27 with other work on the machine:
+What a claim costs, measured on 2026-12-27, at 124 claims, with other work on the machine:
 
 - 124 claims ask about 20,500 words. In one process that takes 160 to 170 s, about 8 ms a word.
 - Over half of it is Clingo. For 25 claims in one process, Clingo's worker ran for 32 of 56 s, while the process that asks stood idle for 33 s.
