@@ -196,6 +196,9 @@ export const NO_GROUP_NOUNS = [
   "label reach vowel",
   // what a written number has
   "sign",
+  "exponent digit", "digitless exponent",
+  // what a number under `/x/` numbers
+  "point",
   // things in an example, not words
   "thing", "building", "earlier building", "cat", "farmer", "book", "box", "drink", "loyalty mentioned",
 ] as const satisfies readonly string[];
@@ -216,4 +219,6 @@ export const NO_GROUP = [
   "no compound", "no such word",
   // what the body of a numeric prefix lacks (numeric-derivation.md)
   "no `wa`", "no ones band", "no exponent digits",
+  // a piece of a number word, and *all but a hair* (special-values.md)
+  "no `yo` / `yu`", "no `ye`", "all but a hair",
 ] as const satisfies readonly string[];
