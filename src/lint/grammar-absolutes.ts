@@ -30,8 +30,8 @@ export { acceptedWith } from "../grammar/check.js";
 /** What a cite's row gives the check: a rejection, a closed exception, witnesses; `[]` for a row with none (a family, a pair exception, a solver rule). */
 export type Backing = "rejection" | "closed" | "witness";
 
-/** One cite of a grammar row, with what its row runs and the texts its row rejects. */
-export type RowCite = { file: string; row: string; anchor: string; quote?: string; backing: Backing[]; rejects: string[] };
+/** One cite of a grammar row, with what its row runs, the texts its row rejects, and the row itself where it has witnesses (`source`). */
+export type RowCite = { file: string; row: string; anchor: string; quote?: string; backing: Backing[]; rejects: string[]; source?: ConstructionRow | WordRule };
 
 /** A stored verdict: a row's cite backs the sentence, or a `prose.noise` or `prose.pending` entry quotes it. */
 export type Verdict = "backed" | "noise" | "pending";
@@ -87,12 +87,12 @@ const rejectText = (r: Reject) => (typeof r === "string" ? r : r.text);
 /** Every cite of the files' rows (expand set rows first: expandFiles), with what its row runs. */
 export function rowCites(files: readonly GrammarFile[]): RowCite[] {
   const out: RowCite[] = [];
-  const add = (file: string, row: string, value: unknown, backing: Backing[], rejects: string[] = []) => {
-    for (const c of citesIn(value)) out.push({ file, row, anchor: c.anchor, ...(c.quote !== undefined ? { quote: c.quote } : {}), backing, rejects });
+  const add = (file: string, row: string, value: unknown, backing: Backing[], rejects: string[] = [], source?: ConstructionRow | WordRule) => {
+    for (const c of citesIn(value)) out.push({ file, row, anchor: c.anchor, ...(c.quote !== undefined ? { quote: c.quote } : {}), backing, rejects, ...(source ? { source } : {}) });
   };
   for (const f of files) {
-    for (const r of f.wordRules ?? []) add(f.file, r.id, r, backingOf(r), r.reject.map(rejectText));
-    for (const r of f.constructions ?? []) add(f.file, r.id, r, backingOf(r), r.reject.map(rejectText));
+    for (const r of f.wordRules ?? []) add(f.file, r.id, r, backingOf(r), r.reject.map(rejectText), r);
+    for (const r of f.constructions ?? []) add(f.file, r.id, r, backingOf(r), r.reject.map(rejectText), r);
     for (const r of f.families ?? []) add(f.file, `family ${r.family}`, r, []);
     for (const r of f.everyProgram ?? []) add(f.file, `every ${r.id}`, r, []);
     for (const r of f.pairExceptions ?? []) add(f.file, "pair exception", r, []);
@@ -146,7 +146,7 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
 }
 
 /** The words of `pattern` in a sentence outside its inline code and link targets, lowercased. */
-function wordsOf(sentence: string, pattern: RegExp): string[] {
+export function wordsOf(sentence: string, pattern: RegExp): string[] {
   const words = maskCode(stripFormTags(sentence)).replace(/\]\([^)]*\)/g, "]").replace(/`x*`/g, "").match(pattern) ?? [];
   return [...new Set(words.map((w) => w.toLowerCase()))];
 }

@@ -80,7 +80,7 @@ test("a file of passes of the older shape is no pass", () => {
 
 test("the parser's key follows the rows, and not what a file says of its pages", () => {
   const file: GrammarFile = { file: "src/grammar/x.ts", unruledMessages: [{ id: "a", message: "b", messageAt: "c.md#d" }] };
-  assert.equal(rowsKey([file]), rowsKey([{ ...file, claims: [CLAIMS[0]!.claim], prose: { judged: ["x.md"], noise: [], pending: [] } }]));
+  assert.equal(rowsKey([file]), rowsKey([{ ...file, claims: [CLAIMS[0]!.claim], claimedPages: ["x.md"], prose: { judged: ["x.md"], noise: [], pending: [] } }]));
   assert.notEqual(rowsKey([file]), rowsKey([{ ...file, unruledMessages: [] }]));
 });
 

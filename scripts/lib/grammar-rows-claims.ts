@@ -1,16 +1,18 @@
 // The claim modes of `npm run grammar-rows` (docs/meta/grammar-tables.md#claims): `--claims`, the sentences with a claim
 // and those with none, each claim in plain English; `--confirm-claims`, which stamps a sentence or a word group once
-// someone has compared it; and what `--check` says of the stamps.
+// someone has compared it; and what `--check` says of the claims' quotes, the stamps and the claimed pages.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { claimReading } from "../../src/grammar/claim-reading.js";
 import { comparedNow, confirmed, parseStamps, stampState, stampsText, type ClaimStamp, type Compared } from "../../src/grammar/claim-stamps.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
-import { isTried, parserOutcome, tryClaim, type FiledClaim } from "../../src/grammar/claims.js";
+import { claimsOf, isTried, parserOutcome, tryClaim, type FiledClaim } from "../../src/grammar/claims.js";
+import { expandFiles } from "../../src/grammar/expand.js";
 import type { StampBy } from "../../src/grammar/stamp.js";
 import type { GrammarFile } from "../../src/grammar/types.js";
-import type { PageSentence } from "../../src/lint/claim-sentences.js";
+import { claimSentences, quoteProblem, quotes, type PageSentence } from "../../src/lint/claim-sentences.js";
+import { proseVerdicts, rowCites, type RowCite } from "../../src/lint/grammar-absolutes.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 
@@ -26,9 +28,78 @@ export function readingsWith(files: readonly GrammarFile[], tables: ClassifyTabl
   return ({ claim }) => claimReading(claim, isTried(claim) ? tryClaim(claim, options, engine) : undefined);
 }
 
-/** One sentence of the list, with the reading of each of its claims. */
-export function sentenceLines(sentence: PageSentence, own: readonly FiledClaim[], read: (claim: FiledClaim) => string): string {
-  return [`${sentence.anchor}${own.length ? "" : " NO CLAIM"}`, `    ${sentence.text.replace(/\s+/g, " ")}`, ...own.map((filed) => `    - (${filed.file}) ${read(filed)}`)].join("\n");
+/** A sentence that a claim is for, with its claims. */
+export type ListedSentence = PageSentence & { claims: readonly FiledClaim[] };
+
+/** Whether a sentence needs a claim: it has none, and no `noise` verdict says that it states no rule. */
+export const needsClaim = ({ claims, noise }: ListedSentence): boolean => claims.length === 0 && noise === undefined;
+
+/** The sentences of a page that a claim is for, each with its claims, by what the files' rows quote. The rows are read once, for every page asked for. */
+export function sentencesOf(files: readonly GrammarFile[], claims: readonly FiledClaim[]): (page: string, markdown: string) => ListedSentence[] {
+  const cites = rowCites(expandFiles(files));
+  const verdicts = proseVerdicts(files);
+  return (page, markdown) => claimSentences(page, markdown, cites, verdicts).map((sentence) => ({ ...sentence, claims: claims.filter(({ claim }) => quotes(claim, sentence)) }));
+}
+
+/** How many of a row's witnesses of each kind a list shows. */
+const SHOWN_WITNESSES = 3;
+
+/** The first few texts of a row, with how many more it has. */
+const textsShown = (texts: readonly string[]): string =>
+  `${texts.slice(0, SHOWN_WITNESSES).map((text) => `\`${text}\``).join(" ")}${texts.length > SHOWN_WITNESSES ? ` and ${texts.length - SHOWN_WITNESSES} more` : ""}`;
+
+/** A row that quotes a sentence with no claim: its id, what it takes, and what it refuses by each rejection id, which a claim can start from. */
+function rowLine({ row, source }: RowCite): string {
+  const refused = new Map<string, string[]>(source?.rejection === undefined ? [] : [[source.rejection, []]]);
+  for (const reject of source?.reject ?? []) {
+    const [text, by] = typeof reject === "string" ? [reject, source!.rejection ?? "no id"] : [reject.text, reject.rejection];
+    refused.set(by, [...(refused.get(by) ?? []), text]);
+  }
+  return [
+    `    row ${row}`,
+    ...(source?.accept.length ? [`      takes ${textsShown(source.accept.map((accept) => (typeof accept === "string" ? accept : accept.text)))}`] : []),
+    ...[...refused].map(([by, texts]) => `      refuses by ${by}${texts.length ? `: ${textsShown(texts)}` : ""}`),
+  ].join("\n");
+}
+
+/** One sentence of the list, with the reading of each of its claims, or with none, why it needs none or the rows that quote it. */
+export function sentenceLines(sentence: ListedSentence, read: (claim: FiledClaim) => string): string {
+  const { anchor, text, claims, noise, rows } = sentence;
+  const first = new Map(rows.map((cite) => [cite.row, cite]));
+  return [
+    `${anchor}${needsClaim(sentence) ? " NO CLAIM" : ""}`,
+    `    ${text.replace(/\s+/g, " ")}`,
+    ...claims.map((filed) => `    - (${filed.file}) ${read(filed)}`),
+    ...(claims.length || noise === undefined ? [] : [`    noise: ${noise}`]),
+    ...(needsClaim(sentence) ? [...first.values()].map(rowLine) : []),
+  ].join("\n");
+}
+
+/** Something `--check` fails on: what it is and how to mend it, and a line for each case. */
+export type ClaimFindings = { title: string; lines: string[] };
+
+/**
+ * What `--check` says of the claims of `files`: the quotes that are no whole sentence, and on the pages they list as
+ * claimed, each rule sentence with neither a claim nor a `noise` verdict, as `--claims` prints it. `sources` are all the
+ * grammar files, whose rows and claims a page's sentences are matched with.
+ */
+export function claimFindings(files: readonly GrammarFile[], sources: readonly GrammarFile[], readPage: (page: string) => string | undefined): ClaimFindings[] {
+  const quoteLines = claimsOf(files).flatMap(({ file, claim }) => {
+    const problem = quoteProblem(claim.cite, readPage);
+    return problem ? [`${file} ${problem}`] : [];
+  });
+  const pages = files.flatMap(({ file, claimedPages = [] }) => claimedPages.map((page) => ({ file, page })));
+  const sentences = pages.length ? sentencesOf(sources, claimsOf(sources)) : undefined;
+  const unclaimed = pages.flatMap(({ file, page }) => {
+    const markdown = readPage(page);
+    if (markdown === undefined) return [`${file} lists ${page}, which is no page`];
+    // A sentence that needs a claim has none to read.
+    return sentences!(page, markdown).filter((s) => s.rule && needsClaim(s)).map((s) => sentenceLines(s, () => ""));
+  });
+  return [
+    { title: "claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", lines: quoteLines },
+    { title: "rule sentences of a claimed page with no claim (write one in the file whose rows cite the section, or give a `noise` verdict when it states no rule: docs/meta/grammar-tables.md#claimed-pages):", lines: unclaimed },
+  ];
 }
 
 /** What `--check` says of the stamps: one line for each sentence or group nobody has compared as it stands, and for each stamp of one that is gone. */
