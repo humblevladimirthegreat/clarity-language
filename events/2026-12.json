@@ -210308,5 +210308,492 @@
       "id": "host-sleep-and-the-runner",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T05:33:30.390Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "phase-started",
+      "session": "43d0423e-25b4-458b-85f9-3af98809a7ec"
+    },
+    "seq": 10518,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:33:37.940Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.59
+      },
+      "finished": "1",
+      "id": "planner-look-ahead",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 4.59
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.59
+      }
+    },
+    "seq": 10519,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:33:41.310Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 10520,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:33:47.146Z",
+    "by": "runner",
+    "command": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10521,
+    "subject": {
+      "id": "host-sleep-and-the-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:54:39.766Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "phase-started",
+      "session": "8eac787f-332d-48b0-ba4b-f254a6f7ff47"
+    },
+    "seq": 10522,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:54:47.438Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.92
+      },
+      "finished": "2",
+      "id": "planner-look-ahead",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 5.92
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.92
+      }
+    },
+    "seq": 10523,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:54:48.788Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-27T05:54:48.764Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 72,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 10524,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-27T05:54:49.828Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T05:54:49.810Z",
+      "id": "guess-test-taught-elsewhere",
+      "kind": "taken-up"
+    },
+    "seq": 10525,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:54:52.182Z",
+    "by": "runner",
+    "command": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10526,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:54:53.543Z",
+    "by": "runner",
+    "command": {
+      "id": "planner-look-ahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 10527,
+    "subject": {
+      "id": "planner-look-ahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T05:54:53.576Z",
+    "by": "runner",
+    "command": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "run-started"
+    },
+    "seq": 10528,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:12:30.732Z",
+    "by": "runner",
+    "command": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "phase-started",
+      "session": "61bc55b3-116d-41e3-b3bf-36e9546dd773"
+    },
+    "seq": 10529,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:12:32.324Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.76
+      },
+      "finished": "1",
+      "id": "guess-test-taught-elsewhere",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 2.76
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.76
+      }
+    },
+    "seq": 10530,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:12:32.570Z",
+    "by": "runner",
+    "command": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "finishing"
+    },
+    "seq": 10531,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:12:32.611Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T06:12:32.596Z",
+      "id": "guess-test-taught-elsewhere",
+      "kind": "step-begun",
+      "main": "4a84e9988184bef279f97eda9008c2623cc278a5",
+      "step": "retro",
+      "tip": "2ebe4de57cbe6ef829f685822b87636cf21eddf6"
+    },
+    "seq": 10532,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:15:09.011Z",
+    "by": "runner",
+    "command": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 63
+        },
+        "cells": {
+          "opus/process": 0.65
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.65
+      }
+    },
+    "seq": 10533,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:15:09.046Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T06:15:09.031Z",
+      "id": "guess-test-taught-elsewhere",
+      "kind": "step-begun",
+      "main": "4a84e9988184bef279f97eda9008c2623cc278a5",
+      "step": "rebase",
+      "tip": "41f1105846a59217578ec9d295f65d45f5fedfe9"
+    },
+    "seq": 10534,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:15:09.179Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T06:15:09.159Z",
+      "id": "guess-test-taught-elsewhere",
+      "kind": "step-begun",
+      "main": "4a84e9988184bef279f97eda9008c2623cc278a5",
+      "step": "merge",
+      "tip": "be713e98ebfb0fc566e0f66b1441d29f3f8eb2be"
+    },
+    "seq": 10535,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:15:09.343Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T06:15:09.326Z",
+      "id": "guess-test-taught-elsewhere",
+      "kind": "step-begun",
+      "main": "10561e8d25f8816c30b3da0c341b5e3a296fe9a1",
+      "step": "fold",
+      "tip": "be713e98ebfb0fc566e0f66b1441d29f3f8eb2be"
+    },
+    "seq": 10536,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:15:09.844Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T06:15:09.826Z",
+      "id": "guess-test-taught-elsewhere",
+      "kind": "step-begun",
+      "main": "10561e8d25f8816c30b3da0c341b5e3a296fe9a1",
+      "step": "cleanup",
+      "tip": "be713e98ebfb0fc566e0f66b1441d29f3f8eb2be"
+    },
+    "seq": 10537,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T06:15:10.240Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 15,
+        "lines": {
+          "backlog": {
+            "added": 243,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 91,
+            "moved": 0,
+            "removed": 27
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 8,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 13,
+            "moved": 0,
+            "removed": 12
+          },
+          "test": {
+            "added": 58,
+            "moved": 0,
+            "removed": 8
+          }
+        },
+        "lines_added": 413,
+        "lines_modified": 50,
+        "lines_removed": 50
+      },
+      "id": "guess-test-taught-elsewhere",
+      "kind": "done"
+    },
+    "seq": 10538,
+    "subject": {
+      "id": "guess-test-taught-elsewhere",
+      "kind": "story"
+    }
   }
 ]
