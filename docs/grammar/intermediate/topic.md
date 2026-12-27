@@ -186,7 +186,7 @@ So write `zalen` whenever the topic is the doer.
 
 The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences. To set the same topic afresh, name it again with `xazozor`. On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the star root keeps its ordinary senses: `zalel` *a star*, `zalem` *visibility*.
 
-Because `zalen` means whatever the topic is, you need to know which words change the topic. Only an `/x/` word does. A sentence with another subject doesn't change the topic, so the `zalen` in the last sentence here is still Azozon:
+Because `zalen` means whatever the topic is, you need to know which words change the topic. Only an `/x/` word or a goodbye does. A sentence with another subject doesn't change the topic, so the `zalen` in the last sentence here is still Azozon:
 
 > `xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`
 >
