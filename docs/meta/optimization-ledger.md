@@ -19933,7 +19933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that size a cluster with `outline --cluster`: whether a cluster that fitted the room left by its size then passed the context threshold, and once applied, whether they list new files as `new:PATH`
 - **Harm:** a phase that ends early because the set size made a cluster that would have fitted look too large
 - **Probe:** `phase-owner: bash /outline -- --cluster/`
-- **Status:** trial
+- **Status:** reverted a54510d81 2026-12-27: three exercised runs in a row with no effect
 - **Runs:**
   - solver-group-words 2026-12-25: not exercised, probe matched nothing
   - forms-trade-inner-endings 2026-12-25: not exercised, probe matched nothing
