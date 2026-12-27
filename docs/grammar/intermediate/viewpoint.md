@@ -302,7 +302,7 @@ The table sets the patterns side by side. Its third row, with `e`{data-form=form
 ### The landmark's own front {#landmark-facing}
 <!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #landmark-facing | rows 548f0e608073 | prose 16ec1d225dd7 | confirmed by agent 2026-12-26, prose unchanged
+stamp: #landmark-facing | rows 345ec2861076 | prose 16ec1d225dd7 | confirmed by agent 2026-12-27, prose unchanged
 rows: 2 (src/grammar/roles/core.ts)
 row labelReachArrow | word | allowed | rejects labelReachArrow
   slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho

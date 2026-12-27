@@ -262,7 +262,7 @@ For a named quantity such as weight or time, the scale is that quantity's own wo
 ### Frequency scale (`hral`) {#frequency-scale}
 <!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale, whatever its ending; other number words do not rank how often. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #frequency-scale | rows f0302c14da25 | prose afaf764b6e4d | confirmed by agent 2026-12-22, prose unchanged
+stamp: #frequency-scale | rows aa0307e975b9 | prose 02e6a79d0dde | confirmed by agent 2026-12-27, prose changed
 rows: 2 (src/grammar/comparatives/arity.ts)
 row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   slot: h
