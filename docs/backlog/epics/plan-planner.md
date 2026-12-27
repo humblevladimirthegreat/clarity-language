@@ -15,7 +15,7 @@ The solver can't do it alone. It answers over one state of things, with no befor
 
 - From a goal in Ageben, a plan in Ageben that the executor can rehearse, approve and run as it stands.
 - Every plan is shown to work before anyone sees it: each step's needs hold when its turn comes, and the goal holds at the end, by what the descriptions say.
-- *No plan* is an answer and not a shrug. It says how many calls were tried, and what stands in the way.
+- *No plan* is an answer and not a shrug. It says what stands in the way, and whether that holds for a plan of any length.
 - What isn't known is said to be unknown. It is never taken as true, and never as false.
 - Any application the generic UI can call can be planned for, with no code of its own.
 
@@ -36,6 +36,7 @@ The planner keeps a **trial copy** of the facts. To try a step, it asks the solv
 - **Where the facts come from.** What the applications answer now, by the queries that the gate allows, and what the log says. When the two differ, the application's own state counts, as it does for [a step's results](../../meta/generic-ui.md#results).
 - **A need is a question.** *A gives O to E only if A holds O* already answers *no* when A is known not to hold O (tried on 2026-12-26 with `reading.mjs probe`).
 - **A result replaces a fact, and isn't added beside it.** Tried the same day: after *Azozon holds the notes*, *Azozon gives Alazun the notes* and *Alazun holds the notes*, the solver says that both hold them. With *Azozon does not hold the notes* added as well, the log clashes. So the fact that stopped being true has to leave the copy.
+- **Every need must be stated.** The game refuses to act on what isn't in sight (*You do not see the magnifier here*), and no description says so. A planner that reads only the descriptions would never think of walking to the other room first. Found on 2026-12-26 in `src/game/engine.ts`.
 - **What stops being true must be stated.** No line of the wizard's descriptions says that whoever gives a thing no longer holds it, or that whoever goes somewhere is no longer where they were. A few lines do say such things (*If A sleeps, that makes A not sit*). A planner that doesn't know this makes false plans: it would give one magnifier to two people.
 
 **The first story tries this on every verb of the wizard's world,** and measures its time and the size of its programs. If the copy can't be kept right, the story parks with what it found, and the choice is the user's: the other way is to number the steps and put time into the solver's own rules.
@@ -43,9 +44,22 @@ The planner keeps a **trial copy** of the facts. To try a step, it asks the solv
 ## Finding the tools
 <a id="search"></a>
 
-The planner solves for the plan. It works back from the goal: which tools, or which methods, bring this about, what does each need, and what brings that about. Then it plays the result forward on the trial copy, and only a sequence that reaches the goal there is a plan.
+The planner doesn't try tools out to see what they do. What each one needs and brings about says which can matter, and only those are looked at (user, 2026-12-26).
 
-- **Every combination up to a number of calls is covered,** the shortest first. So *no plan with N calls or fewer* is known and not supposed. N has a default, which the story sets from its measurements, and a flag.
+1. **Start from the goal.** Take the tools and methods with a result that says the goal, whose kinds fit the things in it. The rest are never looked at.
+2. **Put the goal's things in.** *The lion holds the magnifier*, matched with *that makes E hold O*, makes E the lion and O the magnifier. What the goal leaves open is filled from the facts: the things that would meet the needs, and not everything there is.
+3. **Ask about each need.** One that holds is done. One that doesn't hold, and that no tool brings about, rules this way out at once: nothing makes a table able to talk. One that doesn't hold and that a tool brings about is the next goal, from step 1.
+4. **Stop** when nothing is missing, or when a way comes back to a goal it is already working on.
+5. **Play it forward** on the trial copy. This finds the order, and a step that undoes what a later one needs. Only what reaches the goal there is a plan.
+
+*The lion holds the magnifier* in the wizard's world: `give` brings it about, and `pay` doesn't, since it hands over money. `give` needs me to hold the magnifier. I don't, and `carry` brings that about. The needs of `carry` hold, so the plan is *carry it, then give it to the lion*. Two of the 23 tools are looked at.
+
+**Measured on 2026-12-26** over the wizard's 23 tools and the 15 kinds of result that they state. With every need taken as unmet, and who or what fills a role ignored, the tools that can matter are 1 in the median and 4 at most.
+
+- **What is left out can't cost a plan.** A tool that brings about neither the goal nor a need of anything in the plan can be taken out of any plan, and the plan still works. This holds only as far as the descriptions say all that an act needs, brings about and ends, which is what `planner-look-ahead` sees to.
+- **A result may come about through a rule,** such as one saying that who carries a thing holds it. So a goal is also followed back through the rules of the store. The [rule map](../../meta/knowledge-store.md#rule-map) gives those links, but it goes by roots alone and is loose: it reached 4 tools for the goals about holding and 13 for the goals about a room and a door. Its links are therefore checked by kind and by what fills each role before a tool is taken in.
+- **What can still grow** is the number of things, not of tools: which of twenty keys, and in what order. The needs cut most of them. The shortest way is looked for first, and the number of calls has a limit, with a default the story sets from its measurements and a flag.
+- **_No plan_ comes in two kinds.** When every way back ends in a need that nothing can meet, there is no plan of any length, and the answer names those needs. When the limit was reached first, the answer is that no plan of N calls or fewer exists.
 - **A forbidden step is in no plan.** The gate is asked about each step, and the search goes round a ban. When every way runs into one, the answer names the ban.
 - **A step that needs approval is no obstacle,** since approving the plan approves its steps ([permission](../../meta/plan-executor.md#permission)).
 - **Steps with no order between them** are joined as steps in either order. A step comes before another only when the second needs what the first brings about, or when the first would undo what the second needs.
@@ -107,7 +121,7 @@ A need can hold, not hold, or be untold. *Refused* and *beyond* from the solver 
 <a id="tests"></a>
 
 - **Every plan it makes is run.** For each goal of a fixture list, the plan runs in a new wizard's world through the executor, and the goal then holds there by the application's own answer, or is named as one that no query can check.
-- **Every *no plan* is checked another way.** On small worlds, a plain walk over all sequences of calls up to N finds none either. The same walk finds no shorter plan than the one given, unless a more specific tool explains it.
+- **Every *no plan* is checked another way.** In the tests only, on small worlds, a plain walk over all sequences of calls up to N finds none either. That is the one place where every combination is tried, and it shows that leaving tools out lost nothing. The same walk finds no shorter plan than the one given, unless a more specific tool explains it.
 - **Untold is tested both ways.** For each unknown, the plan is run in a world where it is so and in one where it isn't.
 
 ## Stories
