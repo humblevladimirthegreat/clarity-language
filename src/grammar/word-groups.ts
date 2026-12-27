@@ -53,6 +53,7 @@ export const WORD_GROUPS = {
   restrictor: { phrases: ["restrictor", "restrictors"], places: ["adverb", "nextDescriber"], pick: { reading: ["restrictor"] } },
   standIn: { phrases: ["stand-in", "stand-ins"], places: ["subject", "object", "extraNoun", "hosted"], pick: { kind: "standIn" } },
   linker: { phrases: ["linker", "linkers", "sentence linker", "sentence linkers"], places: ["joiner"], pick: { kind: "linker", roots: ["aho", "eze", "ugohu", "ugoro", "evewo", "aveda"], endings: ["concrete", "abstract", "resume"] }, except: [{ roots: ["ugoro", "evewo", "aveda"], endings: ["concrete"] }, { plural: true }] },
+  actWord: { phrases: ["act word", "act words"], places: ["act"], pick: { set: "parser.JOIN_SERIES", roots: ["and", "orExactlyOne", "rankMore", "not"], endings: ["concrete", "abstract", "resume"], plural: false } },
   firmAct: { phrases: ["firm act word", "firm act words", "act word on this page"], places: ["act"], pick: { set: "closed.turn" } },
   polarWord: { phrases: ["polar word", "polar words"], places: ["act"], pick: { set: "closed.polar" }, except: [{ set: "closed.polar", root: "wonder" }] },
   personPronoun: { phrases: ["person pronoun"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "bare"], pick: { set: "closed.pronoun" }, except: [{ set: "closed.pronoun", root: "topic" }] },
@@ -148,7 +149,7 @@ export const NO_GROUP_NOUNS = [
   "time", "particular time", "night", "day", "occasion", "case", "scene", "sentence", "statement", "turn", "yes/no question", "person", "particular individual", "member", "participant",
   "answer", "mention", "first mention",
   // what a list holds, and the letters, vowels, endings and digits of a word, whose words the claims name
-  "item", "option", "pairing", "pair", "phrase", "role", "letter", "role letter", "part consonant", "vowel", "act vowel", "act word", "ending", "digit", "comma", "mark", "space", "stress",
+  "item", "option", "pairing", "pair", "phrase", "role", "letter", "role letter", "part consonant", "vowel", "act vowel", "ending", "digit", "comma", "mark", "space", "stress",
   // what a sentence or a word has or lacks
   "reading", "time reading", "departure reading", "say", "claim", "name joined on", "root", "part", "host", "relation", "gap", "sequence", "clause", "second clause", "subject", "blank",
   "body", "event", "job", "anchor", "associate", "doer", "kind to copy", "quality", "sake", "sense", "urge", "span", "slot", "call", "bid", "topic", "resume", "assignment",
@@ -159,7 +160,7 @@ export const NO_GROUP_NOUNS = [
 
 /** What stands after one of those words and names no group though its noun may, with that word: *no hinge*, where *any hinge* speaks of every hinge. One that is that word alone (`every`) is matched only where nothing follows it (*an every, …*). */
 export const NO_GROUP = [
-  "no one", "each of them", "all of them", "any of them", "each one", "no longer", "no hinge", "no verb", "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`",
+  "no one", "each of them", "all of them", "any of them", "each one", "no longer", "no hinge", "no act word", "no verb", "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`",
   "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word", "each is", "each with its own", "each takes", "each placement", "each other", "every", "all", "any other",
   "other", "no leaves", "any of these four words", "no noun", "no single verb", "no word for", "no other word has an `r`", "no more a word", "no pointer", "all right after",
   "all be watched", "any displaced `-r`", "each plain word", "no / false", "no `yel`", "no `xarl`", "no `-rl`", "no `/x/` word", "no `-r`", "every one of them",
