@@ -20808,7 +20808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that change the solver: whether the full `truth-check` runs only after their full `verify`, and whether they then had to fix what it found
 - **Harm:** a fire on a branch whose truth check did run on the present solver, or a truth check run for a change that cannot move its answers
 - **Probe:** `hook nudge-truth-check` or `phase-owner: bash /npm run (?:-s )?truth-check(?! -- --(?:rows|sentences))/`
-- **Status:** trial
+- **Status:** reverted aa1995d56 2026-12-27: ineffective, no effect in three exercised runs in a row
 - **Runs:**
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, trigger not met: P2 ran the truth check only with `--rows` and before its full `verify` (call 44)
