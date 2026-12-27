@@ -12676,7 +12676,7 @@
     "tracked": true
   },
   "src/plan/first-copy.test.ts": {
-    "hash": "055bacb6dbe5",
+    "hash": "b9190c3f3c6a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -12811,7 +12811,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
+    "unread": "153cdc97 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/plan/format-run.test.ts": {
     "hash": "7f491d6e01a6",
@@ -12822,7 +12822,7 @@
     "tracked": true
   },
   "src/plan/look-ahead.test.ts": {
-    "hash": "93ff40043623",
+    "hash": "215fdf6ebaa3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

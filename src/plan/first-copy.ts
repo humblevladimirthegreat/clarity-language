@@ -51,11 +51,16 @@ export type FirstCopy = {
   untold: { application: string; name: string; inputs: Value[]; why: string }[];
   /** Each reading of the log that is no plain fact about known things, so the copy leaves it out. */
   beyond: Reading[];
+  /** What the log says only may be so, or that somebody told or worked out: the copy can't tell it, unless an application or a plain word of the log does. */
+  unsure: Unsure[];
   /** What the log says and an application denies, which the copy leaves out. */
   overruled: Fact[];
   /** Facts that can't all be so, with nothing to say which is wrong, and what the log says that an answer may have ended: the copy can tell none of them. */
   doubted: Fact[];
 };
+
+/** Something that is said without being known to be so: that it `may` be, or with how one knows of it (`channel`), such as that it was heard. */
+export type Unsure = { fact: Fact; how: "may" | "channel" };
 
 /** What an answer comes to: its facts, and the places it names. */
 type Answered = { facts: Fact[]; places: Value[] };
@@ -66,6 +71,14 @@ const isBare = ({ frames }: Reading): boolean => frames.every((f) => addsNothing
 /** Whether a sentence says plainly that something is so, or isn't. */
 export const isPlain = (reading: Reading): boolean => isBare(reading) && statementKind(reading).join() === "fact";
 
+const UNSURE: Readonly<Record<string, Unsure["how"]>> = { "overlay:may:stance": "may", "overlay:evidential:stance": "channel" };
+/** How a sentence that would be plain without that one word leaves it open whether it is so; undefined for any other. */
+const unsureOf = (reading: Reading): Unsure["how"] | undefined => {
+  const [open, ...more] = reading.frames.filter((f) => UNSURE[f.key]);
+  return open && !more.length && !open.holderHost && isPlainBut(reading, open) ? UNSURE[open.key] : undefined;
+};
+const isPlainBut = (reading: Reading, open: Reading["frames"][number]): boolean => isPlain({ ...reading, frames: reading.frames.filter((f) => f !== open) });
+
 /** Every way to take one of each list. */
 const oneOfEach = <T>(lists: readonly (readonly T[])[]): T[][] => lists.reduce<T[][]>((some, list) => some.flatMap((had) => list.map((one) => [...had, one])), [[]]);
 
@@ -74,7 +87,7 @@ const keyOf = (v: Value): string => valueKey(v);
 /** The trial copy as things are now. Only queries are called, and each only on the gate's *allow*. */
 export async function firstCopy({ host, functions, session, rules, things, log, closed = false, unseen }: FirstAsking): Promise<FirstCopy> {
   const { tables } = session;
-  const out: Omit<FirstCopy, "copy" | "things"> = { calls: [], untold: [], beyond: [], overruled: [], doubted: [] };
+  const out: Omit<FirstCopy, "copy" | "things"> = { calls: [], untold: [], beyond: [], unsure: [], overruled: [], doubted: [] };
   const known = new Map<string, { thing: Value; nouns: Map<string, Term> }>();
   /** The keys of what `unseen` stands in for: no application is asked about one, and an answer that leaves it out doesn't deny it. */
   const hidden = new Set<string>();
@@ -100,7 +113,7 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
     return thing;
   };
   const seen = () => [...known.values()].filter(({ thing }) => !hidden.has(keyOf(thing)));
-  const said = log ? await saidInLog(log, { host, session, know, beyond: out.beyond, unseen: standIn }) : [];
+  const said = log ? await saidInLog(log, { host, session, know, beyond: out.beyond, unsure: out.unsure, unseen: standIn }) : [];
   const told: Fact[] = [...kinds];
   for (const next = [...known.values()], asked = new Set<string>(); next.length; ) {
     const of = next.splice(0);
@@ -185,10 +198,10 @@ function linesOf(fn: UiFunction, tables: ClassifyTables): Line[] {
   });
 }
 
-/** The facts a log says of things that the host knows, or that `unseen` stands in for; `know` takes those things, and `beyond` every other reading. */
-async function saidInLog(log: Log, { host, session, know, beyond, unseen }: Pick<FirstAsking, "host" | "session" | "unseen"> & { know: (thing: Value, noun?: Term) => void; beyond: Reading[] }): Promise<Fact[]> {
+/** The facts a log says of things that the host knows, or that `unseen` stands in for; `know` takes those things, `unsure` what is not said to be so for certain, and `beyond` every other reading. */
+async function saidInLog(log: Log, { host, session, know, beyond, unsure, unseen }: Pick<FirstAsking, "host" | "session" | "unseen"> & { know: (thing: Value, noun?: Term) => void; beyond: Reading[]; unsure: Unsure[] }): Promise<Fact[]> {
   const facts: Fact[] = [];
-  const stands = new Set(inForce(log, isPlain));
+  const stands = new Set(inForce(log, (r) => isPlain(r) || unsureOf(r) !== undefined));
   const thingOf = async (term: Term, reading: Reading, entry: LogEntry): Promise<Value | undefined> => {
     const { kind } = throughAntecedent(term);
     // *Every bell* and *no bell* are about a kind, and *I* is the person only where they say it, or a store that is theirs.
@@ -217,7 +230,9 @@ async function saidInLog(log: Log, { host, session, know, beyond, unseen }: Pick
         if (things.length === of.length) here.push({ says, of: things, so: so ? "yes" : "no" });
       }
       if (here.length < said.length) beyond.push(reading);
-      facts.push(...here);
+      const how = unsureOf(reading);
+      if (how) unsure.push(...here.map((f): Unsure => ({ fact: { ...f, so: "unknown" }, how })));
+      else facts.push(...here);
     }
   return facts;
 }
@@ -227,11 +242,13 @@ async function saidInLog(log: Log, { host, session, know, beyond, unseen }: Pick
  * taken out until nothing does: first a fact of the log that only the applications are against, and then each of the facts
  * that can't all be so. What no act and no rule ever changes, such as that a thing is a room, is not the one at fault.
  */
-function settled(told: readonly Fact[], said: readonly Fact[], { rules, closed, changes, out }: { rules: Rules; closed: boolean; changes: ReadonlySet<string>; out: Pick<FirstCopy, "overruled" | "doubted"> }): TrialCopy {
+function settled(told: readonly Fact[], said: readonly Fact[], { rules, closed, changes, out }: { rules: Rules; closed: boolean; changes: ReadonlySet<string>; out: Pick<FirstCopy, "unsure" | "overruled" | "doubted"> }): TrialCopy {
   const heard = new Set(said);
   let news = [...told, ...said];
+  // News that can't be told gives way to news that can.
+  const open = out.unsure.map((u) => u.fact);
   for (;;) {
-    const { copy, clashes } = revise(emptyCopy(closed), [...news, ...out.doubted.map((f): Fact => ({ ...f, so: "unknown" }))], rules);
+    const { copy, clashes } = revise(emptyCopy(closed), [...news, ...open, ...out.doubted.map((f): Fact => ({ ...f, so: "unknown" }))], rules);
     if (!clashes.length) {
       // As news on top of what the log says, the answers may leave some of it in doubt.
       const [answers, log] = [news.filter((f) => !heard.has(f)), news.filter((f) => heard.has(f))];

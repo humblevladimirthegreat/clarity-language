@@ -143,4 +143,26 @@ describe("the first copy", () => {
     const other = await at.first({ things, log: told(`zohel gowobam ${heard}`.replace(`${door} gowobam.`, "zohel gowobam."), `${noun("z", "elephant")} gowobam.`) });
     assert.deepEqual([so(other, OPEN, "door"), other.beyond.length], ["unknown", 2]);
   });
+
+  it("can't tell what only may be so or was only heard, also where the log says all there is", async () => {
+    const door = noun("z", "door");
+    const [open, shut, may, heard] = [`${door} gowobam.`, `${door} gowobam gul.`, `${door} gowobam thomam.`, `${door} gowobam thebam.`];
+    const things = [{ thing: thingOf("door") }];
+    for (const closed of [false, true])
+      for (const [text, how] of [[may, "may"], [heard, "channel"]] as const) {
+        const found = await world().first({ things, log: told(text), closed });
+        assert.deepEqual([so(found, OPEN, "door"), found.unsure.map((u) => u.how), found.beyond.length], ["unknown", [how], 0], text);
+        // A plain word of the log tells it, whichever comes first.
+        for (const [plain, is] of [[open, "yes"], [shut, "no"]] as const)
+          for (const lines of [[text, plain], [plain, text]]) assert.equal(so(await world().first({ things, log: told(...lines), closed }), OPEN, "door"), is, lines.join(" "));
+      }
+  });
+
+  it("looks at what was only heard, where a query can", async () => {
+    const heard = `${noun("z", "guard")} ${noun("d", "magnify")} vohurol thebam.`;
+    const looked = await world().first({ things: [], log: told(heard) });
+    assert.deepEqual([so(looked, HOLDS, "guard", "magnifier"), looked.unsure.map((u) => u.how)], ["no", ["channel"]]);
+    const unasked = await world().first({ things: [], log: told(heard), policy: [] });
+    assert.equal(so(unasked, HOLDS, "guard", "magnifier"), "unknown");
+  });
 });

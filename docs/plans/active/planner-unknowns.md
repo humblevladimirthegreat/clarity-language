@@ -25,7 +25,7 @@ Clusters:
 - C5 (D6): landable. A run that is told its goal ends *not done* when the goal isn't reached.
 - C6 (D6, D8, D9, D10): landable. The runs in both worlds, the page, the epic's paragraph, the landing.
 
-Forecast: 3 phases, as the story's size says. Phase 1 C1 to C3, phase 2 C4 and C5, phase 3 C6.
+Forecast: 3 phases, as the story's size says. Phase 1 C1 and C2, phase 2 C3 and C4, phase 3 C5 and C6.
 
 ## Done items that hold
 
@@ -37,12 +37,12 @@ None yet.
 
 ## Clusters left
 
-1. C1: `src/plan/first-copy.ts` (`saidInLog`, `settled`), `src/plan/first-copy.test.ts`, `src/plan/look-ahead.test.ts`, `docs/meta/plan-planner.md#first-copy`.
-2. C2: `src/generic-ui/manifest.ts` (`FunctionBinding`, `shapeProblems`), `src/generic-ui/manifest.test.ts`, `src/game/application.json`, `data/packs/wizard/tools.binding.json`, `docs/meta/generic-ui.md#manifests`.
-3. C3: a new `src/plan/unknowns.ts` and `src/plan/unknowns.test.ts`; `src/plan/search.ts` (`Searched`, `search`, `unconfirmed`), `src/plan/test-tools.ts`.
-4. C4: `src/plan/write-plan.ts` (`glossOf`, `shapeRead`, `shapeOf`, `wrongIn`, `writePlan`), `src/plan/planner.ts` (`makePlan`, `reasonsOf`), `src/plan/format-planned.ts`, `src/plan/telling.ts`, their tests.
-5. C5: `src/plan/driver.ts`, `src/plan/record.ts` (`StartLine`, `endOf`), `src/plan/made-from.ts`, `src/plan/format-run.ts`, `scripts/plan.ts`, their tests, `docs/meta/plan-executor.md`.
-6. C6: `src/game/test-planned.ts`, a new `src/game/planner-unknowns.test.ts`, `docs/meta/plan-planner.md`, `docs/backlog/epics/plan-planner.md`.
+1. C1 (D4, D5, D7): `src/plan/first-copy.ts` (`saidInLog`, `settled`), `src/plan/first-copy.test.ts`, `src/plan/look-ahead.test.ts`, `docs/meta/plan-planner.md#first-copy`.
+2. C2 (D2): `src/generic-ui/manifest.ts` (`FunctionBinding`, `shapeProblems`), `src/generic-ui/manifest.test.ts`, `src/game/application.json`, `data/packs/wizard/tools.binding.json`, `docs/meta/generic-ui.md#manifests`.
+3. C3 (D1, D2, D3, D4, D5): a new `src/plan/unknowns.ts` and `src/plan/unknowns.test.ts`; `src/plan/search.ts` (`Searched`, `search`, `unconfirmed`), `src/plan/test-tools.ts`.
+4. C4 (D1, D3): `src/plan/write-plan.ts` (`glossOf`, `shapeRead`, `shapeOf`, `wrongIn`, `writePlan`), `src/plan/planner.ts` (`makePlan`, `reasonsOf`), `src/plan/format-planned.ts`, `src/plan/telling.ts`, their tests.
+5. C5 (D6): `src/plan/driver.ts`, `src/plan/record.ts` (`StartLine`, `endOf`), `src/plan/made-from.ts`, `src/plan/format-run.ts`, `scripts/plan.ts`, their tests, `docs/meta/plan-executor.md`.
+6. C6 (D6, D8, D9, D10): `src/game/test-planned.ts`, a new `src/game/planner-unknowns.test.ts`, `docs/meta/plan-planner.md`, `docs/backlog/epics/plan-planner.md`.
 
 ## Open files
 
