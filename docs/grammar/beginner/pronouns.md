@@ -688,7 +688,7 @@ The ending matters here. **`eyel`** *a person* and **`eyem`** *humanity* keep th
 >
 > "A person sleeps."
 
-The generic pronoun takes no number and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large. To say how many people, use `eyel` *a person* instead.
+The generic pronoun takes no number that counts or ranks, and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large. To say how many people, use `eyel` *a person* instead.
 
 ### Practice {#beginner-practice}
 
