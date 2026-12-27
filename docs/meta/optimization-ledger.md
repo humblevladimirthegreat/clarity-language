@@ -17817,14 +17817,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-196 Start the full verify only once the commit has returned
 
 - **Tier:** unattended
-- **Applied:** 2026-12-24, `68efaa2c0`, `tips-from_reload-installs-packages.md` #2
+- **Applied:** 2026-12-27, `133a1ad23`, `tips-from_reload-installs-packages.md` #2
 - **Cause:** in `reload-installs-packages` P1 the owner sent C3's commit (call 54) and the full `verify` (call 55) in one message; a hook refused the commit, so the `verify` started on uncommitted work, and the owner had to commit, stop it and start it again (medium confidence)
-- **Change:** none yet; a clause in `.claude/agents/phase-owner.md` (*Every phase ends green*): send the full `verify` after the commit's result, not in the same message, since a refused commit leaves it checking uncommitted work
+- **Change:** `.claude/agents/phase-owner.md` (*Every phase ends green*): send the full `verify` after the commit's result, not in the same message, since a refused commit leaves it checking uncommitted work
 - **Expected:** about 40k weighted tokens per run whose commit is refused or fails beside a full `verify`
 - **Watch:** phase owners that commit and then run the full `verify`: whether they send it in the same message as the commit, and whether that commit failed or was refused
 - **Harm:** a turn added to phases whose commit would have passed, with no refused commit avoided
 - **Probe:** `phase-owner: bash /^npm run verify(?! -- )/`
-- **Status:** deferred: a later retro finds a full `verify` sent in the same message as a commit that failed or was refused
+- **Status:** trial
 - **Runs:**
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: P2's commit (call 33) had returned before its full `verify` (call 37)
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
