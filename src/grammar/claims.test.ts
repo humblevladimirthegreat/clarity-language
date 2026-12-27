@@ -151,6 +151,7 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
   const hook: TriedClaim["fill"] = [{ group: "hook" }];
   assert.deepEqual(one("`zazozon` takes `al` and `el`.", hook), []);
   assert.match(one("`zalazun` takes `al`.", hook)[0]!, /names `zalazun`/);
+  assert.deepEqual(one("`A al B` is a pattern.", hook), []);
   assert.deepEqual(one("It takes any noun.", nouns("hosted")), []);
   assert.match(one("It takes *any other* noun.", hook)[0]!, /says "any other noun", and no fill of its claims is of the group noun/);
   assert.match(one("It takes every blue word.", hook)[0]!, /says "every blue word\.", which names no group/);

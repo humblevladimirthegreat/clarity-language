@@ -12,11 +12,11 @@ import type { LexWord } from "../parse/types.js";
 import type { Claim, GroupId, GroupPick, WordGroup, WordPick } from "./types.js";
 import { NO_GROUP, WORD_GROUPS } from "./word-groups.js";
 
-/** The forms a sentence names in backticks, by word, a sound between slashes (`/z/`) by its letter; a span of marks alone names none. */
+/** The forms a sentence names in backticks, by word, a sound between slashes (`/z/`) by its letter; a span of marks alone names none, nor does the capital that stands for any item of a pattern (`A xel B`), since Ageben has no capitals. */
 function formsNamed(sentence: string): string[] {
   const spans = [...sentence.replace(/\{data-form=[^}]*\}/g, "").matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
   const forms = spans.flatMap(wordsIn).map((form) => form.replace(/^\/(.+)\/$/, (_, sound: string) => sound.replace("ɡ", "g")));
-  return [...new Set(forms)].filter((form) => /[\p{L}\d]/u.test(form));
+  return [...new Set(forms)].filter((form) => /[\p{Ll}\d]/u.test(form));
 }
 
 /** Part of a word written alone: a vowel run (`ua`), or a letter with or without one (`x`, `mo`, `the`). */
