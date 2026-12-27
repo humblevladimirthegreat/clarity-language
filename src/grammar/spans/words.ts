@@ -216,7 +216,7 @@ export const grammar = {
       { anchor: "quote-contents.md#topic-quotes", quote: "It is never your topic:", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic reaches (run-state R2, Fields)" },
     ],
   },
-  claimedPages: ["spans-as-words.md"],
+  claimedPages: ["spans-as-words.md", "quote-contents.md"],
   claims: [
     { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, worksIn: "glelazem … vowurol.", soWorksIn: "glegol … vowurol.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, works: "glegol zodozel ….", fill: [{ group: "verb" }] },
