@@ -44,6 +44,8 @@ Settles what is done about the machine under the runner going to sleep with stor
    **Class:** blocking, Process.
    **Recommendation (medium):** (a). It is one command, and it has no part that can fail to start. That the host slept is inferred: `powercfg /sleepstudy`, or the System event log around 2026-12-23 10:25, says whether it did. If it didn't, pick (c), which finds the next gap whatever its cause.
 
+   **User decision (2026-12-27):** (c), with the note of (a). The user has turned sleep off on mains power and wants to be alerted when the machine stops anyway. When the machine samples stop for more than a few minutes with a story under way, the runner says so where the user looks: its log, `--status` and the runner UI, each with the gap's start and length, and the retro's pack names it too. `queues.md` also gets the sentence of (a) on the host's sleep setting. The cause is not always sleep: the Windows log shows sleep on mains power for the gaps of 2026-12-22 (04:52 to 07:35 ET) and 2026-12-23 (05:25 to 07:25 ET; the 10:25 to 12:25 above is UTC), and none for the one of 2026-12-26 (02:13 to 05:18 ET), so the alert says that the machine or the runner stopped, not that it slept.
+
 ## The change
 
 Under (a), a sentence or two in *Starting, stopping, resuming* of `queues.md`: the host must not sleep while the runner runs, the command that sets it on Windows, and what a sleep looks like afterwards (no line in `tmp/state/machine-load.jsonl` for the time). Under (b), the script and the same place in the page, which says how to start it. Under (c), a check of the samples in the runner's log and in the retro pack, which is runner machinery and needs `xhigh`. Under (d), the story lands with its record alone.
