@@ -1487,6 +1487,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, trigger not met: the leaves' log searches were for a `--render` line, not a `no verdict` sentence
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1749,6 +1750,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -2006,6 +2008,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2514,6 +2517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2754,6 +2758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, trigger not met: the detached worktree (call 14) stood at `HEAD` for the trade, and no script compared round-trip runs
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2993,6 +2998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3300,6 +3306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3535,6 +3542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, C3's and C9's leaves searched the log for a passing `--render` line and for stamps their own change caused, not for keys that predated them
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3835,6 +3843,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: helped, 1 `deny-stdin-read` fire (C8, a `grep` on an unquoted `$F` beside a heredoc), run again 4 s later with no hang; 32 `diagnose-background` fires, mostly on claim checks past 175 s
   - forms-tree-trade-trial-6 2026-12-27: not exercised, no `deny-stdin-read` or `diagnose-background` fire, and no call with a heredoc hung
   - planner-standing 2026-12-27: no effect, 2 `diagnose-background` fires (P3 call 46, P4 call 44); after each the owner still ran a refused `pkill -f` and listed pids (119k, finding 2); 0 `deny-stdin-read` fires, and no heredoc hung on stdin
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, 8 calls with a heredoc, no `deny-stdin-read` or `diagnose-background` fire, and none hung
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4283,6 +4292,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, the owners read `follow-ups.md` to add items, not to refill
   - forms-tree-trade-trial-6 2026-12-27: not exercised, the owner read one item of the follow-ups (calls 64 and 68), not to refill
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4543,6 +4553,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4838,6 +4849,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: helped, 2 fires in the first owner (12:32, 13:16); its later lookups mostly came in pairs (calls 133 to 136, 140 and 141, 148 to 151, 160 and 161)
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -5063,6 +5075,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5371,6 +5384,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5618,6 +5632,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: no effect, the second fire came while the owner waited on leaves; the chain after it (calls 142 to 145, about 55k) got none
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5839,6 +5854,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -6060,6 +6076,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -6280,6 +6297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6500,6 +6518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6815,6 +6834,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -7032,6 +7052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -7249,6 +7270,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -7466,6 +7488,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -7681,6 +7704,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7896,6 +7920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, eight leaves ran at once, within the cap, and the nudge did not fire
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -8111,6 +8136,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -8325,6 +8351,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -8540,6 +8567,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -8965,6 +8993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -9232,6 +9261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -9438,6 +9468,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: no effect, 3 denies in 2 leaves (a53ed8ca, a55de92a); both then read the same files nearly whole with `limit` (3 reads of 9k to 10k tokens, about 105k of carry)
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -9643,6 +9674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -9847,6 +9879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -10047,6 +10080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, all eight leaves started in the first wave
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -10246,6 +10280,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -10445,6 +10480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -10655,6 +10691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, no parked preflight: the matches read the owner's own handoff and an older commit
   - forms-tree-trade-trial-6 2026-12-27: not exercised, no parked handoff: the match (call 8) read the last trial's handoff
   - planner-standing 2026-12-27: not exercised, no phase parked; P1 looked up the last story's handoff (calls 10 and 48) for an ordinary one
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -10863,6 +10900,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -11054,6 +11092,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -11284,6 +11323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -11472,6 +11512,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -11682,6 +11723,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -11869,6 +11911,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -12056,6 +12099,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -12473,6 +12517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -12709,6 +12754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -12905,6 +12951,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, trigger not met: the longest chain of lookups past 150k was four turns
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -13083,6 +13130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -13261,6 +13309,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -13691,6 +13740,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -14030,6 +14080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -14197,6 +14248,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -14612,6 +14664,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -14929,6 +14982,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -15157,6 +15211,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -15403,6 +15458,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -15542,6 +15598,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -15680,6 +15737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, no *Machine stops* section; the heavy lock's 14.7 minutes were spread over 7 runs
   - forms-tree-trade-trial-6 2026-12-27: not exercised, the pack has no *Machine stops* section, and the one long lock wait (2.8 min) was another story's build
   - planner-standing 2026-12-27: not exercised, no *Machine stops* section, and the lock's log accounts for both long waits
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, no *Machine stops* section, and the one lock wait was 1.0 min in the background
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -15819,6 +15877,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, no foreign-word fence: the leaves ran `lint-md-balance.mjs` among their other page lints
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -15958,6 +16017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: no effect, call 156 ran the whole scoped check (126 s) with no `--lints` first and failed only on `grammar rows` and `unassigned rows`; the later uses of `--lints` (119 s and 219 s) passed and caught nothing
   - forms-tree-trade-trial-6 2026-12-27: no effect, the change added two stories and edited docs, but the owner never ran `--changed --lints`; its one scoped check passed first time (call 79, 101 s)
   - planner-standing 2026-12-27: no effect, P2's C1 added files and edited a page, and its full scoped check (call 48, 5.5 min) failed only on lint errors with no `--lints` run before it; P3 ran `--lints` first on C3 (call 32, 57 s) and it caught nothing
+  - solver-keeps-clingo-runs 2026-12-27: no effect, the docs cluster ran `--changed --lints` first (call 33, 39 s) and it caught nothing; the owner committed on it and one named test, and `verify --since main` (call 35, 49 s) then passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -16221,6 +16281,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -16404,6 +16465,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, trigger not met: no recording step named a failing test, and both full `verify` runs passed
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, trigger not met: P2's full `verify` failed on `grammar-sets.test.ts`, which no recording step had run
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -16543,6 +16605,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -16876,7 +16939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that probe or test a question with *we*: whether the first test asks it as a turn, and whether a probe's *unknown* for *we* still leads to more probes or test rounds
 - **Harm:** an owner that takes a real missing reading of *we* for the probe's limit and leaves it unfixed
 - **Probe:** `phase-owner: bash /asker: \{ turn/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
@@ -16988,6 +17051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, the match is a profiling script
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -17219,6 +17283,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -17371,6 +17436,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -17477,6 +17543,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -17596,6 +17663,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -17699,6 +17767,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -17905,6 +17974,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -17997,6 +18067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -18336,6 +18407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, trigger not met: no list of over 100 examples was sorted by hand
   - forms-tree-trade-trial-6 2026-12-27: not exercised, trigger not met: the long lists (calls 29 and 32) were source lines the retie had already read in silence, not examples an engine could answer (finding 1 covers their cost)
   - planner-standing 2026-12-27: not exercised, trigger not met: no list of examples was sorted by hand
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, trigger not met: the scratch scripts timed the solver, and no list of examples was sorted by hand
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -18422,6 +18494,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, P2, P3 and P4 each started the full `verify` after the commit had returned, and no commit beside one failed
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -18506,6 +18579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -18590,6 +18664,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -18674,6 +18749,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -18758,6 +18834,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -18881,6 +18958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -19049,6 +19127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: no effect, the cluster that cut the solver's claims from 516 to 94 s a part came last, after about 15 leaves had run them; the cost only showed once the claims were written
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -19127,6 +19206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: no effect, the warning came in both owners and at least 7 leaves, and later calls still went on with `;`; no long check was seen to run on after a failure
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: no effect, P3 call 32 still followed a piped `npm test` with `;` and a `--lints` check; the test had passed, so nothing was lost
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -19266,6 +19346,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, trigger not met: the piped test joined to the commit (call 34) had passed, 4 of 4
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -19403,6 +19484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -19476,6 +19558,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -19592,6 +19675,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -19665,6 +19749,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: promote, P1 call 28 printed the summaries of four pages whole (6k tokens, 21k of carry) to find the few sections on occasions, and call 31 then read one section of them
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -19736,6 +19821,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -19886,6 +19972,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -19954,6 +20041,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -20020,6 +20108,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: no effect, no leaf ran `engine-diff`; 6 `long-turn` fires, and 7 calls wrote the context again (1.68M) after two checks sent in one message (finding 1)
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -20133,6 +20222,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, trigger not met: the one laws run (call 20) found 0 new breaks, and none were printed pair by pair
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -20316,6 +20406,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -20400,6 +20491,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -20583,6 +20675,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -20671,6 +20764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -20682,7 +20776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose change is judged by a build's time or memory: whether they profile or tune one process before they have measured the build with the plain change
 - **Harm:** a full build run to judge a change that a measurement of one process would have settled sooner
 - **Probe:** `phase-owner: bash /--max-semi-space-size|--max-old-space-size|--heap-prof|--cpu-prof/`
-- **Status:** deferred: a later retro finds another owner that tuned one process's memory or speed before it measured the build the change is judged by
+- **Status:** dormant (was deferred: a later retro finds another owner that tuned one process's memory or speed before it measured the build the change is judged by)
 - **Runs:**
   - parser-gloss-follow-ups-2026-12-24 2026-12-26: not exercised, probe matched nothing
   - full-check-tests 2026-12-26: not exercised, probe matched nothing
@@ -20722,6 +20816,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, trigger not met: the owner timed the whole job before it profiled, and swept no memory setting
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, trigger not met: the profiles were of the slow search itself, not of one process of a build
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -20772,6 +20867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, no message was reworded; the probe matched a scratch script
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -20822,6 +20918,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -20899,6 +20996,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -20946,6 +21044,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: helped, the warning came once (14:46, on `--lints`), and the next call recorded both tests
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, the owners recorded their changed tests before the scoped checks, and the gate refused no phase for a missing record
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -21026,6 +21125,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: promote, P4 calls 34 to 37 ran four probes in a row to learn why a plan under an instruction came back as *none* (119k); one probe that printed both worlds, the open fact and the search's reason would have cost about 45k (medium confidence)
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -21070,6 +21170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -21112,6 +21213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, both builds' `test` footers were whole (2 failing tests, each with its `rerun:` line); the owner searched `build-last.log` for the failing claims only
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -21154,6 +21256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -21196,6 +21299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -21235,6 +21339,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -21273,6 +21378,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -21309,6 +21415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, no `--check` or `verify` failed on a cite
   - forms-tree-trade-trial-6 2026-12-27: not exercised, neither render (calls 16 and 48) named a cite, and no later check failed on one
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -21345,6 +21452,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
@@ -21411,6 +21519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -21446,6 +21555,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-259 Nudge a recording of every test to the background
 
@@ -21478,6 +21588,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, the probe matched commit messages that name the command; no owner recorded every test
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -21506,6 +21617,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -21534,6 +21646,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, trigger not met: `engine-diff` showed 0 differences each time, and nothing was taken back
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-262 Warn when a call writes a git commit into a script
 
@@ -21557,6 +21670,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-263 Have a one-off script check its own setup first
 
@@ -21603,6 +21717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -21626,6 +21741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -21649,6 +21765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -21671,6 +21788,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: helped, the second owner's search for `id="motive-tho-time-horizon"` got the warning, and its next call printed the section with `outline -- --prose`
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: helped, the warning fired on P1 call 15, and the owner's later section reads (calls 25 and 31) used `outline -- --prose`
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-268 Leave out timing rounds an earlier run settled
 
@@ -21682,7 +21800,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run a timing script more than once: whether a later run repeats rounds or variants an earlier one had settled, and how long those took
 - **Harm:** a figure compared with one taken under another load, because its round was left out of the later run
 - **Probe:** `phase-owner: bash /tmp\/scratch\/\S*(?:twice|bench|time|cost)\S*\.(?:ts|mjs|sh)/`
-- **Status:** deferred: a later retro finds another owner that spent 3 minutes or more on timing rounds an earlier run had settled
+- **Status:** dormant (was deferred: a later retro finds another owner that spent 3 minutes or more on timing rounds an earlier run had settled)
 - **Runs:**
   - claims-reader-brief 2026-12-27: not exercised, probe matched nothing
   - planner-search 2026-12-27: not exercised, probe matched nothing
@@ -21693,6 +21811,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, trigger not met: each timing run followed a code change or asked new cases
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-269 Nudge a scratch script started behind &
 
@@ -21712,6 +21831,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-270 Have a claim's writer read it back against its sentence
 
@@ -21731,6 +21851,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: no effect, the briefs asked the writers to read their claims back, and the first readers still found 61 of 159 sentences that differed (38%, against 32% before); 8 leaves settled the first round
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-271 Warn a full run with fewer test shards
 
@@ -21749,6 +21870,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -21766,6 +21888,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: not exercised, probe matched nothing
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-273 Start a scratch search or solver at its smallest size
 
@@ -21782,6 +21905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-intermediate-first 2026-12-27: helped, the second owner timed its solver scripts on samples (30 claims, then 133), and none hit its timeout
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: no effect, P3 call 46 and P4 call 44 each ran several cases with no limit for each and hit the Bash timeout (5.0 and 6.7 min, finding 3)
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-274 Join unit-worktree add to what follows with && and start the leaf later
 
@@ -21797,6 +21921,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-tree-trade-trial-6 2026-12-27: not exercised, probe matched nothing
   - planner-standing 2026-12-27: not exercised, probe matched nothing
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -21810,6 +21935,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /retie-docs\b[^\n]*--leftovers/` or `phase-owner: bash /retie-docs\b[^\n]*--forms[^\n]*--write/`
 - **Status:** trial
 - **Runs:**
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-276 Say how to stop a call moved to the background
 
@@ -21823,6 +21949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook diagnose-background`
 - **Status:** trial
 - **Runs:**
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-277 Warn an edit of the closed roots to write the grammar sets again
 
@@ -21836,6 +21963,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/closed-roots.ts` or `phase-owner: bash /src\/closed-roots\.ts/`
 - **Status:** trial
 - **Runs:**
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -21849,6 +21977,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /tmp\/scratch\/[\s\S]*makePlan\(/` or `phase-owner: bash /plan -- make[^;&|]*--cases/`
 - **Status:** trial
 - **Runs:**
+  - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-279 Measure first when a measurement can end the story
 
@@ -21861,4 +21990,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a gain that holds, after which the owner reads the same files again for the map, or waits for `engine-diff -- --diff` to compute a base the start baseline would have saved
 - **Probe:** `phase-owner: report /no code lands|lands? no code/i`
 - **Status:** trial
+- **Runs:**
+
+### OPT-280 Time each side of a comparison in fresh processes
+
+- **Tier:** unattended
+- **Applied:** 2026-12-27, `4f35c2954`, `tips-from_solver-keeps-clingo-runs.md` #2
+- **Cause:** a phase owner runs a full timing on a probe whose passes share their processes, so warm code or a map in memory spoils the comparison; in `solver-keeps-clingo-runs` P1 the small sample of `clingo-best-case.ts` (call 21) already showed a pass that made 0 calls, the full run (call 22, 5.7 minutes) was spoiled, and the owner measured again with fresh forks (call 26) (high confidence on the cause)
+- **Change:** not applied: `.claude/agents/phase-owner.md`, a sentence: a probe that compares two timings runs each side in processes of its own, and when its small sample shows a side doing none of the work it should time, the probe is fixed before the full run (medium confidence on the wording, low that it comes up again)
+- **Expected:** about 6 critical-path minutes and 30k weighted tokens per run whose timing passes share a process
+- **Watch:** phase owners that compare two timings with a script: whether each side runs in processes of its own, and whether a full run is repeated because its passes shared one
+- **Harm:** fresh processes for a comparison that warm code could not change, which only add start-up time
+- **Probe:** `phase-owner: report /measured again|fresh (?:forks|process)/i`
+- **Status:** deferred: a later retro finds another timing run again because its passes shared a process
 - **Runs:**
