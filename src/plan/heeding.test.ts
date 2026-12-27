@@ -28,12 +28,12 @@ async function kept(texts: readonly string[], goal: readonly Wanted[], { facts =
 }
 const shape = (one: Ordered): string => (one.kind === "step" ? stepText(one.step) : `${one.kind}[${one.members.map(shape).join("; ")}]`);
 /** Each plan, and for the first one its order and the acts that it has for an instruction. */
-async function planned(...of: Parameters<typeof kept>): Promise<{ plans: string[]; order: string; acts: string[] }> {
+async function planned(...of: Parameters<typeof kept>): Promise<{ plans: string[]; order: string; acts: string[]; spared: string[] }> {
   const { found, asking } = await kept(...of);
   const plans = plansOf(found);
   const [plan] = found.kind === "plans" ? found.plans : [];
-  const acts = await heededIn(asking.copy, plan!.map((step, at) => ({ at, step })), asking);
-  return { plans, order: shape(await orderOf(plan!, asking)), acts: acts.map((a) => `${stepText(plan![a.act]!)} for ${stepText(plan![a.with]!)}, by ${a.time.of}${a.time.so === "yes" ? "" : " maybe"}`) };
+  const { acts, spared } = await heededIn(asking.copy, plan!.map((step, at) => ({ at, step })), asking);
+  return { plans, order: shape(await orderOf(plan!, asking)), acts: acts.map((a) => `${stepText(plan![a.act]!)} for ${stepText(plan![a.with]!)}, by ${a.time.of}${a.time.so === "yes" ? "" : " maybe"}`), spared: spared.map((s) => `${s.of} by ${stepText(plan![s.act]!)}`) };
 }
 async function heldBy(...of: Parameters<typeof kept>): Promise<string[]> {
   const { found } = await kept(...of);
@@ -50,6 +50,7 @@ describe("a plan with a standing instruction", () => {
       plans: ["carry(me, bell), give(me, bell, ben), tell(me, ann)"],
       order: "order[carry(me, bell); give(me, bell, ben); tell(me, ann)]",
       acts: ["tell(me, ann) for give(me, bell, ben), by 0"],
+      spared: [],
     });
     assert.deepEqual((await planned([GIVES], HAVE_IT)).plans, ["carry(me, bell)"]);
     // What the act brings about, whoever does it and by whatever tool.
@@ -62,7 +63,7 @@ describe("a plan with a standing instruction", () => {
   it("has it before the step where the instruction says so, with all that the act needs", async () => {
     const FIRST = `${TELL} habam blarl zezuyon dar vewal.`;
     const has = [fact(HOLDS, me, bell)];
-    assert.deepEqual(await planned([FIRST], GIVE_IT, { facts: has }), { plans: ["tell(me, ann), give(me, bell, ben)"], order: "order[tell(me, ann); give(me, bell, ben)]", acts: ["tell(me, ann) for give(me, bell, ben), by 0"] });
+    assert.deepEqual(await planned([FIRST], GIVE_IT, { facts: has }), { plans: ["tell(me, ann), give(me, bell, ben)"], order: "order[tell(me, ann); give(me, bell, ben)]", acts: ["tell(me, ann) for give(me, bell, ben), by 0"], spared: [] });
     // Whoever sleeps talks.
     const more = [`tell.needs: z-tag.A | v-tell | b-tag.E | ${ONLY} | z-←tag.A | g-sleep`];
     assert.deepEqual((await planned([FIRST], GIVE_IT, { facts: has, more })).plans, ["sleep(me), tell(me, ann), give(me, bell, ben)"]);
@@ -72,7 +73,9 @@ describe("a plan with a standing instruction", () => {
     const twice = await planned([`${TELL} thohem blarl zezuyon dar vewal.`, `${TELL} thohem blarl zalazun dar vohurol.`], GIVE_IT);
     assert.deepEqual([twice.plans, twice.acts], [["carry(me, bell), give(me, bell, ben), tell(me, ann)"], ["tell(me, ann) for give(me, bell, ben), by 0", "tell(me, ann) for give(me, bell, ben), by 1"]]);
     const other = await planned([`${TELL} thohem blarl zezuyon dar vewal.`, `${TELL} thohem blarl zezuyon vezuyol balazun.`, "hwuvol zezuyon vezuyol balazun thohem blarl zezuyon vezuyol bahelan."], GIVE_IT);
-    assert.deepEqual(other.plans, ["carry(me, bell), give(me, bell, ben), tell(me, ann)"]);
+    assert.deepEqual([other.plans, other.spared], [["carry(me, bell), give(me, bell, ben), tell(me, ann)"], ["2 by tell(me, ann)"]]);
+    const first = await planned([`${TELL} habam blarl zezuyon dar vewal.`, "hwuvol zezuyon vezuyol balazun thohem blarl zezuyon vezuyol bahelan."], GIVE_IT);
+    assert.deepEqual([first.order, first.spared], ["order[anyOrder[tell(me, ann); carry(me, bell)]; give(me, bell, ben)]", ["1 by tell(me, ann)"]]);
   });
 
   it("goes round a step whose act is banned, has an unmet need or no tool, and names the instruction where nothing does", async () => {

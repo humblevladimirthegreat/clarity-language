@@ -110,7 +110,7 @@ class Estimate {
   }
 
   /** The dearest thing on the cheapest way to each point, and the point that makes each link so dear. */
-  private values(met: (p: Point) => boolean, cost: readonly number[]): { value: number[]; dearest: number[] } {
+  private values(met: (p: Point) => boolean, cost: readonly number[], without?: ReadonlySet<Link>): { value: number[]; dearest: number[] } {
     const { points, links } = this.relevance;
     const value: number[] = new Array(points.length).fill(Infinity);
     const dearest: number[] = new Array(links.length).fill(-1);
@@ -123,7 +123,7 @@ class Estimate {
       value[at] = v;
       (queue[v] ??= []).push(at);
     };
-    const usable = (i: number): boolean => !this.off.has(links[i]!);
+    const usable = (i: number): boolean => !this.off.has(links[i]!) && !without?.has(links[i]!);
     for (const p of points) if (met(p)) reach(p.at, 0);
     for (const i of this.live) if (!links[i]!.from.length && usable(i)) reach(links[i]!.to, cost[i]!);
     for (let v = 0; v < queue.length; v++)
@@ -149,6 +149,13 @@ class Estimate {
     const { points, links } = this.relevance;
     const { value } = this.values(this.soIn(copy), links.map(() => 0));
     return points.filter((p) => value[p.at] === Infinity).map((p) => p.at);
+  }
+
+  /** Whether every way from a copy to all of these takes one of some links, by what is known. */
+  takes(goals: readonly Point[], copy: TrialCopy, links: ReadonlySet<Link>): boolean {
+    this.grow();
+    const { value } = this.values(this.soIn(copy), this.relevance.links.map(() => 0), links);
+    return goals.some((g) => value[g.at] === Infinity);
   }
 
   /**
@@ -276,8 +283,13 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
   const root: Node = { copy: first, calls: 0, left: 0, tried: 0, from: [] };
   const nodes = new Map<string, Node>([["", root]]);
   const isOver = ({ copy }: Node): boolean => isClear(copy) && goal.every((w) => met(copy, w)) && through.every((_, i) => isTaken(copy, i));
-  /** What has to come about from a copy on: the goal, and each act that an instruction asks for there. */
-  const goalsAt = (copy: TrialCopy): Point[] => [...goals, ...owedIn(copy).map(relevance.dutyOf)];
+  /** What has to come about from a copy on: the goal, each act that an instruction asks for there, and one that it will ask for on every way to the goal. */
+  const goalsAt = (copy: TrialCopy): Point[] => {
+    const owed = owedIn(copy);
+    const isSeenTo = (of: number): boolean => owed.some((t) => t.of === of) || copy.dues.some((d) => d.kind === "did" && d.as.some((t) => t.of === of));
+    const later = [...relevance.setters()].flatMap(([of, { links, point }]) => (!isSeenTo(of) && estimate.takes(goals, copy, links) ? [point] : []));
+    return [...goals, ...owed.map(relevance.dutyOf), ...later];
+  };
   /** The estimate for a state. One act does for one time of an instruction, and what was done before something may have to be followed by it. */
   const leastFrom = (node: Node): number => {
     if (isOver(node)) return 0;
@@ -685,6 +697,15 @@ export async function search(asking: SearchAsking): Promise<Searched> {
   const bansOn = (way: readonly Ground[] | undefined): Ban[] => first!.bans.filter(({ step }) => way?.some((s) => s.id === step.id));
   const hasAsked = !!asking.rules.instructions?.length;
   const within = first!.within === undefined ? {} : { within: first!.within };
+  const isSure = asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"));
+  const hoping = async (): Promise<{ hoped: Ran; untold?: Searched }> => {
+    const hoped = await searched(asking, { lenient: true });
+    const [way] = hoped.plans;
+    return { hoped, ...(way ? { untold: { kind: "untold", unmet: await unconfirmed(asking.copy, way, asking), ways: hoped.plans, ...about } } : {}) };
+  };
+  // Where a way that keeps every instruction only rests on what can't be told, no instruction is in the way.
+  const early = hasAsked && !isSure ? await hoping() : undefined;
+  if (early?.untold) return early.untold;
   if (hasAsked) {
     const [way] = (await searched(freed(asking), {})).plans;
     if (way) return { kind: "held", by: await heldOn(way, asking, first!), bans: [], unmet: [], ...within, ...about };
@@ -698,10 +719,9 @@ export async function search(asking: SearchAsking): Promise<Searched> {
     if (bans.length) return { kind: "banned", bans, ...about };
     if (way) return held;
   }
-  if (asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"))) return { kind: "none", ...within, unmet: first!.unmet, ...about };
-  const hoped = await searched(asking, { lenient: true });
-  const [way] = hoped.plans;
-  if (way) return { kind: "untold", unmet: await unconfirmed(asking.copy, way, asking), ways: hoped.plans, ...about };
+  if (isSure) return { kind: "none", ...within, unmet: first!.unmet, ...about };
+  const { hoped, untold } = early ?? (await hoping());
+  if (untold) return untold;
   if (hasAsked) {
     const [other] = (await searched(freed(asking), { lenient: true })).plans;
     if (other) return { kind: "held", by: await heldOn(other, asking, first!), bans: [], unmet: await unconfirmed(asking.copy, other, asking), ...within, ...about };

@@ -127,6 +127,8 @@ describe("what an instruction asks for", () => {
     assert.deepEqual(await saidBy([`${NEVER} thohem blarl zalazun dar vohurol.`], [sleep, give(bell, ben), sleep, carry(bell), sleep]), ["nothing", "nothing", "barred 0", "nothing", "nothing"]);
     assert.deepEqual(await saidBy([`${NEVER} thohem blarl zalazun gezuvel.`], [sleep], [open(ASLEEP, ben)]), ["barred 0 maybe"]);
     assert.deepEqual(await saidBy([`${NEVER} thohem blarl zezuyon dar vewal.`], [sleep, give(bell, ben), carry(bell), sleep]), ["nothing", "nothing", "nothing", "barred 0"]);
+    // What is forbidden once something was done is so whoever asked for that.
+    assert.deepEqual(await saidBy([GIVES, `${NEVER} thohem blarl zezuyon vezuyol bahelan.`], [give(bell, ben), tell(ann), sleep]), ["owes 0, open", "nothing", "barred 1"]);
     assert.deepEqual(await saidBy([`${NEVER} halam blarl zalazun dar vohurol.`], [give(bell, ben), carry(bell), sleep]), ["nothing", "nothing", "barred 0"]);
     assert.deepEqual(await saidBy([`${NEVER} habam blarl zezuyon dar vewal.`], [give(bell, ben), sleep]), ["nothing", "nothing"]);
     assert.deepEqual(await saidBy([`${NEVER} habam blarl zezuyon dar vewal.`], [sleep, give(bell, ben)]), ["nothing", "barred 0"]);

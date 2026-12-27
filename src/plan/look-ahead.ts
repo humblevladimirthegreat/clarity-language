@@ -160,7 +160,7 @@ export function played(copy: TrialCopy, step: Step, rules: Rules, more: readonly
   }
   const once = revise(copy, news, rules);
   const { copy: after, clashes } = more.length && !once.clashes.length ? revise(once.copy, more, rules) : once;
-  const { dues, ...obeyed } = rules.instructions?.length ? obeying(copy, after, step, rules.instructions) : { dues: after.dues, set: [], does: [], as: [], after: [], lacks: [], barred: [] };
+  const { dues, ...obeyed } = rules.instructions?.length ? obeying(copy, after, step, rules.instructions) : { dues: after.dues, set: [], does: [], as: [], after: [], spares: [], lacks: [], barred: [] };
   return { copy: { ...after, dues }, clashes, beyond, ...obeyed };
 }
 

@@ -6,6 +6,7 @@
  */
 import { valueKey, type Value } from "../generic-ui/values.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
+import { isClear } from "./owed.js";
 import { needsOf, played } from "./look-ahead.js";
 import { isMet, opposed, takesWord, wantedKey, type Ground, type Wanted } from "./relevance.js";
 import { MOST_CALLS, search, type Searched, type SearchAsking, type Unmet } from "./search.js";
@@ -93,11 +94,12 @@ const partWith = (part: Part, from: Value, to: Value): Part => {
 
 type Playing = Pick<SearchAsking, "rules" | "asking">;
 
-/** The copies that a step leads to, by whether the application takes it: both where the need of a step on trial is not known. */
-async function taken(copy: TrialCopy, step: Ground, { rules, asking }: Playing): Promise<{ done?: TrialCopy; refused: boolean }> {
+/** The copies that a step leads to, by whether the application takes it: both where the need of a step on trial is not known. `against`: it might, and a standing instruction is against that. */
+async function taken(copy: TrialCopy, step: Ground, { rules, asking }: Playing): Promise<{ done?: TrialCopy; refused: boolean; against?: true }> {
   const so = (await needsOf(copy, step.step, asking)).map((n) => n.so);
   if (so.includes("no")) return { refused: true };
-  const { copy: after, clashes } = played(copy, step.step, rules);
+  const { copy: after, clashes, lacks, barred } = played(copy, step.step, rules);
+  if (lacks.length || barred.length) return { refused: false, against: true };
   return { ...(clashes.length ? {} : { done: after }), refused: so.includes("unknown") };
 }
 
@@ -124,7 +126,7 @@ export const allSteps = (parts: readonly Part[]): Ground[] => parts.flatMap(step
 /**
  * Every way that a plan can go from one world; undefined where it isn't sound there: a condition that can't be told at its
  * turn, or that a step of its own way ends before the last of them, a step whose needs are not all known to hold and that
- * isn't on trial, or the way for the opposite of a condition whose own way was taken.
+ * isn't on trial, a step that a standing instruction is against, or the way for the opposite of a condition whose own way was taken.
  */
 export const endsOf = (world: TrialCopy, parts: readonly Part[], playing: Playing): Promise<End[] | undefined> => endsFrom({ from: world, copy: world, taken: [], next: 0, met: new Set() }, parts, playing);
 
@@ -154,7 +156,8 @@ async function endsFrom(way: Way, parts: readonly Part[], playing: Playing): Pro
   if (!part.tried) starts.push({ copy: world, taken: [] });
   else {
     const { steps, backup } = part.tried;
-    const { done, refused } = await taken(world, steps[0]!, playing);
+    const { done, refused, against } = await taken(world, steps[0]!, playing);
+    if (against) return undefined;
     for (const [from, then, all, at] of [...(done ? [[done, steps.slice(1), steps, next] as const] : []), ...(refused ? [[world, backup, backup, next + steps.length] as const] : [])]) {
       const after = await through(from, then, playing);
       if (!after) return undefined;
@@ -172,7 +175,7 @@ async function endsFrom(way: Way, parts: readonly Part[], playing: Playing): Pro
   return out;
 }
 
-/** A plan held to every world that its unknown facts leave open: undefined where it isn't sound in one, or reaches the goal in none. */
+/** A plan held to every world that its unknown facts leave open: undefined where it isn't sound in one, leaves something undone there that an instruction asks for, or reaches the goal in none. */
 async function heldTo(copy: TrialCopy, { parts, open }: Omit<Forked, "full">, { goal, ...asking }: SearchAsking): Promise<Forked | undefined> {
   if (!parts.every(isSayable) || parts.slice(1).some((p) => p.kind === "asks")) return undefined;
   let reached = 0;
@@ -181,7 +184,7 @@ async function heldTo(copy: TrialCopy, { parts, open }: Omit<Forked, "full">, { 
   const worlds = parts[0]?.kind === "asks" ? [copy] : worldsOf(copy, open.map((o) => o.fact), asking);
   for (const world of worlds) {
     const ends = await endsOf(world, parts, asking);
-    if (!ends) return undefined;
+    if (!ends?.every((end) => isClear(end.copy))) return undefined;
     for (const end of ends) goal.every((w) => isMet(end.copy, w, false)) ? reached++ : missed++;
   }
   // Whatever the person may answer has to help.
@@ -396,16 +399,32 @@ class Forks {
       const [x, y] = cut.map((parts) => plainOf({ parts }));
       let ending = 0;
       while (x && y && ending < Math.min(x.length, y.length) && isSame(x.at(-1 - ending), y.at(-1 - ending))) ending++;
-      for (const last of new Set([ending, 0])) {
+      const asked = ending ? [] : ways.map(({ w }, i) => this.askedLast(copy, w, first, [x, y][i]));
+      // What an instruction asks for after one of the ways has no condition that still holds then, and does no harm after the other.
+      const ends = [[ending, ending], [0, 0], ...asked.flatMap((n, i) => (n ? [asked.map((_, j) => (i === j ? n : 0))] : []))].filter(([a, b], i) => i !== 1 || a !== ending || b !== ending);
+      for (const lasts of ends) {
         const branches = await Promise.all(ways.map(async ({ w }, i) => {
           const steps = plainOf({ parts: cut[i]! });
-          return (steps && (await this.eachUnder(copy, w, first, steps.slice(0, steps.length - last)))) ?? (last ? undefined : cut[i]!.map((p) => under(w, p)));
+          return (steps && (await this.eachUnder(copy, w, first, steps.slice(0, steps.length - lasts[i]!)))) ?? (lasts[i] ? undefined : cut[i]!.map((p) => under(w, p)));
         }));
         if (!branches.every((b) => b !== undefined)) continue;
-        const end = plain(last ? x!.slice(x!.length - last) : []);
+        const at = lasts.findIndex((n) => n);
+        const end = plain(at < 0 ? [] : [x, y][at]!.slice(-lasts[at]!));
         for (const order of [branches, [...branches].reverse()]) if (await add({ parts: [...start, ...order.flat(), ...end], open })) return;
       }
     }
+  }
+
+  /** How many steps a way ends in that are there only for an instruction. */
+  private askedLast(copy: TrialCopy, w: Wanted, shared: readonly Ground[], steps: readonly Ground[] | undefined): number {
+    let here = worldOf(copy, [asFact(w)], this.asking);
+    let n = 0;
+    for (const { step } of here && steps ? [...shared, ...steps] : []) {
+      const { copy: after, does } = played(here!, step, this.asking.rules);
+      n = does.length ? n + 1 : 0;
+      here = after;
+    }
+    return Math.min(n, steps?.length ?? 0);
   }
 
   /**

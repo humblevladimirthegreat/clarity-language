@@ -73,6 +73,8 @@ type SiteReferents = Partial<Record<Site, Referent<Entity>>>;
 
 /** The host, which can also say what one step would do, and what one did, for whoever runs a plan (docs/meta/generic-ui.md#foresee). */
 export type UiHost = Host<Entity> & {
+  /** The standing policy that the gate goes by, before the conversation's own turns. */
+  policy: readonly Turn[];
   /** What a step would do, without doing it; `lookups` takes each query that called. */
   foresee: (step: StepAhead, session: Session<Entity>, lookups?: CallMade[]) => Promise<Foreseen>;
   /** What of a step no application takes, `later` holding the sites whose thing the run found itself. The loop asks `accepts` this of a whole turn; a step of a plan is asked when it comes. */
@@ -987,6 +989,7 @@ export function createUiHost(options: UiHostOptions): UiHost {
   };
   return {
     ...host,
+    policy,
     foresee,
     rulingOn: async (fn, claim, slots, session) => rulingOf(await judge(fn, claim, Object.fromEntries(Object.entries(slots).map(([slot, v]) => [slot, intern(v)])), session)),
     look,

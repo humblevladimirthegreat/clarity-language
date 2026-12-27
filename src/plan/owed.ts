@@ -13,8 +13,9 @@ import { both, fitting, opposite, truthOf, waysIn, type Clause, type Due, type F
  * What a step comes to by the instructions. It can't be taken where `lacks` has what had to be done before it, or `barred`
  * what forbids it. `set`: each time that it makes an act owed, and `does` those of which it is the act. `as`: what it could
  * have been done before, by the instructions that ask for that, and `after` the times that an act before it was done for it.
+ * `spares`: each time that asks for nothing, since only an act that an instruction asks for has made it come true.
  */
-export type Obeyed = { dues: readonly Due[]; set: readonly Time[]; does: readonly Time[]; as: readonly Time[]; after: readonly Time[]; lacks: readonly Time[]; barred: readonly Time[] };
+export type Obeyed = { dues: readonly Due[]; set: readonly Time[]; does: readonly Time[]; as: readonly Time[]; after: readonly Time[]; spares: readonly Time[]; lacks: readonly Time[]; barred: readonly Time[] };
 
 type Done = { act: ActionRecord; things: Tagged<Value> };
 type Asked = Instruction<Value>;
@@ -168,7 +169,14 @@ function timesIn(form: Form, was: TrialCopy, now: TrialCopy, step: Done, asked: 
   for (const part of parts) part.said.forEach(start);
 }
 
-/** What is owed and barred once a step is done, and what stands against the step. An act that settles something owed asks for nothing itself. */
+/** What the tags stand for where an act alone makes an instruction come true, whatever else is so; undefined where it takes more than the act. */
+export function setAlone(copy: TrialCopy, asked: Asked, step: Done): Tagged<Value> | undefined {
+  let tags: Tagged<Value> | undefined = asked.condition.named;
+  for (const { deed } of asked.condition.parts) tags = tags && deed && filledBy(copy, deed, step, tags);
+  return tags && kindsOf(copy, asked, tags) === "yes" ? tags : undefined;
+}
+
+/** What is owed and barred once a step is done, and what stands against the step. An act that settles something owed asks for no other act, but it may set what is forbidden from then on. */
 export function obeying(was: TrialCopy, now: TrialCopy, step: Done, instructions: readonly Asked[]): Obeyed {
   let dues = [...was.dues];
   const barred: Time[] = [];
@@ -197,21 +205,22 @@ export function obeying(was: TrialCopy, now: TrialCopy, step: Done, instructions
   });
 
   const [owes, lacks]: [Time[], Time[]] = [[], []];
-  const changed = does.length ? [] : changedBetween(was, now);
-  if (!does.length)
-    instructions.forEach((asked, of) => {
-      const { requires, when } = asked;
-      for (const { time, byAct } of timesOf(was, now, step, asked, of, changed)) {
-        if (when === "before") {
-          const did = dues.find((d) => d.kind === "did" && d.as.some((t) => isSameTime(t, time)));
-          if (!requires) barred.push(...(did ? [time] : []));
-          else if (did?.kind !== "did") lacks.push(time);
-          else (after.push(time), dues = dues.flatMap((d): Due[] => (d !== did ? [d] : did.as.length > 1 ? [{ kind: "did", as: did.as.filter((t) => !isSameTime(t, time)), owes: [], lacks: [] }] : [])));
-        } else if (requires) owes.push(time);
-        // An *if* about how things are forbids the act only while they are so.
-        else if ((when === "after" || byAct) && !dues.some((d) => d.kind === "barred" && isSameTime(d, time))) dues.push({ kind: "barred", ...time });
-      }
-    });
-  if (as.some(({ of }) => instructions[of]!.requires)) return { dues: [...dues, { kind: "did", as, owes, lacks }], set: owes, does, as, after, lacks: [], barred };
-  return { dues: [...dues, ...(as.length ? [{ kind: "did", as, owes: [], lacks: [] } as const] : []), ...owes.map((t) => ({ kind: "owed", ...t }) as const)], set: owes, does, as, after, lacks, barred };
+  const spares: Time[] = [];
+  const changed = changedBetween(was, now);
+  instructions.forEach((asked, of) => {
+    const { requires, when } = asked;
+    for (const { time, byAct } of timesOf(was, now, step, asked, of, changed)) {
+      if (requires && does.length) spares.push(time);
+      else if (when === "before") {
+        const did = dues.find((d) => d.kind === "did" && d.as.some((t) => isSameTime(t, time)));
+        if (!requires) barred.push(...(did ? [time] : []));
+        else if (did?.kind !== "did") lacks.push(time);
+        else (after.push(time), spares.push(...did.owes, ...did.lacks), dues = dues.flatMap((d): Due[] => (d !== did ? [d] : did.as.length > 1 ? [{ kind: "did", as: did.as.filter((t) => !isSameTime(t, time)), owes: [], lacks: [] }] : [])));
+      } else if (requires) owes.push(time);
+      // An *if* about how things are forbids the act only while they are so.
+      else if ((when === "after" || byAct) && !dues.some((d) => d.kind === "barred" && isSameTime(d, time))) dues.push({ kind: "barred", ...time });
+    }
+  });
+  if (as.some(({ of }) => instructions[of]!.requires)) return { dues: [...dues, { kind: "did", as, owes, lacks }], set: owes, does, as, after, spares, lacks: [], barred };
+  return { dues: [...dues, ...(as.length ? [{ kind: "did", as, owes: [], lacks: [] } as const] : []), ...owes.map((t) => ({ kind: "owed", ...t }) as const)], set: owes, does, as, after, spares, lacks, barred };
 }
