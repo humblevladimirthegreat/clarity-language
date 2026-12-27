@@ -1448,6 +1448,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1689,6 +1690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1925,6 +1927,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2412,6 +2415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2631,6 +2635,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2849,6 +2854,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3135,6 +3141,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3349,6 +3356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3628,6 +3636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 5 heredoc calls, none hung or timed out
   - claims-solver-in-shares 2026-12-26: helped, 1 `deny-stdin-read` fire (call 28) on an unquoted `cat $o` beside a heredoc, which would have waited on stdin when empty; the owner resent it corrected 4 s later (call 29); 0 `diagnose-background` fires, and no heredoc call hung
   - degree-word-any-frame 2026-12-26: helped, about 30 heredoc calls by the two owners and none hung; the 1 `diagnose-background` fire (P2 call 56, the full `verify` past its 600 s) named the pid, and the owner waited on it in one bounded call (57) with no second copy; 0 `deny-stdin-read` fires
+  - solver-fits-site-table 2026-12-26: not exercised, 5 heredoc calls by the owner, none hung or ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4055,6 +4064,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4294,6 +4304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4568,6 +4579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4772,6 +4784,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5059,6 +5072,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5285,6 +5299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5485,6 +5500,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5685,6 +5701,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -5884,6 +5901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6083,6 +6101,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6377,6 +6396,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -6573,6 +6593,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -6769,6 +6790,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -6965,6 +6987,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -7159,6 +7182,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7353,6 +7377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -7547,6 +7572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -7740,6 +7766,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -7934,6 +7961,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -8127,6 +8155,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -8319,6 +8348,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -8565,6 +8595,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -8750,6 +8781,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -8934,6 +8966,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -9117,6 +9150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -9296,6 +9330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -9474,6 +9509,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -9652,6 +9688,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -9841,6 +9878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, no parked handoff; the matches are a look at an earlier story's handoff commits (call 11) and a read of the memory guard's log (call 27)
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -10028,6 +10066,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -10198,6 +10237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -10407,6 +10447,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, no wave of leaves ran; the match is a grep that names `TABLE_ROWS` (P1 call 63)
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -10574,6 +10615,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -10763,6 +10805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -10929,6 +10972,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -11095,6 +11139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -11491,6 +11536,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -11706,6 +11752,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -11881,6 +11928,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -12038,6 +12086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -12195,6 +12244,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -12604,6 +12654,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -12756,6 +12807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -12907,6 +12959,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -13053,6 +13106,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -13447,6 +13501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -13743,6 +13798,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -13950,6 +14006,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -14175,6 +14232,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -14293,6 +14351,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -14410,6 +14469,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, the pack has no *Machine stops* section, and the lock waits were 0; both long gaps were a running `verify`
   - claims-solver-in-shares 2026-12-26: not exercised, no *Machine stops* section, and running commands explain the long gaps; the heavy lock waited 1.7 min in all
   - degree-word-any-frame 2026-12-26: not exercised, the pack has no *Machine stops* section, and the longest gaps (11.0 and 8.1 min) are the two full `verify` runs
+  - solver-fits-site-table 2026-12-26: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for all 6.8 min of slot waits (125 s, 82 s and 202 s, behind `cache-records-fresh`)
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -14528,6 +14588,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, no foreign-word fence was written; the match is one passing `lint-md-balance.mjs` run (P2 call 43)
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -14646,6 +14707,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, no full scoped check ran: the one `--changed --lints` (call 48, 26 s, passed) checked the idea file after the full `verify` had passed
   - degree-word-any-frame 2026-12-26: no effect, C3 edited docs and P2 ran its scoped check (call 49, 318 s) with no `--changed --lints` before it, only several lints by name (call 43); it passed first time, so no lint failure cost a test run
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -14888,6 +14950,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -15050,6 +15113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, trigger not met: the recording step (call 41) named no failing test, and the full `verify` passed (226 s)
   - degree-word-any-frame 2026-12-26: not exercised, no recording step named a failing test (P1 calls 47 and 58, P2 call 43)
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -15168,6 +15232,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -15592,6 +15657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -15802,6 +15868,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -15933,6 +16000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -16018,6 +16086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -16116,6 +16185,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -16198,6 +16268,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -16383,6 +16454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -16454,6 +16526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -16591,6 +16664,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, call 39 timed the claims from 2 up to 24, each run under 24 s, and none was too slow to go on
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -16754,6 +16828,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, trigger not met: no list of examples was sorted by hand
   - degree-word-any-frame 2026-12-26: not exercised, no list was sorted by hand; the matches are edit scripts under `tmp/scratch/`
+  - solver-fits-site-table 2026-12-26: not exercised, trigger not met: no list of examples was sorted
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -16819,6 +16894,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, trigger not met: no commit went out beside a full `verify` (calls 20 and 26)
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -16882,6 +16958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -16945,6 +17022,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -17008,6 +17086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -17071,6 +17150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -17173,6 +17253,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, both `build-job-reads -- --write` calls (40 and 41) recorded their jobs with no failure
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -17248,6 +17329,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -17305,6 +17387,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -17362,6 +17445,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: helped, the warning came once in each phase (P1 call 51, P2 call 37); P2 then joined its test, row check and scoped `verify` with `&&` (call 49), and no long check ran on past a failed one; P1 call 66 still piped a named test, which passed
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -17418,6 +17502,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-209 Refuse a piped named test joined to a commit
 
@@ -17474,6 +17559,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, trigger not met: P1 call 66 joined a commit to a piped `npm test`, and the test had passed (4 of 4)
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -17590,6 +17676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -17642,6 +17729,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -17737,6 +17825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -17789,6 +17878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, trigger not met: calls 11 and 16 cut the summaries of one and two pages to 20 to 40 lines
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, trigger not met: each `--summaries` call named one or two pages
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -17839,6 +17929,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -17906,6 +17997,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -17953,6 +18045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -18000,6 +18093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -18045,6 +18139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -18056,7 +18151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `retie-docs -- --forms`: whether they read its last lines and run one test file that loads the tables before a whole `npm test`, and whether a whole run still fails on one error in most of its tests
 - **Harm:** a retied tree judged on the one test file alone, with no whole run after it
 - **Probe:** `phase-owner: bash /retie-docs -- --forms/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - forms-tree-trade-trial-2 2026-12-25: helped, the warning fired on the retie (call 14), and the owner read its last lines and finished the failed `--render` step (call 15) before any whole run; it skipped the one test file, and the build's `test` job then failed in 2 files, not on one error in most tests
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
@@ -18090,6 +18185,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-226 Print the law breaks by row with solver-laws --by-row
 
@@ -18134,6 +18230,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, trigger not met: call 8 tried one pair and found 0 breaks
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -18145,7 +18242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `engine-diff -- --forms`: whether the run goes to the background while other work is left, started before a retie in another worktree, and whether the owner waits for it in one foreground call before its turn ends
 - **Harm:** an oracle run whose tree was edited before it ended, an owner whose turn ended before it read the result, or a build held up longer behind the oracle than the background run saved
 - **Probe:** `phase-owner: bash /engine-diff -- --forms/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - one-bash-hook 2026-12-25: not exercised, probe matched nothing
   - solver-group-words 2026-12-25: not exercised, probe matched nothing
@@ -18177,6 +18274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -18219,6 +18317,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, trigger not met: P1 sized its clusters (call 32) and ended at 296k, under the 300k threshold, with C3 handed off unstarted
+  - solver-fits-site-table 2026-12-26: not exercised, trigger not met: the context ended at 102k, under the 300k threshold
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -18261,6 +18360,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -18324,6 +18424,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -18361,6 +18462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, no `same` or `differ` pair of a row was added or changed; call 8 ran the law as a Done item
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-233 Start the solver's claims beside the sweep diff, in the background
 
@@ -18479,6 +18581,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -18510,6 +18613,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-239 Say when a law exception's quote may end in a colon
 
@@ -18540,6 +18644,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, call 12 only read `src/solver-laws/lists.ts`
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -18570,6 +18675,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -18599,6 +18705,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -18628,6 +18735,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -18639,7 +18747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run a scratch script over many cases: whether they wait 3 minutes or more for it in the foreground while they have other work to do
 - **Harm:** a script sent to the background whose result the next edit needed, so the owner polls for it or edits without it
 - **Probe:** `hook nudge-scratch-wait` or `phase-owner: bash /(?:bash|tsx|node) tmp\/scratch\/\S+\.(?:sh|ts|mjs)/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - argument-sakes-endings 2026-12-26: not exercised, every scratch script finished in under 30 s
   - grammar-exceptions-audit 2026-12-26: not exercised, trigger not met: no scratch script ran for 3 minutes; every gap over 2 minutes was a verify or a build
@@ -18656,6 +18764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: helped, 1 fire (call 23, a 2.7 min foreground wait); the next long run (call 26) went to the background while the owner wrote the build script (calls 27 to 29), and the later foreground waits had no other work beside them; the owner had sent runs to the background before the fire too, so the saving is small
   - degree-word-any-frame 2026-12-26: not exercised, 0 `nudge-scratch-wait` fires; the matched scripts are edits that ended in seconds
+  - solver-fits-site-table 2026-12-26: no effect, 1 fire (call 15), on a call that ran 1.6 min under a 10 min timeout (an edit, a typecheck, the hash script and one test file) and whose result the next step needed; no scratch script held the owner for 3 minutes
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -18682,6 +18791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -18708,6 +18818,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, the owner recorded its two changed tests (call 41), and no full scoped check ran to warn of them
   - degree-word-any-frame 2026-12-26: not exercised, no test of the change lacked a current record; the scoped check of P2 named 2 unrecorded files that are not the story's
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -18732,6 +18843,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-247 Probe one fault with one script over every stage and role
 
@@ -18756,6 +18868,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -18779,6 +18892,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -18800,6 +18914,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, the build passed; the match is a grep of its log for job times (call 46)
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -18821,6 +18936,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -18842,6 +18958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, the start baseline did stop at `tsc`, but the owner started no leaf, so the hook had no call to fire on
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -18860,6 +18977,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: no effect, the baseline printed the hint to its background output file, but the owner read the result with `verify -- --wait` (call 18), which leaves the hint out; it met the fault in the full `verify` (call 20) and searched in calls 21 to 24
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -18877,6 +18995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - claims-solver-in-shares 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -18892,6 +19011,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, no render named a cite, and no `verify` failed on one
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -18907,6 +19027,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: helped, P1 ran the accounting test (call 46) and P2 the word test and the accounting test (calls 40 and 41) before their scoped checks, and both checks and both full `verify` runs passed first time
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
@@ -18922,6 +19043,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - solver-say-contrary 2026-12-26: not exercised, probe matched nothing
   - degree-word-any-frame 2026-12-26: not exercised, trigger not met: P2 ran the truth check only with `--rows` and before its full `verify` (call 44)
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-257 Name the missing package in verify --wait
 
@@ -18936,6 +19058,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -18950,3 +19073,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that ran whole builds to measure a design it then replaced, when the command's own timings had already shown the cost
 - **Runs:**
   - degree-word-any-frame 2026-12-26: not exercised, probe matched nothing
+  - solver-fits-site-table 2026-12-26: not exercised, probe matched nothing
