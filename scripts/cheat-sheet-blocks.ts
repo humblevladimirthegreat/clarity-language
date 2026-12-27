@@ -216,6 +216,7 @@ const MEMBER_NAMES: Record<string, string> = {
   greeting: "a greeting",
   channel: "a channel",
   "speaker-attitude": "your attitude",
+  "open-attitude": "*hopefully* or *I doubt*",
   feeling: "a feeling word",
   aim: "a want, plan, or decision",
   former: "FORMER",

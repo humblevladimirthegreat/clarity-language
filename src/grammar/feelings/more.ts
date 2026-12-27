@@ -29,7 +29,7 @@ export const grammar = {
           keys: ["slot:stance"],
           roots: ["eguyo", "eveme", "uhame", "ozemu", "ubaya", "ehaye", "ezala", "ehaha", "egowo", "uduma", "ugove", "oguge"],
           claims: false,
-          anchor: "feelings.md#speaker-attitude",
+          anchor: "evidentiality.md#carry-forward",
         },
         // A tone mark doubled is stronger (`tone-marks.md#showing-your-tone`: "Doubling a mark makes it stronger").
         { id: "tone", keys: ["edge:tone"], traits: { doubling: "intensify" }, anchor: "tone-marks.md#showing-your-tone" },
