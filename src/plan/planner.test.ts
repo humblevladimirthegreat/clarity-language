@@ -12,8 +12,10 @@ import { readRequired } from "../fs-required.js";
 import { manifest } from "../game/test-goals.js";
 import { gameOf, hosted, LEAVE, ranIn } from "../game/test-planned.js";
 import { readActions } from "../interpret/actions.js";
+import { buildLog, type Log } from "../interpret/log.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { methodRecords } from "../knowledge/methods.js";
+import { STORE_SPEAKER } from "../knowledge/pack.js";
 import { readPack } from "../knowledge/read-pack.js";
 import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -130,6 +132,82 @@ describe("a plan by a method", () => {
     // Where there is a plan, they are part of why it is this one.
     const planned = await searched(GIFT, { methods: METHODS });
     assert.deepEqual([formatPlanned(planned).some((l) => lines.includes(l)), formatWhy(planned).slice(5)], [false, lines]);
+  });
+});
+
+describe("a plan where something isn't known", () => {
+  const { log } = PACK;
+  /** The pack's facts without `out`, and what else is said, each a turn of its own. */
+  const store = (more: string, out?: string): NonNullable<PlannerAsking["store"]> => {
+    const own = buildLog([{ speaker: STORE_SPEAKER, at: log.entries.length, text: more }], tables, { window: 0, text: "more" });
+    const entries = [...log.entries.filter((e) => e.text !== out), ...own.entries];
+    assert.equal(entries.length, log.entries.length + (out === undefined ? 1 : 0));
+    return { log: { ...log, entries, readings: entries.flatMap((e) => e.readings) } satisfies Log, application: manifest.application, closed: true };
+  };
+  const tools = (...names: string[]): PlannerAsking["functions"] => manifest.functions.filter((f) => f.query || names.includes(f.name));
+  const MINE = "zuwen dumewel vohurol.";
+  /** Alazun is said to hold the magnifier, by somebody who was told. */
+  const HEARD = store("zalazun dumewel vohurol thebam.");
+
+  it("looks at what was only heard before an act rests on it, or has done so already", async () => {
+    assert.deepEqual(await linesOf(MINE, { store: HEARD, policy: [], functions: tools("carry") }), [
+      "yol dumewel velobal thohem blarl zalazun dumewel vohurol vul.",
+      "",
+      "  1  If Alazun does not hold the magnifier: Ezuyon carries the magnifier.",
+      "       for the goal: Ezuyon holds the magnifier.",
+      "At most 1 call.",
+      "What isn't known:",
+      "  whether Alazun holds the magnifier, which was only heard or worked out: it looks before each step that this decides",
+      "Where that leaves no way to the goal, it takes no step that rests on it, and the goal is not reached.",
+    ]);
+    // With leave to ask, the first copy has the answer.
+    assert.equal((await linesOf(MINE, { store: HEARD, functions: tools("carry") }))[0], "yol dumewel velobal.");
+  });
+
+  it("tries what nothing can tell, with the other way as its backup", async () => {
+    assert.deepEqual(await linesOf(AWAY, { store: store("zohel gowobam thomam.", "zohel gowobam gul."), functions: tools("open", "go") }), [
+      "yol vavobol oel blurahal xen { dohel vohel xan vavobol oel blurahal }.",
+      "",
+      "  1  Ezuyon goes to the room.",
+      "       for the goal: Ezuyon is in the room.",
+      "  2  If that can't be done: Ezuyon opens the door.",
+      "       for step 3: If Ezuyon is in O and U is a door in both O and the room, Ezuyon goes to the room only if U is open.",
+      "  3  And then: Ezuyon goes to the room.",
+      "       for the goal: Ezuyon is in the room.",
+      "Order: 1, or else (2, then 3).",
+      "At most 3 calls.",
+      "What isn't known:",
+      "  whether the door is open, which only may be so: it tries, and does something else where that is refused",
+    ]);
+  });
+
+  it("asks what only the person can say, and uses the answer", async () => {
+    const asked = { store: store("zalazun danal vanam thomam.", "zalazun danal vanam."), functions: tools("tell") };
+    assert.deepEqual(await linesOf("zuwen danal vanam.", asked), [
+      "yel zar zwel danal vanam. yol d<book> vezuyol bwer.",
+      "",
+      "     It asks you: which one knows the book?",
+      "  1  Ezuyon says «book» to the one you name.",
+      "       for the goal: Ezuyon knows the book.",
+      "At most 1 call.",
+      "What isn't known:",
+      "  whether Alazun knows the book, which only may be so: it asks you which one it is",
+      "Where that leaves no way to the goal, it takes no step that rests on it, and the goal is not reached.",
+    ]);
+    assert.deepEqual((await made("zuwen danal vanam.", { ...asked, way: 2 })).planned, { kind: "refused", why: ["there is no way 2: there is only one"] });
+  });
+
+  it("is none where nothing here finds it out, and the answer names what isn't known", async () => {
+    // Nobody may ask who holds what, and there is no other way to the goal.
+    const policy = LEAVE.map((line) => line.replace("hwuval.", "hwuvul."));
+    assert.deepEqual(await linesOf(MINE, { store: HEARD, policy, functions: tools("carry") }), [
+      "No plan: nobody can tell whether the goal can be reached. Ezuyon holds the magnifier.",
+      "It could be, if these were known to hold:",
+      "  Ezuyon carries the magnifier only if no one holds the magnifier.",
+      "What isn't known, and nothing here finds out:",
+      "  whether someone holds the magnifier",
+      "  whether Alazun holds the magnifier, which was only heard or worked out",
+    ]);
   });
 });
 

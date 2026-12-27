@@ -145,7 +145,7 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
       asked.add(id);
       const lines = linesOf(fn, tables);
       if (!lines.length) continue;
-      const looked = await host.look(fn, claimsOf(lines[0]!, filled), slots, session);
+      const looked = await host.look(fn, claimsOf(lines[0]!, filled.map(([slot, { thing, nouns }]) => [slot, { thing, nouns: [...nouns.values()] }] as const), tables), slots, session);
       if ("why" in looked) {
         out.untold.push({ application: fn.application, name: fn.name, inputs: filled.map(([, { thing }]) => thing), why: looked.why });
         continue;
@@ -156,21 +156,8 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
     return answers;
   }
 
-  /** The call as the gate is asked about it: once for each noun that each input is known by, or by its name or text when it is known by none. */
-  function claimsOf({ question, fit }: Line, filled: readonly (readonly [Slot, { thing: Value; nouns: ReadonlyMap<string, Term> }])[]): Claim[] {
-    const tagAt = (slot: Slot): string | undefined => {
-      const site = fit.inputs.get(slot);
-      return site && tagOf(termAt(question.claim, site)!, question);
-    };
-    const values = new Map(filled.map(([slot, { thing }]) => [tagAt(slot), thing]));
-    const named = wordingOf(tables).about(question.claim, (term) => values.get(tagOf(term, question)));
-    const nouns = filled.map(([slot, { nouns: by }]) => (by.size ? [...by.values()] : [termAt(named, fit.inputs.get(slot)!)!]).map((term) => [tagAt(slot)!, term] as const));
-    return oneOfEach(nouns).map((terms) => queryCall(fit, about(question, new Map(terms), true)!.claim));
-  }
-
   /** What the values of an answer say. A list that leaves a known thing out denies it, but where a thing is, is told by the nearest place alone. */
   function factsOf({ fit, question, says: { says, of } }: Line, slots: Slots, values: readonly Value[]): Answered {
-    const { application, binding } = fit.fn;
     const blank = termAt(question.claim, fit.site);
     const fact = (value: Value, so: Fact["so"]): Fact => ({
       says,
@@ -178,16 +165,30 @@ export async function firstCopy({ host, functions, session, rules, things, log, 
       so,
     });
     const listed = new Set(values.map(keyOf));
-    const could = (v: Value): boolean => (v.type === "handle" ? binding.returns === "handle" && v.application === application : v.type === binding.returns);
-    const left = fit.site === "place" ? [] : seen().map(({ thing }) => thing).filter((v) => could(v) && !listed.has(keyOf(v)));
+    const left = fit.site === "place" ? [] : seen().map(({ thing }) => thing).filter((v) => mayGive(fit.fn, v) && !listed.has(keyOf(v)));
     return { facts: [...values.map((v) => fact(v, "yes")), ...left.map((v) => fact(v, "no"))], places: fit.site === "place" ? [...values] : [] };
   }
 }
 
 /** A yields line whose answer facts can hold: what it says, and the query's fit to it. */
-type Line = { question: Reading; fit: QueryFit; says: Said<Term> };
+export type Line = { question: Reading; fit: QueryFit; says: Said<Term> };
 
-function linesOf(fn: UiFunction, tables: ClassifyTables): Line[] {
+/** Whether a value may be among a query's answers. */
+export const mayGive = ({ application, binding }: UiFunction, v: Value): boolean => (v.type === "handle" ? binding.returns === "handle" && v.application === application : v.type === binding.returns);
+
+/** The call of a query as the gate is asked about it: once for each noun that each input is known by, or by its name or text when it is known by none. */
+export function claimsOf({ question, fit }: Line, filled: readonly (readonly [Slot, { thing: Value; nouns: readonly Term[] }])[], tables: ClassifyTables): Claim[] {
+  const tagAt = (slot: Slot): string | undefined => {
+    const site = fit.inputs.get(slot);
+    return site && tagOf(termAt(question.claim, site)!, question);
+  };
+  const values = new Map(filled.map(([slot, { thing }]) => [tagAt(slot), thing]));
+  const named = wordingOf(tables).about(question.claim, (term) => values.get(tagOf(term, question)));
+  const nouns = filled.map(([slot, { nouns: by }]) => (by.length ? by : [termAt(named, fit.inputs.get(slot)!)!]).map((term) => [tagAt(slot)!, term] as const));
+  return oneOfEach(nouns).map((terms) => queryCall(fit, about(question, new Map(terms), true)!.claim));
+}
+
+export function linesOf(fn: UiFunction, tables: ClassifyTables): Line[] {
   return fn.record.yields.flatMap((yielded) => {
     const { question } = yielded;
     const site = askedSite(yielded);

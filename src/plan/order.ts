@@ -5,13 +5,14 @@
  */
 import { invariant } from "../assert.js";
 import { statesOf, type Followed, type OrdersAsking, type State } from "./follow.js";
-import type { Ground } from "./relevance.js";
+import type { Ground, Wanted } from "./relevance.js";
 
 /**
  * A step in its place in the text. `at` is its place in the plan that was ordered, or what it is instead: a `backup`,
- * taken when the one before it can't be, or a step that is `not` to be taken after what is before it.
+ * taken when the one before it can't be, or a step that is `not` to be taken after what is before it. With `if`, it is
+ * taken only where all of that is so at its turn; `more`: it goes on with the backup that the step before it began.
  */
-export type Placed = { step: Ground; at: number | "backup" | "not" };
+export type Placed = { step: Ground; at: number | "backup" | "not"; if?: readonly Wanted[]; more?: true };
 
 /** The steps of a plan by the order they have: one after the other, in either order, a step with its backups, or steps and then what is not to be done after them. */
 export type Ordered = ({ kind: "step" } & Placed) | { kind: "order" | "anyOrder" | "backup" | "thenNot"; members: readonly Ordered[] };

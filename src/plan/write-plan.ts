@@ -1,16 +1,17 @@
 /**
  * A way to the goal as a plan in Ageben (docs/meta/plan-planner.md#written): its steps in the order they need, each
  * thing by words that fit nothing else, then read back by the plan reader and rehearsed. A plan whose step comes back as
- * another call is not given. Browser-safe: no Node APIs.
+ * another call, or under another condition, is not given. Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";
 import { span } from "../agent/permissions/act.js";
 import { HOSTED, frontLeaf, leafLabel, type LeafFront } from "../forms/leaf-front.js";
-import type { Entity } from "../generic-ui/described.js";
+import { isValue, type Entity } from "../generic-ui/described.js";
 import type { Ruling } from "../generic-ui/foresee.js";
 import type { Slots, UiHost } from "../generic-ui/host.js";
 import { slotAt, slotOf, type Slot } from "../generic-ui/manifest.js";
-import { valueKey, written, type Value } from "../generic-ui/values.js";
+import type { Site } from "../generic-ui/sites.js";
+import { show, valueKey, written, type Value } from "../generic-ui/values.js";
 import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import type { ActionRole, ActionTag } from "../interpret/actions.js";
 import type { Session } from "../interpret/host.js";
@@ -27,12 +28,13 @@ import type { Followed } from "./follow.js";
 import { orderOf, stepsOf, type Ordered, type Placed } from "./order.js";
 import { readPlanText } from "./read-gloss.js";
 import { refusalText, type PlanSentence } from "./read-plan.js";
-import { rehearse, type Rehearsal, type StepRow } from "./rehearse.js";
-import type { Ground } from "./relevance.js";
+import { answeredSites, rehearse, type Rehearsal, type StepRow } from "./rehearse.js";
+import { takesWord, type Ground, type Wanted } from "./relevance.js";
 import type { SearchAsking } from "./search.js";
-import { wordingOf, type Saying } from "./sayings.js";
+import { glossOfSaid, saidIn, wordingOf, type Saying } from "./sayings.js";
 import { clausesOf, truthOf } from "./trial-copy.js";
 import type { PlanTree } from "./tree.js";
+import { isAnswer, type Asked, type Part } from "./unknowns.js";
 
 /** What writing a plan asks of the search it came from, and of whoever calls. */
 export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking" | "tools"> & {
@@ -48,9 +50,12 @@ export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking
 /** One step of a plan as it was written, a backup or a step not to take too, with its row of the rehearsal. */
 export type WrittenStep = Placed & { row: StepRow };
 
+/** A plan to write: its steps, and the question to the person that comes before them. */
+type Rows = { ordered: Ordered; asked?: Asked };
+
 export type WrittenPlan =
   /** `followed`: the methods that the plan follows, each with the places of its steps among `steps`. */
-  | { kind: "written"; text: string; sentences: PlanSentence[]; ordered: Ordered; steps: WrittenStep[]; followed: Followed[]; rehearsal: Rehearsal }
+  | ({ kind: "written"; text: string; sentences: PlanSentence[]; steps: WrittenStep[]; followed: Followed[]; rehearsal: Rehearsal } & Rows)
   /** Nothing said of a thing tells it from the others. */
   | { kind: "alike"; thing: Value; others: Value[] }
   /** The text doesn't come back as the plan: the first step that is another one, and what it came to. */
@@ -67,7 +72,7 @@ type Words = (front: LeafFront) => string;
  * `kind` by the name or the noun alone; `word` is the English word of its kind, for a tool that takes one. `english` is
  * for a person to read, with the thing's own key where no word tells it from another.
  */
-export type Names = { of: (thing: Value) => { words: Words; english: string } | { others: Value[] }; kind: (thing: Value) => Words; word: (thing: Value) => string; english: (thing: Value) => string };
+export type Names = { of: (thing: Value) => { words: Words; english: string } | { others: Value[] }; kind: (thing: Value) => Words; word: (thing: Value) => string; english: (thing: Value) => string; isDoer: (thing: Value) => boolean };
 
 /** What some act may change, by its saying's key, through the rules too. */
 export function changedBy({ tools, rules }: Pick<WriteAsking, "tools" | "rules">): Set<string> {
@@ -80,6 +85,10 @@ export function changedBy({ tools, rules }: Pick<WriteAsking, "tools" | "rules">
 }
 
 const LISTENER = "listener";
+/** The tag of the thing that the person names, as the question gives it and as a later step recalls it. */
+const ANSWER = { given: "tag.E", recalled: "←tag.E" } as const;
+/** What the person names, in English. */
+export const NAMED = "the one you name";
 const capitalized = (name: string): string => `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 
 /** `plan`: the steps that the names are for. */
@@ -134,6 +143,7 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
   const out: Names = {
     kind,
     word: (thing) => englishFor(nounOf(thing)),
+    isDoer: (thing) => doers.has(valueKey(thing)),
     english: (thing) => {
       const called = out.of(thing);
       const name = names.get(valueKey(thing));
@@ -142,6 +152,7 @@ export function namesFor({ copy, rules, tools, things: there, made = [], asking:
       return "english" in called ? called.english : `${name === undefined ? the(thing, []) : capitalized(name)} (${valueKey(thing)})`;
     },
     of: (thing) => {
+      if (isAnswer(thing)) return { words: (front) => frontLeaf(front, ANSWER.recalled), english: NAMED };
       const own = valueKey(thing);
       const name = names.get(own);
       if (doers.has(own)) return { words: kind(thing), english: name === undefined ? "you" : capitalized(name) };
@@ -176,11 +187,9 @@ function rolesOf({ call, step: { things } }: Ground): { role: ActionRole; thing:
   });
 }
 
-const takesWord = ({ tool }: Ground, role: ActionRole): boolean => Object.values(tool.binding.params).some((p) => p.word && p.from === slotOf(role));
-
 /** The values that a step gives its tool, by where they sit in the call. */
 const slotsOf = (step: Ground, names: Names): Slots =>
-  Object.fromEntries(rolesOf(step).map(({ role, thing }) => [slotOf(role), takesWord(step, role) ? { type: "string", value: names.word(thing) } : thing] satisfies [Slot, Value]));
+  Object.fromEntries(rolesOf(step).map(({ role, thing }) => [slotOf(role), takesWord(step.tool, role) ? { type: "string", value: names.word(thing) } : thing] satisfies [Slot, Value]));
 
 /** The gloss of a step's clause, its things called by `wordsOf`. */
 function clauseOf(step: Ground, names: Names, wordsOf: (thing: Value) => Words, tables: ClassifyTables): string {
@@ -189,7 +198,7 @@ function clauseOf(step: Ground, names: Names, wordsOf: (thing: Value) => Words, 
   invariant(verb?.kind === "thing", () => `${step.call.entry.label} has no verb`);
   const said = new Map(rolesOf(step).map(({ role, thing }): [Slot, string] => {
     const front = "role" in role.place ? role.place.role : HOSTED;
-    return [slotOf(role), takesWord(step, role) ? span(front as Pos, names.word(thing)) : wordsOf(thing)(front)];
+    return [slotOf(role), takesWord(step.tool, role) ? span(front as Pos, names.word(thing)) : wordsOf(thing)(front)];
   }));
   const act = leaf(ROLE.verb, verb.root, verb.values!["ending"] as Ending, tables);
   const place = said.get("place");
@@ -212,28 +221,90 @@ function hookOf(reading: Reading, tables: ClassifyTables): string {
 const COMMAND = frontLeaf(ROLE.act, "command");
 const JOINS = { order: frontLeaf(ROLE.joiner, "and-then"), anyOrder: frontLeaf(ROLE.joiner, "and.open"), backup: frontLeaf(ROLE.joiner, "or-else"), thenNot: frontLeaf(ROLE.joiner, "and-then-not") } as const;
 
-/** The gloss of a plan: what comes after all before it is a sentence of its own. */
-function glossOf(ordered: Ordered, clause: (step: Ground) => string): string {
-  const inner = (one: Ordered): string => (one.kind === "step" ? clause(one.step) : one.members.map((m) => (m.kind === "step" ? inner(m) : `[${inner(m)}]`)).join([BETWEEN, JOINS[one.kind], BETWEEN].join("")));
-  const rows = ordered.kind === "order" ? ordered.members : [ordered];
-  return rows.map((row, i) => [COMMAND, ...(i ? [JOINS.order] : []), row.kind === "step" ? inner(row) : `[${inner(row)}]`].join(BETWEEN)).join(" . ");
+const QUESTION = frontLeaf(ROLE.act, "question");
+const IF = `[${frontLeaf(ROLE.stance, "if")} | ${frontLeaf(HOSTED, "that-clause")}]`;
+
+/** What is said of some things as gloss; the blank stands where the answer to a question goes. */
+function saidGloss(wanted: Wanted, wordsOf: (thing: Value) => Words, tables: ClassifyTables): string {
+  const gloss = glossOfSaid(wanted, tables, (thing, front) => (isAnswer(thing) ? `[${frontLeaf(front, "wh")} | ${frontLeaf(front, ANSWER.given)}]` : wordsOf(thing)(front)));
+  invariant(gloss, () => `no gloss says ${wanted.says.key}`);
+  return gloss;
 }
 
-/** The order that a plan's text has, by the numbers of its steps, in the form that {@link shapeOf} gives an {@link Ordered}. */
+/** What a question asks, with the answer where the person's word goes. */
+const askedOf = ({ asks, at, answer }: Asked): Wanted => ({ ...asks, of: asks.of.map((v, i) => (i === at ? answer : v)) });
+
+/** The gloss of a plan: what comes after all before it is a sentence of its own, and a condition is said of one step. */
+function glossOf({ ordered, asked }: Rows, clause: (step: Ground) => string, said: (wanted: Wanted) => string): string {
+  const under = (given: readonly Wanted[]): string[] => (given.length ? [IF, given.length > 1 ? `[${given.map(said).join([BETWEEN, JOINS.anyOrder, BETWEEN].join(""))}]` : said(given[0]!)] : []);
+  // Clauses are joined from the left, so only the first member can be a joining without a scope around it.
+  const inner = (one: Ordered): string =>
+    one.kind === "step" ? [clause(one.step), ...under(one.if ?? [])].join(BETWEEN) : one.members.map((m, i) => (m.kind === "step" ? inner(m) : `${i ? "SCOPE" : ""}[${inner(m)}]`)).join([BETWEEN, JOINS[one.kind], BETWEEN].join(""));
+  const rows = ordered.kind === "order" ? ordered.members : [ordered];
+  return [
+    ...(asked ? [[QUESTION, said(askedOf(asked))].join(BETWEEN)] : []),
+    ...rows.map((row, i) => [COMMAND, ...(i ? [JOINS.order] : []), row.kind === "step" ? inner(row) : `[${inner(row)}]`].join(BETWEEN)),
+  ].join(" . ");
+}
+
+/** The parts of a plan that deals with what isn't known, as rows: each step of a way asks its conditions anew. */
+function rowsOf(parts: readonly Part[]): Rows {
+  let n = 0;
+  const inOrder = (members: readonly Ordered[]): Ordered => (members.length === 1 ? members[0]! : { kind: "order", members });
+  const all = (steps: readonly Ground[], given: readonly Wanted[] = []): Ordered[] => steps.map((step): Ordered => ({ kind: "step", step, at: n++, ...(given.length ? { if: given } : {}) }));
+  const members = parts.flatMap((part): Ordered[] => {
+    if (part.kind === "asks") return [];
+    const { if: given, tried, steps } = part;
+    // The steps that are tried come first in the text, so they are counted first.
+    const trial = tried ? [inOrder(all(tried.steps))] : [];
+    const backup = tried ? [inOrder(tried.backup.map((step, i): Ordered => (n++, { kind: "step", step, at: "backup", ...(i ? { more: true } : {}) })))] : [];
+    return [...(tried ? [{ kind: "backup", members: [...trial, ...backup] } as const] : []), ...all(steps, given)];
+  });
+  const asked = parts.find((p) => p.kind === "asks");
+  return { ordered: inOrder(members), ...(asked ? { asked } : {}) };
+}
+
+/** The order that a plan's text has, by the numbers of its steps, in the form that {@link shapeOf} gives {@link Rows}. What a condition says is held to the plan by itself. */
 function shapeRead(sentences: readonly PlanSentence[]): string {
   let n = 0;
-  const shape = (tree: PlanTree): string => (tree.kind === "step" ? String(n++) : tree.kind === "join" ? `${tree.run}(${tree.members.map(shape).join(" ")})` : tree.kind);
-  const rows = sentences.map((s, i) => `${i && !s.after ? "loose " : ""}${s.tree ? shape(s.tree) : "asks"}`);
-  return rows.length > 1 ? `order(${rows.join(" ")})` : rows[0]!;
+  const shape = (tree: PlanTree): string => {
+    if (tree.kind === "step") return String(n++);
+    if (tree.kind === "condition") return `${tree.sense} ${shape(tree.yes)}`;
+    return tree.kind === "join" ? `${tree.run}(${tree.members.map(shape).join(" ")})` : tree.kind;
+  };
+  const [first, ...more] = sentences;
+  const steps = first?.asks ? more : sentences;
+  const rows = steps.map((s, i) => `${i && !s.after ? "loose " : ""}${s.tree ? shape(s.tree) : "asks"}`);
+  return `${first?.asks ? "asks " : ""}${rows.length === 1 ? rows[0]! : `order(${rows.join(" ")})`}`;
 }
-function shapeOf(ordered: Ordered): string {
+function shapeOf({ ordered, asked }: Rows): string {
   let n = 0;
-  const shape = (one: Ordered): string => (one.kind === "step" ? String(n++) : `${one.kind === "order" ? "sequence" : one.kind}(${one.members.map(shape).join(" ")})`);
-  return ordered.kind === "order" ? `order(${ordered.members.map(shape).join(" ")})` : shape(ordered);
+  const shape = (one: Ordered): string => (one.kind === "step" ? `${"if ".repeat(one.if?.length ?? 0)}${n++}` : `${one.kind === "order" ? "sequence" : one.kind}(${one.members.map(shape).join(" ")})`);
+  return `${asked ? "asks " : ""}${ordered.kind === "order" ? `order(${ordered.members.map(shape).join(" ")})` : shape(ordered)}`;
+}
+
+/** Why a condition or a question says something else than the planner meant, if it does. A thing that no application finds yet can't be looked up. */
+async function wrongSaid({ claim, ...reading }: Reading, { says, of, so }: Wanted, names: Names, session: WriteAsking["session"]): Promise<string | undefined> {
+  const [said, ...more] = saidIn(claim, says.frames) ?? [];
+  if (!said || more.length || said.so !== so || said.says.key !== says.key) return `it says ${said ? `${said.so ? "" : "not "}${said.says.key}` : "nothing that can be told apart"}, and ${so ? "" : "not "}${says.key} was meant`;
+  for (const [i, term] of said.of.entries()) {
+    const thing = of[i]!;
+    if (isAnswer(thing) !== (term.kind === "blank")) return `its blank is not where the answer goes`;
+    if (term.kind === "blank" || names.isDoer(thing)) {
+      if (names.isDoer(thing) !== (term.kind === "listener")) return `it is not about ${names.english(thing)}`;
+      continue;
+    }
+    const to = await session.host.refer!(term, { reading: { claim, ...reading }, session, side: "target" });
+    const found = to.kind === "one" ? [to.entity] : to.kind === "several" ? to.entities : [];
+    if (found.length && !(found.length === 1 && isValue(found[0]!) && valueKey(found[0]) === valueKey(thing))) return `${names.english(thing)} was meant, and it may be about ${found.map((v) => (isValue(v) ? `${show(v)} (${valueKey(v)})` : v.type)).join(", ")}`;
+  }
+  return undefined;
 }
 
 /** Why a step of the rehearsal is not the call that the planner meant, if it isn't. A thing that is found only once an earlier step is done can't be looked up yet. */
-function wrongIn({ step, at, row: { ahead } }: WrittenStep, names: Names): string | undefined {
+function wrongIn({ step, at, row: { ahead } }: WrittenStep, names: Names, answered: ReadonlySet<Site>): string | undefined {
+  const uses = rolesOf(step).flatMap(({ role, thing }) => (isAnswer(thing) ? ["role" in role.place ? role.place.role : "place"] : []));
+  if (uses.length !== answered.size || uses.some((site) => !answered.has(site as Site))) return "it does not use the answer where it was meant to";
   if ((at === "not") !== (ahead.kind === "keeps")) return at === "not" ? "it would be taken, and it is a step not to take" : "it would not be taken";
   if (ahead.kind === "keeps") return undefined;
   if (ahead.kind === "later") return undefined;
@@ -262,13 +333,22 @@ export function bansIn(asking: Pick<WriteAsking, "copy" | "rules" | "tools" | "t
 }
 
 /** A way to the goal, given in an order that works with the methods it follows, as a plan that was read back and rehearsed. Nothing that acts is called. */
-export async function writePlan(plan: readonly Ground[], asking: WriteAsking, followed: readonly Followed[] = []): Promise<WrittenPlan> {
+export const writePlan = async (plan: readonly Ground[], asking: WriteAsking, followed: readonly Followed[] = []): Promise<WrittenPlan> => asWritten({ ordered: await orderOf(plan, asking, followed) }, asking, followed);
+
+/**
+ * A plan that deals with what isn't known, as {@link writePlan} gives one. Its steps stay in the order that every world was
+ * played in, since no single copy says which other orders reach the goal.
+ */
+export const writeForked = (parts: readonly Part[], asking: WriteAsking): Promise<WrittenPlan> => asWritten(rowsOf(parts), asking, []);
+
+async function asWritten(rows: Rows, asking: WriteAsking, followed: readonly Followed[]): Promise<WrittenPlan> {
   const { session, when, asking: { tables } } = asking;
-  const ordered = await orderOf(plan, asking, followed);
+  const { ordered, asked } = rows;
   const placed = stepsOf(ordered);
   const all = placed.map(({ step }) => step);
   const names = namesFor(asking, all);
-  for (const { thing } of all.flatMap((step) => rolesOf(step).filter(({ role }) => !takesWord(step, role)))) {
+  const said = [...(asked ? [askedOf(asked)] : []), ...placed.flatMap((p) => p.if ?? [])];
+  for (const thing of [...all.flatMap((step) => rolesOf(step).flatMap(({ role, thing }) => (takesWord(step.tool, role) ? [] : [thing]))), ...said.flatMap((w) => w.of)]) {
     const called = names.of(thing);
     if ("others" in called) return { kind: "alike", thing, others: called.others };
   }
@@ -277,20 +357,25 @@ export async function writePlan(plan: readonly Ground[], asking: WriteAsking, fo
     invariant("words" in called, "each thing of the plan has words of its own");
     return called.words;
   };
-  const gloss = glossOf(ordered, (step) => clauseOf(step, names, words, tables));
+  const gloss = glossOf(rows, (step) => clauseOf(step, names, words, tables), (wanted) => saidGloss(wanted, words, tables));
   const spelled = spellGloss(gloss, tables);
   if (!("text" in spelled)) return { kind: "misread", why: `${gloss} does not spell: ${spelled.why}` };
   const { text } = spelled;
   const read = readPlanText(text, tables);
   if (!("sentences" in read)) return { kind: "misread", why: "why" in read ? read.why : read.refusals.map(refusalText).join("; ") };
   const { sentences } = read;
-  if (shapeRead(sentences) !== shapeOf(ordered)) return { kind: "misread", why: `the steps read back as ${shapeRead(sentences)}, not as ${shapeOf(ordered)}` };
+  if (shapeRead(sentences) !== shapeOf(rows)) return { kind: "misread", why: `the steps read back as ${shapeRead(sentences)}, not as ${shapeOf(rows)}` };
+  const asks = asked && (await wrongSaid(sentences[0]!.reading, askedOf(asked), names, session));
+  if (asks !== undefined) return { kind: "misread", why: asks };
   const rehearsal = await rehearse(sentences, session, when);
-  const steps = placed.map(({ step, at }, i): WrittenStep => ({ step, at, row: rehearsal.steps[i]! }));
-  for (const one of steps) {
-    const why = wrongIn(one, names);
+  const steps = placed.map((one, i): WrittenStep => ({ ...one, row: rehearsal.steps[i]! }));
+  const readSteps = sentences.flatMap((sentence) => sentence.steps.map((step) => ({ step, sentence })));
+  for (const [i, one] of steps.entries()) {
+    const { step, sentence } = readSteps[i]!;
+    const conditions = await Promise.all((one.if ?? []).map((wanted, j) => wrongSaid(step.conditions[j]!, wanted, names, session)));
+    const why = wrongIn(one, names, new Set(answeredSites(step.reading, sentence).keys())) ?? conditions.find((c) => c !== undefined);
     if (why !== undefined) return { kind: "misread", step: one.step, why };
   }
   const placeOf = new Map(steps.map(({ at }, i) => [at, i]));
-  return { kind: "written", text, sentences, ordered, steps, followed: followed.map(({ track, at }) => ({ track, at: at.map((i) => placeOf.get(i)!) })), rehearsal };
+  return { kind: "written", text, sentences, ...rows, steps, followed: followed.map(({ track, at }) => ({ track, at: at.map((i) => placeOf.get(i)!) })), rehearsal };
 }

@@ -10,9 +10,10 @@ import { SANDBOX, type ThingSpec } from "../game/scene.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { valueKey } from "../generic-ui/values.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import type { Wanted } from "./relevance.js";
+import type { Ground, Wanted } from "./relevance.js";
 import { rulesOf } from "./trial-copy.js";
-import type { WrittenPlan } from "./write-plan.js";
+import type { Part } from "./unknowns.js";
+import { writeForked, type WrittenPlan } from "./write-plan.js";
 
 before(warmSolver);
 
@@ -80,5 +81,55 @@ describe("a plan as it is written", () => {
     // A ban over one kind of thing holds for the thing itself.
     const kind = await world(things, "zezuyon dual gumewel vewal hwuvul.");
     assert.equal((await kind.find([kind.wanted(HOLDS, ["guard", "magnifier"])])).kind, "banned");
+  });
+});
+
+describe("a plan that deals with what isn't known, as it is written", () => {
+  const OPEN = "z-tag.A | g-openness";
+  /** The steps of the one plan for a goal. */
+  const stepsTo = async (at: Planned, ...goal: Wanted[]): Promise<Ground[]> => {
+    const found = await at.find(goal);
+    assert.ok(found.kind === "plans");
+    return found.plans[0]!;
+  };
+  const texts = async (at: Planned, ...plans: Part[][]): Promise<string[]> => textsOf(await Promise.all(plans.map((parts) => writeForked(parts, at.asking))));
+
+  it("asks each condition again for each step, two of them joined by and", async () => {
+    const at = await world([of("guard", HALL), of("magnifier", HALL), of("door", {})]);
+    const steps = await stepsTo(at, at.wanted(HOLDS, ["guard", "magnifier"]));
+    const free = at.wanted(HOLDS, ["guard", "magnifier"], false);
+    assert.deepEqual(await texts(at, [{ kind: "steps", if: [free, at.wanted(OPEN, ["door"])], steps }]), [
+      "yol dumewel velobal thohem blarl zalazun dumewel vohurol vul xam zohel gowobam. yol xan dumewel vewal balazun thohem blarl zalazun dumewel vohurol vul xam zohel gowobam.",
+    ]);
+  });
+
+  it("puts a trial and its backup in one sentence, and what follows both in the next", async () => {
+    const at = await world([of("guard", HALL), of("magnifier", HALL), of("bell", HALL)]);
+    const [carry, give] = await stepsTo(at, at.wanted(HOLDS, ["guard", "magnifier"]));
+    const [bell] = await stepsTo(at, at.wanted(HOLDS, ["player", "bell"]));
+    const part = (steps: Ground[], backup: Ground[], after: Ground[] = []): Part[] => [{ kind: "steps", if: [], tried: { steps, backup }, steps: after }];
+    assert.deepEqual(await texts(at, part([carry!, give!], [bell!]), part([bell!], [carry!, give!]), part([carry!], [bell!], [give!])), [
+      "yol deboral velobal xen { dumewel velobal xan dumewel vewal balazun }.",
+      "yol dumewel velobal xan dumewel vewal balazun xen deboral velobal.",
+      "yol dumewel velobal xen deboral velobal. yol xan dumewel vewal balazun.",
+    ]);
+  });
+
+  it("is not given where a condition is about a thing that nothing tells from another", async () => {
+    const at = await world([of("magnifier", HALL), of("bell", { ...HALL, props: ["red"] }), of("bell", { ...HALL, id: "bell2", props: ["red"] })]);
+    const steps = await stepsTo(at, at.wanted(HOLDS, ["player", "magnifier"]));
+    const plan = await writeForked([{ kind: "steps", if: [at.wanted(HOLDS, ["player", "bell"], false)], steps }], at.asking);
+    assert.deepEqual(plan.kind === "alike" && plan.others.map(valueKey), [valueKey(at.wanted(HOLDS, ["player", "bell2"]).of[1]!)]);
+  });
+
+  it("is not given where a condition comes back as one about another thing", async () => {
+    const at = await world([of("guard", HALL), of("magnifier", HALL), of("bell", HALL), of("door", {})]);
+    const steps = await stepsTo(at, at.wanted(HOLDS, ["player", "magnifier"]));
+    const free = at.wanted(HOLDS, ["guard", "bell"], false);
+    const [bell, door] = [free.of[1]!, at.wanted(OPEN, ["door"]).of[0]!].map((v) => at.asking.things.find((k) => valueKey(k.thing) === valueKey(v))!);
+    // The bell goes by the door's noun, and nobody says that there is a door.
+    const things = at.asking.things.flatMap((k) => (k === door ? [] : k === bell ? [{ ...k, noun: door!.noun! }] : [k]));
+    const plan = await writeForked([{ kind: "steps", if: [free], steps }], { ...at.asking, things });
+    assert.match(plan.kind === "misread" ? plan.why : plan.kind, /was meant, and it may be about .*wizard:door/);
   });
 });

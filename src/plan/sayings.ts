@@ -16,6 +16,8 @@ import { isExistenceVerb } from "../interpret/translate-helpers.js";
 import type { Claim, Detail, Frame, Reading, Term } from "../interpret/types.js";
 import { spellGloss } from "../knowledge/spell.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { project } from "../realize/meaning.js";
+import { realize } from "../realize/realize.js";
 import { leaf, nameLeaf, type Ending } from "../realize/words.js";
 
 /** What is said, its things left out. `key` is the same for two claims that say the same of other things; `sites`: where the things sit; `claim`: one that says it, not denied. */
@@ -165,4 +167,17 @@ export function wordingOf(tables: ClassifyTables): Wording {
   };
   made.set(tables, wording);
   return wording;
+}
+
+/** A saying about things as morph gloss, with each thing as `named` has it under its front; undefined where no gloss says it. */
+export function glossOfSaid({ says, of, so }: { says: Saying; of: readonly Value[]; so: boolean }, tables: ClassifyTables, named: (thing: Value, front: LeafFront) => string): string | undefined {
+  // By its key alone, since a name would be written as a word.
+  const claim = wordingOf(tables).claim(says, of.map(({ name: _, ...v }): Value => v), so);
+  const reading: Reading = { id: "said:0.0", source: undefined as never, frames: [...says.frames], order: [], unordered: [], claim, links: [], unread: [] };
+  const said = realize(project([reading], tables)[0]!, tables);
+  if (!("gloss" in said)) return undefined;
+  return says.sites.reduce((text, site, i) => {
+    const front: LeafFront = site === "place" ? HOSTED : site;
+    return text.replaceAll(span(front as typeof ROLE.subject, valueKey(of[i]!)), () => named(of[i]!, front));
+  }, said.gloss);
 }

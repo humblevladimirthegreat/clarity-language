@@ -77,7 +77,7 @@ function worldOf(copy: TrialCopy, news: readonly Fact[], { rules }: Pick<SearchA
 }
 
 /** Every world that some unknown facts leave open. */
-const worldsOf = (copy: TrialCopy, open: readonly Wanted[], asking: Pick<SearchAsking, "rules">): TrialCopy[] =>
+export const worldsOf = (copy: TrialCopy, open: readonly Wanted[], asking: Pick<SearchAsking, "rules">): TrialCopy[] =>
   open.reduce<TrialCopy[]>((worlds, w) => worlds.flatMap((had) => (truthOf(had, w.says, w.of) !== "unknown" ? [had] : [true, false].flatMap((is) => worldOf(had, [asFact(w, is)], asking) ?? []))), [copy]);
 
 /** A step with another thing in place of one. */
@@ -312,7 +312,15 @@ class Forks {
     const out: Forked[] = [];
     const add = this.adding(copy, out);
     const before = way.slice(0, first.at);
+    const lost: Wanted[] = [];
     for (const fact of facts) {
+      // Behind a fact that no plan can deal with, only what would settle that one is of use to this way.
+      if (lost.length && !this.settles(copy, fact, lost)) continue;
+      // With no way where it isn't so, and nothing to tell it by, no plan can deal with it.
+      if (!(await this.told(fact)) && (await this.inWorld(copy, opposed(fact), limit, forks))?.length === 0) {
+        lost.push(fact);
+        continue;
+      }
       const { plans } = await this.overFact(copy, fact, limit, forks);
       if (plans[0]?.open[0]?.how === "anyway") return plans;
       out.push(...plans);
@@ -321,6 +329,14 @@ class Forks {
     }
     if (!out.length) await this.asked(copy, way, first, add);
     return out;
+  }
+
+  /** Whether to know one fact would settle all of some others, however it is or only one way. */
+  private settles(copy: TrialCopy, fact: Wanted, others: readonly Wanted[]): boolean {
+    return [fact, opposed(fact)].some((one) => {
+      const world = worldOf(copy, [asFact(one)], this.asking);
+      return world && others.every((w) => truthOf(world, w.says, w.of) !== "unknown");
+    });
   }
 
   /** When a query can tell whether a fact is so, though perhaps only the one or the other. */
@@ -354,11 +370,14 @@ class Forks {
 
   /** The plans where something is so, and where it isn't. */
   private async either(copy: TrialCopy, fact: Wanted, limit: number, forks: number): Promise<[Forked[], Forked[]]> {
-    const [yes, no] = await Promise.all([true, false].map(async (is) => {
-      const world = worldOf(copy, [asFact(fact, is)], this.asking);
-      return world ? this.from(world, limit, forks - 1) : [];
-    }));
-    return [yes!, no!];
+    const [yes, no] = await Promise.all([fact, opposed(fact)].map((one) => this.inWorld(copy, one, limit, forks)));
+    return [yes ?? [], no ?? []];
+  }
+
+  /** The plans where something is so; undefined where the rules leave no such world. */
+  private async inWorld(copy: TrialCopy, fact: Wanted, limit: number, forks: number): Promise<Forked[] | undefined> {
+    const world = worldOf(copy, [asFact(fact)], this.asking);
+    return world && this.from(world, limit, forks - 1);
   }
 
   /** Find out first: from `copy`, each of two ways under its condition, between the steps that both begin with and those that both end in. The way that leaves the other's condition as it was comes first. */
@@ -471,6 +490,8 @@ function merged(...lists: readonly (readonly Open[])[]): Open[] {
   return [...out.values()];
 }
 
+const idsOf = (ways: readonly (readonly Ground[])[]): string => ways.map((way) => way.map((s) => s.id).join()).join("\n");
+
 /**
  * {@link search}, and where the ways it finds rest on what can't be told, a plan that finds out, tries or asks. Where
  * none of that can be, the answer stays `untold` and names what isn't known.
@@ -478,6 +499,7 @@ function merged(...lists: readonly (readonly Open[])[]): Open[] {
 export async function searchForked(asking: UnknownAsking): Promise<Found> {
   const limit = asking.limit ?? MOST_CALLS;
   const forks = new Forks(asking);
+  let tried = "";
   // To know that no sure way is as long as the limit takes trying them all, so a short plan that deals with what isn't known is looked for first.
   if (!asking.copy.closed || [...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown")))
     for (let calls = 1; calls < limit; calls++) {
@@ -489,13 +511,14 @@ export async function searchForked(asking: UnknownAsking): Promise<Found> {
       if (short.kind !== "untold") continue;
       const [best] = await forks.over(asking.copy, short.ways, limit, MOST_FORKS);
       if (best) return forkedAs(best, short.unmet, short);
+      tried = idsOf(short.ways);
       break;
     }
   const found = await search(asking);
   const { looked, turned, states, outdone, leftOut } = found;
   let best: Forked | undefined;
   let unmet: Unmet[] = [];
-  if (found.kind === "untold") [[best], unmet] = [await forks.over(asking.copy, found.ways, limit, MOST_FORKS), found.unmet];
+  if (found.kind === "untold" && idsOf(found.ways) !== tried) [[best], unmet] = [await forks.over(asking.copy, found.ways, limit, MOST_FORKS), found.unmet];
   else if (found.kind === "none" && found.within === undefined) {
     const { plans, turnsOn } = await forks.byCase(asking.copy, limit, MOST_FORKS);
     [[best], unmet] = [plans, turnsOn.map((wanted) => ({ wanted }))];
