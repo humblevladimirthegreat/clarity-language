@@ -26,7 +26,7 @@ A country or territory name is spelled from the English sound. The root still st
 
 A root may keep a cluster from the English name: `avranza`{data-form=none}, from *France*, has `vr`{data-form=none} and `nz`{data-form=none}. A name with no cluster is at least seven letters and ends in `n`{data-form=form.letter.alveolarNasal} plus its last vowel, so `azabana`, from *Japan*, ends in `na`{data-form=form.letter.alveolarNasal+form.letter.openVowel}. At that length it does not look like a three- or five-letter dictionary root.
 
-The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
+The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
 
 > `zazozon gavranzam.`
 >

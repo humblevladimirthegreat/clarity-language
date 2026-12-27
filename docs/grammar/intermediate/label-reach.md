@@ -113,7 +113,7 @@ row reading.looseIdentityHostless | word | allowed
   teach: zahelan danal gorem varuyol.
 -->
 
-To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `/b/` word for the other label. The ending of the *is the same as* word says how firmly you claim the match. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} you stand behind it: the two names pick out one person. With the ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
+To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word for the other label. The ending of the *is the same as* word says how firmly you claim the match. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} you stand behind it: the two names pick out one person. With the ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -171,7 +171,7 @@ After a noun inside a longer sentence, the pair describes that noun, as any adje
 | `zalazun gorel blazozon gul` | *Alazun is not Azozon* (not the same person) |
 | `zeyel gorel blazozon` | inside a noun phrase: *the person who is Azozon* |
 
-**Compare with:** ordinary *coin* as a noun is `zorel`. Identity is `gorel` / `gorem` plus a following `/b/` label, kept next to each other.
+**Compare with:** ordinary *coin* as a noun is `zorel`. Identity is `gorel` / `gorem` plus a following `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} label, kept next to each other.
 
 ### Practice {#intermediate-practice}
 
