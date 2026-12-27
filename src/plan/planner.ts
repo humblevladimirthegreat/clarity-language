@@ -6,23 +6,25 @@
 import { invariant } from "../assert.js";
 import { isValue, type Entity } from "../generic-ui/described.js";
 import type { UiHost } from "../generic-ui/host.js";
-import { heldOne } from "../generic-ui/held.js";
+import { heldOne, heldSet } from "../generic-ui/held.js";
 import type { UiFunction } from "../generic-ui/manifest.js";
 import type { Names } from "../generic-ui/narrow.js";
 import { soughtBy } from "../generic-ui/terms.js";
+import { FORBIDDEN } from "../generic-ui/verdicts.js";
 import { show, valueKey, type Value } from "../generic-ui/values.js";
-import type { Referent, Session } from "../interpret/host.js";
+import { isEvery, type Referent, type Session } from "../interpret/host.js";
 import type { Log } from "../interpret/log.js";
 import type { Term } from "../interpret/types.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { firstCopy, type FirstCopy, type Known, type Unsure } from "./first-copy.js";
+import { eachOf, factsOfOne, isAbout, namedOne, withOne, wrongForEach, type Each } from "./each.js";
 import { holdingOf, listed, lookText } from "./held-goal.js";
 import { idleAmong, instructedBy, wordsOf, type Instructed } from "./instructed.js";
 import type { Methods } from "./methods.js";
 import type { Instruction } from "./standing.js";
 import { reasonsForked, reasonsOf, type Because } from "./reasons.js";
-import { madeBy, type Wanted } from "./relevance.js";
+import { madeBy, type Ground, type Wanted } from "./relevance.js";
 import { MOST_CALLS, type SearchAsking } from "./search.js";
 import { kindOf, saidIn, wordingOf, type Saying } from "./sayings.js";
 import { tellingOf, type Telling } from "./telling.js";
@@ -71,6 +73,8 @@ export type Planned =
       unsure: readonly Unsure[];
       /** Each query that gave no answer about a thing of the goal, and why. */
       untold: FirstCopy["untold"];
+      /** The set that the goal is about every one of. */
+      each?: Each;
       /** Unset when there is no way, or none that can be written, or nothing to do. */
       way?: Way;
       unwritten: Unwritten[];
@@ -96,14 +100,22 @@ export async function makePlan({ goal: text, session, agent, functions, rules: l
 
   /** What each term of the goal is, where an application finds it now. */
   const terms = new Map<Term, Value | undefined>();
+  let each: Each | undefined;
   const referTo = (term: Term): Promise<Referent<Entity>> => acting.refer(term, { reading: said.reading, session, side: "target" });
   const several = (text: string, all: readonly Entity[]): Planned => ({ kind: "refused", why: [`«${text}» may be any of these: ${all.map((e) => (isValue(e) ? `${show(e)} (${valueKey(e)})` : e.type)).join(", ")}`] });
   for (const term of said.of.flatMap((s) => s.of)) {
-    const held = heldOne(term, names);
+    const set = isEvery(term);
+    const held = set ? (heldSet(term, names) ?? { why: "the goal doesn't say what holds the things of its set, as «every file that notes holds» does" }) : heldOne(term, names);
     if (held) {
       const holding = await holdingOf(held, { functions, session, valueOf: async (t) => { const to = await referTo(t); return to.kind === "one" && isValue(to.entity) ? to.entity : undefined; } });
       if ("why" in holding) return { kind: "refused", why: [holding.why] };
       const now = await listed(holding, session);
+      if (set && each) return { kind: "refused", why: ["a goal is about one set at most"] };
+      if (set && !("why" in now && now.why.startsWith(FORBIDDEN))) {
+        each = eachOf(said.reading, holding, "why" in now ? now : { members: now.values }, tables);
+        terms.set(term, each.thing);
+        continue;
+      }
       if ("why" in now) return { kind: "refused", why: [`«${holding.text}» has to be looked up, and ${lookText(holding)} gave no answer: ${now.why}`] };
       if (now.values.length > 1) return several(holding.text, now.values);
       if (!now.values.length) return { kind: "refused", why: [`nothing here is «${holding.text}»`] };
@@ -114,15 +126,21 @@ export async function makePlan({ goal: text, session, agent, functions, rules: l
     if (to.kind === "several") return several(wordsOf(term), to.entities);
     terms.set(term, to.kind === "one" && isValue(to.entity) ? to.entity : undefined);
   }
-  const { held, things: named, ...others } = await instructedBy({ session, functions, doer: acting.doer, unseen });
+  const { held: all, things: named, ...rest } = await instructedBy({ session, functions, doer: acting.doer, unseen });
+  const apart = all.flatMap((one) => {
+    const thing = each && namedOne(one, each, acting.doer(each.holding.fit.fn.application));
+    return thing ? [{ one, thing }] : [];
+  });
+  const held = all.filter((one) => !apart.some((a) => a.one === one));
+  const others = { ...rest, unread: [...rest.unread, ...apart.map(({ one, thing }) => ({ text: one.text, why: `it names ${show(thing)}, which may be one of those that a single step is for` }))] };
   const rules: Rules = { ...lasting, instructions: held };
   const first = await firstCopy({
     host: { look: host.look, refer: acting.refer },
     functions,
     session,
     rules,
-    things: [...[...terms].flatMap(([noun, thing]) => (thing ? [{ thing, noun }] : [])), ...named],
-    ...(store ? { log: store.log, closed: !!store.closed } : {}),
+    things: [...[...terms].flatMap(([noun, thing]) => (thing && thing !== each?.thing ? [{ thing, noun }] : [])), ...named],
+    ...(store ? { log: store.log, closed: !!store.closed && !each } : {}),
     ...(unseen ? { unseen } : {}),
   });
 
@@ -136,19 +154,31 @@ export async function makePlan({ goal: text, session, agent, functions, rules: l
   const wanted = said.of.map(({ says, of, so }): Wanted => ({ says, so, of: of.map((term) => terms.get(term)!) }));
   // What whoever acts has done is told by the log, so an act that nothing tells of is still to be done.
   const undone = wanted.filter(({ says, of }) => says.frames.some(saysDone) && says.sites[0] === ROLE.subject && valueKey(of[0]!) === valueKey(acting.doer(of[0]!.type === "handle" ? of[0]!.application : "")) && truthOf(first.copy, says, of) === "unknown");
-  const { copy, clashes } = revise(first.copy, [...made.flatMap((k) => k.facts), ...undone.map(({ says, of }): Fact => ({ says, of, so: "no" }))], rules);
+  const { copy, clashes } = revise(first.copy, [...made.flatMap((k) => k.facts), ...(each ? factsOfOne(each.thing, each, tables) : []), ...undone.map(({ says, of }): Fact => ({ says, of, so: "no" }))], rules);
   invariant(!clashes.length, "a thing that isn't there yet clashes with nothing");
-  const things = knownIn(copy, first.things, { acting: acting.all, agent, changed: changedBy({ tools, rules }), tables });
+  const things = knownIn(copy, [...first.things, ...(each ? [{ thing: each.thing }] : [])], { acting: acting.all, agent, changed: changedBy({ tools, rules }), tables });
   const nouns = new Set([...things, ...made].flatMap(({ thing, noun }) => (noun?.kind === "thing" ? [valueKey(thing)] : [])));
-  const asking: WriteAsking & SearchAsking = { copy, goal: wanted, rules, tools, asking: { tables }, doer: acting.doer, hasWord: (v) => nouns.has(valueKey(v)), things, made, session, when, limit, ...(methods ? { methods } : {}) };
+  const asking: WriteAsking & SearchAsking = { copy, goal: wanted, rules, tools, asking: { tables }, doer: acting.doer, hasWord: (v) => nouns.has(valueKey(v)), things, made, session, when, limit, ...(methods ? { methods } : {}), ...(each ? { each } : {}) };
   const tells = tellsOf({ functions, session, things: first.things, isUnseen });
-  const found = await searchForked({ ...asking, banned: bansIn(asking), tells });
+  const bans = bansIn(asking);
+  /** A step for a whole set is banned with the first of its members that a rule bans. */
+  const banned = async (step: Ground): Promise<string | undefined> => {
+    const ones = each && "members" in each.now && isAbout(step, each.thing) ? each.now.members.map((one) => withOne(step, each!, one)) : [];
+    for (const one of [step, ...ones]) {
+      const ban = await bans(one);
+      if (ban !== undefined) return ban;
+    }
+    return undefined;
+  };
+  const found = await searchForked({ ...asking, banned, tells });
   const telling = tellingOf({ tools, rules, names: namesFor(asking), tables });
-  const out = { kind: "searched", goal: wanted, found, unsure: first.unsure, untold: first.untold, telling, instructions: held, others: { ...others, idle: idleAmong(held, { tools, rules, copy }) }, tools, limit } as const;
+  const out = { kind: "searched", goal: wanted, found, unsure: first.unsure, untold: first.untold, ...(each ? { each } : {}), telling, instructions: held, others: { ...others, idle: idleAmong(held, { tools, rules, copy }) }, tools, limit } as const;
 
   type Writing = { write: () => Promise<WrittenPlan>; reasons: (plan: Written) => Promise<Because> };
   const waysOf = (): Writing[] => {
+    if (each && found.kind === "forked") return [{ write: async () => ({ kind: "misread", why: "what isn't known may differ from one of the set to the next" }), reasons: (plan) => reasonsForked(found.forked, plan, asking) }];
     if (found.kind === "forked") return [{ write: () => writeForked(found.forked.parts, asking), reasons: (plan) => reasonsForked(found.forked, plan, asking) }];
+    if (each && found.kind === "plans") return found.plans.map((plan, i) => ({ write: async () => { const why = await wrongForEach(plan, each!, { copy, goal: wanted, rules, asking: { tables }, tables }); return why === undefined ? writePlan(plan, asking, found.followed[i]) : { kind: "misread", why }; }, reasons: (written) => reasonsOf(written, asking) }));
     return found.kind === "plans" ? found.plans.map((plan, i) => ({ write: () => writePlan(plan, asking, found.followed[i]), reasons: (written) => reasonsOf(written, asking) })) : [];
   };
   const ways = waysOf();

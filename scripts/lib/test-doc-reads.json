@@ -5355,7 +5355,7 @@
     "tracked": true
   },
   "scripts/plan-make-files.test.ts": {
-    "hash": "11fc7ddfbe4f",
+    "hash": "6404a4ede001",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

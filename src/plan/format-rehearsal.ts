@@ -30,6 +30,18 @@ function resultLines(results: readonly ResultAhead[]): string[] {
   return lines.size === 1 ? [...lines] : results.map((r) => `${line(r)} (${r.result})`);
 }
 
+/** The most calls of a plan, with a count for each member of a set. */
+export function mostText(bound: MostCalls, sets: Rehearsal["sets"]): string {
+  const most = (m: MostCalls): string => {
+    const parts = (m.perMember ?? []).map(({ set, most: inner }) => {
+      const now = sets.get(set)!;
+      return `${most(inner)} for each of ${quoted(now.meta.words)} (${now.unlisted ? "how many isn't known now" : `${now.members.length} now`})`;
+    });
+    return [...(m.calls || !parts.length ? [count(m.calls, "call")] : []), ...parts].join(", and ");
+  };
+  return most(bound);
+}
+
 /** The rehearsal's lines: the steps in order, the waits, the questions, then the most calls. */
 export function formatRehearsal({ machine, sentences, steps, waits, zone, questions, sets, lookups }: Rehearsal): string[] {
   const numbers = new Map(steps.map((s) => [s.at, s.number]));
@@ -81,13 +93,6 @@ export function formatRehearsal({ machine, sentences, steps, waits, zone, questi
     return `${members.length ? `For ${members.join(", ")}, w` : "W"}${until}${counted}`;
   }
 
-  const most = (m: MostCalls): string => {
-    const parts = (m.perMember ?? []).map(({ set, most: inner }) => {
-      const now = sets.get(set)!;
-      return `${most(inner)} for each of ${quoted(now.meta.words)} (${now.unlisted ? "how many isn't known now" : `${now.members.length} now`})`;
-    });
-    return [...(m.calls || !parts.length ? [count(m.calls, "call")] : []), ...parts].join(", and ");
-  };
   const bound = machine.meta.most;
   const sure = setsIn(bound).every((set) => sets.get(set)!.sure);
   const asks = [
@@ -105,6 +110,6 @@ export function formatRehearsal({ machine, sentences, steps, waits, zone, questi
     ...(lookups.length ? [`Looked up with your permission: ${list(lookups.map((l) => `${l.application} ${l.tool}`))}.`] : []),
     ...waits.map(waitLine),
     asks.length ? `Will be asked: ${asks.join("; ")}.` : unknown ? "Nothing is sure to be asked; a step that isn't known yet may ask." : "Nothing will be asked.",
-    `At most ${sure ? count(callsWith(bound, (set) => sets.get(set)!.members.length), "call") : most(bound)}.`,
+    `At most ${sure ? count(callsWith(bound, (set) => sets.get(set)!.members.length), "call") : mostText(bound, sets)}.`,
   ];
 }

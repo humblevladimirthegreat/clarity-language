@@ -269,6 +269,28 @@ And there is no word on these:
 
 **The gate** is asked about each step once, when the search first could take it (`bansIn`, over the host's [`rulingOn`](generic-ui.md#foresee)). The step is put as the command it would be in the plan, so a ban over one kind of thing holds too.
 
+## Every one of a set
+<a id="sets"></a>
+
+A goal may be about every one of a set, when it says [what holds them](generic-ui.md#held-sets): `zezuyon havem dual gavonal gwedovonal bl<drafts> vanalayebel.` (*Ezuyon has read every file that drafts holds*). The plan has one step for the set and not one for each member:
+
+```
+yol dual gavonal gwedovonal bl<drafts> vanalayebel.
+
+  1  Ezuyon reads every file that ovonan list (drafts) gives.
+       for the goal: Ezuyon has read every file that ovonan list (drafts) gives.
+At most 1 call for each of «dual gavonal gwedovonal bl<drafts>» (2 now).
+ovonan list (drafts) gives 2 now: drafts/one.txt and drafts/two.txt. The run looks again.
+If it gives none then, nothing is done for it, and the goal holds.
+```
+
+- **One thing stands for any of them** (`src/plan/each.ts`). Only what the goal's words say of it is known: it is a file, and drafts holds it. So what works for it works for each, and the plan doesn't rest on how many there are.
+- **It is played with none and with two of them.** With none, the other steps have to work. With two, neither one's step may undo what the other needs. Where that isn't known to hold, no text can say the plan.
+- **What is in the set now** is looked up when a rule allows it, to find a member that a rule bans: then there is no plan for every one. Without that rule the plan is given all the same, and says that the run needs it.
+- **A set that the run finds empty** is no failure: nothing is done for it.
+- **A [standing instruction](#standing) about one thing that may be in the set** can't be kept by a step for all of them, so the answer names it.
+- **Not planned for:** a goal about two sets, a set that doesn't say what holds its things, more than one step with each member, and one where what isn't known may differ from one member to the next.
+
 ## A folder of files
 <a id="files"></a>
 
@@ -286,6 +308,7 @@ At most 1 call.
 |---------------|--------|
 | a file by its path | `zezuyon havem d<notes/today.txt> vanalayebel.` |
 | the one file that a folder holds | `zezuyon havem davonal gwedovonal bl<notes> vanalayebel.` |
+| [every file](#sets) that a folder holds | `zezuyon havem dual gavonal gwedovonal bl<drafts> vanalayebel.` |
 
 - **A goal may say *already*** (`havem`), since a tool's result does (*that makes A have read O*). An act of whoever acts that no log tells of is still to be done.
 - **What a path is** is told by the list of the folder that it is in, whose lines the [binding](generic-ui.md#manifests) reads. One that the list leaves out is not there, so there is no plan to read it. A path is said in the plan as the goal says it.

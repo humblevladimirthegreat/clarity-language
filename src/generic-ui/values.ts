@@ -42,6 +42,9 @@ export function written(v: Value, as: WrittenAs, application: string): string | 
 /** What a value of a query's `lines` starts with, by the folder it was asked about: nothing for the folder that every short path starts from. */
 const baseOf = (folder: string): string => (folder === "." ? "" : `${folder.replace(/\/+$/, "")}/`);
 
+/** The path that a list of a folder has for what is called `name` there. */
+export const pathIn = (folder: string, name: string): string => `${baseOf(folder)}${name}`;
+
 /** The folder whose list would have a path as it is written, by a query's `lines`; undefined for a text that no list has, such as *notes/*. */
 export function underOf(path: string, { under }: LinesBinding): string | undefined {
   if (under === undefined) return undefined;

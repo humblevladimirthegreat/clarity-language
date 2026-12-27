@@ -1,5 +1,5 @@
 /**
- * What a goal says by what holds it (docs/meta/plan-planner.md#files), such as *a file that notes holds*, and the query that
+ * What a goal says by what holds it (docs/meta/plan-planner.md#sets), such as *a file that notes holds*, and the query that
  * lists such things. Browser-safe: no Node APIs.
  */
 import { invariant } from "../assert.js";
