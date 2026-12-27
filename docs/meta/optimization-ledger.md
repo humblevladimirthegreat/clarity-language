@@ -1457,6 +1457,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1707,6 +1708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1952,6 +1954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2448,6 +2451,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2676,6 +2680,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2903,6 +2908,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3198,6 +3204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3421,6 +3428,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3709,6 +3717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, about 12 heredoc calls by the owner, none hung or ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires (call 48 was sent to the background on purpose)
   - guess-test-taught-elsewhere 2026-12-27: helped, 1 `diagnose-background` fire (P1 call 22, a three-set dry run moved to the background at 120 s): the owner went on with the edits, started no second copy, and read the saved results once after the notice (call 26); 0 `deny-stdin-read` fires, and no heredoc call hung
   - hygiene-wrong-findings 2026-12-27: not exercised, no `deny-stdin-read` or `diagnose-background` fire; the 4 matched heredoc calls (17, 19, 20, 21) ran with no hang or timeout
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 11 heredoc calls by the owner, none hung or timed out
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4145,6 +4154,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, no follow-ups refill; the owner read `follow-ups.md` to settle one item and add one
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4393,6 +4403,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -4676,6 +4687,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4889,6 +4901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5185,6 +5198,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5420,6 +5434,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -5629,6 +5644,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -5838,6 +5854,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -6046,6 +6063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6254,6 +6272,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -6557,6 +6576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -6762,6 +6782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -6967,6 +6988,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -7172,6 +7194,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -7375,6 +7398,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -7578,6 +7602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -7781,6 +7806,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -7983,6 +8009,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -8186,6 +8213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -8388,6 +8416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -8589,6 +8618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -8844,6 +8874,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -9038,6 +9069,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -9231,6 +9263,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -9423,6 +9456,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -9611,6 +9645,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -9798,6 +9833,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -9985,6 +10021,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -10183,6 +10220,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -10379,6 +10417,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -10558,6 +10597,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -10776,6 +10816,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -10952,6 +10993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -11150,6 +11192,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, the store version was not raised; the matched `record-git -- --all --check` (call 30) was for changed git calls
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -11325,6 +11368,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -11500,6 +11544,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -11905,6 +11950,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -12129,6 +12175,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -12313,6 +12360,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -12479,6 +12527,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -12645,6 +12694,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -13063,6 +13113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -13224,6 +13275,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -13384,6 +13436,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -13539,6 +13592,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -13942,6 +13996,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -14247,6 +14302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -14463,6 +14519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -14697,6 +14754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -14824,6 +14882,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -14950,6 +15009,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, the pack has no *Machine stops* section, and the heavy lock was waited on for 0 minutes; this story changed the section's code (`scripts/lib/machine-stops.ts`), so a restart of the runner now shows as a stop too
   - guess-test-taught-elsewhere 2026-12-27: not exercised, no *Machine stops* section; the two gaps (2.7 and 4.1 min) were a dry run with the writing of the edit script, and two dry runs beside the full `verify`
   - hygiene-wrong-findings 2026-12-27: not exercised, no *Machine stops* section, and no lock wait or gap that a stop would explain
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, the pack has no *Machine stops* section, and both gaps over 2 minutes were a running check
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -15077,6 +15137,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -15204,6 +15265,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: no effect, the owner ran `--changed --lints` (call 47, 60 s) and it passed, so it caught nothing; both clusters were committed on that pass and on named tests (calls 42 and 43) with no full scoped check, and the full `verify` then passed
   - guess-test-taught-elsewhere 2026-12-27: not exercised, the owner ran no `verify -- --changed`; the probe matched the handoff's text. C1 edited a page, and its lints and tests, run by name, passed, as did the full `verify`
   - hygiene-wrong-findings 2026-12-27: no effect, C1 added a file and edited docs, and the owner ran `--changed --lints` (call 22, 65 s), which passed first time and caught nothing; it was the last cluster, so it took no scoped check and went straight to the full `verify` (call 24, 294 s), which passed
+  - hygiene-one-reader-ls-files 2026-12-27: harm, by its **Harm:** line: `--changed --lints` (call 38) passed first time and caught nothing, both clusters were committed on it and on hand-picked tests, and the full `verify` (call 42, 292 s) then failed on `main-commit-scan.test.ts`, which the scoped check selects (about 95k weighted, 2.3 min); skipping the scoped check was the last-cluster rule's doing, not this flag's
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -15455,6 +15517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, the owner read `test-cost-allow.tsv` as part of the story's own work (call 6) and tuned no test file over its budget
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -15626,6 +15689,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, trigger not met: `test-doc-reads -- --write` (call 44) was followed by a full `verify` that passed
   - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: the recording step (call 29) named no failing test, and the full `verify` passed
   - hygiene-wrong-findings 2026-12-27: not exercised, trigger not met: the full `verify` after the recording steps (calls 20 and 23) passed
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, trigger not met: the full `verify` failed on `main-commit-scan.test.ts`, which no recording step (calls 27 and 38) had named
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -15753,6 +15817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -16186,6 +16251,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -16405,6 +16471,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -16545,6 +16612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -16639,6 +16707,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -16746,6 +16815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -16837,6 +16907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -17031,6 +17102,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -17111,6 +17183,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -17257,6 +17330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -17429,6 +17503,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, trigger not met: no list of examples to sort; the probe matched a scratch script that printed the gaps between load samples
   - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: the list was of 89 withheld forms, and whether a page teaches their meaning is not a question the engine can judge
   - hygiene-wrong-findings 2026-12-27: not exercised, trigger not met: no list of examples was sorted by hand; the matched calls are edit scripts
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, trigger not met: the owner sorted no list of over 100 examples; the probe matched its edit and comparison scripts
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -17503,6 +17578,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, trigger not met: the full `verify` went out in one message with the commit (calls 41 and 42), but the commit passed
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -17575,6 +17651,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -17647,6 +17724,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -17719,6 +17797,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -17791,6 +17870,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -17902,6 +17982,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -17986,6 +18067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-206 Put a cluster that makes a check faster before the ones that rerun it
 
@@ -18052,6 +18134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -18118,6 +18201,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -18245,6 +18329,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -18370,6 +18455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -18431,6 +18517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -18535,6 +18622,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -18596,6 +18684,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: call 20 printed the summaries of one page through a grep
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -18607,7 +18696,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `record-git -- --all --check` before a full `verify`: whether they read its result first or chain the two with `&&` and no pipe, and whether a scoped or full `verify` still runs on a stale recording
 - **Harm:** a full check (about 2.5 min) run for a new scene in one module, or one that repeats with no git call changed since
 - **Probe:** `phase-owner: bash /record-git -- --all --check/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - hygiene-reword-queue-pages 2026-12-25: not exercised, probe matched nothing
   - forms-trade-page-spans 2026-12-25: not exercised, probe matched nothing
@@ -18655,6 +18744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: helped, the owner ran the check once (call 30), read its result before going on (call 31), recorded the 17 modules (call 34) and only then ran the full `verify`, which failed on no recording
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -18731,6 +18821,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-222 Name --jobs 4 for a leaf's truth check of a few rows
 
@@ -18787,6 +18878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -18843,6 +18935,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -18897,6 +18990,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -18998,6 +19092,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -19050,6 +19145,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -19101,6 +19197,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, trigger not met: the cluster was sized at 77k with 117k left (call 31, its new module and test not listed), and the context grew by about 57k, to 242k of 300k
   - guess-test-taught-elsewhere 2026-12-27: not exercised, trigger not met: the context ended at 198k, under the 300k threshold
   - hygiene-wrong-findings 2026-12-27: not exercised, trigger not met: the cluster was sized at about 55k (call 5) and the context ended at 153k, under the 300k threshold
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -19152,6 +19249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -19224,6 +19322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -19395,6 +19494,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -19471,6 +19571,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -19510,6 +19611,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -19548,6 +19650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, the match is an edit script of the hygiene checks, and no test that quotes a message failed the full `verify`
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, no failure came from a reworded message; the probe matched the text of scripts
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -19586,6 +19689,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -19651,6 +19755,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -19686,6 +19791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, the owner recorded its six changed tests (call 44) before its `--changed --lints` run, and ran no full scoped check
   - guess-test-taught-elsewhere 2026-12-27: not exercised, the owner recorded its four edited tests (call 29) and ran no scoped check, so the warning had no chance to show
   - hygiene-wrong-findings 2026-12-27: not exercised, the owner recorded its three changed tests (call 20) and again after its last edits (call 23), and the `--lints` run between them printed no warning
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, the owner recorded its changed tests (calls 27 and 38) before its one full scoped check (call 45), which printed no warning
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -19719,6 +19825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-247 Probe one fault with one script over every stage and role
 
@@ -19752,6 +19859,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -19784,6 +19892,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -19814,6 +19923,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -19844,6 +19954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -19874,6 +19985,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -19901,6 +20013,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -19927,6 +20040,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -19951,6 +20065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -19975,6 +20090,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
@@ -19999,6 +20115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-257 Name the missing package in verify --wait
 
@@ -20022,6 +20139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -20045,6 +20163,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-259 Nudge a recording of every test to the background
 
@@ -20065,6 +20184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -20081,6 +20201,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -20097,6 +20218,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
   - hygiene-wrong-findings 2026-12-27: not exercised, probe matched nothing
+  - hygiene-one-reader-ls-files 2026-12-27: not exercised, probe matched nothing
 
 ### OPT-262 Warn when a call writes a git commit into a script
 
