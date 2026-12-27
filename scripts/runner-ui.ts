@@ -99,7 +99,7 @@ import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyRetro } from "./lib/story-retro.ts";
 import { contextTokens, DEFAULT_PARALLEL, limitsLine, type ModelOverrides, modelOverridesText, parseModelOverride, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { askParallel, sendSettings, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
-import { askReload, askStop, isRunning, processStartTicks, readLock, readLockChecked } from "./lib/runner-lock.ts";
+import { askReload, askStop, isRunning, pidWithStart, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
   type ActionBody,
   type ActionRequest,
@@ -1065,8 +1065,7 @@ async function main(): Promise<void> {
   const close = (): Promise<void> => (ui.server.listening ? ui.close() : Promise.resolve());
   life = startLifetime({ close, log: logLine, exit: (code) => process.exit(code), readOnly: watch });
   if (readOnly) {
-    const pidStart = processStartTicks(process.pid);
-    const holder = claimInstance(root, { pid: process.pid, port: ui.port, startedAt: new Date().toISOString(), ...(pidStart === null ? {} : { pidStart }) });
+    const holder = claimInstance(root, { ...pidWithStart(process.pid), port: ui.port, startedAt: new Date().toISOString() });
     if (holder.pid !== process.pid) {
       announceLive(holder);
       return life.end(`the read-only server of pid ${holder.pid} took the checkout first`, 0);

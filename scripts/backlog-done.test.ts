@@ -9,7 +9,7 @@ import { CLOUD_OWNED, SESSION_OWNED } from "./lib/backlog-commands.ts";
 import { storeFor } from "./lib/backlog-store-for.ts";
 import { seedCloud, seedSessionBuild } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
-import { writeLock } from "./lib/runner-lock.ts";
+import { pidWithStart, writeLock } from "./lib/runner-lock.ts";
 import { replay } from "./lib/git-replay.ts";
 import { ABORT_AT, FIRE, RUN_STATE, HANDOFF, LEDGER_REL, lone, SCENES, story } from "./lib/git-scenes/cli-backlog.ts";
 import { root, checkout, cli, refused, cleanup, agentCli } from "./lib/backlog-cli-fixture.ts";
@@ -19,7 +19,7 @@ const cloudRefusal = (id: string, what: string) => `story ${id}: ${what} refused
 const sessionRefusal = (id: string, what: string) => `story ${id}: ${what} refused: ${SESSION_OWNED}; have that session stop (\`npm run run-story -- ${id} --session --stop\`) or hand the story to the runner (\`--session --release\`), then ${what} it here`;
 
 /** A live runner holding `stories`: this process's pid in the checkout's lock. */
-const liveRunner = (...stories: string[]) => writeLock(root, { pid: process.pid, started: null, merged: [], stories });
+const liveRunner = (...stories: string[]) => writeLock(root, { ...pidWithStart(process.pid), started: null, merged: [], stories });
 
 // ── Done and removed stories ──
 

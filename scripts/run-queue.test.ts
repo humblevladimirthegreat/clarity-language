@@ -15,7 +15,7 @@ import { phaseArgs } from "./lib/run-queue-procs.ts";
 import { NEW_KEYS_MARK, TEST_LOG, UNRECORDED_MARK, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
-import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, thisHost, writeLock } from "./lib/runner-lock.ts";
+import { askReload, askStop, launchRefusal, lockPath, pidWithStart, readLock, takeLock, thisHost, writeLock } from "./lib/runner-lock.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { INDEX_LOCK_PAUSE_MS } from "./lib/git-run.ts";
@@ -1040,7 +1040,7 @@ describe("run-queue lock and launch checks", () => {
   /** A temp root with a lock held by `pid` (none when null) and the runner's settings `settings` in its seeded store (none when null). */
   function lockRoot(pid: number | null, settings: RunnerSettings | null): { root: string } {
     const root = tempCheckout("run-queue-lock-");
-    if (pid !== null) writeLock(root, { pid, started: null, merged: [], stories: [] });
+    if (pid !== null) writeLock(root, { ...pidWithStart(pid), started: null, merged: [], stories: [] });
     seedRoot(root, []);
     seedSettings(root, settings);
     return { root };

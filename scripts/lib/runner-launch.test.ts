@@ -13,7 +13,7 @@ import { limitsOf } from "./run-queue-world.ts";
 import { rowsOfSettings } from "./runner-settings-commands.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { launchRunner } from "./runner-launch.ts";
-import { runnerLogPath, writeLock } from "./runner-lock.ts";
+import { pidWithStart, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 type Call = { command: string; args: string[]; options: Record<string, unknown> };
@@ -77,7 +77,7 @@ describe("launchRunner", () => {
   });
 
   it("spawns nothing and returns the runner's message when the runner is already running", () => {
-    writeLock(root, { pid: process.pid, started: null, merged: [], stories: [] });
+    writeLock(root, { ...pidWithStart(process.pid), started: null, merged: [], stories: [] });
     const stub = stubSpawn();
     seedSettings(root, limitsOf({ stories: 2 }));
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });

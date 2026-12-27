@@ -212,6 +212,15 @@ export function foreignHost(host: string | undefined, here = thisHost()): boolea
   return host !== undefined && host !== here;
 }
 
+/**
+ * `pid` as a runner's lock names its holder, with its start where that can be read. A lock with the pid alone falls back
+ * to the wall clock (`holderAlive`), which drifts on WSL2, so a live holder can read as a reused pid.
+ */
+export function pidWithStart(pid: number, startOf: (pid: number) => number | null = processStartTicks): { pid: number; pidStart?: number } {
+  const start = startOf(pid);
+  return start === null ? { pid } : { pid, pidStart: start };
+}
+
 /** The `pid-start <ticks>` line, newline included, that a lock or pid file holds for `pid`; empty where its ticks cannot be read. */
 export function pidStartLine(pid: number, startOf: (pid: number) => number | null = processStartTicks): string {
   const start = startOf(pid);
@@ -534,10 +543,7 @@ function carried(lock: RunnerLock): Pick<RunnerLock, "stopAfter" | "cloudLaunche
  */
 export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date(), startOf: (pid: number) => number | null = processStartTicks): HeldLock {
   const held = reloaded ? readLock(root) : null;
-  const withStart = (p: number): Pick<RunnerLock, "pid" | "pidStart" | "host"> => {
-    const start = startOf(p);
-    return start === null ? { pid: p, host: thisHost() } : { pid: p, pidStart: start, host: thisHost() };
-  };
+  const withStart = (p: number): Pick<RunnerLock, "pid" | "pidStart" | "host"> => ({ ...pidWithStart(p, startOf), host: thisHost() });
   const lock: RunnerLock = { ...withStart(pid), started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [], ...(held ? carried(held) : {}) };
   writeLock(root, lock);
   return {

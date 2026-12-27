@@ -21,7 +21,7 @@ import { narrow } from "../run-queue-life.ts";
 import { merge, optimizeMerged, runPhases } from "../run-queue-phases.ts";
 import { sendCommand } from "../run-queue-store.ts";
 import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
-import { mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
+import { mergeLockPath, mergeLockPoll, pidStartLine } from "../runner-lock.ts";
 
 /** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
 export const DEAD_PID = 2 ** 30;
@@ -112,7 +112,7 @@ async function errorOf(run: Promise<unknown>): Promise<Error | null> {
 function lockNaming(w: World, pid: number): string {
   const file = mergeLockPath(w.root);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${pid}\nsince 2026-12-05T00:00:00.000Z\n`);
+  writeFileSync(file, `${pid}\nsince 2026-12-05T00:00:00.000Z\n${pidStartLine(pid)}`);
   return file;
 }
 

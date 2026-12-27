@@ -16,6 +16,7 @@ import { cloudOf } from "./run-story-cloud.ts";
 import type { Routine } from "./run-story-fire.ts";
 import { launch, launchBlock, launchByHand, type LaunchDeps, runnerLaunch, startWatcher } from "./run-story-launch.ts";
 import { cloudLogPath, landingLockPath, watcherPid, writeWatcherPid } from "./run-story-record.ts";
+import { pidStartLine } from "./runner-lock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { inEpic, type Known, launchArgs, lone, put, SCENES, storyFile } from "./git-scenes/run-story-launch.ts";
 
@@ -121,7 +122,7 @@ describe("run-story launch checks", () => {
   const landing = (id: string): void => {
     const file = landingLockPath(root, id);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
+    writeFileSync(file, `${process.pid}\nsince 2026-12-07T10:00:00Z\n${pidStartLine(process.pid)}`);
   };
 
   it("bug H: starts no watcher for a story whose landing is under way", () => {

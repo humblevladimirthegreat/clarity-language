@@ -20,7 +20,7 @@ import { cloudOf } from "../run-story-cloud.ts";
 import type { FireResult, Routine } from "../run-story-fire.ts";
 import { cancel, fireStory, launch, type LaunchDeps } from "../run-story-launch.ts";
 import { cloudLogPath, removeWatcherPid, watcherPid, writeWatcherPid } from "../run-story-record.ts";
-import { writeLock } from "../runner-lock.ts";
+import { pidWithStart, writeLock } from "../runner-lock.ts";
 import { EPIC_TEXT, inEpic, launchArgs, launchGit, lone, put, RUN_BRANCH_DIR, type Known } from "./run-story-launch.ts";
 
 /** One launch's world: its deps, and what they saw. */
@@ -183,7 +183,7 @@ export const SCENES = defineScenes("run-story-launch-flow", {
     const first = { code, ...seen(w), cloud: cloudOf(root, "a"), watcher: watcherPid(root, "a") };
     put(root, known, [inEpic("c")]);
     for (const id of ["a", "b"]) seedCloud(root, id, null);
-    writeLock(root, { pid: process.pid, started: null, merged: [], stories: ["c"] });
+    writeLock(root, { ...pidWithStart(process.pid), started: null, merged: [], stories: ["c"] });
     const v = flowFakes(git);
     const a = await launch(root, args("a"), v.deps);
     const afterA = { lines: [...v.lines], fires: [...v.fires] };

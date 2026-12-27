@@ -20,7 +20,7 @@ import { machineLoadLog, type LoadSample } from "../machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, phaseName, storyId } from "../plan-paths.ts";
 import { worktreePath } from "../run-queue-procs.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "../run-queue-settings.ts";
-import { DRIVER_WAIT, lockPath, optimizeLogPath, runnerLogPath, writeLock } from "../runner-lock.ts";
+import { DRIVER_WAIT, lockPath, optimizeLogPath, pidWithStart, runnerLogPath, writeLock } from "../runner-lock.ts";
 import { runnerStatus, type RunnerStatus } from "../runner-status.ts";
 import { writeWatcherPid } from "../run-story-record.ts";
 
@@ -157,7 +157,7 @@ export function setUp(root: MainCheckout, git?: GitRun): StatusWorld {
   w.put(story("s-stop", "planned", null), { ...PLAN, stop: { reason: "a failed check", at: "2026-12-01T00:00:00Z" } });
   w.put({ ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
   w.put(story("s-done", "done", null));
-  writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], stories: ["s-run", "s-stop"] });
+  writeLock(root, { ...pidWithStart(process.pid), started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], stories: ["s-run", "s-stop"] });
   w.settings = SETTINGS;
   w.reseed();
   write(runnerLogPath(root), "runner line\n");
@@ -185,7 +185,7 @@ function thrown(act: () => unknown): { name: string; message: string } {
 
 /** Writes a runner lock of this process, started 2026-12-06 10:00, at s-run with nothing merged, and `lock` over it. */
 const writeLockOf = (w: StatusWorld, lock: Partial<Parameters<typeof writeLock>[1]>): void =>
-  writeLock(w.root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], ...lock });
+  writeLock(w.root, { ...pidWithStart(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], ...lock });
 
 /** The status cases outside a repo, each on the world `setUp` makes. */
 const CASES = {

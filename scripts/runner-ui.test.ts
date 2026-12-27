@@ -14,7 +14,7 @@ import { replayAsync } from "./lib/git-replay.ts";
 import { CLOUD, DECIDE_ID, type Got, NOW, parked, putIn, reply, SCENES, sendTo } from "./lib/git-scenes/runner-ui.ts";
 import { cloudCapRefusal, MAX_CLOUD_CAP, parseModelOverride, parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { cloudCapSetSeq, storedSettings } from "./lib/runner-settings-store.ts";
-import { writeLock } from "./lib/runner-lock.ts";
+import { pidWithStart, writeLock } from "./lib/runner-lock.ts";
 import { writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
@@ -362,7 +362,7 @@ describe("runner-ui server", () => {
     const keys = () => [storedSettings(root)!.parallel, storedSettings(root)!.parallelNow];
     const idle = await pause();
     assert.deepEqual([idle.status, idle.message.split(":")[1], keys()], [200, " parallel 0; no runner runs, so no step was under way to end", [0, false]]);
-    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: [] });
+    writeLock(root, { ...pidWithStart(process.pid), started: "2026-12-06T10:00:00.000Z", merged: [], stories: [] });
     const live = await pause();
     assert.deepEqual([live.status, live.message.split(":")[1], keys()], [200, " parallel 0; the runner ends at once the steps of the stories it owes", [0, true]]);
   });

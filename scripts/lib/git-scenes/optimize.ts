@@ -12,7 +12,7 @@ import { TIPS_DIR, optimize, type ApplierResult, type Deps } from "../../optimiz
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { makeWorktree, type AgentLaunch, type AgentRun } from "../run-queue-procs.ts";
-import { mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
+import { mergeLockPath, mergeLockPoll, pidStartLine } from "../runner-lock.ts";
 
 export const SESSION = "0123abcd-0000-4000-8000-000000000000";
 export const RESULT: ApplierResult = {
@@ -188,7 +188,7 @@ export const SCENES = defineScenes("optimize", {
         f.onAgent = (l) => {
           commitApplied(c, l.cwd);
           mkdirSync(dirname(file), { recursive: true });
-          writeFileSync(file, `${process.ppid}\nsince 2026-12-05T00:00:00.000Z\n`);
+          writeFileSync(file, `${process.ppid}\nsince 2026-12-05T00:00:00.000Z\n${pidStartLine(process.ppid)}`);
         };
       });
       await sleep(50);

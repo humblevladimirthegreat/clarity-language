@@ -236,7 +236,7 @@ describe("runner lock", () => {
   it("reads a pid whose process started after its lock's last write as reused, where /proc gives the start", { skip: !existsSync("/proc/self/stat") && "no /proc" }, async () => {
     const hourAgo = Date.now() - 3_600_000;
     assert.equal(alive(process.pid, hourAgo), false, "this process started after a write an hour ago");
-    assert.equal(alive(process.pid, Date.now()), true);
+    assert.equal(alive(process.pid, Date.now() + 3_600_000), true, "and before a write an hour from now, however far the clock has drifted");
     assert.equal(alive(process.pid, hourAgo, () => null), true, "with no start to read, the signal alone decides");
     const root = tempRoot();
     const file = mergeLockPath(root);
@@ -402,7 +402,7 @@ describe("runner lock", () => {
     assert.equal(await withMergeLock(root, async (waitedMs) => waitedMs, { log: (l) => logs.push(l), pid: 7, pollMs: 1, onWait }), 0);
     assert.equal(waits.length, 0, "a free lock is no wait");
     const file = mergeLockPath(root);
-    writeFileSync(file, `${process.pid}\nsince ${new Date().toISOString()}\n`);
+    writeFileSync(file, `${process.pid}\nsince ${new Date().toISOString()}\n${pidStartLine(process.pid)}`);
     setTimeout(() => rmSync(file), 40);
     const called = Date.now();
     const waitedMs = await withMergeLock(root, async (ms) => ms, { log: (l) => logs.push(l), pid: 7, pollMs: 1, onWait });
