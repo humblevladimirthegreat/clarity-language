@@ -22,7 +22,7 @@ Page shape read by code:
 Sections named by data:
 - #evidentiality: 1 rejection, 5 overlay rows, 23 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 2 solver law quotes (solver-laws/lists.ts)
 - #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts), 2 solver law quotes (solver-laws/lists.ts)
-- #hand-depth: 2 rejections, 1 pair-table rule, 18 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #hand-depth: 2 rejections, 1 pair-table rule, 30 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #source: 9 grammar row cites (src/grammar/)
 - #forecast: 22 grammar row cites (src/grammar/)
 - #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 49 grammar row cites (src/grammar/)

@@ -18,8 +18,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #families-by-shape: 22 grammar row cites (src/grammar/)
-- #ordinary-compound-order: 14 grammar row cites (src/grammar/)
+- #families-by-shape: 48 grammar row cites (src/grammar/)
+- #ordinary-compound-order: 18 grammar row cites (src/grammar/)
 - #which-family-is-this: 42 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- compound-families.md
 -->

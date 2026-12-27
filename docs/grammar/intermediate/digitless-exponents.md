@@ -34,8 +34,8 @@ Sections named by data:
 - #a-number-with-no-digits: 27 grammar row cites (src/grammar/)
 - #how-many: 20 grammar row cites (src/grammar/)
 - #how-big: 19 grammar row cites (src/grammar/)
-- #exponents: 2 construction homes, 30 grammar row cites (src/grammar/)
-- #bare-oom: 1 construction home, 20 grammar row cites (src/grammar/)
+- #exponents: 2 construction homes, 38 grammar row cites (src/grammar/)
+- #bare-oom: 1 construction home, 22 grammar row cites (src/grammar/)
 - #group-separator: 1 rejection, 35 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- digitless-exponents.md

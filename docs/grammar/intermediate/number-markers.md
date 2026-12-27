@@ -31,12 +31,12 @@ Sections named by data:
 - #sign: 1 grammar row cite (src/grammar/)
 - #number-endings: 4 construction homes, 1 rejection, 53 grammar row cites (src/grammar/)
 - #writing-preferred-shorthand: 21 grammar row cites (src/grammar/)
-- #ending-marks-second-slot-after-pos: 1 rejection, 64 grammar row cites (src/grammar/)
-- #marker-not-written-as-r-v: 8 grammar row cites (src/grammar/)
-- #body: 46 grammar row cites (src/grammar/)
+- #ending-marks-second-slot-after-pos: 1 rejection, 92 grammar row cites (src/grammar/)
+- #marker-not-written-as-r-v: 12 grammar row cites (src/grammar/)
+- #body: 61 grammar row cites (src/grammar/)
 - #starter-examples: 1 grammar row cite (src/grammar/)
-- #writing-style: 12 grammar row cites (src/grammar/)
-- #letter-codes: 1 construction home, 70 grammar row cites (src/grammar/)
+- #writing-style: 28 grammar row cites (src/grammar/)
+- #letter-codes: 1 construction home, 107 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- number-markers.md
 -->
 
