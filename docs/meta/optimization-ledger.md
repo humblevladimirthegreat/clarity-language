@@ -19459,3 +19459,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - forms-trade-test-spellings 2026-12-26: not exercised, probe matched nothing
   - forms-tree-trade-trial-4 2026-12-26: not exercised, probe matched nothing
+
+### OPT-260 Say what a completion notice's exit code covers
+
+- **Tier:** unattended
+- **Applied:** 2026-12-26, `3854da48d`, `tips-from_rulings-claims-hope-should.md` #2 (sketch 2)
+- **Cause:** in `rulings-claims-hope-should` P1 the owner ran the word test and the truth check in one background call (call 106), each followed by `echo "… exit $?"` and `tail`; the truth check failed on new differences, but the completion notice gave the exit code of the last `tail`, 0, and the owner wrote "Truth check on C1: exit 0" (call 126). It met the failure only at call 179, after it had built C2 and run the full `verify`, and the fix cost about 566k weighted tokens at over 330k of context, with two more full verifies (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `solver-long-checks` warning: read each check by the summary line in its own log, since a completion notice gives the exit code of the call's last command alone), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 300k weighted tokens and 7 critical-path minutes per run whose owner takes a failed long check for a pass
+- **Watch:** phase owners that run the solver's long checks in one background call with `echo` or `tail` after a check: whether they read each check's summary line in its log before they go on, or take the notice's exit code for the check's
+- **Harm:** an owner that reads whole logs in place of their summary lines, or runs the long checks one after another to get an exit code for each
+- **Probe:** `phase-owner: bash /truth-check(?:[^;&|]|>&)*;\s*echo/`
+- **Status:** trial
+- **Runs:**
