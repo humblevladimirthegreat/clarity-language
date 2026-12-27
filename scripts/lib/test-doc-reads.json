@@ -3450,6 +3450,13 @@
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 10a69ea8 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 0cafe1bb d06acafd 6ee7a999",
     "tracked": true
   },
+  "scripts/lib/plan-cases.test.ts": {
+    "hash": "476d8d5d702d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/plan-paths.test.ts": {
     "hash": "7acb3554f8a5",
     "reads": [

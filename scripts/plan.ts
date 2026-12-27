@@ -5,6 +5,7 @@ import { basename, dirname, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { setTimeout } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 
 import { turnsOf } from "../src/agent/permissions/cli.js";
 import { defineCli } from "../src/define-cli.mjs";
@@ -44,6 +45,7 @@ import { MOST_CALLS } from "../src/plan/search.js";
 import { rulesOf, type Rules } from "../src/plan/trial-copy.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
+import { casesOf, runCases, type Tried } from "./lib/plan-cases.js";
 import { newRecord, openRecord, RecordRefused, writeWhole, type RecordFile } from "./lib/plan-record-file.js";
 
 /** A rehearsal longer than this many lines goes to a log file, and a run shows no more of what it does. */
@@ -125,8 +127,10 @@ is there, and the most calls. It runs nothing and approves nothing. When no plan
         way: { type: "string", value: "N", check: POSITIVE, help: "of several ways that are level, the one to give, by its number in the list" },
         why: { type: "boolean", help: "also name the tools that were looked at, what each was for, and the methods that can't be used" },
         out: { type: "string", value: "FILE", path: true, help: "write the plan to this file, for `check` and `run`, with its goal and each tool and method it was made from; where several ways are level it takes --way" },
+        cases: { type: "string", value: "FILE", path: true, help: "in place of the goal: try each line of FILE, `GOAL :: RULE :: RULE`, in a program of its own, a few at once, and print its time, its states and its answer (exit 1: a case was refused or failed; 3: one was cut); its rules come after those of --policy" },
+        seconds: { type: "string", value: "N", check: POSITIVE, help: "with --cases: cut a case after so many seconds, its program's start (some 6 s) included (default: 30)" },
       },
-      args: [{ name: "goal", help: "one plain statement that is to be so, in Ageben or morph gloss" }],
+      args: [{ name: "goal", optional: true, help: "one plain statement that is to be so, in Ageben or morph gloss" }],
       exits: { 0: "a plan, or the goal holds already", 1: "the goal is refused, or nothing was written to FILE (the reason printed)", 3: "no plan" },
     },
     check: {
@@ -244,8 +248,8 @@ export async function check(file: string, app: string, policy: readonly Turn[] =
   }
 }
 
-/** A plan for a goal, as lines. With `out` it is written there too, where one way is best or `way` picks one. */
-export async function make(goal: string, { app, policy = [], limit, way, why = false, out, now = Date.now(), zone = here() }: { app: string; policy?: readonly Turn[]; limit?: number; way?: number; why?: boolean; out?: string; now?: number; zone?: string }): Promise<Left> {
+/** A plan for a goal, as lines. With `out` it is written there too, where one way is best or `way` picks one. `tell` gets what the search took. */
+export async function make(goal: string, { app, policy = [], limit, way, why = false, out, now = Date.now(), zone = here(), tell }: { app: string; policy?: readonly Turn[]; limit?: number; way?: number; why?: boolean; out?: string; now?: number; zone?: string; tell?: ((tried: Tried) => void) | undefined }): Promise<Left> {
   const tables = loadDefaultTables();
   const said = planText(goal, tables);
   if ("why" in said) return refusal(NO_PLAN, [said.why]);
@@ -255,6 +259,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
   const { log, declaration } = readPack(pack, tables);
   const opened = await open(tables, {});
   try {
+    const began = performance.now();
     const planned = await makePlan({
       goal: said.text,
       session: sessionOn(opened, tables, policy),
@@ -269,6 +274,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
     });
     if (planned.kind === "refused") return refusal(NO_PLAN, planned.why);
     const { found, way: given } = planned;
+    tell?.({ states: found.states, seconds: (performance.now() - began) / 1000 });
     const lines = [...formatPlanned(planned), ...(why ? ["", ...formatWhy(planned)] : [])];
     const holds = found.kind === "plans" && !found.plans[0]!.length;
     if (!given) return { exit: holds ? 0 : 3, lines: [...lines, ...(out === undefined ? [] : [`Nothing was written to ${shown(out)}.`])] };
@@ -538,14 +544,29 @@ function leave({ exit, lines }: Left): void {
   process.exitCode = exit;
 }
 
+/** Try each case of a file by a `make` of its own, with `flags`; the rules in the file `policy` hold for every one. */
+async function makeCases(file: string, seconds: number, policy: string | undefined, flags: readonly string[]): Promise<void> {
+  const dir = tmpPath("scratch", "plan-cases", String(process.pid));
+  mkdirSync(dir, { recursive: true });
+  process.exitCode = await runCases(casesOf(readRequired(file)), seconds, ([goal, ...rules], at) => {
+    const inForce = resolve(dir, `${at + 1}.txt`);
+    writeFileSync(inForce, [...(policy === undefined ? [] : [readRequired(policy)]), ...rules, ""].join("\n"));
+    return ["--import", "tsx", fileURLToPath(import.meta.url), "make", goal!, "--policy", inForce, ...flags];
+  }, (text) => console.log(text));
+}
+
 async function main(argv: string[]): Promise<void> {
   const parsed = cli.parse(argv);
   if (parsed.command === "resume") return atTerminal((starter) => resumeRun(parsed.args.record, { ...starter, ...parsed.flags }));
   const { app, policy } = parsed.flags;
   if (!app) cli.refuse(`${parsed.command} takes --app`);
   if (parsed.command === "make") {
-    const { limit, way, why, out } = parsed.flags;
-    return leave(await make(parsed.args.goal, { app: app!, ...(policy === undefined ? {} : { policy: turnsOf(readRequired(policy)) }), ...(limit === undefined ? {} : { limit: Number(limit) }), ...(way === undefined ? {} : { way: Number(way) }), why: !!why, ...(out === undefined ? {} : { out }) }));
+    const { limit, way, why, out, cases, seconds } = parsed.flags;
+    const { goal } = parsed.args;
+    if ((goal === undefined) === (cases === undefined)) cli.refuse("make takes a goal or --cases, one of them");
+    if (cases === undefined ? seconds !== undefined : (out ?? way) !== undefined) cli.refuse("--seconds goes with --cases, and --out and --way with a goal");
+    if (cases !== undefined) return makeCases(cases, Number(seconds ?? 30), policy, ["--app", app!, ...(limit === undefined ? [] : ["--limit", limit]), ...(why ? ["--why"] : [])]);
+    return leave(await make(goal!, { tell: process.send?.bind(process),  app: app!, ...(policy === undefined ? {} : { policy: turnsOf(readRequired(policy)) }), ...(limit === undefined ? {} : { limit: Number(limit) }), ...(way === undefined ? {} : { way: Number(way) }), why: !!why, ...(out === undefined ? {} : { out }) }));
   }
   const { folder } = parsed.flags;
   const file = readRequired(parsed.args.file);

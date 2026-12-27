@@ -34,6 +34,7 @@ At most 2 calls.
 - **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [the goal](plan-executor.md#goal), which the run looks for at its end, and [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
 - **`--why`** adds the tools that were looked at, with what each was for, the need that turned each other tool away, and each method that can't be used.
 - **`--limit N`** sets the most calls, and `--policy FILE` the rules in force.
+- **`--cases FILE`** tries several goals, one to a line with the rules for it (`GOAL :: RULE :: RULE`), each in a program of its own that is cut after `--seconds N`. It prints the time, the states and the answer of each, so one that hangs hides no other.
 
 ### No plan
 <a id="no-plan"></a>
