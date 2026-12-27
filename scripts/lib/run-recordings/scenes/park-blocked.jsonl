@@ -1,0 +1,22 @@
+{"recording":1,"name":"park-blocked","shows":"Phase 1 parks the story with a line on what blocks it and no decision written out, which becomes the one decision.","from":"scene"}
+{"start":{"time":"2026-12-05T00:00:00.000Z","settings":{"autoReload":false,"ceiling":98,"cloudCap":0,"contextThreshold":300,"focusEpic":null,"forceNext":null,"haltOnPark":false,"modelOverrides":{},"parallel":1,"parallelNow":false,"phaseCap":6,"prioritize":null,"reload":false,"skipRetro":false,"stopAfter":null,"stopAt":null,"stories":null,"transport":"process"},"stories":{"alpha":{"life":{"status":"todo"},"priority":{"value":1,"by":"user","at":"2026-01-02T03:04:05.000Z"},"skipRetro":false,"created":"2026-01-02T03:04:05.000Z","staged":{}}},"epics":{"alpha-epic.md":{"priority":{"value":1,"by":"user","at":"2026-01-02T03:04:05.000Z"},"created":"2026-01-02T03:04:05.000Z"}},"files":[{"path":"docs/backlog/epics/alpha-epic.md","text":"# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n"},{"path":"docs/backlog/stories/alpha.md","text":"---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n"}]}}
+{"event":"launch","resume":false}
+{"act":"record","command":{"kind":"taken-up","id":"alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"worktree","story":"alpha"}
+{"act":"git","in":"run/alpha","args":["merge","--ff-only","main"]}
+{"act":"record","command":{"kind":"planned","id":"alpha","phases":["1"],"small":false}}
+{"act":"record","command":{"kind":"run-started","id":"alpha"}}
+{"event":"usage","used":10,"resets":1}
+{"act":"step","story":"alpha","step":null}
+{"act":"phase","call":1,"story":"alpha","phase":"1","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"event":"answered","call":1,"result":{"ok":true,"exit":0,"session":"p-1","report":true},"files":[{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":"# alpha: handoff\n\nPhase 1 handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n## Work map\n\n- none\n\n## Done items that hold\n\n- none\n\n## Closed files\n\n- none\n\n## Clusters left\n\n1. D1, the rest\n\n## Open files\n\n- none\n\n## Facts\n\n- none\n\n## Decisions settled\n\n- none\n"},{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-1.md","text":"PARKED\n\n- Inefficient: none\n- Blocked: the copy needs a choice\n"}]}
+{"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-1"}}
+{"act":"record","command":{"kind":"phase-ended","id":"alpha","spent":{"step":"phase 1","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"model":"opus"},"cost":{"phase":"1","units":0,"usd":0,"model":"opus"},"next":null}}
+{"act":"git","in":"run/alpha","args":["add","--","docs/plans/run-state/alpha/alpha-phase-1.md"]}
+{"act":"git","in":"run/alpha","args":["commit","-m","run state of alpha.md, stopped by the runner","--","docs/plans/run-state/alpha/alpha-phase-1.md"]}
+{"act":"record","command":{"kind":"parked","subject":{"kind":"story","id":"alpha"},"park":{"at":"2026-12-05T00:00:00.000Z","by":"phase","phase":"1","decisions":[{"n":1,"text":"**the copy needs a choice** (from the phase report, which gave no options).","recommendation":null,"confidence":null}]}}}
+{"act":"waiting","for":"idle","on":true}
+{"event":"signal"}
+{"event":"poll-due","of":"slots"}
+{"act":"waiting","for":"idle","on":false}
+{"act":"exit","code":0}

@@ -1,0 +1,40 @@
+{"recording":1,"name":"abort-retro","shows":"The user aborts a story but wants its retro: that runs once phase 1 is over, and the abort follows it.","from":"scene"}
+{"start":{"time":"2026-12-05T00:00:00.000Z","settings":{"autoReload":false,"ceiling":98,"cloudCap":0,"contextThreshold":300,"focusEpic":null,"forceNext":null,"haltOnPark":false,"modelOverrides":{},"parallel":1,"parallelNow":false,"phaseCap":6,"prioritize":null,"reload":false,"skipRetro":false,"stopAfter":null,"stopAt":null,"stories":null,"transport":"process"},"stories":{"alpha":{"life":{"status":"todo"},"priority":{"value":1,"by":"user","at":"2026-01-02T03:04:05.000Z"},"skipRetro":false,"created":"2026-01-02T03:04:05.000Z","staged":{}}},"epics":{"alpha-epic.md":{"priority":{"value":1,"by":"user","at":"2026-01-02T03:04:05.000Z"},"created":"2026-01-02T03:04:05.000Z"}},"files":[{"path":"docs/backlog/epics/alpha-epic.md","text":"# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n"},{"path":"docs/backlog/stories/alpha.md","text":"---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n"}]}}
+{"event":"launch","resume":false}
+{"act":"record","command":{"kind":"taken-up","id":"alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"worktree","story":"alpha"}
+{"act":"git","in":"run/alpha","args":["merge","--ff-only","main"]}
+{"act":"record","command":{"kind":"planned","id":"alpha","phases":["1"],"small":false}}
+{"act":"record","command":{"kind":"run-started","id":"alpha"}}
+{"event":"usage","used":10,"resets":1}
+{"act":"step","story":"alpha","step":null}
+{"act":"phase","call":1,"story":"alpha","phase":"1","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"event":"command","by":"user","command":{"kind":"priority-set","subject":{"kind":"story","id":"alpha"},"value":null}}
+{"event":"command","by":"user","command":{"kind":"abort-set","id":"alpha","mark":{"reason":"wrong design","then":"requeue","by":"user","at":"2026-12-05T00:00:00.000Z","retro":true}}}
+{"event":"answered","call":1,"result":{"ok":true,"exit":0,"session":"p-1","report":true},"files":[{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":"# alpha: handoff\n\nPhase 1 handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n## Work map\n\n- none\n\n## Done items that hold\n\n- none\n\n## Closed files\n\n- none\n\n## Clusters left\n\n1. D1, the rest\n\n## Open files\n\n- none\n\n## Facts\n\n- none\n\n## Decisions settled\n\n- none\n"},{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-1.md","text":"HANDOFF\n\n- Inefficient: none\n"}]}
+{"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-1"}}
+{"act":"step","story":"alpha","step":"gate"}
+{"act":"check","call":2,"in":"run/alpha","script":"verify","args":["--since","main","--reuse"]}
+{"event":"answered","call":2,"result":{"exit":0}}
+{"act":"check","call":3,"in":"run/alpha","script":"test","args":[]}
+{"event":"answered","call":3,"result":{"exit":0}}
+{"act":"step","story":"alpha","step":null}
+{"act":"record","command":{"kind":"phase-ended","id":"alpha","spent":{"step":"phase 1","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"model":"opus"},"cost":{"phase":"1","units":0,"usd":0,"model":"opus"},"finished":"1","next":"2"}}
+{"act":"step","story":"alpha","step":"retro"}
+{"act":"process","call":4,"in":"run/alpha","command":["npm","run","-s","token-report","--","--story","alpha","--retro"]}
+{"event":"answered","call":4,"result":{"code":0,"stdout":"output of npm run -s token-report -- --story alpha --retro\n","stderr":""}}
+{"act":"process","call":5,"in":"run/alpha","command":["npm","run","-s","optimization-ledger","--","--triage","alpha"]}
+{"event":"answered","call":5,"result":{"code":0,"stdout":"output of npm run -s optimization-ledger -- --triage alpha\n","stderr":""}}
+{"act":"agent","call":6,"story":"alpha","role":"retro","in":"run/alpha","launch":{"model":"opus","effort":"medium"}}
+{"event":"answered","call":6,"result":{"session":"s-1","exit":0,"result":null}}
+{"act":"record","command":{"kind":"spend-recorded","id":"alpha","spent":{"step":"retro","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"exit":0}}}
+{"event":"git-says","in":"main","asked":["rev-parse","--verify","--quiet","refs/tags/aborted/alpha/2026-12-05"],"ok":false,"out":"","reason":"other"}
+{"act":"git","in":"main","args":["tag","aborted/alpha/2026-12-05","refs/heads/run/alpha"]}
+{"act":"git","in":"main","args":["branch","-D","run/alpha"]}
+{"event":"git-says","in":"main","asked":["ls-files","-z","--","docs/plans/run-state/alpha"],"ok":true,"out":""}
+{"act":"record","by":"user","command":{"kind":"aborted","id":"alpha"}}
+{"act":"waiting","for":"idle","on":true}
+{"event":"signal"}
+{"event":"poll-due","of":"slots"}
+{"act":"waiting","for":"idle","on":false}
+{"act":"exit","code":0}

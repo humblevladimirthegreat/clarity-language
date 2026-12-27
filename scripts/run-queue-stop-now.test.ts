@@ -3,10 +3,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { HANDOFF_SECTIONS } from "./lib/handoff-check.ts";
 import { DONE_STORIES_DIR } from "./lib/plan-paths.ts";
 import { clusterCommit, doneBullets, holdingIds, REST_IDEAS_DIR, trimmedStory } from "./lib/run-queue-stop-now.ts";
-import { limitsOf, loneOf, putStory, storyOf, until, world, writeStoryFileOf, type World } from "./lib/run-queue-world.ts";
+import { landableHandoff, limitsOf, loneOf, putStory, storyOf, TWO_ITEMS, until, world, writeStoryFileOf, type World } from "./lib/run-queue-world.ts";
 import type { Transport } from "./lib/run-queue-settings.ts";
 import { writeAbort } from "./lib/story-abort.ts";
 import { readCut, readPause, setPause, writeCut } from "./lib/story-cut.ts";
@@ -14,14 +13,6 @@ import { sendCommand } from "./lib/run-queue-store.ts";
 import { QueueRun } from "./run-queue.ts";
 
 const AT = "2026-12-18T10:00:00.000Z";
-const TWO_ITEMS = "The part alpha covers.\n\n## Definition of Done\n\n- The first part is done.\n- The second part is done,\n  with a second line.\n";
-
-/** A handoff whose **Landable cut:** names C1 and whose *Done items that hold* names D1. */
-function landableHandoff(id: string): string {
-  const body = (title: string): string => (title === "Done items that hold" ? "- D1: phase 1" : title === "Clusters left" ? "1. C2 (D2): the second part" : title === "Facts" ? "- The second part reads `x`." : title === "Work map" ? "- D1: C1, done. D2: C2, open.\n\n- C1 (D1): landable.\n- C2 (D2): landable." : "- none");
-  return `# ${id}: handoff\n\n**Status:** IN PROGRESS\n\n**Landable cut:** C1: D1 holds through it\n\n${HANDOFF_SECTIONS.map((title) => `## ${title}\n\n${body(title)}\n`).join("\n")}`;
-}
-
 /** A world whose story `alpha` has two Done items and a phase 1 that hands off at a landable cut C1, its phase 2 gated. */
 function cutWorld(): { w: ReturnType<typeof world>; release: () => void } {
   const w = world(["alpha"], { phases: 2 });

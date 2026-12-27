@@ -1,0 +1,125 @@
+{"recording":1,"name":"parallel-lowered-now","shows":"The user lowers the slots from two to one now: the phase begun last ends at once, and goes on as its rest once there are two again.","from":"scene"}
+{"start":{"time":"2026-12-05T00:00:00.000Z","settings":{"autoReload":false,"ceiling":98,"cloudCap":0,"contextThreshold":300,"focusEpic":null,"forceNext":null,"haltOnPark":false,"modelOverrides":{},"parallel":2,"parallelNow":false,"phaseCap":6,"prioritize":null,"reload":false,"skipRetro":false,"stopAfter":null,"stopAt":null,"stories":null,"transport":"process"},"stories":{"alpha":{"life":{"status":"todo"},"priority":{"value":1,"by":"user","at":"2026-01-02T03:04:05.000Z"},"skipRetro":false,"created":"2026-01-02T03:04:05.000Z","staged":{}},"beta":{"life":{"status":"todo"},"priority":{"value":1,"by":"user","at":"2026-01-02T03:04:05.000Z"},"skipRetro":false,"created":"2026-01-02T03:04:05.000Z","staged":{}}},"epics":{"alpha-epic.md":{"priority":{"value":1,"by":"user","at":"2026-01-02T03:04:05.000Z"},"created":"2026-01-02T03:04:05.000Z"},"beta-epic.md":{"priority":{"value":2,"by":"user","at":"2026-01-02T03:04:05.000Z"},"created":"2026-01-02T03:04:05.000Z"}},"files":[{"path":"docs/backlog/epics/alpha-epic.md","text":"# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n"},{"path":"docs/backlog/epics/beta-epic.md","text":"# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n"},{"path":"docs/backlog/stories/alpha.md","text":"---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n"},{"path":"docs/backlog/stories/beta.md","text":"---\n{\n  \"epic\": \"beta-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part beta covers.\n\n## Definition of Done\n\n- The part is done.\n"}]}}
+{"event":"launch","resume":false}
+{"act":"record","command":{"kind":"taken-up","id":"alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"record","command":{"kind":"taken-up","id":"beta","at":"2026-12-05T00:00:00.001Z"}}
+{"act":"worktree","story":"alpha"}
+{"act":"git","in":"run/alpha","args":["merge","--ff-only","main"]}
+{"act":"worktree","story":"beta"}
+{"act":"git","in":"run/beta","args":["merge","--ff-only","main"]}
+{"act":"record","command":{"kind":"planned","id":"alpha","phases":["1"],"small":false}}
+{"act":"record","command":{"kind":"planned","id":"beta","phases":["1"],"small":false}}
+{"act":"record","command":{"kind":"run-started","id":"alpha"}}
+{"act":"record","command":{"kind":"run-started","id":"beta"}}
+{"event":"usage","used":10,"resets":1}
+{"act":"step","story":"alpha","step":null}
+{"act":"phase","call":1,"story":"alpha","phase":"1","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"act":"step","story":"beta","step":null}
+{"act":"phase","call":2,"story":"beta","phase":"1","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"event":"command","by":"user","command":{"kind":"settings-parallel","parallel":1,"now":true}}
+{"event":"poll-due","of":"marks"}
+{"act":"record","command":{"kind":"settings-parallel","now":false}}
+{"act":"end-step","call":3,"story":"beta","transport":"process"}
+{"event":"command","by":"user","command":{"kind":"settings-set","keys":{"parallel":2}}}
+{"event":"poll-due","of":"slots"}
+{"event":"answered","call":3,"result":{"ended":true}}
+{"event":"answered","call":2,"result":{"ok":false,"exit":143,"session":"p-1","report":false}}
+{"act":"record","command":{"kind":"phase-started","id":"beta","session":"p-1"}}
+{"act":"record","command":{"kind":"spend-recorded","id":"beta","spent":{"step":"phase 1","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true,"model":"opus","interrupted":true}}}
+{"act":"step","story":"beta","step":null}
+{"act":"phase","call":4,"story":"beta","phase":"1","launch":{"rest":true,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000,"ended":true}}
+{"event":"answered","call":4,"result":{"ok":true,"exit":0,"session":"p-2","report":true},"files":[{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":"# alpha: handoff\n\nPhase 1 handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n## Work map\n\n- none\n\n## Done items that hold\n\n- none\n\n## Closed files\n\n- none\n\n## Clusters left\n\n1. D1, the rest\n\n## Open files\n\n- none\n\n## Facts\n\n- none\n\n## Decisions settled\n\n- none\n"},{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-1.md","text":"HANDOFF\n\n- Inefficient: none\n"},{"in":"run/beta","path":"docs/plans/active/beta.md","text":"# beta: handoff\n\nPhase 1 handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n## Work map\n\n- none\n\n## Done items that hold\n\n- none\n\n## Closed files\n\n- none\n\n## Clusters left\n\n1. D1, the rest\n\n## Open files\n\n- none\n\n## Facts\n\n- none\n\n## Decisions settled\n\n- none\n"},{"in":"run/beta","path":"tmp/state/full-runs/beta-phase-1.md","text":"HANDOFF\n\n- Inefficient: none\n"}]}
+{"act":"record","command":{"kind":"phase-started","id":"beta","session":"p-2"}}
+{"act":"step","story":"beta","step":"gate"}
+{"act":"check","call":5,"in":"run/beta","script":"verify","args":["--since","main","--reuse"]}
+{"event":"answered","call":1,"result":{"ok":true,"exit":0,"session":"p-3","report":true},"files":[{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":"# alpha: handoff\n\nPhase 1 handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n## Work map\n\n- none\n\n## Done items that hold\n\n- none\n\n## Closed files\n\n- none\n\n## Clusters left\n\n1. D1, the rest\n\n## Open files\n\n- none\n\n## Facts\n\n- none\n\n## Decisions settled\n\n- none\n"},{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-1.md","text":"HANDOFF\n\n- Inefficient: none\n"},{"in":"run/beta","path":"docs/plans/active/beta.md","text":"# beta: handoff\n\nPhase 1 handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n## Work map\n\n- none\n\n## Done items that hold\n\n- none\n\n## Closed files\n\n- none\n\n## Clusters left\n\n1. D1, the rest\n\n## Open files\n\n- none\n\n## Facts\n\n- none\n\n## Decisions settled\n\n- none\n"},{"in":"run/beta","path":"tmp/state/full-runs/beta-phase-1.md","text":"HANDOFF\n\n- Inefficient: none\n"}]}
+{"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-3"}}
+{"act":"step","story":"alpha","step":"gate"}
+{"act":"check","call":6,"in":"run/alpha","script":"verify","args":["--since","main","--reuse"]}
+{"event":"answered","call":5,"result":{"exit":0}}
+{"act":"check","call":7,"in":"run/beta","script":"test","args":[]}
+{"event":"answered","call":6,"result":{"exit":0}}
+{"act":"check","call":8,"in":"run/alpha","script":"test","args":[]}
+{"event":"answered","call":7,"result":{"exit":0}}
+{"act":"step","story":"beta","step":null}
+{"act":"record","command":{"kind":"phase-ended","id":"beta","spent":{"step":"phase 1","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true,"model":"opus"},"cost":{"phase":"1","units":0,"usd":0,"model":"opus"},"finished":"1","next":"2"}}
+{"act":"step","story":"beta","step":null}
+{"act":"phase","call":9,"story":"beta","phase":"2","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"event":"answered","call":8,"result":{"exit":0},"files":[{"in":"run/beta","path":"tmp/state/full-runs/beta-phase-2.md","text":"DONE\n\n- Inefficient: none\n"},{"in":"run/beta","path":"docs/plans/active/beta.md","text":null}]}
+{"act":"step","story":"alpha","step":null}
+{"act":"record","command":{"kind":"phase-ended","id":"alpha","spent":{"step":"phase 1","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true,"model":"opus"},"cost":{"phase":"1","units":0,"usd":0,"model":"opus"},"finished":"1","next":"2"}}
+{"act":"step","story":"alpha","step":null}
+{"act":"phase","call":10,"story":"alpha","phase":"2","launch":{"rest":false,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
+{"event":"answered","call":9,"result":{"ok":true,"exit":0,"session":"p-4","report":true},"files":[{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-2.md","text":"DONE\n\n- Inefficient: none\n"},{"in":"run/beta","path":"tmp/state/full-runs/beta-phase-2.md","text":"DONE\n\n- Inefficient: none\n"},{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":null},{"in":"run/beta","path":"docs/plans/active/beta.md","text":null}]}
+{"act":"record","command":{"kind":"phase-started","id":"beta","session":"p-4"}}
+{"act":"step","story":"beta","step":null}
+{"act":"record","command":{"kind":"phase-ended","id":"beta","spent":{"step":"phase 2","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true,"model":"opus"},"cost":{"phase":"2","units":0,"usd":0,"model":"opus"},"finished":"2","next":null}}
+{"act":"record","command":{"kind":"finishing","id":"beta"}}
+{"act":"record","command":{"kind":"step-begun","id":"beta","step":"retro","main":"main","tip":"run/beta","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"step","story":"beta","step":"retro"}
+{"act":"process","call":11,"in":"run/beta","command":["npm","run","-s","token-report","--","--story","beta","--retro"]}
+{"event":"answered","call":10,"result":{"ok":true,"exit":0,"session":"p-5","report":true},"files":[{"in":"run/alpha","path":"tmp/state/full-runs/alpha-phase-2.md","text":"DONE\n\n- Inefficient: none\n"},{"in":"run/alpha","path":"docs/plans/active/alpha.md","text":null}]}
+{"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-5"}}
+{"act":"step","story":"alpha","step":null}
+{"act":"record","command":{"kind":"phase-ended","id":"alpha","spent":{"step":"phase 2","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true,"model":"opus"},"cost":{"phase":"2","units":0,"usd":0,"model":"opus"},"finished":"2","next":null}}
+{"act":"record","command":{"kind":"finishing","id":"alpha"}}
+{"act":"record","command":{"kind":"step-begun","id":"alpha","step":"retro","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"step","story":"alpha","step":"retro"}
+{"act":"process","call":12,"in":"run/alpha","command":["npm","run","-s","token-report","--","--story","alpha","--retro"]}
+{"event":"answered","call":11,"result":{"code":0,"stdout":"output of npm run -s token-report -- --story beta --retro\n","stderr":""}}
+{"act":"process","call":13,"in":"run/beta","command":["npm","run","-s","optimization-ledger","--","--triage","beta"]}
+{"event":"answered","call":12,"result":{"code":0,"stdout":"output of npm run -s token-report -- --story alpha --retro\n","stderr":""}}
+{"act":"process","call":14,"in":"run/alpha","command":["npm","run","-s","optimization-ledger","--","--triage","alpha"]}
+{"event":"answered","call":13,"result":{"code":0,"stdout":"output of npm run -s optimization-ledger -- --triage beta\n","stderr":""}}
+{"act":"agent","call":15,"story":"beta","role":"retro","in":"run/beta","launch":{"model":"opus","effort":"medium"}}
+{"event":"answered","call":14,"result":{"code":0,"stdout":"output of npm run -s optimization-ledger -- --triage alpha\n","stderr":""},"files":[{"in":"run/beta","path":"tmp/state/full-runs/beta-retro-pack.md","text":"output of npm run -s token-report -- --story beta --retro\noutput of npm run -s optimization-ledger -- --triage beta\n\n## Memory guard\n\n- the memory guard stopped no job from 2026-12-05T00:00:00.001Z on\n\n## Areas\n\n- beta declared each area it changed in substance, and each area it declared measured major\n"}]}
+{"act":"agent","call":16,"story":"alpha","role":"retro","in":"run/alpha","launch":{"model":"opus","effort":"medium"}}
+{"event":"answered","call":15,"result":{"session":"s-1","exit":0,"result":null},"files":[{"in":"run/alpha","path":"tmp/state/full-runs/alpha-retro-pack.md","text":"output of npm run -s token-report -- --story alpha --retro\noutput of npm run -s optimization-ledger -- --triage alpha\n\n## Memory guard\n\n- the memory guard stopped no job from 2026-12-05T00:00:00.000Z on\n\n## Areas\n\n- alpha declared each area it changed in substance, and each area it declared measured major\n"}]}
+{"act":"record","command":{"kind":"spend-recorded","id":"beta","spent":{"step":"retro","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true,"exit":0}}}
+{"act":"record","command":{"kind":"step-begun","id":"beta","step":"rebase","main":"main","tip":"run/beta","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"step","story":"beta","step":"merge"}
+{"act":"git","in":"run/beta","args":["mv","--","docs/backlog/stories/beta.md","docs/backlog/done/beta.md"]}
+{"act":"git","in":"run/beta","args":["rm","-q","-f","--","docs/backlog/epics/beta-epic.md"]}
+{"act":"git","in":"run/beta","args":["commit","-m","beta: done, its story file moved to docs/backlog/done/","--","docs/backlog/stories/beta.md","docs/backlog/done/beta.md","docs/backlog/epics/beta-epic.md"]}
+{"act":"record","command":{"kind":"step-begun","id":"beta","step":"merge","main":"main","tip":"run/beta","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"git","in":"main","args":["merge","--no-ff","--no-edit","-m","beta: merge run/beta","run/beta"]}
+{"act":"record","command":{"kind":"step-begun","id":"beta","step":"fold","main":"main","tip":"run/beta","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"check","call":17,"in":"main","script":"fold-run-state","args":["wt/beta","--caches"]}
+{"event":"answered","call":16,"result":{"session":"s-2","exit":0,"result":null},"files":[{"in":"main","path":"docs/backlog/done/beta.md","text":"---\n{\n  \"epic\": \"beta-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part beta covers.\n\n## Definition of Done\n\n- The part is done.\n"},{"in":"run/beta","path":"docs/backlog/done/beta.md","text":"---\n{\n  \"epic\": \"beta-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part beta covers.\n\n## Definition of Done\n\n- The part is done.\n"},{"in":"main","path":"docs/backlog/epics/beta-epic.md","text":null},{"in":"main","path":"docs/backlog/stories/beta.md","text":null},{"in":"run/beta","path":"docs/backlog/epics/beta-epic.md","text":null},{"in":"run/beta","path":"docs/backlog/stories/beta.md","text":null}]}
+{"act":"record","command":{"kind":"spend-recorded","id":"alpha","spent":{"step":"retro","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true,"exit":0}}}
+{"act":"record","command":{"kind":"step-begun","id":"alpha","step":"rebase","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"step","story":"alpha","step":"merge"}
+{"event":"answered","call":17,"result":{"exit":0}}
+{"act":"record","command":{"kind":"step-begun","id":"beta","step":"cleanup","main":"main","tip":"run/beta","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"git","in":"main","args":["worktree","remove","{runs}/beta"]}
+{"act":"git","in":"main","args":["branch","-d","run/beta"]}
+{"act":"record","command":{"kind":"done","id":"beta"}}
+{"act":"git","in":"main","args":["fetch","origin","main"]}
+{"act":"record","command":{"kind":"merge-waited","id":"alpha","ms":"{measured}"}}
+{"act":"git","in":"run/alpha","args":["mv","--","docs/backlog/stories/alpha.md","docs/backlog/done/alpha.md"]}
+{"act":"git","in":"run/alpha","args":["rm","-q","-f","--","docs/backlog/epics/alpha-epic.md"]}
+{"act":"git","in":"run/alpha","args":["commit","-m","alpha: done, its story file moved to docs/backlog/done/","--","docs/backlog/stories/alpha.md","docs/backlog/done/alpha.md","docs/backlog/epics/alpha-epic.md"]}
+{"act":"step","story":"beta","step":"optimize"}
+{"act":"process","call":18,"in":"main","command":["npm","run","-s","optimize","--","--model","opus","beta"]}
+{"act":"record","command":{"kind":"step-begun","id":"alpha","step":"merge","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"git","in":"main","args":["merge","--no-ff","--no-edit","-m","alpha: merge run/alpha","run/alpha"]}
+{"act":"record","command":{"kind":"step-begun","id":"alpha","step":"fold","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"check","call":19,"in":"main","script":"fold-run-state","args":["wt/alpha","--caches"]}
+{"event":"answered","call":18,"result":{"exit":0},"files":[{"in":"main","path":"docs/backlog/done/alpha.md","text":"---\n{\n  \"epic\": \"alpha-epic.md\",\n  \"after\": [],\n  \"related\": [],\n  \"effort\": \"high\",\n  \"size\": null,\n  \"defer_until\": null\n}\n---\nThe part alpha covers.\n\n## Definition of Done\n\n- The part is done.\n"},{"in":"main","path":"docs/backlog/epics/alpha-epic.md","text":null},{"in":"main","path":"docs/backlog/stories/alpha.md","text":null}]}
+{"act":"record","command":{"kind":"spend-recorded","id":"beta","spent":{"step":"optimize","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0,"shared":true}}}
+{"act":"waiting","for":"hold","on":true}
+{"event":"answered","call":19,"result":{"exit":0},"files":[{"in":"main","path":"tmp/state/queues/run-usage.json","text":"{\"started\":\"2026-12-05T00:00:00.000Z\",\"start\":{\"used\":10,\"resets_at\":\"1970-01-01T00:00:01.000Z\"},\"usd\":0}\n"}]}
+{"act":"record","command":{"kind":"step-begun","id":"alpha","step":"cleanup","main":"main","tip":"run/alpha","at":"2026-12-05T00:00:00.000Z"}}
+{"act":"git","in":"main","args":["worktree","remove","{runs}/alpha"]}
+{"act":"git","in":"main","args":["branch","-d","run/alpha"]}
+{"act":"record","command":{"kind":"done","id":"alpha"}}
+{"act":"git","in":"main","args":["fetch","origin","main"]}
+{"act":"step","story":"alpha","step":"optimize"}
+{"act":"process","call":20,"in":"main","command":["npm","run","-s","optimize","--","--model","opus","alpha"]}
+{"event":"answered","call":20,"result":{"exit":0}}
+{"act":"record","command":{"kind":"spend-recorded","id":"alpha","spent":{"step":"optimize","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0}}}
+{"act":"waiting","for":"idle","on":true}
+{"event":"signal"}
+{"event":"poll-due","of":"slots"}
+{"act":"waiting","for":"idle","on":false}
+{"act":"exit","code":0}
