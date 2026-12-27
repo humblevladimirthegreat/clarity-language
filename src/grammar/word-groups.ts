@@ -60,8 +60,8 @@ export const WORD_GROUPS = {
   polarWord: { phrases: ["polar word", "polar words"], places: ["act"], pick: { set: "closed.polar" }, except: [{ set: "closed.polar", root: "wonder" }] },
   personPronoun: { phrases: ["person pronoun"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "bare"], pick: { set: "closed.pronoun" }, except: [{ set: "closed.pronoun", root: "topic" }] },
   sayWord: { phrases: ["say word", "say words", "intention adverb", "intention adverbs", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
-  // An intention adverb is a say word, an ability word or one of these (can-and-cant.md#intention-adverbs), so the phrase stands in all three groups.
-  tryWord: { phrases: ["intention adverb", "intention adverbs"], places: ["adverb"], pick: { set: "overlay.attempt" } },
+  // An intention adverb is a say word, an ability word or one of these (can-and-cant.md#intention-adverbs), so its phrases stand in all three groups.
+  tryWord: { phrases: ["intention adverb", "intention adverbs", "word about the whole claim"], places: ["adverb"], pick: { set: "overlay.attempt" } },
 
   // ---- open roots with a closed job ----
   stance: { phrases: ["stance", "stances"], places: ["stance"], pick: { notEndings: ["nameInstance"], family: ["content", "x", "number", "joinMarker"] } },
