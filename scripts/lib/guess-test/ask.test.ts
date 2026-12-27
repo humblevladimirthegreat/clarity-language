@@ -6,12 +6,16 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../../../src/parse/default-tables.ts";
 import { recordedCaller, type CallRecord } from "../fresh-reader.ts";
-import { batches, buildPrompt, contextOf, GAP, holdsForm, LeakError, planCalls, readAnswers, rootLines, type ReaderCall } from "./ask.ts";
+import { batches, buildPrompt, contextOf, GAP, holdsForm, LeakError, planCalls, readAnswers, rootLines, staleMarks, type ReaderCall } from "./ask.ts";
 import { itemSource, type GuessItem } from "./items.ts";
 
 const tables = loadDefaultTables();
 const base = { english: "Azozon laughs. Alazun does so too.", meaning: "does so too" };
 const proposed = (form: string, report: string): GuessItem => ({ ...base, form, sentence: `zazozon valamal. zalazun ${form}.`, spellings: [form], from: { kind: "proposed", report, row: `\`${form}\``, rating: "strong", shortlist: false } });
+const elsewhere = (form: string, report: string, section: string): GuessItem => {
+  const item = proposed(form, report);
+  return { ...item, from: { ...item.from, taughtElsewhere: section } as GuessItem["from"] };
+};
 const taught = (form: string, anchor: string): GuessItem => ({ ...base, form, sentence: `zazozon valamal. zalazun ${form}.`, spellings: [form], from: { kind: "taught", row: "r", anchor, band: "beginner", wordKind: "v content" } });
 const MIXED = [proposed("vwuver", "a.md"), proposed("gwuger", "a.md"), proposed("gwudel", "b.md"), taught("valamar", "x.md#one"), taught("vezuver", "x.md#one"), taught("vowuror", "x.md#two")];
 const plan = (items: readonly GuessItem[], context = "The summaries.") => planCalls(items, { readers: 3, tables, context: () => context });
@@ -24,6 +28,30 @@ describe("a reader's prompt", () => {
     const { calls, asked, withheld } = plan([item, proposed("gwudel", "b.md")], "Say vwuver.");
     assert.deepEqual([withheld.map((i) => i.form), asked.map((i) => i.form)], [["vwuver"], ["gwudel"]]);
     assert.ok(calls.every((c) => !c.items.includes(item)));
+  });
+
+  it("asks about a marked form that its summaries hold, and still withholds an unmarked one", () => {
+    const marked = elsewhere("vwuver", "a.md", "x.md#one");
+    const { calls, asked, withheld } = plan([marked, proposed("gwuger", "b.md"), proposed("gwudel", "c.md")], "Say `vwuver` or `gwuger`.");
+    assert.deepEqual([asked.map((i) => i.form), withheld.map((i) => i.form)], [["vwuver", "gwudel"], ["gwuger"]]);
+    assert.equal(calls.filter((c) => c.items.includes(marked)).length, 6);
+    const [read, say] = (["read", "say"] as const).map((d) => calls.find((c) => c.direction === d)!.prompt);
+    assert.equal(read!.split("You may have met this form before").length, 2, "said of the marked form alone");
+    assert.ok(read!.includes("Say `vwuver` or `gwuger`.") && !say!.includes("You may have met this form before"));
+  });
+
+  it("takes no contraction for a form", () => {
+    assert.deepEqual(["it won't", "it won’t", "`won`", "won."].map((t) => holdsForm(t, "won")), [false, false, true, true]);
+  });
+
+  it("names a mark whose section is gone or holds its form no more", () => {
+    const at = "speech-moves.md#speech-act-statement-question-command";
+    assert.deepEqual(staleMarks([elsewhere("yol", "a.md", at), proposed("vwuver", "a.md")]), []);
+    assert.deepEqual(staleMarks([elsewhere("vwuver", "a.md", at), elsewhere("yol", "b.md", "speech-moves.md#gone"), elsewhere("yol", "c.md", "gone.md#one")]), [
+      `a.md \`vwuver\`: marked as taught in ${at}, which doesn't hold \`vwuver\``,
+      "b.md `yol`: marked as taught in speech-moves.md#gone, which is no section",
+      "c.md `yol`: marked as taught in gone.md#one, which is no section",
+    ]);
   });
 
   it("never says whether a form is taught, in any direction", () => {

@@ -1,10 +1,11 @@
 /**
  * The guess test's report (docs/meta/procedures/fresh-reader.md): the judge's misses first, then the shares guessed
- * among taught and proposed forms, the forms by verdict, and what each reader said and went by. It recommends nothing.
+ * among taught and proposed forms, the forms by verdict, the forms whose word is taught elsewhere in a part of their
+ * own, and what each reader said and went by. It recommends nothing.
  */
 import { BANDS } from "../../../src/lint/learning-order.ts";
 import { SURE, type Answer } from "./ask.ts";
-import { itemId, itemSource, type GuessItem } from "./items.ts";
+import { elsewhereOf, itemId, itemSource, type GuessItem } from "./items.ts";
 import { knownRight, verdictOf, type Judged, type JudgedEntry, type Said, type Verdict } from "./judge.ts";
 
 /** What a run found out about one form. */
@@ -39,12 +40,14 @@ export function formResults(judged: readonly JudgedEntry[], said: readonly Said[
 /** A form's result as `--json` writes it; `n` is its number in the report's headings. */
 export function resultJson(r: FormResult, n: number) {
   const { item } = r;
+  const elsewhere = elsewhereOf(item);
   const reading = (a: Answer) => ({ reader: a.reader, english: a.english, means: a.means, sure: a.sure, wentBy: a.wentBy });
   return {
     n,
     form: item.form,
     source: itemSource(item),
     ...(item.from.kind === "taught" ? { band: item.from.band } : { rating: item.from.rating }),
+    ...(elsewhere === undefined ? {} : { taughtElsewhere: elsewhere }),
     sentence: item.sentence,
     english: item.english,
     meaning: item.meaning,
@@ -141,6 +144,10 @@ const VERDICT_HEADINGS: readonly { kind: Verdict["kind"]; heading: string }[] = 
   { kind: "split", heading: "Split" },
 ];
 
+/** A form's row in a table of verdicts. */
+const verdictRow = (r: FormResult): string =>
+  `| \`${cell(r.item.form)}\` | ${cell(r.item.meaning)} | ${cell(verdictText(r))} | ${sameReadings(r)} of ${r.readings.length} | ${rightWords(r)} of ${r.said.length} | ${origin(r.item)} |`;
+
 function verdictLines(results: readonly FormResult[]): string[] {
   return [
     "## The forms by verdict",
@@ -153,10 +160,27 @@ function verdictLines(results: readonly FormResult[]): string[] {
         "",
         "| Form | Meaning | What readers took it for | Readings right | Words right | From |",
         "|---|---|---|---|---|---|",
-        ...of.map((r) => `| \`${cell(r.item.form)}\` | ${cell(r.item.meaning)} | ${cell(verdictText(r))} | ${sameReadings(r)} of ${r.readings.length} | ${rightWords(r)} of ${r.said.length} | ${origin(r.item)} |`),
+        ...of.map(verdictRow),
         "",
       ];
     }),
+  ];
+}
+
+/** The forms marked as taught elsewhere, each with that section: no share here has a bar. */
+function elsewhereLines(results: readonly FormResult[]): string[] {
+  if (results.length === 0) return [];
+  return [
+    "## Forms whose word is taught elsewhere",
+    "",
+    "The summaries teach each of these words in another place, so a reader had more to go on than with a new form. They count in no share above, and no bar fits them.",
+    "",
+    `Guessed: ${share(count(results, (r) => r.verdict.kind === "guessed"), results.length)}.`,
+    "",
+    "| Form | Meaning | What readers took it for | Readings right | Words right | From | Taught in |",
+    "|---|---|---|---|---|---|---|",
+    ...VERDICT_HEADINGS.flatMap(({ kind }) => results.filter((r) => r.verdict.kind === kind)).map((r) => `${verdictRow(r)} ${elsewhereOf(r.item)} |`),
+    "",
   ];
 }
 
@@ -195,7 +219,8 @@ export function reportLines(input: ReportInput): string[] {
   const taught = input.results.filter((r) => r.item.from.kind === "taught");
   const fromMemory = taught.filter((r) => r.memory?.known);
   const bar = taught.filter((r) => !r.memory?.known);
-  const proposed = input.results.filter((r) => r.item.from.kind === "proposed");
+  const elsewhere = input.results.filter((r) => elsewhereOf(r.item) !== undefined);
+  const proposed = input.results.filter((r) => r.item.from.kind === "proposed" && !elsewhere.includes(r));
   const named = (r: FormResult): string => `- \`${r.item.form}\` (${origin(r.item)}): ${r.item.english}`;
   const others = input.results.flatMap((r) => r.said.filter((s) => s.outcome === "another way").map((s) => `- \`${s.answer.word}\` for \`${r.item.form}\`, *${r.item.english}* (${s.gloss})`));
   return [
@@ -206,6 +231,7 @@ export function reportLines(input: ReportInput): string[] {
     ...judgeLines(input.judged),
     ...shareLines(bar, proposed, fromMemory.length),
     ...verdictLines([...proposed, ...bar]),
+    ...elsewhereLines(elsewhere),
     ...listed("Taught forms that were not guessed", "The language has these already; whether one should change is the user's to decide.", bar.filter((r) => r.verdict.kind !== "guessed").map((r) => `${named(r)} Readers: ${verdictText(r)}`)),
     ...listed("Taught forms known from memory", "A reader gave the meaning of each with no summaries, so none of them counts in the bar.", fromMemory.map(named)),
     ...listed("Another way to say it", "Readers gave these for a gap. The parser accepts each there, and none is a spelling of the form.", others),

@@ -18,8 +18,8 @@ import { tmpPath } from "../src/tmp-paths.js";
 import { callTokens, estimateCallUsd, guardSpend, logCall, OverCapError, replyCost, spentLine, type PlannedCall } from "./lib/design-search/spending.js";
 import type { Caller, CallRecord } from "./lib/fresh-reader.js";
 import { git } from "./lib/git-run.js";
-import { contextOf, holdsForm, planCalls, plannedCall, type ReaderCall } from "./lib/guess-test/ask.js";
-import { AUDIT_ITEMS, formRuns, itemId, readItems, type GuessItem } from "./lib/guess-test/items.js";
+import { contextOf, holdsForm, planCalls, plannedCall, staleMarks, type ReaderCall } from "./lib/guess-test/ask.js";
+import { AUDIT_ITEMS, elsewhereOf, formRuns, itemId, readItems, type GuessItem } from "./lib/guess-test/items.js";
 import { JUDGE_ROUNDS, planJudging, plannedJudging, type JudgeCall } from "./lib/guess-test/judge.js";
 import { paidRefusal } from "./lib/guess-test/paid.js";
 import { formResults, reportLines, resultJson } from "./lib/guess-test/report.js";
@@ -54,7 +54,7 @@ const cli = defineCli({
     json: { type: "string", path: true, value: "FILE", help: "also write each form's result here as JSON, numbered as the report's headings then are" },
     fresh: { type: "boolean", help: "ignore recorded replies and call again" },
   },
-  exits: { 0: "the report written, or the dry run printed", 1: "a call failed; a rerun carries on from the recorded replies", 2: "a bad flag, or a run it refuses", 3: "the estimate is over the cap" },
+  exits: { 0: "the report written, or the dry run printed", 1: "a call failed, and a rerun carries on from the recorded replies; or an item's `taughtElsewhere` mark no longer fits its section, and no call was made", 2: "a bad flag, or a run it refuses", 3: "the estimate is over the cap" },
 });
 
 const { flags } = cli.parse(process.argv.slice(2));
@@ -100,10 +100,16 @@ try {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
 }
+const stale = staleMarks(items);
+if (stale.length) {
+  console.error(`${stale.join("\n")}\nmark each with the section that teaches its word now, or take its mark off`);
+  process.exit(1);
+}
 const plan = planCalls(items, { readers: Number(flags.readers), tables });
 const barLines = set === "shortlist" ? [`the bar: taught forms made only of parts their summaries show, ${taught.items.filter((i) => fits.askable(i) && fits.fair(i)).length} of the ${taught.items.filter(fits.askable).length} that can be asked`] : [];
 for (const line of [...taughtLines(taught), ...barLines]) console.log(line);
 for (const item of plan.withheld) console.log(`not asked: ${itemId(item)}: the summaries hold \`${item.form}\``);
+for (const item of plan.asked) if (elsewhereOf(item) !== undefined) console.log(`asked, taught elsewhere: ${itemId(item)}: \`${item.form}\` in ${elsewhereOf(item)}`);
 if (plan.calls.length === 0) {
   console.log("no form is left to ask about");
   process.exit(0);

@@ -47,4 +47,10 @@ describe("items", () => {
     const item = { report: "r.md", row: "`a`", rating: "strong" as const, form: "vwuver", sentence: "zalazun vezuvel.", english: "Alazun sleeps.", meaning: "", spellings: [] };
     assert.equal(itemsFileProblems({ items: [item], none: [{ report: "r.md", row: "`b`", rating: "possible", reason: " " }] }).length, 4);
   });
+
+  it("names a mark with no section to it, and a section with no mark", () => {
+    const item = { report: "r.md", row: "`a`", rating: "strong" as const, form: "yol", sentence: "yol.", english: "Do it.", meaning: "do it", spellings: ["yol"] };
+    const problems = (mark: { taughtElsewhere?: true; section?: string }) => itemsFileProblems({ items: [{ ...item, ...mark }], none: [] }).length;
+    assert.deepEqual([problems({ taughtElsewhere: true, section: "x.md#one" }), problems({ taughtElsewhere: true }), problems({ taughtElsewhere: true, section: "x.md" }), problems({ section: "x.md#one" })], [0, 1, 1, 1]);
+  });
 });

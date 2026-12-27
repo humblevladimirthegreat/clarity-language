@@ -19,6 +19,7 @@ after(() => rmSync(dir, { recursive: true }));
 const file = join(dir, "replies.jsonl");
 
 const proposed = (report: string, rating: "strong" | "weak"): Origin => ({ kind: "proposed", report, row: "r", rating, shortlist: true });
+const elsewhere: Origin = { kind: "proposed", report: "f.md", row: "r", rating: "strong", shortlist: true, taughtElsewhere: "y.md#two" };
 const taught = (row: string, anchor: string): Origin => ({ kind: "taught", row, anchor, band: "beginner", wordKind: "v content" });
 const item = (form: string, from: Origin): GuessItem => ({ form, sentence: `zalazun ${form}.`, english: `The English of ${form}.`, meaning: `meaning of ${form}`, spellings: [form], from });
 const ITEMS = [
@@ -26,18 +27,19 @@ const ITEMS = [
   item("gwuger", proposed("b.md", "strong")),
   item("gwudel", proposed("c.md", "weak")),
   item("vaorn", proposed("d.md", "weak")),
+  item("yol", elsewhere),
   item("valamal", taught("one", "x.md#one")),
   item("vezuvel", taught("two", "x.md#two")),
   item("vehohel", taught("three", "x.md#three")),
 ];
 /** What the three readers and the one with no summaries say of each form: `=` its meaning, `W` the near word's, else a meaning of their own. */
 const SAID: Record<string, [string, string, string, string?]> = {
-  vwuver: ["=", "=", "sits"], gwuger: ["W", "W", "="], gwudel: ["sings", "sings", "="], vaorn: ["=", "sings", "sits"],
+  vwuver: ["=", "=", "sits"], gwuger: ["W", "W", "="], gwudel: ["sings", "sings", "="], vaorn: ["=", "sings", "sits"], yol: ["=", "=", "sits"],
   valamal: ["=", "=", "=", "sits"], vezuvel: ["=", "=", "=", "="], vehohel: ["W", "=", "runs", "runs"],
 };
 const WORDS: Record<string, string> = { "say-1": "=", "say-2": "vowurol", "say-3": "blorp" };
 
-const plan = planCalls(ITEMS, { readers: 3, tables, context: () => "The summaries." });
+const plan = planCalls(ITEMS, { readers: 3, tables, context: () => "The summaries say `yol`." });
 const near = () => [{ word: "hwuver", gloss: "h-choice" }];
 const readerOf = new Map<string, string[]>();
 for (const c of plan.calls) readerOf.set(c.prompt, [...(readerOf.get(c.prompt) ?? []), c.reader]);
@@ -81,13 +83,13 @@ describe("a run from recorded replies", async () => {
   const made = { n: 0 };
   const { judged, results } = await run(calls, made);
   const first = made.n;
-  const report = reportLines({ title: "Guess test", judged, results, withheld: [item("yol", proposed("e.md", "strong"))], notes: ["Readers: m."] });
+  const report = reportLines({ title: "Guess test", judged, results, withheld: [item("yul", proposed("e.md", "strong"))], notes: ["Readers: m."] });
   const text = report.join("\n");
   const section = (heading: string) => text.split(`## ${heading}\n`)[1]!.split("\n## ")[0]!;
 
   it("gives each form its verdict", () => {
     assert.deepEqual(results.map((r) => [r.item.form, r.verdict.kind]), [
-      ["vwuver", "guessed"], ["gwuger", "mistaken"], ["gwudel", "another"], ["vaorn", "split"], ["valamal", "guessed"], ["vezuvel", "guessed"], ["vehohel", "split"],
+      ["vwuver", "guessed"], ["gwuger", "mistaken"], ["gwudel", "another"], ["vaorn", "split"], ["yol", "guessed"], ["valamal", "guessed"], ["vezuvel", "guessed"], ["vehohel", "split"],
     ]);
     const verdicts = section("The forms by verdict");
     assert.match(verdicts, /`gwuger` .*mistaken for `hwuver`/);
@@ -101,7 +103,7 @@ describe("a run from recorded replies", async () => {
   });
 
   it("says how many verdicts the judge changed between rounds, and which", () => {
-    assert.match(section("The judge's known pairs"), /changed its verdict between rounds on 1 of 24 \(4%\) of the readings/);
+    assert.match(section("The judge's known pairs"), /changed its verdict between rounds on 1 of 27 \(4%\) of the readings/);
     assert.match(section("What each reader said"), /read-1, same in 2 of 3 rounds: \*=\*/);
     assert.deepEqual(resultJson(results[3]!, 4).readings.map((x) => [x.agreed, x.rounds]), [[2, 3], [3, 3], [3, 3]]);
   });
@@ -114,10 +116,21 @@ describe("a run from recorded replies", async () => {
     assert.match(section("Taught forms that were not guessed"), /`vehohel`/);
   });
 
+  it("reports a form whose word is taught elsewhere apart, with its section, and in no share", () => {
+    const part = section("Forms whose word is taught elsewhere");
+    assert.match(part, /Guessed: 1 of 1 \(100%\)\./);
+    assert.match(part, /\| `yol` \| meaning of yol \| guessed \| 2 of 3 \| 1 of 3 \| f\.md, strong \| y\.md#two \|/);
+    assert.match(section("The share guessed"), /\| proposed, strong \| 1 of 2 \(50%\)/);
+    assert.doesNotMatch(section("The forms by verdict"), /`yol`/);
+    assert.match(section("What each reader said"), /### `yol` \(f\.md, strong\)/);
+    assert.equal(resultJson(results[4]!, 5).taughtElsewhere, "y.md#two");
+    assert.ok(!("taughtElsewhere" in resultJson(results[0]!, 1)));
+  });
+
   it("scores the words, and lists an accepted one as another way to say it", () => {
     assert.deepEqual(results[0]!.said.map((s) => s.outcome), ["right", "another way", "wrong"]);
     assert.match(section("Another way to say it"), /`vowurol` for `vwuver`/);
-    assert.match(section("Forms not asked"), /`yol`/);
+    assert.match(section("Forms not asked"), /`yul`/);
     assert.match(section("What each reader said"), /read-3, different: \*sits\* The form: \*it sits\* \(a guess; went by: the root\)/);
   });
 
@@ -129,7 +142,7 @@ describe("a run from recorded replies", async () => {
     const { n, form, source, verdict, readings, said } = json[1]!;
     assert.deepEqual([n, form, source, verdict.kind], [2, "gwuger", "b.md", "mistaken"]);
     assert.deepEqual([readings.map((x) => x.judged.verdict), said.map((s) => s.word)], [["word", "word", "same"], ["gwuger", "vowurol", "blorp"]]);
-    assert.equal(json[5]!.memory?.known, true);
+    assert.equal(json[6]!.memory?.known, true);
   });
 
   it("makes no call again when it is run again", async () => {

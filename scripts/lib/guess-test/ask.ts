@@ -1,10 +1,10 @@
 /**
  * What the guess test sends its readers (docs/meta/procedures/fresh-reader.md): the summaries a learner has read by
  * then, the sentences, and the English of their content roots, batched several forms to a call since the summaries are
- * nearly all of the cost. No prompt holds a form in its summaries, no call holds two forms of one section or report,
- * and nothing tells a reader whether a form is taught.
+ * nearly all of the cost. No prompt holds a form in its summaries but one marked as taught elsewhere, no call holds two
+ * forms of one section or report, and nothing tells a reader whether a form is taught in the place asked about.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { pageRelPath, pathPages } from "../../../docs/grammar/.vitepress/lib/reading-order.js";
@@ -15,7 +15,7 @@ import { summariesDump, throughPages } from "../../outline.ts";
 import { DEPTH, readingContext } from "../fresh-reader.ts";
 import type { CompleteResult } from "../models/provider.ts";
 import type { PlannedCall } from "../design-search/spending.ts";
-import { formRuns, itemId, itemSource, withGap, type GuessItem } from "./items.ts";
+import { elsewhereOf, formRuns, itemId, itemSource, withGap, type GuessItem } from "./items.ts";
 import { contentRoots } from "./taught.ts";
 import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { onEnding } from "../../../src/forms/word-endings.js";
@@ -59,14 +59,31 @@ export function contextOf(item: GuessItem): string {
   return text;
 }
 
-/** Whether a text holds the form as words of its own, in code marks or not. */
+/** Whether a text holds the form as words of its own, in code marks or not; the start of an English contraction (*won't*) is no word of its own. */
 export function holdsForm(text: string, form: string): boolean {
   const body = form.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "u").test(text);
+  return new RegExp(`(?<![\\p{L}\\p{N}])${body}(?!['’]?[\\p{L}\\p{N}])`, "u").test(text);
 }
+
+/** Whether an item's summaries would give its form away: they hold it, and no mark says that they teach it with another meaning. */
+const leaks = (context: string, item: GuessItem): boolean => elsewhereOf(item) === undefined && holdsForm(context, item.form);
 
 /** A prompt refused before it is sent: its summaries hold the form it asks about. */
 export class LeakError extends Error {}
+
+/** The marks that no longer fit the pages: each item marked as taught in a section that is gone, or that doesn't hold its form. */
+export function staleMarks(items: readonly GuessItem[]): string[] {
+  return items.flatMap((item) => {
+    const anchor = elsewhereOf(item);
+    if (anchor === undefined) return [];
+    const [name, id] = anchor.split("#") as [string, string];
+    const file = join(REPO_ROOT, "docs/grammar", pageRelPath(name));
+    const markdown = existsSync(file) ? readFileSync(file, "utf8") : "";
+    const section = pageSections(name, markdown).anchors.get(id);
+    if (!section) return [`${itemId(item)}: marked as taught in ${anchor}, which is no section`];
+    return holdsForm(markdown.slice(section.offset, section.end), item.form) ? [] : [`${itemId(item)}: marked as taught in ${anchor}, which doesn't hold \`${item.form}\``];
+  });
+}
 
 // ── The roots' English ──
 
@@ -127,9 +144,12 @@ const TASK_END =
   "Give `sure` (`sure`, `fairly sure`, `a guess` or `no idea`) and `went_by` (the words or rules you went by, in a sentence). " +
   "Always give your best guess, also when you have no idea. Answer each on its own, by its number `n`.";
 
-/** The prompt of one call. A form its summaries hold throws a {@link LeakError} naming the item. */
+/** Under a form marked as taught elsewhere, since the task calls every form one that the reader has not met. */
+const MET_ELSEWHERE = "You may have met this form before, but not in a place like this one.";
+
+/** The prompt of one call. A form its summaries hold, with no mark as taught elsewhere, throws a {@link LeakError} naming the item. */
 export function buildPrompt(direction: Direction, items: readonly GuessItem[], context: string | undefined, tables: ClassifyTables): string {
-  for (const item of items) if (context !== undefined && holdsForm(context, item.form)) throw new LeakError(`${itemId(item)}: the summaries hold \`${item.form}\``);
+  for (const item of items) if (context !== undefined && leaks(context, item)) throw new LeakError(`${itemId(item)}: the summaries hold \`${item.form}\``);
   const asked = items.flatMap((item, i) => {
     const roots = rootLines(item.sentence, tables);
     return [
@@ -137,6 +157,7 @@ export function buildPrompt(direction: Direction, items: readonly GuessItem[], c
       "",
       `Sentence: \`${direction === "say" ? withGap(item, GAP) : item.sentence}\``,
       direction === "say" ? `It means: ${item.english}` : `The form: \`${item.form}\``,
+      ...(direction === "read" && elsewhereOf(item) !== undefined ? [MET_ELSEWHERE] : []),
       ...(roots.length ? [`Roots: ${roots.join("; ")}`] : []),
       "",
     ];
@@ -179,7 +200,7 @@ export function batches(items: readonly GuessItem[], keyOf: (item: GuessItem) =>
 /** What the calls need besides the items. */
 export type PlanOptions = { readers: number; tables: ClassifyTables; context?: (item: GuessItem) => string };
 
-/** The calls of a run, and each item withheld since its summaries hold its form. */
+/** The calls of a run, and each item withheld since its summaries hold its form and nothing marks it as taught elsewhere. */
 export type Plan = { calls: ReaderCall[]; asked: GuessItem[]; withheld: GuessItem[] };
 
 /**
@@ -188,7 +209,7 @@ export type Plan = { calls: ReaderCall[]; asked: GuessItem[]; withheld: GuessIte
  */
 export function planCalls(items: readonly GuessItem[], opts: PlanOptions): Plan {
   const context = opts.context ?? contextOf;
-  const withheld = items.filter((i) => holdsForm(context(i), i.form));
+  const withheld = items.filter((i) => leaks(context(i), i));
   const asked = items.filter((i) => !withheld.includes(i));
   const call = (direction: Direction, reader: string, batch: GuessItem[], text: string | undefined): ReaderCall => ({
     direction, reader, items: batch, system: READER_SYSTEM, prompt: buildPrompt(direction, batch, text, opts.tables), schema: direction === "say" ? SAY_SCHEMA : READ_SCHEMA,
