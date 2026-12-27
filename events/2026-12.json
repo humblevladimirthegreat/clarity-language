@@ -209271,5 +209271,377 @@
       "id": "rulings-claims-hope-should",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T04:37:44.742Z",
+    "by": "runner",
+    "command": {
+      "id": "lock-drift-checks-folders",
+      "kind": "phase-started",
+      "session": "3f9fca95-8a4f-485e-b4d2-4a6a5c34dbda"
+    },
+    "seq": 10470,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:37:46.136Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.13
+      },
+      "finished": "1",
+      "id": "lock-drift-checks-folders",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 2.13
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.13
+      }
+    },
+    "seq": 10471,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:37:46.350Z",
+    "by": "runner",
+    "command": {
+      "id": "lock-drift-checks-folders",
+      "kind": "finishing"
+    },
+    "seq": 10472,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:37:46.393Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:37:46.379Z",
+      "id": "lock-drift-checks-folders",
+      "kind": "step-begun",
+      "main": "2698032000b12cdc8869d4965d95bac3e3815f37",
+      "step": "retro",
+      "tip": "2c82e032f0969c797765cd87df6d4fbebda01666"
+    },
+    "seq": 10473,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:40:42.477Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-claims-hope-should",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10474,
+    "subject": {
+      "id": "rulings-claims-hope-should",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:40:44.116Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:40:44.101Z",
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "taken-up"
+    },
+    "seq": 10475,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:40:44.970Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10476,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:40:45.011Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "run-started"
+    },
+    "seq": 10477,
+    "subject": {
+      "id": "hygiene-test-cost-solver-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:44:18.228Z",
+    "by": "runner",
+    "command": {
+      "id": "lock-drift-checks-folders",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "cells": {
+          "opus/process": 0.73
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.73
+      }
+    },
+    "seq": 10478,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:44:18.267Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:44:18.252Z",
+      "id": "lock-drift-checks-folders",
+      "kind": "step-begun",
+      "main": "d3803ea4ff3679cba9518d97dfed2448592147d3",
+      "step": "rebase",
+      "tip": "2624b724a94367f91ac309564cada741782589fe"
+    },
+    "seq": 10479,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:44:18.390Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:44:18.375Z",
+      "id": "lock-drift-checks-folders",
+      "kind": "step-begun",
+      "main": "d3803ea4ff3679cba9518d97dfed2448592147d3",
+      "step": "rebase",
+      "tip": "e0807b27826f0a3de15c79b9b0e5d3b15e76fa94"
+    },
+    "seq": 10480,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:44:20.122Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:44:20.104Z",
+      "id": "lock-drift-checks-folders",
+      "kind": "step-begun",
+      "main": "d3803ea4ff3679cba9518d97dfed2448592147d3",
+      "step": "verify",
+      "tip": "22b8c53fb656989f0e720b6e03f37de54460c803"
+    },
+    "seq": 10481,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:52:18.704Z",
+    "by": "runner",
+    "command": {
+      "id": "lock-drift-checks-folders",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 62
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 10482,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:52:18.763Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:52:18.748Z",
+      "id": "lock-drift-checks-folders",
+      "kind": "step-begun",
+      "main": "d3803ea4ff3679cba9518d97dfed2448592147d3",
+      "step": "merge",
+      "tip": "22b8c53fb656989f0e720b6e03f37de54460c803"
+    },
+    "seq": 10483,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:52:19.023Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:52:19.009Z",
+      "id": "lock-drift-checks-folders",
+      "kind": "step-begun",
+      "main": "cc7e01d2a8fdad2af61eed89a189608ef0b11550",
+      "step": "fold",
+      "tip": "22b8c53fb656989f0e720b6e03f37de54460c803"
+    },
+    "seq": 10484,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:52:19.481Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T04:52:19.465Z",
+      "id": "lock-drift-checks-folders",
+      "kind": "step-begun",
+      "main": "cc7e01d2a8fdad2af61eed89a189608ef0b11550",
+      "step": "cleanup",
+      "tip": "22b8c53fb656989f0e720b6e03f37de54460c803"
+    },
+    "seq": 10485,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T04:52:19.843Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 19,
+        "lines": {
+          "backlog": {
+            "added": 130,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 132,
+            "moved": 35,
+            "removed": 82
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 18,
+            "moved": 0,
+            "removed": 18
+          },
+          "test": {
+            "added": 79,
+            "moved": 0,
+            "removed": 25
+          }
+        },
+        "lines_added": 361,
+        "lines_modified": 57,
+        "lines_removed": 127
+      },
+      "id": "lock-drift-checks-folders",
+      "kind": "done"
+    },
+    "seq": 10486,
+    "subject": {
+      "id": "lock-drift-checks-folders",
+      "kind": "story"
+    }
   }
 ]
