@@ -138,9 +138,9 @@ export const NO_GROUP = [
   // letters, vowels, endings and digits, whose words the claims name
   "other two vowels", "other three vowels", "other vowel", "any other pair", "other two endings", "other digits", "other role letters", "every letter", "every part consonant", "each digit", "each comma",
   // what a sentence or a word lacks
-  "no longer", "no reading", "no time reading", "no say", "no claim", "no digits", "no name joined on", "no occasion", "no single root", "no hinge", "no part", "no host", "no relation", "no gap", "no sequence", "no role letter", "no letter", "no clause", "no blank", "no sentence", "no body", "no event",
+  "no longer", "no reading", "no time reading", "no say", "no claim", "no digits", "no name joined on", "no occasion", "no single root", "no hinge", "no part", "no host", "no relation", "no gap", "no sequence", "no role letter", "no letter", "no clause", "no verb", "no blank", "no sentence", "no body", "no event",
   "no job", "no anchor", "no associates", "no doer", "no kind to copy", "no quality", "no sake", "no role of the verb", "no span", "no mark", "no slot", "no call", "no published abstract", "no fault", "no room", "no time when", "no thing", "no separate word", "no earlier sentence", "no earlier building", "no prior telling",
-  "no `/z/`", "no plain `/b/`", "no `/b/`", "no `/g/`", "no `z`", "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word",
+  "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`", "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word",
   // *each* and *other* for what was just named, and a mention of the word itself
   "each is", "each with its own", "each takes", "each placement", "each root's place", "each other", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`", "no, like", "no), a call", "no, or with how often", "no takes that denial away", "no corrects the sentence", "no, not yet", "no, at night", "other", "no leaves",
   "any order", "no more a word", "no pointer", "all right after", "all be watched",

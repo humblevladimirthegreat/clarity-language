@@ -561,7 +561,7 @@ To deny a place claim, put `blul` right after its landmark. `blul` is the [`u`{d
 >
 > "Azozon isn't at the house."
 
-With two landmarks before `blul`, you deny both, as with any `u`{data-form=parser.JOIN_SERIES.not} join: `zazozon el blohahal blezahol blul.` is *Azozon is neither at the house nor at the station*. To say that Azozon is somewhere else, not at the house, use `blur` *something else* instead: `zazozon el blohahal blur.` is *Azozon is somewhere other than the house*.
+With two landmarks before `blul`, you deny both, as with any `u`{data-form=parser.JOIN_SERIES.not} join except on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `zazozon el blohahal blezahol blul.` is *Azozon is neither at the house nor at the station*. To say that Azozon is somewhere else, not at the house, use `blur` *something else* instead: `zazozon el blohahal blur.` is *Azozon is somewhere other than the house*.
 
 **Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. In `al zazozon vowurol` (*Additionally, Azozon walks*), the next word is *not* a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, so the hook is glue.
 

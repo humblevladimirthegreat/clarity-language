@@ -219,7 +219,7 @@ Where you put a second hook matters. A hook and its `bl-`{data-form=form.roleLet
 >
 > "Azozon walks in the house, near me."
 
-In the second sentence the verb stands between `bohahal` and `em`, so *near me* says where the walking happens.
+In the second sentence the verb stands between `blohahal` and `em`, so *near me* says where the walking happens.
 
 **Compare with:** not every English preposition is a hook. *So that Alazun sits*, for example, is `thovam blarl`.
 
