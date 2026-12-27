@@ -19,8 +19,8 @@ function formsNamed(sentence: string): string[] {
   return [...new Set(forms)].filter((form) => /[\p{Ll}\d]/u.test(form));
 }
 
-/** Part of a word written alone: a vowel run (`ua`), or a letter with or without one (`x`, `mo`, `the`). */
-const PART = /^(?:th|[^aeiou])?[aeiou]*$/;
+/** Part of a word written alone: a vowel run (`ua`), or a letter, `bl` or `gl` with or without one (`x`, `mo`, `the`). */
+const PART = /^(?:th|bl|gl|[^aeiou])?[aeiou]*$/;
 
 /** A word less its role letter. */
 const bareOf = (word: string): string => word.replace(/^(?:bl|gl|th|[^aeiou])(?=[aeiou])/, "");
@@ -43,14 +43,17 @@ function holds(word: string, form: string): boolean {
 /** How a group's percent and percentage points are written. */
 const WRITTEN_PERCENT = { yo: "%", yu: "%*" } as const;
 
-/** A word's number as written (`+25%` in `zradozayoxunugem`), a free number's or a numeric prefix's. */
-function writtenNumber(word: LexWord | undefined): string | undefined {
+/** A word's number as written (`+25%` in `zradozayoxunugem`), a free number's or a numeric prefix's; a free one's with its role letter too (`#2` and `w#2` in `wrodol`). */
+function writtenNumbers(word: LexWord | undefined): string[] {
   const family = word?.family;
   const stem = family?.kind === "number" ? family.stem : family?.kind === "x" ? family.numberStem : undefined;
-  return stem && `${stem.marker}${stem.groups.length ? stem.groups.map(({ percent, ...group }) => formatNumberGroup(group) + (percent ? WRITTEN_PERCENT[percent] : "")).join(",") : (stem.digitlessExp ?? "")}`;
+  if (!stem) return [];
+  const number = `${stem.marker}${stem.groups.length ? stem.groups.map(({ percent, ...group }) => formatNumberGroup(group) + (percent ? WRITTEN_PERCENT[percent] : "")).join(",") : (stem.digitlessExp ?? "")}`;
+  const [role] = family?.kind === "number" ? (/^(?:bl|gl|th|[^aeiou\W\d_])/.exec(word!.raw) ?? []) : [];
+  return role ? [number, role + number] : [number];
 }
 
-/** Whether a number as written is one a form names: the same, the start a `-` leaves open (`-0e-`), or a pattern whose `±` is either sign and whose capital is any number (`±0eK`). */
+/** Whether a number as written is one a form names: the same, the start a `-` leaves open (`-0e-`), or a pattern whose `±` is either sign and whose capital is any number (`±0eK`, `w#N`). */
 function writesForm(number: string, form: string): boolean {
   if (number === form || (form.endsWith("-") && number.startsWith(form))) return true;
   const pattern = form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("±", "[+-]").replace(/[A-Z]/g, "-?\\d+");
@@ -60,7 +63,7 @@ function writesForm(number: string, form: string): boolean {
 /** The forms no word tried and no frame of the claims holds. */
 function unheldForms(tried: readonly TriedClaim[], options: PoolOptions): string[] {
   const written = [...new Set(tried.flatMap(framesOf).flatMap(wordsIn))];
-  const numbers = (words: readonly (LexWord | undefined)[]) => new Set(words.flatMap((word) => writtenNumber(word) ?? []));
+  const numbers = (words: readonly (LexWord | undefined)[]) => new Set(words.flatMap(writtenNumbers));
   const lacks = (words: readonly string[], read: ReadonlySet<string>) => (form: string) => !words.some((word) => holds(word, form)) && ![...read].some((number) => writesForm(number, form));
   let missing = formsNamed(tried[0]!.cite.quote).filter(lacks(written, new Set()));
   if (missing.length) missing = missing.filter(lacks([], numbers(written.map((text) => frameWord(text, options.tables)))));
@@ -130,7 +133,7 @@ function limitProblems(pick: GroupPick, quote: string, options: KindOptions): st
   const { only = [], ...whole } = pick;
   const problems: string[] = [];
   const forms = formsNamed(quote);
-  const named = ({ text, word }: { text: string; word: LexWord }) => forms.some((form) => isNamed(text, form) || writesForm(writtenNumber(word) ?? "", form));
+  const named = ({ text, word }: { text: string; word: LexWord }) => forms.some((form) => isNamed(text, form) || writtenNumbers(word).some((number) => writesForm(number, form)));
   for (const limit of only) {
     const says = (what: string) => problems.push(`limits the group ${pick.group} to ${JSON.stringify(limit)}, ${what}`);
     if (limit.said !== undefined && !normalizeQuote(quote).includes(normalizeQuote(limit.said))) says(`and the sentence does not say "${limit.said}"`);

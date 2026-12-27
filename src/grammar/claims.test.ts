@@ -189,6 +189,17 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
   const zero: TriedClaim["fill"] = [{ roles: ["adverb"], family: ["number"], body: { markers: ["ru"], digits: { min: 0 } } }];
   assert.deepEqual(one("`-0e` and `±0eK` go there.", zero).filter((problem) => problem.startsWith("names")), []);
   assert.match(one("`+0e` goes there.", zero)[0]!, /names `\+0e`/);
+  // A number named with its role letter is held by a number in that role alone, spoken or written.
+  const framed = (quote: string, works: `${string}…${string}`): string[] => sentenceProblems([{ cite: cite(quote), works, fill: [{ group: "name", as: "subject" }] }], options);
+  for (const [form, held, other] of [["w#N", "… zol wrodol gelazem.", "… zol gelazem g#2."], ["th_N", "… vowurol th_3.", "… vowurol v_3."], ["th#N", "… throdol vowurol.", "… vrodol vowurol."]] as const) {
+    assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);
+    assert.match(framed(`\`${form}\` goes there.`, other)[0]!, new RegExp(`names \`${form}\``));
+  }
+  // `bl` and `gl` are parts of a word, as `th` is.
+  for (const [form, held] of [["bl", "… hewem bl@<Ann> vezuvel."], ["gl", "… glodozel vowurol."]] as const) {
+    assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);
+    assert.match(framed(`\`${form}\` goes there.`, "… vowurol.")[0]!, new RegExp(`names \`${form}\``));
+  }
 });
 
 test("the phrases of a sentence that speak of a group are read with their groups", () => {
