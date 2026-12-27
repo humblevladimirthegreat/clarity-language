@@ -211,7 +211,7 @@ The oracle judges one candidate on the real engines. Its command is `npm run eng
 | *lost* | it no longer parses |
 | *gained* | a sentence the base rejected now parses, and is none of the candidate's own accept witnesses (`rows.add`) |
 
-A candidate passes with no *changed*, *lost* or *gained* line it did not declare. It declares one with the `declare` key of its file, a list of `{ "verdict": "changed", "text": "…" }` that gives each sentence as the base spells it, and a declared line is reported apart from the failures. The oracle prints the count per verdict, the sweep's share and counts, five examples of each failure, then the declared lines, and exits 1 on a refusal or a failure.
+A candidate passes with no *changed*, *lost* or *gained* line it did not declare. It declares one with the `declare` key of its file, a list of `{ "verdict": "changed", "text": "…" }` that gives each sentence as the base spells it, and a declared line is reported apart from the failures. The oracle prints the count per verdict, the sweep's share and counts, the dictionary compounds whose stems the move makes [split two ways](forms-drill.md#drill-trades), which fail nothing, five examples of each failure, then the declared lines, and exits 1 on a refusal or a failure.
 
 ### Who builds a candidate
 <a id="building"></a>

@@ -15,12 +15,10 @@
  */
 import { camelKind } from "../../scripts/grammar-sets.ts";
 import { escapeCsvField, parseCsvLine } from "../csv.js";
-import { isCompoundJoin, joinText, potentialCompoundSplits } from "../lexicon-compounds.js";
+import { isCompoundJoin, joinText } from "../lexicon-compounds.js";
 import { overlayPrefix } from "../parse/classify.js";
 import { isTreeRoot } from "../parse/default-tables.js";
-import { ENDING } from "../grammar/jobs.generated.js";
-import { parseHookCompoundCite } from "./hook-compounds.js";
-import type { FormInventory } from "./inventory.js";
+import { HOOK_SET, otherSplits } from "./moved-stems.js";
 import { respellWords, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine } from "./retie.js";
 
 /** The data files this module respells, by their name under `data/`. */
@@ -36,9 +34,6 @@ export type DataRetieLine = { level: FormsRetieLevel; line: number; text: string
 
 /** A respelled CSV: the new text, each respelled cell, and each line for the dry run. */
 export type DataRetieResult = { text: string; changes: DataRetieChange[]; lines: DataRetieLine[] };
-
-/** The set whose members a compound row's `right` names when it is a hook (`owurolul`: `owuro` + `l` + `ul`). */
-const HOOK_SET = "parser.HOOK_EXTRA_NOUN";
 
 type RowRespell = (row: Record<string, string>, lines: Omit<DataRetieLine, "line">[], line: number) => Record<string, string>;
 
@@ -108,30 +103,13 @@ export function respellOverlaysCsv(text: string, ctx: FormsRetieContext): DataRe
   });
 }
 
-/** The parts of a compound row that say how its stem reads. */
-type CompoundParts = { stem: string; left: string; join: string; right: string };
+/** The parts of a compound row that say how its stem reads, as the file's cells give them. */
+type CompoundCells = { stem: string; left: string; join: string; right: string };
 
 /** A row's join as an ending's job, or nothing on a tail-suffix row; throws on any other cell. */
-function rowJoin({ stem, join }: CompoundParts): Parameters<typeof joinText>[0] {
+function rowJoin({ stem, join }: CompoundCells): Parameters<typeof joinText>[0] {
   if (join !== "" && !isCompoundJoin(join)) throw new Error(`lexicon-compounds.csv: ${stem}: ${join} is no ending's job`);
   return join;
-}
-
-/**
- * How else than by its own parts `inventory` lets a compound's stem split: into two other roots or a root and a hook
- * (`potentialCompoundSplits`), and a tail-suffix row, with the ending of its sense, into a hook compound (`ahuya` + `lo`
- * on **-l** is `ahuya` + `l` + `ol`; lexicon.md#dictionary-compounds).
- */
-function otherSplits(row: CompoundParts, inventory: FormInventory): string[] {
-  if (row.join !== "") {
-    const others = potentialCompoundSplits(row.stem, isTreeRoot, inventory).filter(({ left, right }) => left !== row.left || right !== row.right);
-    return others.map(({ left, join, right }) => `${left} + ${joinText(join, inventory)} + ${right}`);
-  }
-  return [ENDING.concrete, ENDING.abstract].flatMap((ending) => {
-    const cite = row.stem + joinText(ending, inventory);
-    const hooked = parseHookCompoundCite(cite, inventory);
-    return hooked && isTreeRoot(hooked.leftRoot) ? [`the hook compound ${cite}`] : [];
-  });
 }
 
 /**
@@ -146,9 +124,9 @@ export function respellCompoundsCsv(text: string, ctx: FormsRetieContext): DataR
     const ref = (ctx.movedBySpelling.get(right) ?? []).find((member) => member.startsWith(`${HOOK_SET}.`));
     return ref === undefined ? right : ctx.moved.get(ref)!.to;
   };
-  const found: { line: number; before: CompoundParts; after: CompoundParts }[] = [];
+  const found: { line: number; before: CompoundCells; after: CompoundCells }[] = [];
   const result = respellCsv(text, "lexicon-compounds.csv", ["stem", "left", "join", "right"], (row, lines, line) => {
-    const before = row as CompoundParts;
+    const before = row as CompoundCells;
     const join = rowJoin(before);
     const stem = respellCell(before.stem, ctx, lines);
     const right = join === "" ? before.right : hookMove(before.right);
@@ -166,8 +144,9 @@ export function respellCompoundsCsv(text: string, ctx: FormsRetieContext): DataR
     lineOf.set(after.stem, line);
     if (moved && isTreeRoot(after.stem)) result.lines.push({ level: "blocking", line, text: before.stem, detail: `moves to ${after.stem}, which spells a published root` });
     if (twin !== undefined) result.lines.push({ level: "blocking", line, text: before.stem, detail: `is spelled ${after.stem} after the move, as the row on line ${twin} is` });
-    const splits = otherSplits(after, ctx.tree.inventory);
-    if (splits.length === 0 || otherSplits(before, ctx.source.inventory).length > 0) continue;
+    const join = rowJoin(after);
+    const splits = otherSplits({ ...after, join }, ctx.tree.inventory);
+    if (splits.length === 0 || otherSplits({ ...before, join }, ctx.source.inventory).length > 0) continue;
     result.lines.push({ level: "warning", line, text: before.stem, detail: `is spelled ${after.stem} after the move, which also splits as ${splits.join(", ")}` });
   }
   return result;

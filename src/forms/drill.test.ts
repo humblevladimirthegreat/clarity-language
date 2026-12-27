@@ -352,6 +352,12 @@ describe("forms drill", () => {
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
+  it("moves a dictionary compound's stem with its join under an ending trade, in the text and in the tables", async () => {
+    const ctx = contextOf([{ kind: "doc", text: "zazozon vanalayebel.", page: "p.md", line: 1 }]);
+    const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx, true);
+    assert.deepEqual([result.texts, result.first], [1, []]);
+  });
+
   it("drills the number markers: a label spelled as the start of another marker, a numeric prefix, and the glossers' spoken numbers", async () => {
     const ctx = contextOf([
       // The trade spells the label `ro`, the start of the rank `roe` (`growamol` → `groewamol`).
@@ -435,8 +441,9 @@ describe("forms drill", () => {
   it("logs each first difference with the line where the two values part", () => {
     const { madeOf } = contextOf([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
     const first = { source: "p.md:1", text: "yel.", respelled: "yol.", stage: "read" as const, expected: "a\nb", got: "a\nc" };
-    const result = { set: "closed.turn", madeOf: madeOf.get("closed.turn")!, held: [], traded: [], noTrade: false, texts: 1, differ: 1, first: [first] };
-    assert.deepEqual(resultLines(result).slice(1), ["  read p.md:1: yel. → yol.", "    expected: b", "    got:      c"]);
+    const result = { set: "closed.turn", madeOf: madeOf.get("closed.turn")!, held: [], traded: [], noTrade: false, texts: 1, differ: 1, first: [first], splits: [{ from: "a", to: "b", splits: ["c + d"] }] };
+    assert.match(resultLine(result), /; 1 stem splits two ways \(a as b\); made of/);
+    assert.deepEqual(resultLines(result).slice(1), ["  a as b also splits as c + d", "  read p.md:1: yel. → yol.", "    expected: b", "    got:      c"]);
   });
 
   it("names each set whose saved result moved", () => {

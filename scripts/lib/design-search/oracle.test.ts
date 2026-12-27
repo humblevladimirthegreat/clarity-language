@@ -58,6 +58,26 @@ describe("the oracle", () => {
     assert.ok(parse.some((j) => j.text.includes("theyomwar") && j.expected.includes("holderSeamW")));
   });
 
+  // The respeller moves each of these words by a rule of its own, which the candidate's tables must move by too: a kind
+  // of word that gets such a rule gets a sentence here.
+  it("judges a trade of word endings the same on each kind of word the respeller moves by its own rule, and names the stems that then split two ways", async () => {
+    const respellings = [
+      ["zazozon vanalayebel.", "zazozol vananayeben."], // a name and a dictionary compound
+      ["zazozon dezahol vowurolul.", "zazozol dezahon vowuronun."], // a hook compound
+      ["zalazun guoxowurolul.", "zalazul guoxowuronun."], // a hook prefix on one
+      ["zalazun theyomazozon vudurul.", "zalazul theyomazozol vudurun."], // a holder
+      ["zexual blohahal vezuvel.", "zexuan blohahan vezuven."], // a hooked join
+    ] as const;
+    const texts = respellings.map(([text]) => text);
+    const kindsCtx = drillContext(texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
+    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: onEnding("", ENDING.named), named: onEnding("", ENDING.concrete) } } };
+    const report = await judgeCandidate(endings, kindsCtx, { kinds: ["parse", "read", "solve", "realize"], examples: texts, realize: texts }, recordUnder);
+    assert.deepEqual(failures(report).map((j) => `${j.source}: ${j.text}: ${j.expected} / ${j.got}`), []);
+    const parsed = report.judged.filter((j) => j.source === "parse" && j.expected.startsWith("accept"));
+    assert.deepEqual(respellings.map(([text]) => [text, parsed.find((j) => j.text === text)?.respelled]), respellings.map((pair) => [...pair]));
+    assert.deepEqual(report.splits.map(({ from, to }) => [from, to]), [["ahuloraho", "ahunoraho"], ["urolonona", "urononona"]]);
+  });
+
   it("gives a parse its verdict: gained, lost, changed or same", () => {
     assert.equal(verdictOf("parse", "reject a", "accept b"), "gained");
     assert.equal(verdictOf("sub", "accept a", "reject b"), "lost");
@@ -68,10 +88,10 @@ describe("the oracle", () => {
 
   it("counts each verdict, shows five examples of each failure, and reports a declared change apart", () => {
     const line = (verdict: Judged["verdict"], i: number, declared = false): Judged => ({ source: "parse", text: `t${i}`, respelled: `t${i}`, verdict, expected: "accept a", got: "reject b", declared });
-    const report: OracleReport = { candidate: "c", skipped: 2, judged: [...[0, 1, 2, 3, 4, 5].map((i) => line("lost", i)), line("changed", 6, true), line("same", 7)] };
+    const report: OracleReport = { candidate: "c", skipped: 2, splits: [{ from: "s", to: "u", splits: ["v + l + w"] }], judged: [...[0, 1, 2, 3, 4, 5].map((i) => line("lost", i)), line("changed", 6, true), line("same", 7)] };
     const lines = oracleLines(report);
     assert.equal(lines[0], "oracle: c: same 1, changed 1, lost 6, gained 0; 2 skipped (a word the base parser rejects)");
-    assert.equal(lines[1], "lost (6, the first 5):");
+    assert.deepEqual(lines.slice(1, 4), ["1 stem splits two ways (s as u):", "  s as u also splits as v + l + w", "lost (6, the first 5):"]);
     assert.equal(lines.filter((l) => l.startsWith("  parse: t")).length, 6, "five lost lines and the declared one");
     assert.ok(lines.includes("declared (1, apart from the failures):"));
     assert.equal(lines.at(-1), "oracle: c fails: 6 undeclared");

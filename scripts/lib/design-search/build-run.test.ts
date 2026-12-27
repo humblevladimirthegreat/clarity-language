@@ -51,7 +51,7 @@ describe("build-run", () => {
   });
 
   it("builds a searched move in process, with the oracle's counts and the scorer's terms", async () => {
-    const report: OracleReport = { candidate: "a", skipped: 1, judged: [{ source: "parse", text: "t", respelled: "u", verdict: "same", expected: "e", got: "e", declared: false }] };
+    const report: OracleReport = { candidate: "a", skipped: 1, splits: [], judged: [{ source: "parse", text: "t", respelled: "u", verdict: "same", expected: "e", got: "e", declared: false }] };
     const r = await buildSearched(buildQueue(saved, { structural: false, n: 1 })[0]!, { judge: async () => report, score, now: () => new Date(0) });
     assert.deepEqual([r.kind, r.oracle.passes, r.oracle.counts.same, r.oracle.skipped, r.robust], ["searched", true, 1, 1, true]);
   });

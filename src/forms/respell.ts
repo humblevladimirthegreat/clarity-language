@@ -38,9 +38,9 @@ export type Inventory = {
   readonly hosts?: ReadonlyMap<string, string>;
   readonly slots: Readonly<Partial<Record<TradeSlot, ReadonlyMap<string, string>>>>;
   /**
-   * Each dictionary compound's stem whose join moves, to its new spelling (`stemMoves`, map.ts). The word grammar reads
+   * Each dictionary compound's stem whose join moves, to its new spelling (`stemMoves`, moved-stems.ts). The word grammar reads
    * such a stem as one root, and its join is its left root's own ending (compounds.md#dictionary-compounds), so the
-   * dictionary alone says where the ending sits. A code inventory gives none: a drill's traded tables keep the stems.
+   * dictionary alone says where the ending sits. A code inventory gives none: the traded tables list each stem as moved.
    */
   readonly stems?: ReadonlyMap<string, string>;
   /**

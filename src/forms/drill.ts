@@ -39,6 +39,7 @@ import {
 } from "./drill-sets.js";
 import { defaultFormInventory, type FormInventory, membersByJob } from "./inventory.js";
 import { inventoryMovedBy } from "./moved-inventory.js";
+import { movedCompoundRows, newSplits, splitLine, splitsText, type StemSplit } from "./moved-stems.js";
 import { hookSpellingParts } from "./hook-members.js";
 import { respellNameLabels } from "./name-labels.js";
 import { DEFAULT_INVENTORY, respelledWords, respellerParts, respellText, textWords, type Inventory } from "./respell.js";
@@ -57,7 +58,7 @@ export type DrillDiff = { source: string; text: string; respelled: string; stage
 /**
  * One set's drill: its made-of, its held-back members, and either `noTrade` (fewer than two members to trade, or none
  * a word spells), or the count of texts that use the set (`texts`) and of those that differ, with the first three, and
- * with `all` the rest after them (`rest`).
+ * with `all` the rest after them (`rest`). `splits` are the compound stems the trade makes split another way too.
  */
 export type SetResult = {
   set: string;
@@ -69,6 +70,7 @@ export type SetResult = {
   differ: number;
   first: DrillDiff[];
   rest?: DrillDiff[];
+  splits: StemSplit[];
 };
 
 /** The engines' value for one text, one per stage, computed when first asked. */
@@ -224,8 +226,9 @@ export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ct
 /**
  * The tables the engines run a text under when some sets' members move, each form of a set's map to its value (a
  * trade's cycle, or a design-search candidate's moves, docs/meta/design-search.md): the spelling inventory they
- * move with every word and member made of theirs (`inventoryMovedBy`), the overlay rows with the moved senses, and the word parser that
- * spells words as the inventory does. A set the inventory does not host (`hostSet`) moves nothing; the default tables
+ * move with every word and member made of theirs (`inventoryMovedBy`), the overlay rows with the moved senses, the
+ * compound rows with each stem on its moved join (`movedCompoundRows`), and the word parser that spells words as the
+ * inventory does. A set the inventory does not host (`hostSet`) moves nothing; the default tables
  * when none moves.
  */
 export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, string>>, ctx: DrillContext, name: string): ClassifyTables {
@@ -237,7 +240,8 @@ export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, strin
   if (hosted.size === 0) return ctx.tables;
   const inventory = inventoryMovedBy(ctx.tables.inventory, hosted, name);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
-  return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
+  const compounds = movedCompoundRows(ctx.compounds, ctx.tables.inventory, inventory);
+  return createClassifyTablesFromRows(ctx.published, overlays, compounds, inventory, wordParserFor(inventory));
 }
 
 /**
@@ -306,10 +310,11 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
   const held = ctx.held.filter((h) => h.set === set);
   const traded = tradedMembers(madeOf, held);
   const inventory = tradedInventory(madeOf, held, ctx.index, ctx.overlays);
-  const result: SetResult = { set, madeOf, held, traded, noTrade: !inventory, texts: 0, differ: 0, first: [] };
+  const result: SetResult = { set, madeOf, held, traded, noTrade: !inventory, texts: 0, differ: 0, first: [], splits: [] };
   if (!inventory) return result;
   if (all) result.rest = [];
   const tables = tradedTables(set, cycleOf(traded), ctx);
+  result.splits = newSplits(ctx.compounds, ctx.tables.inventory, tables.inventory);
   // One set's memo: another set trades other tables, so its respelled values differ.
   const respelledValues = new Map<string, string>();
   for (const item of ctx.corpus) {
@@ -376,24 +381,26 @@ export function verdictOf(r: SetResult): "row-driven" | "differs" | "no-trade" |
 
 /**
  * The report's one line for a set: its verdict (`row-driven`, or how many of the texts that use it differ, with the
- * first three by the engine that differs and their source), the members held back with the row that says why, and
- * what its members are made of.
+ * first three by the engine that differs and their source), the members held back with the row that says why, the
+ * compound stems the trade makes split two ways, and what its members are made of.
  */
 export function resultLine(r: SetResult): string {
   const verdict = verdictOf(r);
   const first = r.first.map((d) => `${d.stage} ${d.source}`).join(", ");
   const head = verdict === "differs" ? `${r.differ} of ${r.texts} differ (${first})` : verdict === "row-driven" ? `row-driven (${r.texts} texts)` : verdict;
   const held = r.held.length ? `; held back ${r.held.map((h) => h.member).join(", ")} (${[...new Set(r.held.map((h) => h.row))].join(", ")})` : "";
-  return `${r.set}: ${head}${held}; made of ${madeOfText(r.madeOf)}`;
+  const splits = r.splits.length ? `; ${splitsText(r.splits)}` : "";
+  return `${r.set}: ${head}${held}${splits}; made of ${madeOfText(r.madeOf)}`;
 }
 
 /**
- * The report's full entry for a set: its line, then each held-back member with why, and the texts of each first
+ * The report's full entry for a set: its line, then each held-back member with why, how each stem splits, and the texts of each first
  * difference and of each in `rest`.
  */
 export function resultLines(r: SetResult): string[] {
   const lines = [resultLine(r)];
   for (const h of r.held) lines.push(`  held back ${h.member}: ${h.row} (${h.why})`);
+  for (const split of r.splits) lines.push(splitLine(split));
   for (const d of [...r.first, ...(r.rest ?? [])]) {
     lines.push(`  ${d.stage} ${d.source}: ${d.text} → ${d.respelled}`);
     // The first line on which the two values part, each cut to a line's length.
