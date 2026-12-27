@@ -121,7 +121,7 @@ A claim costs by the words it tries, 3 to 5 ms each for the solver, and a claim 
 - **The solver's claims that ask of the same texts stay in one process,** which reads each text once. That took off another quarter.
 - **The parts are dealt by how much their claims ask,** not in turn (`dealByWeight`, `scripts/lib/claims-shard.ts`).
 
-It also found that such a build held 18.3 GB, just under the 18.7 GB at which the memory guard stops it. A word that is no word kept its whole parse alive, 70 KB each (`src/forms/word.ts`), and a fork was sent every word with its reading. The build now holds 17.4 to 17.7 GB, with one process more for the solver and one less for the word test.
+It also found that such a build held 18.3 GB, just under the 18.7 GB at which the memory guard stops it. A word that is no word kept its whole parse alive, 70 KB each (`src/forms/word.ts`), and a fork was sent every word with its reading. The build now holds 16.8 to 17.0 GB, with one process more for the solver and one less for the word test.
 
 The one story left has 71 sentences. This story's 335 new claims for the solver brought only about 1,200 words more, so the last ones should fit, but the parts have 6 s to spare and the memory has room for no more of them. So measure them in one build with no pass kept: give both claims jobs `--no-cache` in `scripts/lib/build-jobs.ts` for that build only, since `BUILD_NO_CACHE=1` still uses the claims' own passes.
 

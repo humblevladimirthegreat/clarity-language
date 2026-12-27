@@ -29,8 +29,8 @@ export const FEWEST_TO_FORK = 12;
  * build's longest other job, `docs:publish`, and at least `fewest` once a fork pays. In two builds with no pass kept and
  * other sessions' builds beside them (2026-12-27), the parser's 3,403 claims in 2 parts took 137 to 149 s each, the
  * solver's 1,535 in 5 parts 145 to 161 s, and `docs:publish` 166 and 167 s. There are never more than `most` parts, and
- * past that each takes more claims: a process holds 1.1 to 1.4 GB, and with both at their most such a build held 17.4 to
- * 17.7 GB of the 18.7 at which the memory guard stops it (scripts/lib/mem-guard.mjs).
+ * past that each takes more claims: a process holds 1.1 to 1.4 GB, and with both at their most such a build held 16.8 to
+ * 17.0 GB of the 18.7 at which the memory guard stops it (scripts/lib/mem-guard.mjs).
  */
 export const SPLIT: Readonly<Record<Answerer["who"], { perPart: number; fewest: number; most: number }>> = {
   parser: { perPart: 400, fewest: 1, most: 2 },
