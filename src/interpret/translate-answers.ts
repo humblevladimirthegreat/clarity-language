@@ -3,24 +3,21 @@
  *
  * After `yuol` "the body is your own claim: restate the denial … or say what holds instead" (polar-inventory.md
  * #yes-no-and-not-that). A short reply there says the sentence it answers again with its own words put in
- * (fill-ask-jobs.md#short-replies), so its claim would say what its *no* denies:
+ * (fill-ask-jobs.md#short-replies), so its claim could say what its *no* denies:
  *
  * - With a word that says more of the event (`yuol hanurul.`, *no, at night*; `yuol wamezem.`, *no, slightly*) it says
  *   what holds instead ({@link correctionOf}). The *no* answers the sentence as it was asked and denies no such case of
  *   it: `corrected(T)`, which rules out T itself and nothing narrower (`asAsked`, solve-questions.ts).
- * - With only `/th/` words (`yuol tholezem.`, *no, luckily*; `yuol thahum blerulal.`, *no, because of the rain*), which
- *   "say how the speaker stands to the claim", it adds nothing to the event, so they are about the *no*:
- *   {@link underNo} gives the claim as denied.
+ * - With only `/th/` words (`yuol tholezem.`, *no, luckily*; `yuol thahum blerulal.`, *no, because of the rain*) it is
+ *   about the *no*, and the reader gives its claim denied (`underNo`, read-reply.ts).
  */
 import type { StepLexicon } from "./steps.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { speakerId, turnPersons } from "./log.js";
 import { match, type TermSite } from "./match.js";
 import { carriedOf } from "./reply-record.js";
-import { termDetails, claimTerms, isEmptyClaim, negativeBody, replaceTerm } from "./translate-helpers.js";
+import { termDetails, claimTerms, isEmptyClaim, negativeBody } from "./translate-helpers.js";
 import { openAttitude } from "./standing.js";
-import { talkOf } from "./translate-links.js";
-import type { Frames, Talk } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, Term } from "./types.js";
 
@@ -55,18 +52,6 @@ const beside = (tr: Translator, reading: Reading, step: 1 | -1): Reading | undef
   return at < 0 ? undefined : tr.sentences[at + step];
 };
 
-/**
- * The reading a *no* of the speaker's own answers right before what `reading` says: its own polar word's, or, for a
- * short reply, that of the bare *no* just before it (`yuol. hanurul.`), which a reply skips.
- */
-function answeredNo(tr: Translator, reading: Reading, talk: Talk): Reading | undefined {
-  if (talk.answer) return talk.answer.sign < 0 ? talk.answer.to : undefined;
-  const before = beside(tr, reading, -1);
-  if (!before || !isEmptyClaim(before.claim) || !sameSpeaker(tr, before, reading)) return undefined;
-  const answer = talkOf(tr, before).answer;
-  return answer && answer.sign < 0 && saysAgain(reading, answer.to) ? answer.to : undefined;
-}
-
 /** Whether every frame leaves the claim as it is: act words, calls, new nouns, attitudes and channels. */
 const plainlyFramed = (reading: Reading): boolean =>
   reading.frames.every((f) => f.key === "edge:force" || f.key === "edge:vocative" || f.key === "slot:newMember" || f.key === "slot:stance" || f.key === "overlay:evidential:stance");
@@ -78,30 +63,11 @@ const plainlyFramed = (reading: Reading): boolean =>
 export function correctionOf(tr: Translator, no: Reading, to: Reading): Reading | undefined {
   if (negativeBody(to.claim)) return undefined;
   const next = isEmptyClaim(no.claim) ? beside(tr, no, 1) : no;
-  if (!next || !plainlyFramed(next) || (next !== no && !(sameSpeaker(tr, no, next) && saysAgain(next, to)))) return undefined;
+  // A reply its own *no* turned over (`underNo`, read-reply.ts) denies the claim, and says nothing instead.
+  if (!next || carriedOf(next)?.no || !plainlyFramed(next) || (next !== no && !(sameSpeaker(tr, no, next) && saysAgain(next, to)))) return undefined;
   const [said, asked] = [next, to].map((r): Said => ({ claim: r.claim, site: tr.site(r.id) })) as [Said, Said];
   const { lexicon } = tr.options;
   return says(said, asked, lexicon) && !sameSaid(said, asked, lexicon) ? next : undefined;
-}
-
-/**
- * The claim of a short reply that puts only `/th/` words after its speaker's *no*, and whether it is denied: T denied,
- * or, after a *no* to a negative body (`yel zazozon vowurol vul. yuol tholezem.`), T itself. Undefined for any other
- * reading, and beside a frame that already takes the claim back or weakens it (MAY, a restrictor, *not yet*).
- */
-export function underNo(tr: Translator, reading: Reading, talk: Talk, frames: Frames): { claim: Claim; deny: boolean } | undefined {
-  const to = answeredNo(tr, reading, talk);
-  if (!to || !saysAgain(reading, to)) return undefined;
-  const kept = new Set([frames.attitude, frames.channel, frames.because, ...frames.standalone]);
-  if (Object.values(frames).flat().some((f) => f && !kept.has(f)) || !reading.frames.some((f) => f.family !== "force" && f.family !== "call" && f.family !== "binder")) return undefined;
-  const said = (r: Reading): Said => ({ claim: r.claim, site: tr.site(r.id) });
-  if (!sameSaid(said(reading), said(to), tr.options.lexicon)) return undefined;
-  const negative = negativeBody(reading.claim);
-  if (!negative) return { claim: reading.claim, deny: true };
-  // The *no* takes the denial back, so its list is read, though no line writes it.
-  tr.write(negative);
-  tr.use(...(negative.frames ?? []));
-  return { claim: replaceTerm(reading.claim, negative, negative.members[0]!), deny: false };
 }
 
 /**
@@ -112,7 +78,9 @@ export function underNo(tr: Translator, reading: Reading, talk: Talk, frames: Fr
 export function openAnswer(tr: Translator, reading: Reading, to: Reading): string | undefined {
   const root = reading.frames.map(openAttitude).find((r) => r !== undefined);
   const said = (r: Reading): Said => ({ claim: r.claim, site: tr.site(r.id) });
-  return root !== undefined && saysAgain(reading, to) && sameSaid(said(reading), said(to), tr.options.lexicon) ? root : undefined;
+  // After a *no* the reply says the sentence turned over, so it adds nothing to it (`underNo`, read-reply.ts).
+  const adds = !carriedOf(reading)?.no && !sameSaid(said(reading), said(to), tr.options.lexicon);
+  return root !== undefined && saysAgain(reading, to) && !adds ? root : undefined;
 }
 
 /**

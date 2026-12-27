@@ -19,8 +19,17 @@ export type SaidUnit = { words: LexWord[]; how: "filled" | "replaced" | "added";
 /** What a reply said: its reading as said, before the sentence before is put in, and its units in spoken order. */
 export type Said = { reading: Reading; units: SaidUnit[] };
 
-/** A reply's record: the reading of the sentence before, the parts of the reply's reading that sentence's words say, and what the reply said. */
-export type Carried = { from: ReadingId; parts: ReadonlySet<object>; said: Said };
+/**
+ * A reply's record: the reading of the sentence before, the parts of the reply's reading that sentence's words say, and
+ * what the reply said. `no` marks a reply whose own *no* turned that sentence over ({@link OwnNo}).
+ */
+export type Carried = { from: ReadingId; parts: ReadonlySet<object>; said: Said; no?: OwnNo | undefined };
+
+/**
+ * What a reply's own *no* did to the sentence before (`underNo`, read-reply.ts): denied it, with the `denial` it put on the
+ * verb, the predicate or the place, or took back the denial that sentence made.
+ */
+export type OwnNo = { denial?: object | undefined };
 
 const CARRIED = new WeakMap<Reading, Carried>();
 
@@ -37,11 +46,11 @@ export function setCarried(reading: Reading, carried: Carried): void {
   CARRIED.set(reading, carried);
 }
 
-/** Records a reply's full reading: `own` are the words the reply said, `from` the sentence before. */
-export function recordReply(reading: Reading, from: ReadingId, own: ReadonlySet<LexWord>, said: Said): void {
+/** Records a reply's full reading: `own` are the words the reply said, `from` the sentence before, `no` what the reply's own *no* did to it, whose denial is no part that sentence said. */
+export function recordReply(reading: Reading, from: ReadingId, own: ReadonlySet<LexWord>, said: Said, no?: OwnNo): void {
   const claimed = [reading.claim.verb, ...Object.values(reading.claim.roles), ...reading.claim.predicate].flatMap((term) => (!term ? [] : term.kind === "list" ? [term, ...term.members] : [term]));
-  const parts = [...reading.frames, ...(reading.stanceLists ?? []), ...reading.claim.details, ...claimed, ...reading.links].filter((part) => allCarried(part, own));
-  CARRIED.set(reading, { from, parts: new Set<object>(parts), said });
+  const parts = [...reading.frames, ...(reading.stanceLists ?? []), ...reading.claim.details, ...claimed, ...reading.links].filter((part) => part !== no?.denial && allCarried(part, own));
+  CARRIED.set(reading, { from, parts: new Set<object>(parts), said, ...(no ? { no } : {}) });
 }
 
 /** Fields that point into another place (or into the parse) rather than hold a part: never walked when copying a path. */

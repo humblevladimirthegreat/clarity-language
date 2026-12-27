@@ -9845,7 +9845,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "025b35af77f7",
+    "hash": "ff8f1222544e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10234,7 +10234,7 @@
     "tracked": true
   },
   "src/interpret/translate-answers.test.ts": {
-    "hash": "2edf117140be",
+    "hash": "6282bd221336",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

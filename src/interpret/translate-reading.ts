@@ -4,7 +4,6 @@
  */
 import { ENDING } from "../grammar/jobs.generated.js";
 import { abilityOf, noteAbility } from "./translate-ability.js";
-import { underNo } from "./translate-answers.js";
 import { climateOf } from "./translate-climate.js";
 import { pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { claimedBefore, frontNouns, contraryToSay } from "./translate-cover.js";
@@ -73,9 +72,7 @@ export function framedReading(tr: Translator, reading: Reading, acts: Frame[], t
   }
   // Row 99: with a hook between two phrases the reading makes the first of its claims, and the others beside it.
   const said = reading.claim;
-  const no = wrapped && wrapped.kind !== "attitude" ? undefined : underNo(tr, reading, talk, frames);
-  if (no?.deny) Object.assign(ctx, { deny: true, asserted: false });
-  reading.claim = no?.claim ?? exceptAnchor(tr, reading, ctx) ?? said;
+  reading.claim = exceptAnchor(tr, reading, ctx) ?? said;
   const [first, ...hooked] = hookedClaims(tr, reading, frames, ctx) ?? [];
   if (first) reading.claim = first.claim;
   ctx.marks = first?.marks;

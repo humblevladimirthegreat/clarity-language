@@ -48,16 +48,18 @@ export function denyThenNot(reading: Reading, join: LexWord, here: Here, linker 
 }
 
 /**
- * The word a denial with no join word of its own spells (the one `xun` puts on its next clause, {@link denyThenNot}):
- * `vul`, or `gul` when the denied member is a `/ɡ/` word, as the denial `vul` or `gul` would read. Undefined for
- * any other list.
+ * The word a denial with no join word of its own spells (the one `xun` puts on its next clause, {@link denyThenNot}, or
+ * a reply's own *no*, `underNo` of read-reply.ts): `vul`, or `gul` when the denied member is a `/ɡ/` word and `blul` when it
+ * is a place's landmark, as that denial would read. Undefined for any other list.
  */
 export function impliedDenial(list: Extract<Term, { kind: "list" }>): string | undefined {
   const { values } = list;
   if (list.join || list.parts.some((p) => p.join) || values["series"] !== SERIES.not || values["ending"] !== ENDING.concrete) return undefined;
   if (!list.frames?.some((f) => f.key === "joinSeries:not" && f.words.length === 0)) return undefined;
   const first = list.members[0];
-  return `${first?.kind === "thing" && first.head.pos === ROLE.adjective ? memberText("form.roleLetter", ROLE.adjective) : memberText("form.roleLetter", ROLE.verb)}ul`;
+  const pos = first?.kind === "thing" ? first.head.pos : undefined;
+  if (pos === ROLE.extraNoun) return `${memberText("form.roleLetter", pos)}${memberText("form.wordMark", "hosted")}ul`;
+  return `${memberText("form.roleLetter", pos === ROLE.adjective ? pos : ROLE.verb)}ul`;
 }
 
 /**

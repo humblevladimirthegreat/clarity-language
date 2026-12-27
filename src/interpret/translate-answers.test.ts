@@ -70,6 +70,19 @@ describe("translate: a `/th/` word after a *no* is about the *no*", () => {
     assert.deepEqual(translate(read(...turns), { lexicon: tables }).left.map((l) => l.key), ["edge:force"]);
   });
 
+  it("a holder's view is of the *no*, and a word added after the reply finds it denied", async () => {
+    await check(["a: yel zazozon vowurol.", "b: yuol theyomalazun."], { "zazozon vowurol.": "no", "zazozon theyomalazun vowurol vul.": "yes", "zazozon theyomalazun vowurol.": "no" });
+    const turns = ["a: yel zazozon vowurol.", "b: yuol tholezem. hanurul."];
+    await check(turns, { "zazozon vowurol.": "no", "zazozon hanurul vowurol.": "no" });
+    assert.equal(await clashed(...turns), false);
+  });
+
+  it("*not yet* says its own *not*, and *every* and *never* leave the answer open, as a bare *no* does", async () => {
+    await check(["a: yel zazozon vowurol.", "b: yuol thelom."], { "zazozon vowurol.": "no" });
+    await check(["a: yel zual vowurol.", "b: yuol tholezem."], { "zazozon vowurol.": "unknown" });
+    await check(["a: yel zazozon vowurol hal.", "b: yuol tholezem."], { "zazozon vowurol.": "unknown" });
+  });
+
   it("a claim said in full after a *no* still clashes with it", async () => {
     assert.equal(await clashed("a: yel zazozon vowurol.", "b: yuol zazozon tholezem vowurol."), true);
   });

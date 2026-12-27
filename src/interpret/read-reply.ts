@@ -11,8 +11,8 @@
  * - a reply whose word put first in the clause would be the occasion of the earlier sentence's restrictor, or the
  *   other way round (restrictors.md#only-when-never-hal);
  * - a reply with a dependent of its own after a clause that has one;
- * - a reply after one the splice rebuilt, since no tree holds what that one says. A reply of `om` + `bl-` alone there
- *   stays as it was read.
+ * - a reply after one the splice rebuilt, or one its own *no* turned over, since no tree holds what that one says. A
+ *   reply of `om` + `bl-` alone there stays as it was read.
  *
  * - Which sentence (D2): the parser's window, `sentenceBeforeReply`; a reply before it already holds the clause it rebuilt,
  *   so a chain keeps building on the same clause.
@@ -29,6 +29,7 @@
  *   denial as `blul` after it would. A denial the clause already has is the one it replaces, so the reply agrees and
  *   never denies twice. A claim with no verb and not one predicate throws; a sentence with no verb that is no claim
  *   keeps the reply as it was read.
+ * - A reply of `/th/` words alone right after its speaker's own *no* is about the *no*: `underNo` denies what it says.
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds: the blank it answers, the
  *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word. In a clause join it
  *   applies to the member that holds that word; with no single host (D-80) the reply stays as it was read.
@@ -47,12 +48,12 @@ import { ConstructionError } from "../parse/enforce.js";
 import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
 import type { LeftEdge, LexWord, ParseResult, Unit } from "../parse/types.js";
 import { wordsUnder } from "../parse/scope.js";
-import { thing, wordKey } from "./read-context.js";
+import { frameOf, thing, wordKey, wordValues } from "./read-context.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { isClaimRole, type ClaimRole } from "./claim-roles.js";
-import { groupsOf, POINTERS, recordReply, spoken, type SaidUnit } from "./reply-record.js";
+import { groupsOf, POINTERS, recordReply, spoken, type OwnNo, type SaidUnit } from "./reply-record.js";
 import { termWords } from "./list-walk.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
@@ -350,7 +351,8 @@ function deny(vul: ListTerm, verb: Term): ListTerm {
     return { ...list, ...(vul.join ? { join: vul.join } : {}), values: vul.values, parts, ...(frames.length ? { frames } : {}) };
   }
   if (!isDenial(verb)) return { ...vul, members: [verb], parts: [{ ...vul.parts[0]!, members: [verb] }] };
-  const frames = [...(vul.frames ?? []), ...(verb.frames ?? []).filter((f) => !verb.join || !f.words.includes(verb.join))];
+  // A denial with no join word of its own (`xun`'s, or an own *no*'s) has a frame with no word: it goes too.
+  const frames = [...(vul.frames ?? []), ...(verb.frames ?? []).filter((f) => (verb.join ? !f.words.includes(verb.join) : f.words.length > 0))];
   const parts = verb.parts.map((part, i) => (i === verb.parts.length - 1 ? { ...part, join: vul.join, values: vul.values } : part));
   return { ...verb, ...(vul.join ? { join: vul.join } : {}), values: vul.values, parts, ...(frames.length ? { frames } : {}) };
 }
@@ -454,6 +456,81 @@ function denyPredicate(reply: Reading, vul: ListTerm, found: ReplyPredicate): vo
     default:
       return assertNever(found);
   }
+}
+
+/** Whether a claim holds a blank a question asks to fill, along its parts (never through a pointer field). */
+function holdsBlank(value: unknown, seen = new Set<object>()): boolean {
+  if (value === null || typeof value !== "object" || seen.has(value) || typeof (value as { raw?: unknown }).raw === "string") return false;
+  seen.add(value);
+  if ((value as { kind?: unknown }).kind === "blank") return true;
+  return Array.isArray(value) ? value.some((child) => holdsBlank(child, seen)) : Object.entries(value).some(([key, child]) => !POINTERS.has(key) && holdsBlank(child, seen));
+}
+
+/** The `/th/` word with a *not* of its own, `thelom` *not yet* (already-still-yet.md#still-already-not-yet). */
+const NOT_YET = "overlay:phasal:stance";
+
+/** Whether a reply, as said, is `/th/` words alone, none of them *not yet*. */
+function stanceOnly({ frames, claim }: Reading): boolean {
+  const own = frames.filter((f) => !f.key.startsWith("edge:"));
+  const bare = !claim.verb && !Object.keys(claim.roles).length && !claim.predicate.length && !claim.details.length && !claim.clauses;
+  return bare && own.length > 0 && own.every((f) => f.words[0]?.pos === ROLE.stance && f.key !== NOT_YET);
+}
+
+/** Whether a reply comes right after its speaker's own *no*: the one that opens its turn, or a bare `yuol.` just before it. Of two polar words the first is the verdict. */
+function afterOwnNo(result: ParseResult, ui: number, bi: number): boolean {
+  if (bi > 0) return false;
+  const verdict = (u: ParseResult["utterances"][number] | undefined): boolean | undefined => {
+    const word = u?.left.polars[0];
+    return word && wordValues(word)["series"] === SERIES.rankLess;
+  };
+  const own = verdict(result.utterances[ui]);
+  if (own !== undefined) return own;
+  const before = result.utterances[ui - 1];
+  if (!before || before.bodies.some((body) => body.clause.units.length)) return false;
+  const at = result.utterances.slice(0, ui).reduce((n, u) => n + Math.max(u.bodies.length, 1), 0);
+  const speakers = result.resolve?.speakers;
+  return (!speakers || speakers[at] === speakers[at - 1]) && verdict(before) === true;
+}
+
+/**
+ * A reply of `/th/` words after its speaker's own *no* is about the *no* (fill-ask-jobs.md#short-replies: `yuol tholezem.`,
+ * *no, luckily*), so its reading says the sentence before denied, or, when that sentence is a denial, without it. The
+ * denial covers what the clause carries (*every*, *never*), and the reply's words cover the denial. It goes on the verb,
+ * or the one predicate of a claim with no verb, as `vul` or `gul` there, and has no join word: the *no* says it, as `xun`
+ * says the one it opens with (`denyThenNot`, read-clauses.ts). *Not yet* says its own *not* of the sentence as it was, so
+ * it and any reply with another word in it stay as they were read; so does one after a question with a blank, a clause
+ * join or a denied list, whose *no* denies no one verb.
+ */
+export function underNo(result: ParseResult, ui: number, bi: number, reading: Reading, said: Reading): OwnNo | undefined {
+  if (!stanceOnly(said) || !afterOwnNo(result, ui, bi) || reading.claim.clauses || holdsBlank(reading.claim)) return undefined;
+  const { claim } = reading;
+  const found = claim.verb ? [] : replyPredicates(claim);
+  if (!claim.verb && found.length !== 1) return undefined;
+  const now = claim.verb ?? deniedTerm(found[0]!);
+  if (isDenial(now)) {
+    if (now.members.length !== 1 || now.parts.length !== 1 || now.sharedDetails?.length || now.bound) return undefined;
+    const back = now.members[0]!;
+    const gone = new Set(now.frames ?? []);
+    const [place] = found;
+    if (claim.verb) reading.claim = { ...claim, verb: back };
+    else if (place?.kind === "place") reading.claim = { ...claim, details: claim.details.map((d) => (d === place.detail ? { ...d, hosted: back } : d)) };
+    else reading.claim = { ...claim, predicate: claim.predicate.map((term) => (term === now ? back : term)) };
+    reading.order = reading.order.filter((o) => !gone.has(o.over) && !gone.has(o.under));
+    return {};
+  }
+  const values = { series: SERIES.not, ending: ENDING.concrete };
+  const frame: Frame = { ...frameOf("joinSeries:not", undefined, undefined), values: { ...values } };
+  const no: ListTerm = { kind: "list", members: [], shared: [], values, parts: [{ members: [], values: { ...values } }], frames: [frame] };
+  if (claim.verb) reading.claim = { ...claim, verb: deny(no, claim.verb) };
+  else denyPredicate(reading, no, found[0]!);
+  const own = new Set(said.frames);
+  for (const f of reading.frames) {
+    if (f.key.startsWith("edge:")) continue;
+    const covers = own.has(f) || f.words[0]?.pos === ROLE.stance;
+    reading.order.push({ ...(covers ? { over: f, under: frame } : { over: frame, under: f }), kind: "rule", anchors: [ANCHOR] });
+  }
+  const { verb, predicate, details } = reading.claim;
+  return { denial: verb ?? predicate[0] ?? details.find((d) => isDenial(d.hosted)) ?? frame };
 }
 
 /** A reply's `/w/` words, as their lexical reading gives them: frames with adjective reach and degree details. */
@@ -703,7 +780,8 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, thFrame(readings, host || undefined), word);
       if (host && w) placeW(reply, host, w, blanks);
       const graded: SaidUnit[] = body.wReply && host ? [{ words: body.wReply, ...(blanks.length ? { how: "filled", into: [...blanks] } : { how: "added", into: word ? [word] : [] }) }] : [];
-      recordReply(reply, base.id, words, { reading: said, units: [...graded, ...mergedUnits(body.clause.units, lastMain(base, word).at(-1)!, blanks, false)] });
+      const units = [...graded, ...mergedUnits(body.clause.units, lastMain(base, word).at(-1)!, blanks, false)];
+      recordReply(reply, base.id, words, { reading: said, units }, underNo(result, ui, bi, reply, said));
     });
   });
 }

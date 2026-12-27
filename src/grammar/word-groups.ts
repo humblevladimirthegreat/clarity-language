@@ -134,7 +134,7 @@ export const NO_GROUP = [
   // what a sentence lacks
   "no longer", "no reading", "no say", "no claim", "no digits", "no name joined on", "no occasion words", "no single root", "no `/z/` word", "no plain `/b/`", "no hinge",
   // *each* for the words just named, and a mention of the word itself
-  "each is", "each with its own", "each takes", "no and", "every", "all", "any other",
+  "each is", "each with its own", "each takes", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`",
   // things, not words
   "any one of the options", "any other drink",
   // a comparison with no claim of its own

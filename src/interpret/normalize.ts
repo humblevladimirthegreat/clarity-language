@@ -102,7 +102,7 @@ function remember(from: object, to: object, made: Made[]): void {
 /** A reply read as its full sentence keeps its record (`carriedOf`), each carried part as its copy; what it said (`said`) is kept as it was read, as the realizer reads it. */
 function carryOver(from: Reading, to: Reading): void {
   const carried = carriedOf(from);
-  if (carried) setCarried(to, { from: carried.from, parts: new Set([...carried.parts].map((part) => COPIES.get(part) ?? part)), said: carried.said });
+  if (carried) setCarried(to, { from: carried.from, parts: new Set([...carried.parts].map((part) => COPIES.get(part) ?? part)), said: carried.said, ...(carried.no ? { no: carried.no } : {}) });
 }
 
 // ── Another name ────────────────────────────────────────────────────────────

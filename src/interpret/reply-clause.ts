@@ -35,7 +35,7 @@ import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/
 import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
-import { citedRole, hostOf, loneDenial, personTerms, userReply } from "./read-reply.js";
+import { citedRole, hostOf, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
 import { groupsOf, recordReply, spoken, type SaidUnit } from "./reply-record.js";
 import type { Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -435,8 +435,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
   const byId = new Map<ReadingId, Reading>();
   /** The clause each reply rebuilt: what a later reply builds on. */
   const rebuilt = new Map<ReadingId, Clause>();
-  /** The replies read as said, which the splice may rebuild: no tree holds what they say. */
-  const asSaid = new Set<ReadingId>();
+  /** The replies no tree holds the claim of: read as said, which the splice may rebuild, or turned over by their own *no*. */
+  const noTree = new Set<ReadingId>();
   let saidIn: Map<LexWord, ReadingId> | undefined;
   /** Whether the body `clauseFor` last looked at is a reply, rebuilt or not. */
   let isReply = false;
@@ -453,7 +453,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const vul = kind === undefined && !answer ? loneDenial(reply) : undefined;
     if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return undefined;
     isReply = true;
-    if (!before || !base || asSaid.has(base.id)) return undefined;
+    if (!before || !base || noTree.has(base.id)) return undefined;
     const src = rebuilt.get(base.id) ?? result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
     const build: Build = { puts: new Map(), keys: new Map(), units: [] };
     const units = body.clause.units;
@@ -492,7 +492,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const utterance = result.utterances[ui]!;
     const body = utterance.bodies[bi]!;
     if (!found) {
-      if (isReply) asSaid.add(reply.id);
+      if (isReply) noTree.add(reply.id);
       return undefined;
     }
     const { root, build, base } = found;
@@ -545,7 +545,9 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     // A turn's edge words are its first sentence's: a later sentence of the turn carries their frames, and says its body.
     const said = bi === 0 ? own : wordsUnder(body);
     const units = build.units.sort((a, b) => (a.words[0]?.at ?? 0) - (b.words[0]?.at ?? 0));
-    recordReply(reading, base.id, said, { reading: reply, units });
+    const no = underNo(result, ui, bi, reading, reply);
+    if (no) noTree.add(reply.id);
+    recordReply(reading, base.id, said, { reading: reply, units }, no);
     rebuilt.set(reply.id, root);
     byId.set(reply.id, reading);
     return reading;
