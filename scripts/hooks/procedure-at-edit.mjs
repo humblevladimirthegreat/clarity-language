@@ -349,6 +349,13 @@ export const WARNINGS = [
       "job runs the laws) before the commit: fix a new break, or mark it in `KNOWN_BREAKS` (`src/solver-laws/lists.ts`) with the story that fixes it.",
   },
   {
+    id: "grammar-sets",
+    applies: (path) => path === "src/closed-roots.ts",
+    text:
+      "grammar-sets: `src/grammar/sets.generated.ts` is written from `src/closed-roots.ts`: after the edit, before the scoped check, run " +
+      "`npm run grammar-sets -- --write` and `npm test -- scripts/grammar-sets.test.ts`, a test the scoped check does not select.",
+  },
+  {
     id: "site-probe",
     applies: (path) => /^docs\/grammar\/\.vitepress\/.*(?<!\.test)\.(?:vue|ts)$/.test(path),
     text:

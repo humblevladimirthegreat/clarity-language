@@ -282,6 +282,16 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /mark it in `KNOWN_BREAKS`/);
   });
 
+  it("warns once an edit of the closed roots, by a Python heredoc too, to write the grammar sets again and run their test", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-sets");
+    const command = "python3 - <<'EOF'\np = 'src/closed-roots.ts'\ntext = open(p).read()\nopen(p, 'w').write(text)\nEOF";
+    const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+    assert.ok(warningsFor(call, new Set()).keys.includes("warning:grammar-sets"));
+    assert.ok(!warningsFor(call, new Set(["warning:grammar-sets"])).keys.includes("warning:grammar-sets"));
+    assert.ok(!warning.applies("src/closed-roots.test.ts"));
+    assert.match(warning.text, /`npm run grammar-sets -- --write` and `npm test -- scripts\/grammar-sets\.test\.ts`/);
+  });
+
   it("warns an edit of a site component or module, not its tests, how to probe the site in a browser", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "site-probe");
     assert.ok(warning.applies("docs/grammar/.vitepress/components/PassageSearch.vue"));
