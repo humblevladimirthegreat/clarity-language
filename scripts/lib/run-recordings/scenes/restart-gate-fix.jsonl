@@ -21,6 +21,7 @@
 {"event":"died"}
 {"event":"launch","resume":false}
 {"act":"step","story":"alpha","step":null}
+{"fault":"The fix session was under way when the runner died, and the worktree may hold its unfinished work, but the phase's rest starts with nothing that says so. It should start as the rest of a phase that ended partway.","today":1,"should":[{"act":"phase","call":5,"story":"alpha","phase":"1","launch":{"rest":true,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000,"ended":true}}]}
 {"act":"phase","call":5,"story":"alpha","phase":"1","launch":{"rest":true,"final":false,"model":"opus","effort":"high","modelOverrides":{},"contextThreshold":300000}}
 {"event":"answered","call":5,"result":{"ok":true,"exit":0,"session":"p-2","report":true}}
 {"act":"record","command":{"kind":"phase-started","id":"alpha","session":"p-2"}}

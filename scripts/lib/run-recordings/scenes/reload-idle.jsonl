@@ -1,0 +1,8 @@
+{"recording":1,"name":"reload-idle","shows":"The user asks for a reload while the runner idles, and it ends at once with the code that has it started again.","from":"scene"}
+{"start":{"time":"2026-12-05T00:00:00.000Z","settings":{"autoReload":false,"ceiling":98,"cloudCap":0,"contextThreshold":300,"focusEpic":null,"forceNext":null,"haltOnPark":false,"modelOverrides":{},"parallel":1,"parallelNow":false,"phaseCap":6,"prioritize":null,"reload":false,"skipRetro":false,"stopAfter":null,"stopAt":null,"stories":null,"transport":"process"},"stories":{},"epics":{},"files":[]}}
+{"event":"launch","resume":false}
+{"act":"waiting","for":"idle","on":true}
+{"event":"command","by":"user","command":{"kind":"settings-reload","on":true,"reason":"manual"}}
+{"event":"poll-due","of":"slots"}
+{"act":"waiting","for":"idle","on":false}
+{"act":"exit","code":75}

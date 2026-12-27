@@ -123,7 +123,7 @@ export function actKey(act: Act): Omit<Act, "call"> {
   return rest;
 }
 
-/** The act of a command the runner sends the store. A wait it measured itself is a mark, since no two runs take the same time. */
-export function recordAct(command: Command): Act {
-  return { act: "record", command: command.kind === "merge-waited" && command.ms > 0 ? { ...command, ms: "{measured}" } : command };
+/** The act of a command the runner sends the store, with whose name it goes under when that is not the runner's own. A wait it measured itself is a mark, since no two runs take the same time. */
+export function recordAct(command: Command, by: string): Act {
+  return { act: "record", ...(by === "runner" ? {} : { by }), command: command.kind === "merge-waited" && command.ms > 0 ? { ...command, ms: "{measured}" } : command };
 }

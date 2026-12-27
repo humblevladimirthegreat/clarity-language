@@ -42,9 +42,12 @@ describe("recorded runs", () => {
   });
 
   it("differs from what a fixed runner should do just where a scene marks a fault", async () => {
-    const recording = readRecordingFile("scenes/restart-phase.jsonl");
-    const line = recording.lines.findIndex((l) => "fault" in l) + 1;
-    assert.equal((await replayRun(recording, { fixed: true }))?.line, line);
+    const marked = scenes.map((file) => [file, readRecordingFile(file)] as const).filter(([, recording]) => recording.lines.some((l) => "fault" in l));
+    assert.ok(marked.length > 0);
+    for (const [file, recording] of marked) {
+      const line = recording.lines.findIndex((l) => "fault" in l) + 1;
+      assert.equal((await replayRun(recording, { fixed: true }))?.line, line, file);
+    }
   });
 
   it("has a recording of each scene and no other, each under its own name, and the schema as JSON Schema", () => {

@@ -133,11 +133,13 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
     return value();
   };
 
+  /** Whether a recorded change to the store is being given; any other is the runner's act, whatever name it goes under. */
+  let given = false;
   const apply = w.store.apply.bind(w.store);
   w.store.apply = (command, by) => {
     if (dying) throw new Died();
     const applied = apply(command, by);
-    if (applied.ok && by === "runner") now(recordAct(command));
+    if (applied.ok && !given) now(recordAct(command, by));
     return applied;
   };
   w.gitHook = (cwd, args) => {
@@ -238,7 +240,10 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
         clock = new Date(e.at);
         return;
       case "command":
-        return void sendCommand(root, unmarked(root, e.command) as Command, e.by as Parameters<typeof sendCommand>[2]);
+        given = true;
+        sendCommand(root, unmarked(root, e.command) as Command, e.by as Parameters<typeof sendCommand>[2]);
+        given = false;
+        return;
       case "files":
         return writeFiles(root, e.files);
       case "died":

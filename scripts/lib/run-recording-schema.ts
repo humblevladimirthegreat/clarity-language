@@ -49,12 +49,12 @@ const eventSchema = z.discriminatedUnion("event", [
   z.strictObject({ event: z.literal("code-changed"), files: z.array(text) }).describe("From here on these files have changed on main since the launch."),
   z.strictObject({ event: z.literal("time"), at: text }).describe("From here on the clock reads so."),
   z.strictObject({ event: z.literal("poll-due"), of: z.enum(["slots", "marks"]) }).describe("A wait is over: `slots`, between looks at what may start; `marks`, between looks at what the user asked of a step under way."),
-  z.strictObject({ event: z.literal("command"), by: text, command: fields }).describe("Someone other than the runner changes the store."),
+  z.strictObject({ event: z.literal("command"), by: text, command: fields }).describe("Someone other than the runner changes the store. A cloud launch the runner waits for writes under the name `runner`."),
   z.strictObject({ event: z.literal("files"), files }).describe("The user, or another session, writes files."),
 ]);
 
 const actSchema = z.discriminatedUnion("act", [
-  z.strictObject({ act: z.literal("record"), command: fields }).describe("Changes a story's record or a setting in the store."),
+  z.strictObject({ act: z.literal("record"), by: text.optional(), command: fields }).describe("Changes a story's record or a setting in the store; `by` is whose name it writes under, when not its own."),
   z.strictObject({ act: z.literal("worktree"), story }).describe("Makes the story's run worktree and branch from main."),
   z.strictObject({ act: z.literal("phase"), call, story, phase: text, launch: fields }).describe("Starts a phase owner."),
   z.strictObject({ act: z.literal("agent"), call, story, role: text, in: checkout, launch: fields }).describe("Starts another agent."),

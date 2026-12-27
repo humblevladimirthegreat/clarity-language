@@ -438,7 +438,7 @@
                 "command"
               ],
               "additionalProperties": false,
-              "description": "Someone other than the runner changes the store."
+              "description": "Someone other than the runner changes the store. A cloud launch the runner waits for writes under the name `runner`."
             },
             {
               "type": "object",
@@ -494,6 +494,9 @@
                   "type": "string",
                   "const": "record"
                 },
+                "by": {
+                  "type": "string"
+                },
                 "command": {
                   "type": "object",
                   "propertyNames": {
@@ -507,7 +510,7 @@
                 "command"
               ],
               "additionalProperties": false,
-              "description": "Changes a story's record or a setting in the store."
+              "description": "Changes a story's record or a setting in the store; `by` is whose name it writes under, when not its own."
             },
             {
               "type": "object",
@@ -1214,7 +1217,7 @@
                       "command"
                     ],
                     "additionalProperties": false,
-                    "description": "Someone other than the runner changes the store."
+                    "description": "Someone other than the runner changes the store. A cloud launch the runner waits for writes under the name `runner`."
                   },
                   {
                     "type": "object",
@@ -1270,6 +1273,9 @@
                         "type": "string",
                         "const": "record"
                       },
+                      "by": {
+                        "type": "string"
+                      },
                       "command": {
                         "type": "object",
                         "propertyNames": {
@@ -1283,7 +1289,7 @@
                       "command"
                     ],
                     "additionalProperties": false,
-                    "description": "Changes a story's record or a setting in the store."
+                    "description": "Changes a story's record or a setting in the store; `by` is whose name it writes under, when not its own."
                   },
                   {
                     "type": "object",

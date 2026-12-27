@@ -68,12 +68,25 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
   const start = { time: clock.toISOString(), settings: marked(root, settings ?? {}), stories: marked(root, stories), epics: marked(root, epics), files: filesSince(root, new Map()).map(({ path, text }) => ({ path, text: text! })) };
 
   const event = (line: Event): void => void lines.push(marked(root, line));
+  /**
+   * Whether someone else is writing to the store: the user, or a stand-in before it first waits (an auditor, a cloud
+   * launch). Any other write is the runner's, whatever name it goes under: it carries an abort out as its author.
+   */
+  let others = false;
+  const byOthers = <T>(write: () => T): T => {
+    others = true;
+    try {
+      return write();
+    } finally {
+      others = false;
+    }
+  };
   const apply = w.store.apply.bind(w.store);
   w.store.apply = (command, by) => {
     if (dying) throw new Died();
     const result = apply(command, by);
     if (!result.ok) return result;
-    if (by === "runner") now(recordAct(command));
+    if (!others) now(recordAct(command, by));
     else event({ event: "command", by, command });
     return result;
   };
@@ -110,7 +123,7 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
       died();
       return never<T>();
     }
-    const result = await run();
+    const result = await byOthers(run);
     // One answer at a time, each once the runner has nothing left to do but wait, as a replay gives them.
     await (turn = turn.then(settled));
     if (own !== generation) return never<T>();
@@ -222,7 +235,7 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
       if (code !== "died") act({ act: "exit", code });
       return code;
     },
-    command: (command) => void sendCommand(root, command, "user"),
+    command: (command) => void byOthers(() => sendCommand(root, command, "user")),
     files: (write) => {
       const before = filesUnder(root);
       write();
@@ -251,10 +264,16 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
 
 /** Starts the runner and has it stop, by a signal, once it idles: how most scenes end. Its exit code. */
 export async function runToIdle(r: Recorder, opts: { resume?: boolean; ceiling?: number } = {}): Promise<number | "died"> {
-  const run = r.launch(opts);
+  return await endAtIdle(r, r.launch(opts));
+}
+
+/** Has the runner `run` started stop, by a signal, once it next idles, with `then` done meanwhile. Its exit code. */
+export async function endAtIdle(r: Recorder, run: Promise<number | "died">, then: () => unknown = () => {}): Promise<number | "died"> {
   let ended = false;
   const end = run.then(() => void (ended = true));
-  await Promise.race([end, r.reached((a) => a.act === "waiting" && a.for === "idle" && a.on)]);
+  const idle = r.reached((a) => a.act === "waiting" && a.for === "idle" && a.on);
+  await then();
+  await Promise.race([end, idle]);
   if (!ended) {
     r.signal();
     await r.poll("slots");

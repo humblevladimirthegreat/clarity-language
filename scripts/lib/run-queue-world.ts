@@ -753,3 +753,11 @@ export async function pending(p: Promise<unknown>): Promise<boolean> {
   await new Promise((resolve) => setImmediate(resolve));
   return (await Promise.race([p, Promise.resolve(mark)])) === mark;
 }
+
+export const TWO_ITEMS = "The part alpha covers.\n\n## Definition of Done\n\n- The first part is done.\n- The second part is done,\n  with a second line.\n";
+
+/** A handoff whose **Landable cut:** names C1 and whose *Done items that hold* names D1. */
+export function landableHandoff(id: string): string {
+  const body = (title: string): string => (title === "Done items that hold" ? "- D1: phase 1" : title === "Clusters left" ? "1. C2 (D2): the second part" : title === "Facts" ? "- The second part reads `x`." : title === "Work map" ? "- D1: C1, done. D2: C2, open.\n\n- C1 (D1): landable.\n- C2 (D2): landable." : "- none");
+  return `# ${id}: handoff\n\n**Status:** IN PROGRESS\n\n**Landable cut:** C1: D1 holds through it\n\n${HANDOFF_SECTIONS.map((title) => `## ${title}\n\n${body(title)}\n`).join("\n")}`;
+}
