@@ -202,6 +202,7 @@ function runOf(root: Checkout, id: string, path: string, spec: StorySpec, status
     }
   }
   if (typeof state !== "object" || state === null || Array.isArray(state)) return { ok: false, problem: { file: relative(root, file), issues: ["(root): not a JSON object"] } };
+  // life write: a story read from the files of before the store, which migrate copies into it
   return parseRun(root, id, { id, spec, life: { ...state, status } });
 }
 

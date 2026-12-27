@@ -178,6 +178,7 @@ const TABLE: readonly BuildJob[] = [
   { label: "lint test children", ...tsx("scripts/lint-test-children.ts"), cache: cached("scripts/lint-test-children.ts") },
   { label: "lint test git", ...tsx("scripts/lint-test-git.ts"), cache: cached("scripts/lint-test-git.ts") },
   { label: "lint workarounds", ...tsx("scripts/lint-workarounds.ts"), cache: cached("scripts/lint-workarounds.ts") },
+  { label: "lint life writes", ...tsx("scripts/lint-life-writes.ts"), cache: cached("scripts/lint-life-writes.ts") },
   { label: "lint cli entries", ...tsx("scripts/lint-cli-entries.ts"), cache: cached("scripts/lint-cli-entries.ts") },
   { label: "lint prose style", ...tsx("scripts/lint-prose-style.ts"), cache: cached("scripts/lint-prose-style.ts") },
   { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), seeds: true, cache: cached("scripts/lint-agent-summaries.ts") },

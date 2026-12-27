@@ -5260,6 +5260,15 @@
     "unread": "486623ac 84621be4 31c6c956 a6237233 83a674de a8565654 dc291ff3 b07f785e 2b5ac8a4 82e27e27 13e9a257",
     "tracked": true
   },
+  "scripts/lint-life-writes.test.ts": {
+    "hash": "944090949ba3",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "59570062 863af087 6d647a7b fff1d12d 2bce53e7"
+  },
   "scripts/lint-meta-docs.test.ts": {
     "hash": "1a739ebb86d3",
     "reads": [
