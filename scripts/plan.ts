@@ -23,7 +23,7 @@ import type { Turn } from "../src/interpret/log.js";
 import { spell } from "../src/interpret/reply.js";
 import { createSession } from "../src/interpret/run.js";
 import { methodRecords } from "../src/knowledge/methods.js";
-import { readPack } from "../src/knowledge/read-pack.js";
+import { readHashes, readPack } from "../src/knowledge/read-pack.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { approvalCode } from "../src/plan/approval.js";
@@ -31,6 +31,7 @@ import { drive, runPlan, uiThings, type Clock, type RunBy } from "../src/plan/dr
 import { formatPlanned, formatWhy } from "../src/plan/format-planned.js";
 import { formatRehearsal } from "../src/plan/format-rehearsal.js";
 import { formatAnswer, formatEnd, formatPut, formatRest, formatRunLine } from "../src/plan/format-run.js";
+import { changedSince, madeFrom, madeFromLines, readMadeFrom } from "../src/plan/made-from.js";
 import { methodsFor } from "../src/plan/methods.js";
 import { makePlan } from "../src/plan/planner.js";
 import { planText, readPlanText } from "../src/plan/read-gloss.js";
@@ -121,8 +122,8 @@ is there, and the most calls. It runs nothing and approves nothing. When no plan
         policy: POLICY,
         limit: { type: "string", value: "N", check: POSITIVE, help: `the most calls that the plan may take (default: ${MOST_CALLS})` },
         way: { type: "string", value: "N", check: POSITIVE, help: "of several ways that are level, the one to give, by its number in the list" },
-        why: { type: "boolean", help: "also name the tools that were looked at, and what each was for" },
-        out: { type: "string", value: "FILE", path: true, help: "write the plan to this file, for `check` and `run`; where several ways are level it takes --way" },
+        why: { type: "boolean", help: "also name the tools that were looked at, what each was for, and the methods that can't be used" },
+        out: { type: "string", value: "FILE", path: true, help: "write the plan to this file, for `check` and `run`, with each tool and method it was made from; where several ways are level it takes --way" },
       },
       args: [{ name: "goal", help: "one plain statement that is to be so, in Ageben or morph gloss" }],
       exits: { 0: "a plan, or the goal holds already", 1: "the goal is refused, or nothing was written to FILE (the reason printed)", 3: "no plan" },
@@ -133,7 +134,7 @@ is allowed, and whether its result can be checked; then the waits, the questions
 approve this exact text by. Past ${LONG_LINES} lines the steps go to tmp/logs/plan-check-last.txt.`,
       flags: { app: APP, folder: FOLDER, policy: POLICY },
       args: [FILE],
-      exits: { 0: "printed", 1: "the text is no plan, or the folder is refused (each reason printed)" },
+      exits: { 0: "printed", 1: "the text is no plan, a tool or a method it was made from has changed since, or the folder is refused (each reason printed)" },
     },
     run: {
       summary: `Runs a plan from start to end (docs/meta/plan-executor.md#driver), and says what is left undone and which results
@@ -149,7 +150,7 @@ goes to the record before the next thing happens.`,
         record: { type: "string", value: "FILE", path: true, help: "where to write the record, a new file; the application's state and the run's log in Ageben go beside it (default: a new file in tmp/state/plan-runs/)" },
       },
       args: [FILE],
-      exits: { ...RUN_EXITS, 1: "nothing was run: the text is no plan, or the folder, the approval or the record is refused (each reason printed)" },
+      exits: { ...RUN_EXITS, 1: "nothing was run: the text is no plan, a tool or a method it was made from has changed since, or the folder, the approval or the record is refused (each reason printed)" },
     },
     resume: {
       summary: `Goes on with a run from its record (docs/meta/plan-executor.md#stops), whether it stopped to wait or its program
@@ -187,6 +188,18 @@ function readFile(file: string, tables: ClassifyTables): PlanText | { refused: s
   return { text: plan.text, sentences: read.sentences };
 }
 
+/** Why a plan's file can't be used for what it was made from: each tool and method of it that has changed since. A plan written by hand names none. */
+async function outOfDate(file: string, app: string, tables: ClassifyTables): Promise<string[]> {
+  const { of, unread } = readMadeFrom(file);
+  if (unread.length) return unread.map((line) => `«${line}» does not say what the plan was made from`);
+  if (!of.length) return [];
+  const changed = await changedSince(of, { tools: APPS[app]!.manifest(tables).functions, methods: methodsIn(tables), stored: readHashes(), tables });
+  return changed.length ? [...changed, "make the plan anew, with `npm run plan -- make`"] : [];
+}
+
+/** The stored methods. */
+const methodsIn = (tables: ClassifyTables): ReturnType<typeof methodRecords> => methodRecords(readPack("methods", tables).entries, tables);
+
 function sessionOn({ application, policy: own = [] }: Opened, tables: ClassifyTables, policy: readonly Turn[]): Session<Entity> & { host: UiHost } {
   const host = createUiHost({ applications: [application], tables, name: HOST, person: PERSON, policy: [...own, ...policy] });
   return { ...createSession(host, tables), host };
@@ -201,7 +214,7 @@ export async function check(file: string, app: string, policy: readonly Turn[] =
   const plan = readFile(file, tables);
   if ("refused" in plan) return plan;
   const on = { app, ...(folder === undefined ? {} : { folder }) };
-  const refused = folderRefused(on);
+  const refused = [...folderRefused(on), ...(await outOfDate(file, app, tables))];
   if (refused.length) return { refused };
   const opened = await APPS[app]!.open(tables, on);
   try {
@@ -229,7 +242,7 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
       agent: HOST,
       functions: manifest.functions,
       rules: rulesOf([manifest], tables, readPack("taxonomy", tables).entries),
-      methods: methodsFor(methodRecords(readPack("methods", tables).entries, tables), { tools: manifest.functions, tables }),
+      methods: methodsFor(methodsIn(tables), { tools: manifest.functions, tables }),
       store: { log, application: manifest.application, closed: declaration.closed },
       ...(limit === undefined ? {} : { limit }),
       ...(way === undefined ? {} : { way }),
@@ -242,7 +255,8 @@ export async function make(goal: string, { app, policy = [], limit, way, why = f
     if (!given) return { exit: holds ? 0 : 3, lines: [...lines, ...(out === undefined ? [] : [`Nothing was written to ${shown(out)}.`])] };
     if (out === undefined) return { exit: 0, lines };
     if (found.kind === "plans" && found.plans.length > 1 && way === undefined) return { exit: 1, lines: [...lines, `Nothing was written to ${shown(out)}: pick a way with --way.`] };
-    writeWhole(out, `# ${said.text}\n${given.plan.text}\n${given.plan.steps.map(({ step }) => `= ${planned.telling.step(step)}\n`).join("")}`);
+    const from = madeFromLines(await madeFrom(given.plan, tables));
+    writeWhole(out, `# ${said.text}\n${from.map((l) => `${l}\n`).join("")}${given.plan.text}\n${given.plan.steps.map(({ step }) => `= ${planned.telling.step(step)}\n`).join("")}`);
     return { exit: 0, lines: [...lines, `Written to ${shown(out)}. What it would do, and the code to approve it by: npm run plan -- check ${shellWord(shown(out))} --app ${app}`] };
   } finally {
     await opened.close?.();
@@ -389,7 +403,7 @@ export async function startRun(file: string, { app, folder, policy, approve, rec
   const plan = readFile(file, tables);
   if ("refused" in plan) return refusal(NOT_RUN, plan.refused);
   const setup: Setup = { app, ...(folder === undefined ? {} : { folder: resolve(folder) }), ...(policy === undefined ? {} : { policy: resolve(policy) }) };
-  const unfit = folderRefused(setup);
+  const unfit = [...folderRefused(setup), ...(await outOfDate(file, app, tables))];
   if (unfit.length) return refusal(NOT_RUN, unfit);
   return holding(() => newRecord(record), NOT_RUN, async (held) => {
     const beside = besideOf(record);

@@ -105,6 +105,11 @@ A method is a way that somebody has already worked out. The planner treats it as
 - **An order that the method states is kept,** and so are its backups and the steps not to take.
 - **A method names no exact tool.** The planner picks the tool for each step, so a better tool serves an old method at once. The finished plan records each tool and method it used, by [hash](../../meta/knowledge-store.md#hash). `check` and `run` refuse a plan when one of them has changed since, because the plan was worked out from what it said then.
 
+**Built by `planner-methods`** (2026-12-27), as [Plan planner](../../meta/plan-planner.md#methods) and [the executor](../../meta/plan-executor.md#made-from) say. The wizard's world can do two methods of the pack, `bring.how` and `look-over.how`; `src/game/planner-methods.test.ts` lists why it can't do the others. For the stories after it:
+
+- **For `planner-unknowns`:** a method's step under a condition can't be used yet, and its backup counts only where its needs hold as surely as the first call's. `Ordered` (`src/plan/order.ts`) has a node for a backup and one for a step not to take, and none for a condition or a hole.
+- **For `planner-files`:** most of the pack's other methods wait for a tool, such as one that copies or sends a file, and `make` names the step that no tool does.
+
 ## What isn't known
 <a id="unknown"></a>
 
