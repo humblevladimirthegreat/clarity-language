@@ -1989,13 +1989,13 @@
     "tracked": true
   },
   "scripts/lib/cluster-size.test.ts": {
-    "hash": "21f3cdb656ac",
+    "hash": "7b735e3057b9",
     "reads": [
       "package.json",
       "tsconfig.json"
     ],
-    "tracked": true,
-    "unread": "a63c0d0c"
+    "unread": "a63c0d0c",
+    "tracked": true
   },
   "scripts/lib/command-readers.test.ts": {
     "hash": "aaf7fc3db56e",

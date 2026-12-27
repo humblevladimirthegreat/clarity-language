@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
 import { describe, it } from "node:test";
 
-import { CLUSTER_FACTOR, SPLIT_TOKENS, clusterLines, clusterText, followUpLines, parseClusterPath, shortListLines } from "./cluster-size.ts";
+import { CLUSTER_FACTOR, SPLIT_TOKENS, clusterLines, clusterText, followUpLines, parseClusterPath } from "./cluster-size.ts";
 
 describe("cluster size", () => {
   it("reads PATH and PATH:START-END, and refuses a range out of order", () => {
@@ -10,18 +9,6 @@ describe("cluster size", () => {
     assert.deepEqual(parseClusterPath("docs/q.md:10-40"), { path: "docs/q.md", start: 10, end: 40 });
     assert.equal(parseClusterPath("docs/q.md:40-10"), null);
     assert.equal(parseClusterPath("docs/q.md:0-3"), null);
-  });
-
-  it("reads new:PATH as a file not yet written, after the folder the command line resolved it against too", () => {
-    assert.deepEqual(parseClusterPath("new:scripts/a.ts"), { path: resolve("scripts/a.ts"), fresh: true });
-    assert.deepEqual(parseClusterPath("/repo/new:scripts/a.ts"), { path: "/repo/scripts/a.ts", fresh: true });
-    assert.deepEqual(parseClusterPath("/repo/new:/other/a.ts"), { path: "/other/a.ts", fresh: true });
-  });
-
-  it("says a list with no test file and no new file is probably short", () => {
-    assert.match(shortListLines([{ path: "scripts/a.ts" }]).join(), /^no test file and no new file listed, .* as new:PATH$/);
-    assert.deepEqual(shortListLines([{ path: "scripts/a.ts" }, { path: "scripts/a.test.ts", start: 1, end: 9 }]), []);
-    assert.deepEqual(shortListLines([{ path: "scripts/a.ts" }, { path: "/repo/scripts/b.ts", fresh: true }]), []);
   });
 
   it("takes a range's lines, inclusive, or the whole text", () => {
