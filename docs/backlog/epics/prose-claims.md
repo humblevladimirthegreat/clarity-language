@@ -1,6 +1,6 @@
 # Claims for the rule sentences
 
-**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27.
+**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27. Story `claims-intermediate-rest.md` landed 2026-12-27.
 
 **Related:** [claims](../../meta/grammar-tables.md#claims), [cites and verdicts](../../meta/grammar-tables.md#verdicts), `src/grammar/claims.ts`, `src/lint/claim-sentences.ts`, `src/lint/grammar-absolutes.ts`, `npm run grammar-rows -- --claims`, `npm run claims`.
 
@@ -36,13 +36,13 @@ Two gaps in the checks themselves came out of the trial:
 ## Which sentences
 <a id="sentences"></a>
 
-A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600. Once `claims-beginner` and `claims-intermediate-first` had written their own, 220 were left:
+A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600. Once `claims-beginner`, `claims-intermediate-first` and `claims-intermediate-rest` had written their own, 71 were left:
 
 | Pages | Sentences left |
 |---|---|
 | Beginner | none, from 220 |
 | Intermediate, *Names and spelling* to *Feelings and choices* | none, from 160 |
-| Intermediate, *Quoting and mentioning* to the review | 149 |
+| Intermediate, *Quoting and mentioning* to the review | none, from 149 |
 | Advanced | 71 |
 
 272 are quoted by a row that refuses a sentence. The row already names the rejection and holds a sentence that the parser refuses, so its claim starts from there: `refused`, by that id, with the group in place of the one word.
@@ -285,6 +285,54 @@ These wait for the user, with 24 `pending` claims. The page says the sensible th
 | [Collective adjectives](../../grammar/intermediate/collectives.md#adjectives-g) | a pile can be heavy when no single box is | the solver: it takes the pile for one of the boxes, so the two clash |
 | [Closed hinges](../../grammar/intermediate/because-and-iff.md#closed-hinges), three sentences | *only while* still says *while*, on a noun too | the solver: it answers *unknown* to `herom` after `herol`, and to `gerom` after `gerol` |
 | [Whose stake](../../grammar/intermediate/for-a-sake.md#whose-stake) | a sake word with no `/b/` is about your sake | the solver: after `zewal gawethal.` it says *yes* to `zewal gawethal blazozon.` |
+
+What the solver can't answer yet, and what the parser takes or refuses beside these, is in `follow-ups.md`.
+
+### By `claims-intermediate-rest`
+
+The 30 pages from *Quoting and mentioning* to the review have @CLAIMS@ new claims for 149 sentences, about 9 for each. No sentence got a `noise` verdict. A reader that wrote none of the claims compared each sentence with its own, in two rounds at most. A sentence with several kinds counts in each:
+
+| Kind | Sentences | Claims |
+|---|---|---|
+| `works`: the parser takes every word | @works@ |
+| `refused`: the parser refuses every word | @refused@ |
+| `given`: the solver says it follows | @follows@ |
+| `notFollows`: the solver says it is open, or ruled out | @notFollows@ |
+| `worksIn`: what one frame takes, the other takes | @worksIn@ |
+| `untestable`: a part no tool can check | @untestable@ |
+
+The wording was false in these places, and all are fixed:
+
+| Page | The sentence said | What was wrong | Now |
+|---|---|---|---|
+| [Ending marks (second slot, after the role letter)](../../grammar/intermediate/number-markers.md#ending-marks-second-slot-after-pos) | a hedged named number is written with `@` only, as on spans | a span takes both marks (`d~@[onuren alazun]`) | *though a span takes both* |
+| [Marker (not written as `r` + a vowel)](../../grammar/intermediate/number-markers.md#marker-not-written-as-r-v) | a `_` label never takes a sign | `d_-3` is the negative label that Advanced teaches | *At this stage, a `_` label takes no sign* |
+| [Number markers and endings](../../grammar/intermediate/number-markers.md#body) | in a long value, each group after the first has exactly three digits | a label's fields and a rank's places take any length (`g#2,3`) | *a long amount* |
+| [Percent and percentage points](../../grammar/intermediate/measures-and-percent.md#percent-and-percentage-points) | only a `ra` or `ru` number takes a percent | an error bound on `/w/` takes one too (`w+-5%`), which Advanced teaches | *At this stage, only …* |
+| [A number as a place on a scale](../../grammar/intermediate/number-roles.md#number-as-degree) | only the ordinal marker gives a new reading | with no digits the count marker gives one too (`wrar`) | *With digits, only the ordinal marker …* |
+| [Counting time from now](../../grammar/intermediate/dated-channel.md#counting-from-now) | `thevum` takes only a minus offset, and `thagom` only a plus | both take an offset of zero | *Of the two signs, …* |
+| [Counting time from now](../../grammar/intermediate/dated-channel.md#counting-from-now) | the other stance words take no date | WANT and a stance as-of take one | *apart from WANT and a stance as-of* |
+| [What belongs to the holder](../../grammar/intermediate/holder.md#what-the-holder-covers) | a new `/x/` sentence is yours again | only a clause joined on is; a new sentence on a linker keeps the holder | *A clause joined on with an `/x/` clause join* |
+| [Point back (`er` / `ar` / `ur` / `or`)](../../grammar/intermediate/in-clause-hooks.md#hook-resume), three sentences | a hook with `-r` has no noun on its right and takes the latest landmark | a range hook on `-r` has one, and a stacked hook looks first for the landmark its own vowels named | *A hook that points back with `-r`*, *a one-vowel hook*, *the four hooks above* |
+| [Opening a sentence with a hook](../../grammar/intermediate/discourse-hooks.md#discourse) | a hook on `-n` has no reading there | it has one with a `bl-` word after it (`an blahelan …`) | *With no `bl-` word right after it, …* |
+| [Which compound](../../grammar/intermediate/compound-families.md#which-family-is-this) | a direction root takes only `e` after `th`, and needs its landmark | *up* and *down* are direction words, and take any reach vowel and no landmark | *An arrow root, the root of a compass heading* |
+| [Frequency scale (`hral`)](../../grammar/intermediate/comparative-arity.md#frequency-scale) | only digitless `hral` sets the scale | `hram`, `hran` and `hrar` do too | *whatever its ending* |
+
+These wait for the user, with 15 `pending` claims, one of them on a page claimed before. Where the solver differs, the page says the sensible thing:
+
+| Page | The page says | What differs |
+|---|---|---|
+| [Second-hand and further (`th#N`)](../../grammar/intermediate/evidentiality.md#hand-depth) | `th#N` with LIVE or MEMORY is not used | the parser: it refuses the two together in the main clause alone, and takes them in a dependent sentence and in a joined clause (`zazozon vowurol xam zalazun thevum throdol vudurul.`) |
+| [Imagining a scene (*as if*)](../../grammar/intermediate/notional.md#notional-as-if-framing) | only a date goes in `/b/` right after NOTIONAL, and `blrel` is a date | the parser: it refuses `theyum blrel` as a number label, and `blrel` after MAY and PLAN the same way, though it takes it after a channel |
+| [The landmark's own front](../../grammar/intermediate/viewpoint.md#landmark-facing) and [Which compound](../../grammar/intermediate/compound-families.md#which-family-is-this) | an arrow root with `th` and `e` always takes a landmark in a `bl-` word | the parser: off `/ɡ/`, `gl-` and `/h/` it takes the word with none (`zewuhothel vehohel.`), and no `bl-` word could name one there. Refuse the word off those letters (recommended, medium), or let the page say that it stands only there |
+| [Can and can't](../../grammar/beginner/can-and-cant.md#can-be-role-ability) | the ability vowel on a role compound works only on `/ɡ/` | the parser: it takes one on `bl-` too (`hewem blwuzagebexal`) |
+| [Four hooks between phrases, closed and open](../../grammar/intermediate/in-clause-hooks.md#in-clause) | with `em`, B is one of several possible replacements, and with `el` the whole of it | the solver: after `em` it says *yes* to `el` |
+| [Parallel chains](../../grammar/intermediate/in-clause-hooks.md#parallel-chains) | each later hook pairs with the chain's first A | the solver: after `el` or `em` it pairs the next hook with B. The rule may not be meant for an A that B replaces |
+| [Reach across scenes (`e`, `a`, pairs)](../../grammar/intermediate/role-parts.md#reach) | a pointer with `-l` is a new one, with no part in the earlier event | the solver: it takes the new dog for the one that walked |
+| [Between, across, around](../../grammar/intermediate/locative-relations.md#locative-relations) | a plural is one landmark: *between trains* is between them together | the solver: it says that whoever sits between trains sits between a train |
+| [Same-role words](../../grammar/intermediate/same-role-words.md#same-role-words) | each later hook of a chain goes with A | the solver: after `am … al …` it says *yes* to B with the later hook |
+
+About 30 reasons on Beginner and Intermediate pages had called a refusal untestable because the parser gives it no rejection id. A claim can now say [that a word is none](../../meta/grammar-tables.md#claims-no-word), so they are claims. Five are left, on words that are refused only for where they stand.
 
 What the solver can't answer yet, and what the parser takes or refuses beside these, is in `follow-ups.md`.
 

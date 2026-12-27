@@ -218,7 +218,7 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 
 - its quote is not one or more whole sentences of the section, so an exception added to the sentence breaks it (a claim quotes no table row)
 - a fill finds no word to try
-- its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence; a written number (`+25%`) is named by a spoken word that holds it, where `±` stands for either sign and a capital letter for any digits
+- its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence; a written number (`+25%`), with its role letter or without, is named by a spoken word that holds it, where `±` stands for either sign and a capital letter for any digits (`w#N` by `wrodol`)
 - its sentence says *any*, *every*, *all*, *each*, *no* or *other* of a [group](#claims-groups), and no claim of the sentence has a fill of that group
 - something narrows its fill that neither the sentence nor a rule says ([words left out](#claims-left-out))
 - nobody has [compared](#claims-stamps) it with its sentence as the two stand

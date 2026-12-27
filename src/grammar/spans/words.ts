@@ -37,7 +37,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", saidBy: "ySpanType (src/grammar/spans/core.ts)" },
       ],
       accept: [{ text: "glegol z[odoze] gamezem.", teach: true }, { text: "glegol z[zazozon vozuyel] gamezem.", teach: true }, { text: "glegol z<kimchi> gamezem.", teach: true }],
-      // a `/w/` word before a span is no marker (word grammar, no rejection id)
+      // a `/w/` word before a span is no marker (`wNoHost`)
       reject: ["wegol z[odoze] gamezem."],
       differ: [
         // a mention against a plain cite
