@@ -228,10 +228,10 @@ Notified is none until the first notice.
 
 ### separate-heavy-tickets
 
-- **Cause:** a phase's end runs `engine-diff -- --diff` and the full `verify`, and each takes its own ticket for the heavy slot, so the second joins the back of the queue behind other stories' builds; in `forms-composed-members` the second wait was 5.6 minutes in P2, 5.0 in P4 and 1.2 in P5, and nothing in P1 and P3, where no other story was ahead (medium confidence on the cause: it costs only when runs overlap)
-- **Estimate:** about 12 critical-path minutes per run, 1 retro, about 12 critical-path minutes in total
-- **Fix size:** small to medium, `scripts/verify.ts`, `scripts/lib/heavy-lock.mjs` and `conducting.md#harness-diff`: a `verify` flag that runs `engine-diff --diff` first under the same heavy slot and prints both verdicts (low confidence on the shape)
-- **Source:** `tips-from_forms-composed-members.md`
+- **Cause:** a phase's end runs `engine-diff -- --diff` and the full `verify`, and each takes its own ticket for the heavy slot, so the second joins the back of the queue behind other stories' builds; in `forms-composed-members` the second wait was 5.6 minutes in P2, 5.0 in P4 and 1.2 in P5, and nothing in P1 and P3, where no other story was ahead (medium confidence on the cause: it costs only when runs overlap); in `solver-fits-site-table` P1 the full `verify` waited 202 s behind a build of `cache-records-fresh` that had asked while `engine-diff` held the slot (high confidence on the wait, medium on the saving)
+- **Estimate:** about 3 to 12 critical-path minutes per run, 2 retros, about 15 critical-path minutes in total (forms-composed-members 12, solver-fits-site-table 3)
+- **Fix size:** small to medium, `scripts/verify.ts`, `scripts/lib/heavy-lock.mjs` and `conducting.md#harness-diff`: a `verify` flag that runs `engine-diff --diff` first under the same heavy slot and prints both verdicts (low confidence on the shape); it stops when the diff reports a difference, so no build runs on a change the owner must fix or judge first (medium confidence)
+- **Source:** `tips-from_forms-composed-members.md`, `tips-from_solver-fits-site-table.md`
 - **Notified:** none
 - **Status:** open
 
