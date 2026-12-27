@@ -20985,14 +20985,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-247 Probe one fault with one script over every stage and role
 
 - **Tier:** unattended
-- **Applied:** 2026-12-26, `b2491b1ac`, `tips-from_plan-run.md` #3 (sketch 3)
+- **Applied:** 2026-12-27, `a4bff2324`, `tips-from_plan-run.md` #3 (sketch 3)
 - **Cause:** a phase owner chases one fault through a chain of scratch scripts, each asking one more question; in `plan-run` P3 (calls 29 to 33) `seenGloss` gave no line for a thing known only by its label, and four new `seen-probe*.ts` with the same imports and an edit of the last cost 117k weighted tokens, where one script over every role and place would have cost about 45k (medium confidence on the cause, low on how often it comes up)
-- **Change:** not applied: `.claude/agents/phase-owner.md`, a sentence: when a function gives nothing for one input, write one probe that prints every stage for every role or shape it may meet, and extend that file instead of writing another
+- **Change:** `.claude/agents/phase-owner.md` (the bullet on one-off scripts: when a function gives nothing for one input, one probe prints every stage for every role or shape it may meet, and is extended in place of another)
 - **Expected:** about 70k weighted tokens per run whose owner probes one fault in such a chain
 - **Watch:** phase owners that write scratch probes: whether four or more in a row chase one fault, and what one probe over every stage would have saved
 - **Harm:** a wide probe whose output costs more than the short ones it replaces
 - **Probe:** `phase-owner: bash /tmp\/scratch\/\S*probe\S*\.(?:ts|mjs)/`
-- **Status:** deferred: a later retro finds another owner that wrote four or more scratch probes in a row for one fault, for 50k weighted or more avoidable
+- **Status:** trial
 - **Runs:**
   - forms-trade-compound-joins 2026-12-26: not exercised, probe matched nothing
   - forms-tree-trade-trial-3 2026-12-26: not exercised, probe matched nothing
