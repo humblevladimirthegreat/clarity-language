@@ -47,6 +47,23 @@ Scout file `docs/plans/run-state/optimization-refill-2026-12-25/S3.md`, `## solv
 - Clingo takes 62 to 69% of the asking time in one process. Reading the log and building the program is the rest, and still runs.
 - **Gain (estimate):** about 2.5 of the 5.7 minutes of a full laws run. The sample ran in one process, and the real run uses 9.
 
+## Outcome
+
+**No code lands (2026-12-27).** The record would save under a minute of a full laws run, so the second Done item ends the story here. `cc1dcd927` landed after the refill measured: a solver question now costs about a third of what it did, and Clingo takes about 35% of the asking in one process, not 62 to 69%.
+
+A full laws run at 9 jobs with nothing kept takes 148 s, 122 s of it asking. The gain was measured with a prototype in `tmp/scratch/`, which asked the laws' 109,001 different questions in 9 fresh forks. It made no change to the solver, so every call was kept, and it left out sending the calls and filing them by statement. The real record could only save less.
+
+| Asking, 9 jobs | Clingo runs | Every call kept | Saved |
+|---|---|---|---|
+| First pair | 110.8 s | 74.2 s | 36.6 s |
+| Second pair | 118.6 s | 73.2 s | 45.4 s |
+
+An earlier probe that asked three times in the same forks gave 70 s between its first two passes. Running Clingo again in the third pass was 27 s faster than in the first, so that much came from warm code, and the record's part was 43 s.
+
+**The truth check** gains less. Its everyday run takes 86 s at 4 jobs. The same prototype, one pair, asked its 24,209 questions in 55.6 s, and in 25.8 s with every call kept. Under another solver's key 80% of those questions are drawn again, which leaves about 24 s. That share comes from one tree and two keys, not from two solver commits.
+
+**If this is taken up again,** the key in step 2 is not enough. `solve` now gives Clingo `liveProgram(program)` (`src/interpret/live-rules.ts`), so a key of `program` would answer for a changed program after an edit there. The key needs the program Clingo is given, and something that changes when `solve` reads Clingo's output another way. A full run whose answers were all kept also asks Clingo nothing, so it must not replace the record with the calls it used.
+
 ## Definition of Done
 
 - With a change to the solver that alters some programs, made for the proof and undone after, `npm run solver-laws -- --jobs 9` with the record and again with `--no-cache` give the same `tmp/logs/solver-laws.txt`, the same `tmp/cache/solver-laws.json` and the same printed counts, apart from the seconds.
