@@ -19,7 +19,7 @@ export const WORD_GROUPS = {
   adjective: { phrases: ["adjective", "adjectives"], places: ["adjective", "beforeNoun", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"] } },
   adverb: { phrases: ["adverb", "adverbs"], places: ["adverb"], pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", endings: ["concrete", "abstract", "named"], plural: false } },
   contentWord: {
-    phrases: ["content word", "content words", "content root", "content roots", "`/x/` content word", "first mention"],
+    phrases: ["content word", "content words", "content root", "content roots", "`/x/` content word"],
     places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "verb", "adjective", "adverb", "stance", "nextDescriber", "bare"],
     pick: { family: ["content", "x"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] },
     except: [{ root: { pronoun: "generic" }, endings: ["named"], plural: true }],
@@ -143,7 +143,7 @@ export const NO_GROUP = [
   "no `/z/`", "no plain `/b/`", "no `bl-` word", "no `/b/`", "no `/g/`", "no `z`", "no `blarl`", "no `vuzuvem`", "no `-x`", "no `-m` word", "no `/w/` sake word",
   // *each* and *other* for what was just named, and a mention of the word itself
   "each is", "each with its own", "each takes", "each placement", "each root's place", "each other", "no and", "every", "all", "any other", "no.", "no, a reply of `/th/`", "no, like", "no), a call", "no, or with how often", "no takes that denial away", "no corrects the sentence", "no, not yet", "no, at night", "other", "no leaves",
-  "any of these four words", "no noun", "no single verb", "no word for", "no act word", "no other word has an `r`", "any order", "no more a word", "no pointer", "all right after", "all be watched",
+  "any of these four words", "no noun", "no single verb", "no word for", "no act word", "no other word has an `r`", "any first mention", "any order", "no more a word", "no pointer", "all right after", "all be watched",
   // things, not words
   "any one of the options", "any other drink",
   // a comparison with no claim of its own
