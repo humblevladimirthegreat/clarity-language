@@ -160,7 +160,7 @@ The noun changes too. Three books are a group, so `danalx` has [`-x`{data-form=f
 | `ra`{data-form=form.numberMarker.plus} | count | *how many* | `a`{data-form=form.vowelSeries.open} ≈ add |
 | `ro`{data-form=form.numberMarker.rank} | rank | *which place* | `o`{data-form=form.vowelSeries.back} ≈ rank |
 
-When `r`{data-form=form.letter.approximant} comes right after the role letter, the word is a number: no other word has a consonant there.
+When `r`{data-form=form.letter.approximant} comes right after the role letter, it starts a number: no other word has an `r`{data-form=form.letter.approximant} there.
 
 ### More than one (`gral`) {#more-than-one}
 <!-- Agent summary: `gral` = the count marker with no digits = more than one, count not named. Not the same as `-x`{data-form=form.pluralMark.plural} on the noun: `-x`{data-form=form.pluralMark.plural} = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → the noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`); the amount being more than one is what you mean → `gral`. -->
