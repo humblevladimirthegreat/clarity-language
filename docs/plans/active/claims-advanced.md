@@ -29,7 +29,7 @@ The 71 rule sentences with no claim, by the page and the grammar file whose rows
 - C3 (D1, D2, D4, D5): landable. Leaf: special values.
 - C4 (D1, D2, D4, D5): landable. Leaf: stacked markers, generations, open ranges.
 - C5 (D1, D2, D4, D5): landable. Leaf: as-of, stance bars.
-- C6 (D1, D2, D4, D5, D7, D9): landable. The owner's: six pages with 12 sentences, and the pages with no rule sentence.
+- C6 (D1, D2, D4, D5, D7, D9): landable. Leaf: six pages with 12 sentences, and the pages with no rule sentence.
 - C7 (D3, D5, D6, D8, D10, D11, D12, D13): landable. The owner's, after the merge: the readers, the stamps, the epic, the time, the landing.
 
 A cluster ends landable only once a reader has compared its claims and they are stamped, since `grammar-rows -- --check` fails on a claim with no stamp.
@@ -66,4 +66,4 @@ None.
 
 ## Decisions settled
 
-- **Leaves by grammar file** (autonomous, code shape): five leaves write claims, since their grammar files are disjoint, and the owner writes the six small pages. One recipe for every sentence is the claim itself, so there is no general change to build first.
+- **Leaves by grammar file** (autonomous, code shape): six leaves write claims, since their grammar files are disjoint, and the owner keeps the readers, the epic and the landing. One recipe for every sentence is the claim itself, so there is no general change to build first.
