@@ -129,6 +129,11 @@ export const WORD_GROUPS = {
   roleCompound: { phrases: ["role compound", "role compounds"], places: ["subject", "object", "extraNoun", "hosted", "adjective", "adverb", "act", "joiner"], pick: { family: ["x"], reading: ["ordinary"], part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] } },
   labelReachWord: { phrases: ["label reach word", "label reach words", "root, a vowel"], places: ["adjective", "subject", "object", "extraNoun", "hosted", "verb", "adverb"], pick: { reading: ["ordinary"], stanceVowel: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   lateral: { phrases: ["viewpoint lateral", "viewpoint laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted"], pick: { seam: "th", leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho", "abuho", "oduho"] }, except: [{ landmark: true }] },
+  // An arrow word that `th` and `e` measure from the front of the landmark after it (`gazuhothel blohahal`).
+  landmarkLateral: { phrases: ["landmark lateral", "landmark laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted", "verb", "beforeNoun"], pick: { landmark: true, leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho"] } },
+  // The letters of a content root and its ending, after a letter or a seam (`odozel` in `hewuhothodozel`). It leaves out *star*, whose
+  // `alel` is a feeling tail too: after a sake root and `th` it makes a feeling word (`guwathalel`).
+  rootShaped: { phrases: ["root-shaped piece", "root-shaped pieces"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ root: "ale" }] },
   compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   // A two-part name (`zazozoxalazuln`) is one too, but the word lists spell none on `-ln` yet (`rootSpellings`, claim-words.ts), so a
   // claim writes one in its frame.
@@ -183,4 +188,6 @@ export const NO_GROUP = [
   "no `ya`", "no manner word", "no more than", "each closes", "each follows", "each keeping", "each opens", "each need", "each has its own", "other to differ from", "any, then",
   "no landmark",
   "each of the eight ranks",
+  // a part consonant that builds no role compound, and a clause with none of the words the sentence before lists (role-parts.md)
+  "no compound", "no such word",
 ] as const satisfies readonly string[];
