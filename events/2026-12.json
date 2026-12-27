@@ -205753,5 +205753,501 @@
       "id": "claims-solver-in-shares",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-26T23:57:29.020Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-solver-in-shares",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 59
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10305,
+    "subject": {
+      "id": "claims-solver-in-shares",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T23:57:31.711Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-26T23:57:31.688Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 72,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 10306,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-26T23:57:32.513Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T23:57:32.491Z",
+      "id": "cache-records-fresh",
+      "kind": "taken-up"
+    },
+    "seq": 10307,
+    "subject": {
+      "id": "cache-records-fresh",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T23:57:32.717Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-26T23:57:32.703Z",
+      "id": "degree-word-any-frame",
+      "kind": "taken-up"
+    },
+    "seq": 10308,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T23:57:34.310Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-records-fresh",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10309,
+    "subject": {
+      "id": "cache-records-fresh",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T23:57:34.350Z",
+    "by": "runner",
+    "command": {
+      "id": "degree-word-any-frame",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10310,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T23:57:34.371Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-records-fresh",
+      "kind": "run-started"
+    },
+    "seq": 10311,
+    "subject": {
+      "id": "cache-records-fresh",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-26T23:57:34.404Z",
+    "by": "runner",
+    "command": {
+      "id": "degree-word-any-frame",
+      "kind": "run-started"
+    },
+    "seq": 10312,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T00:16:30.944Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "cache-records-fresh",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: C1 (build jobs record themselves, about 80k), C2 (wider test keys, about 50k), C3 (times and landing); the map alone read both caches, their recorders and tests",
+      "to": 2
+    },
+    "seq": 10313,
+    "subject": {
+      "id": "cache-records-fresh",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T00:28:14.771Z",
+    "by": "runner",
+    "command": {
+      "id": "degree-word-any-frame",
+      "kind": "phase-started",
+      "session": "d0195b9f-704b-4a7c-a586-00a662e69bf3"
+    },
+    "seq": 10314,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T00:28:49.638Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.83
+      },
+      "finished": "1",
+      "id": "degree-word-any-frame",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 59
+        },
+        "cells": {
+          "opus/process": 4.83
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.83
+      }
+    },
+    "seq": 10315,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T00:51:42.403Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-records-fresh",
+      "kind": "phase-started",
+      "session": "69cb0e8f-25c2-4680-a1ac-6c7d0648da37"
+    },
+    "seq": 10316,
+    "subject": {
+      "id": "cache-records-fresh",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T00:53:01.571Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.7
+      },
+      "finished": "1",
+      "id": "cache-records-fresh",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 59
+        },
+        "cells": {
+          "opus/process": 4.7
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.7
+      }
+    },
+    "seq": 10317,
+    "subject": {
+      "id": "cache-records-fresh",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:07:30.866Z",
+    "by": "runner",
+    "command": {
+      "id": "degree-word-any-frame",
+      "kind": "phase-started",
+      "session": "c4b71a55-b3cf-4b04-b45c-74a0d042840a"
+    },
+    "seq": 10318,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:07:32.272Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.22
+      },
+      "finished": "2",
+      "id": "degree-word-any-frame",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "cells": {
+          "opus/process": 4.22
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.22
+      }
+    },
+    "seq": 10319,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:07:32.483Z",
+    "by": "runner",
+    "command": {
+      "id": "degree-word-any-frame",
+      "kind": "finishing"
+    },
+    "seq": 10320,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:07:32.525Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:07:32.510Z",
+      "id": "degree-word-any-frame",
+      "kind": "step-begun",
+      "main": "499a73cae6ab33b47e6a20a6e6128366c1bea2d4",
+      "step": "retro",
+      "tip": "30c82515de37c7edd9bd3a2dc82ae437a13f9b91"
+    },
+    "seq": 10321,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:11:45.332Z",
+    "by": "runner",
+    "command": {
+      "id": "degree-word-any-frame",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 60
+        },
+        "cells": {
+          "opus/process": 1.63
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.63
+      }
+    },
+    "seq": 10322,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:11:45.383Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:11:45.362Z",
+      "id": "degree-word-any-frame",
+      "kind": "step-begun",
+      "main": "499a73cae6ab33b47e6a20a6e6128366c1bea2d4",
+      "step": "rebase",
+      "tip": "139ca541f55ee264dc628c16bf2c8e438a091aea"
+    },
+    "seq": 10323,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:11:45.578Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:11:45.559Z",
+      "id": "degree-word-any-frame",
+      "kind": "step-begun",
+      "main": "499a73cae6ab33b47e6a20a6e6128366c1bea2d4",
+      "step": "merge",
+      "tip": "51559da61f2028e7afc20141f35ac23155272651"
+    },
+    "seq": 10324,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:11:45.929Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:11:45.911Z",
+      "id": "degree-word-any-frame",
+      "kind": "step-begun",
+      "main": "8737bded45faf1199d760584771775521a5ca5eb",
+      "step": "fold",
+      "tip": "51559da61f2028e7afc20141f35ac23155272651"
+    },
+    "seq": 10325,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:11:46.604Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T01:11:46.585Z",
+      "id": "degree-word-any-frame",
+      "kind": "step-begun",
+      "main": "8737bded45faf1199d760584771775521a5ca5eb",
+      "step": "cleanup",
+      "tip": "51559da61f2028e7afc20141f35ac23155272651"
+    },
+    "seq": 10326,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T01:11:49.963Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 38,
+        "lines": {
+          "backlog": {
+            "added": 158,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 197,
+            "moved": 12,
+            "removed": 124
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 14,
+            "moved": 0,
+            "removed": 6
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 4,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 101,
+            "moved": 0,
+            "removed": 13
+          }
+        },
+        "lines_added": 477,
+        "lines_modified": 84,
+        "lines_removed": 148
+      },
+      "id": "degree-word-any-frame",
+      "kind": "done"
+    },
+    "seq": 10327,
+    "subject": {
+      "id": "degree-word-any-frame",
+      "kind": "story"
+    }
   }
 ]
