@@ -30,9 +30,9 @@ none
 
 ## Clusters left
 
-1. C0: no tracked file; a probe under `tmp/scratch/`.
-2. C1: `src/interpret/solve-clingo.ts`, `src/interpret/solve-clingo.test.ts`, `scripts/lib/shared-store.ts`, a new `scripts/lib/clingo-record.ts` and its test.
-3. C2: `scripts/lib/truth-check-shard.ts`, `scripts/lib/truth-check-run.test.ts`, `scripts/solver-laws.ts`, `scripts/lib/full-check-output.ts` and its test, `docs/meta/solver.md`.
+1. C0 (D2): no tracked file; a probe under `tmp/scratch/`.
+2. C1 (D3, D4): `src/interpret/solve-clingo.ts`, `src/interpret/solve-clingo.test.ts`, `scripts/lib/shared-store.ts`, a new `scripts/lib/clingo-record.ts` and its test.
+3. C2 (D1, D5, D6, D7): `scripts/lib/truth-check-shard.ts`, `scripts/lib/truth-check-run.test.ts`, `scripts/solver-laws.ts`, `scripts/lib/full-check-output.ts` and its test, `docs/meta/solver.md`.
 
 ## Open files
 
