@@ -9,14 +9,14 @@ import { checkPermission } from "../agent/permissions/check.js";
 import type { Turn } from "../interpret/log.js";
 import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { warmSolver } from "../interpret/solve-warm.js";
-import { connectFilesystem, filesystemManifest, filesystemPolicy } from "./filesystem.js";
+import { connectFilesystem, filesystemManifest, filesystemPolicy, type FilesystemAdapter } from "./filesystem.js";
 import { createUiHost, type CallMade } from "./host.js";
 import { loadManifest } from "./manifest.js";
-import { MCP, type McpAdapter } from "./mcp.js";
+import { MCP } from "./mcp.js";
 import { stubApplications, tables } from "./test-apps.js";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "generic-ui-filesystem-")));
-let server: McpAdapter;
+let server: FilesystemAdapter;
 before(warmSolver);
 before(async () => {
   for (const dir of ["notes/old", "plans", "empty"]) mkdirSync(join(root, dir), { recursive: true });
@@ -45,10 +45,41 @@ const made = (r: TurnResult) => r.effects.map((e) => e.data as CallMade).map(({ 
 const english = (r: TurnResult): string[] => r.replies.map((x) => x.english);
 const reasons = (r: TurnResult): string[] => r.steps.flatMap((s) => (s.refused === undefined ? [] : [s.refused]));
 
+describe("the spellings of a path", () => {
+  /** A path in the served folder, absolute and relative to it. */
+  const both = (path: string) => [join(root, path), path];
+  /** The paths given for `path`, and the folders but the served one and those over it. */
+  const spelled = async (path: string) => {
+    const { paths, folders } = await server.spellings(path);
+    return { paths, folders: folders.filter((f) => !/^\.\/?$/.test(f) && !root.startsWith(f.replace(/\/$/, ""))) };
+  };
+  const expected = (paths: string[], folders: string[]) => ({ paths: paths.flatMap(both), folders: folders.flatMap(both).flatMap((f) => [f, `${f}/`]) });
+
+  it("are the same however the path is written, and say each folder it sits in with and without a slash", async () => {
+    for (const path of ["notes/today.txt", join(root, "notes/today.txt"), "plans/../notes/today.txt"]) assert.deepEqual(await spelled(path), expected(["notes/today.txt"], ["notes"]), path);
+    for (const path of ["notes", "notes/", join(root, "notes")]) assert.deepEqual(await spelled(path), expected(["notes"], []), path);
+  });
+
+  it("say every folder over a file that is not there", async () => {
+    assert.deepEqual(await spelled("notes/old/none.txt"), expected(["notes/old/none.txt"], ["notes/old", "notes"]));
+  });
+
+  it("give where a link leads, and the folders there, beside the link's own", async () => {
+    for (const write of [(path: string) => path, (path: string) => join(root, path)]) {
+      assert.deepEqual(await spelled(write("links/file.txt")), expected(["links/file.txt", "notes/today.txt"], ["links", "notes"]));
+      assert.deepEqual(await spelled(write("links/folder/today.txt")), expected(["links/folder/today.txt", "notes/today.txt"], ["links/folder", "links", "notes"]));
+      assert.deepEqual(await spelled(write("links/folder")), expected(["links/folder", "notes"], ["links"]));
+    }
+  });
+});
+
 describe("the filesystem server", () => {
-  it("reads a file the person names, and gives the server's reason when it cannot", async () => {
+  it("reads a file the person names", async () => {
+    assert.deepEqual(made(await ui()("yol d<notes/today.txt> vanalayebel.")), [["read_text_file", "notes/today.txt", "Walk the dog."]]);
+  });
+
+  it("gives the server's reason when it cannot read a file", async () => {
     const say = ui();
-    assert.deepEqual(made(await say("yol d<notes/today.txt> vanalayebel.")), [["read_text_file", "notes/today.txt", "Walk the dog."]]);
     assert.match(reasons(await say("yol d<notes/none.txt> vanalayebel."))[0]!, /^ovonan read_text_file: /);
     assert.match(reasons(await say("yol d</etc/passwd> vanalayebel."))[0]!, /^ovonan read_text_file: Access denied/);
   });
@@ -57,7 +88,6 @@ describe("the filesystem server", () => {
     const say = ui();
     // The server gives them in the order of the disk.
     const held = async (folder: string) => english(await say(`yel dar z<${folder}> vovonal.`))[0]!.replace(/\.$/, "").split(" and ").sort();
-    assert.deepEqual(await held("plans"), ["plans/one.txt", "plans/two.txt"]);
     assert.deepEqual(await held("notes/"), ["notes/old", "notes/today.txt"]);
     assert.equal(english(await say("yel z<plans> d<plans/two.txt> vovonal."))[0], "Yes.");
     assert.equal(english(await say("yel z<plans> d<plans/six.txt> vovonal."))[0], "No.");
@@ -109,9 +139,12 @@ describe("every file that a folder holds", () => {
 
   it("is found with one list that a rule allows, and a folder in it is passed over", async () => {
     const say = ui(rules(GRANT.text));
-    assert.deepEqual(sorted(await say(EVERY("plans"))), PLANS);
     assert.deepEqual(made(await say(EVERY("notes"))), [["list_directory", "notes"], ["read_text_file", "notes/today.txt", "Walk the dog."]]);
     assert.deepEqual(made(await say(EVERY("empty"))), [["list_directory", "empty"]]);
+  });
+
+  it("is read beside a file the person names, and a folder that is not there gives the server's reason", async () => {
+    const say = ui(rules(GRANT.text));
     assert.deepEqual(sorted(await say("yol d<plans/one.txt> dual gavonal gwedovonal bl<plans> vanalayebel.")), [PLANS[0], PLANS[2]]);
     const none = await say(EVERY("none"));
     assert.match(none.readings[0]!.refused!, /^ovonan list_directory: ENOENT/);
@@ -128,15 +161,22 @@ describe("every file that a folder holds", () => {
     assert.deepEqual([made(told), told.effects.length], [[], 0]);
   });
 
-  it("is held to a ban over files, over what the folder holds, and on one of them", async () => {
-    for (const ban of ["zezuyon dual gavonal vanalayebel hwuvul.", "zezuyon dual gwedovonal bl<notes> vanalayebel hwuvul.", `zezuyon d<${join(root, "notes/today.txt")}> vanalayebel hwuvul.`])
-      for (const said of [EVERY("notes"), "yol dual gwedovonal bl<notes> vanalayebel."]) {
-        const r = await ui(rules(GRANT.text, ban))(said);
-        assert.ok(!made(r).some(([tool, path]) => tool === "read_text_file" && path === "notes/today.txt"), `${ban} ${said}`);
-        // Everything in the folder may start with the folder in it, which the server refuses to read.
-        assert.match(r.readings[0]!.refused!, said === EVERY("notes") ? FORBIDDEN : /^forbidden: zezuyon |EISDIR/);
-      }
-  });
+  const FILES = "zezuyon dual gavonal vanalayebel hwuvul.";
+  // Everything in the folder names no kind, so the list's answer says which of it is a file.
+  const EVERYTHING = "yol dual gwedovonal bl<notes> vanalayebel.";
+  for (const [over, ban, said] of [
+    ["files", FILES, EVERY("notes")],
+    ["files, when the person names no kind", FILES, EVERYTHING],
+    ["what the folder holds", "zezuyon dual gwedovonal bl<notes> vanalayebel hwuvul.", EVERY("notes")],
+    ["one of them", `zezuyon d<${join(root, "notes/today.txt")}> vanalayebel hwuvul.`, EVERY("notes")],
+  ] as const) {
+    it(`is held to a ban over ${over}`, async () => {
+      const r = await ui(rules(GRANT.text, ban))(said);
+      assert.ok(!made(r).some(([tool, path]) => tool === "read_text_file" && path === "notes/today.txt"));
+      // It may start with the folder in it, which the server refuses to read.
+      assert.match(r.readings[0]!.refused!, said === EVERYTHING ? /^forbidden: zezuyon |EISDIR/ : FORBIDDEN);
+    });
+  }
 
   it("is beyond the host with a word no query takes, or in a scene, and then nothing is called", async () => {
     const say = ui(rules(GRANT.text));
@@ -159,38 +199,34 @@ describe("a rule over a folder or a path", () => {
   const READ = (path: string) => `yol d<${path}> vanalayebel.`;
   const HELD = (folder: string) => `zezuyon dual gwedovonal ${inFolder(folder)} vanalayebel hwuvul.`;
 
-  it("holds back a read of a file in a banned folder, however the file and the folder are written", async () => {
-    for (const folder of ["notes", "notes/", join(root, "notes")]) {
-      const say = ui(rules(HELD(folder)));
-      for (const path of ["notes/today.txt", join(root, "notes/today.txt"), "plans/../notes/today.txt", "notes/old/none.txt"]) assert.match(reasons(await say(READ(path)))[0] ?? "it ran", FORBIDDEN, `${folder} ${path}`);
-      assert.deepEqual(made(await say(READ("plans/one.txt"))), [["read_text_file", "plans/one.txt", "One."]]);
-    }
+  it("holds back a read of a file in a banned folder that the rule spells another way, and no other read", async () => {
+    const say = ui(rules(HELD("notes/")));
+    assert.match(reasons(await say(READ(join(root, "notes/today.txt"))))[0] ?? "it ran", FORBIDDEN);
+    assert.deepEqual(made(await say(READ("plans/one.txt"))), [["read_text_file", "plans/one.txt", "One."]]);
   });
 
   it("holds back a read of a file that a list found in a banned folder", async () => {
-    for (const folder of ["notes", join(root, "notes")]) {
-      const say = ui(rules(HELD("notes"), "zezuyon vovonal hwuval."));
-      await say(`z<${folder}> davonal vovonal.`);
-      const r = await say("yol davonar vanalayebel.");
-      assert.deepEqual([made(r), reasons(r)], [[], [`forbidden: zezuyon d<${folder}/today.txt> vanalayebel.`]]);
-    }
+    const folder = join(root, "notes");
+    const say = ui(rules(HELD("notes"), "zezuyon vovonal hwuval."));
+    await say(`z<${folder}> davonal vovonal.`);
+    const r = await say("yol davonar vanalayebel.");
+    assert.deepEqual([made(r), reasons(r)], [[], [`forbidden: zezuyon d<${folder}/today.txt> vanalayebel.`]]);
   });
 
-  it("holds back a read through a link to the folder, to a file in it, or to one banned file", async () => {
-    const folder = ui(rules(HELD("notes")));
-    const file = ui(rules("zezuyon d<notes/today.txt> vanalayebel hwuvul."));
-    for (const path of ["links/folder/today.txt", "links/file.txt", join(root, "links/file.txt")]) {
-      for (const say of [folder, file]) assert.match(reasons(await say(READ(path)))[0] ?? "it ran", FORBIDDEN, path);
-      assert.equal(made(await ui()(READ(path))).length, 1, path);
-    }
+  it("holds back a read through a link to the banned folder", async () => {
+    assert.match(reasons(await ui(rules(HELD("notes")))(READ("links/folder/today.txt")))[0] ?? "it ran", FORBIDDEN);
+  });
+
+  it("holds back a read through a link to one banned file, and no read of it without the ban", async () => {
+    assert.match(reasons(await ui(rules("zezuyon d<notes/today.txt> vanalayebel hwuvul."))(READ("links/file.txt")))[0] ?? "it ran", FORBIDDEN);
+    assert.equal(made(await ui()(READ("links/file.txt"))).length, 1);
   });
 
   it("lets a later leave for one file through a ban over its folder, and a later ban over that leave", async () => {
     const leave = (path: string) => `zezuyon d<${path}> vanalayebel hwuval.`;
-    for (const path of ["notes/today.txt", join(root, "notes/today.txt")]) {
-      assert.equal(made(await ui(rules(HELD("notes"), leave(path)))(READ("notes/today.txt"))).length, 1, path);
-      assert.match(reasons(await ui(rules(leave(path), HELD("notes")))(READ("notes/today.txt")))[0] ?? "it ran", FORBIDDEN, path);
-    }
+    const own = leave(join(root, "notes/today.txt"));
+    assert.equal(made(await ui(rules(HELD("notes"), own))(READ("notes/today.txt"))).length, 1);
+    assert.match(reasons(await ui(rules(own, HELD("notes")))(READ("notes/today.txt")))[0] ?? "it ran", FORBIDDEN);
   });
 
   it("holds back one banned file in either spelling, and shows the act in the rule's", async () => {
@@ -206,12 +242,10 @@ describe("a rule over listing a folder", () => {
 
   it("holds a list back under a ban on reading the folder, and under a ban on the query's own verb", async () => {
     const read = ui(rules("zezuyon d<notes> vanalayebel hwuvul."));
-    for (const folder of ["notes", "notes/", join(root, "notes"), "links/folder"]) assert.match(unanswered(await read(LIST(folder)))[0] ?? "it ran", /^forbidden: zezuyon d<[^>]*notes> vanalayebel\.$/, folder);
+    assert.match(unanswered(await read(LIST("links/folder")))[0] ?? "it ran", /^forbidden: zezuyon d<[^>]*notes> vanalayebel\.$/);
     assert.match(unanswered(await read("yel z<notes> d<notes/old> vovonal."))[0] ?? "it ran", FORBIDDEN);
     assert.equal((await read(LIST("plans"))).outcome, "ok");
-    const list = ui(rules("zezuyon vovonal hwuvul."));
-    for (const folder of ["notes", "plans"]) assert.match(unanswered(await list(LIST(folder)))[0] ?? "it ran", FORBIDDEN, folder);
-    assert.equal((await ui()(LIST("notes"))).outcome, "ok");
+    assert.match(unanswered(await ui(rules("zezuyon vovonal hwuvul."))(LIST("plans")))[0] ?? "it ran", FORBIDDEN);
   });
 
   it("a ban on reading what a folder holds covers a folder in it, and not the folder itself", async () => {

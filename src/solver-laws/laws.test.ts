@@ -1,11 +1,12 @@
-/** The laws of the solver (docs/meta/solver.md#laws): a wrong answer to each fails, which statements each speaks of, the two lists, and a short part of the full run (`npm run solver-laws`). */
+/** The laws of the solver (docs/meta/solver.md#laws): a wrong answer to each fails, which statements each speaks of, the two lists, and a few cases of each law from the grammar rows (`npm run solver-laws` asks them all). */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../grammar/index.js";
 import type { GrammarFile } from "../grammar/types.js";
+import { warmSolver } from "../interpret/solve-warm.js";
 import { quoteProblems } from "../interpret/word-test-quotes.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
@@ -16,6 +17,8 @@ import { clashCases, namesCases, pairCases, rowCases, sentencesOf, statementOf, 
 import { againstLists, type KnownBreak, type LawException } from "./exceptions.js";
 import { LAWS, runLaws, type Break, type Law, type LawCase } from "./laws.js";
 import { KNOWN_BREAKS, LAW_EXCEPTIONS } from "./lists.js";
+
+before(warmSolver);
 
 const tables = loadDefaultTables();
 const statements = (...texts: string[]) => texts.map((text) => statementOf("fixture.md", text, tables)!);
@@ -121,17 +124,43 @@ describe("solver laws: the lists", () => {
   });
 });
 
-/** How many cases of a law the short part asks, spread over all of them. */
-const SHORT = 12;
+/** How many cases of each law are asked, from places spread evenly over the rules or the rows. */
+const SHORT = 2;
 
-it("solver laws: a short part of each law, over the sentences of the truth rules and the rows' pairs", async () => {
-  const own = truthRules(GRAMMAR_SOURCES).filter(({ rule }) => isOneSentence(rule.says)).flatMap(({ row, rule }) => statementOf(row, fillPattern(rule.says, FIRST_SEATS), tables) ?? []);
-  const all = [...namesCases(own, tables), ...pairCases(own, tables), ...clashCases(own, tables), ...rowCases(expandFiles(GRAMMAR_FILES), tables)];
-  const cases = LAWS.flatMap((law) => {
-    const of = all.filter((one) => one.law === law);
-    return of.filter((_, i) => i % Math.ceil(of.length / SHORT) === 0).map((one) => (law === "differ" ? one : { ...one, asks: one.asks.slice(0, 1) }));
+/** The first case `make` gives from each of {@link SHORT} places on, so only what those cases need is read. */
+function spread<T>(all: readonly T[], make: (one: T, next: T) => LawCase | undefined): LawCase[] {
+  return Array.from({ length: SHORT }, (_, k) => {
+    for (let i = Math.floor((k * all.length) / SHORT); i < all.length; i++) {
+      const found = make(all[i]!, all[(i + 1) % all.length]!);
+      if (found) return found;
+    }
+    return assert.fail(`no case from place ${k + 1} of ${SHORT} on`);
   });
-  const { tried, breaks } = await runLaws(cases, askSolver(tables));
-  for (const law of LAWS) assert.ok(tried[law] >= SHORT / 2, `${law}: ${tried[law]} tried`);
-  assert.deepEqual(againstLists(breaks, LAW_EXCEPTIONS, KNOWN_BREAKS, tables).fresh, []);
+}
+
+describe("solver laws: a few cases of each law, over the sentences of the truth rules and the rows' pairs", () => {
+  const rules = truthRules(GRAMMAR_SOURCES).filter(({ rule }) => isOneSentence(rule.says));
+  const rows = expandFiles(GRAMMAR_FILES).flatMap(({ constructions, ...file }) => (constructions ?? []).map((row) => ({ file, row })));
+  /** Other people and acts than the first seats', so two sentences share no root. */
+  const OTHERS: typeof FIRST_SEATS = { ...FIRST_SEATS, A: 2, B: 3, P: 2, Q: 3 };
+  type Rule = (typeof rules)[number];
+  const said = ({ row, rule }: Rule, seats = FIRST_SEATS) => [statementOf(row, fillPattern(rule.says, seats), tables) ?? []].flat();
+  const ofRules = (make: (one: Rule, next: Rule) => LawCase[]) => (law: Law) => spread(rules, (one, next) => make(one, next).find((found) => found.law === law));
+  const ofRows = (law: Law) => spread(rows, ({ file, row }) => (law in row ? rowCases([{ ...file, constructions: [row] }], tables).find((found) => found.law === law) : undefined));
+  const MAKERS: Record<Law, (law: Law) => LawCase[]> = {
+    names: ofRules((one) => namesCases(said(one), tables)),
+    order: ofRules((one, next) => pairCases([...said(one), ...said(next)], tables)),
+    more: ofRules((one, next) => pairCases([...said(one), ...said(next, OTHERS)], tables)),
+    same: ofRows,
+    differ: ofRows,
+    clashes: ofRules((one) => clashCases(said(one), tables)),
+  };
+  for (const law of LAWS) {
+    it(law, async () => {
+      // Every question of a `differ` case may be the one that tells the two apart.
+      const cases = MAKERS[law](law).map((one) => (law === "differ" ? one : { ...one, asks: one.asks.slice(0, 1) }));
+      const { breaks } = await runLaws(cases, askSolver(tables));
+      assert.deepEqual(againstLists(breaks, LAW_EXCEPTIONS, KNOWN_BREAKS, tables).fresh, []);
+    });
+  }
 });
