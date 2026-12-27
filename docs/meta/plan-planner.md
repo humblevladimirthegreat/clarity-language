@@ -2,10 +2,10 @@
 
 <!-- retie: skip -->
 
-**Status:** looking ahead is in `src/plan/` (`look-ahead.ts`, `first-copy.ts`, `trial-copy.ts`, `sayings.ts`), and is tested on the wizard's world; nothing searches for a plan yet  
+**Status:** looking ahead is in `src/plan/` (`look-ahead.ts`, `first-copy.ts`, `trial-copy.ts`, `sayings.ts`), and is tested on the wizard's world; the search for the steps is there too (`relevance.ts`, `search.ts`), and nothing writes a plan from them yet  
 **Design authority:** none. What an act needs, brings about and ends is said by its [description](interpreter.md#action-descriptions); this page teaches no form and decides no reading.
 
-The planner will work out a [plan](ageben-plan.md#plans) from a goal. What is here is the part it stands on: trying a step on a copy of the facts, with nothing called and nothing changed outside the copy.
+The planner will work out a [plan](ageben-plan.md#plans) from a goal. What is here is how it finds the steps, and what that stands on: trying a step on a copy of the facts, with nothing called and nothing changed outside the copy.
 
 ## Looking ahead
 <a id="looking-ahead"></a>
@@ -51,6 +51,24 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 - **Where they differ, the application is right.** The log's fact is in `overruled`, and nothing follows from it. When several of the log's facts can't all be so, or an answer may have ended one, nothing says which is wrong: each is in `doubted`, and the copy can't tell it. A fact that no act or rule changes (*the hall is a room*) is never the one at fault.
 - **An old word stands where no query can check it.** The pack says that the door is shut, and the copy says so after someone opened it. So the log has to hold what was done since.
 - **`closed`** is for a log that says all there is, as [a closed pack](knowledge-store.md#packs) does. Without it, much can't be told: nothing says that the player isn't a door, which alone is in two rooms.
+
+## The search
+<a id="search"></a>
+
+`search` (`src/plan/search.ts`) takes a first copy and a goal, and gives every shortest way to it, or why there is none.
+
+- **It works back from the goal** (`src/plan/relevance.ts`). A tool is taken in only when one of its results says something that is wanted and not so, directly or through a rule. A need that isn't so and that no tool brings about ends the step at once, before anything else of it is worked back from.
+- **A need can be met from either side.** *If A is in O, A goes to E only if the door between them is open* is met by opening the door, and by not being in O.
+- **It plays forward, one call more at a time.** Each state is a trial copy. What is missing there is worked back from too, since a step may have ended what held at the start. A way that can't fit in the calls left is not looked into, so the first way found is a shortest one.
+- **What keeps a step harmless is wanted too.** When a step ends something through a rule, what would stop that rule is worked back from as well: shut the door, and then sleep.
+- **Needs are read off the copy.** The solver is asked about each need of a plan that was found, and a plan it doesn't say yes to is not given.
+
+| The answer (`kind`) | Means |
+|---------------------|-------|
+| `plans` | every shortest way, each once whatever its order; one with no steps where the goal is so already |
+| `untold` | there would be a way if the needs it names were known to hold |
+| `banned` | there would be a way without the bans it names |
+| `none` | no way of any length, or with `within` none of so many calls or fewer; `unmet` names the needs in the way |
 
 ## The wizard's world
 <a id="world"></a>

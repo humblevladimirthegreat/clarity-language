@@ -1,0 +1,380 @@
+/**
+ * From a goal to the shortest ways to it (docs/meta/plan-planner.md#search): steps are tried on trial copies, the most
+ * promising first, and only steps that can matter ({@link relevanceOf}). Nothing is called.
+ * Browser-safe: no Node APIs.
+ */
+import { valueKey } from "../generic-ui/values.js";
+import type { ActionEntry } from "../interpret/actions.js";
+import { invariant } from "../assert.js";
+import { needsOf, played, type Asking } from "./look-ahead.js";
+import { isMet, relevanceOf, wantedKey, type Ended, type Ground, type Link, type Point, type Relevance, type RelevanceAsking, type Wanted } from "./relevance.js";
+import type { TrialCopy } from "./trial-copy.js";
+
+/** The most calls that a plan may take, unless the caller says otherwise. */
+export const MOST_CALLS = 8;
+
+export type SearchAsking = Omit<RelevanceAsking, "lenient"> & {
+  copy: TrialCopy;
+  /** What has to be so at the end, all of it. */
+  goal: readonly Wanted[];
+  /** What the solver is told beside the copy when it confirms the needs of a plan. */
+  asking: Asking;
+  limit?: number;
+  /** The rule that bans a step, if one does. */
+  banned?: (step: Ground) => Promise<string | undefined> | string | undefined;
+};
+
+/** Something that stayed unmet, and the step that needs it; without `wanted`, no fact of a copy can hold what the need says. */
+export type Unmet = { wanted?: Wanted; for?: { step: Ground; need: ActionEntry } };
+export type Ban = { step: Ground; ban: string };
+
+export type Searched = {
+  /** Each tool looked at, with what it was looked at for. */
+  looked: Relevance["looked"];
+  /** Each tool whose result says something wanted and that a need ended at once. */
+  turned: Ended[];
+  /** How many states were tried. */
+  states: number;
+} & (
+  /** Every shortest way, each in an order that works; one of no steps where the goal is so already. */
+  | { kind: "plans"; plans: Ground[][] }
+  /** There would be a way if these needs were known to hold. */
+  | { kind: "untold"; unmet: Unmet[] }
+  /** There would be a way without these bans. */
+  | { kind: "banned"; bans: Ban[] }
+  /** No way at all, or with `within` none of so many calls or fewer. */
+  | { kind: "none"; within?: number; unmet: Unmet[] }
+);
+
+type Node = { copy: TrialCopy; calls: number; left: number; tried: number; from: { node: Node; step: Ground }[] };
+
+/** Whether something wanted counts as so in a copy. */
+type Met = (copy: TrialCopy, wanted: Wanted) => boolean;
+
+/**
+ * How many calls a state is from the goal at least, if no step ended anything (the LM-cut bound of Helmert and Domshlak,
+ * 2009); `Infinity` where not even that would reach it, so that no way leads on from there.
+ */
+class Estimate {
+  private uses: number[][] = [];
+  private linked = 0;
+  /** The links that could still be of use. */
+  private live: number[] = [];
+  constructor(private readonly relevance: Relevance, private readonly off: ReadonlySet<Link>, private readonly met: Met) {}
+
+  private grow(): void {
+    const { points, links } = this.relevance;
+    while (this.uses.length < points.length) this.uses.push([]);
+    for (; this.linked < links.length; this.linked++) {
+      this.live.push(this.linked);
+      for (const at of links[this.linked]!.from) this.uses[at]!.push(this.linked);
+    }
+    // A guess is over once somebody has looked.
+    this.live = this.live.filter((i) => !links[i]!.guess || !points[links[i]!.to]!.opened);
+  }
+
+  /** Pass over the links that rest on something that is never so, or lead only to that. */
+  prune(): void {
+    this.grow();
+    const { links, never } = this.relevance;
+    this.live = links.flatMap((l, i) => (this.off.has(l) || (l.guess && this.relevance.points[l.to]!.opened) || never.has(l.to) || l.from.some((at) => never.has(at)) ? [] : [i]));
+    this.uses.forEach((of) => (of.length = 0));
+    for (const i of this.live) for (const at of links[i]!.from) this.uses[at]!.push(i);
+    this.linked = links.length;
+  }
+
+  /** The dearest thing on the cheapest way to each point, and the point that makes each link so dear. */
+  private values(met: (p: Point) => boolean, cost: readonly number[]): { value: number[]; dearest: number[] } {
+    const { points, links } = this.relevance;
+    const value: number[] = new Array(points.length).fill(Infinity);
+    const dearest: number[] = new Array(links.length).fill(-1);
+    const missing: number[] = new Array(links.length).fill(0);
+    for (const i of this.live) missing[i] = links[i]!.from.length;
+    const done: boolean[] = new Array(points.length).fill(false);
+    const queue: number[][] = [[]];
+    const reach = (at: number, v: number): void => {
+      if (v >= value[at]!) return;
+      value[at] = v;
+      (queue[v] ??= []).push(at);
+    };
+    const usable = (i: number): boolean => !this.off.has(links[i]!);
+    for (const p of points) if (met(p)) reach(p.at, 0);
+    for (const i of this.live) if (!links[i]!.from.length && usable(i)) reach(links[i]!.to, cost[i]!);
+    for (let v = 0; v < queue.length; v++)
+      for (const at of queue[v] ?? []) {
+        if (done[at]) continue;
+        done[at] = true;
+        for (const i of this.uses[at]!) if (!--missing[i]! && usable(i)) (dearest[i] = at), reach(links[i]!.to, v + cost[i]!);
+      }
+    return { value, dearest };
+  }
+
+  /** The points that nothing can make so from this copy, whatever a step ends. */
+  hopeless(copy: TrialCopy): number[] {
+    this.grow();
+    const { points, links } = this.relevance;
+    const { value } = this.values((p) => !!p.wanted && this.met(copy, p.wanted), links.map(() => 0));
+    return points.filter((p) => value[p.at] === Infinity).map((p) => p.at);
+  }
+
+  /**
+   * Look for what brings about each of these that is not so in the copy, as far back as a way of so many calls can reach.
+   * Of several things that a way needs together, one is looked into at a time: a way that is known to take more calls than
+   * are left, or that ends, has nothing else of it asked.
+   */
+  open(from: readonly Point[], copy: TrialCopy, calls: number): void {
+    const { points, links, never } = this.relevance;
+    for (let more = true; more; ) {
+      more = false;
+      this.grow();
+      const isSo = (p: Point): boolean => !!p.wanted && this.met(copy, p.wanted);
+      const { value } = this.values(isSo, links.map((l) => (l.step || l.guess ? 1 : 0)));
+      const seen = new Set<number>();
+      let next = [...from];
+      for (let back = 0; next.length; back++) {
+        const further: Point[] = [];
+        for (const point of next) {
+          if (seen.has(point.at) || never.has(point.at) || isSo(point) || back + value[point.at]! > calls) continue;
+          seen.add(point.at);
+          if (!point.opened) {
+            this.relevance.open(point);
+            more = true;
+            continue;
+          }
+          for (const l of point.by) {
+            const cost = l.step ? 1 : 0;
+            if (l.guess || this.off.has(l) || l.from.some((at) => never.has(at) || back + cost + value[at]! > calls)) continue;
+            const needs = l.from.map((at) => points[at]!).filter((q) => !isSo(q));
+            const first = needs.find((q) => !q.opened);
+            (cost ? further : next).push(...(first ? [first] : needs));
+          }
+        }
+        next = further;
+      }
+    }
+  }
+
+  least(goals: readonly Point[], copy: TrialCopy): number {
+    this.grow();
+    const { points, links } = this.relevance;
+    const met = points.map((p) => !!p.wanted && this.met(copy, p.wanted));
+    const cost = links.map((l) => (l.step || l.guess ? 1 : 0));
+    for (let total = 0; ; total++) {
+      const { value, dearest } = this.values((p) => met[p.at]!, cost);
+      const goal = goals.reduce((a, b) => (value[b.at]! > value[a.at]! ? b : a));
+      if (value[goal.at] === Infinity) return Infinity;
+      if (value[goal.at] === 0) return total;
+      // The points that lead to the goal at no cost, and then the steps that lead into them from outside.
+      const near = new Set([goal.at]);
+      for (const at of near) for (const l of points[at]!.by) if (!this.off.has(l)) void this.nearer(l, links, cost, dearest, near);
+      const outside = new Set(points.flatMap((p) => (met[p.at] && !near.has(p.at) ? [p.at] : [])));
+      const cut = new Set<number>();
+      const cross = (i: number): void => void (near.has(links[i]!.to) ? cut.add(i) : outside.add(links[i]!.to));
+      for (const i of this.live) if (!links[i]!.from.length && !this.off.has(links[i]!)) cross(i);
+      for (const at of outside) for (const i of this.uses[at]!) if (dearest[i] === at) cross(i);
+      invariant([...cut].some((i) => cost[i]! > 0), "a goal that is not so takes a step");
+      for (const i of cut) cost[i] = 0;
+    }
+  }
+
+  private index = new Map<Link, number>();
+  private nearer(l: Link, links: readonly Link[], cost: readonly number[], dearest: readonly number[], near: Set<number>): void {
+    for (; this.index.size < links.length; ) this.index.set(links[this.index.size]!, this.index.size);
+    const i = this.index.get(l)!;
+    if (cost[i] === 0 && dearest[i]! >= 0) near.add(dearest[i]!);
+  }
+}
+
+/** A state by what it holds otherwise than the first copy. */
+function stateKey(copy: TrialCopy, first: TrialCopy): string {
+  const out: string[] = [];
+  for (const [key, of] of copy.facts) {
+    const was = first.facts.get(key);
+    if (of === was) continue;
+    for (const [id, { so }] of of) if (so !== (was?.get(id)?.so ?? (first.closed ? "no" : "unknown"))) out.push(`${key} ${id} ${so}`);
+  }
+  return out.sort().join("\n");
+}
+
+type Ran = { looked: Relevance["looked"]; turned: Ended[]; states: number; plans: Ground[][]; within?: number; unmet: Unmet[]; bans: Ban[] };
+
+/** One search: with `lenient`, what can't be told counts as it is wanted. */
+async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...asking }: SearchAsking, lenient: boolean): Promise<Ran> {
+  const relevance = relevanceOf(first, { ...asking, lenient });
+  const { points, steps, never } = relevance;
+  const goals = goal.map(relevance.pointOf);
+  const off = new Set<Link>();
+  // The goal has to be known to hold, whatever else is taken for granted.
+  const ends = new Set(goal.map(wantedKey));
+  const met: Met = (copy, wanted) => isMet(copy, wanted, lenient && !ends.has(wantedKey(wanted)));
+  const estimate = new Estimate(relevance, off, met);
+  const bans: Ban[] = [];
+  const judged = new Set<string>();
+  const root: Node = { copy: first, calls: 0, left: 0, tried: 0, from: [] };
+  const nodes = new Map<string, Node>([["", root]]);
+  const isOver = ({ copy }: Node): boolean => goal.every((w) => met(copy, w));
+
+  /** What would keep a step from ending something, and the state it would have to be so in. */
+  const kept = new Map<string, { point: Point; node: Node }>();
+  const ids = new Map<Node, number>([[root, 0]]);
+  /** The least calls of a way that sees to one of them first, and then takes the step. */
+  const callsOf = ({ point, node }: { point: Point; node: Node }): number => node.calls + 1 + estimate.least([point], node.copy);
+  /** The most calls that the ways under trial take: raised by one when none of so many is left. */
+  let bound = 0;
+  /** Bring every state up to date with the steps found so far; asking about one may find more. */
+  let known = "";
+  const settle = (): void => {
+    for (let now = ""; (now = [bound, steps.length, off.size, kept.size].join()) !== known; ) {
+      known = now;
+      for (const node of nodes.values()) if (node.left !== Infinity) estimate.open(goals, node.copy, bound - node.calls);
+      for (const { point, node } of kept.values()) estimate.open([point], node.copy, bound - node.calls - 1);
+      for (const at of estimate.hopeless(first)) never.add(at);
+      estimate.prune();
+      for (const node of nodes.values()) node.left = estimate.least(goals, node.copy);
+    }
+  };
+  const isReady = ({ from }: Link, copy: TrialCopy): boolean =>
+    from.every((at) => {
+      const { wanted, by } = points[at]!;
+      return wanted ? met(copy, wanted) : by.some((l) => isReady(l, copy));
+    });
+  /** What would keep a step from ending something that is wanted is wanted too. */
+  const spare = (node: Node, after: TrialCopy): void => {
+    for (const p of [...points])
+      if (p.wanted && !never.has(p.at) && met(node.copy, p.wanted) && !met(after, p.wanted))
+        for (const w of relevance.keepers(p.wanted, node.copy, after)) if (!met(node.copy, w)) kept.set(`${wantedKey(w)} ${ids.get(node)}`, { point: relevance.pointOf(w), node });
+  };
+
+  let found = false;
+  /** Whether a way may be longer than the last bound. */
+  let isCut = false;
+  for (;;) {
+    if (isOver(root)) break;
+    settle();
+    let next: Node | undefined;
+    for (const node of nodes.values()) {
+      if (node.tried === steps.length || node.calls + node.left > bound || isOver(node)) continue;
+      const by = next && node.calls + node.left - (next.calls + next.left);
+      if (by === undefined || by < 0 || (by === 0 && node.calls > next!.calls)) next = node;
+    }
+    if (!next) {
+      const further = Math.min(...[...[...nodes.values()].flatMap((n) => (isOver(n) ? [] : [n.calls + n.left])), ...[...kept.values()].map(callsOf)].filter((f) => f > bound), Infinity);
+      isCut = further !== Infinity;
+      if (found || Math.max(bound + 1, further) > limit || further === Infinity) break;
+      bound = further;
+      continue;
+    }
+    const { copy, calls } = next;
+    for (; next.tried < steps.length; next.tried++) {
+      const { step, link } = steps[next.tried]!;
+      if (off.has(link) || !isReady(link, copy)) continue;
+      const ban = judged.has(step.id) ? undefined : await banned?.(step);
+      judged.add(step.id);
+      if (ban !== undefined) {
+        bans.push({ step, ban });
+        off.add(link);
+        continue;
+      }
+      const { copy: after, clashes } = played(copy, step.step, asking.rules);
+      if (clashes.length) continue;
+      spare(next, after);
+      const key = stateKey(after, first);
+      const had = nodes.get(key);
+      if (had && had.calls < calls + 1) continue;
+      if (had && had.calls === calls + 1) had.from.push({ node: next, step });
+      else {
+        const node: Node = { copy: after, calls: calls + 1, left: 0, tried: 0, from: [{ node: next, step }] };
+        nodes.set(key, node);
+        ids.set(node, ids.size);
+        estimate.open(goals, after, bound - node.calls);
+        node.left = estimate.least(goals, after);
+        found ||= isOver(node);
+      }
+    }
+  }
+  const over = [...nodes.values()].filter(isOver);
+  const least = Math.min(...over.map((n) => n.calls));
+  const plans = waysTo(over.filter((n) => n.calls === least));
+  const nearest = [...nodes.values()].reduce((a, b) => (b.left < a.left ? b : a));
+  return { looked: relevance.looked, turned: relevance.turned(), states: nodes.size, plans, bans, ...(isCut ? { within: limit } : {}), unmet: plans.length ? [] : unmetIn(relevance, goals, nearest.copy, met) };
+}
+
+/** Every way to some states, one for each choice of steps: the same steps in another order are the same way. */
+function waysTo(ends: readonly Node[]): Ground[][] {
+  const known = new Map<Node, Map<string, Ground[]>>();
+  const to = (node: Node): Map<string, Ground[]> => {
+    const had = known.get(node);
+    if (had) return had;
+    const ways = new Map<string, Ground[]>(node.from.length ? [] : [["", []]]);
+    known.set(node, ways);
+    for (const { node: before, step } of node.from)
+      for (const way of to(before).values()) {
+        const all = [...way, step];
+        const id = all.map((s) => s.id).sort().join("\n");
+        if (!ways.has(id)) ways.set(id, all);
+      }
+    return ways;
+  };
+  return [...new Map(ends.flatMap((end) => [...to(end)])).values()];
+}
+
+/** The needs that every way back ends in, or the goal itself where the ways end in none. */
+function unmetIn({ points, never }: Relevance, goals: readonly Point[], copy: TrialCopy, met: Met): Unmet[] {
+  const out = new Map<string, Unmet>();
+  const missing = (p: Point): boolean => !p.wanted || !met(copy, p.wanted);
+  const seen = new Set<Point>();
+  const next = goals.filter(missing);
+  const note = ({ step, need, wanted }: Ended): void => void out.set(wanted ? wantedKey(wanted) : need.label, { ...(wanted ? { wanted } : {}), for: { step, need } });
+  for (const p of next) {
+    if (seen.has(p)) continue;
+    seen.add(p);
+    p.ended.forEach(note);
+    const back = p.by.flatMap((l) => l.from.map((at) => points[at]!)).filter((q) => missing(q) && (never.has(q.at) || !never.has(p.at)));
+    if (p.wanted && !p.by.length && !p.ended.length) out.set(wantedKey(p.wanted), { wanted: p.wanted });
+    next.push(...back);
+  }
+  return out.size ? [...out.values()] : goals.filter(missing).map((p) => ({ wanted: p.wanted! }));
+}
+
+/** Each need of a plan that the solver does not say yes to, asked of the copy at the step's turn. */
+export async function unconfirmed(first: TrialCopy, plan: readonly Ground[], { rules, asking }: Pick<SearchAsking, "rules" | "asking">): Promise<Unmet[]> {
+  let copy = first;
+  const out: Unmet[] = [];
+  for (const step of plan) {
+    for (const { need, so } of await needsOf(copy, step.step, asking)) if (so !== "yes") out.push({ for: { step, need: need.entry } });
+    copy = played(copy, step.step, rules).copy;
+  }
+  return out;
+}
+
+/**
+ * Every shortest way to the goal, or why there is none. What can't be told never counts as met: where a way rests on it,
+ * the answer is the needs that nobody can tell, and where a ban alone is in the way, the ban.
+ */
+export async function search(asking: SearchAsking): Promise<Searched> {
+  const ran = await searched(asking, false);
+  const { looked, turned, states } = ran;
+  const about = { looked, turned, states };
+  if (ran.plans.length) {
+    const doubts = (await Promise.all(ran.plans.map((plan) => unconfirmed(asking.copy, plan, asking)))).map((unmet, i) => ({ unmet, plan: ran.plans[i]! }));
+    const sure = doubts.filter((d) => !d.unmet.length).map((d) => d.plan);
+    return sure.length ? { kind: "plans", plans: sure, ...about } : { kind: "untold", unmet: doubts.flatMap((d) => d.unmet), ...about };
+  }
+  const { banned: _, ...free } = asking;
+  if (ran.bans.length) {
+    const [way] = (await searched(free, false)).plans;
+    const bans = ran.bans.filter(({ step }) => way?.some((s) => s.id === step.id));
+    if (bans.length) return { kind: "banned", bans, ...about };
+  }
+  if (asking.copy.closed && ![...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown"))) return { kind: "none", ...(ran.within === undefined ? {} : { within: ran.within }), unmet: ran.unmet, ...about };
+  const hoped = await searched(asking, true);
+  const [way] = hoped.plans;
+  if (way) return { kind: "untold", unmet: await unconfirmed(asking.copy, way, asking), ...about };
+  // Nothing brings the goal about, and it may be so already.
+  const unsure = asking.goal.filter((w) => !isMet(asking.copy, w, false) && isMet(asking.copy, w, true));
+  if (unsure.length) return { kind: "untold", unmet: unsure.map((wanted) => ({ wanted })), ...about };
+  return { kind: "none", ...(hoped.within === undefined ? {} : { within: hoped.within }), unmet: hoped.unmet, ...about };
+}
+
+/** A step as one line: its tool, and its things by their keys. */
+export const stepText = ({ tool, step }: Ground): string => `${tool.name}(${Object.values(step.things).map((v) => (v.type === "handle" ? v.id : valueKey(v))).join(", ")})`;
