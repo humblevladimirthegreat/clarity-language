@@ -47,11 +47,21 @@ export function stampState(now: readonly Compared[], stamps: readonly ClaimStamp
   return { unconfirmed: now.filter((c) => !kept.has(key(c))), stale: stamps.filter((s) => !live.has(key(s))) };
 }
 
+/** Whether something compared is of a target: `PAGE`, `PAGE#ID` or `group:ID`. */
+const isOf = (target: string, of: string): boolean => of === target || of.startsWith(`${target}#`);
+
+/** The targets that nothing is of: no claimed sentence, no word group and no stamp. */
+export const unknownTargets = (now: readonly Compared[], stamps: readonly ClaimStamp[], targets: readonly string[]): string[] => targets.filter((target) => ![...now, ...stamps].some(({ of }) => isOf(target, of)));
+
+/** What is not confirmed as it stands and is of a target; with no target, all of it. */
+export const toCompare = (now: readonly Compared[], stamps: readonly ClaimStamp[], targets: readonly string[]): Compared[] =>
+  stampState(now, stamps).unconfirmed.filter(({ of }) => targets.length === 0 || targets.some((target) => isOf(target, of)));
+
 /** The stamps once what `targets` names is confirmed: `PAGE`, `PAGE#ID` or `group:ID`. Throws on a target nothing is of. A stale stamp of a target goes. */
 export function confirmed(now: readonly Compared[], stamps: readonly ClaimStamp[], targets: readonly string[], by: StampBy, date: string): { stamps: ClaimStamp[]; confirmed: Compared[] } {
-  const hits = (target: string, of: string): boolean => of === target || of.startsWith(`${target}#`);
-  for (const target of targets) invariant(now.some((c) => hits(target, c.of)) || stamps.some((s) => hits(target, s.of)), `no claimed sentence and no word group is of ${target}`);
-  const named = ({ of }: { of: string }): boolean => targets.some((target) => hits(target, of));
+  const unknown = unknownTargets(now, stamps, targets);
+  invariant(unknown.length === 0, `no claimed sentence and no word group is of ${unknown.join(", ")}`);
+  const named = ({ of }: { of: string }): boolean => targets.some((target) => isOf(target, of));
   const { unconfirmed, stale } = stampState(now, stamps);
   const fresh = unconfirmed.filter(named);
   const gone = new Set(stale.filter(named).map(key));

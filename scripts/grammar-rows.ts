@@ -22,8 +22,11 @@ import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../sr
 import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { splitTagged } from "../src/lint/prose-sentences.js";
 import { headingSummaries } from "../src/lint/agent-summaries.js";
+import { comparedNow, toCompare, unknownTargets } from "../src/grammar/claim-stamps.js";
+import { namedRoots } from "../src/grammar/claim-words.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
-import { claimFindings, confirmClaims, needsClaim, readingsWith, sentenceLines, sentencesOf, stampLines } from "./lib/grammar-rows-claims.ts";
+import { briefFiles, writeBrief } from "./lib/claims-brief.ts";
+import { claimFindings, confirmClaims, needsClaim, readingsWith, readStamps, sentenceLines, sentencesOf, stampLines } from "./lib/grammar-rows-claims.ts";
 import { lineFindings, truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
@@ -140,6 +143,14 @@ const cli = defineCli({
         "none (NO CLAIM) with the rows that quote it, their witnesses and rejection ids; and one with a noise verdict with\n" +
         "its reason. On the pages named (or every stage page), counted per band; a report, never a failure. The list goes\n" +
         "to tmp/logs/grammar-rows-claims.txt; `npm run claims` tries the claims",
+    },
+    brief: {
+      type: "string",
+      value: "DIR",
+      help:
+        "with --claims: in place of the list, write into DIR the files of a reader who compares the claims with the pages and\n" +
+        "sees nothing else (docs/meta/grammar-tables.md#claims-stamps): sentences.md, groups.md and key.md. They hold every\n" +
+        "sentence and word group whose stamp is missing or old; the names after --claims, here PAGE#ID or group:ID, narrow them",
     },
     "confirm-claims": {
       type: "string",
@@ -295,6 +306,7 @@ export type Args = {
   prose?: string[];
   summaries?: string[];
   claims?: string[];
+  brief?: string;
   formTriggers?: string[];
   teaching?: string[];
   markTeaching?: string[];
@@ -318,6 +330,8 @@ export function parseArgs(argv: string[]): Args {
   const { flags } = cli.read(argv);
   const args: Args = {};
   for (const name of ["check", "lint", "prose", "render", "confirm", "claims"] as const) if (flags[name]) args[name] = flags[name];
+  if (flags.brief !== undefined) args.brief = flags.brief;
+  if (args.brief !== undefined && !args.claims) throw new ArgError("--brief goes with --claims");
   if (flags.summaries) args.summaries = flags.summaries;
   if (flags["form-triggers"]) args.formTriggers = flags["form-triggers"];
   if (flags.teaching) args.teaching = flags.teaching;
@@ -574,6 +588,18 @@ function runSummaries(names: string[]): void {
   writeFileSync(path, `${[...pageLines, "", `missing fields: ${missing.length} rule(s) only owned text states, by row, with the field each lacks`, ...missing.sort(), "", "every sentence:", ...lines].join("\n")}\n`);
   console.log(`grammar-rows --summaries: ${missing.length} rule(s) only owned text states, each with the field it lacks`);
   console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
+}
+
+/** `--claims --brief`: the files of a reader who compares what nobody has confirmed as it stands, of the targets named or all of it. */
+function runClaimsBrief(dir: string, targets: string[]): void {
+  const now = comparedNow(claimsOf(GRAMMAR_SOURCES));
+  const stamps = readStamps();
+  const unknown = unknownTargets(now, stamps, targets);
+  if (unknown.length) throw new ArgError(`--brief: no claimed sentence and no word group is of ${unknown.join(", ")}; name PAGE#ID or group:ID`);
+  const tables = loadDefaultTables();
+  const pages = stagePages().map(({ page }) => ({ page, markdown: readFileSync(grammarPath(page)!, "utf8") }));
+  const files = briefFiles(toCompare(now, stamps, targets), readingsWith(GRAMMAR_FILES, tables), { tables, roots: namedRoots(GRAMMAR_FILES) }, pages);
+  for (const line of writeBrief(dir, files)) console.log(line);
 }
 
 /** `--claims`: each sentence that a claim is for, on the pages named (or every stage page), with its claims. A report. */
@@ -1196,7 +1222,8 @@ function runArgs(args: Args): void {
   if (args.rulings) ok = runRulings() && ok;
   if (args.prose) ok = runProse(args.prose) && ok;
   if (args.summaries) runSummaries(args.summaries);
-  if (args.claims) ok = runClaimsList(args.claims) && ok;
+  if (args.claims && args.brief !== undefined) runClaimsBrief(args.brief, args.claims);
+  else if (args.claims) ok = runClaimsList(args.claims) && ok;
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.teaching) ok = runTeaching(args.teaching) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;

@@ -166,6 +166,9 @@ function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonl
 /** The root of the cast's first name (grammar-docs.md#house-cast), which a compound of names is made with. */
 const NAME_ROOT = "azozo";
 
+/** The roots a pool's words have when any root would do: the dictionary's first root and first compound, and the name. A group with a word of one of them is open. */
+export const anyRoots = ({ published, compounds }: ClassifyTables): ReadonlySet<string> => new Set([[...published.keys()][0]!, [...compounds.keys()][0]!, NAME_ROOT]);
+
 /** The glosser's closed forms: joins, hooks, say words and overlay senses, hooked joins left to a frame that writes one. */
 const closedSpellings = (() => {
   const kept = new WeakMap<ClassifyTables, string[]>();
@@ -198,7 +201,7 @@ export function placeOf(pick: GroupPick): Place {
 }
 
 /** The fields a place gives a word's slot. */
-function placeSlot(place: Place): Pick<WordSlot, "roles" | "bl" | "notBl" | "gl" | "notGl"> {
+export function placeSlot(place: Place): Pick<WordSlot, "roles" | "bl" | "notBl" | "gl" | "notGl"> {
   if (place === "bare") return { roles: [] };
   if (place === "hosted") return { roles: [ROLE.extraNoun], bl: true };
   if (place === "beforeNoun") return { roles: [ROLE.adjective], gl: true };
