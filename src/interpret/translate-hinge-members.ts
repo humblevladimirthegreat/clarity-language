@@ -46,8 +46,25 @@ export function pairSlots(tr: Translator): Set<string> {
 }
 
 /** Where a query and a target sit, by their readings. */
-export function sites(tr: Translator, query: ReadingId, target: ReadingId): { querySite: TermSite; targetSite: TermSite } {
+export type Sites = (query: ReadingId, target: ReadingId) => { querySite: TermSite; targetSite: TermSite };
+
+/** {@link Sites}, each site built anew. */
+export function sites(tr: Translator, query: ReadingId, target: ReadingId): ReturnType<Sites> {
   return { querySite: tr.site(query), targetSite: tr.site(target) };
+}
+
+/**
+ * {@link sites} with each reading's site kept, for a pass that compares every claim with every other. The table is for
+ * one pass that only matches: a site is built from what the translator has written so far, so it goes stale once a claim is added.
+ */
+export function siteTable(tr: Translator): Sites {
+  const known = new Map<ReadingId, TermSite>();
+  const siteOf = (id: ReadingId): TermSite => {
+    const site = known.get(id) ?? tr.site(id);
+    known.set(id, site);
+    return site;
+  };
+  return (query, target) => ({ querySite: siteOf(query), targetSite: siteOf(target) });
 }
 
 /** The individuals the log puts in a set: in its kind, or all of them when it has none, but the ones left out of it. */
@@ -171,12 +188,14 @@ function namesOf(tr: Translator): (text: string) => ReadonlySet<string> {
  */
 function namedPairs(tr: Translator, e: EveryHinge, sides: readonly Side[], all: readonly Member[][], text: string, claim: TermSource, names: (text: string) => ReadonlySet<string>): Members[] {
   const named = names(text);
+  // No table: `everyHingeMembers` adds claims between these calls.
+  const at: Sites = (query, target) => sites(tr, query, target);
   return sides.flatMap((side) => {
     const of = e.sets.map((set, i) => {
       const open = tr.denied.has(text) && saysNothingOf(side, set, claim.claim);
       return open || !side.words.some(([, s]) => s === set) ? all[i]! : all[i]!.filter(([m]) => named.has(m));
     });
-    return meeting(tr, e, side, claim, of).map(([members]) => members);
+    return meeting(at, e, side, claim, of).map(([members]) => members);
   });
 }
 
@@ -184,7 +203,7 @@ function namedPairs(tr: Translator, e: EveryHinge, sides: readonly Side[], all: 
  * The `fits` facts of the built pairs' slots, each claim of the pool against the pairs it may be about: the ones whose
  * members it names, or any, for a set it names no member of or says nothing of.
  */
-export function pairFits(tr: Translator): string[] {
+export function pairFits(tr: Translator, at: Sites): string[] {
   const names = namesOf(tr);
   const out: string[] = [];
   for (const e of tr.everyHinges) {
@@ -199,7 +218,7 @@ export function pairFits(tr: Translator): string[] {
           const about = all[i]!.filter(([m]) => named.has(m));
           return about.length && !saysNothingOf(side, set, claim.claim) ? about : all[i]!;
         });
-        for (const [members, says, said] of meeting(tr, e, side, claim, of)) {
+        for (const [members, says, said] of meeting(at, e, side, claim, of)) {
           const id = slotArgs(e, members);
           if (!tr.pairs.has(id)) continue;
           const slot = side.slot(id);
@@ -222,13 +241,13 @@ function saysNothingOf({ claim: own, words }: Side, set: HingeSet, claim: Claim)
  * (`fits(slot, P)`), and the side at least the claim (`fits(P, slot)`). A claim that is not even about the side with the
  * members' words left out is compared once; so is each member with a side that does not name the other.
  */
-function meeting(tr: Translator, e: EveryHinge, side: Side, { reading, claim }: TermSource, [firsts, seconds]: readonly (readonly Member[])[]): [Members, boolean, boolean][] {
+function meeting(at: Sites, e: EveryHinge, side: Side, { reading, claim }: TermSource, [firsts, seconds]: readonly (readonly Member[])[]): [Members, boolean, boolean][] {
   const [first, second] = e.sets as readonly [HingeSet, HingeSet];
   if (!firsts?.length || !seconds?.length) return [];
   const { words, claim: own } = side;
   const site = side.site.id;
-  const says = (query: Claim): boolean => !!match(query, claim, { ...sites(tr, site, reading), groups: true });
-  const said = (query: Claim, target: Claim): boolean => !!match(query, target, sites(tr, reading, site));
+  const says = (query: Claim): boolean => !!match(query, claim, { ...at(site, reading), groups: true });
+  const said = (query: Claim, target: Claim): boolean => !!match(query, target, at(reading, site));
   const less = (c: Claim): Claim => lessWords(c, own, words.map(([word]) => word));
   const any = withMembers(side, new Map([[first, firsts[0]!], [second, seconds[0]!]]));
   const [maySay, maySaid] = [says(less(own)), said(less(claim), any)];
