@@ -260,7 +260,7 @@ A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and t
 >
 > "Azozon walks, and Alazun sits."
 
-A stand-in takes no `-x`{data-form=form.pluralMark.plural} either: it stands for what a sentence says, which is not a group, so `darlx` is not a word.
+A stand-in on `/z/`, `/d/` or `/b/` takes no `-x`{data-form=form.pluralMark.plural} either: it stands for what a sentence says, which is not a group, so `darlx` is not a word.
 
 **Compare with:** three English phrases that look alike take different forms. The first reports a claim, the second reports an instruction, and the third gives a purpose, which takes a hinge:
 

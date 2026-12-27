@@ -290,7 +290,7 @@ export const grammar = {
       site: "joins.md#unspecified-member-r-phrase",
       cite: [
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in on `/z/`, `/d/` or `/b/` takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
       ],
       agentText: [
         { anchor: "joins.md#unspecified-member-r-phrase", saidBy: "join.plural" },
