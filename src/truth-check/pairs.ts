@@ -1,6 +1,7 @@
 // Pairs of truth rules (docs/meta/solver.md#truth-pairs): every two rules, one inside the other or one sentence after the
 // other, with the truth the two give together. No parser, reader or solver has a part in a truth.
 import { invariant } from "../assert.js";
+import { memberText } from "../forms/set-jobs.js";
 import { endingPattern } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { membersOf } from "../grammar/sets.generated.js";
@@ -341,7 +342,7 @@ const isDenial = ({ row, rule: { truth } }: FiledRule): boolean => row === NOT_R
 const deniesAct = (truth: Truth, gap: Gap): boolean => ("all" in truth ? truth.all.some((part) => deniesAct(part, gap)) : "not" in truth && "does" in truth.not && truth.not.who === gap);
 
 /** Whether a rule's hook puts B in A's place (*instead*), so that A's part is denied. */
-const replaces = ({ row, rule: { says, truth } }: FiledRule): boolean => row === HOOK_ROW && / el /.test(says) && deniesAct(truth, "A");
+const replaces = ({ row, rule: { says, truth } }: FiledRule): boolean => row === HOOK_ROW && says.includes(` ${memberText("parser.HOOK_IN_CLAUSE", "instead")} `) && deniesAct(truth, "A");
 
 /** A sentence of one person and one act, or a list of two, with one word after it. */
 const SHARED_ACT = /^\{A\} \{P\}(?: \{Q\})? \S+\.$/;
