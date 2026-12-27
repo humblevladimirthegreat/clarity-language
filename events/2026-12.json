@@ -219834,5 +219834,409 @@
       "id": "claims-intermediate-rest",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-27T23:07:49.425Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-intermediate-rest",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 75
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 75
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 10948,
+    "subject": {
+      "id": "claims-intermediate-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:07:51.185Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T23:07:51.157Z",
+      "id": "claims-advanced",
+      "kind": "taken-up"
+    },
+    "seq": 10949,
+    "subject": {
+      "id": "claims-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:07:52.436Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-advanced",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 10950,
+    "subject": {
+      "id": "claims-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:07:52.510Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-advanced",
+      "kind": "run-started"
+    },
+    "seq": 10951,
+    "subject": {
+      "id": "claims-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:10:24.886Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-state-table",
+      "kind": "phase-started",
+      "session": "a78a4692-ac4c-4ebc-8c9d-f42242b3dda5"
+    },
+    "seq": 10952,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:10:40.400Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 12.42
+      },
+      "finished": "2",
+      "id": "runner-state-table",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 75
+        },
+        "cells": {
+          "opus/process": 12.42
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 12.42
+      }
+    },
+    "seq": 10953,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:10:45.274Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-state-table",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 76
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 10954,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:41:19.724Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-state-table",
+      "kind": "phase-started",
+      "session": "ee4c5298-757c-4a26-a768-77b3771ae2e0"
+    },
+    "seq": 10955,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:41:21.126Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.1
+      },
+      "finished": "3",
+      "id": "runner-state-table",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 76
+        },
+        "cells": {
+          "opus/process": 5.1
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.1
+      }
+    },
+    "seq": 10956,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:41:21.392Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-state-table",
+      "kind": "finishing"
+    },
+    "seq": 10957,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:41:21.448Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T23:41:21.422Z",
+      "id": "runner-state-table",
+      "kind": "step-begun",
+      "main": "638b6f00c7089468539e92946e52d06d054f2862",
+      "step": "retro",
+      "tip": "39750826ec35aca9f90fc344b0b1a56d21ba89a1"
+    },
+    "seq": 10958,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:44:14.545Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-state-table",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 76
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 76
+        },
+        "cells": {
+          "opus/process": 1.89
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.89
+      }
+    },
+    "seq": 10959,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:44:14.588Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T23:44:14.570Z",
+      "id": "runner-state-table",
+      "kind": "step-begun",
+      "main": "638b6f00c7089468539e92946e52d06d054f2862",
+      "step": "rebase",
+      "tip": "bc028d5760ccbdfaba46a3124adf30a4440f4286"
+    },
+    "seq": 10960,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:44:14.748Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T23:44:14.728Z",
+      "id": "runner-state-table",
+      "kind": "step-begun",
+      "main": "638b6f00c7089468539e92946e52d06d054f2862",
+      "step": "merge",
+      "tip": "57d12e99d42d9c1ed8281c4667fcaae5aca38ba6"
+    },
+    "seq": 10961,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:44:15.084Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: runner-state-table"
+    },
+    "seq": 10962,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-27T23:44:15.134Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T23:44:15.116Z",
+      "id": "runner-state-table",
+      "kind": "step-begun",
+      "main": "d211563509d6b16910ff6ada35635fda2341d6b9",
+      "step": "fold",
+      "tip": "57d12e99d42d9c1ed8281c4667fcaae5aca38ba6"
+    },
+    "seq": 10963,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:44:15.777Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-27T23:44:15.757Z",
+      "id": "runner-state-table",
+      "kind": "step-begun",
+      "main": "d211563509d6b16910ff6ada35635fda2341d6b9",
+      "step": "cleanup",
+      "tip": "57d12e99d42d9c1ed8281c4667fcaae5aca38ba6"
+    },
+    "seq": 10964,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-27T23:44:16.529Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 17,
+        "files_changed": 124,
+        "lines": {
+          "backlog": {
+            "added": 186,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 1510,
+            "moved": 12,
+            "removed": 834
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 37,
+            "moved": 0,
+            "removed": 29
+          },
+          "other": {
+            "added": 556,
+            "moved": 7,
+            "removed": 256
+          },
+          "test": {
+            "added": 1339,
+            "moved": 7,
+            "removed": 341
+          }
+        },
+        "lines_added": 3628,
+        "lines_modified": 1003,
+        "lines_removed": 1462
+      },
+      "id": "runner-state-table",
+      "kind": "done"
+    },
+    "seq": 10965,
+    "subject": {
+      "id": "runner-state-table",
+      "kind": "story"
+    }
   }
 ]
