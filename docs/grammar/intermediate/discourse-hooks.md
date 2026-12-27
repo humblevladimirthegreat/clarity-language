@@ -49,7 +49,7 @@ row discourseHookCall | placement | open | rejects discourseHookCall
   reject: an zalazun vezuvel.
 -->
 
-Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading in that place.
+Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, a hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading in that place.
 
 <!-- table-source: closed@hooks.md#discourse-hooks column=2 complete -->
 <!-- cheat-sheet: joins-hooks -->
