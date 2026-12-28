@@ -22928,3 +22928,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-project-settings 2026-12-28: not exercised, probe matched nothing
+
+### OPT-288 Have leaves print a shared brief with cat
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `3b43d60b3`, `tips-from_runner-own-rules.md` #1 (sketch 1a)
+- **Cause:** in `runner-own-rules` P2 four of six leaves opened the shared brief `tmp/scratch/c3-brief.md` with Read, which added the run worktree's `AGENTS.md` (about 11k tokens) as a second copy to leaves that start without it; the two that used `cat` got none (high confidence on the cause)
+- **Change:** `docs/meta/procedures/conducting.md` (*Leaves and specialists*, item 2: each prompt says to print a brief shared under the run worktree with `cat`, not Read)
+- **Expected:** about 85k weighted tokens per run whose leaves share a brief
+- **Watch:** leaves that share a brief file under the run worktree: whether their prompt says to print it with `cat`, whether they do, and whether the run worktree's `AGENTS.md` still comes into their transcripts
+- **Harm:** a leaf whose `cat` of a long brief is saved to a file and read again
+- **Probe:** `worker: read tmp/scratch/*brief*.md`
+- **Status:** trial
+- **Runs:**
