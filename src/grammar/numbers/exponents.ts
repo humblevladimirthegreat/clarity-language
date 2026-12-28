@@ -161,7 +161,7 @@ export const grammar = {
     judged: ["digitless-exponents.md"],
     noise: [
       { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "You already use `gral` for *more than one*: it is the count marker `ra` with no digits after it ([more than one](/numbers#more-than-one)).", why: "describes a form already accepted (`gral`); no form is ruled out" },
-      { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Any marker may drop every digit group the same way, leaving only the role letter, the marker, and the ending.", why: "a permission: number.digitless accepts it" },
+      { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Each marker in the table below may drop every digit group the same way, leaving only the role letter, the marker, and the ending.", why: "a permission: number.digitless accepts it" },
       { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "The word still says what kind of number it is, but gives no value.", why: "a reading claim; no form is ruled out" },
       { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Look at the `ra` row again: with no digits it means *more than one*, and it stands beside the digit forms for zero (`gramol`), one (`grabal`), and an exact count (`gragel`).", why: "a reading claim; no form is ruled out" },
       { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "In that place the number is a time offset with no amount claimed: the positive marker `ra` gives **`blral`** *later*, and the negative marker `ru` gives **`blrul`** *earlier*.", why: "a reading claim; no form is ruled out" },

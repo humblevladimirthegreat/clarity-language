@@ -48,15 +48,16 @@ const CARDINAL_DIGITS = new Map(Array.from({ length: 13 }, (_, n) => [cardinalEn
 
 /**
  * A free hyperbole's label (special-values.md#hyperbole) → its written number: the count, then the comic unit
- * (`three-gazillion` → `+3e`, `minus-three-gazillionth` → `-3e-`, `three-umpteenth-first` → `#3e-`, `1.1-gazillion` → `+1.1e`).
+ * (`three-gazillion` → `+3e`, `minus-three-gazillionth` → `-3e-`, `three-umpteenth-first` → `#3e-`, `1.1-gazillion` → `+1.1e`,
+ * `1,234-gazillion` → `+1,234e`).
  */
 function hyperboleNumber(label: string): WrittenNumber | undefined {
   const parts = label.match(/^(minus-)?(.+?)-(gazillion|gazillionth|umpteenth|umpteenth-first)$/);
   if (!parts) return undefined;
   const [, minus, count, unit] = parts as [string, string | undefined, string, string];
-  const digits = CARDINAL_DIGITS.get(count) ?? (/^\d*(?:\.\d+)?$/.test(count) ? count : undefined);
+  const digits = CARDINAL_DIGITS.get(count) ?? (/^(?:\d*|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(count) ? count : undefined);
   const rank = unit.startsWith("umpteenth");
-  if (!digits || (rank && minus)) return undefined;
+  if (!digits || (rank && (minus || digits.includes(",")))) return undefined;
   const tiny = unit === "gazillionth" || unit === "umpteenth-first";
   return { marker: rank ? "#" : minus ? "-" : "+", body: `${digits}e${tiny ? "-" : ""}` };
 }

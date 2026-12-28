@@ -47,6 +47,22 @@ describe("reader: one fixture per frame family", () => {
     assert.deepEqual(adj.details?.[0]?.values, { degree: "very" });
   });
 
+  it("label-seams.md#reach-vowels: a hosted `/h/` relation with a label reach is that relation, its reach a value", () => {
+    const relation = (text: string): unknown[] => {
+      const { kind, key, values, hosted } = readText(text, tables)[0]!.claim.details[0]!;
+      return [kind, key, values["gloss"], values["stanceVowel"], values["root"], hosted?.kind === "thing" && hosted.root];
+    };
+    for (const [plain, reached, name] of [["hewem", "hewethum", "likeness"], ["hewel", "hewethul", "likeness"], ["heham", "hehathum", "exchange"], ["hanem", "hanethum", "proxy"]] as const) {
+      const [kind, key, gloss] = relation(`zalazun ${plain} blazozon vowurol.`);
+      assert.equal(key, `overlay:${name}:adverb`);
+      assert.deepEqual(relation(`zalazun ${reached} blazozon vowurol.`), [kind, key, gloss, "close", undefined, "azozo"], reached);
+    }
+    // After a joined subject with no `bl-` word it is each member's to the others, as `hewem` is (relations.md#likeness).
+    assert.equal(readText("zazozon zalazun zal hewethum vowurol.", tables)[0]!.claim.details[0]!.values["role"], "distribute");
+    // A name with a reach is no relation.
+    assert.equal(relation("zalazun hewethun blazozon vowurol.")[1], "unit:adverb");
+  });
+
   it("stance and mirative: a channel and MIRATIVE commute, so no order is recorded", () => {
     const [reading] = read("th-CLUES | z-Azozon | v-walk | th-MIRATIVE");
     assert.deepEqual(families(reading!), ["stance", "mirative"]);

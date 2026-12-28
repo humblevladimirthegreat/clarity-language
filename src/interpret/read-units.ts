@@ -5,6 +5,7 @@
 import { invariant, assertNever } from "../assert.js";
 import { CLOSED } from "../closed-roots.js";
 import { hostKey } from "../forms/word-codes.js";
+import { senseKey } from "../forms/word-reads.js";
 import { ROLE, ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { visitUnit, SKIP, clauseIslandGroup } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
@@ -12,7 +13,7 @@ import { pronounRoot } from "../parse/pronoun-parts.js";
 import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
 import { sharedHookJoin, hostlessAbilityVerb } from "../parse/scope.js";
 import type { HUnit, Clause, LexWord, Unit, Pos, NpLevel, NpCoord, AdjectivePackage } from "../parse/types.js";
-import { classOf, rowOf } from "./classes.js";
+import { classOf, overlayClassKey, rowOf } from "./classes.js";
 import { isThenNot, denyThenNot, clauseListValues, clauseGroups } from "./read-clauses.js";
 import { type Here, unread, constructionFor, wordValues, frameOf, detailOf, wordKey, placeFrame, unpick, takesParty, valuedLink, resumedRelation, termValues, holderHostValues, framedMember, memberFrame, thing, hostOnHead } from "./read-context.js";
 import { recastOf } from "./read-recast.js";
@@ -92,7 +93,8 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // A standalone `/th/` join reads under the key the scope stage filed it by: a stance frame, or none when it is an
   // asked `-r` blank (verb-and-stance-joins.md#standalone-stance-joins).
   const standalone = word.family.kind === "joinMarker" ? here.reading.frames.find((f) => f.words[0] === word && f.key.endsWith(":standalone")) : undefined;
-  const key = standalone?.key ?? wordKey(word, unit.closes);
+  const relation = reachedRelation(word, here);
+  const key = standalone?.key ?? relation?.key ?? wordKey(word, unit.closes);
   const aside = asideDetail(word, here);
   if (aside) {
     // A `th(…)` or `h(…)` aside comments on the sentence or the action: a detail of the claim, no frame (spans.md#asides-th).
@@ -178,6 +180,10 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   }
   const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === ROLE.nextDescriber ? "degree" : "adverb") : "adverb";
   const detail = detailOf(key, word, kind, here.ctx.options.tables);
+  if (relation) {
+    detail.values["gloss"] = relation.gloss;
+    delete detail.values["root"];
+  }
   resumedRelation(word, here, detail.values);
   for (const w of unit.modifiers) modifier(w, here, detail);
   const hosted = hostedTerm(unit.hosted, here, clause, undefined, key);
@@ -470,6 +476,20 @@ function sharedHookList(unit: Extract<Unit, { kind: "hook" }>, here: Here, claus
 
 /** The hosted relations on `/h/` (relations.md): likeness, exchange and proxy. */
 export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:adverb", "overlay:exchange:adverb", "overlay:proxy:adverb"]);
+
+/**
+ * The hosted relation a `/h/` word with a label reach says (label-seams.md#reach-vowels): `hewethum` is `hewem` *like*,
+ * held as far as its vowel reaches, so it reads by the relation's own key and gloss, and the reach stays in its values.
+ * A word whose ending lists no relation (`hewethur`, `hewethun`) is none.
+ */
+function reachedRelation(word: LexWord, here: Here): { key: string; gloss: string } | undefined {
+  const { family, pos, ending } = word;
+  const tables = here.ctx.options.tables;
+  if (!tables || pos !== ROLE.adverb || !ending || family.kind !== "x" || family.xFamily !== "scope" || family.leftRoots.length !== 1) return undefined;
+  const overlay = tables.overlays.get(senseKey(pos, family.leftRoots[0]!, ending, tables.inventory));
+  const key = overlay && overlayClassKey(overlay);
+  return key && H_RELATION_KEYS.has(key) ? { key, gloss: overlay.gloss } : undefined;
+}
 
 /**
  * A hosted relation on `/h/` with no `bl-` word, in a clause whose subject is a joined list (relations.md#likeness):

@@ -29,6 +29,9 @@ const LINES: [string, string][] = [
   ["zazozon dodozexohahar vayebel.", "z-Azozon | d-←dog-x-house | v-see"],
   ["zazozoxalazur vowurol.", "z-←Azozon-x-Alazun | v-walk"],
   ["zrawaxolamar vowurol.", "z-←infinity-x-love | v-walk"],
+  // an -r points back under a label reach too: a common noun or the microphone
+  ["zodozethul vowurol. zodozethur vezuvel.", "z-dog-th-episode | v-walk . z-←dog-th-episode | v-sleep"],
+  ["zuwethul vowurol. zuwethur vezuvel.", "z-microphone-th-episode | v-walk . z-←speaker-th-episode | v-sleep"],
   // a compound host keeps every root before a bid, an ability or a label reach
   ["yazozoxalazuxon.", "y-Azozon-x-Alazun-minutes"],
   ["zazozon vezuvexowuroxol. zalazun vezuvexowuroxor.", "z-Azozon | v-sleep-x-walk-unable-temporary . z-Alazun | v-←sleep-x-walk-unable-temporary"],
@@ -89,6 +92,10 @@ const LINES: [string, string][] = [
   // tells a counted hyperbole from a bare order of magnitude (special-values.md#hyperbole)
   ["zazozon dadowemx gragewal vebal.", "z-Azozon | [d-voice-x | g-three-gazillion] | v-hear"],
   ["g+1.1e", "g-1.1-gazillion"],
+  // counts it by thousands groups on either amount marker; a rank's comma opens a place, so it keeps its digits
+  ["zalazun g+1,234e.", "z-Alazun | g-1,234-gazillion"],
+  ["zalazun g~-1,234e-.", "z-Alazun | g-minus-1,234-gazillionth.about"],
+  ["zalazun g#2,3e.", "z-Alazun | g-#2,3e"],
   ["g+1e", "g-+-1e.short"],
   // keeps al / ul as including / except between numbers
   ["zragel al zrodol.", "z-three | including | z-2nd"],

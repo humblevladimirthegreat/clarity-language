@@ -88,7 +88,7 @@ English *plan to walk* looks like one verb in front of another. In Ageben the pl
 
 The plan stays yours when someone else does the act: `zazozon thagom vowurol` is *I plan for Azozon to walk*. It doesn't say that Azozon plans to walk. A plan is in a mind, so someone else's plan is their view, and you need to say how you know it. In a question, PLAN asks about the listener's plan: `yel zawan vowurol thagom.` is *Do you plan to walk?*
 
-Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance. Someone else's plan comes later, through a word that names whose view it is.
+Except in a name, don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance. Someone else's plan comes later, through a word that names whose view it is.
 
 PLAN is about the whole sentence. Next to another word about the whole sentence, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)).
 
