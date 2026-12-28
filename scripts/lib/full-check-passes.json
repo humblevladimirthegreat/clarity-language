@@ -3,38 +3,41 @@
     "commit": "813860d684f2bffe95e0d69050426f1cdded0202",
     "date": "2026-12-26"
   },
-  "solver-laws": null,
+  "solver-laws": {
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
+  },
   "claims-every-word": {
-    "commit": "813860d684f2bffe95e0d69050426f1cdded0202",
-    "date": "2026-12-26"
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
   },
   "grammar-check": {
-    "commit": "813860d684f2bffe95e0d69050426f1cdded0202",
-    "date": "2026-12-26"
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
   },
   "cheat-sheet-print": {
-    "commit": "813860d684f2bffe95e0d69050426f1cdded0202",
-    "date": "2026-12-26"
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
   },
   "no-cache-build": {
-    "commit": "813860d684f2bffe95e0d69050426f1cdded0202",
-    "date": "2026-12-26"
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
   },
   "read-records": null,
   "forms-drill": {
-    "commit": "4bf58a7b0c64da14efe00c2a9cdc7e4bb2d1b4ce",
-    "date": "2026-12-26"
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
   },
   "round-trip-variants": {
     "commit": "1cc2bf73fbdd0eac3bbe4e7cb226ac44aca9bf11",
     "date": "2026-12-26"
   },
   "goal-slices": {
-    "commit": "1338dcd113d0dea4fc24bd9b828067e1061568c1",
-    "date": "2026-12-26"
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
   },
   "word-diff": {
-    "commit": "1338dcd113d0dea4fc24bd9b828067e1061568c1",
-    "date": "2026-12-26"
+    "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
+    "date": "2026-12-28"
   }
 }
