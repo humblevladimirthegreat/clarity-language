@@ -25,16 +25,16 @@ import { forkJob } from "./shares.ts";
 export const FEWEST_TO_FORK = 12;
 
 /**
- * How each answerer's claims are split: into one part for each `perPart` claims, so that no part takes longer than the
- * build's longest other job, `docs:publish`, and at least `fewest` once a fork pays. In two builds with no pass kept and
- * other sessions' builds beside them (2026-12-27), the parser's 3,403 claims in 2 parts took 137 to 149 s each, the
- * solver's 1,535 in 5 parts 145 to 161 s, and `docs:publish` 166 and 167 s. There are never more than `most` parts, and
- * past that each takes more claims: a process holds 1.1 to 1.4 GB, and with both at their most such a build held 16.8 to
- * 17.0 GB of the 18.7 at which the memory guard stops it (runner/src/lib/mem-guard.mjs).
+ * How each answerer's claims are split: into one part for each `perPart` claims, and at least `fewest` once a fork pays.
+ * There are never more than `most` parts, and past that each takes more claims. Memory sets `most`, since each part is a
+ * process with a parser of its own: with the solver's claims in up to 5 parts, a build with no pass kept held 16.8 to
+ * 17.0 GB (2026-12-27) of the 18.7 at which the memory guard stops it (runner/src/lib/mem-guard.mjs), and left other
+ * checkouts' checks too little. The solver's 1,677 claims run alone with no pass kept (2026-12-28): 3 parts held 5.0 GB
+ * and took 160 s, 5 parts 6.6 GB and 125 s.
  */
 export const SPLIT: Readonly<Record<Answerer["who"], { perPart: number; fewest: number; most: number }>> = {
   parser: { perPart: 400, fewest: 1, most: 2 },
-  solver: { perPart: 50, fewest: 2, most: 5 },
+  solver: { perPart: 50, fewest: 2, most: 3 },
 };
 
 /** Into how many parts `left` claims of an answerer go. */
