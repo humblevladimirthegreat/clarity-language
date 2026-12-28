@@ -1,0 +1,20 @@
+{
+  "version": 18,
+  "stories": {
+    "forms-tree-trade-trial-9": {
+      "life": {
+        "status": "todo"
+      },
+      "priority": {
+        "value": 2,
+        "by": "ui",
+        "at": "2026-12-28T14:28:24.070Z"
+      },
+      "skipRetro": false,
+      "created": "2026-12-28T14:28:24.070Z",
+      "staged": {}
+    }
+  },
+  "epics": {},
+  "events": []
+}
