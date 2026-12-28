@@ -4,6 +4,7 @@ import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
+import { claimReading } from "./claim-reading.js";
 import { filled, parserOutcome, runProblem, textsOf, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
@@ -179,6 +180,37 @@ test("a claim's texts are each parsed, the guard too, and a gap that stands twic
   const claim: TriedClaim = { cite: cite("A."), given: "zazozon … vowurol.", notFollows: "zazozon vowurol.", answer: "unknown", yesFrom: "zazozon vowurol … zalen.", fill: [{ group: "adverb", only: [{ roots: ["aduro"], endings: ["abstract"], plural: false }] }] };
   assert.match(runProblem(claim, run(claim))!, /as `zazozon vowurol hadurom zalen\. zazozon vowurol\.`/);
   assert.equal(filled("zazozon …. zalazun ….", "vowurol"), "zazozon vowurol. zalazun vowurol.");
+});
+
+test("a gap that names an ending puts the fill's word on it, so a claim can say that a root on one ending means it on another", () => {
+  assert.equal(filled("… vowurol. …-resume vehohel.", "zowal"), "zowal vowurol. zowar vehohel.");
+  assert.equal(filled("z… vowurol. d…-nameInstance.", "azozonx"), "zazozonx vowurol. dazozolnx.");
+  assert.throws(() => filled("…-rest vehohel.", "zowal"), /…-rest names no ending by its job \(/);
+  assert.throws(() => filled("…-resume vehohel.", "om blazozon"), /puts an ending on one word, and the gap holds "om blazozon"/);
+  // Every closed root in both places: the solver is asked of each word and its resume.
+  const claim = (given: `${string}…${string}`): SolvedClaim => ({ cite: cite("Every closed root resumes on `-r`, as `zowar` does."), given, follows: "… vehohel.", fill: [{ group: "closedRoot", as: "subject" }], unanswered: [{ endings: ["resume"], why: "no earlier word" }] });
+  const resumes = (text: string, sentence: string): Answered => ({ verdict: text.split(" ")[2] === sentence.split(" ")[0]!.replace(/(?:ln|[lmn])(?=x?$)/, "r") ? "yes" : "unknown", left: [] });
+  const held = claim("… vowurol. …-resume vehohel.");
+  const ran = tryClaim(held, options, { ...engine, solve: resumes });
+  assert.equal(runProblem(held, ran), undefined);
+  assert.ok(ran.tried > 3 * WORD_GROUPS.closedRoot.pick.roots.length);
+  assert.match(claimReading(held, ran), /Whoever says `… vowurol\. …-r vehohel\.` says that `… vehohel\.`, .*, where `…-r` is the same word on `-r`\. /);
+  // One that puts the root on an ending the sentence does not mean fails.
+  const wrong = claim("… vowurol. …-named vehohel.");
+  assert.match(runProblem(wrong, tryClaim(wrong, options, { ...engine, solve: resumes }))!, /by the solver says unknown, as `zowal vowurol\. zowan vehohel\.`/);
+  // A form the sentence names may be a word on the other ending, and the ending by itself.
+  assert.deepEqual(sentenceProblems([held], options), []);
+  assert.match(sentenceProblems([{ ...held, follows: "… vowurol.", given: "… vowurol. … vehohel.", fill: [{ group: "closedRoot", as: "subject", only: [{ said: "root", endings: ["concrete"] }] }] }], options)[0]!, /names `-r`, `zowar`/);
+});
+
+test("a claim can limit the say words to a label reach, and fails on a reach its sentence does not mean", () => {
+  const claim = (reach: NonNullable<WordSlot["reach"]>): TriedClaim => ({ cite: cite("Only `v` and pair reach `e` take a `bl-` word."), refused: "zazozon dalazun bahelan vezuyol … blodozel.", by: "sayHost", fill: [{ group: "sayWord", only: [{ said: "Only `v`", part: ["subject", "object", "extraNoun"] }, { said: "reach", reach }] }] });
+  const held = claim(["open", "back", "close"]);
+  const ran = run(held);
+  // Three reaches, three parts, four answers and three endings.
+  assert.deepEqual([ran.tried, runProblem(held, ran)], [108, undefined]);
+  const wrong = claim(["open", "front"]);
+  assert.match(runProblem(wrong, run(wrong))!, /^36 of 72 tried break it: 36 by accepted, as `zazozon dalazun bahelan vezuyol hwe/);
 });
 
 test("a claim fails when its fill finds no word to try", () => {

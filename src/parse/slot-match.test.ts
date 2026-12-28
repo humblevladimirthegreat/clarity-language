@@ -254,6 +254,13 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
     assert.equal(slotMatches({ family: ["content"] }, lex("thobatham")), false);
   });
 
+  it("reads a say word's label reach; a word that is no say word never matches", () => {
+    assert.equal(slotMatches({ reach: ["close", "front"] }, lex("hwudum")), true);
+    assert.equal(slotMatches({ reach: ["closeFront"] }, lex("hwuedum")), true);
+    assert.equal(slotMatches({ reach: ["close", "front"] }, lex("hwuedum")), false);
+    assert.equal(slotMatches({ reach: ["open", "front", "back", "close"] }, lex("thagom")), false);
+  });
+
   it("reads a say word's answer; a word that is no say word never matches", () => {
     assert.equal(slotMatches({ answer: ["close", "back"] }, lex("hwudum")), true);
     assert.equal(slotMatches({ answer: ["open", "back"] }, lex("hwudum")), false);

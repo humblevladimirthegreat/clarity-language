@@ -10554,7 +10554,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "d77499b28083",
+    "hash": "dffa6aeaa158",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -13183,7 +13183,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "75d63c9be60d",
+    "hash": "8b379412abf2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -288,6 +288,8 @@ export type Slot = {
   reading?: LexReading[];
   /** A say word's answer is one of these, by job (`open` allow, `close` forbid, `back` require, `front` their call: `close` in `hwudum`). A word that is no say word never matches. */
   answer?: SayAnswer[];
+  /** A say word's label reach, the vowel after its `w`, is one of these, by job (`close` in `hwudam`, `closeFront` in `hwuevam`). A word that is no say word never matches. */
+  reach?: ReachVowel[];
   /** The word's closed overlay is of one of these kinds (`plan` in `thagom`; `LexWord.overlay.kind`). A word with no overlay never matches. */
   overlayKind?: OverlayKind[];
   /**

@@ -200,6 +200,7 @@ export const SLOT_KEY = {
   overlayKind: "`overlay X|Y`: a root with a fixed job of one of these kinds",
   holderKind: "`holder on X`: a word of that kind with a person joined on, whose it is",
   answer: "`answer X|Y`: a say word with one of these answers",
+  reach: "`reach X|Y`: a say word with one of these vowels right after its `w`",
   endings: "`-l|m|n`: one of these endings",
   notEndings: "`!-ln`: none of these endings",
   plural: "`plural`: with the plural `-x`; `!plural`: without it",
@@ -257,7 +258,7 @@ function keyFile(): BriefFile {
     "## A sentence",
     list([
       "Its section comes first, then the sentence, then each claim, after the file it is in.",
-      "`…` is a gap, and the words named are tried in it one at a time.",
+      "`…` is a gap, and the words named are tried in it one at a time. A gap that stands twice takes the same word, and `…-r` takes that word with the ending after the hyphen in place of its own.",
       "*every NOUN under `/z/`*: every word of the group with that phrase, after that role letter. *as a `bl-` word* and *as a `gl-` word* say the same of those two.",
       "*limited to \"WORDS\" (SLOT)*: only the words the slot fits, because the sentence says WORDS.",
       "*the one word SLOT*: a single word, which the slot picks out.",

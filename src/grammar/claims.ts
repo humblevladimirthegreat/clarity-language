@@ -6,6 +6,7 @@
 // as wide as its sentence is claim-checks.ts's to check, and that it quotes whole sentences `quoteProblem`'s
 // (src/lint/claim-sentences.ts).
 import { assertNever, invariant } from "../assert.js";
+import { memberJobs, memberText } from "../forms/set-jobs.js";
 import { scanWordTokens } from "../forms/span-scan.js";
 import { WordParseError } from "../forms/word.js";
 import { ConstructionError } from "../parse/enforce.js";
@@ -157,8 +158,32 @@ export type Answered = { verdict: string; left: readonly string[] } | (Outcome &
 /** How a claim's engine answers: the parser on one text, and the solver on a text and a sentence. */
 export type Engine = { parse: (text: string) => Outcome; solve?: (given: string, sentence: string) => Answered };
 
-/** A frame with its gap filled; a gap that stands twice takes the same words. */
-export const filled = (frame: string, words: string): string => frame.replaceAll("…", words);
+/** A gap of a frame, with the ending it puts on the fill's word, by its job, where it names one (`…-resume`). */
+const GAP = /…(?:-([A-Za-z]+))?/g;
+const ENDINGS = "parser.WORD_ENDING_CONSTRUCTIONS";
+
+/** The letters of the ending a gap names, in any case, since the word scanner lowercases a frame. */
+function endingOf(job: string): string {
+  const named = memberJobs(ENDINGS).find((ending) => ending.toLowerCase() === job.toLowerCase());
+  invariant(named, () => `…-${job} names no ending by its job (${memberJobs(ENDINGS).join(", ")})`);
+  return memberText(ENDINGS, named);
+}
+
+/** A word on another ending, in place of the one after its last vowel; a plural `-x` stays (`zowalx` → `zowarx`). */
+function onAnother(word: string, job: string): string {
+  const [, stem, plural] = /^(\S*[aeiou])[^aeiou\s]+?(x?)$/.exec(word) ?? []; // fallback: the fill is no one word with an ending
+  invariant(stem !== undefined, () => `…-${job} puts an ending on one word, and the gap holds "${word}"`);
+  return stem + endingOf(job) + plural;
+}
+
+/** A frame with its gap filled. A gap that stands twice takes the same words, and one that names an ending (`…-resume`) the same word on that ending. */
+export const filled = (frame: string, words: string): string => frame.replace(GAP, (_, job?: string) => (job === undefined ? words : onAnother(words, job)));
+
+/** A frame as a page writes it, the ending of a gap by its letters (`…-r` for `…-resume`). */
+export const spelledFrame = (frame: string): string => frame.replace(GAP, (gap, job?: string) => (job === undefined ? gap : `…-${endingOf(job)}`));
+
+/** The words that the gaps with an ending make of a fill of a claim. */
+export const wordsOnEndings = (claim: TriedClaim, words: string): string[] => framesOf(claim).flatMap((frame) => [...frame.matchAll(GAP)]).flatMap(([, job]) => (job === undefined ? [] : [onAnother(words, job)]));
 
 /** A word of a frame: which it is, and how the frame writes it. */
 type FramePlace = { at: string; word: string };

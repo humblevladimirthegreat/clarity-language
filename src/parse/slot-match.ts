@@ -30,7 +30,7 @@ import { VOWEL_PARTS } from "../forms/vowel-parts.js";
 export type SlotTables = Pick<ClassifyTables, "inventory"> & Partial<Pick<ClassifyTables, "overlays">>;
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "notGl", "gl", "body", "landmark", "plural", "pinned", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
+const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "notGl", "gl", "body", "landmark", "plural", "pinned", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "reach", "overlayKind", "holderKind", "family", "notSet"]);
 
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
@@ -306,7 +306,7 @@ function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   return true;
 }
 
-/** A slot's kind fields: kind, job, set exclusion, reading, answer, family, overlay kind and holder kind. */
+/** A slot's kind fields: kind, job, set exclusion, reading, answer and label reach, family, overlay kind and holder kind. */
 function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: SlotTables): boolean {
   // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
   if (slot.kind === "hook" && word.family.kind !== "hook") return false;
@@ -316,9 +316,10 @@ function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: SlotTabl
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
   // `set`'s twin: the part the set reads is no member; a word it reads no part of is none.
   if (slot.notSet !== undefined && setPart(slot.notSet, word, tables) !== undefined) return false;
-  // The lexicon's reading, a say word's answer, and the family kind (bars.md#bars, contrary-to.md#contrary-to-stance).
+  // The lexicon's reading, a say word's answer and label reach, and the family kind (bars.md#bars, contrary-to.md#contrary-to-stance).
   if (slot.reading && !slot.reading.includes(word.reading)) return false;
   if (slot.answer && !listed(slot.answer, word.family.kind === "say" ? word.family.answer : undefined)) return false;
+  if (slot.reach && !listed(slot.reach, word.family.kind === "say" ? word.family.reach : undefined)) return false;
   if (slot.family && !slot.family.includes(word.family.kind)) return false;
   // A closed overlay's kind, and a holder's host's: a word with neither never matches.
   if (slot.overlayKind && !listed<string>(slot.overlayKind, word.overlay?.kind)) return false;

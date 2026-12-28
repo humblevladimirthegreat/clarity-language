@@ -212,7 +212,7 @@ A row's witness proves one example. A **claim** proves the sentence around it: `
 | `given`, `notFollows`, `answer`, `yesFrom` | with every fill, the solver gives `answer` to `notFollows` after `given`, and *yes* to it after `yesFrom` ([what does not follow](#claims-not-follow)) |
 | `untestable` | never run: the reason says what about the sentence no parser or solver can check ([when](#claims-untestable)) |
 
-A frame is Ageben text with one gap, `…`, which may stand inside a word: `x… zalazun vezuyol.` with words that have no letter of their own as its fill puts each under one role letter, so two frames compare a word under two. A gap that stands twice in a claim's texts takes the same word each time.
+A frame is Ageben text with one gap, `…`, which may stand inside a word: `x… zalazun vezuyol.` with words that have no letter of their own as its fill puts each under one role letter, so two frames compare a word under two. A gap that stands twice in a claim's texts takes the same word each time. One that names an ending by its job, `…-resume`, takes that word on that ending (`zowal`, then `zowar`), and a plural `-x` stays, so a claim can say that every root on one ending means the same as on another: `… vowurol. …-resume vehohel.` gives `… vehohel.`. The gap then holds one word.
 
 **What keeps a claim honest.** A claim that says less than its sentence would pass unseen, so a claim fails when:
 
