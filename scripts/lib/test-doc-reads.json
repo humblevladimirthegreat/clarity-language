@@ -2458,6 +2458,35 @@
     "tracked": true,
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 10a69ea8 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 30802b3c 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
   },
+  "scripts/lib/general-names.test.ts": {
+    "hash": "f020224b1cea",
+    "reads": [
+      ".runner/project.json",
+      "docs/meta/procedures/backlog-store.md",
+      "docs/meta/procedures/backlog.md",
+      "docs/meta/procedures/cloud-runs.md",
+      "docs/meta/procedures/conducting.md",
+      "docs/meta/procedures/decisions.md",
+      "docs/meta/procedures/driver-session.md",
+      "docs/meta/procedures/final-phase.md",
+      "docs/meta/procedures/ideas.md",
+      "docs/meta/procedures/implementation-experiments.md",
+      "docs/meta/procedures/optimizations.md",
+      "docs/meta/procedures/planning.md",
+      "docs/meta/procedures/queues.md",
+      "docs/meta/procedures/refinement.md",
+      "docs/meta/procedures/runner-ui.md",
+      "docs/meta/procedures/runs.md",
+      "docs/meta/procedures/session-builds.md",
+      "docs/meta/procedures/slots.md",
+      "docs/meta/procedures/standing-epics.md",
+      "docs/meta/procedures/stops.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "470acb9f f9ecf083 a63c0d0c 8cb3cbb2 7b1af464 4f279689 b7b0ba0d 34bdf9d9"
+  },
   "scripts/lib/generated-tables.test.ts": {
     "hash": "179a88cb4bc5",
     "reads": [
@@ -4209,7 +4238,7 @@
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 0cafe1bb d06acafd 6ee7a999"
   },
   "scripts/lib/runner-script-names.test.ts": {
-    "hash": "27c4e5843c70",
+    "hash": "a5c8f710ad33",
     "reads": [
       ".runner/project.json",
       "docs/grammar/.vitepress/lib/holding-list.ts",
@@ -4240,7 +4269,6 @@
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/backlog-views.ts",
       "scripts/lib/closed-pipe.ts",
-      "scripts/lib/cluster-size.ts",
       "scripts/lib/full-check-run.ts",
       "scripts/lib/gate-test-reruns.ts",
       "scripts/lib/grant-phrases.ts",
@@ -4251,13 +4279,11 @@
       "scripts/lib/machine-load.ts",
       "scripts/lib/machine-stops.ts",
       "scripts/lib/main-commit.ts",
-      "scripts/lib/markdown-outline.ts",
       "scripts/lib/mem-guard-log.ts",
       "scripts/lib/mem-guard.mjs",
       "scripts/lib/missing-prices.ts",
       "scripts/lib/models/provider.ts",
       "scripts/lib/parallel-advice.ts",
-      "scripts/lib/procedure-sections.ts",
       "scripts/lib/push-main.ts",
       "scripts/lib/rebase-conflicts.ts",
       "scripts/lib/reload-command.ts",
@@ -4323,7 +4349,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 207a1216 cd28893a c0535d6b 84476f49 b10183a5 fbcb89fc d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 0bf786f4 34bdf9d9 09f1716e 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 207a1216 cd28893a c0535d6b 84476f49 b10183a5 fbcb89fc d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 4f279689 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d b7b0ba0d 0bf786f4 34bdf9d9 09f1716e 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/runner-settings-commands.test.ts": {
     "hash": "f042019bc2bc",

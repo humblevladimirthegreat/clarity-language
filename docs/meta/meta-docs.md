@@ -163,6 +163,7 @@ The `tasks` group checks the tags that [sections by task](#sections-by-task) des
 | `tag-targets` | tasks | A `runs` value that is no script in `package.json`, an `edits` glob that matches no tracked file, or an `adds` or `replaces` value that is no section of the general page |
 | `tag-shape` | tasks | A tag that is not directly under its heading or the heading's id line, or one with an unknown key, a repeated key or an empty value |
 | `procedure-calls` | tasks | An `npm run -s procedure -- …` call, in a code span or a fenced block, that names a page, a task or an id that does not exist. Skipped: a call with a flag or a placeholder (a word with an upper-case letter, an angle bracket or an ellipsis) |
+| `general-names` | tasks | A part of this project (a tool, script, page or folder of its own) that a page of the queue runner names: its procedure pages, `runner/agents/` and `runner/agent-rules.json` ([a project's rules](#project-rules)). `NAMES` in `scripts/lib/general-names.ts` lists them |
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
 | `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |
 | `restated` | content | A run of 12 words or more, within one line, that two pages share outside fenced code and generated blocks |
