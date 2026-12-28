@@ -54,6 +54,15 @@ describe("the project's settings", () => {
     assert.throws(() => parse({ ...LEAST, version: 2 }), { message: ".runner/project.json is of version 2, and this runner reads up to 1: update the runner" });
   });
 
+  it("take the ones beside the file, for a runner that would refuse them in it, but none twice", () => {
+    const joined = (settings: object, added: object) => parseProjectSettings(JSON.stringify({ ...LEAST, ...settings }), JSON.stringify(added));
+    const { hooks, notes } = joined({ hooks: { bash: ["a.mjs"] } }, { hooks: { agents: ["b"] }, notes: { records: ["c.md"] } });
+    assert.deepEqual([hooks.bash, hooks.agents, notes.records], [["a.mjs"], ["b"], ["c.md"]]);
+    assert.throws(() => joined({ hooks: { bash: ["a.mjs"] } }, { hooks: { bash: ["b.mjs"] } }), { name: "Error", message: "`hooks.bash` is in both .runner/project.json and .runner/project-added.json" });
+    assert.throws(() => joined({}, { name: "other" }), /`name` is in both/);
+    assert.throws(() => joined({}, { nope: 1 }), /Unrecognized key: "nope"/);
+  });
+
   it("refuse a start where there are none", () => {
     assert.match(settingsRefusal("/nowhere") ?? "", /^the project's settings can't be used: \.runner\/project\.json is missing in \/nowhere/);
     assert.equal(settingsRefusal(REPO_ROOT), null);

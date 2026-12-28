@@ -4,7 +4,9 @@
  * `ceiling` and the rest) are in the store (`run-queue-settings.ts`), since they change while it runs.
  *
  * The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate. A file
- * of an older `version` goes through `UPGRADES` as it is read; one that is newer than this code is refused.
+ * of an older `version` goes through `UPGRADES` as it is read; one that is newer than this code is refused. A runner
+ * already up reads the file again with the code it started on, so a setting that code lacks stands in
+ * `ADDED_SETTINGS_FILE` until no such runner is left.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,10 +14,10 @@ import { z } from "zod";
 
 import { FOLDER_DEFAULTS, LEDGER_DEFAULT } from "./settings-defaults.ts";
 
-import { PROJECT_SETTINGS_FILE } from "./checkout-root.ts";
+import { ADDED_SETTINGS_FILE, PROJECT_SETTINGS_FILE, withAdded } from "./checkout-root.ts";
 
 /** Where the settings are, from a checkout's root. */
-export { PROJECT_SETTINGS_FILE };
+export { ADDED_SETTINGS_FILE, PROJECT_SETTINGS_FILE };
 
 /** The version of the settings' shape that this code reads. Raise it with a step in `UPGRADES` when a setting is renamed or dropped. */
 export const SETTINGS_VERSION = 1;
@@ -204,13 +206,24 @@ export class ProjectSettingsError extends Error {}
 const valueAt = (raw: unknown, path: readonly PropertyKey[]): unknown =>
   path.reduce<unknown>((at, key) => (typeof at === "object" && at !== null ? (at as Record<PropertyKey, unknown>)[key] : undefined), raw);
 
-/** The settings in `text`, the text of a settings file; throws a `ProjectSettingsError` that names each fault. */
-export function parseProjectSettings(text: string): ProjectSettings {
-  let raw: unknown;
+/** The JSON of the settings file `name`, whose text is `text`. */
+function jsonOf(name: string, text: string): unknown {
   try {
-    raw = JSON.parse(text);
+    return JSON.parse(text);
   } catch (error) {
-    throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE} is not JSON: ${(error as Error).message}`);
+    throw new ProjectSettingsError(`${name} is not JSON: ${(error as Error).message}`);
+  }
+}
+
+/** The settings in `text`, the text of a settings file, with those in `added`, the text of `ADDED_SETTINGS_FILE`; throws a `ProjectSettingsError` that names each fault. */
+export function parseProjectSettings(text: string, added: string | null = null): ProjectSettings {
+  let raw = jsonOf(PROJECT_SETTINGS_FILE, text);
+  if (added !== null) {
+    try {
+      raw = withAdded(raw as Raw, jsonOf(ADDED_SETTINGS_FILE, added) as Raw);
+    } catch (error) {
+      throw new ProjectSettingsError((error as Error).message);
+    }
   }
   const isObject = typeof raw === "object" && raw !== null && !Array.isArray(raw);
   if (isObject && typeof (raw as Raw)["version"] === "number" && ((raw as Raw)["version"] as number) > SETTINGS_VERSION) {
@@ -230,7 +243,8 @@ export function parseProjectSettings(text: string): ProjectSettings {
 export function readProjectSettings(root: string): ProjectSettings {
   const file = join(root, PROJECT_SETTINGS_FILE);
   if (!existsSync(file)) throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE} is missing in ${root}: the runner needs the project's settings, \`checks.full\` at least`);
-  return parseProjectSettings(readFileSync(file, "utf8"));
+  const added = join(root, ADDED_SETTINGS_FILE);
+  return parseProjectSettings(readFileSync(file, "utf8"), existsSync(added) ? readFileSync(added, "utf8") : null);
 }
 
 /** Why the runner may not start on the settings at `root`, or null when it may. */

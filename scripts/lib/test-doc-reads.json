@@ -1412,8 +1412,9 @@
     "unread": "470acb9f f9ecf083 a63c0d0c 6e961574 b3806d8a 8cb247eb 0c1410bd 877e9adc d95856f5 68b6ba63 7ad7ae76 6e0fd4f1 7b1af464 4f279689 fbbeed39 87db2fc3 b7b0ba0d 5be434f8"
   },
   "runner/src/lib/project-settings.test.ts": {
-    "hash": "83a62790fe7b",
+    "hash": "2bcb6492d533",
     "reads": [
+      ".runner/project-added.json",
       ".runner/project.json",
       "runner/docs/project-settings.md",
       "runner/src/lib/this-project.ts",
@@ -3279,15 +3280,15 @@
     "tracked": true
   },
   "scripts/lib/build-job-cache.test.ts": {
-    "hash": "a5d0b35a3845",
+    "hash": "c69622c0c321",
     "reads": [
-      ".runner/project.json",
+      ".runner/project-added.json",
       "package.json",
       "scripts/word-test.ts",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "b5b096f9 1a51fa62 51a1911f ad6fd6e1 84621be4 362d0c2c bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 8ef472ed d57e9246 8d537e58 59fdc4ed d2852f67 8cb247eb 300c5b8e 4a2ec596 82a27c05 ae207c82 29bdeb4e e77056a6 1012bfd1 71ed1e84 927b0aa5 33d9277b 2a43d676 b10183a5 7b1af464 45a565e2 6a6aa520 626417d3 5c61572c 20e3c9f5 d9a79be4 8c12c709 69c62917 f66b9c1f 0cad8e29 42ee2230 21e35edf c738bc23 b8b5ca0b 026bb890 ba5fa2d3 c188ddcf 87f50988 9a7fdacc becbe17d b2cb3dc3 74aa432a 53e53cb8 fb4c68c1 ba39d2af 093e742b e54b7f08 6fbda0eb 9793cfb4 545bec45 e322e0fd aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91 64f21eab"
+    "unread": "b5b096f9 1a51fa62 51a1911f ad6fd6e1 84621be4 362d0c2c bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 8ef472ed d57e9246 8fc0e2b5 8d537e58 59fdc4ed d2852f67 8cb247eb 300c5b8e 4a2ec596 82a27c05 4013635b ae207c82 29bdeb4e e77056a6 1012bfd1 71ed1e84 927b0aa5 33d9277b 2a43d676 b10183a5 7b1af464 45a565e2 6a6aa520 626417d3 5c61572c 20e3c9f5 d9a79be4 8c12c709 69c62917 f66b9c1f 0cad8e29 42ee2230 21e35edf c738bc23 b8b5ca0b 026bb890 ba5fa2d3 c188ddcf 87f50988 9a7fdacc becbe17d b2cb3dc3 74aa432a 53e53cb8 fb4c68c1 ba39d2af 093e742b e54b7f08 6fbda0eb 9793cfb4 545bec45 e322e0fd aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91 64f21eab"
   },
   "scripts/lib/build-jobs.test.ts": {
     "hash": "852dd4b6f68c",

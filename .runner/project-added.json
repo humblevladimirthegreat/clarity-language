@@ -1,0 +1,96 @@
+{
+  "notes": {
+    "records": [
+      "docs/meta/design-decisions.md",
+      "docs/meta/unassigned-reserved.md",
+      "docs/meta/syntax-test-corpus.md",
+      "docs/meta/syntax-test-results.md",
+      "docs/meta/cool-features.md",
+      "docs/meta/cool-features-archive.md",
+      "docs/meta/lexicon-review.md"
+    ]
+  },
+  "worktrees": {
+    "handBack": [
+      "tmp/cache/build-jobs.json",
+      "tmp/cache/build-job-imports.json",
+      "tmp/cache/test-results.json",
+      "tmp/cache/test-imports.json",
+      "tmp/cache/claims.json",
+      "tmp/cache/claims-solver.json",
+      "tmp/cache/lint-ageben-pages.json",
+      "tmp/cache/lookahead.json",
+      "tmp/cache/meta-docs-declared.json",
+      "tmp/cache/script-specs.json",
+      "tmp/cache/tsc-runner-ui.tsbuildinfo",
+      "tmp/cache/tsc-vitepress.tsbuildinfo"
+    ]
+  },
+  "hooks": {
+    "advice": [
+      "scripts/hooks/edit-advice.mjs",
+      "scripts/hooks/summary-notes.mjs"
+    ],
+    "folders": [
+      "src",
+      "data",
+      "scripts"
+    ],
+    "agents": [
+      "checkpoint-writer",
+      "style-editor"
+    ],
+    "longScripts": [
+      "verify",
+      "build",
+      "grammar-check",
+      "round-trip"
+    ],
+    "wholePages": [
+      "style-editor"
+    ]
+  },
+  "report": {
+    "queries": [
+      "grammar-rows",
+      "realize",
+      "reading",
+      "page-refs",
+      "class-row",
+      "solve-rows",
+      "unassigned-rows",
+      "rejection-of",
+      "deps",
+      "scripts/find.mjs",
+      "scripts/find-english.mjs",
+      "scripts/parse.mjs",
+      "scripts/pegs.mjs",
+      "scripts/reading.mjs",
+      "scripts/page-lines.ts"
+    ],
+    "probes": [
+      "reading -- probe",
+      "reading -- solve",
+      "scripts/reading.mjs probe",
+      "scripts/reading.mjs solve"
+    ],
+    "checks": [
+      "grammar-check"
+    ],
+    "reruns": [
+      "engine-diff",
+      "round-trip"
+    ],
+    "lineKinds": {
+      "generated": [
+        "docs/grammar/cheat-sheets/*.md"
+      ],
+      "grammar": [
+        "docs/grammar/"
+      ],
+      "data": [
+        "data/"
+      ]
+    }
+  }
+}

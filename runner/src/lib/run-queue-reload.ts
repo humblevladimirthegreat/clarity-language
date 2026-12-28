@@ -11,7 +11,7 @@ import ts from "typescript";
 import type { QueueRun } from "../run-queue.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings } from "./runner-settings-store.ts";
-import { PROJECT_SETTINGS_FILE } from "./project-settings.ts";
+import { ADDED_SETTINGS_FILE, PROJECT_SETTINGS_FILE } from "./project-settings.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import type { GitRun } from "./git-run.ts";
 import { readRequired } from "./fs-required.ts";
@@ -38,7 +38,7 @@ export function runnerCode(root: string, entry = "runner/src/run-queue.ts"): str
       if (!seen.has(target)) todo.push(target);
     }
   }
-  if (existsSync(join(root, PROJECT_SETTINGS_FILE))) seen.add(join(root, PROJECT_SETTINGS_FILE));
+  for (const file of [PROJECT_SETTINGS_FILE, ADDED_SETTINGS_FILE]) if (existsSync(join(root, file))) seen.add(join(root, file));
   return [...seen].map((f) => relative(root, f).replace(/\\/g, "/")).sort();
 }
 

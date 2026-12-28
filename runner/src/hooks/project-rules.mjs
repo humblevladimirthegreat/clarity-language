@@ -3,14 +3,18 @@
  * `hooks.bash` names, each a file that exports `rule` (rules.mjs says what a rule gives), and its advice for the
  * edit-time hook (`hooks.advice`). No CLI.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { checkoutRoot, PROJECT_SETTINGS_FILE } from "../lib/checkout-root.ts";
+import { ADDED_SETTINGS_FILE, checkoutRoot, PROJECT_SETTINGS_FILE, withAdded } from "../lib/checkout-root.ts";
 import { FOLDER_DEFAULTS } from "../lib/settings-defaults.ts";
 
-const settingsAt = (root) => JSON.parse(readFileSync(join(root, PROJECT_SETTINGS_FILE), "utf8"));
+/** The settings written at `root`, those of `ADDED_SETTINGS_FILE` among them. */
+function settingsAt(root) {
+  const read = (name) => JSON.parse(readFileSync(join(root, name), "utf8"));
+  return existsSync(join(root, ADDED_SETTINGS_FILE)) ? withAdded(read(PROJECT_SETTINGS_FILE), read(ADDED_SETTINGS_FILE)) : read(PROJECT_SETTINGS_FILE);
+}
 
 /** The `hooks` of the settings at `root`, as they are written: a setting left out is missing. */
 export const hookSettings = (root = checkoutRoot()) => settingsAt(root).hooks ?? {};
