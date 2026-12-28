@@ -4,7 +4,7 @@
   "after": [],
   "related": [],
   "effort": "xhigh",
-  "size": 2,
+  "size": 4,
   "defer_until": null,
   "cloud": true,
   "areas": [
@@ -78,6 +78,15 @@ Parts, in order: Part 1, Sentences the parser refuses or takes; Part 2, Refusals
 - 2026-12-27 (`claims-intermediate-first`, phase 1): 23 of the 260 country and territory roots of `data/lexicon-published.csv` have no word for their people (`agango` Congo, `adamenegana` Dominica, `avadegana` Vatican City). Give one an abstract where there are such people.
 
 **Files:** `data/lexicon-published.csv`
+
+## Dropped
+
+- *2026-12-25 (`solver-wrong-answers`, phase 5): the parser accepts a landmark after a restrictor with no hook*: `restrictors.md#time-after-restrictor` teaches it, a `bl-` noun for a time or an event right after the restrictor (`hual blerulal`, every time it rains), and the solver answers `zazozon vozuyel hual blozulul.` with *yes*, no `noRow`.
+- *2026-12-24 (`page-parser-differences`, phase 4): a resumed word with a reach vowel glosses with no `←`*: already fixed, `zodozethur` glosses `z-←dog-th-episode`, `zuwethur` `z-←speaker-th-episode`.
+- Of *2026-12-27 (`claims-intermediate-first`, phase 1): the parser and an Intermediate page differ*, the sake word of two sake roots: no page speaks of it, sent on to `rulings-parser-silent-pages.md`.
+- Of *2026-12-27 (`claims-intermediate-rest`, phase 1): the parser takes or refuses these*, the number that starts at its point, the gravity word with any reach vowel and `glelazem` before a `bl-` noun: sent on to `rulings-parser-silent-pages.md`.
+- Of *2026-12-27 (`claims-advanced`, phase 2): the parser takes some numbers*, the exponent with a zero in front: sent on to `rulings-parser-silent-pages.md`; and `_-` with no digits as a prefix: `numeric-derivation.md#numeric-derivation` lets any free number body stand before `x`, and `zrexubewal` reads the same way.
+- Of *2026-12-27 (`claims-advanced`, phase 2): the parser takes or refuses these beside what a page says of as-of words and spans*, `blrel` after WANT: `want-and-decide.md#whose-intention` rules out a number label there; the as-of resume in a quote: `quote-contents.md#topic-quotes` lets a cite start partway through someone's talk, so its pair may stand unquoted, and the parser takes `d[zazozon henar vowurol]` with no pair outside; and `#` and `|` beside `<…>` and an island: sent on to `rulings-parser-silent-pages.md`.
 
 ## Definition of Done
 
