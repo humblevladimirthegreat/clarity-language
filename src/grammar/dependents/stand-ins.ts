@@ -210,7 +210,7 @@ export const grammar = {
         { text: "zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.", teach: true },
         { text: "zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.", teach: true },
       ],
-      reject: [{ text: "zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel.", rejection: "joinlessRun" }],
+      reject: [{ text: "zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel.", rejection: "missingLandmark" }],
     },
     // A stand-in after a host is `blarl` (or the host's own stand-in), on a listed hinge, a grounds channel, likeness
     // `hewem` or an `/h/` hooked join (`enforceHostedStandIn`, and `enforceZone` for a stand-in after `uom` + stance,

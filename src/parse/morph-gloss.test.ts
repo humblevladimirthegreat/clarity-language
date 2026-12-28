@@ -288,7 +288,7 @@ const LINES: [string, string][] = [
   ["zazozon vezuyol darm gohevem zalazun vehohel.", "z-Azozon | v-tell | [d-that-clause.open | g-UNPICKED] | z-Alazun | v-sit"],
   ["zazozon vezuyol glohevem darm zalazun vehohel.", "z-Azozon | v-tell | [gl-UNPICKED | d-that-clause.open] | z-Alazun | v-sit"],
   // nests an earlier stance fence inside a later one
-  ["zazozon vowurol thomam thal thahum thul.", "z-Azozon | v-walk | [[th-MAY | th-and] | th-because | th-not]"],
+  ["zazozon vowurol thomam thal thugem thul.", "z-Azozon | v-walk | [[th-MAY | th-and] | th-LIVE | th-not]"],
   // glosses yul yul
   ["yul yul vozuyul.", "y-prohibition | y-prohibition | v-sneak"],
   // glosses each stacked act word on its own

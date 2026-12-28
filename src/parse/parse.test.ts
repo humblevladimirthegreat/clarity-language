@@ -272,7 +272,7 @@ describe("parse — stand-in dependents", () => {
       "zazozon vayebel darn.",
       "zarn gamahum.",
       "zazozon darn vayebel.",
-      "zazozon vayebel darn thahum.",
+      "zazozon vayebel darn thomam.",
       // In a list, and as a hosted `/b/`.
       "zarn zodozel zam vowurol.",
       "zazozon vowurol thahum blarn.",

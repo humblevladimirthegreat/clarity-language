@@ -235,10 +235,8 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     }
     assert.deepEqual(role("zazozon zalazun zal heham vowurol."), ["overlay:exchange:adverb distribute"]);
     assert.deepEqual(role("zazozon zalazun zal hanem vowurol."), ["overlay:proxy:adverb distribute"]);
-    // A `bl-` word names the model, and one subject or a joined object has no other members to be it.
-    for (const text of ["zazozon zalazun zal hewem bladozal vowurol.", "zazozon hewem vowurol.", "zazozon dalazun dahelan dal hewem vayebel."]) {
-      assert.deepEqual(role(text), ["overlay:likeness:adverb undefined"], text);
-    }
+    // A `bl-` word names the model.
+    assert.deepEqual(role("zazozon zalazun zal hewem bladozal vowurol."), ["overlay:likeness:adverb undefined"]);
   });
 
   it("same-role-words.md#same-role-words: a same-role word reads by its own row, and its B is a second member of A's role", () => {

@@ -574,6 +574,64 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   if (hAsOf > 1 || thAsOf > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs");
 }
 
+/**
+ * Whether the clause's subject names several, so that a likeness or locative word with no landmark compares or places
+ * its members with each other (relations.md#likeness): a list, a plural, a counted noun, *you and me*, or a pronoun
+ * (**-r**), which may stand for any of them.
+ */
+function severalSubject(clause: Clause): boolean {
+  return clause.units.some((unit) => {
+    if (unit.kind !== "np" || unit.coord.level !== ROLE.subject) return false;
+    return unit.coord.parts.some((part) => part.join !== undefined || part.items.some((item) => item.kind === "package" && namesSeveral(item.package)));
+  });
+}
+
+function namesSeveral(pkg: NpPackage): boolean {
+  const { head } = pkg;
+  if (head.plural || head.ending === ENDING.resume) return true;
+  if (head.family.kind === "content" && head.family.roots[0] === pronounRoot("youAndMe")) return true;
+  return pkg.adjs.some((adj) => adj.word.family.kind === "number");
+}
+
+/**
+ * A hinge, a locative or a likeness word takes what completes it right after it, a `bl-` word or a stand-in (rows
+ * `missingLandmark`, `missingLandmark.locative`, `missingLandmark.likeness`). The rows hold in a clause with a noun or
+ * a verb: a phrase of describing words alone names the word or answers with it (`hedam`, `thebem thahum`). They hold
+ * for no as-of word, which has its own rows ({@link enforceBoundRows}), and for no hinge right before the hinge that
+ * takes the pair (`thebem thahum blerulal`, {@link enforceHingeStack}). A likeness or a locative stands without a
+ * landmark where the members of a list or a plural are each other's ({@link severalSubject}).
+ */
+function enforceLandmarks(clause: Clause, tables: ClassifyTables): void {
+  const units = clause.units.filter((unit) => unit.kind !== "clauseCoord");
+  if (!units.some((unit) => unit.kind === "np" || unit.kind === "vp")) return;
+  const several = severalSubject(clause);
+  const words: LexWord[] = [];
+  const bare: LexWord[] = [];
+  const mutual = new Set<LexWord>();
+  for (const unit of units) {
+    visitUnit(unit, {
+      word: (word) => void words.push(word),
+      join: (_join, site) => {
+        if (site.kind === "clauseCoord") return;
+        for (const item of site.coord.parts[site.index]!.shared) mutual.add(item.word);
+      },
+      enter(node) {
+        if (node.kind === "npPackage" && namesSeveral(node.pkg)) for (const adj of node.pkg.adjs) mutual.add(adj.word);
+        if (node.kind === "adjectivePackage" && !node.pkg.hosted) bare.push(node.pkg.word);
+        if (node.kind === "hUnit" && !node.unit.hosted) bare.push(node.unit.word);
+      },
+    });
+  }
+  for (const word of bare) {
+    if (isAsOfOverlay(word)) continue;
+    // A `/w/` word before the second hinge hedges the link (`thebem waburom thahum blerulal`).
+    const next = words.slice(words.indexOf(word) + 1).find((later) => later.pos !== ROLE.nextDescriber);
+    if (!(next && isHinge(next) && !isAsOfOverlay(next))) enforceAfterRow("missingLandmark", { word }, tables);
+    if (several || mutual.has(word)) continue;
+    for (const id of ["missingLandmark.locative", "missingLandmark.likeness"]) enforceAfterRow(id, { word }, tables);
+  }
+}
+
 /** The AST checks as one handler set over the walk ([ast-walk.ts](./ast-walk.ts)). */
 export function structureVisitor(tables: ClassifyTables, places: { seen: Set<LexWord>; shaped: Set<LexWord> }): Visitor {
   return {
@@ -602,9 +660,12 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         }
       }
     },
-    // As the walk leaves a clause, after each island's own checks: the clause's one island (row `islandPerClause`).
+    // As the walk leaves a clause, after each island's own checks: the clause's one island (row `islandPerClause`), and
+    // the words with nothing to complete them.
     exit(node) {
-      if (node.kind === "clause") enforceUnitsRow("islandPerClause", "clause", node.clause.units);
+      if (node.kind !== "clause") return;
+      enforceUnitsRow("islandPerClause", "clause", node.clause.units);
+      enforceLandmarks(node.clause, tables);
     },
     enter(node) {
       switch (node.kind) {

@@ -165,6 +165,26 @@ export const grammar = {
       ],
       reject: [],
     },
+    // A locative with no landmark (`missingLandmark`, dependents/hinges.ts, says where the check runs). With a list or a
+    // plural as the subject, or as the noun a `/ɡ/` form describes, the members are each other's landmarks.
+    {
+      id: "missingLandmark.locative",
+      shape: "partner",
+      rejection: "missingLandmark",
+      slots: [{ roles: ["adverb", "adjective"], set: "overlay.locative" }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
+      status: "allowed",
+      cite: [
+        { anchor: "locative-relations.md#locative-relations", quote: "Like any [adverb](/clause#adverbs-h), it may go anywhere in the sentence with its landmark right after it, and the usual place is right before the verb: `zalazun hedam bledavol blezahol bal vehohel.` says the same as the first example." },
+        { anchor: "locative-relations.md#path-and-far-side", quote: "Each is a relation root too, and takes one landmark in a `bl-` word, the same way *across* and *around* do." },
+      ],
+      agentText: [
+        { anchor: "locative-relations.md#locative-relations", saidBy: "overlay.locative.adverb#between-across-around" },
+        { anchor: "locative-relations.md#path-and-far-side", saidBy: "overlay.locative.adverb#four-more-relation" },
+      ],
+      accept: [{ text: "zalazun hedam bledavol blezahol bal vehohel.", teach: true }, { text: "zazozon vowurol hegalom blohahal.", teach: true }, "hedam", "zazozon zalazun zal havunam vehohel."],
+      reject: ["zazozon vowurol hedam.", "zazozon vowurol hedam gelazem bledavolx.", "zazozon hohom vowurol.", "zahelan vehohel havunam.", "zohahal gavunam vuzuvem.", "vowurol hegalom."],
+    },
   ],
   prose: {
     judged: ["of-relations.md", "locative-relations.md"],
@@ -219,7 +239,7 @@ export const grammar = {
     { cite: { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*)." }, works: "zalazun … blal vehohel.", fill: [{ group: "relationRoot", as: "adverb" }] },
     { cite: { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*)." }, works: "yel zazozon vowurol hewem ….", fill: [{ set: "parser.JOIN_SERIES", root: "and", roles: ["extraNoun"], endings: ["resume"], plural: false, bl: true }] },
     { cite: { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*)." }, given: "zazozon vowurol hewem ….", follows: "zazozon vowurol hewem blar.", fill: [{ roles: ["extraNoun"], root: "ahela", endings: ["named"], plural: false, bl: true }] },
-    { cite: { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*)." }, given: "zazozon vowurol hewem ….", notFollows: "zazozon vowurol hewem bar.", answer: "unknown", yesFrom: "zazozon vowurol hewem bahelan.", fill: [{ roles: ["extraNoun"], root: "ahela", endings: ["named"], plural: false, bl: true }] },
+    { cite: { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*)." }, refused: "zazozon vowurol hewem ….", by: "missingLandmark", fill: [{ group: "joinWord", as: "extraNoun" }] },
     { cite: { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*)." }, untestable: "That `hewem blar` asks *like what?* and that `hewem blal` says *like nothing*: the solver does not yet fill a blank that is a landmark, and it leaves out an empty list there. The parser takes `bar` and `bal` after `hewem` too, but reads each as a noun of its own, and `hewem` has no landmark then." },
     { cite: { anchor: "locative-relations.md#locative-relations", quote: "An adjective in the list goes right after the landmark it describes, as in [any list](/joins#right-close), and the `bl-` word after it is the list's next item:" }, works: "zalazun vehohel hedam bledavol … blezahol bal.", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "locative-relations.md#locative-relations", quote: "An adjective in the list goes right after the landmark it describes, as in [any list](/joins#right-close), and the `bl-` word after it is the list's next item:" }, works: "zalazun vehohel hedam bledavol blezahol … bal.", fill: [{ group: "adjective", as: "adjective" }], leftOut: ["blNoHost"] },

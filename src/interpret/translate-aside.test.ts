@@ -104,8 +104,8 @@ describe("translate: row 65, an aside (spans.md#asides-th)", () => {
   });
 
   it("a clause with no row is left under its own id, and the sentence is written", () => {
-    const alone = program("thebem zalazun vozuyel.").left;
-    const t = program("zazozon vowurol th(thebem zalazun vozuyel).");
+    const alone = program("zalazun vozuyel thewom thezem blerulal.").left;
+    const t = program("zazozon vowurol th(zalazun vozuyel thewom thezem blerulal).");
     assert.equal(alone.length, 1);
     assert.deepEqual(t.left, alone.map((l) => ({ ...l, reading: "t:0.0/a2:0.0" })));
     assert.deepEqual(t.readings, ["t:0.0"]);

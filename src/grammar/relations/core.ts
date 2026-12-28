@@ -173,6 +173,20 @@ export const grammar = {
         { text: "zodozel wewem gelazem.", rejection: "likenessIntroduceModel" },
       ],
     },
+    // A likeness on `/h/` or `/ɡ/` with no model (`missingLandmark`, dependents/hinges.ts, says where the check runs): only a
+    // subject, or a noun a `/ɡ/` form describes, that names several has the other members for one.
+    {
+      id: "missingLandmark.likeness",
+      shape: "partner",
+      rejection: "missingLandmark",
+      slots: [{ roles: ["adverb"], set: "overlay.likeness" }, { roles: ["adjective"], set: "overlay.likeness", endings: ["abstract"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
+      status: "allowed",
+      cite: [{ anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." }],
+      agentText: [{ anchor: "relations.md#likeness", saidBy: "overlay.like.adjective#joined-subject-and" }],
+      accept: [{ text: "zazozon zalazun zal hewem vowurol.", teach: true }, { text: "zazozon zalazun zal gewem.", teach: true }, "zodozelx hewem vowurol.", "zazozon dodozelx gewem vagobol.", "zazozon hewem bladozal vowurol.", "hewem"],
+      reject: ["zazozon vowurol hewem.", "zazozon vowurol hewem bar.", "zazozon hewel vowurol.", "zodozel gewem vowurol."],
+    },
 
     // ---- exchange (`eham`) and proxy (`anem`): one-member overlay sets, plain rows ----
     {

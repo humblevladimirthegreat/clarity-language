@@ -326,7 +326,7 @@ export const grammar = {
         "zodozel gonumul blazozon vowurol.",
       ],
       reject: [],
-      differ: [["yel hewem bar zazozon vowurol.", "yel hewem blar zazozon vowurol."], ["zalazun hadurom blazozon varal.", "zalazun hadurom bazozon varal."]],
+      differ: [["yel hewem bar zazozon zalazun zal vowurol.", "yel hewem blar zazozon zalazun zal vowurol."], ["zalazun hadurom blazozon varal.", "zalazun hadurom bazozon varal."]],
     },
     // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).
     {

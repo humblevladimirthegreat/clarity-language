@@ -539,6 +539,27 @@ export const grammar = {
       accept: ["zazozon vowurol hezem blarl zalazun veruvol.", { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol hezel blalazun."],
       reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul.", "zazozon vowurol hezem blrubaxezuyol."],
     },
+    // ---- a hinge with nothing to complete it ----
+    {
+      // `enforceLandmarks` (enforce-structure.ts) runs this row and its two others (`.locative`, `.likeness`) in a clause
+      // with a noun or a verb: a hinge alone names the word or answers with it (`hezem`, `thebem thahum`). It leaves out
+      // the as-of words, whose rows are as-of.ts's, and a hinge right before the hinge that takes the pair (`hingeStack`).
+      // A `/ɡ/` word on `-l` with nothing after it is the adjective of its root's noun (`dual gohel` *every door*, `zohel`).
+      id: "missingLandmark",
+      shape: "partner",
+      rejection: "missingLandmark",
+      slots: [{ roles: ["stance", "adverb"], set: "overlay.clauseHinge" }, { roles: ["adjective"], set: "overlay.clauseHinge", endings: ["abstract"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
+      status: "allowed",
+      message: "a word that relates the sentence to something takes that thing right after it: a `bl-` word (`halam blozulul`, `hohom blezahol`), or `blarl` and then a sentence (`hezem blarl zalazun veruvol`)",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." },
+        { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
+      ],
+      agentText: [{ anchor: "dependents.md#hinges", saidBy: "retiredDespiteHinge" }],
+      accept: [{ text: "zalazun vehohel hezem blarl zagayul veruvol.", teach: true }, { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true }, "zazozon vowurol thebem thahum blerulal.", "hezem", "thebem thahum", "zazozon dual gohel vagobol."],
+      reject: ["zazozon vowurol hezem.", "zazozon vowurol thahum.", "zazozon vowurol herom.", "zazozon vowurol hahom.", "zazozon vowurol thezem thohem.", "zazozon hezem vowurol.", "zerulal gebem gahum.", "zazozon zalazun zal vowurol hezem.", "zalazun thohem henam bl_#22,7 haram vudurul."],
+    },
   ],
   prose: {
     judged: ["more-hinges.md"],
@@ -568,7 +589,8 @@ export const grammar = {
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem ….", by: "retiredDespiteHinge", fill: [{ group: "number", as: "hosted" }], leftOut: ["hostedJob"], pending: "after `hezem` the parser takes a code (`zazozon vowurol hezem bl_7.`) or a rank (`blrogel`) with no sentence" },
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem ….", by: "hostedJob", fill: [{ group: "count", as: "hosted" }] },
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem blarl ….", by: "dependentStanceOnly", fill: [{ group: "adverb" }] },
-    { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, untestable: "That a text never ends after `hezem` or `hezem blarl`: the parser takes both, the second since the sentence may also be the next one, after a period, and no rejection id says that the first lacks its `blarl`." },
+    { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol ….", by: "missingLandmark", fill: [{ set: "overlay.clauseHinge", root: "although", roles: ["stance"], plural: false }, { set: "overlay.clauseHinge", root: "although", roles: ["adverb"], plural: false }] },
+    { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, untestable: "That a text never ends after `hezem blarl`: the parser takes it, since the sentence may also be the next one, after a period." },
     { cite: { anchor: "dependents.md#time-hinges", quote: "The time hinges take a noun the same way as *despite*: put the event or period in a `bl-` word right after `herom` *during*, `habam` *before*, `halam` *after*, or `harum` *until*." }, given: "zazozon vowurol … blozulul.", follows: "zazozon vowurol.", fill: [{ group: "timeHinge", as: "adverb" }, { set: "overlay.clauseHinge", root: "although", roles: ["stance"], plural: false }] },
     { cite: { anchor: "dependents.md#time-hinges", quote: "The time hinges take a noun the same way as *despite*: put the event or period in a `bl-` word right after `herom` *during*, `habam` *before*, `halam` *after*, or `harum` *until*." }, given: "zazozon vowurol habam ….", follows: "zazozon vowurol.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "more-hinges.md#time-hinge-on-noun", quote: "Two more Beginner hinges go after a noun the same way, with `g` in place of `th`." }, works: "zazozon vowurol … blozulul.", fill: [{ group: "hinge", as: "stance", only: [{ said: "Two more Beginner hinges", set: "overlay.clauseHinge", roots: ["although", "soThat"] }] }] },

@@ -76,7 +76,6 @@ export const grammar = {
         "zazozon vowurol thezem thohem blerulal.",
         { text: "zerulal gebem gahum blugalal.", teach: true },
         "zalazun henam bl_#22,7 vudurul. xazozon henar thahum blerulal vowurol.",
-        "zalazun thohem henam bl_#22,7 haram vudurul.",
       ],
       reject: [
         "zazozon vowurol thahum thebem blarl zalazun vezuvel.",
