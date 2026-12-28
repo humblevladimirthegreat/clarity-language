@@ -223023,5 +223023,414 @@
       "id": "full-check-refill-2026-12-27",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-28T07:16:38.611Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-28T07:16:38.589Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 97,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 11103,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:39.517Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:16:39.496Z",
+      "id": "runner-own-rules",
+      "kind": "taken-up"
+    },
+    "seq": 11104,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:41.142Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-rules",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11105,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:41.181Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-rules",
+      "kind": "run-started"
+    },
+    "seq": 11106,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:46.377Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-rules",
+      "kind": "moved"
+    },
+    "seq": 11107,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:36:22.210Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-rules",
+      "kind": "phase-started"
+    },
+    "seq": 11108,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:36:23.814Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-rules",
+      "kind": "moved"
+    },
+    "seq": 11109,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:36:30.386Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.56
+      },
+      "finished": "1",
+      "id": "runner-own-rules",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 4.56
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 4.56
+      }
+    },
+    "seq": 11110,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:36:32.151Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-rules",
+      "kind": "moved"
+    },
+    "seq": 11111,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:55:45.123Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-rules",
+      "kind": "phase-started"
+    },
+    "seq": 11112,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:55:47.351Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 12.4
+      },
+      "finished": "2",
+      "id": "runner-own-rules",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 12.4
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 12.4
+      }
+    },
+    "seq": 11113,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:55:47.571Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-rules",
+      "kind": "finishing"
+    },
+    "seq": 11114,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:55:47.616Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:55:47.600Z",
+      "id": "runner-own-rules",
+      "kind": "step-begun",
+      "main": "0e41ee745a5135d207379f602bc01c2979066fee",
+      "step": "retro",
+      "tip": "cb7398f456056a93a3a3c2769d9f9ae9db803dfb"
+    },
+    "seq": 11115,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:59:16.138Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-rules",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 2.42
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 2.42
+      }
+    },
+    "seq": 11116,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:59:16.177Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:59:16.162Z",
+      "id": "runner-own-rules",
+      "kind": "step-begun",
+      "main": "0e41ee745a5135d207379f602bc01c2979066fee",
+      "step": "rebase",
+      "tip": "54676c6307fb145ef22179a4f78991d684a933b1"
+    },
+    "seq": 11117,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:59:16.321Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:59:16.305Z",
+      "id": "runner-own-rules",
+      "kind": "step-begun",
+      "main": "0e41ee745a5135d207379f602bc01c2979066fee",
+      "step": "merge",
+      "tip": "a10935d9c726057e761a28f0423c5a7667b848ee"
+    },
+    "seq": 11118,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:59:16.602Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: runner-own-rules"
+    },
+    "seq": 11119,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-28T07:59:16.640Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:59:16.624Z",
+      "id": "runner-own-rules",
+      "kind": "step-begun",
+      "main": "f842a6f94c98d9c578ed77277e11be512ee5bcb3",
+      "step": "fold",
+      "tip": "a10935d9c726057e761a28f0423c5a7667b848ee"
+    },
+    "seq": 11120,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:59:17.250Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:59:17.233Z",
+      "id": "runner-own-rules",
+      "kind": "step-begun",
+      "main": "f842a6f94c98d9c578ed77277e11be512ee5bcb3",
+      "step": "cleanup",
+      "tip": "a10935d9c726057e761a28f0423c5a7667b848ee"
+    },
+    "seq": 11121,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:59:17.816Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 18,
+        "files_changed": 107,
+        "lines": {
+          "backlog": {
+            "added": 209,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 573,
+            "moved": 1,
+            "removed": 88
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 356,
+            "moved": 39,
+            "removed": 339
+          },
+          "other": {
+            "added": 1749,
+            "moved": 168,
+            "removed": 234
+          },
+          "test": {
+            "added": 313,
+            "moved": 0,
+            "removed": 22
+          }
+        },
+        "lines_added": 3200,
+        "lines_modified": 458,
+        "lines_removed": 685
+      },
+      "id": "runner-own-rules",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11122,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
   }
 ]
