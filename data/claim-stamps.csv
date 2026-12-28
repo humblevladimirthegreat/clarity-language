@@ -159,6 +159,7 @@ fill-ask-jobs.md#short-replies,207805c73ca8,agent,2026-12-27,A `/w/` reply with 
 fill-ask-jobs.md#short-replies,21e29dd3772b,agent,2026-12-27,"If that sentence has none, or two or more, it isn't clear wh"
 fill-ask-jobs.md#short-replies,235df75fcede,agent,2026-12-27,"With no blank and no claim, the reply describes the one `/ɡ/"
 fill-ask-jobs.md#short-replies,825b3056f1fd,agent,2026-12-27,"Only [`thelom`](already-still-yet.md) *not yet*, whatever it"
+fill-ask-jobs.md#short-replies,9966f10e89dc,agent,2026-12-28,"Like any reply, it can come right after a polar word or a ca"
 fill-ask-jobs.md#short-replies,a1713ece3274,agent,2026-12-27,A reply of `om` and a `bl-` word alone is never added.
 fill-ask-jobs.md#short-replies,adab0138af16,agent,2026-12-27,"After your own *no*, a reply of `/th/` words alone is about "
 fill-ask-jobs.md#short-replies,b4f82944667d,agent,2026-12-25,"In the same way, it corrects the user that the sentence befo"
@@ -503,10 +504,10 @@ permission-consent.md#consent,6ddd9a5f89ad,agent,2026-12-27,"Write `v`, give it 
 permission-consent.md#consent,a2c15709ea9f,agent,2026-12-27,"They are already in the clause, so the say word needs no `bl"
 permission-consent.md#consent,e098b57831fb,agent,2026-12-27,"Put `v` in the second sentence, and the yes is no longer Ala"
 permission-consent.md#permission,2fdc1654fa92,agent,2026-12-27,"When the speaker is in the clause, the speaker's own say is "
-permission-consent.md#say-reach,15349d6217cf,agent,2026-12-27,Two say words about the same act contradict each other only 
-permission-consent.md#say-reach,15f70331b66b,agent,2026-12-27,"A different person, part, ending, or reach never clashes, so"
+permission-consent.md#say-reach,0f67c478df7a,agent,2026-12-28,"A different person, part, ending, or reach never clashes, so"
 permission-consent.md#say-reach,32e268e39cf2,agent,2026-12-25,"When a say word covers a list or an *every*, it applies to e"
-permission-consent.md#say-reach,a9a9bcc399f5,agent,2026-12-27,Only `v` and pair reach `e` take a `bl-` word.
+permission-consent.md#say-reach,7453d33d1252,agent,2026-12-28,Two say words about the same act contradict each other only 
+permission-consent.md#say-reach,8d9bb1f94d58,agent,2026-12-28,Only `v` and pair reach `e` take a `bl-` word.
 permission-consent.md#say-reach,ed9e518e43a1,agent,2026-12-27,"- On `d` or `b`, it is a yes given to that party alone, and "
 permission-consent.md#say-reach,ef83e1ded565,agent,2026-12-25,The other letters and answers take `o` the same way: `hwovam
 permission-consent.md#say-words,4fe7467e50e8,agent,2026-12-27,"Under *ask*, a say word asks for a say and gives none: `yem "
@@ -540,7 +541,7 @@ pronouns.md#a-new-one,868ea37e0137,agent,2026-12-27,"`-l` copies only the noun, 
 pronouns.md#a-new-one,b3216872970e,agent,2026-12-27,"**Compare with:** for a common noun, writing the noun out (`"
 pronouns.md#a-new-one,cd2110f41c2c,agent,2026-12-27,"After a red dog, the pointer means only *a dog*, and a `/ɡ/`"
 pronouns.md#generic-pronoun,a2d15f1bbdb8,agent,2026-12-27,`zeyen` claims nothing about any other particular individual
-pronouns.md#generic-pronoun,b0bff123549c,agent,2026-12-27,"The generic pronoun takes no number that counts or ranks, an"
+pronouns.md#generic-pronoun,e928e304a139,agent,2026-12-28,"The generic pronoun takes no number that counts or ranks, an"
 pronouns.md#resume-r,28158cd8f40b,agent,2026-12-27,"`debaher` is *the bed* and never points at a bedroom, and he"
 pronouns.md#role-pointers,124a20ea0e1a,agent,2026-12-27,"`zwuzer` has five pieces, and every role pointer is built fr"
 pronouns.md#role-pointers,262ba3bf947e,agent,2026-12-25,`b` finds the one told in the same way:
@@ -619,8 +620,8 @@ restrictors.md#time-after-restrictor,1a5c792b5ea7,agent,2026-12-27,Any noun for 
 restrictors.md#time-after-restrictor,35c56dbe76ff,agent,2026-12-27,"In a command, `yol vowurol hual blazurom.` (*walk every day*"
 restrictors.md#time-after-restrictor,395c6f3f0bac,agent,2026-12-27,"The time is what the restrictor counts over, so `hual blazur"
 restrictors.md#time-after-restrictor,d9c74ecf6037,agent,2026-12-27,The closed `-l` on `hual` leaves no room for exceptions here
-resume-sense.md#how-english-approximates-r,2787ff639d40,agent,2026-12-25,Every other closed root resumes with `-r` like any content r
 resume-sense.md#how-english-approximates-r,5dc2e1656a3c,agent,2026-12-27,"The noun roles `/z/`, `/d/` and `/b/` count as one kind, and"
+resume-sense.md#how-english-approximates-r,600b3ed9ee66,agent,2026-12-28,Every other closed root resumes with `-r` like any content r
 resume-sense.md#how-english-approximates-r,a5fd8e3249e7,agent,2026-12-27,"Like every resume on plain `-r`, it takes the most recent wo"
 resume-sense.md#resume-sense,2a7e128c7f11,agent,2026-12-27,Only a content word or a compound takes `-rl` / `-rm`; a nam
 resume-sense.md#resume-sense,754d60656f3d,agent,2026-12-27,"So after a name, a pin on its stem with no earlier word of i"
@@ -765,8 +766,10 @@ stand-in-vowels.md#stand-in,5e32beccdd62,agent,2026-12-27,"The ending says how m
 stand-in-vowels.md#stand-in,68f63794544c,agent,2026-12-27,"In the same way, `zazozon valom dorl vehohel.` says that Azo"
 stand-in-vowels.md#stand-in,7701e55362c7,agent,2026-12-27,"A stand-in on `/z/`, `/d/` or `/b/` takes no `-x` either: it"
 stand-in-vowels.md#stand-in,c7074ca0078a,agent,2026-12-27,"A stand-in is not a join, so it never takes `/x/`: there is "
+stand-in-vowels.md#stand-in,d5ee3388919d,agent,2026-12-28,"When a stand-in gives the person told an instruction, you ma"
 stand-in-vowels.md#stand-in,df08b86d67d3,agent,2026-12-27,"In every other case, an inner sentence with no `/z/` word [s"
 stand-in-vowels.md#stand-in,e6e9a7765afe,agent,2026-12-25,English *unless* is *if … not*: keep the *if* hinge `thohem`
+stand-in-vowels.md#stand-in,f1359f903a86,agent,2026-12-28,"The stand-in is `dorl` / `dorm`, or `durl` / `durm` telling "
 stand-in-vowels.md#stand-in-back,3744a281c577,agent,2026-12-27,"A verb holds no participant, so such a stand-in never takes "
 stand-in-vowels.md#stand-in-back,5fcad7835b53,agent,2026-12-27,"With nothing of its kind said before it, `-rth` stands for c"
 stand-in-vowels.md#stand-in-back,d139062f8134,agent,2026-12-27,"A stand-in in `-rl`, `-rm` or `-rth` fills a participant's p"

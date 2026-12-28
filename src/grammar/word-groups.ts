@@ -191,6 +191,7 @@ export const WORD_GROUPS = {
 
 /** The nouns that name no group of words, in the singular: one after *any*, *every*, *all*, *each*, *no* or *other* speaks of none, unless a group's phrase there is longer. */
 export const NO_GROUP_NOUNS = [
+  "reply",
   // times, sentences and people
   "time", "particular time", "night", "day", "occasion", "case", "scene", "sentence", "statement", "turn", "yes/no question", "person", "particular individual", "member", "participant",
   "answer", "mention", "first mention",
