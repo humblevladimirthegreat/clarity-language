@@ -17,7 +17,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #locative-relations: 1 construction home, 6 overlay rows, 3 interpreter classes, 87 grammar row cites (src/grammar/)
+- #locative-relations: 1 construction home, 1 rejection, 6 overlay rows, 3 interpreter classes, 89 grammar row cites (src/grammar/)
 - #path-and-far-side: 8 overlay rows, 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- locative-relations.md
@@ -30,8 +30,8 @@ Hooks already give you *in*, *from*, and *toward*; the other places on this page
 ### Between, across, around {#locative-relations}
 <!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word). From and to = one hook per landmark, usually source before goal (`zazozon ul blezahol vowurol oel bledavol.`; with goal hook `el`, `zazozon ul blohahal vowurol el blezahol.` = to a station; with `al`, `zalazun ual blohahal veruvol al bledavol.` = into a train). Goal first says the same with a word between the two hooks (`zazozon oel bledavol vowurol ul blezahol.`); after the verb keep source first, since a hook right after the goal's landmark describes that landmark. The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading. A hook right after the subject = an extra of the clause, where the act happens (`zagayul al blabahal vehohel.` = a guard sits in a bank); right after a `/b/` noun (another landmark, the recipient) it describes that noun. *Between*, *across*, *around* = relation root + landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the shape of `hewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}; `/h/` form on the verb, `/ɡ/` form on a noun. The `/h/` form goes anywhere an adverb may, its landmark right after it; usual place = right before the verb (`zalazun hedam bledavol blezahol bal vehohel.` = `zalazun vehohel hedam bledavol blezahol bal.`). One host rule (clause#role-letters, linked): both take their landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after them; a relation root names what it describes by its role letter (`hedam` the act, `gedam` the noun), a hook by its position (right after a `/b/` noun that noun, elsewhere the act). `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, join word bare or `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`); not the hook `uol`, which is a range with both ends out between two same-role phrases and *against* before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. Everything in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} itself (`hewem blar`, `hewem blal`). Adjective in the list = right after its landmark, and the next `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is the list's next item, never the adjective's own (`hedam bledavol gelazem blezahol bal`; same in a hook's landmark list). Two exceptions host the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} words after them: a relation word or number on `/ɡ/` (`gewem`; after a later item it leaves the list no join, so it is refused), and any `/ɡ/` on the first item with two or more `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} words up to the join (`hewem blodozel gegunum blazozon blahelan bal` = like the dog Azozon and Ahelan own). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel blezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bledavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. Plain `/b/` = the recipient, never a landmark: hooks#landmark-test, linked, not restated. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 944afed7a72b | prose 59a8f510b11e | confirmed by agent 2026-12-28, prose unchanged
-rows: 5 (src/grammar/joins/relations.ts)
+stamp: #locative-relations | rows 11e43bb78ea9 | prose 59a8f510b11e | confirmed by agent 2026-12-28, prose unchanged
+rows: 6 (src/grammar/joins/relations.ts)
 row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
@@ -59,7 +59,13 @@ row sentence.boundJoinTail.adjectivePackage | placement | allowed
   reads: detail:adjective | key slot:adj
   accept: zalazun vehohel hedam bledavol gelazem blezahol bal.
   teach: zalazun vehohel hedam bledavol gelazem blezahol bal. ; zazozon vowurol hewem blodozel gegunum blazozon blahelan bal.
-  reject: zalazun hedam bledavol blezahol gewem blazozon bal vehohel. (blNoHost)
+  reject: zalazun hedam bledavol blezahol gewem blazozon bal vehohel. (hostedItemRelation)
+row hostedItemRelation | predicate | allowed | rejects hostedItemRelation
+  slot: g
+  predicate: enforceLocks (kept as code)
+  accept: zalazun vehohel hedam bledavol gelazem blezahol bal.
+  teach: zalazun vehohel hedam bledavol gelazem blezahol bal.
+  reject: zohel gedam bluzahal blurahal gwezeduyol bal.
 row sentence.boundJoinTail.JoinB | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
   at: hosted

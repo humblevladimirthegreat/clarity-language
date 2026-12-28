@@ -18,7 +18,7 @@ import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, Clause, ClauseCoord, LexWord, Pos, Unit } from "./types.js";
 import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 import { likelihoodOutOfRange } from "../forms/number-body.js";
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { memberSpelling } from "../forms/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 
@@ -57,6 +57,11 @@ export const PREDICATES: Record<string, WordPredicate> = {
   // What may follow `uom` (`sentence.hookUnit.zone`): an overlay's kind from the overlay table, a say word's answer, an
   // ordinary content root (contrary-to.md#contrary-to-stance); no slot field names an overlay kind or a reading.
   isZoneStance,
+  // A `/ɡ/` or `/h/` word with pair reach (label-seams.md#reach-relative): the parser reads no set of x families in a slot.
+  isPairReachLabel: ({ pos, family }) => {
+    if ((pos !== ROLE.adjective && pos !== ROLE.adverb) || family.kind !== "x") return false;
+    return family.xFamily === "role" ? family.reachVowel === VOWEL.front : family.xFamily === "scope" && family.stanceVowel === VOWEL.front;
+  },
 };
 
 /**

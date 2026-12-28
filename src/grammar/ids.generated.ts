@@ -78,6 +78,7 @@ export type RejectionId =
   | "hookedJoinSlot"
   | "hookedJoinTime"
   | "hookedJoinUnbound"
+  | "hostedItemRelation"
   | "hostedJob"
   | "islandBinder"
   | "islandClauseNested"
@@ -228,10 +229,10 @@ export const REJECTION_IDS = [
   "holderSeamSpeaker", "holderSeamW", "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark",
   "hookPrefixSlot", "hookResumeNoun", "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause",
   "hookedJoinLandmark", "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime",
-  "hookedJoinUnbound", "hostedJob", "islandBinder", "islandClauseNested", "islandClauseStandIn", "islandClauseWhole",
-  "islandEdgeLetter", "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose", "islandUnclosed",
-  "joinDetail", "joinNameInstance", "joinPlural", "joinlessRun", "kinFromEnd", "kinZero", "labelReachArrow",
-  "labelReachSlot", "labelReachStem", "landmarkLateralBound", "leftFence", "likenessDegreeClosed",
+  "hookedJoinUnbound", "hostedItemRelation", "hostedJob", "islandBinder", "islandClauseNested", "islandClauseStandIn",
+  "islandClauseWhole", "islandEdgeLetter", "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose",
+  "islandUnclosed", "joinDetail", "joinNameInstance", "joinPlural", "joinlessRun", "kinFromEnd", "kinZero",
+  "labelReachArrow", "labelReachSlot", "labelReachStem", "landmarkLateralBound", "leftFence", "likenessDegreeClosed",
   "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "linkerNoSentence", "listHookNotLast", "liveWithMemory",
   "markAndEnding", "missingLandmark", "nameInstanceSlot", "noAbstractSense", "numberPlural", "numberResumeUnbound",
   "odaEnding", "odaSlot", "percentExponent", "percentGroups", "percentMarker", "percentNotLast", "pinnedEnding",

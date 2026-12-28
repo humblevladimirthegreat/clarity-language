@@ -695,6 +695,21 @@ export function hostedListCloses(tokens: IToken[], from: number): boolean {
 }
 
 /**
+ * What keeps the `bl-` words from `from` on from closing as a hosted list, though a `/b/` join follows: a `/w/` word
+ * right before the join (`blogozel wubam blal`), or, after a later item, a `/ɡ/` word that takes the `bl-` words after
+ * it and the join for itself (`blurahal gwezeduyol bal`, {@link isItemAdj}). `at` is that word; none for other tokens.
+ */
+export function hostedListSlip(tokens: IToken[], from: number): { kind: "joinDetail" | "itemRelation"; at: number } | undefined {
+  const stop = skipHostedItems(tokens, from);
+  const join = skipW(tokens, stop);
+  if (join > stop && tokens[join]?.tokenType === JoinB) return { kind: "joinDetail", at: join - 1 };
+  if (!tokens.slice(from, stop).some(isBItemToken) || !tokens[join] || !tokenIs(tokens[join]!, GPlain) || isItemAdj(tokens[join]!)) return undefined;
+  const own = skipHosted(tokens, join + 1);
+  const closes = tokens[own - 1]?.tokenType === JoinB || tokens[skipHostedItems(tokens, own)]?.tokenType === JoinB;
+  return closes ? { kind: "itemRelation", at: join } : undefined;
+}
+
+/**
  * Whether a `bl-` word after an adjective is the next item of a hook's landmark list (`al blodozel gelazem blogozel bal`,
  * clause.md#extra-nouns), by the rule of a list that fills a hosted `/b/` ({@link joinClosesAhead}).
  */

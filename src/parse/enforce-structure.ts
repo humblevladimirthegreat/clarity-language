@@ -1027,7 +1027,10 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
       if (feeling && units.some((unit) => unit.kind === "np" && unit.coord.parts.some((part) => part.items.length === 0 && isRankJoin(part.join)))) throw new ConstructionError("barNoItem", clauseText(body.clause));
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
-      if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
+      if (!before) {
+        enforcePairPartner(body.clause, tables);
+        throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
+      }
       if (isUserReply(body.clause)) {
         const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex });
         // The genitive hook and the hosted front as this inventory spells them (hook-jobs.ts `isGenitiveHookWord`), so a trade respells the message.
@@ -1037,6 +1040,18 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
       }
     });
   });
+}
+
+/**
+ * A label with pair reach names its party in a `bl-` word (row `missingLandmark.pairReach`, label-seams.md#reach-relative),
+ * so in a clause with no verb and no sentence to answer, a plain `/b/` right after it is that party written with no `l`
+ * (`zazozon gwezeduyol balazun.`). With a verb the `/b/` is its receiver.
+ */
+function enforcePairPartner(clause: Clause, tables: ClassifyTables): void {
+  const words: LexWord[] = [];
+  visitClause(clause, { word: (word) => void words.push(word) });
+  words.sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
+  words.forEach((word, i) => enforceAfterRow("missingLandmark.pairReach", { word, after: words[i + 1] }, tables));
 }
 
 /** A word a `/w/` word can grade: a content `/ɡ/` or `/h/` word, or a `/th/` stance. */

@@ -393,7 +393,7 @@ Source: [predication.md](/predication)
 Source: [causation.md](/because-and-iff#choosing-a-hinge), [relations.md](/relations), [dependents.md](/dependents#dependent-clauses), [knowing.md](/residue-and-former#residue)
 
 <!-- generated:unassigned-rows knowing -->
-- **closed ([D-85](design-decisions.md)):** Spellings: `zazozon wohevem yamul.`, `zalazun wohevem vudurum.`; parser: `unpickedHost`. Row `unpickedHost`.
+- **closed ([D-85](design-decisions.md)):** Spellings: `zazozon wohevem yamul.`, `zalazun wohevem vudurum.`, `wohevem yel zazozon vowurol.`; parser: `unpickedHost`. Row `unpickedHost`.
 - **closed ([D-87](design-decisions.md)):** Spellings: `zahelan wohevem thomal vagamul.`, `zahelan wohevem thomar vagamul.`, `zazozon vezuyol darl gohevem zalazun vehohel.`; parser: `unpickedEnding`. Row `unpickedEnding`.
 - **closed ([D-86](design-decisions.md)):** Spellings: `zalazun wohevem welazem gonumul.`, `zalazun wohevem wohalal gonumul.`, `zalazun wohevem gonumum.`; parser: `unpickedContent`. Row `unpickedContent`.
 <!-- /generated -->

@@ -586,4 +586,24 @@ describe("invalid forms", () => {
       );
     });
   }
+
+  it("blames the word that is wrong, not a neighbor of it", () => {
+    const blamed: [string, RejectionId, string][] = [
+      ["wohevem yel zazozon vowurol.", "unpickedHost", "wohevem yel"],
+      ["wohevem thoem", "unpickedJoin", "wohevem thoem"],
+      ["wohevem hoem", "unpickedJoin", "wohevem hoem"],
+      ["zazozon zalazun zal hehugom blahelan blogozel wubam blal vowurol.", "joinDetail", "wubam blal"],
+      ["zohel gedam bluzahal blurahal gwezeduyol bal.", "hostedItemRelation", "gwezeduyol"],
+      ["zohel gedam bluzahal blurahal gwezeduyol blalazun bal.", "hostedItemRelation", "gwezeduyol"],
+      ["zazozon gwezeduyol balazun.", "missingLandmark", "gwezeduyol balazun"],
+    ];
+    for (const [text, rejection, detail] of blamed) {
+      assert.throws(() => parse(text, tables), (error: unknown) => {
+        assert.ok(error instanceof ConstructionError, text);
+        assert.equal(error.rejection, rejection, text);
+        assert.ok(error.message.startsWith(`${detail}: `), `${text} gives ${error.message}`);
+        return true;
+      });
+    }
+  });
 });

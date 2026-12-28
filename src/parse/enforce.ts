@@ -78,7 +78,7 @@ import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceMainClause, enforceWordRow } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
-import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
+import { enforceErrorBound, enforceWord, enforceUnpicked, enforceUnpickedJoinAt, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { isDirectiveAct, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
@@ -468,6 +468,8 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
     if (verb === c - 1 && tokenMatcher(tokens[verb]!, JoinV)) sideBySide(c, PHRASE_SLOTS.find((s) => s.join === JoinV)!);
     throw new ConstructionError("joinlessRun", `${tokens[verb]!.image}${verb === c - 1 ? "" : " …"} ${tokens[c]!.image}`);
   }
+  // The unpicked marker before a join that is no tie of a phrase list (`wohevem thoem`, knowing.md#when-unsure).
+  for (const i of [at, at - 1]) if (i >= 0) enforceUnpickedJoinAt(tokens, i);
   // Last, the broad shapes where the parse stopped; the checks above name the narrower rules first.
   // A `/w/` word with nothing it can grade after it (clause.md#adjective-detail-w); a `/y/` word after a body word
   // starts the next turn, which needs a period first (speech-moves.md#turn-y), a `/w/` before it among them; a third
