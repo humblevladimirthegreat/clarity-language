@@ -23261,3 +23261,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /unit-worktree -- add /`
 - **Status:** trial
 - **Runs:**
+
+### OPT-291 Name the stored-hashes test in the pinned-lines warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `4d8bb6111`, `tips-from_engine-follow-ups-2026-12-28.md` #5 (sketch 6)
+- **Cause:** in `engine-follow-ups-2026-12-28` P1 a change of the reader changed two stored pack hashes; `src/knowledge/stored-hashes.test.ts` reaches the reader through other modules, so the scoped check left it out and the full `verify` failed on it alone (calls 76 to 81, about 200k and 6.7 minutes; high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `pinned-lines` warning names the test and `pack-hashes -- --write`, and covers `src/interpret/equal.ts` and `src/interpret/normalize.ts`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 150k weighted tokens and 6.7 to 11 critical-path minutes per run whose reader change alters a stored hash
+- **Watch:** sessions that edit `src/interpret/read*.ts`, `equal.ts` or `normalize.ts`: whether they run `stored-hashes.test.ts` before the first scoped check, and whether a full `verify` still fails on it
+- **Harm:** a session that raises `HASH_VERSION` or writes the hashes for a change that was not meant to alter the canonical form
+- **Probe:** `edit src/interpret/read*.ts` or `edit src/interpret/equal.ts` or `edit src/interpret/normalize.ts` or `bash /stored-hashes|pack-hashes/`
+- **Status:** trial
+- **Runs:**
