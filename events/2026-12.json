@@ -223432,5 +223432,805 @@
       "id": "runner-own-rules",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-28T08:02:55.731Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-rules",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11123,
+    "subject": {
+      "id": "runner-own-rules",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:27:08.263Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "separate-runner.md",
+        "kind": "epic"
+      },
+      "value": 2
+    },
+    "seq": 11124,
+    "subject": {
+      "id": "separate-runner.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-28T14:27:16.135Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "full-check.md",
+        "kind": "epic"
+      },
+      "value": 0
+    },
+    "seq": 11125,
+    "subject": {
+      "id": "full-check.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-28T14:27:21.070Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "full-check.md",
+        "kind": "epic"
+      },
+      "value": 2
+    },
+    "seq": 11126,
+    "subject": {
+      "id": "full-check.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-28T14:27:25.239Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "separate-runner.md",
+        "kind": "epic"
+      },
+      "value": 0
+    },
+    "seq": 11127,
+    "subject": {
+      "id": "separate-runner.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:17.557Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-from-rows.md",
+        "kind": "epic"
+      },
+      "value": 0.5
+    },
+    "seq": 11128,
+    "subject": {
+      "id": "forms-from-rows.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:23.093Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-retie-gaps-8",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11129,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:24.070Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-9",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11130,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:34.197Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-28T14:28:34.172Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 98,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 11131,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:36.429Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T14:28:36.413Z",
+      "id": "runner-own-folder",
+      "kind": "taken-up"
+    },
+    "seq": 11132,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:36.635Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T14:28:36.613Z",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "taken-up"
+    },
+    "seq": 11133,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:41.498Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 99
+      },
+      "kind": "settings-set"
+    },
+    "seq": 11134,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:42.876Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11135,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:42.915Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11136,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:42.946Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "run-started"
+    },
+    "seq": 11137,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:28:42.977Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "run-started"
+    },
+    "seq": 11138,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:11.178Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-follow-ups-2026-12-28",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11139,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:12.131Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "parser-follow-ups-2026-12-28",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11140,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:12.848Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-and-procedure-follow-ups-2026-12-28",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 11141,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:13.491Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-unread-sentences-2026-12-28",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 11142,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:14.125Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-wrong-answers-follow-ups-2026-12-28",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 11143,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:18.077Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "tooling-follow-ups-2026-12-28",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 11144,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:18.939Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cache-folders-listed-by-git",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11145,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:19.626Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cache-unread-marks",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11146,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:20.275Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "truth-check-count-lists-and-same-role",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 11147,
+    "subject": {
+      "id": "truth-check-count-lists-and-same-role",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:29:21.312Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "variant-ratchet-every-day",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 11148,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:37:30.694Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11149,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:37:32.268Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "moved"
+    },
+    "seq": 11150,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:51:53.516Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11151,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:51:55.428Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11152,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:52:03.166Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.18
+      },
+      "finished": "1",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 4.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.18
+      }
+    },
+    "seq": 11153,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T14:52:06.754Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11154,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:21:45.364Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11155,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:21:52.538Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11156,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:44.205Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "phase-started"
+    },
+    "seq": 11157,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:45.950Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.99
+      },
+      "finished": "1",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 4.99
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.99
+      }
+    },
+    "seq": 11158,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:46.221Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "finishing"
+    },
+    "seq": 11159,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:46.279Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T15:24:46.253Z",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "step-begun",
+      "main": "fcb5e8111600bebb7f6824f5f3cf105e97701860",
+      "step": "retro",
+      "tip": "b65895e2367a4485fd8d084c356539a0b717e76f"
+    },
+    "seq": 11160,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:46.355Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 11161,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:46.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T15:24:46.381Z",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "step-begun",
+      "main": "fcb5e8111600bebb7f6824f5f3cf105e97701860",
+      "step": "rebase",
+      "tip": "b65895e2367a4485fd8d084c356539a0b717e76f"
+    },
+    "seq": 11162,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:46.570Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T15:24:46.547Z",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "step-begun",
+      "main": "fcb5e8111600bebb7f6824f5f3cf105e97701860",
+      "step": "merge",
+      "tip": "2c1ea645773435c6ca86694e29bf59e3c55b82c4"
+    },
+    "seq": 11163,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:46.766Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T15:24:46.744Z",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "step-begun",
+      "main": "803b48ec5f57d42c4a8cefb633b04470335af704",
+      "step": "fold",
+      "tip": "2c1ea645773435c6ca86694e29bf59e3c55b82c4"
+    },
+    "seq": 11164,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:47.456Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T15:24:47.438Z",
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "step-begun",
+      "main": "803b48ec5f57d42c4a8cefb633b04470335af704",
+      "step": "cleanup",
+      "tip": "2c1ea645773435c6ca86694e29bf59e3c55b82c4"
+    },
+    "seq": 11165,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:24:48.681Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 16,
+        "lines": {
+          "backlog": {
+            "added": 2,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 146,
+            "moved": 2,
+            "removed": 42
+          },
+          "data": {
+            "added": 3,
+            "moved": 0,
+            "removed": 2
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 4,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 4,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 49,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 208,
+        "lines_modified": 50,
+        "lines_removed": 56
+      },
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "done"
+    },
+    "seq": 11166,
+    "subject": {
+      "id": "forms-trade-retie-gaps-8",
+      "kind": "story"
+    }
   }
 ]
