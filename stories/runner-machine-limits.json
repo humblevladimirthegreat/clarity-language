@@ -1,13 +1,94 @@
 {
   "created": "2026-12-27T19:28:30.210Z",
   "life": {
-    "finished": [],
-    "phase": "1",
-    "phases": [
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.88
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.69
+      }
+    ],
+    "finished": [
       "1"
     ],
-    "place": "phase",
-    "rest": false,
+    "park": {
+      "at": "2026-12-28T22:30:21.764Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). It takes a few minutes, and it is the only proof that `flock` and the mount hold between two real containers; if they don't, two projects could each start a heavy build and run the machine out of memory.",
+          "text": "**The trial with a second container.** The Done item asks that two containers sharing the folder be tried, in this dev container and beside it. A session in here can't start or reach a second container, so the slots across two are tested only with a faked second host.\n   - (a) You run the trial, two rounds in which each side holds the slot for a minute: `.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh` in a terminal of the dev container, and within a minute, in a WSL terminal in the folder that the dev container mounts, `docker run --rm --user 1000:1000 -v \"$PWD\":/workspaces/clarity-language node:24 sh /workspaces/clarity-language/.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh`. The second must print `waiting for a heavy-build slot` and `has it` only after the first `is done`. Then once more with the other one first. Answer with what the second printed each time.\n   - (b) The tests with a faked second host stand in for the trial, and the story lands without it.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). It takes a few minutes, and it is the only proof that `flock` and the mount hold between two real containers; if they don't, two projects could each start a heavy build and run the machine out of memory."
+        }
+      ],
+      "phase": "2"
+    },
+    "phase": "2",
+    "phases": [
+      "1",
+      "2"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 4.88
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.88
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 4.69
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.69
+      }
+    ],
     "status": "running",
     "takenUp": "2026-12-28T21:43:47.017Z"
   },

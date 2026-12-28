@@ -1,17 +1,4 @@
 {
-  "cloud": {
-    "copied": "2026-12-28T21:41:35.367Z",
-    "fired": "2026-12-28T20:31:54.838Z",
-    "landingBegun": {
-      "at": "2026-12-28T21:41:35.418Z",
-      "main": "5b66e8d675b16c4327b50b932ceeaf2f4dd90acd",
-      "step": "merged",
-      "tip": "239ebe519879e0ad63e58e74566474e03503464c"
-    },
-    "session": "cse_01Ly1cjtKE78twDFxHFKVb96",
-    "tip": "239ebe519879e0ad63e58e74566474e03503464c",
-    "url": "https://claude.ai/code/cse_01Ly1cjtKE78twDFxHFKVb96"
-  },
   "created": "2026-12-28T14:28:24.070Z",
   "life": {
     "changes": {
@@ -127,6 +114,19 @@
         },
         "id": "watcher-1",
         "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "id": "watcher-2",
+        "step": "optimize",
         "usd": 0
       }
     ],

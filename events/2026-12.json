@@ -226982,5 +226982,787 @@
       "id": "forms-tree-trade-trial-9",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-28T21:47:23.578Z",
+    "by": "watcher",
+    "command": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "cloud-landing",
+      "step": "merged"
+    },
+    "seq": 11299,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T21:47:23.708Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-28T21:47:23.649Z",
+      "id": "forms-tree-trade-trial-9",
+      "kind": "cloud-landing-begun",
+      "main": "312b44ac574a3a542affec77d4b8b7ac0cd4c3d0",
+      "step": "pushed",
+      "tip": "239ebe519879e0ad63e58e74566474e03503464c"
+    },
+    "seq": 11300,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T21:47:24.103Z",
+    "by": "watcher",
+    "command": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "cloud-landing",
+      "step": "pushed"
+    },
+    "seq": 11301,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T21:47:24.221Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-28T21:47:24.185Z",
+      "id": "forms-tree-trade-trial-9",
+      "kind": "cloud-landing-begun",
+      "main": "312b44ac574a3a542affec77d4b8b7ac0cd4c3d0",
+      "step": "branch-deleted",
+      "tip": "239ebe519879e0ad63e58e74566474e03503464c"
+    },
+    "seq": 11302,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T21:47:25.285Z",
+    "by": "watcher",
+    "command": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "cloud-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 11303,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T21:47:25.353Z",
+    "by": "watcher",
+    "command": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "cloud-ended"
+    },
+    "seq": 11304,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T21:50:09.247Z",
+    "by": "watcher",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-copied",
+      "life": {
+        "phase": "1",
+        "phases": [
+          "1"
+        ],
+        "rest": false,
+        "status": "planned",
+        "takenUp": "2026-12-28T21:45:17.935Z"
+      },
+      "tip": "55e3dad2885a64f1bd35950af6dcc6686c59e7c0"
+    },
+    "seq": 11305,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T21:59:19.484Z",
+    "by": "watcher",
+    "command": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11306,
+    "subject": {
+      "id": "forms-tree-trade-trial-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:10:27.995Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machine-limits",
+      "kind": "phase-started"
+    },
+    "seq": 11307,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:10:29.860Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-machine-limits",
+      "kind": "moved"
+    },
+    "seq": 11308,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:10:38.483Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.88
+      },
+      "finished": "1",
+      "id": "runner-machine-limits",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 4.88
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.88
+      }
+    },
+    "seq": 11309,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:10:38.778Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "runner-machine-limits",
+      "kind": "moved"
+    },
+    "seq": 11310,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:10:40.472Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "runner-machine-limits",
+      "kind": "moved"
+    },
+    "seq": 11311,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:10:42.174Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machine-limits",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 11312,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:10:44.634Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-machine-limits",
+      "kind": "moved"
+    },
+    "seq": 11313,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:30:19.570Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machine-limits",
+      "kind": "phase-started"
+    },
+    "seq": 11314,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:30:21.752Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.69
+      },
+      "id": "runner-machine-limits",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 4.69
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.69
+      }
+    },
+    "seq": 11315,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:30:21.843Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-28T22:30:21.764Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It takes a few minutes, and it is the only proof that `flock` and the mount hold between two real containers; if they don't, two projects could each start a heavy build and run the machine out of memory.",
+            "text": "**The trial with a second container.** The Done item asks that two containers sharing the folder be tried, in this dev container and beside it. A session in here can't start or reach a second container, so the slots across two are tested only with a faked second host.\n   - (a) You run the trial, two rounds in which each side holds the slot for a minute: `.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh` in a terminal of the dev container, and within a minute, in a WSL terminal in the folder that the dev container mounts, `docker run --rm --user 1000:1000 -v \"$PWD\":/workspaces/clarity-language node:24 sh /workspaces/clarity-language/.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh`. The second must print `waiting for a heavy-build slot` and `has it` only after the first `is done`. Then once more with the other one first. Answer with what the second printed each time.\n   - (b) The tests with a faked second host stand in for the trial, and the story lands without it.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). It takes a few minutes, and it is the only proof that `flock` and the mount hold between two real containers; if they don't, two projects could each start a heavy build and run the machine out of memory."
+          }
+        ],
+        "phase": "2"
+      },
+      "subject": {
+        "id": "runner-machine-limits",
+        "kind": "story"
+      }
+    },
+    "seq": 11316,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:30:23.642Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T22:30:23.617Z",
+      "id": "cache-folders-listed-by-git",
+      "kind": "taken-up"
+    },
+    "seq": 11317,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:30:29.332Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11318,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:30:29.453Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "run-started"
+    },
+    "seq": 11319,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:30:31.046Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "cache-folders-listed-by-git",
+      "kind": "moved"
+    },
+    "seq": 11320,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:32:49.668Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "phase-started"
+    },
+    "seq": 11321,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:32:54.386Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11322,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:41:42.275Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.35
+      },
+      "finished": "2",
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 6.35
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.35
+      }
+    },
+    "seq": 11323,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:41:42.654Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11324,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:41:45.694Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11325,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:41:47.857Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 11326,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:41:49.622Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11327,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:55:43.248Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "phase-started"
+    },
+    "seq": 11328,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:55:45.159Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.15
+      },
+      "finished": "1",
+      "id": "cache-folders-listed-by-git",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 2.15
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.15
+      }
+    },
+    "seq": 11329,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:55:45.457Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "finishing"
+    },
+    "seq": 11330,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:55:45.509Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T22:55:45.486Z",
+      "id": "cache-folders-listed-by-git",
+      "kind": "step-begun",
+      "main": "e39bcc22136cf39fd48e4692a57cd41747d58082",
+      "step": "retro",
+      "tip": "572f51e8dd52847b7ad64f8648c15c3e555d6338"
+    },
+    "seq": 11331,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:58:00.367Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 1.21
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.21
+      }
+    },
+    "seq": 11332,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:58:00.420Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T22:58:00.397Z",
+      "id": "cache-folders-listed-by-git",
+      "kind": "step-begun",
+      "main": "e39bcc22136cf39fd48e4692a57cd41747d58082",
+      "step": "rebase",
+      "tip": "610ae3f041bebdbf7b4ca480db327cffbe96dfa7"
+    },
+    "seq": 11333,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:58:00.568Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T22:58:00.550Z",
+      "id": "cache-folders-listed-by-git",
+      "kind": "step-begun",
+      "main": "e39bcc22136cf39fd48e4692a57cd41747d58082",
+      "step": "merge",
+      "tip": "38391329e32e5b5ea3b36ac0fd2135b1f66acea7"
+    },
+    "seq": 11334,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:58:00.767Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T22:58:00.750Z",
+      "id": "cache-folders-listed-by-git",
+      "kind": "step-begun",
+      "main": "84aa1ddc5f21a0d94c870300f42516527f5ef8c5",
+      "step": "fold",
+      "tip": "38391329e32e5b5ea3b36ac0fd2135b1f66acea7"
+    },
+    "seq": 11335,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:58:01.525Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T22:58:01.506Z",
+      "id": "cache-folders-listed-by-git",
+      "kind": "step-begun",
+      "main": "84aa1ddc5f21a0d94c870300f42516527f5ef8c5",
+      "step": "cleanup",
+      "tip": "38391329e32e5b5ea3b36ac0fd2135b1f66acea7"
+    },
+    "seq": 11336,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:58:02.095Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 10,
+        "lines": {
+          "backlog": {
+            "added": 166,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 51,
+            "moved": 0,
+            "removed": 154
+          },
+          "test": {
+            "added": 46,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 267,
+        "lines_modified": 22,
+        "lines_removed": 159
+      },
+      "id": "cache-folders-listed-by-git",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11337,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
   }
 ]
