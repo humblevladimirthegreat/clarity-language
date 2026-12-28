@@ -65,7 +65,7 @@ OPT-152: not exercised, no machine stop
 OPT-153: not exercised, no leaf wrote a foreign-word fence
 OPT-154: no effect, phase 2 ran `--changed --lints` on its documents (call 49) and it caught nothing; the full `verify` then passed
 OPT-195: not exercised, no list of over 100 examples; phase 2 asked the parser and the solver about the 73 pending claims by script (call 33)
-OPT-207: no effect, owner calls still joined checks with `;` (phase 1 call 104, phase 2 calls 49 and 62) and no warning fired; no long check ran on after a failure
+OPT-207: no effect, the warning came once in each of the two owners and in ten leaves; after it, owner calls still joined checks with `;` (phase 1 call 104, phase 2 call 62), and no long check was seen to run on after a failure
 OPT-249: not exercised, no build failed
 OPT-254: not exercised, no `verify` after a render failed on a cite
 OPT-261: not exercised, `engine-diff` showed 0 differences, so nothing was taken back
