@@ -13249,7 +13249,7 @@
     "tracked": true
   },
   "src/plan/driver-world.test.ts": {
-    "hash": "636156c0ce0e",
+    "hash": "117a784e4d5e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -13582,7 +13582,7 @@
     "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/machine.test.ts": {
-    "hash": "73ea7ccbad82",
+    "hash": "df67400f52ed",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -13592,8 +13592,8 @@
       "src/plan/fixtures/trial.gloss",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/made-from.test.ts": {
     "hash": "f59d7e294cfd",
