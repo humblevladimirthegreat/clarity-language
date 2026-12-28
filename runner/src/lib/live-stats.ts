@@ -18,6 +18,10 @@ import { checkoutsMemory, lockFiles, mergeWaitOf, phaseWaits, slotWaits, storyCh
 import type { Machine } from "./live-process.mjs";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { RunnerLock } from "./runner-lock.ts";
+import { QUERIES } from "./report-commands.ts";
+
+/** The project's own commands that only look something up, at the start of a command. */
+const LOOKUP = new RegExp(`^${QUERIES}`);
 
 /** How much of a transcript's end is read: the context hook's `TAIL_BYTES`. */
 const TAIL_BYTES = 256 * 1024;
@@ -85,7 +89,7 @@ export function summarize(text: string): TailSummary {
         const call = open.get(part.tool_use_id);
         open.delete(part.tool_use_id);
         if (!call) continue;
-        const word = activityOf(call.call);
+        const word = activityOf(call.call, LOOKUP);
         const failed = part.is_error === true;
         const passed = isCheck(word) ? checkVerdict(resultText(part.content), failed) : failed ? false : null;
         last = { word, label: callLabel(call.call), at, passed };
@@ -94,7 +98,7 @@ export function summarize(text: string): TailSummary {
     }
   }
   const latest = [...open.values()].at(-1);
-  const word = latest ? activityOf(latest.call) : null;
+  const word = latest ? activityOf(latest.call, LOOKUP) : null;
   const agent = latest !== undefined && word === "subagent";
   const context: unknown = contextTokens(text);
   return {

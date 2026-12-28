@@ -25,10 +25,8 @@ describe("live activity", () => {
     assert.equal(bash("npm test -- a.test.ts"), "tests");
     assert.equal(bash("npm run test"), "tests");
     assert.equal(bash("npm run -s build"), "build");
-    assert.equal(bash("node scripts/parse.mjs --llm-prompt"), "parsing Ageben");
-    assert.equal(bash("node scripts/reading.mjs f"), "parsing Ageben");
-    assert.equal(bash("npx --no-install tsx scripts/find.mjs x"), "parsing Ageben");
-    assert.equal(bash("node /wt/scripts/find.mjs x"), "parsing Ageben");
+    assert.equal(bash("node tools/lookup.mjs x"), "shell");
+    assert.equal(activityOf({ name: "Bash", input: { command: "cd /w && node tools/lookup.mjs x" } }, /^node tools\/lookup\.mjs/), "reading", "a command the project names as one that only looks something up");
     assert.equal(bash("git commit -m x"), "committing");
     assert.equal(bash("git -C /wt commit -m x"), "committing");
     assert.equal(bash("git rebase main"), "rebasing");

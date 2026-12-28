@@ -52,7 +52,7 @@ export function detailFacts(row: DoneRow): DoneFact[] {
 }
 
 /** The kinds lines are counted by, in the order a table and a title list them; a kind not named here follows them. */
-const KIND_ORDER = ["code", "test", "grammar", "meta", "backlog", "data", "generated", "other"];
+const KIND_ORDER = ["code", "test", "meta", "backlog", "generated", "other"];
 
 /** A count with its thousands separated: `1,828`. */
 function count(n: number): string {
@@ -87,10 +87,10 @@ export function changesText(stats: ChangeStats): string {
   return `${files} · ${lines} · ${commits}`;
 }
 
-/** Lines by kind as rows: kind, added, removed and moved, in `KIND_ORDER`. */
+/** Lines by kind as rows: kind, added, removed and moved, in `KIND_ORDER`, the project's own kinds after `test`. */
 export function kindRows(lines: ChangeStats["lines"]): [string, number, number, number][] {
   if (lines === null) return [];
-  const rank = (kind: string): number => (KIND_ORDER.includes(kind) ? KIND_ORDER.indexOf(kind) : KIND_ORDER.length);
+  const rank = (kind: string): number => (KIND_ORDER.includes(kind) ? KIND_ORDER.indexOf(kind) : KIND_ORDER.indexOf("test") + 0.5);
   return Object.entries(lines)
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([kind, n]) => [kind, n.added, n.removed, n.moved]);

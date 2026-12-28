@@ -11,7 +11,7 @@ import { DEFAULT_CONTEXT, parseArgs } from "../conduct.ts";
 import { contextTokens as thresholdTokens, DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CACHE_MS, contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isSingleCheck, isWrite, latestTurn, longTurnDue, longTurnText, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, WORKER_CAP, workerThreshold, workerWarning } from "./count-calls.mjs";
+import { agentTypes, CACHE_MS, contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isSingleCheck, isWrite, latestTurn, longTurnDue, longTurnText, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, WORKER_CAP, workerThreshold, workerWarning } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
@@ -145,7 +145,7 @@ describe("count-calls", () => {
       );
       assert.equal(contextDue(worker, {}, dir, at(350_000)), null);
       assert.equal(contextDue({ ...worker, agent_id: "w2" }, { [THRESHOLD_ENV]: "300000" }, dir, at(250_000))?.includes("threshold of 200k"), true, "an owner's 300k capped");
-      assert.match(contextDue({ ...worker, agent_id: "c1", agent_type: "checkpoint-writer" }, { [THRESHOLD_ENV]: "1000" }, dir, at(1_500)), /threshold of 1k/);
+      assert.match(contextDue({ ...worker, agent_id: "c1", agent_type: "researcher" }, { [THRESHOLD_ENV]: "1000" }, dir, at(1_500)), /threshold of 1k/);
       assert.match(contextDue({ ...worker, agent_id: "r1", agent_type: "researcher" }, {}, dir, at(200_000)), /Stop reading: write the report with what you have/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -315,5 +315,11 @@ describe("count-calls: fire log", () => {
       rmSync(tmpPath("cache", "worker-context", agent), { force: true });
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("acts on a worker, a researcher and the project's own agents, and counts no idle calls of one that reads pages whole", () => {
+    const { counted, warned } = agentTypes({ agents: ["planner", "editor"], wholePages: ["editor"] });
+    assert.deepEqual([[...counted], [...warned]], [["worker", "planner"], ["worker", "planner", "editor", "researcher"]]);
+    assert.deepEqual([...agentTypes({}).warned], ["worker", "researcher"]);
   });
 });

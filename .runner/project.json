@@ -277,6 +277,10 @@
       "data",
       "scripts"
     ],
+    "agents": [
+      "checkpoint-writer",
+      "style-editor"
+    ],
     "longScripts": [
       "verify",
       "build",
@@ -376,6 +380,49 @@
       ]
     },
     "extra": []
+  },
+  "report": {
+    "queries": [
+      "grammar-rows",
+      "realize",
+      "reading",
+      "page-refs",
+      "class-row",
+      "solve-rows",
+      "unassigned-rows",
+      "rejection-of",
+      "deps",
+      "scripts/find.mjs",
+      "scripts/find-english.mjs",
+      "scripts/parse.mjs",
+      "scripts/pegs.mjs",
+      "scripts/reading.mjs",
+      "scripts/page-lines.ts"
+    ],
+    "probes": [
+      "reading -- probe",
+      "reading -- solve",
+      "scripts/reading.mjs probe",
+      "scripts/reading.mjs solve"
+    ],
+    "checks": [
+      "grammar-check"
+    ],
+    "reruns": [
+      "engine-diff",
+      "round-trip"
+    ],
+    "lineKinds": {
+      "generated": [
+        "docs/grammar/cheat-sheets/*.md"
+      ],
+      "grammar": [
+        "docs/grammar/"
+      ],
+      "data": [
+        "data/"
+      ]
+    }
   },
   "generators": {
     "afterUnitMerge": [

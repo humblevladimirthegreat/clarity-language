@@ -1,20 +1,22 @@
 /**
  * The fire call that starts a story's cloud session: one `POST` to the API trigger of the standing routine
- * `ageben run-story`, whose saved prompt is `runner/src/lib/run-story-routine.md`. The routine's id and token come from
- * `AGEBEN_ROUTINE_ID` and `AGEBEN_ROUTINE_TOKEN`, in the environment or else the main checkout's `.env`.
+ * the project keeps for it, whose saved prompt is `runner/src/lib/run-story-routine.md`. The routine's id and token come from
+ * `<NAME>_ROUTINE_ID` and `<NAME>_ROUTINE_TOKEN`, NAME being the settings' `name` in capitals, in the environment or else the main checkout's `.env`.
  *
  * The trigger is in research preview, so its URL and headers sit in `fireRequest` alone. A fire is never retried:
  * there is no idempotency key, and a second fire starts a second session. No message here ever holds the token.
  */
 import { z } from "zod";
 import { readEnvFile } from "./load-env.ts";
+import { PROJECT } from "./this-project.ts";
 import { mainEnvFile } from "./unit-cap.ts";
 
 /** The payload the routine accepts: a story id, optionally ` --ceiling N`. The routine's prompt quotes its source. */
 export const PAYLOAD_PATTERN = /^[a-z0-9-]+( --ceiling [0-9]{1,2})?$/;
 
-export const ROUTINE_ID_ENV = "AGEBEN_ROUTINE_ID";
-export const ROUTINE_TOKEN_ENV = "AGEBEN_ROUTINE_TOKEN";
+const PREFIX = PROJECT.name.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+export const ROUTINE_ID_ENV = `${PREFIX}_ROUTINE_ID`;
+export const ROUTINE_TOKEN_ENV = `${PREFIX}_ROUTINE_TOKEN`;
 
 export type Routine = { id: string; token: string };
 
@@ -93,7 +95,7 @@ function errorDetail(body: string): { reason?: string | undefined; text?: string
 /** The plain next step for a refused fire, or "" when there is none to give. */
 function hint(status: number, reason: string | undefined, retryAfter: string | null): string {
   if (reason === "routine_paused") return "the routine is paused: resume it on claude.ai, then launch again";
-  if (status === 401) return "the token was refused: generate a new token in the routine's settings on claude.ai and update AGEBEN_ROUTINE_TOKEN in .env";
+  if (status === 401) return `the token was refused: generate a new token in the routine's settings on claude.ai and update ${ROUTINE_TOKEN_ENV} in .env`;
   if (status === 429) {
     const wait = retryAfter ? `retry after ${retryAfter} s` : "retry later";
     return `rate limited: ${wait} (limits: 30 fires an hour per routine, 100 an hour per account)`;

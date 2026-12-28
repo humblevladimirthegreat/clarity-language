@@ -45,12 +45,12 @@ describe("token-report-parse", () => {
       ["cd /repo; timeout 60 grep -rn x src", "exploration"],
       ["git -C tmp/worktrees/U1 log --oneline -3", "exploration"],
       ["for f in a b; do grep -c x $f; done", "exploration"],
-      ["npm run -s grammar-rows -- --family joins", "exploration"],
+      ["npm run -s outline -- --all docs/a.md", "exploration"],
       ["npm run -s backlog -- show s1", "exploration"],
-      ["node scripts/reading.mjs --help | head -20", "exploration"],
+      ["node tools/x.mjs --help | head -20", "exploration"],
       ["cd /repo; nproc; grep -n 'a|b' scripts/x.ts 2>/dev/null | head", "exploration"],
       ["for f in a.ts b.ts; do c=$(git log --format=%h -- $f | tail -1); echo \"== $f $c\"; done", "exploration"],
-      ["node scripts/reading.mjs 'yalazun.' 2>&1 | grep -n link", "exploration"],
+      ["npm run -s procedure -- 'a.' 2>&1 | grep -n link", "exploration"],
       ["cd /repo; git worktree list; git branch; command grep -rn x scripts | command grep -v test", "exploration"],
       ["git branch -D old && git log -1", "git"],
       // A part that writes or changes state makes the whole command something else.
@@ -58,13 +58,13 @@ describe("token-report-parse", () => {
       ["mkdir -p tmp/scratch && ls tmp/scratch", "bash other"],
       ["ls tmp && rm -f tmp/a", "bash other"],
       // A write form, a backlog write, a git write and a state-changing script stay what they were.
-      ["npm run -s grammar-rows -- --write joins", "edit"],
+      ["npm run -s outline -- --write joins", "edit"],
       ["npm run -s backlog -- new s2 --epic e", "bash other"],
       ["git -C tmp/worktrees/U1 commit -m x", "git"],
       ["npm run fold-run-state .claude/worktrees/a && git diff --stat", "bash other"],
     ];
     assert.deepEqual(
-      [kindOf("Read", { file_path: "docs/grammar/verbs.md" }), kindOf("Edit", { file_path: "src/a.ts", old_string: "a", new_string: "b" }), ...rows.map(([command]) => kindOf("Bash", { command }))],
+      [kindOf("Read", { file_path: "docs/guide/keys.md" }), kindOf("Edit", { file_path: "src/a.ts", old_string: "a", new_string: "b" }), ...rows.map(([command]) => kindOf("Bash", { command }))],
       ["exploration", "edit", ...rows.map(([, kind]) => kind)],
     );
   });

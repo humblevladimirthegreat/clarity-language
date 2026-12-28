@@ -28,9 +28,15 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule`, which the runner's Bash hook loads (`runner/src/hooks/project-rules.mjs`) |
 | `hooks.advice` | none | the project's own advice at an edit or a Bash call, each a file that exports `WARNINGS`, `notes` or both (`projectAdvice` in `runner/src/hooks/project-rules.mjs`), which the [edit-time hook](queues.md#the-edit-time-hook) gives beside its own |
 | `hooks.folders` | none | the top folders, beside `docs` and `runner`, in which a path that a Bash call writes counts as an edit for that hook |
+| `hooks.agents` | none | the project's own agents, beside the runner's: the hooks treat each as a leaf, and count the idle calls of one that `hooks.wholePages` does not name |
 | `hooks.longScripts` | none | the npm scripts that take minutes, beside `test`: the runner's hook lets no subagent but the phase owner chain two of them in one call |
 | `hooks.wholePages` | none | the project's agents that may read a long page whole, beside the phase owner |
 | `checks` | `checks.full` is required | [the checks](#checks) |
+| `report.queries` | none | the commands that only look something up, for the token report and the runner's page: each an npm script by its name or a script file by its path, with the words that must follow it, if any |
+| `report.probes` | none | the commands that try one case, written the same way |
+| `report.checks` | none | the commands that run a check, beside `build`, `verify`, `test` and each `lint` |
+| `report.reruns` | none | the commands whose second run with no edit between counts as a rerun, beside `build`, `verify` and `test` |
+| `report.lineKinds` | none | the project's own kinds of file for the counts of changed lines, each with its path patterns, tried in this order after tests and code |
 | `generators.afterUnitMerge` | none | commands run in order once a leaf's commits are on the story's branch |
 | `generators.afterRebase` | none | commands run after the rebase of `land` and `optimize`, before their check |
 

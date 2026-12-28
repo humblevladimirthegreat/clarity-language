@@ -3,7 +3,7 @@
 // of `BASH_ROWS`.
 
 /** The activity words, in the order the UI lists them. */
-export const ACTIVITIES = ["reading", "editing", "scoped verify", "full verify", "tests", "build", "parsing Ageben", "committing", "rebasing", "subagent", "shell", "thinking"] as const;
+export const ACTIVITIES = ["reading", "editing", "scoped verify", "full verify", "tests", "build", "committing", "rebasing", "subagent", "shell", "thinking"] as const;
 
 /** One activity word. */
 export type Activity = (typeof ACTIVITIES)[number];
@@ -32,7 +32,6 @@ export const BASH_ROWS: readonly { activity: Activity; test: RegExp }[] = [
   { activity: "full verify", test: /^npm run (-s )?verify(\s|$)/ },
   { activity: "tests", test: /^npm (run (-s )?)?test(\s|$)/ },
   { activity: "build", test: /^npm run (-s )?build(\s|$)/ },
-  { activity: "parsing Ageben", test: /^(node|npx --no-install tsx)\s+(\S*\/)?scripts\/(parse|reading|find)\.mjs(\s|$)/ },
   { activity: "committing", test: /^git (-C \S+ )?commit(\s|$)/ },
   { activity: "rebasing", test: /^git (-C \S+ )?rebase(\s|$)/ },
   { activity: "reading", test: /^(cat|head|tail|grep|rg|ls|wc)(\s|$)/ },
@@ -41,8 +40,8 @@ export const BASH_ROWS: readonly { activity: Activity; test: RegExp }[] = [
   { activity: "reading", test: /^git (-C \S+ )?(log|show|diff|status)(\s|$)/ },
 ];
 
-/** The activity word of an open tool call; `thinking` when no call is open. */
-export function activityOf(call: ToolCall | null): Activity {
+/** The activity word of an open tool call; `thinking` when no call is open. `queries` finds the project's own commands that only look something up. */
+export function activityOf(call: ToolCall | null, queries?: RegExp): Activity {
   if (call === null) return "thinking";
   if (["Read", "Grep", "Glob"].includes(call.name)) return "reading";
   if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(call.name)) return "editing";
@@ -51,7 +50,7 @@ export function activityOf(call: ToolCall | null): Activity {
     const command = (call.input as { command?: unknown } | null | undefined)?.command;
     if (typeof command !== "string") return "shell";
     const first = firstCommand(command);
-    return BASH_ROWS.find((row) => row.test.test(first))?.activity ?? "shell";
+    return BASH_ROWS.find((row) => row.test.test(first))?.activity ?? (queries?.test(first) ? "reading" : "shell");
   }
   return "shell";
 }

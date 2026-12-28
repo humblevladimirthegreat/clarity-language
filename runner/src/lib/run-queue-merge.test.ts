@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
+import { LINE_KINDS } from "./git-line-stats.ts";
 import { replayAsync } from "./git-replay.ts";
 import { DEAD_PID, EPIC_SIDES, SCENES } from "./git-scenes/run-queue-merge.ts";
 import { storyId } from "./plan-paths.ts";
@@ -25,7 +26,7 @@ const doneLife = (w: World) => narrow(w.run("alpha"), "done").life;
 /** Lines by kind with `code` and `backlog` as given and every other kind at zero. */
 const byKind = (code: number, backlogRemoved: number) => {
   const none = { added: 0, removed: 0, moved: 0 };
-  return { code: { added: code, removed: 0, moved: 0 }, test: none, grammar: none, meta: none, backlog: { added: 0, removed: backlogRemoved, moved: 0 }, data: none, generated: none, other: none };
+  return { ...Object.fromEntries(LINE_KINDS.map((kind) => [kind, none])), code: { added: code, removed: 0, moved: 0 }, backlog: { added: 0, removed: backlogRemoved, moved: 0 } };
 };
 
 /** What alpha's merge changes when its branch holds no code: its story file moved to done (a rename with no lines) and its seven-line epic deleted. */

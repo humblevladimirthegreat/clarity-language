@@ -60,7 +60,7 @@ describe("token-report", () => {
     const lines = out.slice(out.indexOf("## Tool calls")).split("\n").filter((l) => /^ +\d+ /.test(l));
     assert.deepEqual(
       lines.map((l) => l.trim().split(/\s{2,}|\s+(?=\d+k)/)[0]?.replace(/^\d+\s+/, "")),
-      ["scripted edit", "one-off tool", "exploration", "probe", "check"],
+      ["scripted edit", "one-off tool", "exploration", "exploration", "check"],
     );
     assert.match(lines[0] ?? "", /^\s+1 scripted edit\s+0k\s+1k\s+\d+k\s+\d+k\s+[\d.]+%  Bash: cat > tmp\/scratch\/unit-b1-sweep\.ts/);
     assert.match(lines[4] ?? "", /^\s+5 check .* 5k /);

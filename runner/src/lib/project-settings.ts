@@ -95,6 +95,8 @@ const checksSchema = z.strictObject({
     .describe("Checks the merge runs after `full`, each when the branch changes a path it names."),
 }).refine((checks) => checks.rerun === undefined || checks.failures !== undefined, { path: ["failures"], message: "`rerun` needs it, to know which files to run again" });
 
+const commands = z.array(z.string().min(1)).default([]);
+
 const generatorSchema = z.strictObject({
   command: command(SMALL),
   paths: paths.optional().describe("Runs only when one of these changed. Without it, always."),
@@ -144,10 +146,21 @@ export const settingsSchema = z.strictObject({
     .strictObject({ bash: paths.default([]).describe("The project's own rules about a Bash call: files that export `rule`, which the runner's one Bash hook asks beside its own."),
       advice: paths.default([]).describe("The project's own advice at an edit or a Bash call: files that export `WARNINGS`, `notes` or both, which the runner's edit-time hook gives beside its own."),
       folders: z.array(z.string().regex(/^[\w.-]+$/)).default([]).describe("The top folders, beside `docs` and `runner`, in which a path that a Bash call writes counts as an edit."),
+      agents: z.array(z.string().min(1)).default([]).describe("The project's own agents, beside the runner's: the hooks treat each as a leaf, and count the idle calls of one that `wholePages` does not name."),
       longScripts: z.array(z.string().min(1)).default([]).describe("The npm scripts that take minutes, beside `test`: a subagent may not chain two of them in one call."),
       wholePages: z.array(z.string().min(1)).default([]).describe("The project's agents that may read a long page whole, beside the phase owner."),
     })
     .prefault({}),
+  report: z
+    .strictObject({
+      queries: commands.describe("The commands that only look something up."),
+      probes: commands.describe("The commands that try one case."),
+      checks: commands.describe("The commands that run a check, beside `build`, `verify`, `test` and each `lint`."),
+      reruns: commands.describe("The commands whose second run with no edit between counts as a rerun, beside `build`, `verify` and `test`."),
+      lineKinds: z.record(z.string().regex(/^[a-z][a-z-]*$/, "lowercase letters and hyphens"), paths).default({}).describe("The project's own kinds of file for the counts of changed lines, each with its path patterns, tried in this order after tests and code."),
+    })
+    .prefault({})
+    .describe("What the reports on a run know of the project. A command is an npm script by its name or a script file by its path, with the words that must follow it, if any."),
   generators: z
     .strictObject({
       afterUnitMerge: z.array(generatorSchema).default([]).describe("Run in this order once a leaf's commits are on the story's branch, the output of each committed alone."),

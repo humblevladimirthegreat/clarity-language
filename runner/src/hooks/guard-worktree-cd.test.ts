@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { checkoutRoot } from "../lib/checkout-root.ts";
+// @ts-expect-error: a plain .mjs module with no type declarations
+import { hookSettings } from "./project-rules.mjs";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { check } from "./guard-worktree-cd.mjs";
 
@@ -28,7 +30,7 @@ describe("guard-worktree-cd", () => {
   it("allows parentheses, worker types and a cd elsewhere", () => {
     assert.ok(!check(`( cd ${wt} && ls )`, root, root));
     assert.ok(!check(`(cd ${wt} && ls)`, root, root));
-    for (const t of ["worker", "checkpoint-writer", "style-editor", "Explore"]) {
+    for (const t of ["worker", "Explore", ...(hookSettings().agents ?? [])]) {
       assert.ok(!check(`cd ${wt} && ls`, root, root, t));
     }
     assert.ok(!check("cd src && ls", root, root));

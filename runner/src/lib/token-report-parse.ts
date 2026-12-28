@@ -8,6 +8,7 @@ import { clipTo } from "./clip.ts";
 import { jsonlEntries, readJsonl } from "./jsonl.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 import type { StoryRun } from "./token-report-story.ts";
+import { CHECKS, PROBES, QUERIES, RERUNS } from "./report-commands.ts";
 
 /** The token counts of one API call, as a transcript's `message.usage` records them. */
 export type Usage = {
@@ -293,18 +294,18 @@ export const resultText = (r: { content?: string | { text?: string }[] }): strin
 // ── Classifying ──
 
 /** A Bash command that runs a check (build, verify, a lint, a test run). */
-export const CHECK = /npm run( -s| --silent)? (build|verify|lint\S*|grammar-check)\b|npm (run )?test\b|scripts\/(build|test)\.mjs|tsx --test/;
+export const CHECK = new RegExp(String.raw`npm run( -s| --silent)? (build|verify|lint\S*)\b|npm (run )?test\b|scripts\/(build|test)\.mjs|tsx --test|${CHECKS}`);
 /** A Bash command that edits a file. */
 export const EDIT_BASH = /sed -i|python3 - <<|--write\b|cat > |tee /;
-// This repo's own kinds: scratch files are `tmp/scratch/` or a session's scratchpad.
+// Scratch files are `tmp/scratch/` or a session's scratchpad.
 /** A scratch folder in a path, as RegExp source. */
 export const SCRATCH = String.raw`(?:tmp/scratch|/scratchpad)/`;
 /** A Bash command that writes a scratch file or runs a scratch `.mjs`. */
 export const SCRATCH_EDIT = new RegExp(String.raw`cat >+ \S*${SCRATCH}|tee \S*${SCRATCH}|\bnode \S*${SCRATCH}\S+\.mjs\b`);
 /** A Bash command that runs a scratch script under tsx. */
 export const ONE_OFF = new RegExp(String.raw`\b(npx( --no-install)? )?tsx \S*${SCRATCH}`);
-/** A Bash command that runs a reading probe or solve. */
-export const PROBE = /scripts\/reading\.mjs (probe|solve)\b|npm run( -s| --silent)? reading -- (probe|solve)\b/;
+/** A Bash command that tries one case, by the project's settings. */
+export const PROBE = new RegExp(PROBES);
 /**
  * A Bash command without what leads into its work: a `(`, then `cd …`, `VAR=…` (a `$(…)` or quoted value
  * included) and `timeout N`, each `cd` or assignment ending in `&&` or `;`; and `git -C <dir>` read as `git`.
@@ -314,12 +315,12 @@ export const commandBody = (command: string): string =>
     .replace(/^\s*\(?\s*((cd\s+[^;&()]+|[A-Za-z_]\w*=(\$\([^)]*\)|"[^"]*"|'[^']*'|[^\s;&]*))\s*(&&|;)\s*)*/, "")
     .replace(/^timeout \d+[smh]? /, "")
     .replace(/\bgit -C \S+ /g, "git ");
-/** This repo's read-only query tools (their `--write` forms are edits, found first), and the backlog's read commands. */
-const QUERY_TOOL = String.raw`^npm run( -s| --silent)? ((grammar-rows|realize|reading|outline|procedure|page-refs|token-report|class-row|solve-rows|unassigned-rows|rejection-of|deps)(?![\w:-])|backlog -- (next|ready|show|graph)\b)`;
+/** The read-only query tools, the runner's and the project's (their `--write` forms are edits, found first), and the backlog's read commands. */
+const QUERY_TOOL = String.raw`^npm run( -s| --silent)? ((outline|procedure|token-report)(?![\w:-])|backlog -- (next|ready|show|graph)\b)|^${QUERIES}`;
 /** The commands that only read or print: files, listings, text filters, shell plumbing. */
 const READ_WORDS = new Set(["cat", "sed", "head", "tail", "awk", "grep", "rg", "find", "ls", "wc", "diff", "echo", "printf", "date", "nproc", "cut", "sort", "uniq", "tr", "jq", "column", "nl", "comm", "basename", "dirname", "realpath", "stat", "du", "pwd", "which", "test", "[", "[[", "true", "read", "cd", "uptime", "ps"]);
-/** One part of a command that reads: a read word, a git read, a doc query script, a query tool, a `--help`. */
-const READ_PART = new RegExp(String.raw`^git (diff|show|log|grep|status|ls-files|rev-parse|merge-base|blame|cat-file|worktree list|stash list|branch( --show-current| -[av]+| --list)?$)\b|^node scripts\/(find|find-english|parse|pegs|reading)\.mjs\b|page-lines|${QUERY_TOOL}|\s--help\b`);
+/** One part of a command that reads: a read word, a git read, a query tool, a `--help`. */
+const READ_PART = new RegExp(String.raw`^git (diff|show|log|grep|status|ls-files|rev-parse|merge-base|blame|cat-file|worktree list|stash list|branch( --show-current| -[av]+| --list)?$)\b|${QUERY_TOOL}|\s--help\b`);
 /**
  * Whether a Bash command only looks something up: with its quoted text set aside, it writes no file (no `>` but to
  * /dev/null or a descriptor) and each of its parts (split at `&&`, `||`, `;`, `|`, `$(…)`, and a loop's or an if's
@@ -401,8 +402,8 @@ export const bareCommand = (command: string): string =>
     .replace(/\s*(2>&1)?\s*(\|[\s\S]*)?$/, "")
     .replace(/\s+/g, " ")
     .trim();
-/** A check whose second run with no edit between is a `rerun`: verify, npm test, build, engine-diff or round-trip. */
-export const RERUN_CHECK = /\bnpm run( -s| --silent)? (verify|build|engine-diff|round-trip)(?![\w:-])|\bnpm (run )?test(?![\w:-])/;
+/** A check whose second run with no edit between is a `rerun`: verify, npm test, build, or one the settings name. */
+export const RERUN_CHECK = new RegExp(String.raw`\bnpm run( -s| --silent)? (verify|build)(?![\w:-])|\bnpm (run )?test(?![\w:-])|${RERUNS}`);
 /** A heavy run a worker should scope: a full verify, a bare npm test, or a build. */
 export const isHeavy = (command: string): boolean =>
   (/\bnpm run( -s| --silent)? verify(?![\w:-])/.test(command) && !/--changed|--since|--last/.test(command)) ||

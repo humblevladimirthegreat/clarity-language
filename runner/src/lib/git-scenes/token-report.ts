@@ -81,7 +81,7 @@ const subagent = (session: string, id: string, description: string, agentType: s
   [`${session}/subagents/agent-${id}.jsonl`]: transcript(calls),
 });
 
-/** Main session `aaaa1111` and its units B1 (a probe and a check besides), B2 and B3, each writing, running and grepping. */
+/** Main session `aaaa1111` and its units B1 (a lookup and a check besides), B2 and B3, each writing, running and grepping. */
 function unitsFolder(): Record<string, string> {
   const unit = (id: string, desc: string, extra: Call[]) => {
     const stem = desc.toLowerCase().replace(" ", "-");
@@ -94,7 +94,7 @@ function unitsFolder(): Record<string, string> {
   };
   return {
     "aaaa1111.jsonl": mainTranscript(),
-    ...unit("b1b1b1", "Unit B1", [bash("node scripts/reading.mjs probe tmp/scratch/p.txt"), bash("npm run -s verify -- --fast", "verify: PASS")]),
+    ...unit("b1b1b1", "Unit B1", [bash("npm run -s backlog -- graph"), bash("npm run -s verify -- --fast", "verify: PASS")]),
     ...unit("b2b2b2", "Unit B2", []),
     ...unit("b3b3b3", "Unit B3", []),
   };

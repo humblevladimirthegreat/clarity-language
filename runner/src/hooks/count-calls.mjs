@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PostToolUse hook on every tool: the context hook of a worker, checkpoint-writer, style-editor or researcher subagent
+ * PostToolUse hook on every tool: the context hook of a worker, a researcher or one of the project's own agents (`hooks.agents`)
  * (a leaf, a specialist, a research report). Wired in .claude/settings.json. The first time the agent's context passes the
  * context threshold, it tells the agent to stop at the next green point when more than half of its work is ahead, else
  * to finish the item it is on (a researcher: to stop reading and write its report), and report; it fires once per
@@ -29,12 +29,18 @@ import { tmpPath } from "../lib/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed, hookInput } from "./fail-closed.mjs";
 import { mainRoot, parentLaunchOf, transcriptPath } from "./launch-of.mjs";
+import { hookSettings } from "./project-rules.mjs";
 import { commandCall, commandsIn, npmRun, parserLoads, readCommand } from "./shell-read.mjs";
 
-/** Agent types the idle nudge counts: those that write items as they go. */
-export const COUNTED = new Set(["worker", "checkpoint-writer"]);
-/** Agent types the context warning tells: the leaves and specialists (style-editor too), and a researcher, which writes its report at the end. */
-export const WARNED = new Set([...COUNTED, "style-editor", "researcher"]);
+/**
+ * The agent types the hook acts on, by the settings' `hooks`: `counted`, those of the idle nudge, which write items as
+ * they go (one that reads whole pages first is none), and `warned`, those the context warning tells: the leaves, the
+ * project's own agents, and a researcher, which writes its report at the end.
+ */
+export function agentTypes({ agents = [], wholePages = [] } = hookSettings()) {
+  return { counted: new Set(["worker", ...agents.filter((type) => !wholePages.includes(type))]), warned: new Set(["worker", ...agents, "researcher"]) };
+}
+export const { counted: COUNTED, warned: WARNED } = agentTypes();
 
 /** The environment variable that holds the context threshold in tokens; `npm run conduct` sets it for a phase owner. */
 export const THRESHOLD_ENV = "PHASE_OWNER_CONTEXT";

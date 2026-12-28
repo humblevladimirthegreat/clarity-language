@@ -6,10 +6,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { recordStart, sessionField } from "../conduct.ts";
-import { countDiff, lineKinds, pathKind, type LineKind } from "./git-line-stats.ts";
+import { countDiff, LINE_KINDS, lineKinds, pathKind, type LineKind } from "./git-line-stats.ts";
 import { gitFail, mockGit } from "./git-mock.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/git-line-stats.ts";
+
+/** The lines of every kind: `some`, and none of the others. */
+const kindsWith = (some: object): object => ({ ...Object.fromEntries(LINE_KINDS.map((kind) => [kind, { added: 0, removed: 0, moved: 0 }])), ...some });
 
 describe("git line stats", () => {
   it("counts hunks by their headers, modified as the smaller side of each hunk; a binary file as a file with no lines", () => {
@@ -28,32 +31,33 @@ describe("git line stats", () => {
 
   it("classifies a path by the first rule that matches", () => {
     const cases: [string, LineKind][] = [
-      ["src/parse/lexer.ts", "code"],
+      ["src/app/lexer.ts", "code"],
       ["runner/src/run-queue.ts", "code"],
-      ["docs/grammar/.vitepress/theme/custom.css", "code"],
-      ["docs/grammar/.vitepress/config.mts", "code"],
-      ["src/parse/lexer.test.ts", "test"],
+      ["docs/guide/.site/theme/custom.css", "code"],
+      ["docs/guide/.site/config.mts", "code"],
+      ["src/app/lexer.test.ts", "test"],
       ["scripts/find.test.mjs", "test"],
       ["src/fixtures/a.json", "test"],
-      ["src/realize/leaves.generated.ts", "generated"],
-      ["docs/grammar/cheat-sheets/verbs.md", "generated"],
-      ["docs/grammar/verbs.md", "grammar"],
-      ["docs/meta/interpreter.md", "meta"],
+      ["src/app/leaves.generated.ts", "generated"],
+      ["docs/guide/sheets/keys.md", "generated"],
+      ["docs/guide/keys.md", "guide"],
+      ["docs/meta/engine.md", "meta"],
       [".claude/agents/worker.md", "meta"],
       ["AGENTS.md", "meta"],
       ["docs/backlog/stories/x.md", "backlog"],
       ["docs/plans/ready/x.md", "backlog"],
-      ["data/lexicon.json", "data"],
+      ["data/words.json", "data"],
       ["package.json", "other"],
       ["scripts/lib/test-times.tsv", "other"],
     ];
-    for (const [path, kind] of cases) assert.equal(pathKind(path), kind, path);
+    const own = { generated: ["docs/guide/sheets/*.md"], guide: ["docs/guide/"], data: ["data/"] };
+    for (const [path, kind] of cases) assert.equal(pathKind(path, own), kind, path);
+    assert.equal(pathKind("data/words.json", {}), "other", "a kind the project does not name");
   });
 
   it("counts lines by kind from the plain diff, and moved ones from the colored diff", () => {
     const { result } = replay(SCENES, "session");
-    const none = { added: 0, removed: 0, moved: 0 };
-    assert.deepEqual(result.kinds, { code: { added: 23, removed: 20, moved: 20 }, test: none, grammar: none, meta: { added: 7, removed: 4, moved: 0 }, backlog: none, data: none, generated: none, other: none });
+    assert.deepEqual(result.kinds, kindsWith({ code: { added: 23, removed: 20, moved: 20 }, meta: { added: 7, removed: 4, moved: 0 } }));
   });
 
   it("gives null when either diff fails", () => {
@@ -67,8 +71,7 @@ describe("git line stats", () => {
   it("counts what a merge commit changed against its first parent, leaving out the lines the rebase brought in from main", () => {
     // The branch replaced a code line and added one, and added a two-line test; main's two meta lines came in by the rebase.
     const { merged, noMerge, noCommit } = replay(SCENES, "merge").result;
-    const none = { added: 0, removed: 0, moved: 0 };
-    const lines = { code: { added: 2, removed: 1, moved: 0 }, test: { added: 2, removed: 0, moved: 0 }, grammar: none, meta: none, backlog: none, data: none, generated: none, other: none };
+    const lines = kindsWith({ code: { added: 2, removed: 1, moved: 0 }, test: { added: 2, removed: 0, moved: 0 } });
     assert.deepEqual(merged, { ok: true, changes: { files_changed: 2, lines_added: 4, lines_removed: 1, lines_modified: 1, commits: 2, lines } });
     assert.match(noMerge.ok ? "" : noMerge.why, /^git rev-list --count main\^1\^1\.\.main\^1\^2 failed: /);
     assert.match(noCommit.ok ? "" : noCommit.why, /^git diff nosuch\^1 nosuch failed: /);

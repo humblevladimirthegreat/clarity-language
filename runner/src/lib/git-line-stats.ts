@@ -2,7 +2,9 @@
 // started at and the HEAD it ended at; and the same counts of a story's merge commit, for its done record.
 import type { MergeChanges } from "./backlog-schemas.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
+import { matchesAny } from "./path-patterns.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
+import { PROJECT } from "./this-project.ts";
 
 /** The HEAD commit of the checkout at `cwd`, or null when git cannot read it. */
 export function gitHead(cwd: string, run: GitRun = git): string | null {
@@ -51,25 +53,26 @@ export function sessionLineStats(cwd: string, from: string | null, run?: GitRun)
   return { head_end: head, ...countDiff(r.out) };
 }
 
-/** What a changed path is, for counting a diff's lines by kind. */
-export type LineKind = "code" | "test" | "grammar" | "meta" | "backlog" | "data" | "generated" | "other";
+/** What a changed path is, for counting a diff's lines by kind: one of the runner's (`generated`, `test`, `code`, `meta`, `backlog`, `other`), or one of the project's (`report.lineKinds`). */
+export type LineKind = string;
 
-const LINE_KINDS: LineKind[] = ["code", "test", "grammar", "meta", "backlog", "data", "generated", "other"];
+const OWN_KINDS = Object.keys(PROJECT.report.lineKinds).filter((kind) => kind !== "generated");
+/** Every kind, in the order a count gives them. */
+export const LINE_KINDS: readonly LineKind[] = ["code", "test", ...OWN_KINDS, "meta", "backlog", "generated", "other"];
 
 /**
- * The kind of a repo-relative path, by the first rule that matches: generated output (`*.generated.ts`, and the
- * cheat-sheet pages, whose generated blocks a `-U0` diff cannot tell apart), tests and fixtures, script and site
- * source, grammar pages, meta pages (with `.claude/` and the root Markdown), backlog and plans, data, and the rest.
- * The one classifier: `run-stats` and any later tool that counts lines by kind classify through it.
+ * The kind of a repo-relative path, by the first rule that matches: generated output (`*.generated.ts`), tests and
+ * fixtures, source, the project's own `kinds` in their order, notes (the runner's pages, `docs/meta/`, `.claude/` and
+ * the root Markdown), backlog and plans, and the rest. The one classifier: `run-stats` and any later tool that counts lines by kind classify through it.
  */
-export function pathKind(path: string): LineKind {
-  if (path.endsWith(".generated.ts") || /^docs\/grammar\/cheat-sheets\/[^/]+\.md$/.test(path)) return "generated";
+export function pathKind(path: string, kinds: Readonly<Record<string, readonly string[]>> = PROJECT.report.lineKinds): LineKind {
+  if (path.endsWith(".generated.ts")) return "generated";
   if (/\.test\.(?:ts|mjs)$/.test(path) || /(?:^|\/)fixtures\//.test(path)) return "test";
-  if (/^(?:src|scripts|runner\/src|docs\/grammar\/\.vitepress)\//.test(path) && /\.(?:ts|mts|mjs|js|vue|css)$/.test(path)) return "code";
-  if (path.startsWith("docs/grammar/")) return "grammar";
+  if (/\.(?:ts|mts|mjs|js|vue|css)$/.test(path)) return "code";
+  const own = Object.keys(kinds).find((kind) => matchesAny(kinds[kind]!, path));
+  if (own !== undefined) return own;
   if (path.startsWith("docs/meta/") || path.startsWith("runner/docs/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
   if (path.startsWith(BACKLOG_ROOT) || path.startsWith(PLANS_ROOT)) return "backlog";
-  if (path.startsWith("data/")) return "data";
   return "other";
 }
 
@@ -139,15 +142,19 @@ export function lineKinds(cwd: string, from: string, to: string, run: GitRun = g
   if (coloredText === null) return null;
   const plain = diffFiles(plainText, false);
   const colored = diffFiles(coloredText, true);
-  const out = Object.fromEntries(LINE_KINDS.map((k) => [k, { added: 0, removed: 0, moved: 0 }])) as Record<LineKind, KindLines>;
+  const out = new Map(LINE_KINDS.map((kind): [LineKind, KindLines] => [kind, { added: 0, removed: 0, moved: 0 }]));
+  const of = (path: string | null): KindLines => {
+    const lines = out.get(pathKind(path ?? ""));
+    if (!lines) throw new Error(`no count for the kind of ${path}`);
+    return lines;
+  };
   plain.forEach((f, i) => {
-    const toKind = pathKind(f.to ?? f.from ?? "");
-    const fromKind = pathKind(f.from ?? f.to ?? "");
-    out[toKind].added += f.added;
-    out[fromKind].removed += f.removed;
-    out[toKind].moved += colored[i]?.moved ?? 0;
+    const to = of(f.to ?? f.from);
+    to.added += f.added;
+    to.moved += colored[i]?.moved ?? 0;
+    of(f.from ?? f.to).removed += f.removed;
   });
-  return out;
+  return Object.fromEntries(out);
 }
 
 /**

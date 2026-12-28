@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { PAYLOAD_PATTERN, fireRoutine, routineEnv } from "./run-story-fire.ts";
+import { PAYLOAD_PATTERN, fireRoutine, ROUTINE_ID_ENV, ROUTINE_TOKEN_ENV, routineEnv } from "./run-story-fire.ts";
 
 describe("run-story fire", () => {
   const routine = { id: "trig_01abc", token: "sk-ant-oat01-secret-token" };
@@ -100,10 +100,10 @@ describe("run-story fire", () => {
 
   it("reads the id and token from the environment, else the .env, naming a missing key", () => {
     const ownEnv = (cwd: string) => join(cwd, ".env");
-    assert.deepEqual(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a", AGEBEN_ROUTINE_TOKEN: "b" }, ownEnv), { id: "a", token: "b" });
-    assert.match(String(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a" }, ownEnv)), /AGEBEN_ROUTINE_TOKEN/);
-    assert.match(String(routineEnv(dir, {}, ownEnv)), /AGEBEN_ROUTINE_ID/);
-    writeFileSync(join(dir, ".env"), "AGEBEN_ROUTINE_ID=from-file\nAGEBEN_ROUTINE_TOKEN=\"tok\"\n");
+    assert.deepEqual(routineEnv(dir, { [ROUTINE_ID_ENV]: "a", [ROUTINE_TOKEN_ENV]: "b" }, ownEnv), { id: "a", token: "b" });
+    assert.match(String(routineEnv(dir, { [ROUTINE_ID_ENV]: "a" }, ownEnv)), /^\w+_ROUTINE_TOKEN is not set/);
+    assert.match(String(routineEnv(dir, {}, ownEnv)), /^\w+_ROUTINE_ID is not set/);
+    writeFileSync(join(dir, ".env"), `${ROUTINE_ID_ENV}=from-file\n${ROUTINE_TOKEN_ENV}="tok"\n`);
     // The real lookup, git's main checkout or else the folder's own .env, is mainEnvFile's: unit-cap's scenes replay it.
     assert.deepEqual(routineEnv(dir, {}, ownEnv), { id: "from-file", token: "tok" });
   });

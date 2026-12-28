@@ -1,4 +1,4 @@
-The saved prompt of the routine `ageben run-story`: whenever this file changes, the user pastes everything below the line into the routine on claude.ai.
+The saved prompt of the routine that runs a story in the cloud: whenever this file changes, the user pastes everything below the line into the routine on claude.ai.
 
 ---
 

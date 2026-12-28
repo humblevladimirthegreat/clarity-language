@@ -38,7 +38,7 @@ describe("run line fields", () => {
     const { work } = replay(SCENES, "session").result;
     assert.equal(work.fields["wall_ms"], 90_000);
     assert.equal(work.fields["commits"], 1);
-    assert.equal((work.fields["lines"] as Record<LineKind, KindLines>).code.added, 2);
+    assert.equal((work.fields["lines"] as Record<LineKind, KindLines>)["code"]!.added, 2);
     assert.equal("agents" in work.fields, false);
     assert.equal("heavy_wait_ms" in work.fields, false);
     assert.deepEqual(["test_wait_ms", "peak_context", "context_warned"].filter((k) => k in work.fields), [], "no run log, transcript or marker");

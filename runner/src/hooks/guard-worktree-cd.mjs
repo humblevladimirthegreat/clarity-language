@@ -21,10 +21,11 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { hookSettings } from "./project-rules.mjs";
 import { runRules } from "./rules.mjs";
 import { readCommand, textsOf } from "./shell-read.mjs";
 
-const WORKER_TYPES = new Set(["worker", "checkpoint-writer", "style-editor", "Explore"]);
+const WORKER_TYPES = new Set(["worker", "Explore", ...(hookSettings().agents ?? [])]);
 
 function target(word, dir) {
   const w = word.replace(/^~(?=\/|$)/, homedir());
