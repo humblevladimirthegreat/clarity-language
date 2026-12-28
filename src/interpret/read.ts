@@ -28,6 +28,7 @@ import { carriedOf } from "./reply-record.js";
 import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
 import { recastEvents } from "./read-recast.js";
+import { toldSubjects } from "./read-told.js";
 import { constructionFor, copyScope, detailOf, link, nestedKinds, firstResumed, recordResumed, restSentence, termValues, thing, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { personTopic } from "./read-topic-person.js";
@@ -496,6 +497,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   recordResumed(ctx);
   shareEvents(ctx.shares, allReadings(out), options.logged);
   recastEvents(allReadings(out));
+  toldSubjects(allReadings(out));
   coAgents(allReadings(out));
   reportDropped(result, out);
   return out;

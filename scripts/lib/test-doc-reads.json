@@ -11202,6 +11202,18 @@
     "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
     "tracked": true
   },
+  "src/interpret/read-told.test.ts": {
+    "hash": "e02dee947824",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
+  },
   "src/interpret/read-values.test.ts": {
     "hash": "470236a414dd",
     "reads": [

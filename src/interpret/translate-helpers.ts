@@ -1,7 +1,7 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
 import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
-import { type ListTerm, oneOf, unnamedMember } from "./steps.js";
+import { type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
@@ -418,8 +418,12 @@ export function predicatePlace(claim: Claim, i: number): string {
   return claim.predicate.length > 1 ? `${code}${i + 1}` : code;
 }
 
+/**
+ * A claim with `to` where it says `from`. A sentence that fills one of its roles says the same of `to` where it points
+ * back at `from`: of several people told to sit, each is told to sit themselves (`zazozon vezuyol balazun bahelan bam dorl vehohel.`).
+ */
 export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
-  const swap = (t: Term | undefined): Term | undefined => (t === from ? to : t);
+  const swap = (t: Term | undefined): Term | undefined => (t === from ? to : t && pointedAt(t, from, to));
   const roles: Claim["roles"] = {};
   for (const r of CLAIM_ROLES) {
     const t = swap(claim.roles[r]);
@@ -428,6 +432,24 @@ export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
   // Row 75: a place detail's landmark is swapped in its detail.
   const details = claim.details.some((d) => d.hosted === from) ? claim.details.map((d) => (d.hosted === from ? { ...d, hosted: to } : d)) : claim.details;
   return { ...claim, verb: swap(claim.verb), roles, predicate: claim.predicate.map((p) => swap(p)!), details };
+}
+
+/** A sentence term, or a list of them, with `to` for each pointer to `from` in its claims' roles; any other term as it is. */
+function pointedAt(term: Term, from: Term, to: Term): Term {
+  if (term.kind === "list") {
+    const members = term.members.map((m) => (m.kind === "clause" ? pointedAt(m, from, to) : m));
+    return members.every((m, i) => m === term.members[i]) ? term : { ...term, members, parts: term.parts.map((p) => ({ ...p, members: p.members.map((m) => members[term.members.indexOf(m)] ?? m) })) };
+  }
+  if (term.kind !== "clause") return term;
+  const { claim } = term.reading;
+  const said: Claim = { ...claim, roles: { ...claim.roles } };
+  for (const r of CLAIM_ROLES) {
+    const t = claim.roles[r];
+    if (t) said.roles[r] = throughAntecedent(t) === from ? to : pointedAt(t, from, to);
+  }
+  if (claim.clauses) said.clauses = pointedAt(claim.clauses, from, to);
+  const same = said.clauses === claim.clauses && CLAIM_ROLES.every((r) => said.roles[r] === claim.roles[r]);
+  return same ? term : { ...term, reading: { ...term.reading, claim: said } };
 }
 
 export const HINGE_KEYS = new Set(["overlay:clause_hinge:stance", "overlay:clause_hinge:adjective"]);

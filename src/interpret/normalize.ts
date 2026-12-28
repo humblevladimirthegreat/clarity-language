@@ -49,6 +49,7 @@ export function normalize(readings: readonly Reading[]): Reading[] {
   }
   for (const { from, to } of made) {
     if (!isReading(to)) continue;
+    toldSubject(to.claim);
     rewriteClaim(to.claim);
     evenEnds(to.claim);
     pairLinks(to);
@@ -353,6 +354,16 @@ function rewriteClaim(claim: Claim): void {
   term.frames = [able];
   claim.verb = denial ?? term;
   claim.predicate = [];
+}
+
+/**
+ * An instruction to the one told says who is to do it, written or not: "you may leave out the inner `/z/`, and the one who
+ * is to do it is then the one told" (stand-in-vowels.md#stand-in). So the one told, which the reader keeps beside the
+ * claim (`Claim.told`), is its subject.
+ */
+function toldSubject(claim: Claim): void {
+  if (claim.told) claim.roles.subject ??= claim.told;
+  delete claim.told;
 }
 
 /** What orders the two ends of a range: a number's value, a ray's open end (`zrawal`) included, or a noun's root. Any other end stays where it is said. */

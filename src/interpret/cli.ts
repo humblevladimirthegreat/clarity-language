@@ -30,6 +30,7 @@ import { formatSearch } from "../search/format.js";
 import { search } from "../search/search.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { memberText } from "../forms/set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const word = (w: LexWord): string => w.raw;
 const words = (ws: LexWord[]): string => ws.map(word).join(" ");
@@ -133,6 +134,8 @@ function formatClaim(c: Claim): string[] {
   const out: string[] = [];
   const bits = [`verb ${formatTerm(c.verb)}`];
   for (const role of CLAIM_ROLES) if (c.roles[role]) bits.push(`${memberText("form.roleLetter", role)} ${formatTerm(c.roles[role])}`);
+  // The subject an instruction to the one told leaves out (stand-in-vowels.md#stand-in).
+  if (c.told) bits.push(`${memberText("form.roleLetter", ROLE.subject)} told ${formatTerm(c.told)}`);
   if (c.predicate.length) bits.push(`pred ${c.predicate.map(formatTerm).join(", ")}`);
   out.push(`claim ${bits.join(" | ")}`);
   if (c.clauses) out.push(`clauses ${formatTerm(c.clauses)}`);
