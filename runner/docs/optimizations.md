@@ -57,7 +57,7 @@ A sketch is `unattended` only when all of these hold:
   - an advisory nudge (`additionalContext`) that fires at most once per agent and never denies
   - a wider pattern on an existing deny hook, whose test uses the exact command from the transcript
   - a sentence or two added to the `phase-owner` or `worker` agent file, or to that of an agent of the project's own that its rules allow here, that names a failure
-  - an advisory path warning in the edit-time hook (`runner/src/hooks/procedure-at-edit.mjs`)
+  - an advisory path warning of the edit-time hook, in a file of the project's `hooks.advice`, or, about the runner itself, in `runner/src/hooks/procedure-at-edit.mjs`
   - a new flag or summary mode on an existing script, with no change to output that other code reads
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits

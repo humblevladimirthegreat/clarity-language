@@ -26,6 +26,8 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `worktrees.unitLeaves` | none | patterns of what a leaf's worktree doesn't copy: records it reads from its parent checkout, and what is that checkout's alone |
 | `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
 | `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule`, which the runner's Bash hook loads (`runner/src/hooks/project-rules.mjs`) |
+| `hooks.advice` | none | the project's own advice at an edit or a Bash call, each a file that exports `WARNINGS`, `notes` or both (`projectAdvice` in `runner/src/hooks/project-rules.mjs`), which the [edit-time hook](queues.md#the-edit-time-hook) gives beside its own |
+| `hooks.folders` | none | the top folders, beside `docs` and `runner`, in which a path that a Bash call writes counts as an edit for that hook |
 | `hooks.longScripts` | none | the npm scripts that take minutes, beside `test`: the runner's hook lets no subagent but the phase owner chain two of them in one call |
 | `hooks.wholePages` | none | the project's agents that may read a long page whole, beside the phase owner |
 | `checks` | `checks.full` is required | [the checks](#checks) |

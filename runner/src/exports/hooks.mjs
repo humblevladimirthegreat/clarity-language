@@ -26,5 +26,25 @@ export { commandCall } from "../hooks/shell-read.mjs";
 export { gitCall } from "../hooks/shell-read.mjs";
 /** The word that starts the named npm script or its file, by its index; -1 when the command does not start it. */
 export { scriptWordIndex } from "../hooks/deny-run-queue.mjs";
+/** The npm script a command has npm run, itself or through another program, with its arguments; `short` when it is `npm test`, and null when it runs none. */
+export { npmCall } from "../hooks/procedure-at-edit.mjs";
+/** The npm script a command starts itself, with its arguments; null when it starts none. */
+export { npmRun } from "../hooks/shell-read.mjs";
+/** What comes after a command in its own list: the commands it pipes into, and those after them. */
+export { after } from "../hooks/procedure-at-edit.mjs";
+/** A reading and every reading inside it: its substitutions and the texts it hands a shell. */
+export { readingsIn } from "../hooks/procedure-at-edit.mjs";
+/** The shell loop with which a foreground call waits for a background task's output file to end. */
+export { WAIT_LOOP } from "../hooks/guard-wait-loop.mjs";
+/** The project's own advice as the edit-time hook loads it from the settings: `warnings`, and `notes` for a call. */
+export { projectAdvice } from "../hooks/project-rules.mjs";
+/** What a hook's input edits and runs, and in which checkout; null for a call that no warning is for. */
+export { callOf } from "../hooks/procedure-at-edit.mjs";
+/** The paths in its checkout that a Bash command writes. */
+export { bashEdits } from "../hooks/procedure-at-edit.mjs";
+/** The names of the npm scripts that a Bash command runs. */
+export { runNames } from "../hooks/procedure-at-edit.mjs";
+/** The warnings of a list that are due for a call, with the key that marks each as given. */
+export { warningsFor } from "../hooks/procedure-at-edit.mjs";
 /** The reason to refuse a command that does not parse. */
 export { UNREAD_REASON } from "../hooks/shell-read.mjs";

@@ -430,7 +430,7 @@
     "unread": "7030d0b2 d57e9246 8fc0e2b5"
   },
   "runner/src/hooks/procedure-at-edit.test.ts": {
-    "hash": "5e0ac649cb5e",
+    "hash": "ecf1e6eae8b8",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -539,11 +539,18 @@
       "runner/docs/slots.md",
       "runner/docs/standing-epics.md",
       "runner/docs/stops.md",
+      "runner/src/exports/hooks.mjs",
+      "runner/src/hooks/deny-run-queue.mjs",
+      "runner/src/hooks/guard-long-output.mjs",
+      "runner/src/hooks/guard-wait-loop.mjs",
+      "runner/src/hooks/nudge-read-before-edit.mjs",
       "runner/src/lib/git-answers/procedure-at-edit.json",
+      "scripts/hooks/edit-advice.mjs",
+      "scripts/hooks/summary-notes.mjs",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "470acb9f f9ecf083 a63c0d0c b62f3d6f 732d329f 81ff8d92 4bfe0a4f d57e9246 6e961574 b3806d8a 8fc0e2b5 77a9c43e fe089cca 5789cdf0 3d5308ea d8f6ea86 56013b28 8cb247eb 4bd9b5ee 006a5331 98aa5dd6 6c786e49 877e9adc 9ef5bec0 f463f838 fc03a785 4bae3b28 927b0aa5 6773569e 68b6ba63 e484ce58 7ad7ae76 81a0d2ba 921f572d 6e0fd4f1 8dfd8801 7b1af464 4f279689 6f9519b2 fbbeed39 87db2fc3 b7b0ba0d 7f3d62f8 626417d3 570d4788 4f3b0b4f 08e19fbc 573fc902 6b4c03ab 5e51c026 58f998da 2004e185 a7c62a25 bf003a06 7f958cbf 6a584b97 89f697ba 0b7a9114 40d226ca 2b708f35 710cea4d cfd20af1 13e9a257 5085efdc 398b44c0 5be434f8 e0d33a9c 53b6788a 607d1f2d"
+    "unread": "b5b096f9 470acb9f f9ecf083 a63c0d0c d57e9246 6e961574 b3806d8a 8fc0e2b5 77a9c43e fe089cca 5789cdf0 3d5308ea 56013b28 8cb247eb 4bd9b5ee 006a5331 98aa5dd6 6c786e49 877e9adc fc03a785 68b6ba63 7ad7ae76 81a0d2ba 921f572d 6e0fd4f1 8dfd8801 7b1af464 4f279689 6f9519b2 fbbeed39 87db2fc3 b7b0ba0d 626417d3 570d4788 f4f16c00 7f958cbf 2b708f35 5be434f8 53b6788a 607d1f2d"
   },
   "runner/src/hooks/shell-read.test.ts": {
     "hash": "934a723a8cc1",
@@ -3155,6 +3162,17 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/edit-advice.test.ts": {
+    "hash": "3e8ece671c9f",
+    "reads": [
+      ".runner/project.json",
+      "package.json",
+      "scripts/hooks/summary-notes.mjs",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "b5b096f9 470acb9f f9ecf083 a63c0d0c b62f3d6f 732d329f 81ff8d92 4bfe0a4f bf39a9c2 d57e9246 6e961574 b3806d8a 8fc0e2b5 2e06020a 5789cdf0 3d5308ea 5106728d 8cb247eb 98aa5dd6 6c786e49 877e9adc 9ef5bec0 f463f838 4bae3b28 927b0aa5 6773569e 68b6ba63 7ad7ae76 6e0fd4f1 7b1af464 4f279689 6f9519b2 fbbeed39 87db2fc3 b7b0ba0d 626417d3 4f3b0b4f 08e19fbc 6b4c03ab 5e51c026 58f998da 2004e185 a7c62a25 bf003a06 7f958cbf 6a584b97 89f697ba 0b7a9114 40d226ca 2b708f35 710cea4d cfd20af1 13e9a257 5085efdc 398b44c0 e0d33a9c 53b6788a 607d1f2d"
+  },
   "scripts/hooks/grammar-prose.test.ts": {
     "hash": "16ab7f28b1a9",
     "reads": [
@@ -3176,6 +3194,13 @@
     ],
     "tracked": true,
     "unread": "d57e9246 8fc0e2b5 6e0fd4f1 e322e0fd"
+  },
+  "scripts/hooks/summary-notes.test.ts": {
+    "hash": "fd93c6b26c1d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
   },
   "scripts/hygiene.test.ts": {
     "hash": "7ba761267da2",

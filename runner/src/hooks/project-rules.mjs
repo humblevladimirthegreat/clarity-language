@@ -1,6 +1,7 @@
 /**
- * What the project's settings say of the hooks (`hooks` in .runner/project.json), and its own rules about Bash, which
- * `hooks.bash` names, each a file that exports `rule` (rules.mjs says what a rule gives). No CLI.
+ * What the project's settings say of the hooks (`hooks` in .runner/project.json), its own rules about Bash, which
+ * `hooks.bash` names, each a file that exports `rule` (rules.mjs says what a rule gives), and its advice for the
+ * edit-time hook (`hooks.advice`). No CLI.
  */
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -21,4 +22,17 @@ export async function projectRules(root = checkoutRoot()) {
       return [basename(file, ".mjs"), rule];
     }),
   );
+}
+
+/**
+ * The project's advice for the edit-time hook, from each file of `hooks.advice` in the settings' order: `warnings`, the
+ * joined `WARNINGS` (procedure-at-edit.mjs says what one holds), and `notes(call, input)`, the lines the files' `notes`
+ * have for a call, given at every such call. Throws on a file that exports neither, and the launcher then blocks the call.
+ */
+export async function projectAdvice(root = checkoutRoot()) {
+  const files = hookSettings(root).advice ?? [];
+  const loaded = await Promise.all(files.map((file) => import(pathToFileURL(join(root, file)).href)));
+  const bad = files.find((_, i) => !Array.isArray(loaded[i].WARNINGS) && typeof loaded[i].notes !== "function");
+  if (bad) throw new Error(`${bad}: exports neither \`WARNINGS\` nor \`notes\``);
+  return { warnings: loaded.flatMap((m) => m.WARNINGS ?? []), notes: (call, input) => loaded.flatMap((m) => m.notes?.(call, input) ?? []) };
 }

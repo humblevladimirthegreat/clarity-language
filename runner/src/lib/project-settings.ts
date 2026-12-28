@@ -142,6 +142,8 @@ export const settingsSchema = z.strictObject({
   checks: checksSchema,
   hooks: z
     .strictObject({ bash: paths.default([]).describe("The project's own rules about a Bash call: files that export `rule`, which the runner's one Bash hook asks beside its own."),
+      advice: paths.default([]).describe("The project's own advice at an edit or a Bash call: files that export `WARNINGS`, `notes` or both, which the runner's edit-time hook gives beside its own."),
+      folders: z.array(z.string().regex(/^[\w.-]+$/)).default([]).describe("The top folders, beside `docs` and `runner`, in which a path that a Bash call writes counts as an edit."),
       longScripts: z.array(z.string().min(1)).default([]).describe("The npm scripts that take minutes, beside `test`: a subagent may not chain two of them in one call."),
       wholePages: z.array(z.string().min(1)).default([]).describe("The project's agents that may read a long page whole, beside the phase owner."),
     })

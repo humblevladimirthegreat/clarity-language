@@ -50,6 +50,13 @@
       "**/*.test.*"
     ]
   },
+  "hooks": {
+    "folders": [
+      "src",
+      "data",
+      "scripts"
+    ]
+  },
   "checks": {
     "quick": {
       "command": [
