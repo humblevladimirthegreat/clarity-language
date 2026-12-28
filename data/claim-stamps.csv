@@ -214,6 +214,7 @@ group:discourseHook,b77273f2a92f,agent,2026-12-25,"discourse hook, discourse hoo
 group:emptyNumber,3e6d52abeb95,agent,2026-12-25,number with no digits
 group:errorBound,06be7d90565c,agent,2026-12-25,"error bound, error bounds"
 group:feelingRoot,efb000cc8937,agent,2026-12-27,"feeling root, feeling roots, comment of yours"
+group:feelingTail,e33a75b1721c,agent,2026-12-28,"root-shaped feeling tail, root-shaped feeling tails"
 group:feelingWord,6e1831ed04d8,agent,2026-12-25,"feeling word, feeling words"
 group:firmAct,9fa0edb11bf1,agent,2026-12-27,"firm act word, firm act words, act word on this page"
 group:fixedStance,af5dc8d36115,agent,2026-12-25,"`/th/` stance, `/th/` stances"
@@ -257,7 +258,7 @@ group:relationRoot,14381863dd03,agent,2026-12-25,"relation root, relation roots"
 group:restrictor,009a80dcda05,agent,2026-12-25,"restrictor, restrictors"
 group:roleCompound,2ad385342834,agent,2026-12-25,"role compound, role compounds"
 group:rolePointer,1bb82967c691,agent,2026-12-27,"role pointer, role pointers"
-group:rootShaped,ff754ce9472e,agent,2026-12-27,"root-shaped piece, root-shaped pieces"
+group:rootShaped,b2650144a268,agent,2026-12-28,"root-shaped piece, root-shaped pieces"
 group:sakeWord,507b5d8bb0fe,agent,2026-12-25,"sake word, sake words, sake root, sake roots, comment of you"
 group:sameRoleWord,1810b3881885,agent,2026-12-27,"same-role word, same-role words, later word"
 group:sayWord,e4e4826e106f,agent,2026-12-27,"say word, say words, intention adverb, intention adverbs, le"
@@ -833,7 +834,7 @@ very-and-slightly.md#grading-a-quality,fe3b7258c92e,agent,2026-12-27,So `zazozon
 very-and-slightly.md#grading-the-action,9ef54149fe59,agent,2026-12-27,"A `/w/` degree word can't do this job, because it grades the"
 very-and-slightly.md#grading-the-action,f61ffeb68b69,agent,2026-12-25,"Like any adverb, `haburom` may stand anywhere in the sentenc"
 viewpoint.md#a-side-of-a-facing-person,1dfd20835fb5,agent,2026-12-25,"Once a dog has been mentioned, `hewuhothodozer` is *on the d"
-viewpoint.md#a-side-of-a-facing-person,4133bde9f339,agent,2026-12-27,The [sake](/sakes#sake-inventory) roots are never a directio
+viewpoint.md#a-side-of-a-facing-person,c3dd91e1c634,agent,2026-12-28,The [sake](/sakes#sake-inventory) roots are never a directio
 viewpoint.md#landmark-facing,b2ebd9a78681,agent,2026-12-27,"A word built this way (an arrow root, `th`, then `e`) always"
 viewpoint.md#the-eight-arrow-roots,e8b4fc4e14ee,agent,2026-12-25,"The other seven arrow roots work the same way: alone, each i"
 viewpoint.md#the-eight-arrow-roots,f8e39dd2889b,agent,2026-12-25,A diagonal takes `th` and a facing person in the same way.

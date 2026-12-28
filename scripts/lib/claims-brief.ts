@@ -7,11 +7,10 @@ import { join } from "node:path";
 
 import { defaultFormInventory, formOfJob, membersByJob } from "../../src/forms/inventory.js";
 import type { Compared } from "../../src/grammar/claim-stamps.js";
-import { anyRoots, matchesSlot, placeSlot, wordsFor, type PoolOptions, type PoolWord } from "../../src/grammar/claim-words.js";
+import { anyRoots, matchesSlot, placeSlot, SPELLED_GROUPS, wordsFor, type PoolOptions, type PoolWord, type SpelledGroup } from "../../src/grammar/claim-words.js";
 import type { FiledClaim } from "../../src/grammar/claims.js";
 import { roleSpellings, slotString } from "../../src/grammar/render.js";
-import type { GroupPick, NumberBody, Place, SetName, Slot, WordGroup, WordSlot } from "../../src/grammar/types.js";
-import { WORD_GROUPS } from "../../src/grammar/word-groups.js";
+import type { GroupPick, NumberBody, Place, SetName, Slot, WordSlot } from "../../src/grammar/types.js";
 import { invariant } from "../../src/assert.js";
 import { senseFormRoot } from "../../src/lexicon-search.js";
 import { headingSummaries } from "../../src/lint/agent-summaries.js";
@@ -22,7 +21,7 @@ import { tokensOf } from "./cluster-size.ts";
 import { sentenceLines } from "./grammar-rows-claims.ts";
 
 const GROUP = "group:";
-const GROUPS: Readonly<Record<string, WordGroup>> = WORD_GROUPS;
+const GROUPS: Readonly<Record<string, SpelledGroup>> = SPELLED_GROUPS;
 
 /** A page as the brief looks for a phrase's section in it. */
 export type BriefPage = { page: string; markdown: string };
@@ -119,7 +118,7 @@ export function groupWords(id: string, options: PoolOptions): GroupWords | undef
 type Section = { anchor: string; title: string; summary: string };
 
 /** A group's phrases, a plural beside its singular counted as one. */
-const phrasesOf = ({ phrases }: WordGroup): string[] => phrases.filter((phrase) => !phrases.some((other) => phrase === `${other}s` || phrase === `${other}es`));
+const phrasesOf = ({ phrases }: SpelledGroup): string[] => phrases.filter((phrase) => !phrases.some((other) => phrase === `${other}s` || phrase === `${other}es`));
 
 /** The sections with an agent summary whose heading holds the phrase as whole words, in the singular or the plural. */
 function sectionsOf(phrase: string, sections: readonly Section[]): Section[] {

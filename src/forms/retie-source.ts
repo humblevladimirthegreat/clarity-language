@@ -21,7 +21,10 @@
  *   stretch between two signs by itself, and a word left beside other Ageben is listed (lone-words.ts).
  * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
  *   gives its word (`{P:v:thul}`).
- * - **Endings in a row's message** (`takes -l / -m / -r`), which carry no tag, by the word endings.
+ * - **Endings in a row's message** (`takes -l / -m / -r`) or in a word group's phrase (``no `-n` ``), which carry no tag,
+ *   by the word endings.
+ * - **A foreign payload in a row** (`d<onuren>`) that repeats an Ageben word of its own claim or pair (`d[onuren]`), as
+ *   that word ({@link LiteralReader.repeatedBeside}); any other keeps its letters.
  *
  * Names move in the English and the glosses of every literal, and so does an Ageben word that a text of another kind
  * quotes ({@link respellLoneWords}). A literal that would change and is none of these is listed
@@ -38,6 +41,8 @@ import { headingIdRenames } from "../retie/anchors.js";
 import { followNames } from "../retie/follow.js";
 import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals, type SourceLiteral } from "../retie/source.js";
 import { transformMarkdown } from "../retie/tokens.js";
+import type { WordGroup, WordSlot } from "../grammar/types.js";
+import { WORD_GROUPS } from "../grammar/word-groups.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
 import { followNamesInPage, listOldNameLabels, nameMoves, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
@@ -73,6 +78,8 @@ const ENDING_SET = "parser.WORD_ENDING_CONSTRUCTIONS.";
 
 export const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
 const isGrammarFile = (file: string): boolean => /(?:^|\/)src\/grammar\//.test(file);
+/** The word groups' file, whose phrases quote the pages' text. */
+const isGroupsFile = (file: string): boolean => /(?:^|\/)src\/grammar\/word-groups\.ts$/.test(file);
 
 /** The endings the gaps of a pattern give their words (`{P:v:thul}`), a plain ending or a scope word, as the map moves them. */
 function respellGapEndings(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
@@ -92,7 +99,7 @@ function respellMemberGaps(text: string, ctx: FormsRetieContext, changes: FormsR
   return text.replace(MEMBER_GAP_RE, (whole, front: string | undefined, back: string, index: number) => {
     if (back === "") return whole;
     const next = respellRoundGap({ front: front ?? "", back }, "member", ctx.inventory); // fallback: a gap with no role letter before it
-    if (!next) lines.push({ level: "review", index, text: whole, detail: "its letters could be of two forms, or of none; left as written, respell it by hand" });
+    if (typeof next === "string") lines.push({ level: "review", index, text: whole, detail: "its letters could be of two forms, or of none; left as written, respell it by hand" });
     else if (next.back !== back || next.front !== (front ?? "")) {
       const to = `${next.front}${whole.slice(front?.length ?? 0, whole.length - back.length)}${next.back}`;
       changes.push({ from: whole, to, index });
@@ -209,14 +216,18 @@ class LiteralReader {
     return undefined;
   }
 
-  /** What the gap of a claim's frame holds: a hook alone when every pick of the claim's fill is one (`{ kind: "hook" }`, `{ group: "hook" }`), else any word. */
+  /** What the gap of a claim's frame holds: a hook alone when every pick of the claim's fill is one (`{ kind: "hook" }`, a group of hooks such as `{ group: "gridHook" }`), else any word. */
   gapHolds(literal: SourceLiteral): GapHolds {
     const claim = this.nodes.get(literal.index)?.parent.parent;
     const fill = claim && ts.isObjectLiteralExpression(claim) ? claim.properties.find((one): one is ts.PropertyAssignment => ts.isPropertyAssignment(one) && one.name.getText() === "fill")?.initializer : undefined;
     if (!fill || !ts.isArrayLiteralExpression(fill)) return "word";
+    const namesHooks = (field: string, value: string): boolean => {
+      if (field === "kind") return value === "hook";
+      const pick: WordSlot | undefined = field === "group" ? (WORD_GROUPS as Readonly<Record<string, WordGroup>>)[value]?.pick : undefined;
+      return pick?.kind === "hook";
+    };
     const isHook = (pick: ts.Node): boolean =>
-      ts.isObjectLiteralExpression(pick) &&
-      pick.properties.some((one) => ts.isPropertyAssignment(one) && /^(?:kind|group)$/.test(one.name.getText()) && ts.isStringLiteralLike(one.initializer) && one.initializer.text === "hook");
+      ts.isObjectLiteralExpression(pick) && pick.properties.some((one) => ts.isPropertyAssignment(one) && ts.isStringLiteralLike(one.initializer) && namesHooks(one.name.getText(), one.initializer.text));
     return fill.elements.every(isHook) ? "hook" : "word";
   }
 
@@ -312,6 +323,30 @@ class LiteralReader {
     return beside;
   }
 
+  /** A test's arrays of bare endings (`["l", "m", "n"]`), each with where its first one stands: nothing beside them says that its letters are endings. */
+  endingArrays(): { index: number; items: string[] }[] {
+    if (!isTestFile(this.file)) return [];
+    const endings = endingSpellings(this.ctx);
+    const arrays = new Set([...this.nodes.values()].map((node) => node.parent).filter((parent) => ts.isArrayLiteralExpression(parent)));
+    return [...arrays].flatMap(({ elements }) => {
+      const items = elements.flatMap((one) => (ts.isStringLiteralLike(one) && endings.has(one.text) ? [one.text] : []));
+      return items.length === elements.length && new Set(items).size > 1 ? [{ index: elements[0]!.getStart(this.tree) + 1, items }] : [];
+    });
+  }
+
+  /**
+   * Whether an Ageben word repeats `word` in the claim or the pair a literal is of: a string beside it, a field of its
+   * object or an item of its list, has the word outside a foreign payload, alone or after a role letter (`d[onuren]`,
+   * `dogozel`).
+   */
+  repeatedBeside(literal: SourceLiteral, word: string): boolean {
+    const parent = this.nodes.get(literal.index)?.parent;
+    if (!parent) return false;
+    const group = ts.isPropertyAssignment(parent) ? parent.parent.properties.map((one) => (ts.isPropertyAssignment(one) ? one.initializer : one)) : ts.isArrayLiteralExpression(parent) ? parent.elements : [];
+    const repeats = new RegExp(`(?<![a-z])(?:[gb]l|th|[a-z])?${word}(?![a-z])`); // form: the letters of any role letter
+    return group.some((one) => ts.isStringLiteralLike(one) && repeats.test(one.text.replace(/<[^<>]*>/g, " ")));
+  }
+
   /** The letters a word ends in after its last vowel, its ending as the old grammar spells it. */
   private endingOf(word: string): string | undefined {
     return tryParseWord(word, this.ctx.source) ? /[^aeou]+$/.exec(word)?.[0] : undefined; // form: the vowel letters, no form
@@ -346,6 +381,16 @@ function placeOf(node: ts.Node): string | undefined {
 /** The moved word endings, old spelling to new. */
 const endingMoves = (ctx: FormsRetieContext): ReadonlyMap<string, string> => new Map([...ctx.moved].flatMap(([ref, { from, to }]) => (ref.startsWith(ENDING_SET) ? [[from, to]] : [])));
 
+/** The word endings, as the old grammar spells them. */
+const endingSpellings = (ctx: FormsRetieContext): ReadonlySet<string> => new Set(Object.values(setForms("parser.WORD_ENDING_CONSTRUCTIONS", ctx.source.inventory)));
+
+/** Why a list of bare endings that holds one the map moves is left for a person, or undefined when it holds none. */
+function endingListLine(items: readonly string[], ctx: FormsRetieContext): string | undefined {
+  const moves = endingMoves(ctx);
+  const moved = [...new Set(items.filter((item) => moves.has(item)))];
+  return moved.length === 0 ? undefined : `a list of word endings with no mark; not respelled (${moved.map((item) => `${item} → ${moves.get(item)!}`).join(", ")})`;
+}
+
 /** A row message's bare endings (`-l / -m / -r`, `` `-n` ``) as the map moves the word endings; the text holds no tag to read them by. */
 function respellBareEndings(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
   const moves = endingMoves(ctx);
@@ -362,13 +407,11 @@ const LETTER_LIST_RE = /(?<![A-Za-z'-])[a-z]{1,2}(?:, (?:(?:and|or) )?[a-z]{1,2}
 
 /** Lists each list of the word endings, bare, that holds one the map moves: no tag and no `-` says that its letters are endings. */
 function listEndingLists(text: string, ctx: FormsRetieContext): FormsRetieLine[] {
-  const endings = new Set<string>(Object.values(setForms("parser.WORD_ENDING_CONSTRUCTIONS", ctx.source.inventory)));
-  const moves = endingMoves(ctx);
+  const endings = endingSpellings(ctx);
   return [...text.matchAll(LETTER_LIST_RE)].flatMap(({ 0: list, index }) => {
     const items = list.split(/, (?:and |or )?/);
-    const moved = items.filter((item) => moves.has(item));
-    if (moved.length === 0 || new Set(items).size === 1 || !items.every((item) => endings.has(item))) return [];
-    return [{ level: "review" as const, index, text: list, detail: `a list of word endings with no mark; not respelled (${[...new Set(moved)].map((item) => `${item} → ${moves.get(item)!}`).join(", ")})` }];
+    const detail = new Set(items).size > 1 && items.every((item) => endings.has(item)) ? endingListLine(items, ctx) : undefined;
+    return detail === undefined ? [] : [{ level: "review" as const, index, text: list, detail }];
   });
 }
 
@@ -378,6 +421,17 @@ function listInComments(text: string, ctx: FormsRetieContext): FormsRetieLine[] 
     const moved: FormsRetieChange[] = [];
     respellLoneWords(comment[1]!, ctx, 3, moved, [], comment.index + 4);
     return moved.map(({ from, to, index }) => ({ level: "review" as const, index, text: from, detail: `in a comment, which is not walked; not respelled (${from} → ${to})` }));
+  });
+}
+
+/** A row's text with each foreign payload that repeats an Ageben word beside it (`repeated`) respelled as that word; one that is English too is listed. */
+function respellRepeatedPayloads(text: string, ctx: FormsRetieContext, repeated: (word: string) => boolean, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  return text.replace(/(?<=<)[a-z]+(?=>)/g, (word, index: number) => {
+    if (!repeated(word) || !tryParseWord(word, ctx.source)) return word;
+    if (!ctx.english.has(word)) return respellWords(word, ctx, index, changes);
+    const next = respellWords(word, ctx);
+    if (next !== word) lines.push({ level: "review", index, text: word, detail: `a foreign payload spelled like English and like a word beside it; not respelled (${word} → ${next})` });
+    return word;
   });
 }
 
@@ -446,7 +500,8 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       continue;
     }
     const field = isGrammar ? reader.field(literal) : undefined;
-    const isMessage = field !== undefined && MESSAGE_FIELDS.has(field.name);
+    // A group's phrase quotes the pages as a message does, its bare endings with it.
+    const isMessage = (field !== undefined && MESSAGE_FIELDS.has(field.name)) || isGroupsFile(fileName);
     const quoted = quotedIn(literal, value, field);
     if (quoted !== undefined) {
       place.value = quoted;
@@ -519,6 +574,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     if (isGrammar) {
       const kept: FormsRetieLine[] = [];
       place.value = respellMemberGaps(place.value, ctx, place.local, kept);
+      place.value = respellRepeatedPayloads(place.value, ctx, (word) => reader.repeatedBeside(literal, word), place.local, kept);
       listAt(place, kept);
     }
     if (isGrammar && GAP_RE.test(value)) place.value = respellGapEndings(place.value, ctx, place.local);
@@ -526,6 +582,11 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       place.value = respellBareEndings(place.value, ctx, place.local);
       if (place.value !== value) messages.push({ before: value, after: place.value });
     }
+  }
+
+  for (const { index, items } of reader.endingArrays()) {
+    const detail = endingListLine(items, ctx);
+    if (detail !== undefined) lines.push({ level: "review", index, text: items.join(", "), detail });
   }
 
   const keys: { at: number; from: string; to: string }[] = [];

@@ -1401,6 +1401,12 @@ export type WordSlot =
 export type Place = Pos | "hosted" | "beforeNoun" | "bare";
 
 /**
+ * A slot as a group writes it. `feelingTail` names roots by how their letters read after a sake root and `th`: those of a
+ * feeling tail on one of these stance vowels (`ale`, in `guwathalel`), which the forms spell (`groupOf`, claim-words.ts).
+ */
+export type GroupSlot = WordSlot & { feelingTail?: readonly VowelJob[] };
+
+/**
  * A group of words that sentences speak of (src/grammar/word-groups.ts), so that *any noun* is tried on the same nouns
  * wherever it stands. It holds only words that some sentence takes: a word refused wherever it stands is in `except`.
  */
@@ -1410,9 +1416,9 @@ export type WordGroup = {
   /** Where its words stand: a pick says which (`as`), unless there is one. */
   places: readonly Place[];
   /** The slot that picks its words out, whatever the place. */
-  pick: WordSlot;
+  pick: GroupSlot;
   /** Words `pick` takes in that belong to no sentence, or to another group. */
-  except?: readonly WordSlot[];
+  except?: readonly GroupSlot[];
 };
 
 /** A word group, by its id. */

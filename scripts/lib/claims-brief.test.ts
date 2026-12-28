@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { comparedNow, confirmed, toCompare, type ClaimStamp } from "../../src/grammar/claim-stamps.js";
-import { namedRoots } from "../../src/grammar/claim-words.js";
+import { SPELLED_GROUPS, namedRoots } from "../../src/grammar/claim-words.js";
 import { claimsOf, picksOf, type FiledClaim } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
-import type { Claim, NumberBody, Slot, WordGroup } from "../../src/grammar/types.js";
+import type { Claim, NumberBody, Slot } from "../../src/grammar/types.js";
 import { WORD_GROUPS } from "../../src/grammar/word-groups.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { BODY_KEY, briefFiles, groupWords, readBriefed, SLOT_KEY, writeBrief } from "./claims-brief.ts";
@@ -102,7 +102,7 @@ test("a group that takes any root, any name or numbers is open", () => {
 
 test("the key says what each part of a slot of a group or a claim is", () => {
   const slots = [
-    ...Object.values(WORD_GROUPS as Record<string, WordGroup>).flatMap(({ pick, except = [] }) => [pick, ...except]),
+    ...Object.values(SPELLED_GROUPS).flatMap(({ pick, except = [] }) => [pick, ...except]),
     ...claimsOf(GRAMMAR_SOURCES).flatMap(({ claim }) => ("fill" in claim ? claim.fill.flatMap(picksOf) : [])).flatMap((pick) => ("group" in pick ? (pick.only ?? []) : [pick])),
   ] as (Slot & { said?: string })[];
   const missing = slots.flatMap(({ said: _, body = {}, ...slot }) => [...Object.keys(slot).filter((field) => !(field in SLOT_KEY)), ...Object.keys(body as NumberBody).filter((field) => !(field in BODY_KEY))]);

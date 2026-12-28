@@ -263,7 +263,7 @@ A sentence may say what a form leaves open (*says nothing about who does it*) or
 `src/grammar/word-groups.ts` lists the groups that sentences speak of: nouns, verbs, content words, channels, sake words and the rest. Each has the phrases the pages call it by after *any* or *every* (`noun`), the places its words stand in, and the slot that picks them out. A fill names a group, and with `as` its place when it has several (`{ group: "noun", as: "subject" }`), so *any noun* is tried on the same nouns wherever it stands. The place is no limit: it is the letter the frame needs. A fill may also be two or more picks in a row.
 
 - **A phrase that no group has fails** until you add it to a group's `phrases`, or, when it names no group of words, its noun to `NO_GROUP_NOUNS` (*any time*). A phrase that names none though its noun may goes in `NO_GROUP` (*no hinge*). A phrase that two groups have takes a fill of either.
-- **A group holds only words that some sentence takes.** A word that breaks a rule on its own, whatever its place (`enforceWord`, `src/parse/enforce-word.ts`), is in no group, so no claim has to leave it out. `except` takes out the rest.
+- **A group holds only words that some sentence takes.** A word that breaks a rule on its own, whatever its place (`enforceWord`, `src/parse/enforce-word.ts`), is in no group, so no claim has to leave it out. `except` takes out the rest. Roots left out or taken for how their letters read are named by the jobs of those letters (`feelingTail`), never by a list, so a respelled form changes which they are.
 - **A slot in place of a group** stands for one word, which is part of the frame, such as `om blazozon` as the one hook tried beside each noun. A slot that finds two words fails.
 
 ### Words left out

@@ -4,8 +4,9 @@
  * a set's member stands in. The letters are respelled as those of the words they are part of.
  */
 import { tryParseWord } from "../parse/try-parse.js";
-import { wordParts, type WordPart } from "./parts.js";
-import { DEFAULT_INVENTORY, respellWordAlone, sourceParser, spellParts, type Inventory } from "./respell.js";
+import type { MorphWord } from "../parse/types.js";
+import { wordParts } from "./parts.js";
+import { DEFAULT_INVENTORY, respellerParts, respellWordAlone, sourceParser, spellParts, type Inventory } from "./respell.js";
 import { memberJobs, memberSpelling } from "./set-jobs.js";
 import type { WordParser } from "./word.js";
 import { PLAIN_ENDINGS } from "./word-endings.js";
@@ -63,37 +64,48 @@ function gapFillers(holds: GapHolds, { inventory }: WordParser): string[] {
   return PLAIN_ENDINGS.flatMap((job) => [...vowels, ...(holds === "word" ? [ANY_ROOT] : [])].map((stem) => stem + memberSpelling(ENDINGS, job, inventory)));
 }
 
-/** The first `length` letters of a parsed word as `to` spells them; a part that they cut, a root, keeps its letters. */
-function spellFront(parts: readonly WordPart[], length: number, to: Inventory): string {
+/**
+ * The first `length` letters of a parsed word as `to` spells them, by the parts it is respelled by (a hook compound's
+ * join among them), with the root that they cut, if any, which keeps its letters.
+ */
+function spellFront(parsed: MorphWord, length: number, to: Inventory): { front: string; cutRoot?: string } {
+  const parts = respellerParts(parsed, to.isRoot, sourceParser(to));
   let at = 0;
   let from = 0;
   while (at < parts.length && from + parts[at]!.letters.length <= length) from += parts[at++]!.letters.length;
-  const cut = from < length ? parts[at]!.letters.slice(0, length - from) : "";
-  return spellParts(parts.slice(0, at), to) + cut;
+  const start = spellParts(parts.slice(0, at), to);
+  if (from === length) return { front: start };
+  const cutRoot = parts[at]!.letters;
+  return { front: start + cutRoot.slice(0, length - from), cutRoot };
 }
+
+/** What `to` makes of the letters beside a gap: their spelling, or why there is none. `ambiguous`: they could be of two forms that move apart, or an ending after the gap could not be placed. `unfilled`: nothing the gap may hold makes a word with them. */
+export type RoundGap = { front: string; back: string } | "ambiguous" | "unfilled";
 
 /**
  * The letters beside a gap as `to` spells them: those of every word that the gap makes with something it may hold
- * ({@link gapFillers}). Undefined when the letters could be of two forms that move apart (`zal…`, the join `zal` or the
- * start of a root), or when a moved ending stands after a gap that makes no word with it. Letters before a gap that no
- * word starts with are no form (`when…`), and stay.
+ * ({@link gapFillers}). The letters `zal…` could be of two forms, the join `zal` and the start of a root. No filler makes
+ * a word with a wrong form (`zvowurol…`) or with English (`when…`), which the caller tells apart.
  */
-export function respellRoundGap({ front, back }: { front: string; back: string }, holds: GapHolds, to: Inventory): { front: string; back: string } | undefined {
+export function respellRoundGap({ front, back }: { front: string; back: string }, holds: GapHolds, to: Inventory): RoundGap {
   const parser = sourceParser(to);
+  // Letters that are a word as they stand may be that word, whatever the gap after them holds.
+  const alone = front.length > 2 && tryParseWord(front, parser) !== undefined;
   const fronts = new Set<string>();
   const backs = new Set<string>();
   for (const filler of gapFillers(holds, parser)) {
     const word = front + filler + back;
     const parsed = tryParseWord(word, parser);
     if (!parsed) continue;
-    const start = spellFront(wordParts(parsed, parser), front.length, to);
+    const { front: start, cutRoot } = spellFront(parsed, front.length, to);
+    // A hook after a word makes a longer root only when the dictionary has it: `vowuron` + `ul` is no word on `owuronu`.
+    if (holds === "hook" && alone && cutRoot !== undefined && to.isRoot?.(cutRoot) === false) continue;
     const held = tryParseWord(filler, parser) ? respellWordAlone(filler, DEFAULT_INVENTORY, to) : filler;
     const next = respellWordAlone(word, DEFAULT_INVENTORY, to);
     fronts.add(start);
     if (next.startsWith(start + held)) backs.add(next.slice(start.length + held.length));
   }
-  // Letters that are a word as they stand may be that word, whatever the gap after them holds.
-  if (front.length > 2 && fronts.size > 0 && tryParseWord(front, parser)) fronts.add(respellWordAlone(front, DEFAULT_INVENTORY, to));
-  if (fronts.size === 0) return back === "" ? { front, back } : undefined;
-  return fronts.size === 1 && backs.size === 1 ? { front: [...fronts][0]!, back: [...backs][0]! } : undefined;
+  if (fronts.size === 0) return "unfilled";
+  if (alone) fronts.add(respellWordAlone(front, DEFAULT_INVENTORY, to));
+  return fronts.size === 1 && backs.size === 1 ? { front: [...fronts][0]!, back: [...backs][0]! } : "ambiguous";
 }
