@@ -409,6 +409,25 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "exit-line").text, /completion notice carries the exit code.*`mem-guard: stopped`/);
   });
 
+  it("warns once an edit of the code behind a test's key, or a look at full-check's help, to ask read-records about one test with --only", () => {
+    const key = "warning:read-records-only";
+    const edited = (path: string, delivered = new Set<string>()): boolean => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys.includes(key);
+    for (const path of ["scripts/lib/test-cache.ts", "scripts/lib/test-imports.ts", "scripts/lib/doc-reads.ts", "scripts/test-doc-reads.ts", "scripts/lib/full-check-records.ts"]) {
+      assert.ok(edited(path), path);
+      assert.ok(!edited(path, new Set([key])), path);
+    }
+    for (const path of ["scripts/lib/test-cache.test.ts", "scripts/lib/test-doc-reads.json", "scripts/full-check.ts"]) assert.ok(!edited(path), path);
+    const ran = (command: string, delivered = new Set<string>()): boolean =>
+      warningsFor({ root: repoRoot, edits: [], runs: runNames(command) }, delivered, command).keys.includes(key);
+    for (const command of ["npm run full-check -- --help", "cd /x && npm run -s full-check -- --help | head -40"]) {
+      assert.ok(ran(command), command);
+      assert.ok(!ran(command, new Set([key])), command);
+    }
+    for (const command of ["npm run full-check -- --blame", "npm run verify -- --help", "echo 'npm run full-check -- --help'"]) assert.ok(!ran(command), command);
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "read-records-only");
+    assert.match(warning.text, /`npm run full-check -- --check read-records --only TEST`, in seconds, also when the item gives the command without `--only`/);
+  });
+
   it("warns an edit of a story or an epic, by `sed -i` too, to run the backlog's own test before a scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "backlog-data");
     assert.ok(warning.applies("docs/backlog/stories/my-story.md"));

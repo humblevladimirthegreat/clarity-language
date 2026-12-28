@@ -346,6 +346,20 @@ export const WARNINGS = [
       "check itself, so that its completion notice carries the exit code, and act on that notice; a wait loop also stops at `mem-guard: stopped`.",
   },
   {
+    id: "read-records-only",
+    // Before the check itself, about 20 minutes long: this text arrives with a call's result.
+    applies: (path) => /^scripts\/(?:lib\/(?:test-cache|test-imports|doc-reads|full-check-records)|test-doc-reads)\.ts$/.test(path),
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const run = npmRun(c);
+        return run?.script === "full-check" && run.args.some((a) => /^(?:--help(?:=|$)|-h$)/.test(a));
+      }),
+    text:
+      "read-records-only: an item of the Definition of Done that asks what `read-records` says of one test is met by " +
+      "`npm run full-check -- --check read-records --only TEST`, in seconds, also when the item gives the command without `--only`. " +
+      "The whole check takes about 20 minutes, and the refill of its epic runs it.",
+  },
+  {
     id: "backlog-data",
     applies: (path) => /^docs\/backlog\/(?:stories|epics)\/.*\.md$/.test(path),
     text:
