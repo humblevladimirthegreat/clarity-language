@@ -3754,7 +3754,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9398a95c 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9398a95c 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "scripts/lib/claims-store.test.ts": {
     "hash": "5ff73fa3ef8a",
@@ -4349,6 +4349,7 @@
   "scripts/lib/guess-test/ask.test.ts": {
     "hash": "7d58c0d66268",
     "reads": [
+      ".runner/project-added.json",
       ".runner/project.json",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4480,7 +4481,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "513d8a34 470acb9f f9ecf083 a63c0d0c f68f78cc 486623ac 84621be4 832b7319 142c4ed6 d2ea3d3d 3d71c78e 066b2668 5dd24b2c 33d9277b 400db26f 85b05840 31c6c956 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d"
+    "unread": "513d8a34 470acb9f f9ecf083 a63c0d0c f68f78cc 486623ac 84621be4 832b7319 142c4ed6 d2ea3d3d 3d71c78e c1a6e7c7 066b2668 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 56f6be4f 6d269c1a ad63ef5a 445dc18d 773d912f 4a2ec596 4013635b 5dd24b2c 33d9277b 400db26f 85b05840 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d"
   },
   "scripts/lib/guess-test/items.test.ts": {
     "hash": "a040f23d8b06",
@@ -4495,6 +4496,7 @@
   "scripts/lib/guess-test/judge.test.ts": {
     "hash": "22ed84819e25",
     "reads": [
+      ".runner/project-added.json",
       ".runner/project.json",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4503,7 +4505,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "470acb9f f9ecf083 a63c0d0c f68f78cc 486623ac 84621be4 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 066b2668 5dd24b2c 33d9277b 400db26f 6f9519b2 85b05840 31c6c956 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d f1754ef1"
+    "unread": "470acb9f f9ecf083 a63c0d0c f68f78cc 486623ac 84621be4 bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e c1a6e7c7 066b2668 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 56f6be4f 6d269c1a ad63ef5a 445dc18d 773d912f 4a2ec596 4013635b 5dd24b2c 33d9277b 400db26f 6f9519b2 85b05840 0cafe1bb d06acafd 9793cfb4 545bec45 aade01ff dc291ff3 d3b48cfc 82e27e27 7f958cbf 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91 13e9a257 6ee7a999 607d1f2d f1754ef1"
   },
   "scripts/lib/guess-test/paid.test.ts": {
     "hash": "f699e5555c02",
@@ -6931,7 +6933,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "3d71c78e 33d9277b"
+    "unread": "3d71c78e d57e9246 8fc0e2b5 33d9277b"
   },
   "src/english-helper/browser.test.ts": {
     "hash": "e14f2ae21d7a",
@@ -7501,7 +7503,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "7c27a2bf 513d8a34 bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b aade01ff d3b48cfc 76e6d370 ddc8cdcd"
+    "unread": "7c27a2bf 513d8a34 bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e d57e9246 8fc0e2b5 59fdc4ed 33d9277b aade01ff d3b48cfc 76e6d370 ddc8cdcd"
   },
   "src/forms/form-tag.test.ts": {
     "hash": "c1e45555bde6",
@@ -7855,7 +7857,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/forms/word-endings.test.ts": {
     "hash": "3911d034aaa3",
@@ -9335,7 +9337,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
+    "unread": "832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/game/planner-search.test.ts": {
     "hash": "09b82999b1c4",
@@ -9612,7 +9614,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "153cdc97 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
+    "unread": "153cdc97 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/game/planner-unknowns.test.ts": {
     "hash": "328d5eb15d00",
@@ -10542,7 +10544,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/grammar/claim-stamps.test.ts": {
     "hash": "d80e595978c9",
@@ -10564,7 +10566,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/grammar/every-program.test.ts": {
     "hash": "bee06f7107c1",
@@ -11192,7 +11194,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/interpret/read-rows.test.ts": {
     "hash": "846dda642c80",
@@ -11212,7 +11214,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/read-values.test.ts": {
     "hash": "470236a414dd",
@@ -11236,7 +11238,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/interpret/reply.test.ts": {
     "hash": "112dbefa4d0b",
@@ -11420,7 +11422,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/solve-say.test.ts": {
     "hash": "be212363d5ff",
@@ -12451,7 +12453,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/lint/grammar-anchors.test.ts": {
     "hash": "870303a06309",
@@ -13021,7 +13023,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/parse/lexicon-check.test.ts": {
     "hash": "1d05f002c289",
@@ -13192,7 +13194,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d 6971d734 c6789cd0 e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/parse/tokens.test.ts": {
     "hash": "d37d24d9e28b",
@@ -13397,7 +13399,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
+    "unread": "832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/plan/driver.test.ts": {
     "hash": "4237482426ea",
@@ -13581,7 +13583,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/look-ahead.test.ts": {
     "hash": "215fdf6ebaa3",
@@ -13607,7 +13609,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/made-from.test.ts": {
     "hash": "f59d7e294cfd",
@@ -13924,7 +13926,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "153cdc97 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
+    "unread": "153cdc97 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/plan/read-plan.test.ts": {
     "hash": "0261cede26a7",
@@ -14555,7 +14557,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
+    "unread": "832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/plan/xstate.test.ts": {
     "hash": "9dcaf4e5604d",
@@ -14667,7 +14669,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/realize/details-adverb.test.ts": {
     "hash": "643c36f80b20",
@@ -15004,7 +15006,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
+    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/realize/realize-fns.test.ts": {
     "hash": "8a913df4ce01",
