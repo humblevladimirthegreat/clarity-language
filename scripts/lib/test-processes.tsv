@@ -31,7 +31,9 @@ runner/src/runner-ui-park.test.ts	1
 runner/src/runner-ui-process.test.ts	112
 runner/src/runner-ui-read-only.test.ts	1
 runner/src/runner-ui.test.ts	1
+runner/src/sample-python.test.ts	14
 runner/src/sample-shell.test.ts	19
+runner/src/sample-typescript.test.ts	15
 runner/src/unit-worktree.test.ts	6
 scripts/cheat-sheet-blocks.test.ts	1
 scripts/engine-diff-run.test.ts	2

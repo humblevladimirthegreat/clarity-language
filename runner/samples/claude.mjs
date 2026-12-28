@@ -5,7 +5,7 @@
  * folder, which holds what the agent does, a shell script for each step of a story: `<story>/phase-1.sh`,
  * `phase-1-rest.sh` for the rest of a phase, `phase-1-fix.sh` after a failed gate, and `<story>/<agent>.sh` for an
  * agent that is no phase owner. A script runs in the agent's folder with `REPORT`, the report or the result file that the
- * prompt names. A step with no script fails, so a run that goes another way than the sample says is seen.
+ * prompt names, and `SAMPLES`, this folder, whose `agent.sh` holds what the scripts share. A step with no script fails, so a run that goes another way than the sample says is seen.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -18,8 +18,8 @@ const result = (text) => print({ type: "result", is_error: false, result: text, 
 
 /** The step of its story that a prompt asks for, and the file the agent answers in. */
 function asked(agent, prompt) {
-  const story = /docs\/backlog\/(?:stories|done)\/([\w-]+)\.md/.exec(prompt)?.[1];
-  if (agent !== "phase-owner") return { step: `${story}/${agent}`, report: /`([^`]*\/queues\/[^`]*\.json)`/.exec(prompt)?.[1] };
+  const story = /(?:docs\/backlog\/stories\/|`run\/)([\w-]+)/.exec(prompt)?.[1];
+  if (agent !== "phase-owner") return { step: `${story}/${agent}`, report: /`([^`]+\.json)`/.exec(prompt)?.[1] };
   const phase = /\bphase (\S+) of story\b/.exec(prompt)?.[1];
   const kind = /gate after it failed/.test(prompt) ? "-fix" : /fails the handoff check/.test(prompt) ? "-handoff" : /This is the rest of phase/.test(prompt) ? "-rest" : "";
   return { step: `${story}/phase-${phase}${kind}`, report: /write your report to `([^`]+)`/.exec(prompt)?.[1] };
@@ -40,7 +40,7 @@ if (args.includes("--version")) {
     console.error(`the stand-in has no ${step}.sh for: ${valueOf("-p")}`);
     process.exit(1);
   }
-  const { status } = spawnSync("sh", ["-eu", script], { stdio: ["ignore", 2, 2], env: { ...process.env, REPORT: report } });
+  const { status } = spawnSync("sh", ["-eu", script], { stdio: ["ignore", 2, 2], env: { ...process.env, REPORT: report, SAMPLES: import.meta.dirname } });
   result(`${step} exited ${status}`);
   process.exitCode = status ?? 1;
 }

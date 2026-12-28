@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "textstats",
+  "areas": {
+    "stats": [
+      "textstats/",
+      "tests/"
+    ],
+    "project": [
+      ".runner/",
+      ".claude/",
+      "requirements.txt"
+    ]
+  },
+  "shared": {
+    "noArea": [
+      "docs/",
+      "AGENTS.md"
+    ]
+  },
+  "worktrees": {
+    "link": [
+      ".venv"
+    ]
+  },
+  "checks": {
+    "setup": {
+      "command": [
+        "python3",
+        "-m",
+        "venv",
+        "--without-pip",
+        ".venv"
+      ],
+      "inputs": [
+        "requirements.txt"
+      ],
+      "installs": ".venv"
+    },
+    "full": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "--start-directory",
+        "tests",
+        "--top-level-directory",
+        "."
+      ]
+    }
+  }
+}

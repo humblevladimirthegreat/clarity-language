@@ -9,7 +9,8 @@ import { expandTestArgs, TEST_PATTERNS } from "./test-files.ts";
 describe("TEST_PATTERNS", () => {
   it("matches every test file in the repo, so none is left out of npm test", () => {
     const root = resolve(import.meta.dirname, "../..");
-    const files = globSync("**/*.test.ts", { cwd: root, exclude: ["**/node_modules", "tmp", "dist", ".claude", ".git"] }).map((f) => f.split(sep).join("/"));
+    // A sample project's tests are its own: the runner's tests copy the project and run them there, one failing on purpose.
+    const files = globSync("**/*.test.ts", { cwd: root, exclude: ["**/node_modules", "tmp", "dist", ".claude", ".git", "runner/samples"] }).map((f) => f.split(sep).join("/"));
     assert.ok(files.length > 100, `found only ${files.length} test files under ${root}`);
     const missed = files.filter((f) => !TEST_PATTERNS.some((p) => matchesGlob(f, p)));
     assert.deepEqual(missed, [], "add a pattern to TEST_PATTERNS in scripts/lib/test-files.ts for each");

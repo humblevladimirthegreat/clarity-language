@@ -54,7 +54,7 @@ export class SampleProject {
   /** Runs a command in the project, whatever its exit. */
   tried(command: string, ...args: string[]): Ran {
     const { status, stdout, stderr, error } = spawnSync(command, args, { cwd: this.root, env: this.#env, encoding: "utf8", timeout: COMMAND_MS });
-    if (error) throw error;
+    if (error) throw new Error(`${command} ${args.join(" ")}: ${error.message}:\n${stdout}${stderr}`, { cause: error });
     return { status, out: `${stdout}${stderr}` };
   }
 

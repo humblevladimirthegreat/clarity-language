@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "labels",
+  "areas": {
+    "code": [
+      "src/",
+      "scripts/",
+      "package.json"
+    ],
+    "notes": [
+      "docs/",
+      "AGENTS.md"
+    ]
+  },
+  "shared": {
+    "noArea": [
+      "docs/backlog/",
+      "docs/plans/"
+    ],
+    "tests": [
+      "**/*.test.ts"
+    ]
+  },
+  "checks": {
+    "quick": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "quick"
+      ]
+    },
+    "full": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "test"
+      ],
+      "ignores": [
+        "docs/",
+        "AGENTS.md"
+      ]
+    },
+    "failures": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "failed",
+        "--",
+        "{log}"
+      ]
+    },
+    "rerun": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "test",
+        "--",
+        "{files}"
+      ]
+    }
+  }
+}

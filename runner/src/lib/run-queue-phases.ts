@@ -1086,16 +1086,22 @@ export function mainMoved(tr: QueueRun, id: string): boolean {
   return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", MAIN_BRANCH, runBranch(id)).ok;
 }
 
+/** What git says, whatever its words, when it finds a rebase under way: the folder that holds it. */
+const LEFT_REBASE = /rebase-(?:merge|apply)\b/;
+
 /**
  * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
  * runner stops for the user. A clean rebase or the merger's then brings the worktree in step with the settings'
  * setup (`syncWorktree`), before any verify. Returns the branch's old base, the paths main changed since it, and
- * whether the run merger settled a conflict. The caller ends the step.
+ * whether the run merger settled a conflict. The caller ends the step. A rebase that a runner or its merger left open as
+ * it died is aborted, and the step done `again` from its start: until then the branch's old base can't be read.
  */
-export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<{ base: string; changed: string[]; settled: boolean }> {
+export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep, again = false): Promise<{ base: string; changed: string[]; settled: boolean }> {
   const branch = runBranch(id);
-  tr.deps.log(`run-queue: ${id} rebasing ${branch} onto ${MAIN_BRANCH} (${step})`);
-  tr.begin(id, cwd, step);
+  if (!again) {
+    tr.deps.log(`run-queue: ${id} rebasing ${branch} onto ${MAIN_BRANCH} (${step})`);
+    tr.begin(id, cwd, step);
+  }
   const base = tr.deps.git(cwd, "merge-base", MAIN_BRANCH, "HEAD");
   if (!base.ok) return stop(tr, id, `git merge-base ${MAIN_BRANCH} HEAD failed before the rebase onto ${MAIN_BRANCH}: ${base.out}`, "story");
   let changed: string[];
@@ -1113,6 +1119,10 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   const conflicts = rebase.reason === "conflict" ? conflictsOf(tr, id, cwd, base.out, changed) : null;
   // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
   void tr.deps.git(cwd, "rebase", "--abort");
+  if (rebase.reason !== "conflict" && !again && LEFT_REBASE.test(rebase.out)) {
+    tr.deps.log(`run-queue: ${id} an earlier rebase was cut off in ${relative(tr.deps.root, cwd)}; aborted it, and rebasing from the start`);
+    return rebaseOntoMain(tr, id, cwd, step, true);
+  }
   if (rebase.reason !== "conflict") return stop(tr, id, `git rebase ${MAIN_BRANCH} failed (${rebase.reason}): ${rebase.out}`, "story");
   tr.deps.log(`run-queue: ${id} rebase conflicted${conflicts ? ` on ${conflicts.paths.join(", ")}` : ""}; the run-merger agent takes over`);
   const result = resultPath(cwd, { id, role: "run-merger" });
