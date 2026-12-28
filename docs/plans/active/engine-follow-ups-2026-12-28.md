@@ -72,7 +72,7 @@ The three share no file, so they can go to leaves at once. A leaf took four item
 ## Open files
 
 - `src/grammar/claims.ts`: `wrongAnswer` should pass over only the `edge:force` left out by a sentence that is itself a question or a command (then the two `pending` claims of `src/grammar/questions/polar.ts:373` go); a `widen` field on solver claims, handed to `follows` in `scripts/lib/claims-solver.ts:85` (then the `untestable` of `src/grammar/numeric-prefixes.ts:1137` goes).
-- `src/grammar/claim-words.ts`: `rootSpellings` gives a compound no `-ln` word (then drop the comment on `nameInstance` in `word-groups.ts`); `prefixedWord` finds no word with no root named: have `ownWords` spell `prefixedSpellings` on a common root where a slot has `body` and no root, not in the pool, which would change every noun group.
+- `src/grammar/claim-words.ts`: `rootSpellings` gives a compound no `-ln` word (then drop the comment on `nameInstance` in `src/grammar/word-groups.ts`); `prefixedWord` finds no word with no root named: have `ownWords` spell `prefixedSpellings` on a common root where a slot has `body` and no root, not in the pool, which would change every noun group.
 - `src/grammar/word-groups.ts`: merge `xCompound` into `compound`, keeping `except: { body: {} }`; its uses are at `src/grammar/numeric-prefixes.ts:1130` and `1132`.
 - `src/grammar/numeric-prefixes.ts`: `reader.prompt` of `word.xFamily.numeric` (line 219) says that the word is a kind of the stem; the page no longer does.
 - `src/interpret/read.ts`: `hookResumeLink` returns early when `ctx.pointBacks` has no landmark for the hook (1.3); `reportDropped` reads only `missing` of `coverage()`, never `doubled` (1.1).
