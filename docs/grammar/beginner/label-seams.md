@@ -22,7 +22,7 @@ Sections named by data:
 - #reach-vowels: 5 construction homes, 2 rejections, 1 interpreter class, 40 grammar row cites (src/grammar/)
 - #reach-occasion: 1 grammar row cite (src/grammar/)
 - #reach-occupation: 2 grammar row cites (src/grammar/)
-- #reach-relative: 2 construction homes, 11 grammar row cites (src/grammar/)
+- #reach-relative: 2 construction homes, 10 grammar row cites (src/grammar/)
 - #reach-type: 1 construction home, 3 grammar row cites (src/grammar/)
 - #reach-role: 5 grammar row cites (src/grammar/)
 - #reach-stacks: 12 construction homes, 38 grammar row cites (src/grammar/)
