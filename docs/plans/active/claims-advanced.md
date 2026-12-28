@@ -76,6 +76,8 @@ None.
 - `docs/plans/run-state/claims-advanced/pending.ts.txt`, copied to `tmp/scratch/pending.ts` and run with `npx --no-install tsx`, prints every `pending` claim with its frame and reason. 73 now: 59 from the stories before, 14 from this one. The tables of `prose-claims.md#found` say in plain words what differs in the 59, and which side looks wrong.
 - Two wordings the leaves' files do not have, both the owner's: a digitless exponent *ends its number* (`special-values.md#the-umpteenth-place-toward-the-end-or-the-start`; the page had said that it sits in its own group, but the parser reads it over the whole number), and no claim says that the exact relation of a hook gives the loose one (*at* and *near*), since no page says it. The second is a question for the user: log it with the follow-ups.
 - The last story's times, beside other sessions' builds: `docs:publish` 167 s, the longest claims part 161 s.
+- Root-cause idea `claim-forms-by-letters.md`: this story's change to `src/grammar/claim-checks.ts` is its fourth case. Approach check: the named forms of claims: kept, since every sentence has its claims and the close adds no case.
+- The phase's full `verify` passed (0 new, 323 s) on the commit before the last one, which changes only `docs/plans/` and `docs/backlog/`.
 - `tips-from_claims-intermediate-rest.md` proposes a margin of 10% for D8. The user has not ruled on it, so D8 stands as written.
 
 ## Decisions settled
