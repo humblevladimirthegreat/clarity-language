@@ -103,7 +103,7 @@ A role compound has one part consonant, right after its reach vowel. It is never
 ### One time or a practice (`u`{data-form=form.vowelSeries.close} / `o`{data-form=form.vowelSeries.back}) {#one-time-or-a-practice}
 <!-- Agent summary: reach vowel slot: `u`{data-form=form.vowelSeries.close} = this episode: one act is enough, no claim about how often; `o`{data-form=form.vowelSeries.back} = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u`{data-form=form.vowelSeries.close} never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w`{data-form=form.wordMark.roleMarker} (no bare role word). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #one-time-or-a-practice | rows ae67a21bad76 | prose 3f2fdd488c5d | confirmed by agent 2026-12-24, prose unchanged
+stamp: #one-time-or-a-practice | rows a0ce895857dc | prose 6f877a2242d7 | confirmed by agent 2026-12-28, prose changed
 rows: 2 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.back | word | allowed

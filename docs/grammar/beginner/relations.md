@@ -45,7 +45,7 @@ You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation 
 ### Likeness (*like*) {#likeness}
 <!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it (hosted pair); the event or thing is real, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, its model; no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). The match is the whole claim → the equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`); the sentence is about one thing and the other is only the measure → `wewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #likeness | rows d2b6b10e1653 | prose f486fa20c95f | confirmed by agent 2026-12-24, prose unchanged
+stamp: #likeness | rows 09c2e533a6e0 | prose 8581d7033d2c | confirmed by agent 2026-12-28, prose changed
 rows: 9 (src/grammar/relations/core.ts)
 form gewem / wewem / hewem = like | job like | set overlay.likeness
 form hewel / gewel = like.closed | job likeClosed | set overlay.likeness
@@ -154,7 +154,7 @@ When the model is an event (*walks the way a duck swims*), put [`blarl`](depende
 
 As a plain noun, `zewel` is *a mirror*.
 
-When the subject is a joined list and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word follows, the model is the other members: each one resembles the others. That is English *alike* or *similar to each other*. Every hosted relation follows this rule.
+When the subject is a joined list or a plural and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word follows, the model is the other members: each one resembles the others. That is English *alike* or *similar to each other*. Every hosted relation except a hinge follows this rule.
 
 > `zazozon zalazun zal gewem.`
 >

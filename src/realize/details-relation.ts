@@ -35,7 +35,7 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   const word = detail.values["built"] ? builtLeaf(detail.values, ROLE.adverb, gloss) : frontLeaf(ROLE.adverb, gloss);
   // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):
   // its `/h/` word alone. So does a hosted relation after a joined subject, whose model is the other members
-  // (relations.md#likeness: "Every hosted relation follows this rule."; the reader's role `distribute`).
+  // (relations.md#likeness: "Every hosted relation except a hinge follows this rule."; the reader's role `distribute`).
   if ((detail.key === "lexReading:joinRelation" || detail.values["role"] === "distribute") && !detail.hosted && !detail.content && !detail.frames?.length) {
     place.push(word);
     return true;

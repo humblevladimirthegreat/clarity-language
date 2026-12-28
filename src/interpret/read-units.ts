@@ -493,7 +493,7 @@ function reachedRelation(word: LexWord, here: Here): { key: string; gloss: strin
 
 /**
  * A hosted relation on `/h/` with no `bl-` word, in a clause whose subject is a joined list (relations.md#likeness):
- * "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles
+ * "When the subject is a joined list or a plural and no `bl-` word follows, the model is the other members: each one resembles
  * the others." The detail stays the claim's, an adverb, and takes the role a SHARED `/ɡ/` relation word after an `a`
  * join has (`distribute`, resolve.ts `sharedRole`): each member to each other member. A `-r` word is a resume
  * (`unit:adverb`), with the model of the pair it resumes. Root `ewu` on `/h/` (`hewum`, `hewul`) there is *each other*

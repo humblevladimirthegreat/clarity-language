@@ -285,7 +285,7 @@ export const grammar = {
       truth: [
         { says: "{A} {B} zam {K}.", line: 27, truth: { all: [{ isA: "K", who: "A" }, { isA: "K", who: "B" }] }, cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them." } },
         { says: "{A} {P} {Q} vam {B:d}.", line: 27, truth: { all: [{ does: "P", who: "A", to: "B" }, { does: "Q", who: "A", to: "B" }] }, cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "You write it once after the join instead of on each item." } },
-        { says: "{A} {B} zam gewem.", line: 28, truth: { all: [{ fact: "like", who: "A", to: "B" }, { fact: "like", who: "B", to: "A" }] }, cite: { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." } },
+        { says: "{A} {B} zam gewem.", line: 28, truth: { all: [{ fact: "like", who: "A", to: "B" }, { fact: "like", who: "B", to: "A" }] }, cite: { anchor: "relations.md#likeness", quote: "When the subject is a joined list or a plural and no `bl-` word follows, the model is the other members: each one resembles the others." } },
       ],
       status: "allowed",
       cite: [

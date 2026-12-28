@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Most mentions → resume; a run of sentences about the same people, and *the other one* (`a`{data-form=form.vowelSeries.open}) → a role pointer. Vowel `e`{data-form=form.vowelSeries.front} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`; `a`{data-form=form.vowelSeries.open} = the other one, `o`{data-form=form.vowelSeries.back} = this sentence, `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.pluralMark.plural} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 25feba8ac9fc | prose 98ec3096e7b7 | confirmed by agent 2026-12-26, prose changed
+stamp: #role-pointers | rows 1cd6df69778e | prose 98ec3096e7b7 | confirmed by agent 2026-12-28, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
@@ -455,7 +455,7 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 ### A new one (-l) {#a-new-one}
 <!-- Agent summary: pointer + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`{data-form=form.vowelSeries.front}, `a`{data-form=form.vowelSeries.open}, `o`{data-form=form.vowelSeries.back} and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`{data-form=form.vowelSeries.close}, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-new-one | rows 405243f7252f | prose 3882500fe0cc | confirmed by agent 2026-12-23, prose unchanged
+stamp: #a-new-one | rows 8ff1e9da085c | prose 34386dbb1148 | confirmed by agent 2026-12-28, prose changed
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
@@ -526,7 +526,7 @@ In a yes/no question, a pointer works like any other noun and keeps the same mea
 >
 > "A dog walks. Another one runs."
 
-It has no reading with `u`{data-form=form.vowelSeries.close}, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*. After a name, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a new thing that name applies to, and after a joined list it's a new group of the same make-up.
+It has no reading with `u`{data-form=form.vowelSeries.close}, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*, or after *something*. After a name, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a new thing that name applies to, and after a joined list it's a new group of the same make-up.
 
 **Compare with:** for a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it.
 

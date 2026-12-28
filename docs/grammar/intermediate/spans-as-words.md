@@ -236,7 +236,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 ### One of a title (`^@`) {#one-of-a-title}
 <!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #one-of-a-title | rows 0e547d851916 | prose bef500cfd659 | first stamp by agent 2026-12-12
+stamp: #one-of-a-title | rows 294b800fbae7 | prose 837fd7f95d62 | confirmed by agent 2026-12-28, prose changed
 rows: 2 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
   also cites: proper-names.md#name-instance--ln
@@ -273,7 +273,7 @@ With `@` the sentence is about the product, and with `^@` it is about one phone:
 >
 > "Alazun sees an iPhone."
 
-A cite takes `^@` the same way, for one copy or one performance of a titled work. `~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:
+A cite takes `^@` the same way, for one copy or one performance of a titled work. `~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:
 
 | Ageben | Use | English |
 |--------|-----|---------|
